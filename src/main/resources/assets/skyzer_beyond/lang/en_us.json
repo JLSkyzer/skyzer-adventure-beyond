@@ -214,5 +214,17 @@
   "skyzer_beyond.essentials.nick.taken": "That name belongs to another player.",
   "skyzer_beyond.essentials.nick.set": "Your display name is now %s.",
   "skyzer_beyond.essentials.nick.cleared": "Display name removed.",
-  "skyzer_beyond.essentials.nick.no_others": "You cannot change another player's nickname."
+  "skyzer_beyond.essentials.nick.no_others": "You cannot change another player's nickname.",
+  "skyzer_beyond.essentials.util.hat_bound": "Your helmet is cursed (binding): cannot remove it.",
+  "skyzer_beyond.essentials.util.hat": "Item swapped with your helmet.",
+  "skyzer_beyond.essentials.util.near_none": "Nobody within %s blocks.",
+  "skyzer_beyond.essentials.util.near": "Players within %s blocks: %s",
+  "skyzer_beyond.essentials.util.unknown": "Unknown player: %s.",
+  "skyzer_beyond.essentials.util.seen_online": "%s is online.",
+  "skyzer_beyond.essentials.util.seen_offline": "%s logged out %s ago.",
+  "skyzer_beyond.essentials.util.first_join": "%s joined %s ago.",
+  "skyzer_beyond.essentials.util.ip": "Last address: %s",
+  "skyzer_beyond.essentials.util.playtime": "Play time of %s: %s",
+  "skyzer_beyond.essentials.trash.title": "Trash",
+  "skyzer_beyond.essentials.trash.warning": "Everything placed here is destroyed when you close this screen."
 }

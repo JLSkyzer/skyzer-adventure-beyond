@@ -408,4 +408,73 @@ public final class EssentialsGameTests {
         h.assertTrue(fr.eriniumgroup.skyzer.essentials.nick.NickService.get(a.server).rawNick(a.getUUID()).isEmpty(), "pseudo non retiré");
         h.succeed();
     }
+
+    // ---- Utilitaires (tâche 12) ----
+
+    @GameTest(template = "empty3x3x3")
+    public static void hatEchange(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Ht"));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE));
+        cmd(p, "hat");
+        h.assertTrue(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(net.minecraft.world.item.Items.STONE), "casque");
+        h.assertTrue(p.getMainHandItem().isEmpty(), "main");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 60)
+    public static void craftResteOuvert(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Cr"));
+        cmd(p, "craft");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(p.containerMenu instanceof fr.eriniumgroup.skyzer.essentials.util.PortableCraftingMenu, "menu : " + p.containerMenu);
+            p.closeContainer();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void nearTrieEtFiltre(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Nr")), b = TestPlayers.join(h, name("Ns")), c = TestPlayers.join(h, name("Nt"));
+        b.teleportTo(h.getLevel(), a.getX() + 10, a.getY(), a.getZ(), 0, 0);
+        c.teleportTo(h.getLevel(), a.getX() + 5, a.getY(), a.getZ(), 0, 0);
+        var list = fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, false);
+        h.assertTrue(list.size() >= 2 && list.get(0) == c && list.get(1) == b, "tri : " + list);
+        fr.eriniumgroup.skyzer.essentials.util.Hidden.set(c.getUUID(), true);
+        h.assertTrue(!fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, false).contains(c), "invisible listé");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, true).contains(c), "staff ne le voit pas");
+        fr.eriniumgroup.skyzer.essentials.util.Hidden.set(c.getUUID(), false);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void seenEtPlaytimeHorsLigne(GameTestHelper h) {
+        String n = name("Se");
+        ServerPlayer a = TestPlayers.join(h, n), b = TestPlayers.join(h, name("Sf"));
+        TestPlayers.leave(a);
+        TestPlayers.systemMessages(b);
+        cmd(b, "seen " + n);
+        h.assertTrue(got(b, n), "seen muet");
+        cmd(b, "playtime " + n);
+        h.assertTrue(got(b, n), "playtime muet");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 60)
+    public static void trashDetruitALaFermeture(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Tr"));
+        cmd(p, "trash");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(p.containerMenu instanceof fr.eriniumgroup.skyzer.essentials.util.TrashMenu, "menu : " + p.containerMenu);
+            var m = (fr.eriniumgroup.skyzer.essentials.util.TrashMenu) p.containerMenu;
+            m.getSlot(0).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 16));
+            p.closeContainer();
+            h.assertTrue(m.trash().isEmpty(), "corbeille non vidée");
+            boolean stone = false;
+            for (var s : p.getInventory().items) {
+                stone |= s.is(net.minecraft.world.item.Items.STONE);
+            }
+            h.assertTrue(!stone, "pierre retrouvée dans l'inventaire");
+            h.succeed();
+        });
+    }
 }

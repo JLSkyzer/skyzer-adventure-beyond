@@ -214,5 +214,17 @@
   "skyzer_beyond.essentials.nick.taken": "Ce pseudo appartient à un autre joueur.",
   "skyzer_beyond.essentials.nick.set": "Ton pseudo d'affichage est maintenant %s.",
   "skyzer_beyond.essentials.nick.cleared": "Pseudo d'affichage retiré.",
-  "skyzer_beyond.essentials.nick.no_others": "Tu ne peux pas changer le pseudo d'un autre joueur."
+  "skyzer_beyond.essentials.nick.no_others": "Tu ne peux pas changer le pseudo d'un autre joueur.",
+  "skyzer_beyond.essentials.util.hat_bound": "Ton casque est maudit (lien) : impossible de l'ôter.",
+  "skyzer_beyond.essentials.util.hat": "Objet échangé avec ton casque.",
+  "skyzer_beyond.essentials.util.near_none": "Personne dans un rayon de %s blocs.",
+  "skyzer_beyond.essentials.util.near": "Joueurs à moins de %s blocs : %s",
+  "skyzer_beyond.essentials.util.unknown": "Joueur inconnu : %s.",
+  "skyzer_beyond.essentials.util.seen_online": "%s est en ligne.",
+  "skyzer_beyond.essentials.util.seen_offline": "%s s'est déconnecté il y a %s.",
+  "skyzer_beyond.essentials.util.first_join": "%s est arrivé il y a %s.",
+  "skyzer_beyond.essentials.util.ip": "Dernière adresse : %s",
+  "skyzer_beyond.essentials.util.playtime": "Temps de jeu de %s : %s",
+  "skyzer_beyond.essentials.trash.title": "Corbeille",
+  "skyzer_beyond.essentials.trash.warning": "Tout ce qui est déposé ici est détruit à la fermeture."
 }

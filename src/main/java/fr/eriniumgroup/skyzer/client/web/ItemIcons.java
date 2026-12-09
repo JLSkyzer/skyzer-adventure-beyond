@@ -101,7 +101,8 @@ public final class ItemIcons {
                 stack = new ItemStack(item);
             }
             if (stack != null && !stack.isEmpty()) {
-                out = render(stack);
+                byte[] flat = flatTexture(stack.getItem());
+                out = flat != null ? flat : render(stack);
             }
         } catch (RuntimeException | IOException e) {
             LOG.warn("[web] icône {} non rendue", key, e);
@@ -115,6 +116,58 @@ public final class ItemIcons {
         }
         PNGS.put(key, out);
         return out;
+    }
+
+    /**
+     * Texture à plat de l'objet, lue dans ses modèles JSON (parents suivis) : fiable là où le rendu hors écran rend 0 pixel.
+     * Rend {@code null} si aucune texture simple n'est trouvée.
+     */
+    @Nullable
+    static byte[] flatTexture(Item item) {
+        var key = ForgeRegistries.ITEMS.getKey(item);
+        if (key == null) {
+            return null;
+        }
+        var rm = Minecraft.getInstance().getResourceManager();
+        java.util.Map<String, String> textures = new java.util.HashMap<>();
+        String model = key.getNamespace() + ":item/" + key.getPath();
+        for (int depth = 0; depth < 6 && model != null; depth++) {
+            ResourceLocation loc = new ResourceLocation(model);
+            var res = rm.getResource(new ResourceLocation(loc.getNamespace(), "models/" + loc.getPath() + ".json"));
+            if (res.isEmpty()) {
+                break;
+            }
+            try (var in = res.get().open(); var rd = new java.io.InputStreamReader(in, StandardCharsets.UTF_8)) {
+                var json = net.minecraft.util.GsonHelper.parse(rd);
+                if (json.has("textures")) {
+                    for (var e : json.getAsJsonObject("textures").entrySet()) {
+                        textures.putIfAbsent(e.getKey(), e.getValue().getAsString());
+                    }
+                }
+                model = json.has("parent") ? json.get("parent").getAsString() : null;
+            } catch (IOException | RuntimeException e) {
+                return null;
+            }
+        }
+        for (String k : new String[]{"layer0", "all", "front", "top", "side", "particle"}) {
+            String t = textures.get(k);
+            for (int i = 0; t != null && t.startsWith("#") && i < 4; i++) {
+                t = textures.get(t.substring(1));
+            }
+            if (t == null || t.startsWith("#")) {
+                continue;
+            }
+            ResourceLocation tl = new ResourceLocation(t);
+            var png = rm.getResource(new ResourceLocation(tl.getNamespace(), "textures/" + tl.getPath() + ".png"));
+            if (png.isPresent()) {
+                try (var in = png.get().open()) {
+                    return in.readAllBytes();
+                } catch (IOException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     private static byte[] render(ItemStack stack) throws IOException {

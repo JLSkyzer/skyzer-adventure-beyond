@@ -34,3 +34,5 @@ run-film/
 run-film-*.log
 captures/
 run-gametest-out.log
+
+run-*.log

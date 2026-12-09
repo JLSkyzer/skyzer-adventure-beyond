@@ -5,15 +5,15 @@
 #depositAll { position: absolute; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
 #msg { position: absolute; left: 6px; right: 6px; top: 70px; font-size: 10px; color: var(--seve-light); text-align: center; line-height: 1.2; }
 #msg.err { color: var(--error); }
-#side { position: absolute; width: 212px; padding: 10px 12px; font-size: 11px; }
-#side label { display: block; margin: 4px 0 2px; color: var(--text); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+#side { position: absolute; width: 212px; padding: 14px 16px 16px; font-size: 11px; }
+#side label { display: block; margin: 8px 0 4px; color: var(--text); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 #side .kit-input { width: 100%; font-size: 12px; padding: 4px 6px; }
 #side .kit-tabs .tab { padding: 4px 8px; font-size: 11px; }
-#side .kit-btn { padding: 4px 10px; font-size: 11px; margin-top: 6px; }
+#side .kit-btn { padding: 4px 12px; font-size: 11px; margin-top: 10px; }
 .pane[hidden] { display: none; }
-.quick { display: flex; gap: 4px; margin-top: 4px; }
+.quick { display: flex; gap: 6px; margin-top: 10px; }
 .quick .kit-btn { margin: 0; padding: 2px 6px; font-size: 10px; }
-.coins { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; }
+.coins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 4px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 .coins .c { display: flex; align-items: center; gap: 2px; font-size: 10px; color: var(--text); min-width: 56px; }
 .coins .kit-icon { width: 16px; height: 16px; }
 #taxNote { margin-top: 6px; font-size: 10px; color: var(--text); min-height: 14px; }

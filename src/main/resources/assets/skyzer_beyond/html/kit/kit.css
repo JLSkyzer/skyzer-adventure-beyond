@@ -48,7 +48,9 @@ body { width: 100vw; height: 100vh; position: relative; }
 .kit-error { color: var(--error); }
 
 /* Zone de cases réelles (écrans hybrides) : le jeu dessine les cases, la page laisse le cadre transparent. */
-.kit-zone { position: absolute; border: 1px solid rgba(201, 133, 10, .25); background: transparent; pointer-events: none; }
+.kit-zone { position: absolute; box-sizing: border-box; border: 1px solid #2c3850; pointer-events: none;
+  background: linear-gradient(to right, rgba(44, 56, 80, .9) 1px, transparent 1px) 0 0 / 18px 18px,
+              linear-gradient(to bottom, rgba(44, 56, 80, .9) 1px, transparent 1px) 0 0 / 18px 18px, rgba(8, 12, 20, .6); }
 
 /* ---- Pages pures : espace de conception 960 x 540, aération, défilement discret ---- */
 ::-webkit-scrollbar { width: 6px; height: 0; background: transparent; }

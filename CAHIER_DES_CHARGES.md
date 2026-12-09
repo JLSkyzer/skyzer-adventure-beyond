@@ -58,9 +58,10 @@
   (ex. préfixe ou titre par joueur), proprement, dans son dépôt (`D:\Mods Minecraft\erinium_rank_renewed`,
   ses propres `CLAUDE.md` et conventions), avec une version mineure et une republication sur
   `maven.eriniumlab.com`.
-- **Comptoir sans staff (solo, serveur neuf)** : **question ouverte**, Killian donnera sa réponse plus tard.
-  Piste proposée : un Comptoir « endormi » dans les Ruines skyzéennes (§14 ter), que le joueur réactive. En
-  attendant sa décision, un opérateur peut se donner le bloc ; ne pas coder de génération automatique.
+- **Comptoir sans staff (solo, serveur neuf)** [décidé le 2026-12-09] : réglé par le **spawn**, posé
+  automatiquement dans tout monde (§14 quater). Il contient le Comptoir et 4 Bornes : chaque monde a donc son
+  Comptoir dès la création, sans staff. Si le spawn est désactivé dans la config, un opérateur pose le Comptoir
+  lui-même. Pas de Comptoir « endormi » dans les ruines.
 - **Interfaces** [décidé] : **tous les écrans du mod passent par MCEF** (navigateur Chromium dans le jeu), sans
   repli natif ; voir §14 bis.
 - **Contenu de monde** [décidé] : le mod n'est pas qu'un mod de systèmes. Il ajoute ressources, Ruines,
@@ -709,7 +710,6 @@ Modèles, textures et animations : Blockbench, par l'agent (§0.2 bis) ; entité
   (leviers, plaques, portes à Sève cristallisée) [proposé].
 - Un **grand complexe par famille** abrite l'**arène de son Gardien** (rare, unique par région). Un objet du
   Codex (« Boussole de résonance ») indique la direction de l'arène la plus proche.
-- Piste pour la question ouverte du Comptoir en solo : Comptoir et Borne « endormis » dans les ruines.
 - Cohabitation avec les nombreux mods de structures du pack (When Dungeons Arise, Dungeons Enhanced, YUNG's,
   Explorify…) : espacement suffisant, pas de chevauchement (`exclusion_zone`), coût de génération mesuré.
 

@@ -926,9 +926,41 @@ synchronisé pour que les autres joueurs voient la même chose.
   structure. Ces fichiers appartiennent aux auteurs des mods : **jamais commités ni publiés**.
 
 ### Le spawn [décidé]
-- À la **création de tout monde** (solo ou serveur), le mod pose le **spawn** au centre de la carte (0, 0,
-  hauteur du terrain), avec adaptation au terrain, et y place le point de réapparition du monde. Une seule fois
-  par monde (état mémorisé). Config : activer/désactiver, coordonnées, `.schem` utilisé.
+- À la **création de tout monde** (solo ou serveur), le mod pose le **spawn** au plus près du centre de la carte,
+  avec adaptation au terrain, et y place le point de réapparition du monde. Une seule fois par monde (état
+  mémorisé). Config : activer/désactiver, centre de recherche (défaut 0, 0), `.schem` utilisé.
+
+#### Choix de l'emplacement et adaptation au terrain du spawn [décidé le 2026-12-09]
+1. **Recherche de l'emplacement** : on cherche l'endroit valable **le plus proche du centre** [décidé], en
+   spirale autour de (0, 0) par pas de 16 blocs, jusqu'à un rayon de **512 blocs** (configurable). Le terrain
+   est évalué **sans générer les chunks** (`ChunkGenerator.getBaseHeight(..., WORLD_SURFACE_WG, ...)` et la
+   source de biomes), sur une grille d'échantillons couvrant l'emprise (133 × 133) plus la couronne de
+   transition. Un emplacement est valable si :
+   - aucun échantillon n'est dans un biome océan, rivière ou plage profonde (tags `is_ocean`, `is_river`,
+     `is_deep_ocean`), ni sous le niveau de la mer ;
+   - le **dénivelé** sous l'emprise (écart entre les quantiles 10 % et 90 % des hauteurs) est au plus de
+     **12 blocs** (configurable) ;
+   - aucun départ de structure vanilla ou moddée majeure (village, avant-poste, manoir…) n'est dans l'emprise
+     plus la marge de protection [proposé].
+   Si rien n'est valable dans le rayon, on prend l'emplacement **le moins mauvais** (dénivelé minimal, hors
+   eau si possible), avec un avertissement dans le log. Les coordonnées retenues sont mémorisées et affichées
+   par `/skz spawn info`.
+2. **Hauteur de pose** = la **médiane** des hauteurs du terrain sous l'emprise, jamais la hauteur d'un point
+   isolé. Le sol du spawn (y = 0 du `.schem`, voir `CONCEPTION.md`) est posé à cette hauteur.
+3. **Sous la structure** : si le terrain est plus bas que les 6 couches de fondation, remplir jusqu'au sol
+   naturel (pierre, puis les blocs de surface du biome en dessus) ; aucune caverne ouverte ne doit déboucher
+   sous le spawn (combler les vides dans l'emprise jusqu'à 16 blocs sous le sol).
+4. **Au-dessus** : l'air du `.schem` dégage tout dans l'octogone ; le `structure_void` ne touche à rien.
+5. **Couronne de transition** de **24 blocs** (configurable) autour de l'enceinte : le terrain y est remodelé en
+   pente douce entre la hauteur du spawn (au pied du mur) et la hauteur naturelle (au bord extérieur de la
+   couronne), avec une courbe adoucie (pas de marches de plus d'un bloc entre colonnes voisines) ; remblai avec
+   les blocs de surface et de sous-surface du biome, déblai en retirant les colonnes en trop, végétation
+   coupée proprement (pas d'arbre flottant, pas de feuilles orphelines). Les quatre avenues se prolongent par un
+   chemin (`dirt_path`) jusqu'au bord de la couronne.
+6. **Exécution** : chunks de l'emprise et de la couronne générés puis posés **avant** l'entrée du premier joueur
+   (écran de chargement du monde en solo, démarrage du serveur en multijoueur), répartis sur plusieurs ticks si
+   besoin ; l'état « spawn posé » n'est écrit qu'une fois la pose complète (reprise propre après un crash).
+   La zone protégée (emprise + 32 blocs) couvre aussi la couronne.
 - Le `.schem` du spawn est **conçu et validé par Killian** : `structures/spawn/` dans ce dossier projet
   (fichier `.schem` + notes de conception). Ne pas le redessiner ; le mod le charge depuis ses ressources.
 - **Zone protégée** = l'emprise du spawn **plus une marge** autour (défaut : emprise + 32 blocs [proposé],
@@ -1127,8 +1159,11 @@ gratuit / jour, 1 Messager par terminal.
     avant/après sur une même zone).
 
 **Spawn et structures**
-55. Nouveau monde solo et nouveau serveur : le spawn apparaît au centre, raccordé au terrain sans falaise ni
-    trou, et le joueur y réapparaît.
+55. Nouveau monde solo et nouveau serveur : le spawn apparaît au plus près du centre, raccordé au terrain sans
+    falaise ni trou, et le joueur y réapparaît. Testé sur au moins : une graine plate, une graine vallonnée
+    (collines au centre), une graine où (0, 0) est en océan (le spawn est déplacé sur la terre la plus proche),
+    et une graine montagneuse (emplacement le moins mauvais + avertissement si rien n'est valable). Vérifier :
+    pas de marche de plus d'un bloc dans la couronne, pas de caverne sous le spawn, avenues prolongées.
 56. Dans la zone : coup d'épée entre joueurs sans effet, cassage et pose refusés (y compris par un déployeur
     Create), TNT et creeper sans dégâts, aucun mob hostile n'y apparaît ni n'y entre ; un admin avec
     `skyzer_beyond.spawn.bypass` construit librement.

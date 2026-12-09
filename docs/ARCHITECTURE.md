@@ -67,6 +67,9 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   `XxxConfig.define(ForgeConfigSpec.Builder b)` de chaque système. Chaque `XxxConfig` ouvre sa section
   (`b.push("<système>")`), y met **toujours** `enabled` (`BooleanValue`), puis `b.pop()`.
 - `core.config.SkyzerClientConfig` : idem, type `CLIENT` (`skyzer_beyond-client.toml`).
+- Fichiers d'exemple : `src/main/resources/defaults/skyzer_beyond/<chemin>` listés dans
+  `defaults/skyzer_beyond/index.txt` ; `DataDir.installDefaults()` les copie dans `config/skyzer_beyond/` sans jamais
+  écraser. Chaque plan y dépose ses exemples.
 - Données JSON éditables : `core.config.DataDir.root()` → `FMLPaths.CONFIGDIR/skyzer_beyond/` ;
   `DataDir.of(String system)` → sous-dossier (créé à la demande).
 
@@ -74,7 +77,8 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
 - `core.registry.ModRegistries` : `DeferredRegister` publics statiques `BLOCKS`, `ITEMS`, `BLOCK_ENTITIES`,
   `ENTITY_TYPES`, `MENUS`, `RECIPE_TYPES`, `RECIPE_SERIALIZERS`, `SOUNDS`, `CREATIVE_TABS`, `LOOT_MODIFIERS`
   (`ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS`), `STRUCTURE_TYPES`, `STRUCTURE_PIECES`, `FEATURES`,
-  `CHUNK_GENERATORS` (`Registries.CHUNK_GENERATOR`), `PARTICLES`, `FLUIDS`, `FLUID_TYPES` ;
+  `CHUNK_GENERATORS` (`Registries.CHUNK_GENERATOR`), `BIOME_SOURCES` (`Registries.BIOME_SOURCE`, consommé par M17),
+  `PARTICLES`, `FLUIDS`, `FLUID_TYPES` ;
   `static void register(IEventBus modBus)`.
 - Chaque système déclare ses objets dans `XxxContent` (champs `RegistryObject<…>` statiques) et force le chargement
   de la classe depuis `XxxSetup.init`.
@@ -94,6 +98,8 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   `static boolean between(long v, long min, long max)`, `static boolean shortString(String s, int max)`,
   `static boolean realPlayer(Player p)` (faux si `FakePlayer`, si `connection == null`, ou faux joueur de Create /
   Mekanism, cf. note BDC du déployeur de Create).
+- Envoi : `PacketRegistrar.send(ServerPlayer, M)`, `sendToServer(M)` ; `Guard.near(ServerPlayer, ResourceKey<Level>, BlockPos, double)`
+  (surcharge avec dimension).
 - Montants et quantités jamais dans une `DataSlot` (16 bits signés) : paquets dédiés.
 
 ### 3.4 Persistance — plan M0a
@@ -104,9 +110,16 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   `JsonFiles.write(Path, Codec<T>, T)` passe par `AtomicFiles`.
 - `core.persistence.WorldPaths.root(MinecraftServer)` → `<monde>/skyzer_beyond/` ; `WorldPaths.of(server, system)`.
 - `core.persistence.SkyzerData.get(MinecraftServer server, String name, Function<CompoundTag, T> load, Supplier<T> create)`
-  avec `T extends SavedData` : stockage de l'Overworld, nom `skyzer_beyond_<name>`.
-- `core.persistence.SaveOnStop` : à `ServerStoppingEvent`, force l'écriture des `SavedData` du mod et vide les
-  journaux asynchrones.
+  avec `T extends SavedData` (`name` `[a-z0-9_]{1,48}`) : **stockage maison sous `<monde>/skyzer_beyond/<name>.dat`**
+  [proposé, M0a écart E12] (§15), et non dans `<monde>/data/` : NBT compressé `{DataVersion, data}` écrit par
+  `SkyzerDataFiles` (temporaire dans le même dossier puis renommage atomique, §16) ; fichier illisible renommé
+  `<name>.dat.illisible-<date>`, jamais écrasé. `SkyzerData.saveAll(MinecraftServer)` écrit les données sales sur
+  `LevelEvent.Save` de l'Overworld (même instant que la sauvegarde du jeu, jamais dans le tick). Un plan qui écrit
+  « `SavedData` `skyzer_beyond_<name>` » désigne le fichier `<monde>/skyzer_beyond/<name>.dat` ; le code consommateur
+  ne change pas (`get`, `setDirty()`).
+- `core.persistence.SaveOnStop` : à `ServerStoppingEvent`, marque les `SavedData` du mod à sauvegarder pour la
+  dernière sauvegarde du jeu (sans forcer d'écriture anticipée) et vide les journaux ; les ferme à
+  `ServerStoppedEvent`. Une `SavedData` doit donc être cohérente à tout instant.
 - Règle (§5.5) : objets en transit **uniquement** dans une `SavedData` ; jamais d'état disque intermédiaire où un
   objet ou de l'argent existe deux fois. Une opération argent + objets s'exécute entièrement dans un même appel sur
   le thread serveur.
@@ -122,6 +135,10 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
 - `core.permission.SkyzerPermissions` : toutes les `PermissionKey` du mod, enregistrées par
   `PermissionKeys.register` ; chaque plan y ajoute les siennes.
 
+### 3.5 bis Commande `/skz` — plan M0a
+- `core.command.SkzRoot.literal()` → `Commands.literal("skz")` sans `requires`, créée une seule fois. Chaque plan
+  ajoute ses sous-commandes dans son propre `RegisterCommandsEvent` ; nœud `skyzer_beyond.command.skz.<sous-commande>`.
+
 ### 3.6 Texte — plan M0a
 - `core.text.Texts.tr(String key, Object... args)` → `MutableComponent` (clé `skyzer_beyond.<key>`).
 - `core.text.Formats.duration(long millis)`, `Formats.approxPos(BlockPos p, int grid)` (arrondi à `grid`, 16 pour
@@ -135,7 +152,8 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
 
 ### 3.8 Propriété des blocs protégés — plan M0a (§9.6)
 - `protection.OwnedBlockEntity` (classe abstraite, `BlockEntity`) : `UUID owner()`, `String ownerName()`,
-  `void setOwner(ServerPlayer)`, NBT `Owner`/`OwnerName`.
+  `void setOwner(ServerPlayer)`, NBT `Owner`/`OwnerName`. Points d'extension de `ProtectedBlock` : `staffOnly()`,
+  `canDismantle(...)`, `dismantleDrop(...)`, `onDismantle(...)`.
 - `protection.ProtectedBlock` (classe abstraite, `BaseEntityBlock`) : dureté **-1** (incassable pour tous, machines,
   foreuses et déployeurs compris, car ils refusent les blocs de dureté négative), résistance aux explosions
   `3_600_000`, `PushReaction.BLOCK`. **Démontage** : clic gauche accroupi par le propriétaire ou le staff
@@ -143,12 +161,15 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   Borne, terminaux, Étal, Relais postal, Vigie, et (staff seulement) Comptoir et blocs du spawn.
 - `protection.Ownership.canManage(ServerPlayer p, OwnedBlockEntity be)` → propriétaire ou `Perms.isStaff`.
 - Les explosions ne détruisent jamais un `ProtectedBlock` (filtre `ExplosionEvent.Detonate` en plus de la résistance).
+- Pose réservée au staff : **un seul mécanisme**, `ProtectedBlock.getStateForPlacement` qui rend `null` si `staffOnly()`
+  et que le poseur n'est pas staff (M0a). Aucun `StaffOnlyBlockItem` ni permission de pose dédiée (M4, M8, M12bis).
 
 ### 3.9 Courrier (cœur du Relais postal) — plan M0a (§9.5)
-- `mail.MailService.get(MinecraftServer)` (`SavedData` `skyzer_beyond_mail`) :
+- `mail.MailService.get(MinecraftServer)` (`SavedData` `mail`, fichier `<monde>/skyzer_beyond/mail.dat`) :
   - `void deliver(UUID to, Mail mail)` ;
   - `List<Mail> inbox(UUID owner)` ; `Optional<Mail> take(UUID owner, UUID mailId)` (retire le courrier) ;
-  - `int unread(UUID owner)`.
+  - `int unread(UUID owner)`, `markRead(UUID owner, UUID mailId)` ; notification du courrier à la connexion (M0a).
+  - Ajouts de **M6** (même classe) : `takeItem`, `takeCents`, `delete`, `get`, `canAcceptMessage` (signatures : plan M6).
 - `mail.Mail` (record) : `UUID id`, `long createdAt`, `MailKind kind` (`MESSAGE`, `ORDER`, `DELIVERY`,
   `TERMINAL_LOST`, `REWARD`, `SALE_NOTICE`, `SYSTEM`), `String senderName`, `Component subject`, `String body`,
   `List<ItemStack> items`, `long cents` (argent joint, versé au retrait).
@@ -161,6 +182,7 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   configurables, plan M8 les remplit), écoute `ReputationChangedEvent` (bus Forge).
 - `core.progress.ActProvider` : `static int currentAct(MinecraftServer, UUID player)` → 1 par défaut ; le plan M7
   l'alimente via `ActProvider.setSource(BiFunction<MinecraftServer, UUID, Integer>)`.
+- `core.progress.ReputationChangedEvent` et `ReputationTiers` (paliers par défaut) : M0a ; M8 remplit les paliers.
 
 ### 3.11 Économie — plan M2 (§5)
 - `economy.Money` : `static String format(long cents, Locale locale)` (`1 234,50 ⟡` / `1,234.50 ⟡`),
@@ -174,25 +196,53 @@ Les signatures ci-dessous sont **obligatoires**. « Plan » = le plan qui les cr
   - `TxResult transfer(UUID from, UUID to, long cents, TxType type, String ref)` ;
   - `TxResult destroy(UUID from, long cents, TxType type, String ref)` — puits de monnaie (frais, taxes) ;
   - chaque variation écrit une ligne du journal des transactions (§5.4).
+- `Kit.money` (format monétaire dans les pages, `kit.js`) : ajouté par M2.
 - `economy.TxResult` (record) : `boolean ok`, `long balanceAfter`, `Component error`.
 - `economy.Currency` : objets monnaie (pièces et billets), `static long valueOf(ItemStack)`,
   `static List<ItemStack> change(long cents)` (coupures optimales).
 - Récompenses génériques : `economy.reward.Reward` (interface, `Codec` dispatché par `type`),
   `RewardTypes.register(String type, Codec<? extends Reward>)`, `RewardGranter.grant(ServerPlayer, List<Reward>, String ref)`
   (objets → inventaire puis Relais postal si plein, jamais `Inventory.add` en créatif sans contrôle, cf. note BDC).
-  Types fournis par M2 : `item`, `loot_table`, `eclats`, `xp`, `command`. Ajoutés par : M8 `reputation`, `title` ;
-  M9 `codex_fragment`.
+  Types fournis par M2 : `item`, `loot_table`, `eclats`, `xp`, `command`. Ajoutés par : M8 `reputation`, `title`,
+  `cosmetic` ; M9 `codex_fragment` ; M7 `reward_table`.
+  `interface Reward` : `String type()`, `void apply(ServerPlayer player, RewardContext ctx)`, `Component describe(Locale)`,
+  `ItemStack icon()`.
+- Ajouts de M2 (contrat) : `EconomyService.findByName(String) → Optional<UUID>`, `nameOf(UUID) → String`,
+  `touch(ServerPlayer)`, `history(UUID) → List<TxRecord>`, `knownNames() → Collection<String>` ; `Money.MAX_CENTS`,
+  `Money.locale(ServerPlayer)` ; `Currency.representable(long)`.
+- **Livraison d'objets** (propriétaire unique M2) : `economy.reward.ItemDelivery.giveOrMail(ServerPlayer p,
+  List<ItemStack> stacks, MailKind kind, Component subject, String ref) → int` (inventaire avec `instabuild` coupé,
+  reste en un courrier). M6 (`exchange.common.ExchangeDelivery`) et M15 (`LootDelivery`) **délèguent** à cette méthode.
+- `economy.FortuneRanking.top(MinecraftServer, int n) → List<BalanceEntry>` (M2) : données du classement `fortune`,
+  que **M12bis** enregistre (M2 ne nomme jamais `spawn.board`).
 
 ### 3.12 Écrans MCEF — plans M0b (socle) et chaque système (pages)
 Commun (pas de classe client) :
-- `web.WebScreens` : ids d'écran (`String`, ex. `"sceau"`, `"comptoir"`).
+- `web.WebScreens.declare(String id, String... i18nPrefixes)` (id `[a-z0-9_]{1,32}`, appelé dans chaque `XxxSetup`
+  avec des **littéraux**) : chaque écran déclare les préfixes de clés (complets, finissant par « . », ex.
+  `"skyzer_beyond.book."`) que sa page reçoit ; une seconde déclaration du même id ajoute ses préfixes ;
+  `isDeclared(String id)` ; `WebScreens.i18nPrefixes(String id) : List<String>` = `skyzer_beyond.web.kit.`,
+  `skyzer_beyond.web.<id>.` puis les préfixes déclarés. Chaque plan qui ajoute un écran déclare ses préfixes.
+- `WebActionRouter.registerOpen(String screen, BiConsumer<ServerPlayer, JsonObject>)` ; une action n'est acceptée que
+  pour l'écran ouvert par ce joueur (`web.WebSessions.current(p)`, `pos(p)`) ; préfixe d'action `kit:` réservé ;
+  limites : action ≤ 32 768 caractères, état ≤ 262 144, 20 actions/s/joueur.
+- `web.WebJson.item(ItemStack)` (`$item`) et `WebJson.text(Component)` (`$text`), résolus côté client.
 - `web.WebActionRouter.register(String screen, String action, WebActionHandler h)` ;
   `WebActionHandler.handle(ServerPlayer p, JsonObject payload)` — **le serveur décide** ; payload ≤ 32 Kio.
 - Paquets (canal `web`) : `C2SWebAction(screen, action, json)`, `S2CWebOpen(screen, json initial, @Nullable BlockPos)`,
-  `S2CWebState(screen, json)`, `S2CWebClose(screen)`. `web.WebNet.open(ServerPlayer, String screen, JsonObject init, BlockPos pos)`,
-  `WebNet.push(ServerPlayer, String screen, JsonObject state)`.
-- Écrans avec cases : un `AbstractContainerMenu` normal ouvert par `NetworkHooks.openScreen`, et côté client un
-  `client.web.HybridWebScreen<M>`.
+  `S2CWebState(screen, json)`, `S2CWebPatch(screen, json)`, `S2CWebClose(screen)`.
+  `web.WebNet.open(ServerPlayer, String screen, JsonObject init, @Nullable BlockPos pos)`,
+  `WebNet.push(ServerPlayer, String screen, JsonObject state)`, `WebNet.patch(ServerPlayer, String screen, JsonObject mergePatch)`,
+  `WebNet.close(ServerPlayer, String screen)`, `WebNet.openMenu(...)` (écran avec cases).
+- **Différences (§16)** : règle — **un état complet à l'ouverture** (`open` / `openMenu`), **des patches ensuite**
+  (`WebNet.patch` → `S2CWebPatch`, JSON Merge Patch RFC 7386 : `null` supprime une clé, tableaux remplacés) ;
+  `push` (état complet) seulement quand l'essentiel de l'état change. Fusion Java `web.WebJsonMergePatch.apply`
+  (test JUnit `WebJsonMergePatchTest` : fusion, suppression par `null`, tableaux remplacés) ; côté page
+  `Kit.onPatch(fn)` et `Kit._applyPatch(state, patch)` (même algorithme).
+- Écrans avec cases : le menu (`AbstractContainerMenu`) implémente `web.HybridMenu { String webScreen(); int panelWidth();
+  int panelHeight(); List<WebSlotZone> zones(); }`, `record WebSlotZone(String id, int x, int y, int columns, int rows)` ;
+  côté client `client.web.HybridWebScreen<M extends AbstractContainerMenu & HybridMenu>` ;
+  `client.web.WebScreenRegistry.register(String screen, WebScreenFactory f)` (défaut `PageWebScreen`).
 Client :
 - `client.web.WebView` (interface sans type MCEF), `client.web.mcef.McefWebView` (seule implémentation),
   `client.web.WebAvailability.isReady()`.
@@ -202,14 +252,39 @@ Client :
 - `client.web.WebPages` (schéma `mod://skyzer_beyond/` → `assets/skyzer_beyond/html/`, refuse tout le reste),
   `client.web.WebScript.call(String function, JsonElement arg)` (JSON échappé, jamais de concaténation),
   `client.web.ItemIcons` (`mod://skyzer_beyond/icon/<namespace>/<path>[?nbt=<hash>]` → PNG mis en cache),
-  `client.web.WebI18n` (chaînes du fichier `lang` envoyées à la page).
-- Kit de pages : `assets/skyzer_beyond/html/kit/` (`kit.css`, `kit.js`, police Cinzel OFL) ; chaque écran a son
-  dossier `html/<screen>/`.
+  `client.web.WebI18n.select(String screen)` : chaînes du fichier `lang` envoyées à la page = `skyzer_beyond.web.kit.*`
+  + `skyzer_beyond.web.<screen>.*` + les préfixes déclarés par `WebScreens.declare`, rien d'autre.
+- Garde : `WebResourcesTest` (M0b) vérifie que toute clé référencée par une page (attributs `data-i18n` et appels
+  `t('…')` de ses `.html`/`.js`) est couverte par un préfixe envoyé à cet écran et existe dans `en_us.json` et `fr_fr.json`.
+- Réglages client : écran MCEF `settings` (client seul, sans serveur) ; `client.web.settings.ClientSettings.register(String id,
+  ForgeConfigSpec.BooleanValue, String labelKey)` et `register(String id, ForgeConfigSpec.DoubleValue, double min, double max,
+  double step, String labelKey)`. Inscrits : `web.scale` (M0b), `screens.loadingAnimations`, `screens.f3Cards` (M10).
+  Ouverture : touche `key.skyzer_beyond.settings` (non assignée par défaut) et bouton « Config » de la liste des mods.
+- Kit de pages : `assets/skyzer_beyond/html/kit/` (`kit.css`, `kit.js`, police Cinzel OFL, `avatar.js`, `frames.css`) ;
+  chaque écran a son dossier `html/<screen>/`.
+- Avatars (M0b) : route `mod://skyzer_beyond/avatar/<32 hex>.png` (`client.web.WebPages.Route.Avatar(UUID)`, permise par
+  `WebPages.isAllowed`, servie par `SkyzerSchemeFactory` → `client.web.mcef.AvatarResourceHandler`) ; l'image vient d'un
+  fournisseur enregistrable `client.web.WebAvatars.setProvider(Function<UUID, byte[]>)` (PNG transparent sans fournisseur),
+  fourni par **M8** : `client.profile.AvatarIcons.png(UUID)`. Pages : `kit/avatar.js` (`Kit.renderAvatar({uuid, frame, name},
+  size)` : uuid validé `[0-9a-f]{32}`, DOM par `createElement`, classe de cadre seulement si elle est dans
+  `Kit.AVATAR_FRAMES`) et `kit/frames.css` (`.avatar-frame`, `img.avatar`, une règle `.frame-<id>` par cadre, ajoutée par M8).
 - Si MCEF n'est pas prêt : `client.web.WebUnavailableScreen` (message natif minimal, §14 bis).
 
 ### 3.13 Livre des Chroniques (hub) — plan M7
 - `chronicles.book.BookTabs.register(String id, String screen, int order)` : onglet du livre (Chroniques, Contrats
   M8, Ordres M6, Codex M9, Annuaire M6, Courrier M6, Connexion M9). Le livre est l'écran MCEF `book`.
+- Ajouts M7 : `record BookTab(String id, String screen, int order)`, `static List<BookTab> tabs()`,
+  `static void openTab(ServerPlayer, String id)`, `static JsonObject decorate(ServerPlayer, String screen, JsonObject init)`,
+  `static BiConsumer<ServerPlayer, JsonObject> pageOpener(String screen)`. Un onglet s'ouvre par l'action réservée
+  `kit:open` → ouvreur `WebActionRouter.registerOpen` du système propriétaire de l'écran.
+- Ordres des onglets : chronicles 0, contracts 10, codex 20, orders 30, etals 50, mail 60, daily 70.
+- Règle : **tout écran qui affiche la barre `BookTabs` déclare le préfixe `skyzer_beyond.book.tab.`** dans son
+  `WebScreens.declare(...)` (libellés des onglets ; garde `WebResourcesTest`).
+- Autres contrats M7 : `chronicles.model.LocalizedText` (texte bilingue des données, consommé par M8, M9, M14, M15,
+  M17 ; distinct de `shop.catalog.CatalogText` de M4), `client.toast.SkyzerToast.show(SkyzerToast.Kind, Component,
+  Component, ItemStack)` (client seulement ; `Kind` : `QUEST`, `CONTRACT`, `CODEX`, `DAILY`),
+  `ChroniclesService.completeCommandObjective(ServerPlayer, String questId, String objectiveId)`,
+  `ChronicleRepository.reload()` → `LoadReport`.
 
 ### 3.14 Zones protégées — plan M12bis (§14 quater)
 - `protection.zone.ZoneService.get(MinecraftServer)` : `Optional<Zone> at(ResourceKey<Level> dim, BlockPos pos)`,
@@ -218,6 +293,7 @@ Client :
 - `ZoneFlag` : `NO_PVP`, `NO_BUILD`, `NO_EXPLOSION`, `NO_FIRE_SPREAD`, `NO_FLUID_INFLOW`, `NO_HOSTILE_SPAWN`,
   `REPEL_HOSTILES`, `NO_HOSTILE_TARGET`, `STOP_PROJECTILES`, `NO_CLAIM`, `NO_ETAL`.
 - Contournement : `skyzer_beyond.spawn.bypass` (sauf `NO_ETAL`, jamais contournable).
+- M6 refuse l'Étal dans **toute** zone (`at(dim, pos).isPresent()`, cahier §9.2).
 
 ### 3.15 Structures `.schem` — plan M12bis
 - `schem.SchemReader.read(InputStream in)` → `SchemFile` (Sponge v2 et v3).
@@ -228,6 +304,12 @@ Client :
 - `schem.PlaceSettings` : `Rotation`, `Mirror`, `TerrainMode` (`BURIED`, `BEARD`, `ENCAPSULATED`, `NONE`),
   `Map<BlockPos, Consumer<ServerLevel>> markers` (remplacement des lodestones).
 - `schem.SchemStructure` : type de structure de génération qui pose un ou plusieurs `.schem` (`data/.../worldgen`).
+- Marqueurs nommés : `schem.SchemMarkers.register(String type, SchemMarkerHandler h)` (un second `register` du même type lève `IllegalStateException`), `SchemMarkers.isRegistered(String type) : boolean`,
+  `interface SchemMarkerHandler { void apply(WorldGenLevel, BlockPos worldPos, Rotation, CompoundTag data, RandomSource); }`
+  (métadonnées `SkyzerMarqueurs` du `.schem`). Poignées : M13 `loot_chest`, `sentinel` ; M15 `arena_core`.
+- Fichiers : `assets/skyzer_beyond/schem/<nom>.schem` (sous-dossiers `ruins/`, `moon/`, `city/`), surcharge possible
+  dans `config/skyzer_beyond/schem/` (`SchemLibrary.get`). Outil Python partagé (propriétaire **M13** Tâche 5) :
+  `structures/outils_communs/rendu_lib.py` + `structures/spawn/outils/rendu.py --gen <module>`.
 - Bloc absent → bloc de repli configurable + un seul avertissement par id (§14 quater).
 
 ### 3.16 Événements du monde, classements, rumeurs — plan M12bis
@@ -236,21 +318,71 @@ Client :
   `WorldEventRegistry.statuses()` pour le Pylône et les rumeurs ; `/skz event start <id>`. Types fournis par M16
   (`meteor_shower`) et M17 (`frost_storm`, `resonance`).
 - `spawn.board.Leaderboards.register(String id, LeaderboardProvider p)` ; `LeaderboardProvider.top(MinecraftServer, int n)`
-  → `List<LeaderboardEntry(UUID, String name, long value)>`. Fournis par : M2 `fortune`, M8 `contracts_week`,
-  `contracts_total`, M15 `guardian_<id>` (premiers vainqueurs), M17 `final_boss`.
-- `spawn.tavern.RumorSources.register(RumorSource s)` ; fournis par M13 (ruine la plus proche), M15 (Gardien
-  invaincu), M12bis (prochain événement).
+  → `List<LeaderboardEntry(UUID, String name, long value)>`. `Leaderboards.register(String, LeaderboardProvider,
+  ValueFormat)` avec `spawn.board.Leaderboards.ValueFormat { NUMBER, MONEY, DATE }` (imbriquée ; forme à deux
+  arguments = `NUMBER`). Enregistrés par : M12bis `fortune` (`MONEY`, données de `economy.FortuneRanking`), M8
+  `contracts_week`, `contracts_total` (`NUMBER`), M15 `guardian_<ordre>` (`DATE`), M17 `final_boss` (`DATE`).
+- `spawn.tavern.RumorSources.register(RumorSource s)`, `interface RumorSource { String id(); List<Rumor>
+  rumors(ServerLevel spawnLevel, BlockPos boardPos, RandomSource random); }` ; fournis par M13 (ruine la plus proche),
+  M15 (Gardien invaincu), M12bis (prochain événement).
+- Page d'accueil (M12bis) : bouton « Entrer dans l'Acte I » = `kit:open {"screen":"book"}`, affiché seulement si
+  `WebScreens.isDeclared("book")` ; ouverture à `sceau.SceauAuthenticatedEvent`.
 
 ### 3.17 Contenu du monde — plans M13 à M17
 - `world.SkyzerMaterials` (M13) : Sève cristallisée, Fusionite (minerai, brute, raffinée), tags `forge:ores/…`,
   `forge:gems/…`, `forge:raw_materials/…`, `forge:ingots/…`.
-- `world.entity.SkyzerGeoEntity` (M13) : base GeckoLib commune ; IA sans recherche de chemin à chaque tick.
-- `world.guardian.GuardianFight` (M15) : participants, mise à l'échelle par joueurs proches, butin par participant ;
-  réutilisé par mini-boss (M14), défis de quartier et boss final (M17).
-- `world.CodexHooks` → voir M9 : `codex.CodexItems.fragment(String collection, int index)`.
+- `world.entity.SkyzerGeoEntity` et `world.entity.ai.TickThrottle` : propriétaire **M12bis Tâche 16** (premier plan
+  qui a besoin d'une entité GeckoLib, le Fantôme de la taverne) ; base GeckoLib commune, IA sans recherche de chemin
+  à chaque tick. M13 Tâche 4 vérifie seulement leur présence ; M13 à M17 les étendent.
+- Tags de structures (propriétaire **M13**) : `skyzer_beyond:ruins*`, `skyzer_beyond:guardian_complexes*` ; entités
+  `sentinel_*` ; `public abstract class world.sentinel.SentinelBase extends SkyzerGeoEntity` (M17 l'étend).
+- `world.ruin.RuinPillagedEvent(ServerLevel, RuinKey, ServerPlayer)` (M13) ; `world.ruin.RuinRestoredEvent(ServerLevel,
+  BoundingBox, ResourceLocation, ServerPlayer)` (M14).
+- `world.guardian.GuardianFight` (M15 Tâche 2) : `GuardianFight(LivingEntity boss, FightSettings settings)`,
+  `tick(ServerLevel, BlockPos center)`, `adjustIncomingDamage(DamageSource, float)`, `adjustOutgoingDamage(float)`,
+  `players()`, `participants()`, `List<UUID> finish(ServerLevel)`, `discard()`, `static @Nullable GuardianFight of(Entity)` ;
+  `record FightSettings(Component title, BossEvent.BossBarColor color, double radius, ScalingRule scaling,
+  double minDamageShare, @Nullable ResourceLocation lootTable, BiFunction<ServerPlayer, RandomSource, List<ItemStack>> extraLoot)` ;
+  `record ScalingRule(double hpPerExtraPlayer, double damagePerExtraPlayer, int maxPlayers)` ;
+  `LootDelivery.give(MinecraftServer, UUID, List<ItemStack>, Component)`. Réutilisé par M14 (mini-boss) et M17.
+- `codex.CodexItems.fragment(String collection, int index) → ItemStack` (M9 ; index à partir de **0**). Collections :
+  fichiers `defaults/skyzer_beyond/codex/<id>.json` (format M9), chacune avec 4 familles de récompenses. Règles de butin
+  à fragments : `defaults/skyzer_beyond/codex_loot.json` (M9) — seule la **première** règle qui correspond s'applique,
+  les règles ajoutées par M13 (complexes), M16 (`moon_outpost`), M17 (`city_ruin`) vont **avant** la règle générale.
+- Boussole de Résonance : objet `resonance_compass` et `codex.ResonanceLocator { Optional<GlobalPos> locate(ServerPlayer,
+  ItemStack, String filter); default List<String> filters(); }` + `ResonanceCompass.setLocator(ResonanceLocator)` (M9) ;
+  seul localisateur : `GuardianResonanceLocator` (M15, filtres `all`, `seve`, `engrenage`, `etoiles`).
 - `fusion.FusionRecipe` (M15), type de recette `skyzer_beyond:fusion`, catégorie JEI dans `compat.jei`.
+- Améliorations de Messager (M5) : `messenger.upgrade.MessengerUpgrades.register(Supplier<? extends Item>, UpgradeEffect)`,
+  `record UpgradeEffect(UpgradeKind kind, int level, ToDoubleFunction<UpgradeSettings> amount)`,
+  `enum UpgradeKind { SPEED, CARGO, SWARM, DIM_JUMP }`, `record UpgradeSettings(...)` ; M15 y ajoute les ultimes
+  (niveau 4) via `UltimateUpgrades.register()`.
 - `space.equipment.SpaceEquipment` (M16) : capability joueur (emplacements de l'Équipement spatial),
-  `static Optional<SpaceEquipment> of(Player)`.
+  `static Optional<SpaceEquipment> of(Player)` ; `space.system.SkyzerDimensions` (clés) et
+  `space.equipment.ThermalProtection.coldLevel(Player)` (0-3), consommés par M17.
+- Fusée tier 5 (M16) : **sous-classe** `space.rocket.SkyzerRocket extends Rocket` d'Ad Astra 1.15.21 (+
+  `SkyzerRocketItem extends RocketItem`) : `ROCKET_TO_PROPERTIES` d'Ad Astra est immuable, on ne l'étend pas.
+
+### 3.18 Autres contrats entre plans
+| Contrat | Propriétaire | Consommateurs |
+|---|---|---|
+| `sceau.SceauAuthenticatedEvent(ServerPlayer, boolean sceauActive, boolean isNewAccount, boolean viaSession)` : `getPlayer()`, `sceauActive()`, `isNewAccount()`, `viaSession()` ; posté aussi Sceau inactif. **Seul** signal « joueur réellement entré » (jamais `PlayerLoggedInEvent`) | M1 | M3 (kit de départ), M7, M8, M9 (connexion), M12bis (accueil), M17 |
+| `gametest.TestPlayers.join(GameTestHelper, String)`, `op`, `leaveAll` | M0a | tous ; M3 ajoute `leave(ServerPlayer)`, `systemMessages(ServerPlayer)` |
+| `core.text.LangParityTest` (parité `en_us`/`fr_fr`) | M0a | tous (aucun second test) |
+| `core.command.SkzRoot.literal()` | M0a | tous les `/skz <sous>` |
+| `core.text.Durations` ; `essentials.IgnoreService` ; `PlayerRecords` ; `EriniumCommandMapping` | M3 | M6, M12 |
+| `essentials.teleport.TeleportService.start(ServerPlayer, TeleportTarget, String cooldownKey, boolean cancelOnMove) → boolean`, `record TeleportTarget(ResourceKey<Level>, Vec3, float, float)` | M3 | M12bis (Arche) |
+| `essentials.warp.WarpService` / `Warp` / `WarpScreen.open(p, pos)` ; `essentials.kit.KitService` / `KitScreens.open(p, pos)` | M3 | M12bis |
+| `essentials.world.BroadcastEvent` (`message()`, `senderName()`, `gameTime()`) | M3 | M12bis (Pylône) |
+| `essentials.rtp.ClaimCheck.current().isClaimed(ResourceKey<Level>, ChunkPos)` (FTB Chunks derrière `isLoaded`) | M3 | M16, M17 |
+| `shop.ShopService` (`setBuybackPricer`, `setTrendProvider`, `buybackArticle`, `catalog()`), `BuybackPricer`, `enum Trend`, `TrendProvider`, `Article`, `CartLine` ; `messenger.MessengerService` (`placeOrder`, `ship`, `setCaps`, `statusOf`, `queueSize`, `freeMessengers`, `takePendingDelivery`, `addArrivalListener`, `flightsOf(UUID, long now)` : vols en l'air seulement, jamais null), commande staff `/skz messenger chunks` (aucun chunk forcé), `record TerminalCaps(int messengers, int cargoStacks, double speedMultiplier, int interDimPercent)` | M4 | M5, M10 |
+| `market.LivingMarket implements BuybackPricer, TrendProvider` ; `messenger.auto.TerminalApi` (OC2R) | M5 | M10, M15 |
+| `contracts.ContractService.get(server).summary(UUID) → ContractSummary(int active, int completedToday, int completedWeek)` : **lecture seule** (aucun tirage, rien de marqué dirty) ; `contracts.category.ContractCategory`, `DrawContext`, `ContractDraft`, `ContractCategories.register` ; `TitleService` (`unlock`, `unlocked`, `setActive`, `activeTitle`), `CosmeticService` ; `titles.json` | M8 | M9, M10, M14, M15, M17 |
+| `debug.DebugSummaryProviders` (+ fournisseurs `balance`, `messengers_in_flight`, `contracts_active`) | M10 | — |
+| `web.WebScreen.onPageMessage(String, JsonObject)` (surchargeable), `pagePainted()`, `drawUnpaintedBackground(GuiGraphics)` ; `WebPageHost.painted()`, `WebPageHost.close()` (`kit:close` envoyé seulement si une connexion existe) | M0b | M10 (accueil), M0b (écran `settings`) |
+| `client.web.settings.ClientSettings.register(...)` (réglages client de l'écran `settings`) | M0b | M10 |
+| `exchange.common.ExchangeDelivery` (délègue à `ItemDelivery.giveOrMail`) | M6 | — |
+| `contracts.profile.AvatarJson.of(...)` → `{uuid, frame, name}` (objet lu par `Kit.renderAvatar`) ; `client.profile.AvatarIcons` (`png(UUID)`, enregistré par `WebAvatars.setProvider`) | M8 | M6, M12bis |
 
 ## 4. Répartition entre plans
 
@@ -277,12 +409,22 @@ Client :
 | M16 | `2026-12-09-m16-espace.md` | §14 ter : Équipement spatial, fusée tier 5, système Skyzer, combinaison, lune, stations, météores |
 | M17 | `2026-12-09-m17-cite-figee.md` | §14 ter : Cité Figée, ponts, quartiers, boss final, tempête, Résonance, Contrats de la Cité |
 
-L'ordre d'exécution est libre (§19) sauf dépendances : chaque plan les liste dans son en-tête. M0a et M0b passent
-avant tout le reste.
+L'ordre d'exécution est libre (§19) sauf dépendances : chaque plan les liste dans son en-tête. **Ordre recommandé**
+(aucun plan n'y consomme un contrat d'un plan placé après lui ; une classe partagée a **un** propriétaire, jamais
+« le premier plan exécuté ») :
+
+M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17
+
+Raisons des écarts à l'ordre numérique : M12bis tôt (propriétaire de `SkyzerGeoEntity`, `TickThrottle`, zones,
+classements, `.schem`) ; M7 avant M6 (M6 ouvre ses onglets par `BookTabs`) ; M15 avant M14 (M14 réutilise
+`GuardianFight`). Index détaillé : `docs/superpowers/plans/README.md`.
 
 ## 5. Vérification (commune à tous les plans)
 
 - `./gradlew build` (compile + JUnit + `IsolationTest`) avant chaque commit.
+- **Commit puis `git push origin master` après chaque tâche vérifiée** (dépôt public `origin`,
+  `https://github.com/JLSkyzer/skyzer-adventure-beyond`) : seulement les fichiers de la tâche (`git status` avant),
+  message en français, jamais de secret, de jar ni d'asset extrait d'un autre mod.
 - Logique serveur : GameTests (`./gradlew runGameTestServer`).
 - **Aucun** système n'est « terminé » sans `runServer` (et `runClient` s'il affiche quelque chose) et les critères
   du §18 concernés vérifiés en jeu. Tout lancement de Minecraft suit `docs/LANCER.md` (verrou partagé).

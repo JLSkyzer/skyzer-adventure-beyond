@@ -3,7 +3,7 @@
   // Ni journal, ni formulaire : le mot de passe ne doit laisser aucune trace (Chromium, journaux).
   var $ = function (id) { return document.getElementById(id); };
   var st = { mode: 'login', minLength: 6, busy: false };
-  var deadlineAt = 0;
+  var deadlineAt = 0, focused = false;
 
   function errorText(key) {
     switch (key) {
@@ -31,6 +31,7 @@
     $('error').textContent = s.busy ? Kit.t('sceau.page.computing') : errorText(s.messageKey || '');
     deadlineAt = typeof s.deadlineMillis === 'number' ? Date.now() + s.deadlineMillis : 0;
     tick();
+    if (!focused) { focused = true; $('password').focus(); }
   }
 
   function tick() {

@@ -8,4 +8,9 @@ public interface FilmScenario {
     String id();
 
     List<FilmStep> steps();
+
+    /** Vrai : les étapes commencent dès la connexion (écran Sceau), sans attendre l'entrée dans le monde. */
+    default boolean login() {
+        return false;
+    }
 }

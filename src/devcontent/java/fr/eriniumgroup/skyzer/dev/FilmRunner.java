@@ -39,6 +39,7 @@ public final class FilmRunner {
     private static Phase phase = Phase.TITRE;
     private static FilmCapture capture;
     private static List<FilmStep> steps;
+    private static boolean login;
     private static int index = -1;
     private static boolean actionJouee;
     private static long debutEtape;
@@ -111,6 +112,7 @@ public final class FilmRunner {
                         return;
                     }
                     steps = FilmScenarios.byId(ID).steps();
+                    login = FilmScenarios.byId(ID).login();
                     legende = "Connexion au serveur dédié 127.0.0.1";
                     String adresse = "127.0.0.1:" + System.getProperty("skyzer.film.port", "25565");
                     LOG.info("[film] connexion à {}", adresse);
@@ -120,7 +122,9 @@ public final class FilmRunner {
                 }
             }
             case CONNEXION -> {
-                if (mc.screen instanceof DisconnectedScreen) {
+                if (login) {
+                    phase = Phase.SCENE;
+                } else if (mc.screen instanceof DisconnectedScreen) {
                     echec("connexion refusée : " + mc.screen.getTitle().getString());
                 } else if (mc.level != null && mc.player != null) {
                     phase = Phase.ATTENTE_MONDE;
@@ -144,7 +148,7 @@ public final class FilmRunner {
     }
 
     private static void jouer(Minecraft mc) {
-        if (mc.level == null || mc.player == null) {
+        if (!login && (mc.level == null || mc.player == null)) {
             echec("connexion perdue pendant l'étape " + index);
             return;
         }

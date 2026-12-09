@@ -7,6 +7,7 @@ param(
     [int]$AttenteServeurSec = 420,
     [int]$AttenteClientSec = 900,
     [string]$Pseudo = 'Dev',
+    [string]$SceauToml = '',
     [string[]]$ArgsGradle = @()
 )
 $ErrorActionPreference = 'Stop'
@@ -50,6 +51,13 @@ $ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4
 [System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
 $mondeDossier = Join-Path $serveur $monde
 if (Test-Path $mondeDossier) { Remove-Item -Recurse -Force $mondeDossier }
+# Le Sceau demande un mot de passe à tout client : les films des autres jalons le coupent, ceux du Sceau le règlent.
+$cfg = Join-Path $mondeDossier 'serverconfig'
+New-Item -ItemType Directory -Force $cfg | Out-Null
+if ($Jalon -like 'm1*') {
+    $toml = if ($SceauToml) { $SceauToml } elseif ($Jalon -eq 'm1b') { "[sceau]`n`tsessionHours = 0`n`tlockMinutes = [1, 5, 30]" } else { '' }
+} else { $toml = "[sceau]`n`tenabled = false" }
+Set-Content -Encoding ASCII (Join-Path $cfg 'skyzer_beyond-server.toml') $toml
 $logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"
 $logClient = Join-Path $racine "run-film-client-$Jalon.log"
 

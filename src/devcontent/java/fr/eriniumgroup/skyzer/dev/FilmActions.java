@@ -117,4 +117,24 @@ public final class FilmActions {
     public static boolean screenIs(Minecraft mc, String simpleName) {
         return mc.screen != null && mc.screen.getClass().getSimpleName().equals(simpleName);
     }
+
+    /** Se (re)connecte au serveur du film : quitte le monde courant s'il y en a un. */
+    public static void connect(Minecraft mc) {
+        if (mc.level != null) {
+            mc.level.disconnect();
+            mc.clearLevel(new net.minecraft.client.gui.screens.TitleScreen());
+        }
+        String adresse = "127.0.0.1:" + System.getProperty("skyzer.film.port", "25565");
+        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new net.minecraft.client.gui.screens.TitleScreen(), mc,
+                net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(adresse),
+                new net.minecraft.client.multiplayer.ServerData("film", adresse, false), false);
+    }
+
+    public static String screenName(Minecraft mc) {
+        if (mc.screen == null) {
+            return mc.level == null ? "aucun (hors monde)" : "aucun (en jeu)";
+        }
+        String n = mc.screen.getClass().getSimpleName();
+        return mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ? n + " : " + mc.screen.getTitle().getString() : n;
+    }
 }

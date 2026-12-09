@@ -23,14 +23,16 @@ dans le `.schem`. À la pose, le mod remplace chaque lodestone listée dans `rep
 | `skyzer_beyond:borne` | 4 | Bornes autour du Comptoir |
 | `skyzer_beyond:etal` | 18 | Étals du Marché des Éveillés (quart nord-ouest), emplacements à louer |
 | `skyzer_beyond:tableau_contrats` | 2 | dans le Hall des Ordres et sur la place |
-| `plaque_ordre` | 3 | pied des obélisques Sève / Engrenage / Étoiles |
+| `skyzer_beyond:plaque_ordre` | 3 | pied des obélisques Sève / Engrenage / Étoiles |
 | `skyzer_beyond:pantheon` | 1 | mur des classements face à la place |
 | `skyzer_beyond:autel_recompenses` | 1 | sanctuaire des Jardins de la Sève |
 | `skyzer_beyond:terminal_commande` | 1 | aire d'atterrissage des Messagers (Atelier) |
 | `skyzer_beyond:relais_postal` | 1 | Relais postal |
-| `kits` | 1 | pavillon des kits (Atelier) |
+| `skyzer_beyond:presentoir_kits` | 1 | pavillon des kits (Atelier) |
 | `skyzer_beyond:arche_voyage` | 2 | arches de voyage, porte sud |
-| `panneau_regles`, `panneau_info` | 1+1 | porte sud |
+| `skyzer_beyond:pupitre_accueil` | 2 | porte sud (anciens panneaux Règles / Infos) |
+| `skyzer_beyond:pylone` | 1 | Pylône central rendu actif (§14 quater du cahier) |
+| `skyzer_beyond:sentinelle` | 4 | entités qui remplacent les statues des portes est et ouest |
 
 ## Quartiers
 Place centrale (Pylône à planète annelée, 3 obélisques d'Ordre, fontaine, douves), avenues pavées en croix,

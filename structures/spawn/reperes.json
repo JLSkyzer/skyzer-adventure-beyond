@@ -1,20 +1,20 @@
 [
  {
-  "bloc": "plaque_ordre",
+  "bloc": "skyzer_beyond:plaque_ordre",
   "x": 8,
   "y": 2,
   "z": 5,
   "note": "Plaque de l'Ordre (seve) : nom et réputation"
  },
  {
-  "bloc": "plaque_ordre",
+  "bloc": "skyzer_beyond:plaque_ordre",
   "x": -8,
   "y": 2,
   "z": 5,
   "note": "Plaque de l'Ordre (engrenage) : nom et réputation"
  },
  {
-  "bloc": "plaque_ordre",
+  "bloc": "skyzer_beyond:plaque_ordre",
   "x": 8,
   "y": 2,
   "z": -5,
@@ -231,11 +231,11 @@
   "note": "Relais postal"
  },
  {
-  "bloc": "kits",
+  "bloc": "skyzer_beyond:presentoir_kits",
   "x": -35,
   "y": 1,
   "z": 36,
-  "note": "Pavillon des kits (dans l'Atelier)"
+  "note": "Présentoir à kits (pavillon des kits, Atelier)"
  },
  {
   "bloc": "skyzer_beyond:arche_voyage",
@@ -252,17 +252,52 @@
   "note": "Arche de voyage (warp) — proposée au CDC"
  },
  {
-  "bloc": "panneau_regles",
+  "bloc": "skyzer_beyond:pupitre_accueil",
   "x": -6,
   "y": 2,
   "z": 53,
-  "note": "Règles du serveur"
+  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)"
  },
  {
-  "bloc": "panneau_info",
+  "bloc": "skyzer_beyond:pupitre_accueil",
   "x": 6,
   "y": 2,
   "z": 53,
-  "note": "Informations / Discord"
+  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)"
+ },
+ {
+  "bloc": "skyzer_beyond:pylone",
+  "x": 0,
+  "y": 3,
+  "z": 0,
+  "note": "Pylône actif : cœur du bloc multiple, la flèche y = 3..43 est son décor"
+ },
+ {
+  "bloc": "skyzer_beyond:sentinelle",
+  "x": 54,
+  "y": 1,
+  "z": -7,
+  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+ },
+ {
+  "bloc": "skyzer_beyond:sentinelle",
+  "x": 54,
+  "y": 1,
+  "z": 7,
+  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+ },
+ {
+  "bloc": "skyzer_beyond:sentinelle",
+  "x": -54,
+  "y": 1,
+  "z": -7,
+  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+ },
+ {
+  "bloc": "skyzer_beyond:sentinelle",
+  "x": -54,
+  "y": 1,
+  "z": 7,
+  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
  }
 ]

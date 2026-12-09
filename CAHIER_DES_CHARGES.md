@@ -946,11 +946,34 @@ synchronisé pour que les autres joueurs voient la même chose.
   Commandes staff : `/skz spawn info`, `/skz spawn setradius <r>`, `/skz spawn regenerate` (repose le `.schem`,
   avec confirmation).
 - Contenu du spawn validé et emplacement de chaque bloc du mod : `structures/spawn/CONCEPTION.md` et
-  `reperes.json`. Il introduit des éléments [proposés, présents dans le spawn validé] à implémenter :
-  **Arches de voyage** (warp public vers des destinations configurées par le staff), **Panthéon** (panneaux
-  de classement en jeu : fortunes, Contrats, Gardiens vaincus), **Autel des récompenses** (bloc où l'on
-  réclame la récompense de connexion du §12), **Plaques d'Ordre** (affichent la réputation du joueur
-  auprès de l'Ordre, §11), **pavillon des kits** (kits de départ / par rang, §6).
+  `reperes.json` (les lodestones du `.schem` sont remplacées par les blocs du mod à la pose).
+
+### Blocs et entités du spawn [décidé le 2026-12-09]
+Tous sont incassables dans la zone protégée, posables ailleurs par le staff (`skyzer_beyond.spawn.bypass` ou
+permission propre), et leurs écrans passent par MCEF (§14 bis).
+- **Arche de voyage** : portail de pierre ; on y entre → menu des warps du serveur (les mêmes que `/warp`, §6),
+  chacun avec image, description, coût éventuel en Éclats et permission `skyzer_beyond.warp.<nom>`. Effet
+  visuel de passage ; délai de téléportation annulé si l'on reçoit des dégâts (hors spawn).
+- **Panthéon** : bloc mural multi-blocs (largeur configurable) qui affiche en direct les classements — fortunes
+  (`/baltop`), Contrats accomplis (semaine / total), premiers vainqueurs de chaque Gardien et du boss final.
+  Clic → classement complet. Rafraîchi au plus toutes les 60 s ; les joueurs `hidden` du classement exclus.
+- **Autel des récompenses** : on y réclame la récompense de connexion (§12.2) ; affiche la série de jours, la
+  récompense du jour et des suivantes, avec animation. `/daily` reste disponible.
+- **Plaque d'Ordre** (une par Ordre : Sève, Engrenage, Étoiles) : clic → réputation du joueur auprès de
+  l'Ordre, palier, ce qu'il débloque, Contrats propres à l'Ordre (§11).
+- **Présentoir à kits** : clic → kits auxquels le rang du joueur donne droit, contenu, délai restant (§6, `/kit`).
+- **Pupitre d'accueil** : règles du serveur, liens (Discord…), guide du débutant, entrée dans l'Acte I des
+  Chroniques (§10). S'ouvre automatiquement à la **première connexion** (après le Sceau) ; contenu éditable en jeu
+  par le staff et en fichier (`config/skyzer_beyond/accueil/`), FR/EN.
+- **Pylône actif** : le Pylône central est un bloc multiple dont la flèche décorative est dans le `.schem`. Il
+  annonce les événements du monde (pluie de météores, tempête de givre, Résonance — §14 ter) avec compte à
+  rebours (clic ou regard → infobulle), et change de lumière / particules selon l'état : calme, événement
+  imminent, événement en cours. Diffuse aussi les annonces staff (`/broadcast`).
+- **Sentinelles animées** (entités GeckoLib, Blockbench) : remplacent les 4 statues de blocs aux portes est et
+  ouest. Immobiles, invulnérables, non déplaçables ; tournent la tête vers les joueurs proches ; quand un mob
+  hostile approche de la frontière de la zone protégée, effet visible de répulsion (rayon / onde) qui le
+  repousse. Purement côté serveur pour la logique, l'animation côté client.
+
 - La protection est un **système générique de zones** [proposé] (le spawn en est la première), réutilisable pour
   les quartiers et arènes de la Cité Figée.
 
@@ -1110,6 +1133,10 @@ gratuit / jour, 1 Messager par terminal.
     Create), TNT et creeper sans dégâts, aucun mob hostile n'y apparaît ni n'y entre ; un admin avec
     `skyzer_beyond.spawn.bypass` construit librement.
 57. Un `.schem` contenant un bloc d'un mod absent se pose avec le bloc de repli et un avertissement.
+58. Au spawn : passer une Arche ouvre les warps et téléporte ; le Panthéon affiche le baltop à jour ; l'Autel
+    donne la récompense du jour une seule fois ; chaque Plaque d'Ordre affiche la réputation ; le Présentoir ne
+    montre que les kits du rang ; le Pupitre s'ouvre à la première connexion ; le Pylône annonce un événement
+    lancé par `/skz event` ; un zombie poussé vers une Sentinelle est repoussé à la frontière.
 
 **Général**
 36. `runServer` démarre sans erreur du mod ; le pack complet (323 mods) démarre avec le mod, sans nouvelle
@@ -1139,7 +1166,7 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M10 | Écrans | §13 |
 | M11 | Vigie | §14 |
 | M12 | Journal des actions | §6.3 |
-| M12 bis | Lecteur `.schem`, pose avec adaptation au terrain, spawn auto + zone protégée | §14 quater (tôt : le spawn est la vitrine du monde) |
+| M12 bis | Lecteur `.schem`, pose avec adaptation au terrain, spawn auto + zone protégée, blocs et Sentinelles du spawn | §14 quater (tôt : le spawn est la vitrine du monde) |
 | M13 | Ressources + Ruines + Sentinelles | §14 ter (structures, Codex dans les coffres) |
 | M14 | Faune, montures, mini-boss | §14 ter |
 | M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |

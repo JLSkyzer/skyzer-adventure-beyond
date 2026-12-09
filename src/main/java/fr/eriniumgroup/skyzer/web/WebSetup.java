@@ -1,0 +1,59 @@
+package fr.eriniumgroup.skyzer.web;
+
+import fr.eriniumgroup.skyzer.core.network.PacketRegistrar;
+import fr.eriniumgroup.skyzer.core.network.SkyzerNetwork;
+import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+/** Branchement du socle web : canal « web », paquets, écrans de démonstration. */
+public final class WebSetup {
+
+    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("web", "1");
+    public static final PacketRegistrar PACKETS = new PacketRegistrar(CHANNEL);
+
+    private static volatile WebClientSink clientSink;
+
+    private WebSetup() {}
+
+    public static void init(IEventBus modBus) {
+        PACKETS.toServer(C2SWebAction.class, C2SWebAction::encode, C2SWebAction::decode,
+                (m, p) -> WebActionRouter.dispatch(p, m));
+        PACKETS.toClient(S2CWebOpen.class, S2CWebOpen::encode, S2CWebOpen::decode, m -> sink().open(m));
+        PACKETS.toClient(S2CWebState.class, S2CWebState::encode, S2CWebState::decode, m -> sink().state(m));
+        PACKETS.toClient(S2CWebPatch.class, S2CWebPatch::encode, S2CWebPatch::decode, m -> sink().patch(m));
+        PACKETS.toClient(S2CWebClose.class, S2CWebClose::encode, S2CWebClose::decode, m -> sink().close(m.screen()));
+        WebScreens.declare(WebScreens.WEBTEST);
+        WebScreens.declare(WebScreens.WEBTEST_HYBRID);
+        WebScreens.declare(WebScreens.WEBTEST_UNAVAILABLE);
+        WebScreens.declare(WebScreens.SETTINGS);
+    }
+
+    /** Posé par le code client ; avant cela (ou sur un serveur) les paquets reçus sont ignorés. */
+    public static void setClientSink(WebClientSink sink) {
+        clientSink = sink;
+    }
+
+    private static WebClientSink sink() {
+        WebClientSink s = clientSink;
+        return s != null ? s : NOOP;
+    }
+
+    private static final WebClientSink NOOP = new WebClientSink() {
+        @Override
+        public void open(S2CWebOpen m) {}
+
+        @Override
+        public void state(S2CWebState m) {}
+
+        @Override
+        public void patch(S2CWebPatch m) {}
+
+        @Override
+        public void close(String screen) {}
+    };
+}

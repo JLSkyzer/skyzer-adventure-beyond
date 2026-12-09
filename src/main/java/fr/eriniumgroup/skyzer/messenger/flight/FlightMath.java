@@ -43,6 +43,8 @@ public final class FlightMath {
     /**
      * Position à l'instant {@code now}. Inter-dimension : avant la mi-parcours dans la dimension de départ
      * (arrivée ramenée à l'échelle de départ), après dans celle d'arrivée (départ ramené à l'échelle d'arrivée).
+     * L'altitude reste celle de l'extrémité située dans la dimension courante : celle de l'autre dimension n'y a pas
+     * de sens (un Comptoir à y=-60 ferait plonger sous terre un Messager parti du Nether).
      */
     public static Waypoint position(Leg leg, double now) {
         double p = progress(leg, now);
@@ -57,13 +59,13 @@ public final class FlightMath {
             double k = leg.toScale() / leg.fromScale();
             double tx = to.x() * k;
             double tz = to.z() * k;
-            return new Waypoint(from.dim(), lerp(from.x(), tx, p), lerp(from.y(), to.y(), p), lerp(from.z(), tz, p));
+            return new Waypoint(from.dim(), lerp(from.x(), tx, p), from.y(), lerp(from.z(), tz, p));
         }
         double k = leg.fromScale() / leg.toScale();
         double fx = from.x() * k;
         double fz = from.z() * k;
         if (p >= 1.0) return to;
-        return new Waypoint(to.dim(), lerp(fx, to.x(), p), lerp(from.y(), to.y(), p), lerp(fz, to.z(), p));
+        return new Waypoint(to.dim(), lerp(fx, to.x(), p), to.y(), lerp(fz, to.z(), p));
     }
 
     private static double lerp(double a, double b, double p) {

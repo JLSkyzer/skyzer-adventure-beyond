@@ -21,6 +21,9 @@ import java.util.List;
  */
 public final class InvseeMenu extends AbstractContainerMenu implements HybridMenu {
 
+    public static final int PANEL_WIDTH = 204;
+    public static final int PANEL_HEIGHT = 208;
+
     private static final List<WebSlotZone> ZONES = List.of(
             new WebSlotZone("target_main", 7, 17, 9, 4),
             new WebSlotZone("target_armor", 177, 17, 1, 4),
@@ -84,12 +87,12 @@ public final class InvseeMenu extends AbstractContainerMenu implements HybridMen
 
     @Override
     public int panelWidth() {
-        return 204;
+        return PANEL_WIDTH;
     }
 
     @Override
     public int panelHeight() {
-        return 208;
+        return PANEL_HEIGHT;
     }
 
     @Override

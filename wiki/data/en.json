@@ -1642,7 +1642,7 @@
             [
               "buyPrice, sellPrice",
               "cents, integers ≥ 0",
-              "Buy and sell price; absent: disabled."
+              "Buy and sell price; absent: disabled. The buyback price cannot exceed the buy price: the editor refuses to save, and a file that does so is flagged on load (the article stays loaded: fix it, or money is endless)."
             ],
             [
               "stock",

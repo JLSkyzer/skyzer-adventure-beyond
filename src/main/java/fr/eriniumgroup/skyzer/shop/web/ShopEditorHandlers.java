@@ -319,6 +319,10 @@ public final class ShopEditorHandlers {
             return Result.no(e.getMessage() != null && e.getMessage().equals("price") ? "invalid_price" : "invalid_number");
         }
 
+        if (buy.isPresent() && sell.isPresent() && sell.getAsLong() > buy.getAsLong()) {
+            return Result.no("sell_above_buy");
+        }
+
         String nameFr = text(payload, "nameFr", 64), nameEn = text(payload, "nameEn", 64);
         String descFr = text(payload, "descFr", 256), descEn = text(payload, "descEn", 256);
         if (nameFr == null || nameEn == null || descFr == null || descEn == null) {

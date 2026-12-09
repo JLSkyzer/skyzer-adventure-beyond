@@ -26,6 +26,9 @@ public final class MessengerRenderer {
 
     private static final ResourceLocation TEXTURE = SkyzerBeyond.id("textures/entity/messenger.png");
 
+    /** Le modèle provisoire fait un bloc de large : doublé, on le lit à vingt blocs. */
+    private static final float SCALE = 2F;
+
     private static MessengerModel model;
 
     private MessengerRenderer() {}
@@ -87,7 +90,7 @@ public final class MessengerRenderer {
             pose.pushPose();
             pose.translate(w.x() - cam.x, y - cam.y, w.z() - cam.z);
             pose.mulPose(Axis.YP.rotationDegrees(180F - yaw));
-            pose.scale(-1F, -1F, 1F);
+            pose.scale(-SCALE, -SCALE, SCALE);
             pose.translate(0F, -1.501F, 0F);
             m.setupAnim(spin + (float) (leg.startTick() % 360));
             m.render(pose, vc, light, OverlayTexture.NO_OVERLAY);

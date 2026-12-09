@@ -516,6 +516,7 @@ public final class ShopGameTests {
         String[][] cas = {
                 {"prix négatif", "invalid_price", "id", "zz_x", "category", "materiaux", "buy", "-1"},
                 {"prix texte", "invalid_price", "id", "zz_x", "category", "materiaux", "sell", "abc"},
+                {"rachat au-dessus de l'achat", "sell_above_buy", "id", "zz_x", "category", "materiaux", "buy", "300", "sell", "600"},
                 {"id avec espace", "invalid_id", "id", "A B", "category", "materiaux"},
                 {"id vide", "invalid_id", "category", "materiaux"},
                 {"catégorie inconnue", "invalid_category", "id", "zz_x", "category", "n_existe_pas"},

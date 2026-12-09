@@ -112,9 +112,10 @@ public final class ClientFlights {
     private static void burst(ClientLevel level, Waypoint w, Leg leg, double at) {
         RandomSource r = level.getRandom();
         double y = w.y() + ARC * Math.sin(Math.PI * FlightMath.progress(leg, at));
-        for (int i = 0; i < 40; i++) {
-            level.addParticle(new DustParticleOptions(VIOLET, 1.6F), true,
-                    w.x() + r.nextGaussian() * 0.6, y + 0.5 + r.nextGaussian() * 0.6, w.z() + r.nextGaussian() * 0.6,
+        // Dense et large : il se lit à plus de 30 blocs, là où le Messager est au sommet de son arc.
+        for (int i = 0; i < 160; i++) {
+            level.addParticle(new DustParticleOptions(VIOLET, 4.0F), true,
+                    w.x() + r.nextGaussian() * 1.2, y + 0.5 + r.nextGaussian() * 1.2, w.z() + r.nextGaussian() * 1.2,
                     r.nextGaussian() * 0.08, r.nextGaussian() * 0.08, r.nextGaussian() * 0.08);
         }
     }

@@ -45,4 +45,12 @@ class TrackGeometryTest {
         assertTrue(TrackGeometry.near(l, NETHER, 25, 64, 0, 20));
         assertFalse(TrackGeometry.near(l, NETHER, 600, 64, 0, 20));
     }
+
+    @Test
+    void interDimensionSuitLAltitudeDeLaDimensionDuJoueur() {
+        Leg l = leg(new Waypoint(NETHER, 0, 64, 0), new Waypoint(OW, 800, -60, 0), 8, 1);
+        assertTrue(TrackGeometry.near(l, NETHER, 40, 64, 0, 20));
+        assertTrue(TrackGeometry.near(l, OW, 600, -60, 0, 20));
+        assertFalse(TrackGeometry.near(l, OW, 600, 64, 0, 20));
+    }
 }

@@ -1642,7 +1642,7 @@
             [
               "buyPrice, sellPrice",
               "centimes, entiers ≥ 0",
-              "Prix d'achat et de rachat ; absent : désactivé."
+              "Prix d'achat et de rachat ; absent : désactivé. Le rachat ne peut pas dépasser le prix d'achat : l'éditeur refuse l'enregistrement, et un fichier qui le fait est signalé au chargement (l'article reste chargé : corrige-le, sinon c'est de l'argent infini)."
             ],
             [
               "stock",

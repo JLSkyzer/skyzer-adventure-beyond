@@ -73,4 +73,9 @@ public record Article(String id, ResourceLocation item, Optional<CompoundTag> nb
     public boolean sellable() {
         return sellPrice.isPresent();
     }
+
+    /** Rachat plus cher que l'achat : acheter puis revendre en boucle crée de l'argent sans fin. */
+    public boolean sellsAboveBuy() {
+        return buyPrice.isPresent() && sellPrice.isPresent() && sellPrice.getAsLong() > buyPrice.getAsLong();
+    }
 }

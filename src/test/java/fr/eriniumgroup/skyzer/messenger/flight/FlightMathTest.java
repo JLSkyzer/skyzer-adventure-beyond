@@ -73,6 +73,19 @@ class FlightMathTest {
     }
 
     @Test
+    void interDimensionGardeLAltitudeDeChaqueDimension() {
+        // Terminal du Nether à y=63, Comptoir de l'Overworld à y=-60 : l'altitude de l'un n'a aucun sens chez l'autre.
+        // Interpolée, elle faisait plonger le Messager sous le sol dès le départ et l'éclat se jouait dans la roche.
+        Waypoint n = new Waypoint("minecraft:the_nether", 0, 63, 52);
+        Waypoint c = new Waypoint("minecraft:overworld", 0, -60, 403);
+        Leg l = new Leg(LegKind.OUTBOUND, n, c, 8, 1, 0, 1000, 13);
+        assertEquals(63.0, FlightMath.position(l, 100).y(), 1e-9);
+        assertEquals(63.0, FlightMath.position(l, 499).y(), 1e-9);
+        assertEquals(-60.0, FlightMath.position(l, 501).y(), 1e-9);
+        assertEquals(-60.0, FlightMath.position(l, 900).y(), 1e-9);
+    }
+
+    @Test
     void distanceEtTempsRestantsDecroissentStrictement() {
         Leg l = new Leg(LegKind.OUTBOUND, O, X800, 1, 1, 1000, 2000, 800);
         double prevDist = Double.MAX_VALUE;

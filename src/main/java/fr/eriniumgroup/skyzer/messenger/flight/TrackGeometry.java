@@ -16,12 +16,11 @@ public final class TrackGeometry {
         if (!leg.interDim()) {
             return from.dim().equals(dim) && segmentDistance(from.x(), from.y(), from.z(), to.x(), to.y(), to.z(), x, y, z) <= radius;
         }
-        double yMid = (from.y() + to.y()) / 2.0;
         if (from.dim().equals(dim)) {
             double k = leg.toScale() / leg.fromScale();
             double mx = (from.x() + to.x() * k) / 2.0;
             double mz = (from.z() + to.z() * k) / 2.0;
-            if (segmentDistance(from.x(), from.y(), from.z(), mx, yMid, mz, x, y, z) <= radius) {
+            if (segmentDistance(from.x(), from.y(), from.z(), mx, from.y(), mz, x, y, z) <= radius) {
                 return true;
             }
         }
@@ -29,7 +28,7 @@ public final class TrackGeometry {
             double k = leg.fromScale() / leg.toScale();
             double mx = (from.x() * k + to.x()) / 2.0;
             double mz = (from.z() * k + to.z()) / 2.0;
-            return segmentDistance(mx, yMid, mz, to.x(), to.y(), to.z(), x, y, z) <= radius;
+            return segmentDistance(mx, to.y(), mz, to.x(), to.y(), to.z(), x, y, z) <= radius;
         }
         return false;
     }

@@ -27,11 +27,15 @@ import java.util.List;
  */
 public final class ShopEditorMenu extends AbstractContainerMenu implements HybridMenu {
 
+    public static final int PANEL_WIDTH = 420;
+    public static final int PANEL_HEIGHT = 240;
+
     public static final String SCREEN = "shop_editor";
 
-    private static final List<WebSlotZone> ZONES = List.of(
-            new WebSlotZone("template", 131, 23, 1, 1),
-            new WebSlotZone("inventory", 130, 172, 9, 4));
+    /** Disposition tenant dans 240 unités : la hauteur minimale d'une interface de Minecraft. */
+    public static final List<WebSlotZone> ZONES = List.of(
+            new WebSlotZone("template", 131, 21, 1, 1),
+            new WebSlotZone("inventory", 130, 156, 9, 4));
 
     @Nullable private final BlockPos pos;
     private final Inventory inv;
@@ -52,14 +56,14 @@ public final class ShopEditorMenu extends AbstractContainerMenu implements Hybri
         super(ShopContent.EDITOR_MENU.get(), id);
         this.pos = pos;
         this.inv = inv;
-        addSlot(new Slot(template, 0, 132, 24));
+        addSlot(new Slot(template, 0, 132, 22));
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlot(new Slot(inv, 9 + r * 9 + c, 131 + c * 18, 173 + r * 18));
+                addSlot(new Slot(inv, 9 + r * 9 + c, 131 + c * 18, 157 + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlot(new Slot(inv, c, 131 + c * 18, 173 + 3 * 18));
+            addSlot(new Slot(inv, c, 131 + c * 18, 157 + 3 * 18));
         }
     }
 
@@ -95,12 +99,12 @@ public final class ShopEditorMenu extends AbstractContainerMenu implements Hybri
 
     @Override
     public int panelWidth() {
-        return 420;
+        return PANEL_WIDTH;
     }
 
     @Override
     public int panelHeight() {
-        return 260;
+        return PANEL_HEIGHT;
     }
 
     @Override

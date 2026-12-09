@@ -119,6 +119,15 @@ class CatalogTest {
         assertEquals(new ResourceLocation("minecraft", "stone"), r.catalog().article("x").orElseThrow().item());
     }
 
+    @Test void unRachatPlusCherQueLAchatEstSignale() {
+        write("articles/a.json", "[{ \"id\": \"x\", \"item\": \"minecraft:stone\", \"category\": \"a\", \"buyPrice\": 300, \"sellPrice\": 600 },"
+                + "{ \"id\": \"egal\", \"item\": \"minecraft:dirt\", \"category\": \"a\", \"buyPrice\": 5, \"sellPrice\": 5 }]");
+        LoadReport r = CatalogLoader.load(dir);
+        assertEquals(1, r.warnings().size());
+        assertTrue(r.warnings().get(0).contains("'x'"));
+        assertEquals(2, r.catalog().articles().size());
+    }
+
     @Test void laRechercheIgnoreCasseEtAccents() {
         ShopCatalog c = new ShopCatalog(List.of(), List.of(article("iron_ingot", "Lingot de fer", 250, 1), article("dirt", "Terre", 10, 2)));
         for (String t : new String[]{"LINGOT", "lingot", "lingôt", "iron_ingot"}) {

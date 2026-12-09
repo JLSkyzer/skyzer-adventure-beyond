@@ -108,6 +108,9 @@
       var zm = l.side.zoom || 1;
       side.style.position = 'absolute'; side.style.zoom = zm;
       side.style.left = (l.side.x / zm) + 'px'; side.style.top = (l.side.y / zm) + 'px';
+      // jamais plus bas que la fenêtre : au-delà, le contenu défile
+      side.style.boxSizing = 'border-box'; side.style.overflow = 'hidden auto';
+      side.style.maxHeight = (l.side.h / zm) + 'px';
     }
   };
 

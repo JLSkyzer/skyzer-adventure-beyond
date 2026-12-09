@@ -62,7 +62,7 @@ $cfg = Join-Path $mondeDossier 'serverconfig'
 New-Item -ItemType Directory -Force $cfg | Out-Null
 if ($Jalon -like 'm1*') {
     $toml = if ($SceauToml) { $SceauToml } elseif ($Jalon -eq 'm1b') { "[sceau]`n`tsessionHours = 0`n`tlockMinutes = [1, 5, 30]" } else { '' }
-} elseif ($Jalon -like 'm4*') { $toml = "[sceau]`n`tenabled = false`n[messenger]`n`tspeedBlocksPerSecond = 40.0" }
+} elseif ($Jalon -like 'm4*') { $toml = "[sceau]`n`tenabled = false`n[messenger]`n`tspeedBlocksPerSecond = 8.0`n`tmaxLegSeconds = 60" }
 else { $toml = "[sceau]`n`tenabled = false" }
 Set-Content -Encoding ASCII (Join-Path $cfg 'skyzer_beyond-server.toml') $toml
 $logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"

@@ -16,6 +16,9 @@ import java.util.List;
 /** Corbeille : 27 cases détruites à la fermeture (côté serveur), inventaire du joueur dessous. */
 public final class TrashMenu extends AbstractContainerMenu implements HybridMenu {
 
+    public static final int PANEL_WIDTH = 176;
+    public static final int PANEL_HEIGHT = 222;
+
     private static final List<WebSlotZone> ZONES = List.of(
             new WebSlotZone("trash", 7, 17, 9, 3),
             new WebSlotZone("inventory", 7, 139, 9, 3),
@@ -51,12 +54,12 @@ public final class TrashMenu extends AbstractContainerMenu implements HybridMenu
 
     @Override
     public int panelWidth() {
-        return 176;
+        return PANEL_WIDTH;
     }
 
     @Override
     public int panelHeight() {
-        return 222;
+        return PANEL_HEIGHT;
     }
 
     @Override

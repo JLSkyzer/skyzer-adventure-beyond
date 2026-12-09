@@ -112,3 +112,16 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - Provisoire : modèles et textures du Comptoir, des terminaux et du Messager (Blockbench reporté).
 - A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Non corrigé (règle à décider).
 
+
+### M4 — retouches du 2026-12-10, À VÉRIFIER EN JEU puis refilmer
+Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun Minecraft lancé, GameTests compris).
+- [ ] GameTests sur un monde neuf (nouveau cas `sell_above_buy` dans `ShopGameTests` ; cases de l'éditeur déplacées).
+- [ ] Écrans hybrides en jeu, image plein format, à 854x480, 1280x720, 1920x1080 et échelles 1 à 4 : terminaux
+      (liste latérale qui défile, lisibilité à zoom réduit), Borne, éditeur (240 unités : 12 lignes, formulaire, cases).
+- [ ] Refilmer m4 (`tools/film/film.ps1 -Jalon m4 -ArgsGradle '-PsansOptionnels'`), fenêtre sur le second écran,
+      verrou §11. Scénario réécrit et jamais joué : caméra qui suit le Messager, terminal à 60 blocs, salle du Nether,
+      refus du rachat dans l'éditeur. Contrôler chaque légende sur les images (éclat violet, décollage, arrivée) et
+      les durées (jambes de 60 s au plus).
+- [ ] `m4r1` / `m4r2` : durées changées (8 blocs/s, jambes de 60 s) ; reconnexion du client après relance non
+      diagnostiquée (poignée de main FML commencée côté serveur, aucune réponse du client journalisée avant l'abandon).
+- [ ] Le film `videos/m4.mp4` actuel date d'avant ces retouches : ne pas l'envoyer.

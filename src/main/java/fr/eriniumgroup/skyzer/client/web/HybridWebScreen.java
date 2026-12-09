@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.client.web;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.web.HybridMenu;
+import fr.eriniumgroup.skyzer.web.HybridPlacement;
 import fr.eriniumgroup.skyzer.web.WebClientConfig;
 import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.client.Minecraft;
@@ -45,6 +46,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     @Override
     protected void init() {
         super.init();
+        leftPos = placement().frameX();
+        topPos = placement().frameY();
         int pw = minecraft.getWindow().getWidth(), ph = minecraft.getWindow().getHeight();
         if (!opened) {
             opened = true;
@@ -55,13 +58,11 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         host.layout(layoutJson());
     }
 
-    /**
-     * Rectangle du panneau latéral (unités d'interface), ou {@code null} : à gauche du cadre s'il y a la place, sinon à droite,
-     * réduit (zoom) pour tenir dans l'espace libre. Sert à la page et à JEI, qui s'écarte de cette zone.
-     */
+    /** Rectangle du panneau latéral (unités d'interface), ou {@code null}. Sert à la page et à JEI, qui s'en écarte. */
     @javax.annotation.Nullable
     public net.minecraft.client.renderer.Rect2i sideRect() {
-        return sideRectInfo() == null ? null : sideRectInfo().rect;
+        HybridPlacement.Side s = placement().side();
+        return s == null ? null : new net.minecraft.client.renderer.Rect2i(s.x(), s.y(), s.w(), s.h());
     }
 
     @Override
@@ -71,24 +72,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         return r == null ? null : new int[]{r.getX(), r.getY(), r.getWidth(), r.getHeight()};
     }
 
-    private record Side(net.minecraft.client.renderer.Rect2i rect, double zoom) {}
-
-    private Side sideRectInfo() {
-        int w0 = menu.sideWidth();
-        if (w0 <= 0) {
-            return null;
-        }
-        int gap = 8, margin = 4;
-        int leftSpace = leftPos - gap - margin, rightSpace = width - (leftPos + imageWidth + gap) - margin;
-        boolean left = leftSpace >= w0 * 0.75 || leftSpace >= rightSpace;
-        int space = Math.max(40, left ? leftSpace : rightSpace);
-        int y0 = Math.max(margin, topPos + 8);
-        double zoom = Math.min(Math.min(1.0, space / (double) w0), (height - y0 - 34) / 205.0);
-        int w = (int) Math.round(w0 * zoom);
-        int x = left ? leftPos - gap - w : leftPos + imageWidth + gap;
-        int y = y0;
-        int h = Math.min(height - y - margin, (int) Math.round((imageHeight + 40) * zoom));
-        return new Side(new net.minecraft.client.renderer.Rect2i(x, y, w, h), zoom);
+    private HybridPlacement placement() {
+        return HybridPlacement.of(width, height, imageWidth, imageHeight, menu.sideWidth());
     }
 
     /** Zones et panneau en pixels CSS : coordonnées d'interface divisées par l'échelle des pages (D6). */
@@ -118,14 +103,14 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         l.add("gui", gui);
         l.add("panel", panel);
         l.add("zones", zones);
-        Side side = sideRectInfo();
+        HybridPlacement.Side side = placement().side();
         if (side != null) {
             JsonObject so = new JsonObject();
-            so.addProperty("x", side.rect.getX() * k);
-            so.addProperty("y", side.rect.getY() * k);
-            so.addProperty("w", side.rect.getWidth() * k);
-            so.addProperty("h", side.rect.getHeight() * k);
-            so.addProperty("zoom", side.zoom);
+            so.addProperty("x", side.x() * k);
+            so.addProperty("y", side.y() * k);
+            so.addProperty("w", side.w() * k);
+            so.addProperty("h", side.h() * k);
+            so.addProperty("zoom", side.zoom());
             l.add("side", so);
         }
         return l;

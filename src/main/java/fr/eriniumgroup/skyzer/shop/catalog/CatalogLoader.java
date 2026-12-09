@@ -54,6 +54,11 @@ public final class CatalogLoader {
             for (Article a : read.get()) {
                 if (ids.add(a.id())) {
                     articles.add(a);
+                    if (a.sellsAboveBuy()) {
+                        warnings.add("articles/" + file.getFileName() + " : article '" + a.id() + "' : rachat ("
+                                + a.sellPrice().getAsLong() + ") supérieur au prix d'achat (" + a.buyPrice().getAsLong()
+                                + "), argent infini");
+                    }
                 } else {
                     warnings.add("articles/" + file.getFileName() + " : article en double '" + a.id() + "', le premier est gardé");
                 }

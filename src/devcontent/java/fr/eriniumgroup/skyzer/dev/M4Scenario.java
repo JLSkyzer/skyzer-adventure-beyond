@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.dev;
 
+import fr.eriniumgroup.skyzer.client.messenger.ClientFlights;
+import fr.eriniumgroup.skyzer.messenger.flight.FlightMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
@@ -12,14 +14,15 @@ import static fr.eriniumgroup.skyzer.dev.FilmActions.*;
  * M4 — Comptoir et Messagers manuels. Trois variantes : {@code m4} (film complet), {@code m4r1} et {@code m4r2}
  * (critère 15 : commande, arrêt du serveur en plein vol, relance sur le même monde, reprise du vol).
  * Les clics dans les pages passent par le DOM de la page ({@link FilmActions#page}), comme une souris.
- * Vitesse des Messagers du film : 40 blocs/s (réglage serveur posé par film.ps1), soit 75 s pour 3 000 blocs.
+ * Messagers du film : 8 blocs/s et jambes plafonnées à 60 s (réglages serveur posés par film.ps1). La caméra suit le
+ * Messager au départ, à l'arrivée et dans le Nether.
  */
 final class M4Scenario implements FilmScenario {
 
     private static final BlockPos COMPTOIR = new BlockPos(0, -60, 403);
     private static final BlockPos TERMINAL = new BlockPos(2997, -60, 400);
-    private static final BlockPos NEAR = new BlockPos(400, -60, 400);
-    private static final BlockPos NETHER_TERMINAL = new BlockPos(0, 63, 52);
+    private static final BlockPos NEAR = new BlockPos(60, -60, 403);
+    private static final BlockPos NETHER_TERMINAL = new BlockPos(0, 63, 415); // près du x,z du Comptoir : l'éclat reste dans la salle
 
     private static final String CLICK_IRON = "(function(){var c=document.querySelectorAll('.card');for(var i=0;i<c.length;i++){"
             + "if(/iron|fer/i.test(c[i].textContent)){c[i].click();return;}}})()";
@@ -30,6 +33,10 @@ final class M4Scenario implements FilmScenario {
     private static final String ADD = "document.querySelector('.buyrow .engrenage').click()";
     private static final String PAY = "document.querySelector('.cart .foot .engrenage').click()";
     private static final String SELL_ALL = "document.querySelector('.sell .foot .seve').click()";
+
+    private static final String PRIX_ACHAT = "(function(){var i=document.querySelectorAll('#form input')[6];"
+            + "i.value='%s';i.dispatchEvent(new Event('input'));})()";
+    private static final String SAVE = "document.getElementById('save').click()";
 
     private final String id;
 
@@ -61,6 +68,46 @@ final class M4Scenario implements FilmScenario {
 
     private static void tab(Minecraft mc, String name) {
         page(mc, "document.querySelector('#tabs .tab[data-tab=" + name + "]').click()");
+    }
+
+    /** Étape filmée de loin : champ resserré, la caméra vise le Messager à chaque image. */
+    private static FilmStep suivi(String legende, java.util.function.Consumer<Minecraft> action, int holdMs) {
+        return FilmStep.of(legende, mc -> {
+            mc.options.fov().set(45);
+            action.accept(mc);
+        }).show(M4Scenario::suivre).hold(holdMs);
+    }
+
+    /** Même position que le rendu du Messager ; rien à viser s'il n'est pas dans la dimension du joueur. */
+    private static String suivre(Minecraft mc) {
+        if (mc.level == null || mc.player == null || mc.screen != null) {
+            return "";
+        }
+        double now = ClientFlights.now(mc.level, mc.getFrameTime());
+        String dim = mc.level.dimension().location().toString();
+        for (var leg : ClientFlights.legs().values()) {
+            if (now < leg.startTick() || now > leg.endTick()) {
+                continue;
+            }
+            var w = FlightMath.position(leg, now);
+            if (!w.dim().equals(dim)) {
+                continue;
+            }
+            double y = w.y() + ClientFlights.ARC * Math.sin(Math.PI * FlightMath.progress(leg, now)) + 0.9;
+            double dx = w.x() - mc.player.getX(), dy = y - mc.player.getEyeY(), dz = w.z() - mc.player.getZ();
+            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+            mc.player.setYRot(yaw);
+            mc.player.setXRot(pitch);
+            mc.player.yRotO = yaw;
+            mc.player.xRotO = pitch;
+            return "Messager à " + Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz)) + " blocs";
+        }
+        return "";
+    }
+
+    private static void nether(Minecraft mc, String command) {
+        cmd(mc, "execute in minecraft:the_nether run " + command);
     }
 
     private static boolean bufferRempli(Minecraft mc) {
@@ -162,25 +209,26 @@ final class M4Scenario implements FilmScenario {
         s.add(etape("Maj + clic droit : l'éditeur du catalogue (staff)", mc -> useBlock(mc, COMPTOIR))
                 .until(mc -> screenIs(mc, "ShopEditorScreen")).hold(4000));
         s.add(etape("Sélection d'un article", mc -> page(mc, "document.querySelector('#rows .row').click()")).hold(3000));
-        s.add(etape("Prix d'achat passé à 3,00", mc -> page(mc, "(function(){var i=document.querySelectorAll('#form input')[6];"
-                + "i.value='3,00';i.dispatchEvent(new Event('input'));})()")).hold(2500));
-        s.add(etape("Enregistrer : le JSON est réécrit et rechargé", mc -> page(mc, "document.getElementById('save').click()")).hold(3500));
+        s.add(etape("Prix d'achat à 3,00, sous le prix de rachat", mc -> page(mc, PRIX_ACHAT.formatted("3,00"))).hold(2500));
+        s.add(etape("Enregistrer : refusé, le rachat dépasserait l'achat", mc -> page(mc, SAVE)).hold(4000));
+        s.add(etape("Prix d'achat à 12,00", mc -> page(mc, PRIX_ACHAT.formatted("12,00"))).hold(2000));
+        s.add(etape("Enregistrer : le JSON est réécrit et rechargé", mc -> page(mc, SAVE)).hold(3500));
         s.add(etape("Échap", mc -> { keyOnScreen(mc, 256); sneak(mc, false); }).hold(1200));
         s.add(etape("/skz shop reload", mc -> cmd(mc, "skz shop reload")).hold(3000));
 
         // ---- critères 13, 14, 15 (partie visible) : terminal à 3 000 blocs
         commanderLoin(s, 5);
-        s.add(etape("Échap : on recule de 13 blocs et on regarde le Messager partir (vers l'ouest)", mc -> {
+        s.add(etape("Échap : le Messager fait la route jusqu'au Comptoir, à 3 000 blocs", mc -> {
             keyOnScreen(mc, 256);
             tpLook(mc, 3010.5, -60, 400.5, 90, -14);
         }).hold(6500));
         releve(s, "départ");
-        ouvrirStatut(s, TERMINAL, "Statut pendant l'ALLER", 22000);
-        releve(s, "mi-ALLER");
-        ouvrirStatut(s, TERMINAL, "Statut à mi-ALLER", 32000);
-        releve(s, "RETOUR");
-        ouvrirStatut(s, TERMINAL, "Statut pendant le RETOUR", 55000);
-        s.add(etape("Échap : on recule et on guette le retour du Messager", mc -> { keyOnScreen(mc, 256); tpLook(mc, 3010.5, -60, 400.5, 90, -14); })
+        ouvrirStatut(s, TERMINAL, "Statut du Messager : distance et temps restant", 15000);
+        releve(s, "en vol");
+        ouvrirStatut(s, TERMINAL, "Statut un peu plus tard", 28000);
+        releve(s, "plus tard");
+        ouvrirStatut(s, TERMINAL, "Statut en fin de trajet", 30000);
+        s.add(etape("Échap : on attend la fin du retour", mc -> { keyOnScreen(mc, 256); tpLook(mc, 3010.5, -60, 400.5, 90, -14); })
                 .hold(14000));
         s.add(etape("Retour au terminal", mc -> tpLook(mc, 3000.5, -60, 400.5, 90, 12)).hold(1200));
         s.add(etape("Le terminal s'ouvre : le tampon contient la commande", mc -> useBlock(mc, TERMINAL))
@@ -188,47 +236,62 @@ final class M4Scenario implements FilmScenario {
         s.add(etape("Maj + clic : les objets du tampon vers l'inventaire", mc -> quickMove(mc, "minecraft:iron_ingot")).hold(3000));
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).hold(800));
 
-        // ---- vol visible : un terminal à 400 blocs du Comptoir (vitesse du film : 40 blocs/s, 10 s par jambe)
-        s.add(etape("On va poser un terminal de commande à 400 blocs du Comptoir", mc -> tpLook(mc, 403.5, -60, 400.5, 90, 10))
+        // ---- vol visible : un terminal à 60 blocs du Comptoir (7,5 s par jambe), caméra de côté qui suit le Messager
+        s.add(etape("On va poser un terminal de commande à 60 blocs du Comptoir", mc -> tpLook(mc, 63.5, -60, 403.5, 90, 10))
                 .until(mc -> !air(mc, NEAR.below())).hold(2500));
-        poser(s, "skyzer_beyond:terminal_commande", NEAR.below(), NEAR, "skyzer_beyond:terminal_commande", "Pose du terminal de commande à x = 400");
+        poser(s, "skyzer_beyond:terminal_commande", NEAR.below(), NEAR, "skyzer_beyond:terminal_commande", "Pose du terminal de commande");
         s.add(etape("Le terminal s'ouvre", mc -> useBlock(mc, NEAR)).until(mc -> screenIs(mc, "TerminalScreen")).hold(3000));
-        s.add(etape("Fiche du lingot de fer : frais de port compris", mc -> page(mc, CLICK_IRON)).hold(3500));
-        s.add(etape("Quantité 5", mc -> page(mc, QTY_5)).hold(1500));
-        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(2500));
-        s.add(etape("Paiement : prix + port", mc -> page(mc, PAY)).hold(2500));
-        s.add(etape("Onglet Statut : le Messager attend, puis part", mc -> tab(mc, "status")).hold(3000));
-        s.add(etape("Échap : on recule de 10 blocs, le Messager décolle du terminal", mc -> {
+        s.add(etape("Fiche du lingot de fer : frais de port compris", mc -> page(mc, CLICK_IRON)).hold(3000));
+        s.add(etape("Quantité 5", mc -> page(mc, QTY_5)).hold(1200));
+        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(2000));
+        s.add(etape("Paiement : prix + port", mc -> page(mc, PAY)).hold(600));
+        s.add(suivi("Le Messager décolle du terminal", mc -> {
             keyOnScreen(mc, 256);
-            tpLook(mc, 413.5, -60, 400.5, 90, -14);
-        }).hold(6000));
-        s.add(etape("On rejoint le Comptoir : le Messager arrive de l'est (statut : distance et temps)", mc -> tpLook(mc, -6.5, -60, 400.5, -90, -8))
-                .hold(16000));
-        s.add(etape("Retour au terminal", mc -> tpLook(mc, 403.5, -60, 400.5, 90, 10)).hold(1500));
+            tpLook(mc, 54.5, -60, 392.5, 0, -20);
+        }, 3500));
+        s.add(suivi("Près du Comptoir : le Messager arrive, puis repart", mc -> tpLook(mc, 6.5, -60, 392.5, -45, -20), 7500));
+        s.add(suivi("Retour du Messager au terminal", mc -> tpLook(mc, 54.5, -60, 392.5, -45, -20), 6000));
+        s.add(etape("Retour au terminal", mc -> {
+            mc.options.fov().set(70);
+            tpLook(mc, 63.5, -60, 403.5, 90, 10);
+        }).hold(1500));
         s.add(etape("Le terminal : le tampon contient la commande", mc -> useBlock(mc, NEAR)).until(M4Scenario::bufferRempli).hold(4000));
         s.add(etape("Maj + clic : les objets du tampon vers l'inventaire", mc -> quickMove(mc, "minecraft:iron_ingot")).hold(3000));
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).hold(800));
 
         // ---- critère 16 : inter-dimension (terminal dans le Nether, Comptoirs dans l'Overworld)
-        s.add(etape("Dans le Nether", mc -> cmd(mc, "execute in minecraft:the_nether run tp @s 0.5 66 36.5 0 15"))
-                .until(mc -> inDimension(mc, "the_nether")).hold(6000));
-        s.add(etape("Plateforme dégagée", mc -> {
-            cmd(mc, "execute in minecraft:the_nether run fill -8 63 10 8 92 64 minecraft:air");
-            cmd(mc, "execute in minecraft:the_nether run fill -8 62 10 8 62 64 minecraft:stone");
-        }).hold(1500));
-        s.add(etape("On se pose sur la plateforme, devant le futur terminal", mc -> cmd(mc, "tp @s 0.5 63 49.5 0 15")).hold(1500));
+        s.add(etape("Préparation d'une salle dans le Nether", mc -> nether(mc, "forceload add -13 389 13 441")).hold(5000));
+        s.add(etape("Préparation d'une salle dans le Nether", mc -> {
+            nether(mc, "fill -12 62 390 12 62 440 minecraft:stone");
+            nether(mc, "fill -12 63 390 12 93 415 minecraft:air");
+            nether(mc, "fill -12 63 416 12 93 440 minecraft:air");
+            for (String mur : new String[] {"-13 62 389 -13 94 441", "13 62 389 13 94 441", "-13 62 389 13 94 389", "-13 62 441 13 94 441"}) {
+                nether(mc, "fill " + mur + " minecraft:smooth_stone");
+            }
+            for (String bande : new String[] {"-13 70 389 -13 70 441", "13 70 389 13 70 441", "-13 70 441 13 70 441",
+                    "-12 62 390 -12 62 440", "12 62 390 12 62 440"}) {
+                nether(mc, "fill " + bande + " minecraft:glowstone");
+            }
+            nether(mc, "fill -13 94 389 13 94 441 minecraft:glowstone");
+        }).hold(2000));
+        s.add(etape("Dans le Nether", mc -> cmd(mc, "execute in minecraft:the_nether run tp @s 0.5 63 412.5 0 15"))
+                .until(mc -> inDimension(mc, "the_nether")).hold(5000));
         poser(s, "skyzer_beyond:terminal_commande", NETHER_TERMINAL.below(), NETHER_TERMINAL, "skyzer_beyond:terminal_commande",
                 "Terminal de commande dans le Nether");
         s.add(etape("Le terminal s'ouvre", mc -> useBlock(mc, NETHER_TERMINAL)).until(mc -> screenIs(mc, "TerminalScreen")).hold(3500));
         s.add(etape("Fiche : forfait inter-dimension et port plus élevés", mc -> page(mc, CLICK_IRON)).hold(4000));
         s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(3000));
         s.add(etape("Paiement", mc -> page(mc, PAY)).hold(2500));
-        s.add(etape("Échap : on recule de 14 blocs et on attend l'éclat violet à mi-parcours", mc -> {
+        s.add(suivi("Le Messager s'élève, puis disparaît dans un éclat violet à mi-parcours", mc -> {
             keyOnScreen(mc, 256);
-            tpLook(mc, 0.5, 63, 36.5, 0, -8);
-        }).hold(40000));
-        s.add(etape("Le Messager disparaît dans l'éclat", mc -> {}).hold(7000));
-        s.add(etape("On revient au terminal", mc -> tpLook(mc, 0.5, 63, 49.5, 0, 12)).hold(1200));
+            tpLook(mc, 0.5, 63, 394.5, 0, -30);
+        }, 36000));
+        s.add(etape("Il n'est plus dans le Nether : il continue dans l'Overworld", mc -> {}).hold(4000));
+        s.add(etape("On revient au terminal", mc -> {
+            mc.options.fov().set(70);
+            nether(mc, "forceload remove all");
+            tpLook(mc, 0.5, 63, 412.5, 0, 12);
+        }).hold(1200));
         s.add(etape("Statut après l'éclat", mc -> useBlock(mc, NETHER_TERMINAL)).until(mc -> screenIs(mc, "TerminalScreen")).hold(2500));
         s.add(etape("Onglet Statut", mc -> tab(mc, "status")).hold(4000));
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).hold(800));

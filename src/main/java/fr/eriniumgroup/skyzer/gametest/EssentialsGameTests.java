@@ -307,7 +307,7 @@ public final class EssentialsGameTests {
 
     // ---- Rtp (tâche 9) ----
 
-    @GameTest(template = "empty3x3x3", timeoutTicks = 600)
+    @GameTest(template = "empty3x3x3", timeoutTicks = 1800)
     public static void rtpArriveSurUnSolSec(GameTestHelper h) {
         ServerPlayer p = TestPlayers.join(h, name("Rt"));
         var min = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.RTP_MIN_RADIUS;

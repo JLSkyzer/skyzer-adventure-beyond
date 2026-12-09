@@ -21,6 +21,7 @@ public final class ClientWebSetup {
             net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.web.demo.WebTestMenu.TYPE.get(),
                     fr.eriniumgroup.skyzer.client.web.demo.WebTestHybridScreen::new);
             fr.eriniumgroup.skyzer.client.sceau.ClientLoginHandler.init();
+            fr.eriniumgroup.skyzer.client.sceau.ClientSceau.init();
             WebSetup.setClientSink(new ClientWebPackets());
             ClientSettings.register("web.scale", WebClientConfig.SCALE, 0.5, 2.0, 0.05, "skyzer_beyond.web.settings.option.scale");
         }));

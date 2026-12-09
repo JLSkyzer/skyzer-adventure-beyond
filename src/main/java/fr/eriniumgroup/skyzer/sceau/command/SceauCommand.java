@@ -36,6 +36,14 @@ public final class SceauCommand {
     @SubscribeEvent
     public static void register(RegisterCommandsEvent e) {
         e.getDispatcher().register(Commands.literal("sceau").requires(Perms.command("sceau", true))
+                .then(Commands.literal("password").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    if (!fr.eriniumgroup.skyzer.sceau.net.SceauNet.beginChange(p)) {
+                        c.getSource().sendFailure(Texts.tr("sceau.cmd.inactive"));
+                        return 0;
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("reset").requires(Perms.command("sceau.reset", false))
                         .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::reset)))
                 .then(Commands.literal("unregister").requires(Perms.command("sceau.unregister", false))

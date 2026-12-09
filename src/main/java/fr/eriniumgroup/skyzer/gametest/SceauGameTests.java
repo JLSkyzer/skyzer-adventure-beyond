@@ -109,7 +109,7 @@ public final class SceauGameTests {
     public static void evenementPublieQuandSceauInactif(GameTestHelper h) {
         List<SceauAuthenticatedEvent> recus = new ArrayList<>();
         Consumer<SceauAuthenticatedEvent> l = recus::add;
-        MinecraftForge.EVENT_BUS.addListener(l);
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, SceauAuthenticatedEvent.class, l);
         ServerPlayer p;
         try {
             p = TestPlayers.join(h, "SansSceau");
@@ -154,6 +154,86 @@ public final class SceauGameTests {
             if (s.contains(stored) || s.contains(server)) {
                 h.fail("une clé apparaît : " + s);
             }
+        }
+        h.succeed();
+    }
+
+    private static SceauAccount real(String name, String pw) {
+        byte[] salt = new byte[16];
+        Arrays.fill(salt, (byte) 7);
+        return new SceauAccount(name, TestPlayers.offlineUuid(name),
+                Optional.of(fr.eriniumgroup.skyzer.sceau.crypto.ScramClient.register(pw, salt, 210_000)), 1, "1.2.3.4", 1, 1, "1.2.3.4");
+    }
+
+    private static fr.eriniumgroup.skyzer.sceau.net.Msgs.C2SChange answer(fr.eriniumgroup.skyzer.sceau.net.Msgs.S2CChangeChallenge ch,
+                                                                         String name, String current, String neu) {
+        byte[] nonce = new byte[32];
+        Arrays.fill(nonce, (byte) 9);
+        var proof = fr.eriniumgroup.skyzer.sceau.crypto.ScramClient.prove(current, name, ch.salt(), ch.iterations(), ch.serverNonce(), nonce);
+        var c = fr.eriniumgroup.skyzer.sceau.crypto.ScramClient.register(neu, ch.newSalt(), ch.newIterations());
+        return new fr.eriniumgroup.skyzer.sceau.net.Msgs.C2SChange(nonce, proof.clientProof(), c.storedKey(), c.serverKey());
+    }
+
+    private static boolean passes(SceauAccount a, String pw) {
+        var c = a.credentials().orElseThrow();
+        byte[] sn = new byte[32], cn = new byte[32];
+        var p = fr.eriniumgroup.skyzer.sceau.crypto.ScramClient.prove(pw, a.name(), c.salt(), c.iterations(), sn, cn);
+        return fr.eriniumgroup.skyzer.sceau.crypto.ScramMath.verifyProof(c.storedKey(),
+                fr.eriniumgroup.skyzer.sceau.crypto.ScramMath.authMessage(a.name(), c.salt(), c.iterations(), sn, cn), p.clientProof());
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void changementDeMotDePasseAccepte(GameTestHelper h) {
+        SceauState st = fresh();
+        st.accounts().put(real("Steve", "ancien"));
+        ServerPlayer p = TestPlayers.join(h, "Steve");
+        try {
+            var ch = fr.eriniumgroup.skyzer.sceau.net.ChangeService.begin(p, "", 0).orElseThrow();
+            var out = fr.eriniumgroup.skyzer.sceau.net.ChangeService.handle(p, "1.2.3.4", answer(ch, "Steve", "ancien", "nouveau1"), 1);
+            if (!out.result().ok()) {
+                h.fail("changement refusé : " + out.result().key());
+            }
+            SceauAccount a = st.accounts().byName("Steve").orElseThrow();
+            if (!passes(a, "nouveau1") || passes(a, "ancien")) {
+                h.fail("les identifiants ne reflètent pas le changement");
+            }
+        } finally {
+            TestPlayers.leave(p);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void changementAvecMauvaisAncienRefuse(GameTestHelper h) {
+        SceauState st = fresh();
+        st.accounts().put(real("Steve", "ancien"));
+        ServerPlayer p = TestPlayers.join(h, "Steve");
+        try {
+            var ch = fr.eriniumgroup.skyzer.sceau.net.ChangeService.begin(p, "", 0).orElseThrow();
+            var out = fr.eriniumgroup.skyzer.sceau.net.ChangeService.handle(p, "1.2.3.4", answer(ch, "Steve", "faux", "nouveau1"), 1);
+            if (out.result().ok() || !passes(st.accounts().byName("Steve").orElseThrow(), "ancien")) {
+                h.fail("un mauvais ancien mot de passe a modifié le compte");
+            }
+        } finally {
+            TestPlayers.leave(p);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void defiReutiliseRefuse(GameTestHelper h) {
+        SceauState st = fresh();
+        st.accounts().put(real("Steve", "ancien"));
+        ServerPlayer p = TestPlayers.join(h, "Steve");
+        try {
+            var ch = fr.eriniumgroup.skyzer.sceau.net.ChangeService.begin(p, "", 0).orElseThrow();
+            var m = answer(ch, "Steve", "ancien", "nouveau1");
+            fr.eriniumgroup.skyzer.sceau.net.ChangeService.handle(p, "1.2.3.4", m, 1);
+            if (fr.eriniumgroup.skyzer.sceau.net.ChangeService.handle(p, "1.2.3.4", m, 2).result().ok()) {
+                h.fail("le défi a servi deux fois");
+            }
+        } finally {
+            TestPlayers.leave(p);
         }
         h.succeed();
     }

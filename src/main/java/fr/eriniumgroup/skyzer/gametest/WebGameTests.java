@@ -124,6 +124,7 @@ public final class WebGameTests {
     @GameTest(template = "empty3x3x3")
     public static void fermerLeMenuRendLesObjets(GameTestHelper h) {
         ServerPlayer p = TestPlayers.join(h, "WebTampon");
+        p.getInventory().clearContent(); // le playerdata d'un passage précédent survit dans le monde de test
         var menu = new fr.eriniumgroup.skyzer.web.demo.WebTestMenu(0, p.getInventory());
         menu.buffer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
         menu.removed(p);

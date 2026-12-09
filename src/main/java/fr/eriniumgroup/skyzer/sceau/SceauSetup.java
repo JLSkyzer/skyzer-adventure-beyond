@@ -15,6 +15,7 @@ public final class SceauSetup {
     public static void init(IEventBus modBus) {
         declareScreens();
         fr.eriniumgroup.skyzer.sceau.login.SceauLoginNet.init();
+        fr.eriniumgroup.skyzer.sceau.net.SceauNet.init();
         fr.eriniumgroup.skyzer.core.permission.SkyzerPermissions.init();
     }
 }

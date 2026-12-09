@@ -87,5 +87,8 @@
   "skyzer_beyond.sceau.kick.store_broken": "Le Sceau est indisponible (fichier de comptes illisible) : préviens le staff.",
   "skyzer_beyond.sceau.kick.timeout": "Délai de connexion dépassé.",
   "skyzer_beyond.sceau.kick.too_many_attempts": "Trop de mots de passe erronés.",
-  "skyzer_beyond.sceau.kick.cancelled": "Connexion annulée."
+  "skyzer_beyond.sceau.kick.cancelled": "Connexion annulée.",
+  "skyzer_beyond.sceau.cmd.inactive": "Le Sceau ne s'applique pas à ta connexion.",
+  "skyzer_beyond.sceau.pause.button": "Sceau : mot de passe",
+  "skyzer_beyond.sceau.page.changed": "Mot de passe changé."
 }

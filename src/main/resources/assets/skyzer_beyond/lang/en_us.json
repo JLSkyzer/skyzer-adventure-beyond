@@ -87,5 +87,8 @@
   "skyzer_beyond.sceau.kick.store_broken": "The Seal is unavailable (unreadable account file): tell the staff.",
   "skyzer_beyond.sceau.kick.timeout": "Login timed out.",
   "skyzer_beyond.sceau.kick.too_many_attempts": "Too many wrong passwords.",
-  "skyzer_beyond.sceau.kick.cancelled": "Login cancelled."
+  "skyzer_beyond.sceau.kick.cancelled": "Login cancelled.",
+  "skyzer_beyond.sceau.cmd.inactive": "The Seal does not apply to your connection.",
+  "skyzer_beyond.sceau.pause.button": "Seal: password",
+  "skyzer_beyond.sceau.page.changed": "Password changed."
 }

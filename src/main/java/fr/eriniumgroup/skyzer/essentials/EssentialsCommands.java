@@ -28,6 +28,7 @@ public final class EssentialsCommands {
         }
         var d = e.getDispatcher();
         fr.eriniumgroup.skyzer.essentials.home.HomeCommands.register(d);
+        fr.eriniumgroup.skyzer.essentials.warp.WarpCommands.register(d);
         // Les autres sous-paquets branchent ici leur register.
     }
 }

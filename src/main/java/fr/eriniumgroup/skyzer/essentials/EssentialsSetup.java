@@ -16,6 +16,7 @@ public final class EssentialsSetup {
 
     public static void init(IEventBus modBus) {
         EssentialsPermissions.init();
+        fr.eriniumgroup.skyzer.essentials.warp.WarpScreen.declare();
         EriniumCommandMapping.addRoots(ROOTS);
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(EriniumCommandMapping::sync));
     }

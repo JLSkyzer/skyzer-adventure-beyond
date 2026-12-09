@@ -147,4 +147,68 @@ public final class EssentialsGameTests {
         h.assertTrue(d.get(p.getUUID(), "home").isPresent(), "home perdu");
         h.succeed();
     }
+
+    // ---- Warps (tâche 6) ----
+
+    private static fr.eriniumgroup.skyzer.essentials.warp.Warp warp(ServerPlayer p, String n, long cost, boolean pub, double dx) {
+        return new fr.eriniumgroup.skyzer.essentials.warp.Warp(n, away(p, dx), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COMPASS),
+                java.util.Optional.empty(), java.util.Map.of("fr_fr", "Essai", "en_us", "Test"), cost, pub);
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void warpCodecAllerRetour(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Wc"));
+        var w = warp(p, "essai_codec", 15_000, false, 5);
+        var j = fr.eriniumgroup.skyzer.essentials.warp.Warp.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, w).result().orElseThrow();
+        var back = fr.eriniumgroup.skyzer.essentials.warp.Warp.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, j).result().orElseThrow();
+        h.assertTrue(back.name().equals(w.name()) && back.target().equals(w.target()) && back.costCents() == 15_000 && !back.isPublic()
+                && back.description().equals(w.description()) && back.icon().getItem() == w.icon().getItem(), "aller-retour : " + back);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 260)
+    public static void warpPayantDebiteALArrivee(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Wp"));
+        TeleportService.resetForTests();
+        var ws = fr.eriniumgroup.skyzer.essentials.warp.WarpService.get();
+        String n = "pay_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        ws.put(warp(p, n, 15_000, true, 20));
+        var eco = fr.eriniumgroup.skyzer.economy.EconomyService.get(p.server);
+        eco.credit(p.getUUID(), 20_000, fr.eriniumgroup.skyzer.economy.TxType.ADMIN, "t");
+        long before = eco.balance(p.getUUID());
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(ws.travel(p, n, true) == fr.eriniumgroup.skyzer.essentials.warp.WarpService.TravelResult.STARTED, "départ refusé");
+            h.runAfterDelay(30, () -> h.assertTrue(eco.balance(p.getUUID()) == before, "débité avant l'arrivée"));
+            h.runAfterDelay(75, () -> {
+                h.assertTrue(eco.balance(p.getUUID()) == before - 15_000, "solde : " + eco.balance(p.getUUID()));
+                ws.remove(n);
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void warpSansPermissionInvisible(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Wn"));
+        var ws = fr.eriniumgroup.skyzer.essentials.warp.WarpService.get();
+        String n = "prive_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        ws.put(warp(p, n, 0, false, 5));
+        h.assertTrue(ws.visibleTo(p).stream().noneMatch(w -> w.name().equals(n)), "visible");
+        h.assertTrue(ws.travel(p, n, true) == fr.eriniumgroup.skyzer.essentials.warp.WarpService.TravelResult.NO_PERMISSION, "autorisé");
+        ws.remove(n);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void soldeInsuffisantAnnule(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Wi"));
+        TeleportService.resetForTests();
+        var ws = fr.eriniumgroup.skyzer.essentials.warp.WarpService.get();
+        String n = "cher_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        ws.put(warp(p, n, 99_999_999, true, 5));
+        h.assertTrue(ws.travel(p, n, true) == fr.eriniumgroup.skyzer.essentials.warp.WarpService.TravelResult.NOT_ENOUGH_MONEY, "accepté sans argent");
+        h.assertTrue(!TeleportService.isPending(p.getUUID()), "attente lancée");
+        ws.remove(n);
+        h.succeed();
+    }
 }

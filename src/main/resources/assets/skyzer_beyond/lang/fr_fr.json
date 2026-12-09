@@ -172,5 +172,17 @@
   "skyzer_beyond.essentials.home.created": "Home %s créé.",
   "skyzer_beyond.essentials.home.replaced": "Home %s déplacé.",
   "skyzer_beyond.essentials.home.deleted": "Home %s supprimé.",
-  "skyzer_beyond.essentials.home.list": "Tes homes (%s/%s) :"
+  "skyzer_beyond.essentials.home.list": "Tes homes (%s/%s) :",
+  "skyzer_beyond.essentials.warp.not_enough_money": "Il te faut %s pour ce voyage.",
+  "skyzer_beyond.essentials.warp.unknown": "Destination inconnue ou non accessible : %s.",
+  "skyzer_beyond.essentials.warp.deleted": "Warp %s supprimé.",
+  "skyzer_beyond.essentials.warp.reloaded": "%s warps rechargés.",
+  "skyzer_beyond.essentials.warp.spawn_set": "Point d'apparition défini ici.",
+  "skyzer_beyond.essentials.warp.bad_name": "Nom invalide (a-z, 0-9, _ ; 32 caractères au plus).",
+  "skyzer_beyond.essentials.warp.bad_cost": "Coût invalide.",
+  "skyzer_beyond.essentials.warp.set": "Warp %s enregistré.",
+  "skyzer_beyond.essentials.warps.title": "Destinations",
+  "skyzer_beyond.essentials.warps.go": "Voyager",
+  "skyzer_beyond.essentials.warps.free": "Gratuit",
+  "skyzer_beyond.essentials.warps.empty": "Aucune destination accessible."
 }

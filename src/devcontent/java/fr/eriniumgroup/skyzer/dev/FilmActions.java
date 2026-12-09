@@ -155,4 +155,29 @@ public final class FilmActions {
             }
         }
     }
+
+    /** Exécute un script dans la page web de l'écran ouvert (clics sur les éléments de la page : le DOM réagit comme à la souris). */
+    public static void page(Minecraft mc, String js) {
+        try {
+            Object host = null;
+            for (Class<?> c = mc.screen.getClass(); c != null && host == null; c = c.getSuperclass()) {
+                try {
+                    java.lang.reflect.Field f = c.getDeclaredField("host");
+                    f.setAccessible(true);
+                    host = f.get(mc.screen);
+                } catch (NoSuchFieldException ignored) {
+                    // classe parente suivante
+                }
+            }
+            java.lang.reflect.Field v = host.getClass().getDeclaredField("view");
+            v.setAccessible(true);
+            ((fr.eriniumgroup.skyzer.client.web.WebView) v.get(host)).run(js);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            throw new IllegalStateException("page web introuvable : " + ex, ex);
+        }
+    }
+
+    public static boolean inDimension(Minecraft mc, String path) {
+        return mc.level != null && mc.level.dimension().location().getPath().equals(path);
+    }
 }

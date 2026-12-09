@@ -9,7 +9,9 @@ param(
     [string]$Pseudo = 'Dev',
     [string]$SceauToml = '',
     [string[]]$ArgsGradle = @(),
-    [switch]$Grand
+    [switch]$Grand,
+    [string]$Monde = '',
+    [switch]$Garder
 )
 $ErrorActionPreference = 'Stop'
 $largeur = 1280; $hauteur = 720; $suffixe = ''
@@ -17,7 +19,8 @@ if ($Grand) { $ArgsGradle += @('-PfilmW=1920', '-PfilmH=1016'); $largeur = 1920;
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $racine
 $serveur = Join-Path $racine 'run-server'
-$monde = "film-$Jalon"
+if (-not $Monde) { $Monde = $Jalon }
+$monde = "film-$Monde"
 New-Item -ItemType Directory -Force $serveur | Out-Null
 
 # Restes d'un lancement précédent de CE projet (jamais ceux d'un autre projet : critère = le dossier dans la ligne de commande).
@@ -53,13 +56,14 @@ Set-Content -Encoding ASCII $pf $lignes
 $ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4,`"bypassesPlayerLimit`":false}]"
 [System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
 $mondeDossier = Join-Path $serveur $monde
-if (Test-Path $mondeDossier) { Remove-Item -Recurse -Force $mondeDossier }
+if ((Test-Path $mondeDossier) -and -not $Garder) { Remove-Item -Recurse -Force $mondeDossier }
 # Le Sceau demande un mot de passe à tout client : les films des autres jalons le coupent, ceux du Sceau le règlent.
 $cfg = Join-Path $mondeDossier 'serverconfig'
 New-Item -ItemType Directory -Force $cfg | Out-Null
 if ($Jalon -like 'm1*') {
     $toml = if ($SceauToml) { $SceauToml } elseif ($Jalon -eq 'm1b') { "[sceau]`n`tsessionHours = 0`n`tlockMinutes = [1, 5, 30]" } else { '' }
-} else { $toml = "[sceau]`n`tenabled = false" }
+} elseif ($Jalon -like 'm4*') { $toml = "[sceau]`n`tenabled = false`n[messenger]`n`tspeedBlocksPerSecond = 40.0" }
+else { $toml = "[sceau]`n`tenabled = false" }
 Set-Content -Encoding ASCII (Join-Path $cfg 'skyzer_beyond-server.toml') $toml
 $logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"
 $logClient = Join-Path $racine "run-film-client-$Jalon.log"

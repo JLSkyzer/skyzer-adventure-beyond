@@ -5,7 +5,7 @@ import java.util.List;
 /** Registre des scénarios de film : un par jalon, ajouté avec le plan correspondant. */
 public final class FilmScenarios {
 
-    private static final List<FilmScenario> ALL = List.of(new M0aScenario());
+    private static final List<FilmScenario> ALL = List.of(new M0aScenario(), new M0bScenario());
 
     private FilmScenarios() {}
 

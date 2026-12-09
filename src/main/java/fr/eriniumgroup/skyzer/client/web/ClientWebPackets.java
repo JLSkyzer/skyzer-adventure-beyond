@@ -35,6 +35,10 @@ public final class ClientWebPackets implements WebClientSink {
         }
         parse(m.screen(), m.json()).ifPresent(init -> {
             Minecraft mc = Minecraft.getInstance();
+            if (m.screen().equals("webtest_unavailable")) {
+                mc.setScreen(new WebUnavailableScreen(null, WebFailure.ABSENT, () -> LOG.info("webtest : déconnexion demandée")));
+                return;
+            }
             // Un écran hybride est déjà ouvert par le menu : il reçoit son état, on n'en ouvre pas un second.
             if (mc.screen instanceof WebStateScreen s && s.screenId().equals(m.screen())) {
                 s.onState(init);

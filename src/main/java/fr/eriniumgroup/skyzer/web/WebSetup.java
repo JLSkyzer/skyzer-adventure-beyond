@@ -36,6 +36,7 @@ public final class WebSetup {
         WebScreens.declare("webtest_hybrid");
         WebScreens.declare("webtest_unavailable");
         WebScreens.declare("settings");
+        fr.eriniumgroup.skyzer.web.demo.WebTestActions.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SkyzerClientConfig.SPEC);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> fr.eriniumgroup.skyzer.client.web.ClientWebSetup.init(modBus));
     }

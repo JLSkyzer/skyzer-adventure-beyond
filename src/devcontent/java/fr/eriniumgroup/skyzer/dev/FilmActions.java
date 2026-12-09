@@ -83,4 +83,36 @@ public final class FilmActions {
     public static void tpLook(Minecraft mc, double x, double y, double z, float yaw, float pitch) {
         cmd(mc, String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
     }
+
+    /** Clic gauche de souris à un point de la fenêtre (pixels réels) sur l'écran ouvert : press puis release. */
+    public static void clickAt(Minecraft mc, double pixelX, double pixelY) {
+        double g = mc.getWindow().getGuiScale();
+        double x = pixelX / g, y = pixelY / g;
+        if (mc.screen != null) {
+            mc.screen.mouseMoved(x, y);
+            mc.screen.mouseClicked(x, y, 0);
+            mc.screen.mouseReleased(x, y, 0);
+        }
+    }
+
+    /** Touche pressée sur l'écran ouvert (code GLFW), puis relâchée. */
+    public static void keyOnScreen(Minecraft mc, int glfwKey) {
+        if (mc.screen != null) {
+            mc.screen.keyPressed(glfwKey, 0, 0);
+            mc.screen.keyReleased(glfwKey, 0, 0);
+        }
+    }
+
+    /** Texte tapé dans la page de l'écran ouvert, caractère par caractère. */
+    public static void typeOnScreen(Minecraft mc, String text) {
+        if (mc.screen != null) {
+            for (char c : text.toCharArray()) {
+                mc.screen.charTyped(c, 0);
+            }
+        }
+    }
+
+    public static boolean screenIs(Minecraft mc, String simpleName) {
+        return mc.screen != null && mc.screen.getClass().getSimpleName().equals(simpleName);
+    }
 }

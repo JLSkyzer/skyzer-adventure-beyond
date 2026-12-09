@@ -1,13 +1,12 @@
 package fr.eriniumgroup.skyzer.shop.block;
 
-import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import fr.eriniumgroup.skyzer.shop.ShopConfig;
 import fr.eriniumgroup.skyzer.shop.ShopPermissions;
 import fr.eriniumgroup.skyzer.shop.ShopService;
+import fr.eriniumgroup.skyzer.shop.web.ComptoirHandlers;
 import fr.eriniumgroup.skyzer.shop.web.ShopEditorHandlers;
-import fr.eriniumgroup.skyzer.web.WebNet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -111,8 +110,7 @@ public final class ComptoirBlock extends ProtectedBlock {
             ShopEditorHandlers.open(sp, pos);
             return InteractionResult.CONSUME;
         }
-        // Remplacé par ComptoirHandlers.open (tâche 6) : état complet de la page à l'ouverture.
-        WebNet.open(sp, "comptoir", new JsonObject(), pos);
+        ComptoirHandlers.open(sp, pos);
         return InteractionResult.CONSUME;
     }
 }

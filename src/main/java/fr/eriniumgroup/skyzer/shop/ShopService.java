@@ -160,6 +160,14 @@ public final class ShopService {
         return a.stock();
     }
 
+    /** Achats encore permis aujourd'hui pour ce joueur ; vide si l'article n'a pas de limite par jour. */
+    public java.util.OptionalInt dailyLeft(UUID player, Article a) {
+        if (a.dailyLimit().isEmpty()) {
+            return java.util.OptionalInt.empty();
+        }
+        return java.util.OptionalInt.of(Math.max(0, a.dailyLimit().getAsInt() - ledger().boughtToday(today(), player, a.id())));
+    }
+
     public void setStock(String articleId, OptionalLong remaining) {
         ledger().setStockOverride(articleId, remaining.isPresent() ? Math.max(0, remaining.getAsLong()) : ShopLedger.UNLIMITED);
     }

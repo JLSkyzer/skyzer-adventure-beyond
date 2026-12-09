@@ -188,6 +188,10 @@ class WebResourcesTest {
                 List<String> prefixes;
                 if (screen.equals("kit")) {
                     prefixes = List.of("skyzer_beyond.web.kit.");
+                } else if (screen.equals("catalog")) {
+                    // composant partagé par le Comptoir et les terminaux : pas un écran, ses clés sont sous le kit ou shop.ui
+                    // (contrôlé par CatalogPageKeysTest, qui vérifie aussi que chaque écran qui le charge déclare ce préfixe)
+                    prefixes = List.of("skyzer_beyond.web.kit.", "skyzer_beyond.shop.ui.");
                 } else {
                     assertTrue(declared.containsKey(screen), "écran sans WebScreens.declare littéral : " + screen);
                     prefixes = WebScreens.prefixesFor(screen, declared.get(screen));

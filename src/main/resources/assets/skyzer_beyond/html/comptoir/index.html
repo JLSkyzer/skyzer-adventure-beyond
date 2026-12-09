@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/comptoir/comptoir.css">
+</head>
+<body>
+<div class="kit-frame kit-page" id="root">
+  <div class="hdr">
+    <div class="brand"><span class="kit-hex"></span><span class="ttl" data-i18n="shop.ui.title"></span></div>
+    <div class="searchbox"><input class="kit-input" id="q" maxlength="64" data-i18n-placeholder="shop.ui.search"></div>
+    <div class="bal"><span class="k" data-i18n="shop.ui.balance"></span><span class="price big" id="balance"></span></div>
+  </div>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="side" id="side">
+      <div class="k" data-i18n="shop.ui.categories"></div>
+      <div id="cats"></div>
+      <div class="k sortlbl" data-i18n="shop.ui.sort"></div>
+      <div id="sorts"></div>
+    </div>
+    <div class="main"><div class="scroll" id="main"></div><div id="msg"></div></div>
+  </div>
+  <div class="kit-tabs" id="tabs">
+    <div class="tab on" data-tab="buy" data-i18n="shop.ui.tab_buy"></div>
+    <div class="tab" data-tab="sell" data-i18n="shop.ui.tab_sell"></div>
+    <div class="tab" data-tab="cart" id="tabCart"></div>
+    <div class="tab" data-tab="orders" data-i18n="shop.ui.tab_orders"></div>
+  </div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/catalog/catalog.js"></script>
+<script src="mod://skyzer_beyond/comptoir/comptoir.js"></script>
+</body>
+</html>

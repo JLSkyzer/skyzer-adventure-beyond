@@ -223,10 +223,7 @@ public final class ShopEditorHandlers {
     }
 
     private static ItemStack stackOf(Article a) {
-        Item item = BuiltInRegistries.ITEM.get(a.item());
-        ItemStack st = new ItemStack(item == Items.AIR ? Items.BARRIER : item);
-        a.nbt().ifPresent(t -> st.setTag(t.copy()));
-        return st;
+        return CatalogJson.stack(a);
     }
 
     static JsonObject articleJson(ShopService s, Article a) {

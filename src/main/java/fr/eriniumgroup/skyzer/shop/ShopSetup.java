@@ -16,6 +16,7 @@ public final class ShopSetup {
         ShopPermissions.init();
         declareScreens();
         fr.eriniumgroup.skyzer.shop.web.ShopEditorHandlers.register();
+        fr.eriniumgroup.skyzer.shop.web.ComptoirHandlers.register();
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) ->
                 fr.eriniumgroup.skyzer.shop.command.ShopCommands.register(e.getDispatcher()));
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,

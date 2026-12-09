@@ -349,5 +349,18 @@
   "entity.skyzer_beyond.aubergiste": "Aubergiste",
   "skyzer_beyond.event.demo_event": "Événement de démonstration",
   "skyzer_beyond.sign.taverne": "Taverne des Éveillés",
-  "skyzer_beyond.spawn.check.result": "Contrôle du spawn : %s marches de plus de 2 blocs dans la couronne, %s cases d'air sous l'emprise (demi-largeur %s, couronne %s). Attendu : 0 et 0."
+  "skyzer_beyond.spawn.check.result": "Contrôle du spawn : %s marches de plus de 2 blocs dans la couronne, %s cases d'air sous l'emprise (demi-largeur %s, couronne %s). Attendu : 0 et 0.",
+  "skyzer_beyond.shop.error.empty": "Votre panier est vide.",
+  "skyzer_beyond.shop.error.too_many_lines": "Trop de lignes dans le panier.",
+  "skyzer_beyond.shop.error.bad_quantity": "Quantité invalide.",
+  "skyzer_beyond.shop.error.unknown": "Article inconnu.",
+  "skyzer_beyond.shop.error.not_for_sale": "Cet article n'est pas en vente.",
+  "skyzer_beyond.shop.error.hidden": "Cet article ne vous est pas accessible.",
+  "skyzer_beyond.shop.error.stock": "Stock insuffisant.",
+  "skyzer_beyond.shop.error.daily_limit": "Limite d'achat du jour atteinte pour cet article.",
+  "skyzer_beyond.shop.error.no_room": "Pas assez de place dans votre inventaire.",
+  "skyzer_beyond.shop.error.insufficient": "Solde insuffisant.",
+  "skyzer_beyond.shop.error.overflow": "Cette commande dépasse le montant maximal.",
+  "skyzer_beyond.shop.purchase.ok": "Achat effectué (%s objets).",
+  "skyzer_beyond.shop.mail.overflow": "Objets du Comptoir qui ne tenaient pas dans votre inventaire"
 }

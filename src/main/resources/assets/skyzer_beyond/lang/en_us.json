@@ -349,5 +349,18 @@
   "entity.skyzer_beyond.aubergiste": "Innkeeper",
   "skyzer_beyond.event.demo_event": "Demonstration event",
   "skyzer_beyond.sign.taverne": "Tavern of the Awakened",
-  "skyzer_beyond.spawn.check.result": "Spawn check: %s steps of more than 2 blocks in the ring, %s air cells under the footprint (half-width %s, ring %s). Expected: 0 and 0."
+  "skyzer_beyond.spawn.check.result": "Spawn check: %s steps of more than 2 blocks in the ring, %s air cells under the footprint (half-width %s, ring %s). Expected: 0 and 0.",
+  "skyzer_beyond.shop.error.empty": "Your cart is empty.",
+  "skyzer_beyond.shop.error.too_many_lines": "Too many lines in the cart.",
+  "skyzer_beyond.shop.error.bad_quantity": "Invalid quantity.",
+  "skyzer_beyond.shop.error.unknown": "Unknown article.",
+  "skyzer_beyond.shop.error.not_for_sale": "This article is not for sale.",
+  "skyzer_beyond.shop.error.hidden": "This article is not available to you.",
+  "skyzer_beyond.shop.error.stock": "Not enough stock.",
+  "skyzer_beyond.shop.error.daily_limit": "Daily purchase limit reached for this article.",
+  "skyzer_beyond.shop.error.no_room": "Not enough room in your inventory.",
+  "skyzer_beyond.shop.error.insufficient": "Insufficient balance.",
+  "skyzer_beyond.shop.error.overflow": "This order exceeds the maximum amount.",
+  "skyzer_beyond.shop.purchase.ok": "Purchase complete (%s items).",
+  "skyzer_beyond.shop.mail.overflow": "Items from the Counter that did not fit in your inventory"
 }

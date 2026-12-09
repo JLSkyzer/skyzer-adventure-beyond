@@ -47,7 +47,7 @@
 
 ### 0.2 bis Décisions de production
 - **Visuels** [décidé] : l'agent du mod crée lui-même textures et modèles (blocs, objets, Messager, Vigie 3D,
-  pièces et billets, fragments, livre, toasts) **avec Blockbench** (serveur MCP Blockbench et skills
+  pièces et billets, fragments, livre, toasts, **mobs, Gardiens, fusée tier 5, reliques**) **avec Blockbench** (serveur MCP Blockbench et skills
   `blockbench-*` disponibles), à la DA de `docs/LORE_ET_DA.md`. Killian valide et peut les remplacer.
 - **Équilibrage** [décidé : moteur seul] : le mod livre les mécanismes et des fichiers de config **vides ou
   d'exemple** (quelques articles, un kit, une récompense). Remplir le catalogue, les prix, les récompenses de
@@ -57,7 +57,13 @@
   ses propres `CLAUDE.md` et conventions), avec une version mineure et une republication sur
   `maven.eriniumlab.com`.
 - **Comptoir sans staff (solo, serveur neuf)** : **question ouverte**, Killian donnera sa réponse plus tard.
-  En attendant, un opérateur peut se donner le bloc ; ne pas coder de génération automatique sans sa décision.
+  Piste proposée : un Comptoir « endormi » dans les Ruines skyzéennes (§14 ter), que le joueur réactive. En
+  attendant sa décision, un opérateur peut se donner le bloc ; ne pas coder de génération automatique.
+- **Interfaces** [décidé] : **tous les écrans du mod passent par MCEF** (navigateur Chromium dans le jeu), sans
+  repli natif ; voir §14 bis.
+- **Contenu de monde** [décidé] : le mod n'est pas qu'un mod de systèmes. Il ajoute ressources, Ruines,
+  Sentinelles, faune, montures, mini-boss, 3 Gardiens + boss final, la Fusion, une fusée Ad Astra tier 5, un
+  nouveau système solaire (planète Cité Figée + sa lune + stations) et des reliques ; voir §14 ter.
 
 ### 0.3 Projets de référence (lire, ne pas copier aveuglément)
 - `D:\Mods Minecraft\erinium_rank_renewed` — **dépendance obligatoire** (rangs et permissions, mod de Killian).
@@ -72,6 +78,13 @@
   - le F3 : `client/debug/DebugHud.java` (`CustomizeGuiOverlayEvent.DebugText` en priorité `LOWEST`, vide les
     listes et dessine ses cartes) ;
   - ses pièges : `tasks/lessons.md` (état GL `GL_UNPACK_SKIP_ROWS`, vieux jar earlywindow resté dans `run/mods`…).
+  - **le navigateur MCEF** : `src/main/java/dev/oneforallsurvival/client/web/` — interface `WebView` sans type
+    MCEF, implémentation isolée dans `client/web/mcef/` (`McefWebView`, `McefHooks`, `McefProbe`), pages locales
+    `mod://oneforallsurvival/` servies depuis `assets/oneforallsurvival/html/` (`WebPages` refuse tout autre
+    chemin), pont page → jeu `WebBridge` / `WebMessage`, scripts jeu → page construits par `WebScript` (jamais par
+    concaténation), `WebAvailability` (MCEF présent et prêt ?). Côté build : `build.gradle` (`mcef_version`,
+    `-PwithMcef`, tâches `prepareMcefLibraries` / `ensureMcefSkipDownload` qui copient Chromium et posent
+    `skip-download=true`).
   - Différence voulue : **pas de rendu Blender / 3D**, des animations de **calques d'images**.
 - `D:\Mods Minecraft\skyzerfusioncore` — ancien mod du pack **en 1.12.2** : aucun code réutilisable, mais le
   schéma JSON des quêtes (`quest_system_data_structures.json`), la maquette d'interface
@@ -105,8 +118,9 @@ Donner au modpack **son propre mod** : le socle d'un serveur offline (sécurité
 commerce, commandes, modération) et un **gameplay de long terme propre au pack**, habillé du lore Skyzer
 (les joueurs, les « Éveillés », ressuscitent la civilisation Skyzer, voir `docs/LORE_ET_DA.md`).
 
-Critère de réussite global : un serveur peut ouvrir avec ce mod sans autre plugin d'administration, et un
-joueur a chaque jour une raison de se connecter (Contrats, récompense de connexion, marché, Codex).
+Critère de réussite global : un serveur peut ouvrir avec ce mod sans autre plugin d'administration, un
+joueur a chaque jour une raison de se connecter (Contrats, récompense de connexion, marché, Codex), et le lore
+existe **dans le monde** (Ruines, Gardiens, Fusion, voyage vers la Cité Figée) avec une fin à atteindre.
 
 ---
 
@@ -134,6 +148,11 @@ joueur a chaque jour une raison de se connecter (Contrats, récompense de connex
 | AE2 | optionnelle | bloc « Vigie » (§14) ; module chargé seulement si AE2 est présent |
 | OC2R | optionnelle | périphérique des terminaux (§7.6) |
 | Lootr | aucune (compat) | les fragments du Codex passent par des loot modifiers globaux, qui marchent avec Lootr |
+| **MCEF 2.1.6** (CinemaMod, Forge 1.20.1) | **obligatoire côté client** | tous les écrans (§14 bis). Même jar que le pack (`mcef-forge-2.1.6-1.20.1`) ; Gradle : `maven.modrinth:mcef:x91l6OKB` (comme OneForAllSurvival). Le serveur dédié n'en a pas besoin : déclarer `side="CLIENT"` dans `mods.toml` |
+| **Ad Astra 1.15.21** | **obligatoire** | fusée tier 5, système solaire Skyzer, planète, lune, stations (§14 ter) |
+| **Botania** (1.20.1-456) | **obligatoire** | entrée de mana du Noyau de Fusion |
+| **Create 6.0.8** | **obligatoire** | entrée de rotation du Noyau de Fusion, recettes |
+| **Curios 5.14.1** | **obligatoire** | emplacements des reliques |
 
 Erinium Rank Renewed : `maven { url 'https://maven.eriniumlab.com/releases'; content { includeGroup 'fr.eriniumgroup' } }`
 puis `implementation fg.deobf('fr.eriniumgroup:erinium_rank_renewed:1.0.1')`, et la dépendance dans `mods.toml`.
@@ -159,6 +178,9 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 9. **Codex des Skyzer** et **récompense de connexion** (§12)
 10. **Écrans hors jeu** : chargement animé, accueil, F3 (§13)
 11. **Vigie** — bloc AE2 émetteur de redstone (§14)
+12. **Interfaces MCEF** pour tous les écrans (§14 bis)
+13. **Contenu de monde** : ressources, Ruines, Sentinelles, faune, montures, mini-boss, Gardiens, boss final,
+    Fusion, fusée tier 5, système Skyzer (planète, lune, stations), reliques (§14 ter)
 
 ### 3.2 Hors périmètre (v1)
 - Grands Ouvrages / objectifs communautaires (proposé, **refusé** par Killian)
@@ -173,6 +195,8 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 - Base de données externe (MySQL), lien Discord, site web
 - Publication publique, API pour d'autres mods
 - Écran de chargement en rendu 3D
+- Repli natif des écrans quand MCEF n'est pas disponible [décidé : MCEF obligatoire]
+- Le soleil du système Skyzer n'est pas visitable [décidé]
 
 ---
 
@@ -572,12 +596,17 @@ Reprendre la **technique** de OneForAllSurvival (§0.3), pas son code tel quel n
 - Taille du jar earlywindow raisonnable (OneForAllSurvival en est à 57 Mio : viser beaucoup moins).
 
 ### 13.2 Écran d'accueil
-- Remplace le `TitleScreen` de classe exacte (`ScreenEvent.Opening`) ; même scène que le chargement, logo
-  SKYZER en Cinzel, boutons à la DA, boutons des autres mods rangés proprement.
+- Remplace le `TitleScreen` de classe exacte (`ScreenEvent.Opening`) par un écran **MCEF** [décidé, §14 bis] :
+  même scène que le chargement (rejouée en HTML/CSS/canvas à partir des mêmes calques), logo SKYZER en Cinzel,
+  boutons à la DA, boutons des autres mods rendus accessibles (liste ou menu « Mods »).
+- Transition chargement → accueil : le chargement est natif (MCEF n'existe pas encore). Faire coïncider la
+  dernière image du chargement et la première de la page (mêmes calques, même position de l'animation) ;
+  tant que la page n'a pas peint (note BDC : une texture MCEF existe avant la première peinture), garder la
+  scène native affichée.
 - Bouton direct vers le serveur (adresse configurable) [proposé], lien Discord / site configurable.
 
-### 13.3 F3
-- `CustomizeGuiOverlayEvent.DebugText` en `LOWEST` : cartes translucides à la palette (Position, Monde,
+### 13.3 F3 (natif)
+- Reste dessiné par Minecraft [décidé] : `CustomizeGuiOverlayEvent.DebugText` en `LOWEST` : cartes translucides à la palette (Position, Monde,
   Performances, Cible, Mods) + carte **Skyzer** : solde, contrats en cours, Messagers en vol, réputation.
 - Respecter `reducedDebugInfo`. Ne jamais afficher une information que le serveur ne veut pas donner.
 
@@ -597,6 +626,161 @@ Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarque
 - Doit apporter ce que le Level Emitter d'AE2 n'a pas : c'est sa raison d'être.
 - Lecture du stock limitée (toutes les N ticks, configurable) pour ne pas peser sur les gros réseaux.
 - Module chargé seulement si AE2 est présent ; vérifier l'API AE2 **15.4.x** (pas une version 1.21).
+
+---
+
+## 14 bis. Interfaces : tout par MCEF [décidé]
+
+### Principe
+- **Tous les écrans ouverts** du mod sont des pages web affichées par **MCEF 2.1.6** : Sceau (login), accueil,
+  livre des Chroniques (et ses onglets Contrats, Ordres, Codex, Annuaire, Courrier, Connexion), Comptoir,
+  éditeurs staff (catalogue, Chroniques), terminaux, Borne, trade, Étal, ordres d'achat, Relais postal, Vigie,
+  Noyau de Fusion, kits, réglages.
+- **Restent natifs** [décidé] : l'écran de chargement (avant MCEF), le **HUD**, le **F3**, les **toasts**, et
+  tout rendu dans le monde (écran de la Vigie, Messagers, blocs).
+- **MCEF obligatoire, sans repli** [décidé] : le launcher maison livre Chromium avec le pack. Si MCEF n'est
+  pourtant pas prêt, afficher un **message d'erreur natif minimal** (« navigateur du jeu indisponible,
+  réinstallez le pack ») au lieu d'un écran vide ; c'est un message, pas une version de secours des écrans.
+  Pour le Sceau, ce message doit laisser le joueur se déconnecter proprement.
+- **Écrans avec cases d'inventaire : hybrides** [décidé] — les cases (inventaire du joueur, tampons des
+  terminaux, dépôt à la Borne, offres du trade, Relais postal) sont de **vraies cases Minecraft** dessinées par
+  le jeu (glisser-déposer, Maj+clic, JEI) ; la page MCEF occupe le reste de l'écran autour. Les deux doivent
+  partager une mise en page commune (la page réserve des zones vides alignées sur les cases).
+
+### Architecture (reprendre OneForAllSurvival, §0.3)
+- Interface `WebView` sans aucun type MCEF ; implémentation isolée dans un sous-paquet `client/web/mcef/`.
+- Pages locales uniquement : schéma `mod://skyzer_beyond/`, fichiers dans
+  `src/main/resources/assets/skyzer_beyond/html/`. **Aucune URL externe**, aucune ressource distante (polices,
+  scripts, images) : tout est embarqué. Refuser toute navigation hors du schéma.
+- Pont page → jeu : messages JSON validés côté client puis envoyés au **serveur, qui décide** (un message de
+  page n'est qu'une demande, comme un clic). Jeu → page : scripts construits en JSON échappé, jamais par
+  concaténation de texte venu d'un joueur (pseudo, nom d'Étal, message de courrier : risque d'injection de script).
+- **Icônes d'objets** dans les pages : rendre les objets (rendu d'item Minecraft, enchantements et modèles de
+  mods compris) en images côté client, servies par le schéma `mod://`, avec cache. Indispensable pour le
+  Comptoir « style Amazon », l'annuaire et les Chroniques.
+- Pages : HTML/CSS/JS sans framework lourd [proposé] ; un kit commun (cadres, boutons, palette, Cinzel
+  embarquée) appliquant `docs/LORE_ET_DA.md`. Traductions : les pages reçoivent les chaînes depuis les fichiers
+  `lang` du mod (pas de texte en dur dans le HTML).
+- Un navigateur par écran ouvert, fermé à la fermeture (ou petit groupe réutilisé) ; aucune page ne tourne
+  écran fermé.
+
+### Pièges connus (notes BDC, dossier `D:\BDC\Minecraft\MCEF et navigateur\`)
+- Touches : MCEF 2.1.6 transmet le code GLFW ; pavé numérique, Retour arrière, Entrée à traduire ; dans la page,
+  lire `keyCode`, pas `key`.
+- Zoom gardé par hôte : remettre le zoom à chaque ouverture.
+- Fermer un navigateur depuis un rappel de CEF : passer par `Minecraft.tell`, jamais `execute` (plantage JVM).
+- Poser le routeur de messages sur le `CefClient` partagé **avant** de créer le premier navigateur.
+- Une texture MCEF existe dès la construction : attendre la première peinture avant d'afficher.
+- MCEF télécharge Chromium au premier lancement sauf `skip-download=true` dans `config/mcef/mcef.properties`
+  (le launcher le pose) ; il interroge quand même un petit `.sha256` à chaque démarrage.
+- Développement : copier Chromium dans le dossier `run` comme le fait le `build.gradle` de OneForAllSurvival.
+
+### Exigences
+- Ouverture d'un écran : page visible en moins de 300 ms sur la machine de Killian (à mesurer).
+- Saisie au clavier complète dans les champs (mot de passe, recherche, montants, accents français).
+- Compatible Embeddium + Oculus avec shaders, et échelle d'interface automatique / HiDPI.
+
+---
+
+## 14 ter. Contenu du monde [décidé]
+
+Tout le contenu suit le lore et la DA (`docs/LORE_ET_DA.md`) et s'inscrit dans les Actes des Chroniques.
+Modèles, textures et animations : Blockbench, par l'agent (§0.2 bis) ; entités animées avec GeckoLib
+(présent dans le pack, `geckolib-forge-1.20.1-4.8.6`) [proposé]. Les nombres ci-dessous sont des
+**propositions** à affiner en jeu ; toutes les fréquences d'apparition sont configurables.
+
+### Ressources skyzéennes [décidé]
+- **Sève cristallisée** [proposé] : cristal de l'Overworld (géodes ou veines rares, profondeur moyenne),
+  ingrédient de l'Acte I et des Bornes / terminaux.
+- **Fusionite** [proposé] : minerai rare de la **lune** du système Skyzer et des Ruines d'Étoiles ; raffinée par
+  le Noyau de Fusion, matériau de la fusée tier 5, des reliques et des améliorations ultimes des Messagers.
+- Ajouter les tags Forge (`forge:ores/...`, `forge:gems/...`) pour que Create, Mekanism et AE2 les traitent.
+- Ne pas confondre avec la monnaie : les Éclats (monnaie) n'ont aucune recette.
+
+### Ruines skyzéennes [décidé]
+- Trois familles, une par Acte [proposé] : **Sanctuaires de la Sève** (temples envahis de végétation, forêts et
+  jungles), **Ateliers de l'Engrenage** (salles mécaniques à demi enfouies, montagnes et sous-sol),
+  **Observatoires des Étoiles** (tours effondrées, hauteurs et déserts).
+- Plusieurs tailles par famille (petite ruine fréquente → grand complexe rare) ; structures en gabarits NBT
+  assemblés par jigsaw, déclarées par données (`worldgen/structure`, `structure_set`, `template_pool`).
+- Contenu : coffres (compatibles Lootr) avec fragments du Codex et ressources, Sentinelles, énigmes simples
+  (leviers, plaques, portes à Sève cristallisée) [proposé].
+- Un **grand complexe par famille** abrite l'**arène de son Gardien** (rare, unique par région). Un objet du
+  Codex (« Boussole de résonance ») indique la direction de l'arène la plus proche.
+- Piste pour la question ouverte du Comptoir en solo : Comptoir et Borne « endormis » dans les ruines.
+- Cohabitation avec les nombreux mods de structures du pack (When Dungeons Arise, Dungeons Enhanced, YUNG's,
+  Explorify…) : espacement suffisant, pas de chevauchement (`exclusion_zone`), coût de génération mesuré.
+
+### Sentinelles [décidé]
+- 2 à 4 automates skyzéens [proposé] qui gardent les Ruines : un gardien de mêlée, un tireur à rayon de Sève,
+  un essaim de petits drones, un colosse rare. Neutres tant qu'on ne pille pas, hostiles ensuite [proposé].
+- N'apparaissent que dans les Ruines (pas de spawn naturel ailleurs).
+
+### Faune liée au lore [décidé]
+- Créatures nées de la Sève et de la Rupture dans les biomes de l'Overworld : 2-3 passives (ressources
+  propres) et 2-3 hostiles [proposé].
+- Le pack contient déjà beaucoup de mobs (Alex's Mobs, Mowzie's, Born in Chaos, 3 mods de zombies…) : ajouter
+  par biome modifiers, avec poids faibles, et vérifier qu'on ne sature pas les plafonds d'apparition.
+
+### Montures et compagnons [décidé]
+- 1 monture (ex. un planeur skyzéen vivant ou un destrier mécanique) et 1 compagnon utile (ex. un petit
+  automate qui ramasse ou éclaire) [proposé], apprivoisables avec des objets du mod.
+
+### Mini-boss errants [décidé]
+- 2-3 ennemis rares qui errent dans le monde (nuit, biomes précis, ou après la restauration d'une ruine),
+  avec barre de vie et butin notable (fragments rares, matériaux). Fréquence configurable, annonce optionnelle.
+
+### Les trois Gardiens de la Rupture [décidé]
+- Un par Acte, dans l'Overworld, chacun au cœur du grand complexe de sa famille de Ruines [décidé].
+- Difficulté croissante (Acte I → III) ; mécaniques par phases, barre de boss, adaptés au **multijoueur et au
+  PvP** : vie et dégâts selon le nombre de joueurs proches [proposé] ; butin attribué **à chaque joueur ayant
+  participé** [proposé], pour qu'un tiers ne puisse pas voler la victoire d'un autre.
+- Butin : le **Cœur** de son Ordre (Cœur de Sève, Cœur d'Engrenage, Cœur stellaire), nécessaire à la Fusion,
+  plus reliques et fragments.
+- Réapparition : l'arène se réarme après un délai configurable (serveur multijoueur : chaque joueur doit
+  pouvoir obtenir son Cœur).
+
+### Boss final [décidé]
+- Sur la planète **Cité Figée**, au cœur de la cité : l'entité née de la Rupture [proposé : « l'Écho de la
+  Rupture »]. Fin narrative des Chroniques : le vaincre « rallume » la Cité (récompense, titre, relique ultime).
+
+### La Fusion — Noyau de Fusion [décidé]
+- **Multibloc** (structure à construire, contrôleur + blocs de bordure), dont le contrôleur ouvre un écran MCEF.
+- Entrées : **mana Botania** (récepteur de mana, API Botania), **énergie FE** et **rotation Create** (bloc
+  cinétique, API Create), plus les matériaux.
+- Sorties : Fusionite raffinée, alliages de fusion, composants de la fusée tier 5, des reliques, améliorations
+  ultimes des Messagers. Les **trois Cœurs des Gardiens** sont nécessaires aux recettes de l'Acte III.
+- Recettes en données (type de recette propre au mod), visibles dans JEI (catégorie JEI).
+- C'est le fil rouge magie + technique annoncé par le pack depuis toujours.
+
+### Fusée tier 5 et système Skyzer (Ad Astra) [décidé]
+- **Fusée tier 5** exclusive, fabriquée avec les produits du Noyau de Fusion. Vérifié par `javap` sur
+  `ad_astra-forge-1.20.1-1.15.21.jar` : `Rocket.ROCKET_TO_PROPERTIES` est une `Map` publique statique
+  (`EntityType` → `RocketProperties`), `RocketProperties(int tier, Item, float, TagKey<Fluid>)` et
+  `Rocket(EntityType, Level, RocketProperties)` sont publics → enregistrer son propre type d'entité fusée.
+  Modèle et rendu de la fusée : les nôtres (Blockbench). Carburant : un fluide d'Ad Astra ou un fluide du mod.
+- **Nouveau système solaire** `skyzer_beyond:skyzer_system` : un **soleil** (non visitable [décidé]), **une
+  planète** et **sa lune**. Ad Astra décrit les planètes en données : `data/<ns>/planets/<id>.json`
+  (`dimension`, `orbit`, `gravity`, `oxygen`, `temperature`, `solar_power`, `solar_system`, `tier`) — Glacio
+  est déjà dans un autre système (`ad_astra:proxima_centauri`), donc un système supplémentaire est prévu par
+  le format. Rendu du ciel : `assets/<ns>/planet_renderers/<id>.json`. **À vérifier en jeu** : que l'écran de
+  sélection de planète d'Ad Astra affiche correctement un système de plus.
+- **Planète « Cité Figée »** (tier 5, posable [décidé]) : dimension du mod (générateur, biomes, structures) —
+  ruines de la dernière cité Skyzer, mobs propres, Fusionite, et le boss final.
+- **Lune** (tier 5, visitable [décidé]) : dimension avec son propre contenu — paysage, ressources (Fusionite),
+  structures, mobs.
+- **Stations spatiales** autour de la planète **et** de la lune [décidé] : dimensions d'orbite
+  (`..._orbit`) et recettes de station (`SpaceStationRecipe` d'Ad Astra, une par dimension d'orbite).
+- Valeurs de gravité, oxygène, température : [à toi], cohérentes avec le lore (la Cité est figée : froide,
+  sans air ?).
+
+### Reliques [décidé]
+- Objets portés dans des emplacements **Curios**, effets passifs uniques [proposé : 8 à 12 reliques].
+- Sources : collections du Codex, Gardiens (une relique par Gardien), boss final (relique ultime), mini-boss.
+- Équilibrage PvP : effets plafonnés et désactivables par config (serveur PvP partout).
+
+### Mobs de la Cité Figée et de la lune [décidé]
+- 2-4 mobs par dimension [proposé], adaptés au milieu (faible gravité, froid), plus les Sentinelles de la cité.
 
 ---
 
@@ -643,6 +827,11 @@ gratuit / jour, 1 Messager par terminal.
 - Journal des actions et journal des transactions : écriture asynchrone par lots.
 - GUI paginées (catalogue, annuaire, historique) ; aucune liste complète envoyée d'un coup.
 - Vigie : lecture du stock espacée.
+- MCEF : un navigateur seulement pendant qu'un écran est ouvert ; icônes d'objets rendues une fois et en cache.
+- Structures : génération mesurée (temps de génération des chunks avant/après sur une même graine et zone).
+- Entités : IA des Sentinelles et de la faune sans recherche de chemin coûteuse à chaque tick ; Gardiens et
+  boss inactifs quand aucun joueur n'est dans l'arène.
+- Dimensions du système Skyzer : générateurs simples (îles, surface lunaire), pas de bruit de terrain lourd.
 - Mesurer (profileur Spark si disponible, ou `/forge tps`) avant de déclarer un système terminé ; aucun chiffre
   présenté comme mesuré s'il ne l'a pas été.
 
@@ -709,6 +898,25 @@ gratuit / jour, 1 Messager par terminal.
 35. Conditions « fer > 1000 ET or < 64 » : redstone conforme ; mode analogique proportionnel ; l'écran du
     bloc affiche la bonne quantité.
 
+**Interfaces MCEF**
+37. Chaque écran du mod s'ouvre en page MCEF, saisie clavier complète (accents, pavé numérique, Retour arrière).
+38. Écrans hybrides : Maj+clic et glisser-déposer marchent dans les cases ; JEI affiche ses recettes au survol.
+39. Un nom d'Étal contenant `<script>` s'affiche comme du texte, sans exécution.
+40. Aucune requête réseau sortante des pages (hors le `.sha256` de MCEF lui-même).
+
+**Contenu du monde**
+41. Les trois familles de Ruines se génèrent, sans chevaucher les structures des autres mods ; leurs coffres
+    Lootr contiennent des fragments.
+42. Chaque Gardien se trouve avec la Boussole de résonance, se bat à plusieurs, et donne son Cœur à chaque
+    participant ; l'arène se réarme.
+43. Le Noyau de Fusion se forme, accepte mana Botania + FE + rotation Create, et produit sa recette ; JEI l'affiche.
+44. La fusée tier 5 décolle vers le système Skyzer ; l'écran d'Ad Astra montre le système ; atterrissage sur la
+    lune et sur la Cité Figée ; une station se construit en orbite des deux.
+45. Le boss final se trouve et se bat sur la Cité Figée ; sa défaite met fin aux Chroniques.
+46. Les reliques s'équipent dans Curios et leurs effets se désactivent par la config.
+47. Les apparitions de la faune ne font pas chuter les autres mobs du pack (comparer les comptes par catégorie
+    avant/après sur une même zone).
+
 **Général**
 36. `runServer` démarre sans erreur du mod ; le pack complet (323 mods) démarre avec le mod, sans nouvelle
     erreur dans `logs/latest.log`.
@@ -737,6 +945,13 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M10 | Écrans | §13 |
 | M11 | Vigie | §14 |
 | M12 | Journal des actions | §6.3 |
+| M13 | Ressources + Ruines + Sentinelles | §14 ter (structures, Codex dans les coffres) |
+| M14 | Faune, montures, mini-boss | §14 ter |
+| M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |
+| M16 | Fusée tier 5 + système Skyzer (lune, stations) | §14 ter |
+| M17 | Cité Figée + boss final | §14 ter |
+
+Le socle MCEF (kit de pages, schéma `mod://`, pont, icônes d'objets) fait partie de M0 : tous les écrans en dépendent.
 
 Chaque jalon se termine par : build vert, `runServer` démarré, critères du §18 concernés vérifiés en jeu
 (via la procédure de verrou), commit + push, `tasks/todo.md` à jour.

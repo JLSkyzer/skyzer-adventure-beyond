@@ -41,9 +41,13 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 20. M17 Cité Figée
 - [ ] Après M8 : M6 Tâche 15 et M12bis Tâche 28 (avatar et cadre de profil) ; `/skz spawn regenerate` ou monde neuf.
 
+## Décisions de Killian (2026-12-09)
+- M3 : le mod complète `command_mapping.json` d'Erinium (nœuds `skyzer_beyond.command.<nom>`), sans toucher Erinium
+  ni une entrée existante ; `/ban`, `/kick`, `/msg`, `/tell`, `/w` vanilla remplacés ; `/ignore` = canaux privés seulement.
+- M0a E12 : données sous `<monde>/skyzer_beyond/` (écriture atomique).
+- M8 : la rareté et l'origine « butin seulement » relèvent la difficulté des contrats.
+- M17 : Perle d'apnée obtenable aussi par la Fusion (ressources de la Cité) ; contrats de la Cité débloqués dès
+  l'arrivée dans le système Skyzer, orbites comprises.
+
 ## En attente de Killian
-- Décision M3 : cohérence des nœuds de commande avec Erinium (« Décision [à toi] »).
-- Choix [proposé] à confirmer : données sous `<monde>/skyzer_beyond/` (M0a E12) ; rareté → difficulté des contrats
-  (M8) ; Perle d'apnée obtenable par la Fusion (M17) ; contrats de la Cité débloqués dès l'arrivée dans le système,
-  orbites comprises (M17).
 - Validations listées dans `docs/superpowers/plans/README.md` (« Validations de Killian attendues »).

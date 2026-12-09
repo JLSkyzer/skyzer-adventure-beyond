@@ -71,6 +71,6 @@ Après M4, M6, M8 et M9 : monde neuf, ou `/skz spawn regenerate` (staff), pour q
 | Structures `.schem` : aperçu 3D (`rendu.py` + `viewer_template.html`) | M13 (Ruines, complexes), M15 (arènes), M16 (avant-postes, épaves), M17 (quartiers de la Cité) ; toute retouche du spawn (M12bis : `spawn_gen.py`, nouvelle validation) |
 | Musique d'ambiance de la taverne | M12bis |
 | Téléchargement de la police Cinzel (licence OFL lue avant) | M0b |
-| Extension éventuelle d'Erinium Rank Renewed (cohérence des nœuds de commande) | M3 (« Décision [à toi] cohérence Erinium ») ; M8 a tranché : pas d'extension pour les titres |
+| ~~Cohérence des nœuds de commande Erinium~~ — **tranché par Killian le 2026-12-09** : table `command_mapping.json`, Erinium inchangé | M3 |
 | Essai sur une **copie** du pack complet (jamais l'instance de Killian) | M0a, M2, M8, M10, M12bis, M14 (critère 47), M16, M17 |
 | Intégration au pack (§20) : chaque action sur l'instance (jars, `fml.toml`, `_liste_fichiers.txt`, `command_mapping.json`, données de config, description CurseForge, bannière, nettoyage `ANALYSE_ET_PROPOSITIONS.md` §3), accord par action | M10 (Tâche 16) ; M0a (Tâche 14 : Erinium à ajouter au pack) |

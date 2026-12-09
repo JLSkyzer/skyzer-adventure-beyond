@@ -93,3 +93,9 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - ✔ T8–T12 faits ; film `m2` (videos/m2.mp4, envoyé) : Borne en jeu, dépôt Maj+clic, « Tout déposer », retrait 155,60 → 205,70 − 155,60 = 50,10 ⟡ ; `/balance`, `/baltop`. Article wiki « Les Éclats et la Borne » FR+EN.
 - Corrigé en passant : `HybridWebScreen` ne transmettait pas à la page les clics hors du cadre 176×166 (cartes latérales) ; modèle de bloc `scale` doit être un tableau.
 - Reste M2 : n°9 (taxe 5 %, relance serveur), n°10 (PvP/Corpse, pack complet), n°11 (arrêt brutal), n°36 pack, T14 mesures, T15 BDC.
+
+## M3 — avancement (2026-12-09)
+- ✔ T1–T16 codées et poussées ; GameTests essentials (joueurs, téléportation, homes, warps, tpa, back, rtp, msg/ignore, nick, utilitaires, kits, sanctions, inspection, broadcast/sudo) : 122 verts avant ajout de invsee/broadcast/sudo (relance en attente du verrou).
+- ✔ T17 contrôle des traductions : `LangParityTest` et `WebResourcesTest` verts, aucun texte rédigé en dur hors données saisies.
+- Reste : relance des GameTests complets, T18 vérification en jeu (`runServer` + 2 clients : critère 31, `command_mapping.json` côté pack, `/rtp` avec claims FTB, `runServer -PsansOptionnels`), film `m3` (scénario écrit : `M3Scenario`), T19 mesures `/forge tps`, article wiki M3 FR+EN, notes BDC (retrait d'une commande vanilla par réflexion Brigadier ; mixin `Entity.broadcastToPlayer` ; `ServerTickEvent` des délais).
+- Simplifications notées : cooldown de `/tpa` appliqué à l'arrivée du demandeur (pas à l'envoi) ; la barre d'action de décompte envoie un message système chaque seconde.

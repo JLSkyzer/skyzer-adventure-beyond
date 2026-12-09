@@ -1,0 +1,752 @@
+# Cahier des charges — Skyzer Adventure Beyond Mod
+
+> Rédigé le 2026-12-09 avec Killian (JLSkyzer). Destiné à la session qui va **créer le mod** : il doit se
+> suffire à lui-même. Les décisions prises avec Killian sont marquées **[décidé]** ; les choix laissés au
+> développeur sont marqués **[à toi]** ; les propositions de la rédaction que Killian n'a pas tranchées sont
+> marquées **[proposé]** (les appliquer sauf raison contraire, et le signaler).
+
+---
+
+## 0. Contexte à lire avant de commencer
+
+### 0.1 Le modpack
+- Instance CurseForge : `C:\Users\killi\curseforge\minecraft\Instances\Skyzer Adventure V2`
+  (dépôt git `https://github.com/JLSkyzer/Skyzer-Adventure-V2`, branche `main`).
+- **Minecraft 1.20.1, Forge 47.4.20** (lu dans `minecraftinstance.json`), Java 17, ~323 mods.
+- À lire dans l'instance :
+  - `CLAUDE.md` — règles de l'instance.
+  - `docs/LORE_ET_DA.md` — **lore et direction artistique validés par Killian**. Tous les noms, couleurs,
+    formes et styles de GUI du mod en découlent.
+  - `docs/ANALYSE_ET_PROPOSITIONS.md` — état du pack, doublons, recettes cassées, risques serveur.
+  - `.pourclaude/dumpcontent/<modid>/{item,block,recipe,tags,loottable,entities,biome,dimension}.json` —
+    export des registres du pack (commande `/dumpcontent` de `kubejs/server_scripts/dumpcontent.js`).
+    Utile pour tester le générateur de Contrats. Peut dater : regénérer au besoin.
+  - `branding/background_4k.svg`, `branding/title.svg`, `branding/logo_128x128.svg`, `banner.svg` — sources
+    graphiques à décliner.
+- Mods du pack avec lesquels le mod cohabite ou s'intègre : **AE2 15.4.12** (+ae2wtlib, Applied Mekanistics,
+  AE2 Crafting Tree), **Sophisticated Storage / Backpacks**, **OC2R 2.2.13** (OpenComputers II Reimagined),
+  **FTB Teams / FTB Chunks**, **Lootr**, **Waystones**, **Corpse**, **Create 6.0.8** (+~20 addons),
+  **Mekanism 10.4.16**, **Immersive Engineering**, **Botania**, **Ad Astra 1.15.21**, **TaCZ**, **CustomNPCs**
+  (portage non officiel, fragile), **KubeJS 2001.6.5**, **Embeddium 0.3.31 + Oculus 1.8.0**, **JEI 15.75**, **Jade**.
+- Aucun mod de quêtes, d'économie, de shop, de login ni d'essentials n'est installé : pas de doublon à gérer.
+  FTB Quests a été retiré ; ses 17 chapitres orphelins (`config/ftbquests/`) **ne seront pas importés** [décidé].
+
+### 0.2 Le futur serveur
+- Serveur **en mode offline** (« crack ») [décidé], pas planifié tout de suite. Conséquences :
+  - l'UUID d'un joueur est dérivé de son pseudo, **casse comprise** (`Steve` ≠ `steve`) ;
+  - **la connexion n'est pas chiffrée** (le chiffrement de Minecraft n'existe qu'en mode online) ;
+  - n'importe qui peut prendre n'importe quel pseudo : d'où le login.
+- **PvP partout** [décidé] : tout ce qui touche à l'argent et aux objets doit résister aux abus.
+- Le mod doit **aussi marcher en solo** ; le login n'est actif que sur un serveur dédié en mode offline [décidé].
+- Hébergement : serveur loué chez un **hébergeur, connexion directe** [décidé] — pas de proxy ni de tunnel, le
+  serveur voit la vraie IP des joueurs (sessions, limite de comptes et bans par IP fiables). Ne pas supposer le
+  mini PC de Killian.
+- Distribution : **un launcher maison plus tard** [décidé]. CurseForge ne sert qu'à gérer le catalogue de mods
+  de l'instance : **ignorer ses règles de modpack**. Le launcher livrera le mod, son jar de service et
+  `config/fml.toml`.
+
+### 0.2 bis Décisions de production
+- **Visuels** [décidé] : l'agent du mod crée lui-même textures et modèles (blocs, objets, Messager, Vigie 3D,
+  pièces et billets, fragments, livre, toasts) **avec Blockbench** (serveur MCP Blockbench et skills
+  `blockbench-*` disponibles), à la DA de `docs/LORE_ET_DA.md`. Killian valide et peut les remplacer.
+- **Équilibrage** [décidé : moteur seul] : le mod livre les mécanismes et des fichiers de config **vides ou
+  d'exemple** (quelques articles, un kit, une récompense). Remplir le catalogue, les prix, les récompenses de
+  Contrats, les kits, les paliers de réputation et les récompenses de connexion est le travail de Killian.
+- **Erinium Rank Renewed** [décidé] : l'agent du mod **peut le modifier** si son API manque de quelque chose
+  (ex. préfixe ou titre par joueur), proprement, dans son dépôt (`D:\Mods Minecraft\erinium_rank_renewed`,
+  ses propres `CLAUDE.md` et conventions), avec une version mineure et une republication sur
+  `maven.eriniumlab.com`.
+- **Comptoir sans staff (solo, serveur neuf)** : **question ouverte**, Killian donnera sa réponse plus tard.
+  En attendant, un opérateur peut se donner le bloc ; ne pas coder de génération automatique sans sa décision.
+
+### 0.3 Projets de référence (lire, ne pas copier aveuglément)
+- `D:\Mods Minecraft\erinium_rank_renewed` — **dépendance obligatoire** (rangs et permissions, mod de Killian).
+  Doc : `docs/api.fr.md`, `docs/permissions.fr.md`, `docs/getting-started.fr.md`.
+- `D:\Mods Minecraft\OneForAllSurvival` — Forge 1.20.1, même auteur. Montre comment faire :
+  - l'écran de chargement anticipé : jar de service séparé `ImmediateWindowProvider`
+    (`src/earlywindow/java/dev/oneforallsurvival/earlywindow/LostIslandWindow.java`, tâche `earlyWindowJar`
+    dans `build.gradle`, `config/fml.toml` → `earlyWindowProvider = "lostisland"`), relayé par
+    `client/loading/LostIslandLoadingOverlay.java` ;
+  - l'écran d'accueil : `client/title/TitleEvents.java` (`ScreenEvent.Opening`, remplace le `TitleScreen` de
+    classe exacte) ;
+  - le F3 : `client/debug/DebugHud.java` (`CustomizeGuiOverlayEvent.DebugText` en priorité `LOWEST`, vide les
+    listes et dessine ses cartes) ;
+  - ses pièges : `tasks/lessons.md` (état GL `GL_UNPACK_SKIP_ROWS`, vieux jar earlywindow resté dans `run/mods`…).
+  - Différence voulue : **pas de rendu Blender / 3D**, des animations de **calques d'images**.
+- `D:\Mods Minecraft\skyzerfusioncore` — ancien mod du pack **en 1.12.2** : aucun code réutilisable, mais le
+  schéma JSON des quêtes (`quest_system_data_structures.json`), la maquette d'interface
+  (`quest_system_mockup.html`) et `cahier des charges/Quest System - Cahier des Charges.md` sont de bonnes
+  références d'UX. **Ne pas reprendre** son serveur web embarqué.
+
+### 0.4 Règles de travail (rappel de `C:\Users\killi\.claude\CLAUDE.md`)
+- Lire `tasks/lessons.md` et `tasks/todo.md` du projet à chaque session ; les créer (chantier multi-étapes).
+- **Lancer Minecraft (client, serveur, GameTests) uniquement via la procédure de verrou**
+  (`C:\Users\killi\.claude\lancement-minecraft.txt` + file d'attente). Plusieurs sessions lancent le jeu sur ce PC.
+- Base de connaissances `D:\BDC` : la consulter avant de deviner une API Forge 47. Notes directement utiles :
+  - `Minecraft\Mixin, ModLauncher et chargement\Sous Forge 47 un jar du dossier mods peut remplacer la fenêtre de chargement anticipée par earlyWindowProvider.md`
+  - `Minecraft\Rendu et OpenGL\Sous Forge 47 on remplace le texte du F3 en vidant les listes de CustomizeGuiOverlayEvent.DebugText en priorité LOWEST.md`
+  - `Minecraft\Client, serveur et réseau\Sous Forge 47 un paquet de connexion d'un SimpleChannel retient le joueur jusqu'à ce que le client y réponde.md`
+  - `Minecraft\Client, serveur et réseau\Sous Minecraft 1.20.1, un serveur qui refuse un client pendant la connexion doit cesser de lire et différer la fermeture, sinon le client perd le motif.md`
+  - `Minecraft\Client, serveur et réseau\Sur Minecraft 1.20.1 GameProfileCache.get(String) invente un profil pour un nom inconnu et le mémorise.md`
+  - `Minecraft\Inventaires et recettes\Sous Minecraft 1.20.1 écrire une SavedData qui garde des objets sortis d'inventaires sans les playerdata de leurs propriétaires les double après un arrêt brutal.md`
+  - `Minecraft\Inventaires et recettes\Sur Minecraft 1.20.1 Inventory.add en mode créatif détruit ce qui ne rentre pas.md`
+  - `Minecraft\Événements et API Forge\Sur Minecraft 1.20.1 getBlockState sur un chunk absent le charge, voire le génère, dans le tick.md`
+  - `Minecraft\Événements et API Forge\Sur Forge 47 un mod garde un chunk par ForgeChunkManager et valide ses tickets au démarrage.md`
+  - `Minecraft\Mods tiers et modpacks\Le faux joueur du déployeur de Create rend l'UUID du joueur qui a posé le déployeur.md`
+  - `Minecraft\Mods tiers et modpacks\Lootr 0.7.35 réécrit ses conteneurs à chaque rechargement, leur NBT ne fait pas un aller-retour exact.md`
+  - `Minecraft\Client, serveur et réseau\Sur Minecraft 1.20.1 une DataSlot est envoyée au client sur 16 bits signés.md`
+- Commit + push après chaque étape vérifiée ; un mod Forge ne se valide pas à la compilation seule.
+
+---
+
+## 1. Objectif
+
+Donner au modpack **son propre mod** : le socle d'un serveur offline (sécurité des comptes, économie,
+commerce, commandes, modération) et un **gameplay de long terme propre au pack**, habillé du lore Skyzer
+(les joueurs, les « Éveillés », ressuscitent la civilisation Skyzer, voir `docs/LORE_ET_DA.md`).
+
+Critère de réussite global : un serveur peut ouvrir avec ce mod sans autre plugin d'administration, et un
+joueur a chaque jour une raison de se connecter (Contrats, récompense de connexion, marché, Codex).
+
+---
+
+## 2. Identité technique
+
+| Élément | Valeur |
+|---|---|
+| Nom | **Skyzer Adventure Beyond** [décidé] |
+| `mod_id` | `skyzer_beyond` [décidé] |
+| Dossier projet | `D:\Mods Minecraft\skyzer_adventure_beyond\` [décidé] (ce fichier y est) |
+| Package racine | `fr.eriniumgroup.skyzer` [décidé] |
+| Minecraft / Forge | 1.20.1 / 47.4.x — compiler contre la version du pack (47.4.20) ou une version 47.4 inférieure ou égale |
+| Java / mappings | 17 / `official` |
+| Build | ForgeGradle 6, MDK Forge ; daemon Gradle comme chez Killian (`org.gradle.daemon=false`) |
+| Diffusion | **Réservé au pack** [décidé], distribué par le launcher maison : pas de publication CurseForge/Modrinth, pas d'API publique à stabiliser |
+| Licence | All Rights Reserved par défaut [proposé] (mod privé du pack) |
+| Langues | `en_us.json` + `fr_fr.json`, **tout** texte visible passe par une clé de traduction |
+| Jars produits | `skyzer_beyond-<ver>.jar` (le mod) + `skyzer_beyond-earlywindow-<ver>.jar` (jar de service de l'écran de chargement, voir §13) |
+
+### 2.1 Dépendances
+| Mod | Type | Usage |
+|---|---|---|
+| Erinium Rank Renewed ≥ 1.0.1 (API 1.1.0) | **obligatoire** | toutes les permissions (`RankAPI.hasPermission`, `PermissionKey`) |
+| FTB Teams | optionnelle | progression des Chroniques par équipe (sans lui : par joueur) |
+| AE2 | optionnelle | bloc « Vigie » (§14) ; module chargé seulement si AE2 est présent |
+| OC2R | optionnelle | périphérique des terminaux (§7.6) |
+| Lootr | aucune (compat) | les fragments du Codex passent par des loot modifiers globaux, qui marchent avec Lootr |
+
+Erinium Rank Renewed : `maven { url 'https://maven.eriniumlab.com/releases'; content { includeGroup 'fr.eriniumgroup' } }`
+puis `implementation fg.deobf('fr.eriniumgroup:erinium_rank_renewed:1.0.1')`, et la dépendance dans `mods.toml`.
+**Il n'est pas encore dans le pack** : l'y ajouter avec le mod.
+
+Une dépendance optionnelle ne doit jamais faire planter le chargement quand le mod est absent : classes
+d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
+
+---
+
+## 3. Périmètre
+
+### 3.1 Dans le périmètre (v1)
+1. **Sceau** — login / mot de passe (§4)
+2. **Économie** — Éclats physiques et numériques, Bornes (ATM), `/pay`, journal (§5)
+3. **Commandes essentials** joueur et staff, kits, journal des actions (§6)
+4. **Comptoir** (admin shop physique), **Messagers** (drones), **terminaux** d'achat et d'expédition manuels et
+   automatiques, améliorations de Messager (§7)
+5. **Marché vivant** (prix de rachat dynamiques) (§8)
+6. **Échanges entre joueurs** : trade, Étal + annuaire, ordres d'achat, Relais postal (courrier) (§9)
+7. **Chroniques** — quêtes principales avec éditeur en jeu (§10)
+8. **Contrats** journaliers / hebdomadaires générés + **réputation des trois Ordres** (§11)
+9. **Codex des Skyzer** et **récompense de connexion** (§12)
+10. **Écrans hors jeu** : chargement animé, accueil, F3 (§13)
+11. **Vigie** — bloc AE2 émetteur de redstone (§14)
+
+### 3.2 Hors périmètre (v1)
+- Grands Ouvrages / objectifs communautaires (proposé, **refusé** par Killian)
+- Import des chapitres FTB Quests existants [décidé : on repart de zéro]
+- Contrats de type « production machine » (non retenus)
+- Messagers attaquables ou interceptables [décidé : intouchables]
+- Taxes sur les échanges entre joueurs (Étal, ordres, trade) [décidé : aucune] — seule `/pay` garde une taxe
+  configurable, à 0 % par défaut
+- Achat à distance depuis l'annuaire des Étals [décidé : sur place]
+- Verrouillage dur des machines / dimensions par Acte [décidé : Actes guidés, pas bloquants]
+- Retour arrière (rollback) des actions journalisées : la v1 **consulte** seulement
+- Base de données externe (MySQL), lien Discord, site web
+- Publication publique, API pour d'autres mods
+- Écran de chargement en rendu 3D
+
+---
+
+## 4. Sceau (login)
+
+### 4.1 Comportement [décidé sauf mention]
+- Actif uniquement si le serveur est dédié **et** `online-mode=false` (config pour forcer on/off).
+- À la première connexion : écran GUI **« Sceau »** à la DA du pack, choix du mot de passe + confirmation.
+  Ensuite : saisie du mot de passe. Champ masqué. Pas de commandes `/login` `/register` en chat.
+- **Session** : pas de mot de passe si même IP **et** reconnexion dans les 12 h (configurable).
+- **Mot de passe oublié** : reset par le staff (`/sceau reset <joueur>`) ; le joueur en rechoisit un au
+  prochain login.
+- **Comptes par IP** : 3 au maximum par défaut, 0 = illimité, contournable par permission staff.
+- **Pseudo verrouillé** [proposé, indispensable en offline] : un pseudo enregistré ne peut pas être pris avec
+  une autre casse (`steve` refusé si `Steve` existe) ; pseudos invalides refusés (`[A-Za-z0-9_]{3,16}`).
+- Anti-force brute [proposé] : 5 essais puis déconnexion ; verrou IP progressif (1 min, 5 min, 30 min) ;
+  délai maximum pour se connecter (config, 60 s) puis déconnexion.
+- Changer son mot de passe : depuis le menu du jeu (bouton dans l'écran Échap ou `/sceau password`, qui ouvre le GUI).
+
+### 4.2 Tant que le joueur n'est pas authentifié
+Rien ne doit être possible : ni bouger, ni voir son inventaire, ni être vu, ni subir de dégâts, ni
+exécuter de commande, ni chatter, ni interagir, ni ramasser. Ses données (inventaire, position) ne doivent
+pas être exposées à un usurpateur.
+
+### 4.3 Deux architectures possibles [à toi, après un essai]
+- **A. Pendant la phase de connexion** (préférée si elle tient) : paquet de connexion d'un `SimpleChannel`
+  (`NetworkDirection.LOGIN_TO_CLIENT`) — le serveur n'achève pas la connexion avant la réponse du client
+  (note BDC citée en §0.4). Le joueur **n'entre jamais dans le monde** sans être authentifié : rien à
+  geler. À vérifier : le délai maximum de la phase de connexion vanilla (le serveur coupe un client trop
+  long à se connecter) face au temps de saisie humain, et la possibilité d'afficher un écran pendant cette
+  phase côté client.
+- **B. Dans le monde, en « limbe »** : le joueur entre, mais est immobilisé, invisible, invulnérable,
+  aveugle, inventaire masqué (sauvegardé à part et rendu après), commandes et chat bloqués, jusqu'à
+  authentification. Plus classique (façon AuthMe) mais beaucoup de fuites possibles (mods qui lisent
+  l'inventaire, Jade, minimap, voice chat…).
+
+### 4.4 Sécurité du secret
+- **La connexion n'est pas chiffrée en offline** : le mot de passe ne doit jamais circuler en clair à chaque
+  connexion. Exiger un échange défi-réponse (sel + nonce envoyés par le serveur ; le client répond avec une
+  preuve dérivée) ou SRP-6a [à toi]. À l'inscription, le vérifieur circule une fois : l'accepter en le
+  documentant.
+- Stockage : dérivation lente (PBKDF2-HMAC-SHA256 du JDK, ≥ 210 000 itérations, sel aléatoire par compte),
+  jamais de mot de passe en clair ni réversible, jamais dans les logs.
+- Fichier des comptes dans le monde (`<monde>/skyzer_beyond/sceau/accounts.json` ou `SavedData`), écriture atomique.
+
+### 4.5 Permissions
+`skyzer_beyond.sceau.bypass_ip_limit`, `skyzer_beyond.command.sceau.reset`, `skyzer_beyond.command.sceau.unregister`, `skyzer_beyond.command.sceau.info`.
+
+---
+
+## 5. Économie — les Éclats (⟡)
+
+### 5.1 Monnaie [décidé]
+- Une seule monnaie, l'**Éclat**, avec **2 décimales**. Stockage en **entier long de centimes** (jamais de
+  `double`), affichage `1 234,50 ⟡` (fr) / `1,234.50 ⟡` (en).
+- Deux formes : **physique** (objets) et **numérique** (solde du compte).
+- Objets : **pièces + billets-cristaux** [décidé]. Proposition de coupures [proposé] : pièces 0,10 / 0,50 / 1 /
+  5 / 10 / 50, billets 100 / 500 / 1 000. Les objets sont fixes ; leur **valeur** est configurable.
+- Mort : **le solde ne bouge pas** ; les objets monnaie de l'inventaire tombent comme le reste (Corpse) [décidé].
+  En PvP partout, porter de l'argent physique est donc un risque assumé.
+- Faux-monnayage : les objets monnaie n'ont **aucune recette** et ne sortent que du système (Borne, récompenses).
+  Les retirer des tables de loot de tout autre mod n'est pas nécessaire, mais vérifier qu'aucun mod (KubeJS,
+  Create, duplicateurs de Mekanism, AE2) ne permet de les dupliquer [à toi : liste noire de duplication si un
+  mod en offre une].
+
+### 5.2 Borne du Réseau (ATM) [décidé : craftable par les joueurs]
+- Bloc **fabriqué par les joueurs** (recette au niveau Create early/mid [proposé]).
+- GUI : solde, déposer (glisser des pièces/billets, ou « tout déposer »), retirer (montant → coupures
+  optimales), virement vers un joueur, historique paginé des 50 dernières opérations.
+- Protégée : seuls le propriétaire et le staff la cassent (§9.6). Tout joueur peut l'utiliser.
+
+### 5.3 Commandes
+- `/balance [joueur]`, `/pay <joueur> <montant>` (taxe configurable, défaut 0 %, détruite), `/baltop`.
+- Staff : `/eco give|take|set <joueur> <montant>`, `/eco history <joueur>`.
+
+### 5.4 Journal des transactions [proposé, obligatoire en pratique]
+Toute variation de solde écrit une ligne : horodatage, type (`PAY`, `SHOP_BUY`, `SHOP_SELL`, `ETAL`, `ORDER`,
+`TRADE`, `DEPOSIT`, `WITHDRAW`, `REWARD`, `ADMIN`, `FEE`, `TAX`), joueurs, montant, solde après, référence
+(id de commande, d'Étal…). Fichiers par jour, ajout seul. Sert aux litiges et à repérer les duplications.
+
+### 5.5 Règles d'intégrité
+- Une opération qui touche argent **et** objets est **atomique** : on retire puis on crédite dans le même tick
+  serveur, ou rien. Pas d'état intermédiaire écrit sur disque où l'argent existe deux fois.
+- Les objets « en transit » (Messagers, trade, ordres, courrier) vivent dans une `SavedData` **et nulle part
+  ailleurs** (voir la note BDC sur la duplication après arrêt brutal).
+- Tout est décidé **côté serveur** ; le client n'envoie que des intentions (« acheter l'article X × 3 »), jamais
+  des prix ni des soldes.
+
+---
+
+## 6. Commandes essentials et modération [décidé : tous les groupes]
+
+Toutes les commandes passent par des nœuds `skyzer_beyond.command.<nom>` vérifiés avec Erinium Rank
+(l'absence de nœud donne le comportement par défaut indiqué). Les valeurs typées (nombre de homes, délais)
+sont des `PermissionKey` enregistrées pour apparaître dans `/rank`. Vérifier dans `docs/permissions.fr.md`
+d'Erinium comment ses wrappers Brigadier nomment les commandes d'un mod tiers et rester cohérent avec.
+
+### 6.1 Joueurs
+| Groupe | Commandes |
+|---|---|
+| Téléportation | `/home [nom]`, `/sethome [nom]`, `/delhome`, `/homes` (nombre max = `skyzer_beyond.home.max`, int), `/spawn`, `/warp <nom>`, `/warps`, `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/back`, `/rtp` |
+| Communication | `/msg`, `/r`, `/ignore`, `/mail` (Relais postal §9.5), `/nick` (couleurs selon permission) |
+| Utilitaires | `/hat`, `/craft`, `/enderchest`, `/trash`, `/near`, `/seen`, `/playtime` |
+| Kits | `/kit <nom>`, `/kits` (délai et permission par kit, kit de départ automatique) |
+
+Règles de téléportation [décidé] : **3 s immobile** (annulé si on bouge ou subit un dégât), **cooldown**
+configurable par commande, contournables par permission. `/rtp` : rayon min/max et dimensions autorisées
+configurables, jamais dans un claim FTB Chunks ni dans un liquide. Waystones reste dans le pack (voyage
+joueur) ; `/warp` sert aux lieux du serveur [décidé].
+
+### 6.2 Staff
+| Groupe | Commandes |
+|---|---|
+| Modération | `/mute [durée] [motif]`, `/tempban`, `/ban`, `/unban`, `/kick`, `/warn`, historique `/sanctions <joueur>`, `/freeze` |
+| Inspection | `/invsee`, `/ecsee`, `/vanish`, `/god`, `/fly`, `/heal`, `/feed` |
+| Gestion monde | `/setspawn`, `/setwarp`, `/delwarp`, `/broadcast`, `/sudo` |
+| Journal des actions | `/skz inspect` (mode clic pour voir l'historique d'un bloc), `/skz lookup <joueur|rayon|durée|action>` |
+
+Les bans passent par le pseudo **et** l'IP (option), puisque l'UUID offline dépend du pseudo.
+
+### 6.3 Journal des actions (type CoreProtect, consultation seule) [décidé]
+- Actions journalisées : bloc posé, bloc cassé, conteneur ouvert, objets pris / déposés dans un conteneur,
+  explosion (cause), mort d'un joueur (tueur), commande staff exécutée.
+- Écriture **asynchrone**, par lots, fichiers par dimension et par jour, index par région ; aucune écriture
+  disque dans le tick.
+- Purge configurable (défaut 30 jours).
+- Taille et coût mesurés avant d'annoncer la fonction terminée (objectif : < 0,5 ms par tick en moyenne
+  avec 20 joueurs actifs — à mesurer, pas à supposer).
+
+---
+
+## 7. Comptoir, Messagers et terminaux
+
+### 7.1 Le Comptoir skyzéen (admin shop)
+- Bloc posé **par le staff uniquement** (permission), **incassable** pour tout autre (dureté infinie,
+  résistance aux explosions, refus des cassages par machine, déployeur Create, foreuses, etc.).
+- Ouvert sur place, il donne le magasin **en achat direct** (objets dans l'inventaire, pas de Messager).
+- Plusieurs Comptoirs peuvent exister ; ils partagent le même catalogue.
+- **GUI « style Amazon »** [décidé], habillée de la DA (voir `docs/LORE_ET_DA.md`) :
+  ```
+  ┌───────────────────────────────────────────────────────────────┐
+  │ ⬡ COMPTOIR SKYZÉEN   [ rechercher…            🔍]   ⟡ 1 250,00 │
+  ├────────────┬──────────────────────────────────────────────────┤
+  │ Catégories │ [icône] Lingot de fer    [icône] Cuivre ×64      │
+  │ ▸ Matériaux│  2,50 ⟡  ▲              12,00 ⟡  ▼  stock 340   │
+  │ ▸ Magie    │ [icône] …                [icône] …               │
+  │ ▸ Tech     │                                                  │
+  │ ▸ Espace   │            ◂ 1 2 3 ▸                             │
+  ├────────────┴──────────────────────────────────────────────────┤
+  │ Onglets : Acheter | Vendre | Panier (3) | Mes commandes        │
+  └───────────────────────────────────────────────────────────────┘
+  ```
+  Fiche produit au clic (description, quantité, total, frais de port, réputation requise), panier,
+  historique des commandes, tri (prix, nom, tendance). Flèches ▲▼ = tendance du marché vivant (§8).
+
+### 7.2 Catalogue [décidé : éditeur en jeu + JSON]
+- Fichiers JSON dans `config/skyzer_beyond/shop/` (versionnés avec le pack) : catégories, articles.
+- Article : objet (id + NBT optionnel, correspondance stricte ou id seul), prix d'achat (ou désactivé), prix
+  de rachat (ou désactivé), stock optionnel, limite par joueur et par jour optionnelle [décidé : stock
+  optionnel], réputation requise auprès d'un Ordre (§11.4), catégorie, ordre d'affichage.
+- Éditeur en jeu pour le staff : glisser un objet, régler les champs, enregistrer → JSON réécrit et
+  rechargé. `/skz shop reload` recharge les fichiers édités à la main.
+- Objets endommagés ou enchantés refusés au rachat sauf article qui le prévoit.
+
+### 7.3 Les Messagers (drones)
+**Principe [décidé]** : quand un joueur commande depuis un terminal, un Messager part du terminal, va au
+Comptoir le plus proche, et revient. Il est **intouchable** et doit fonctionner **même à travers des chunks
+non chargés**.
+
+**Exigence technique [proposé, fortement recommandé]** : ne **jamais** forcer le chargement des chunks
+survolés. Le trajet est **simulé** : le serveur garde dans une `SavedData` l'état de chaque vol (origine,
+destination, heure de départ, durée, phase, cargaison) et calcule la position à partir du temps. La partie
+visible est **cosmétique** : soit une entité qui n'existe que dans les chunks déjà chargés, soit (plus léger)
+un rendu côté client à partir de la trajectoire envoyée aux joueurs proches [à toi]. Le résultat d'un vol ne
+dépend jamais de la présence de joueurs ni du chargement des chunks.
+
+- Durée [décidé] : distance / vitesse (blocs/s, améliorable), **plafonnée** par une durée maximale configurable.
+- Inter-dimension [décidé] : Comptoir de la même dimension en priorité ; sinon le plus proche dans une autre
+  dimension, avec **temps et frais supplémentaires** configurables (par paire de dimensions ou forfait).
+  Visuellement, le Messager disparaît dans un éclat et réapparaît.
+- Frais de port [décidé] : fixe + par distance, configurables, détruits (puits de monnaie).
+- Nombre de Messagers par terminal [décidé] : **1**, +1 par amélioration « Essaim » (maximum configurable).
+  Un terminal sans Messager disponible met la commande en file.
+- Capacité de soute de base [proposé] : 9 piles ; une commande plus grosse part en plusieurs voyages.
+- Améliorations [décidé : drones améliorables] (objets à insérer dans le terminal, recettes Create puis
+  Mekanism [proposé]) : Vitesse I-III, Soute I-III, Essaim, Saut dimensionnel (réduit la pénalité inter-dimension).
+- Le Messager survit à un redémarrage serveur : le vol reprend où il en était (le temps continue à courir
+  pendant l'arrêt, ou se fige — [à toi], le documenter).
+- Si le Comptoir visé disparaît pendant le vol : redirection vers le plus proche, sinon retour et remboursement.
+- Si le terminal d'origine disparaît : la cargaison et l'argent sont envoyés au **Relais postal** du propriétaire (§9.5).
+
+### 7.4 Statut du Messager (dans les deux terminaux) [décidé]
+- Parti depuis (durée)
+- Coordonnées approximatives (arrondies à ±16 blocs) et dimension
+- Phase **ALLER** : distance restante jusqu'au Comptoir, temps restant
+- Phase **RETOUR** : distance restante jusqu'au terminal, temps restant
+- Plus [proposé] : contenu de la soute, Comptoir visé, barre de progression
+
+### 7.5 Terminaux joueurs
+| Terminal | Manuel | Automatique |
+|---|---|---|
+| **De commande** (achat) | Ouvre le catalogue ; le joueur paie (prix + port) ; le Messager rapporte les objets dans le tampon du terminal | Le joueur configure une liste d'articles + quantités ; à chaque **déclenchement**, le terminal achète et dépose dans le stockage collé (ou le câble de transport) |
+| **D'expédition** (vente) | Le joueur dépose des objets du catalogue de rachat et envoie le Messager | Tire les objets d'un stockage collé ; envoie le Messager **dès que possible** ou quand **un objet** ou **le total** atteint X (config du terminal) |
+
+- Déclenchement des terminaux auto [décidé] : signal **redstone** (front montant ou niveau, au choix), stockage
+  (seuil), ou **ordinateur OC2R**.
+- Stockages : par la capability Forge `IItemHandler` du bloc voisin (couvre coffres, Sophisticated Storage,
+  interface AE2, tiroirs, routeurs, convoyeurs) [décidé].
+- Énergie [décidé] : les variantes **automatiques** consomment de la **FE** (capacité, coût par trajet
+  configurables) ; les manuelles non.
+- Le prix de vente est fixé **à l'arrivée au Comptoir** (marché vivant, §8) ; le solde est crédité à ce moment.
+- Paiement des achats auto sur le compte du **propriétaire** du terminal ; solde insuffisant = achat annulé,
+  statut « solde insuffisant », aucun Messager ne part.
+- Un seul Messager à la fois par emplacement (on attend son retour) [décidé], sauf Essaim.
+- Protection : seuls le propriétaire et le staff cassent ou configurent un terminal (§9.6).
+
+### 7.6 Périphérique OC2R [décidé : dépendance optionnelle]
+Méthodes [proposé] : `getCatalog()`, `getBalance()`, `buy(item, count)`, `sell()`, `getDroneStatus()`,
+`getQueue()`. Charge seulement si OC2R est présent. Attention : `oc2rnet.dll` est natif Windows, un serveur
+Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`).
+
+---
+
+## 8. Marché vivant [décidé]
+
+- Seuls les **prix de rachat** du Comptoir bougent ; les prix d'achat restent ceux fixés par le staff.
+- Chaque article a un multiplicateur de rachat qui **baisse** avec le volume vendu par tout le serveur sur une
+  fenêtre glissante, et **remonte** lentement avec le temps. Plancher configurable (défaut 30 % [proposé]).
+- Paramètres par article ou globaux : volume de référence, vitesse de récupération, plancher, désactivation.
+- La tendance (▲ ▼ =) est visible dans le catalogue ; `/skz market <objet>` donne l'historique au staff.
+- Objectif : empêcher qu'une ferme automatique (terminal d'expédition auto) crée de l'argent sans limite.
+
+---
+
+## 9. Échanges entre joueurs
+
+### 9.1 Trade [décidé : à distance]
+- `/trade <joueur>` ou clic accroupi sur un joueur ; portée configurable (défaut : partout, même dimension ou non).
+- Fenêtre à deux colonnes, Éclats inclus (montant), **double validation** ; toute modification d'une offre
+  annule les validations et impose un délai de 3 s avant de pouvoir revalider.
+- Les objets proposés sont retenus côté serveur pendant l'échange ; déconnexion, mort ou fermeture = tout
+  revient à son propriétaire.
+- Aucune taxe [décidé].
+
+### 9.2 Étal (distributeur de vente)
+- Bloc craftable, posé par un joueur, **lié** à un stockage collé ou à un réseau via un câble de transport
+  (capability `IItemHandler` d'une face choisie) [décidé].
+- Le propriétaire définit des offres : objet (id + NBT optionnel), lot, prix par lot. Le stock affiché est lu
+  dans le stockage lié.
+- Les acheteurs achètent **sur place** en cliquant l'Étal [décidé] ; l'argent va au propriétaire même
+  hors ligne ; ses ventes sont notifiées à la connexion et via le Relais postal.
+- **Annuaire global** [décidé] : `/etals` (et onglet dans le livre) — recherche par objet, prix, propriétaire,
+  coordonnées et dimension. Pas d'achat à distance.
+- Variante d'achat [proposé, si simple] : l'Étal peut aussi **racheter** (le propriétaire paie, les objets vont
+  dans son stockage). Sinon les ordres d'achat (§9.3) couvrent ce besoin.
+- Aucune taxe [décidé].
+
+### 9.3 Ordres d'achat [décidé]
+- « J'achète N × objet à P ⟡ l'unité » : la somme totale est **bloquée** à la création.
+- N'importe quel joueur honore l'ordre en tout ou en partie depuis le GUI des ordres (livre, Borne, `/ordres`) ;
+  il est payé immédiatement, les objets partent au Relais postal de l'acheteur.
+- Annulation : la somme restante revient à l'acheteur. Expiration configurable (défaut 7 jours).
+- Aucune taxe [décidé].
+
+### 9.4 Récapitulatif des canaux
+| Canal | Où | À distance | Taxe |
+|---|---|---|---|
+| `/pay` | partout | oui | configurable, défaut 0 % |
+| Trade | partout | oui | non |
+| Étal | sur place | annuaire en lecture | non |
+| Ordre d'achat | GUI | oui | non |
+| Comptoir | sur place / terminal | via Messager | frais de port |
+
+### 9.5 Relais postal (courrier) [décidé]
+- Boîte personnelle accessible par `/mail` et par un bloc **Relais postal** craftable.
+- Reçoit : messages entre joueurs, objets (ordres d'achat, terminal détruit, récompenses quand l'inventaire est
+  plein, livraisons), notifications de vente.
+- Capacité configurable ; les objets ne disparaissent jamais sans action du joueur (pas d'expiration des objets par défaut).
+- Notification à la connexion (« 3 courriers »).
+
+### 9.6 Protection des blocs du mod [décidé : propriétaire + staff]
+Étal, terminaux, Borne, Relais postal : cassables et configurables seulement par leur propriétaire et le staff
+(permission), **quelle que soit la zone**, en plus des claims FTB Chunks. Les explosions, machines et faux
+joueurs (déployeur Create, BlockBreaker…) ne les cassent pas. Le Comptoir n'est cassable que par le staff.
+
+---
+
+## 10. Chroniques (quêtes principales)
+
+### 10.1 Fonctionnement [décidé]
+- Équivalent de FTB Quests. Progression **par équipe FTB Teams** (un joueur seul est sa propre équipe) ;
+  récompenses **par joueur** (chacun réclame la sienne).
+- **Éditeur en jeu** pour le staff : canvas zoomable, déplacement des quêtes, liens de dépendance tracés à la
+  souris, formes et couleurs, édition des objectifs et récompenses, sélecteur d'objets avec recherche.
+- **Contenu écrit de zéro** [décidé], rangé par **Actes** (I. L'Éveil de la Sève, II. Le Règne de l'Engrenage,
+  III. La Fusion des Étoiles) ; **guidé, pas bloquant** : aucun mod ni dimension n'est verrouillé.
+- Le contenu (quêtes) n'est pas l'objet de ce cahier des charges : le mod fournit le moteur, l'éditeur et un
+  chapitre d'introduction de démonstration ; l'écriture des chapitres est un chantier de contenu séparé.
+
+### 10.2 Modèle [proposé]
+- Définitions dans `config/skyzer_beyond/chronicles/` (versionnées avec le pack) : `chapters/<id>/chapter.json`,
+  `chapters/<id>/quests/<id>.json`, `reward_tables/<id>.json`. S'inspirer du schéma de
+  `skyzerfusioncore/quest_system_data_structures.json` (groupes, chapitres, positions, formes, dépendances
+  ET / OU, quêtes cachées tant que verrouillées, répétables avec délai).
+- Progression dans le monde (`SavedData`).
+- Objectifs : posséder / livrer un objet (id, tag, NBT), crafter, tuer (entité, tag), visiter biome /
+  dimension / structure, poser / casser, obtenir un advancement, atteindre un niveau d'XP, case à cocher,
+  objectif « commande » (déclenché par `/skz chronicles complete`, pour KubeJS ou CustomNPCs).
+- Récompenses : objets, table de loot aléatoire, Éclats, XP, réputation d'un Ordre, fragment du Codex,
+  commande serveur, titre.
+- GUI joueur : livre « Chroniques » (objet de départ + touche), onglets Chroniques / Contrats / Ordres /
+  Codex / Annuaire des Étals / Courrier [proposé : le livre est le hub du joueur].
+- Notification (toast) à l'achèvement, à la DA.
+
+---
+
+## 11. Contrats et réputation des trois Ordres
+
+### 11.1 Contrats [décidé]
+- **3 contrats par jour et 3 par semaine** et par joueur : un par Ordre (Sève, Engrenage, Étoiles).
+- **Tirés pour chaque joueur**, adaptés à sa progression (Acte atteint dans les Chroniques).
+- **Reroll** : 1 gratuit par jour, puis payant (prix croissant, configurable).
+- Types d'objectifs : **récolte / livraison** (obtenir ou apporter X objets), **chasse** (tuer X d'un type ;
+  pool de boss séparé), **exploration** (visiter un biome, une dimension, une structure).
+- Récompenses : Éclats, XP, réputation, et objets d'un **pool configuré par le serveur** [décidé].
+- Réinitialisation : quotidienne et hebdomadaire à une heure configurable (fuseau du serveur).
+- Consultables dans le livre et sur un bloc décoratif **Tableau des Contrats** posé au spawn [décidé].
+
+### 11.2 Générateur — validation des cibles [décidé, détail proposé]
+Au démarrage du serveur (et à `/skz contracts rebuild`), construire et mettre en cache les pools valides :
+- **Listes noires** configurables : objets, blocs, entités, biomes, structures, **mods entiers**, tags, et
+  motifs (regex) sur l'id.
+- **Mots interdits** dans l'id ou le nom : `creative`, `debug`, `admin`, `command`, `barrier`, `structure_void`,
+  `spawn_egg`, `infinite`, `test`, `dummy`… (liste configurable).
+- **Objet obtenable** : calcul en point fixe — un objet est obtenable s'il sort d'une table de loot de bloc,
+  d'entité ou de coffre, de la pêche, d'un échange de villageois, ou d'une recette (tous types : atelier,
+  four, Create, Mekanism…) dont tous les ingrédients sont obtenables. Les recettes cassées (ingrédient
+  inconnu, tag vide : il y en a des centaines dans le pack, voir `docs/ANALYSE_ET_PROPOSITIONS.md`) ne comptent pas.
+- **Mob trouvable** : apparaît naturellement dans un biome **réellement généré** par une dimension autorisée,
+  ou sort d'un spawner de structure, ou est invoqué à partir d'objets obtenables (boss).
+- **Biome trouvable** : présent dans la source de biomes d'une dimension autorisée.
+- **Dimension** : liste blanche configurable (la détection automatique d'accessibilité est peu fiable).
+- **Structure** : présente dans les `structure_set` d'une dimension autorisée.
+- Difficulté : quantité demandée selon la profondeur de recette / la rareté (valeurs par défaut +
+  surcharges par objet ou par mod) ; Acte de l'objet déduit d'une table mod → Acte configurable.
+- Montant des récompenses : **réglé par la config** (barème par Ordre, type d'objectif et difficulté), pas
+  par une valeur économique calculée de chaque objet [décidé : moteur seul].
+- Un rapport `/skz contracts report` liste les pools et les exclusions, pour que le staff vérifie.
+- Test : utiliser `.pourclaude/dumpcontent/` pour écrire des tests unitaires du filtre hors jeu.
+
+### 11.3 Réputation des trois Ordres [décidé]
+- Réputation par joueur et par Ordre, avec paliers (noms et seuils configurables, ex. Inconnu → Allié → Gardien).
+- Gagnée surtout par les Contrats, aussi par des quêtes des Chroniques.
+- Débloque : articles du Comptoir réservés (§7.2), titres, cosmétiques.
+
+### 11.4 Titres et cosmétiques
+- Titres affichés dans le chat / TAB : Erinium Rank gère déjà préfixes et suffixes par rang via
+  `PlayerEvent.NameFormat`. Si son API ne permet pas un titre par joueur, **l'étendre dans Erinium**
+  (autorisé, §0.2 bis) plutôt que de se battre avec son format par Mixin. Ne pas annuler `ServerChatEvent` (chat signé).
+- Cosmétiques [proposé] : particules légères autour du joueur, cadre de profil dans les GUI.
+
+---
+
+## 12. Codex des Skyzer et récompense de connexion
+
+### 12.1 Codex [décidé]
+- **Fragments** (objets) ajoutés aux coffres de structures par **loot modifier global** (liste de tables de
+  loot / de structures et probabilités configurables) — compatible Lootr, chaque joueur a ses propres coffres.
+- Fragments regroupés en **collections** ; chaque collection complétée donne [décidé, les quatre] :
+  pages de **lore** dans le livre, **titre / cosmétique**, **plan** (amélioration de Messager ou objet unique),
+  **Éclats / XP**.
+- Lore des pages : à écrire à partir de `docs/LORE_ET_DA.md` (chantier de contenu ; fournir 1 collection de démonstration).
+- Les fragments déjà lus restent dans le Codex même si l'objet est perdu.
+
+### 12.2 Récompense de connexion [décidé]
+- Série de jours consécutifs ; récompenses configurables par jour (cycle de 7 ou 28 jours [proposé]).
+- Un jour manqué : retour au début ou recul d'un palier (config).
+- Réclamation dans le livre (onglet) avec rappel à la connexion.
+
+---
+
+## 13. Écrans hors jeu [décidé]
+
+Reprendre la **technique** de OneForAllSurvival (§0.3), pas son code tel quel ni son style.
+
+### 13.1 Écran de chargement
+- **Dès le lancement**, avant les mods [décidé] : jar de service séparé
+  (`ImmediateWindowProvider`, sans `mods.toml`) + `config/fml.toml` du pack réglé sur son nom, puis relais par
+  un `LoadingOverlay` du mod pendant le chargement des ressources, puis passage sans couture à l'accueil.
+- Scène : **calques d'images dérivés des SVG** de `branding/` [décidé] (fond étoilé, planète annelée, ruines,
+  lueur de la Sève, étoile filante), animés par code (scintillement, rotation lente, pulsation, défilement
+  léger). Barre de progression au dégradé signature `#a855f7 → #38bdf8 → #fb923c`, citations du lore.
+- Les calques doivent être **remplaçables** par Killian (dossier de ressources + manifeste).
+- Repli obligatoire : si le jar de service ou ses ressources manquent, la fenêtre de Forge, jamais un écran noir
+  ou un crash. Attention au réglage `fml.toml` qui nomme un fournisseur absent (Forge désactive alors toute
+  fenêtre anticipée, note BDC).
+- Taille du jar earlywindow raisonnable (OneForAllSurvival en est à 57 Mio : viser beaucoup moins).
+
+### 13.2 Écran d'accueil
+- Remplace le `TitleScreen` de classe exacte (`ScreenEvent.Opening`) ; même scène que le chargement, logo
+  SKYZER en Cinzel, boutons à la DA, boutons des autres mods rangés proprement.
+- Bouton direct vers le serveur (adresse configurable) [proposé], lien Discord / site configurable.
+
+### 13.3 F3
+- `CustomizeGuiOverlayEvent.DebugText` en `LOWEST` : cartes translucides à la palette (Position, Monde,
+  Performances, Cible, Mods) + carte **Skyzer** : solde, contrats en cours, Messagers en vol, réputation.
+- Respecter `reducedDebugInfo`. Ne jamais afficher une information que le serveur ne veut pas donner.
+
+### 13.4 Police
+Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarquer.
+
+---
+
+## 14. Vigie — bloc émetteur AE2 [décidé]
+
+- Bloc avec **modèle 3D** et **écran** sur sa face (rendu de bloc) qui affiche en direct l'objet surveillé et sa quantité.
+- Se connecte au réseau AE2 (nœud de grille, 1 canal).
+- Configuration : **plusieurs conditions** (objet + quantité + opérateur `<`, `≤`, `=`, `≥`, `>`)
+  combinées en **ET / OU**.
+- Deux modes de sortie : **tout ou rien** (15 / 0) ou **analogique** (0-15 proportionnel à la quantité entre
+  deux bornes).
+- Doit apporter ce que le Level Emitter d'AE2 n'a pas : c'est sa raison d'être.
+- Lecture du stock limitée (toutes les N ticks, configurable) pour ne pas peser sur les gros réseaux.
+- Module chargé seulement si AE2 est présent ; vérifier l'API AE2 **15.4.x** (pas une version 1.21).
+
+---
+
+## 15. Configuration
+
+- `config/skyzer_beyond-server.toml` (ou `serverconfig` du monde) : réglages par système, chacun avec un
+  interrupteur `enabled`.
+- Données versionnées avec le pack : `config/skyzer_beyond/shop/`, `chronicles/`, `contracts/`
+  (pools, listes noires, récompenses), `kits/`, `codex/`, `daily_rewards.json`.
+- Données du monde : `<monde>/skyzer_beyond/` (comptes Sceau, soldes, journal, vols, courrier, Étals, ordres,
+  progression, réputation, journal des actions).
+- Client : `skyzer_beyond-client.toml` (animations de chargement, F3, échelle des GUI).
+- Tout fichier JSON invalide est signalé dans les logs et ignoré **sans écraser** le fichier ni effacer les données.
+
+Valeurs par défaut décidées : session 12 h, 3 comptes / IP, taxe `/pay` 0 %, TP 3 s, 3 + 3 contrats, 1 reroll
+gratuit / jour, 1 Messager par terminal.
+
+---
+
+## 16. Contraintes techniques
+
+- Forge 1.20.1 / 47.4.x, Java 17, mappings officiels. **Vérifier chaque API** dans les sources Forge 47 /
+  Minecraft 1.20.1 (pas de signature 1.21 ni NeoForge).
+- **Séparation client / serveur** : aucune classe `net.minecraft.client.*` hors des classes `Dist.CLIENT`. Le
+  jar doit démarrer sur un serveur dédié (tester `runServer`).
+- **Serveur autoritaire** : chaque paquet client est validé (distance au bloc, permission, propriétaire,
+  quantités positives, bornes). Partir du principe qu'un client est modifié.
+- Réseau : `SimpleChannel` par système, version de protocole, envoi de différences plutôt que d'états
+  complets ; attention aux `DataSlot` limitées à 16 bits signés (montants, quantités → paquets dédiés).
+- Persistance : `SavedData` ou JSON avec écriture atomique (fichier temporaire puis renommage) ; sauvegarde
+  aussi à l'arrêt (`ServerStoppingEvent`).
+- Mixins : en dernier recours, un par besoin.
+- Mode offline : ne rien indexer sur un UUID Mojang ; tenir compte des pseudos verrouillés par le Sceau.
+- Compatibilité visuelle : tester les GUI avec **Embeddium + Oculus** (shaders actifs) et avec l'échelle
+  d'interface automatique.
+- Faux joueurs (Create, Mekanism) : ne pas leur permettre d'utiliser Comptoir, Borne, Étal, trade.
+
+## 17. Performances
+
+- Aucun chargement forcé de chunk pour les Messagers.
+- Simulation des vols et des terminaux auto : pas à chaque tick (ex. toutes les 20 ticks), coût indépendant
+  du nombre de chunks.
+- Générateur de Contrats : calcul au démarrage, en cache ; tirage instantané.
+- Journal des actions et journal des transactions : écriture asynchrone par lots.
+- GUI paginées (catalogue, annuaire, historique) ; aucune liste complète envoyée d'un coup.
+- Vigie : lecture du stock espacée.
+- Mesurer (profileur Spark si disponible, ou `/forge tps`) avant de déclarer un système terminé ; aucun chiffre
+  présenté comme mesuré s'il ne l'a pas été.
+
+---
+
+## 18. Critères d'acceptation (vérifiables en jeu)
+
+**Sceau**
+1. Serveur dédié offline : un nouveau joueur voit l'écran Sceau, choisit un mot de passe, entre en jeu.
+2. Reconnexion depuis la même IP dans les 12 h : pas de demande ; après 12 h ou autre IP : demande.
+3. Mauvais mot de passe 5 fois : déconnexion, puis verrou IP.
+4. Un client qui prend le pseudo d'un compte existant ne voit ni son inventaire, ni sa position, ni ne peut agir.
+5. `steve` refusé si `Steve` existe. Une 4ᵉ inscription depuis la même IP est refusée.
+6. Le mot de passe n'apparaît en clair ni dans les fichiers, ni dans les logs, ni sur le réseau après l'inscription.
+7. En solo, aucun écran Sceau.
+
+**Économie**
+8. Dépôt puis retrait à la Borne : le solde et les objets correspondent au centime près.
+9. `/pay` avec taxe à 0 % puis 5 % : montants corrects, journal écrit.
+10. Mort en PvP : solde intact, pièces tombées récupérables par le tueur.
+11. Arrêt brutal du serveur (kill) pendant une transaction : ni argent ni objet dupliqué au redémarrage.
+
+**Comptoir et Messagers**
+12. Achat direct au Comptoir : objets reçus, solde débité.
+13. Commande depuis un terminal à 3 000 blocs, aucun joueur près du Comptoir : le Messager revient avec
+    les objets, sans aucun chunk forcé (vérifier la liste des chunks forcés).
+14. Statut ALLER puis RETOUR cohérent (distance et temps décroissants), coordonnées approximatives.
+15. Redémarrage du serveur pendant un vol : le vol se termine correctement.
+16. Commande inter-dimension : temps et frais plus élevés selon la config.
+17. Terminal d'achat auto déclenché par redstone : objets déposés dans un coffre Sophisticated Storage voisin
+    et dans une interface AE2 ; sans FE, rien ne part.
+18. Terminal d'expédition auto avec seuil de 256 : part à 256, pas avant ; pas de second Messager avant le retour
+    (sans Essaim).
+19. Vente massive d'un même objet : le prix de rachat baisse, puis remonte avec le temps.
+20. Un joueur non staff ne peut ni casser ni poser un Comptoir ; une explosion de TNT ne le casse pas.
+
+**Échanges**
+21. Trade : modifier une offre annule les validations ; déconnexion en plein trade = objets rendus.
+22. Étal lié à un réseau AE2 par câble : achat sur place, argent versé au vendeur hors ligne, entrée dans l'annuaire.
+23. Ordre d'achat honoré en partie : vendeur payé, objets au Relais postal de l'acheteur, reste bloqué.
+24. Un autre joueur ne casse pas un Étal en zone non claim.
+
+**Quêtes**
+25. Éditeur : créer un chapitre, deux quêtes liées, recharger le serveur : tout est conservé.
+26. Deux joueurs d'une même équipe FTB : la progression est partagée, chacun réclame sa récompense.
+27. Contrats : 3 jour + 3 semaine par joueur, aucun objet « creative » ni incraftable, aucun biome absent
+    (vérifier `/skz contracts report`). Reroll gratuit puis payant.
+28. Réputation : un article réservé apparaît une fois le palier atteint.
+
+**Codex et connexion**
+29. Un fragment trouvé dans un coffre Lootr ; collection complète → pages, titre, plan et Éclats reçus.
+30. Récompense de connexion réclamée deux jours de suite ; jour manqué = règle de config appliquée.
+
+**Commandes**
+31. `/home` limité par `skyzer_beyond.home.max` donné via `/rank perm set` ; `/tpa` avec 3 s immobile annulé par un coup.
+32. `/skz inspect` sur un coffre pillé montre qui a pris quoi et quand.
+
+**Écrans**
+33. Lancement du client : l'écran Skyzer apparaît dès la première seconde et reste jusqu'au menu, sans écran
+    Forge ni Mojang entre les deux ; sans le jar de service, repli propre.
+34. F3 : cartes Skyzer lisibles, avec Oculus et un shader actif.
+
+**Vigie**
+35. Conditions « fer > 1000 ET or < 64 » : redstone conforme ; mode analogique proportionnel ; l'écran du
+    bloc affiche la bonne quantité.
+
+**Général**
+36. `runServer` démarre sans erreur du mod ; le pack complet (323 mods) démarre avec le mod, sans nouvelle
+    erreur dans `logs/latest.log`.
+
+Les tests unitaires (JUnit) couvrent au minimum : calculs monétaires, durée et position d'un vol, marché
+vivant, filtre du générateur de Contrats, combinaison de conditions de la Vigie, dérivation de mot de passe.
+
+---
+
+## 19. Jalons
+
+L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers la vitrine :
+
+| # | Jalon | Contenu |
+|---|---|---|
+| M0 | Squelette | Projet, dépendance Erinium, réseau, persistance, kit GUI à la DA (cadres, boutons, police) |
+| M1 | Sceau | §4 (commencer par un essai de l'architecture A) |
+| M2 | Économie | §5 : monnaie, Borne, `/pay`, journal |
+| M3 | Commandes | §6.1, §6.2, kits |
+| M4 | Comptoir + Messagers manuels | §7.1-7.4, terminaux manuels |
+| M5 | Automatisation | §7.5 auto, FE, améliorations, OC2R, §8 marché vivant |
+| M6 | Échanges | §9 : trade, Étal, annuaire, ordres, Relais postal, protection |
+| M7 | Chroniques | §10 : moteur, éditeur, livre hub |
+| M8 | Contrats + Ordres | §11 |
+| M9 | Codex + connexion | §12 |
+| M10 | Écrans | §13 |
+| M11 | Vigie | §14 |
+| M12 | Journal des actions | §6.3 |
+
+Chaque jalon se termine par : build vert, `runServer` démarré, critères du §18 concernés vérifiés en jeu
+(via la procédure de verrou), commit + push, `tasks/todo.md` à jour.
+
+## 20. Côté modpack (hors code du mod, à faire à l'intégration)
+
+- Ajouter au pack : `erinium_rank_renewed-<ver>.jar`, `skyzer_beyond-*.jar`, `skyzer_beyond-earlywindow-*.jar`,
+  `config/fml.toml` (`earlyWindowProvider`), mettre à jour `mods/_liste_fichiers.txt`. À terme, le launcher
+  maison les distribue.
+- Ranger les données de config du mod (shop, chroniques, contrats, kits) dans le dépôt du pack.
+- Corriger la description CurseForge et la bannière (mods cités absents), en présentant les systèmes du mod.
+- Voir `docs/ANALYSE_ET_PROPOSITIONS.md` §3 pour le nettoyage du pack (restes, recettes cassées, mods client
+  à retirer du serveur, threading à tester).

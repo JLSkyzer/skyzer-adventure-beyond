@@ -1,0 +1,105 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Rangs et permissions : toute permission du mod passe par RankAPI.
+[[dependencies.${mod_id}]]
+    modId="erinium_rank_renewed"
+    mandatory=true
+    versionRange="[${erinium_rank_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Navigateur de tous les écrans (MCEF 2.1.6 de CinemaMod ; 2.2+ est un autre fork, autre API). Client seulement.
+[[dependencies.${mod_id}]]
+    modId="mcef"
+    mandatory=true
+    versionRange="[2.1.6,2.2)"
+    ordering="NONE"
+    side="CLIENT"
+
+# Épinglé : les mixins de l'Équipement spatial visent des classes internes de la 1.15.21.
+[[dependencies.${mod_id}]]
+    modId="ad_astra"
+    mandatory=true
+    versionRange="[1.15.21]"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="botania"
+    mandatory=true
+    versionRange="[1.20.1-456,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    mandatory=true
+    versionRange="[6.0.8,6.1)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="curios"
+    mandatory=true
+    versionRange="[5.14.1,6)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.8.6,5)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Optionnelles : intégrations isolées dans compat/, chargées derrière ModList.get().isLoaded(...).
+[[dependencies.${mod_id}]]
+    modId="ftbteams"
+    mandatory=false
+    versionRange="[2001.3.2,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ftbchunks"
+    mandatory=false
+    versionRange="[2001.3.8,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="ae2"
+    mandatory=false
+    versionRange="[15.4.12,16)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="oc2r"
+    mandatory=false
+    versionRange="[2.2.13,3)"
+    ordering="AFTER"
+    side="BOTH"

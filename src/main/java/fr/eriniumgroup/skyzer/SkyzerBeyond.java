@@ -1,0 +1,35 @@
+package fr.eriniumgroup.skyzer;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+
+/**
+ * Point d'entrée de Skyzer Adventure Beyond.
+ *
+ * <p>Le constructeur ne fait que brancher les systèmes : chaque système s'enregistre lui-même depuis son paquet
+ * (registres, configuration, réseau, événements). Voir {@code docs/ARCHITECTURE.md}.
+ */
+@Mod(SkyzerBeyond.MOD_ID)
+public final class SkyzerBeyond {
+
+    /** Doit être identique à {@code mod_id} de {@code gradle.properties}. */
+    public static final String MOD_ID = "skyzer_beyond";
+
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public SkyzerBeyond() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        // Les systèmes se branchent ici, un appel par système (plans de docs/plans/), par exemple :
+        // CoreRegistries.register(modBus);
+        LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
+    }
+
+    /** Identifiant {@code skyzer_beyond:<chemin>}. */
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(MOD_ID, path);
+    }
+}

@@ -1,0 +1,326 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+// Java 17, celui de Minecraft 1.20.1.
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// Les noms des tâches demandées décident de ce qui est chargé dans les lancements de développement.
+def tachesDemandees = gradle.startParameter.taskNames.collect { it.toLowerCase(Locale.ROOT) }
+def lancementClient = tachesDemandees.any { it.contains('runclient') }
+
+sourceSets {
+    // Jar de service de l'écran de chargement anticipé (§13.1) : un ImmediateWindowProvider chargé par FML avant
+    // le jeu. Aucune classe de Minecraft ni du mod ici : il tourne avant que le jeu existe.
+    earlywindow
+    // Tests unitaires du jar de service (JUnit seul).
+    earlywindowTest
+}
+
+configurations {
+    // fmlloader, fmlearlydisplay, LWJGL et Gson, déjà résolus pour le mod.
+    earlywindowCompileClasspath.extendsFrom compileClasspath
+    earlywindowTestImplementation.extendsFrom earlywindowImplementation
+    earlywindowTestCompileClasspath.extendsFrom earlywindowCompileClasspath
+    earlywindowTestRuntimeClasspath.extendsFrom compileClasspath
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+
+    // Obligatoire pour que processResources tourne avant les lancements depuis l'IDE.
+    copyIdeResources = true
+
+    // Access transformer : à décommenter (et créer le fichier) le jour où un besoin réel apparaît.
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            // Les mixins des mods du pack (noms SRG), remappés par fg.deobf, retrouvent leurs cibles en développement.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            // `-PjvmXmx=4G` : plafond du tas du jeu lancé.
+            if (project.hasProperty('jvmXmx')) {
+                jvmArg "-Xmx${project.jvmXmx}"
+            }
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            // Pseudo du joueur de développement (mode hors ligne : l'UUID dépend du pseudo, casse comprise).
+            args '--username', project.findProperty('pseudo') ?: 'Dev'
+        }
+
+        // Second joueur (trade, Sceau, PvP) : se connecte à runServer, dans son propre dossier.
+        client2 {
+            parent minecraft.runs.client
+            workingDirectory project.file('run-client2')
+            args '--username', project.findProperty('pseudo2') ?: 'Dev2'
+        }
+
+        server {
+            workingDirectory project.file('run-server')
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        // GameTests : serveur qui lance les tests du mod puis s'arrête (code de sortie = échecs).
+        gameTestServer {
+            workingDirectory project.file('run-gametest')
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+// Mixins : un par besoin, en dernier recours (§16). La refmap est écrite par le processeur d'annotations ;
+// reobfJar la remappe pour le jar livré. MixinGradle ajoute `--mixin.config` à chaque lancement.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+// Ressources produites par les générateurs de données (runData).
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories {
+    maven {
+        name = 'EriniumLab'
+        url = 'https://maven.eriniumlab.com/releases'
+        content { includeGroup 'fr.eriniumgroup' }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+// Fichier CurseForge du pack : "projet:fichier" de gradle.properties -> coordonnée cursemaven.
+def curse = { String slug, String fichier ->
+    def (projet, id) = fichier.tokenize(':')
+    "curse.maven:${slug}-${projet}:${id}"
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // --- Obligatoires (mods.toml : mandatory=true) ---
+    // Rangs et permissions : toutes les permissions du mod passent par RankAPI (§2.1, §6).
+    implementation fg.deobf("fr.eriniumgroup:erinium_rank_renewed:${erinium_rank_version}")
+    // Ad Astra et ses bibliothèques : fusée tier 5, système Skyzer, Équipement spatial (§14 ter).
+    implementation fg.deobf(curse('ad-astra', adastra_file))
+    implementation fg.deobf(curse('resourceful-lib', resourcefullib_file))
+    implementation fg.deobf(curse('resourceful-config', resourcefulconfig_file))
+    implementation fg.deobf(curse('botarium', botarium_file))
+    // Botania (mana du Noyau de Fusion) et ses dépendances.
+    implementation fg.deobf(curse('botania', botania_file))
+    implementation fg.deobf(curse('patchouli', patchouli_file))
+    // Curios : emplacements des reliques.
+    implementation fg.deobf(curse('curios', curios_file))
+    // Create : rotation du Noyau de Fusion, recettes.
+    implementation fg.deobf(curse('create', create_file))
+    // GeckoLib : entités animées (Sentinelles, faune, Gardiens, PNJ).
+    implementation fg.deobf(curse('geckolib', geckolib_file))
+
+    // MCEF 2.1.6 : obligatoire côté client, nommé dans client/web/mcef/ seulement. Absent du serveur dédié.
+    compileOnly fg.deobf("maven.modrinth:mcef:${mcef_version}")
+
+    // --- Optionnelles : chargées derrière ModList.get().isLoaded(...) (§2.1) ---
+    compileOnly fg.deobf(curse('ftb-teams', ftbteams_file))
+    compileOnly fg.deobf(curse('ftb-library', ftblibrary_file))
+    compileOnly fg.deobf(curse('ftb-chunks', ftbchunks_file))
+    compileOnly fg.deobf(curse('architectury', architectury_file))
+    compileOnly fg.deobf(curse('ae2', ae2_file))
+    compileOnly fg.deobf(curse('jei', jei_file))
+    compileOnly fg.deobf(curse('oc2r', oc2r_file))
+
+    // MixinExtras (@WrapOperation, @ModifyReturnValue…), fourni à l'exécution par Forge 47.4 et Create.
+    compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}")
+    // Processeur d'annotations des mixins : écrit la refmap du mod.
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Tests unitaires : logique pure (monnaie, vols, marché, filtre des Contrats, Vigie, dérivation de mot de passe).
+    testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    earlywindowTestImplementation sourceSets.earlywindow.output.classesDirs
+    earlywindowTestImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+    earlywindowTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Les intégrations optionnelles sont chargées dans les lancements de développement, sauf `-PsansOptionnels`
+// (preuve que le mod démarre sans elles, §2.1). OC2R seulement avec `-PwithOc2r`.
+if (!project.hasProperty('sansOptionnels')) {
+    dependencies {
+        runtimeOnly fg.deobf(curse('ftb-teams', ftbteams_file))
+        runtimeOnly fg.deobf(curse('ftb-library', ftblibrary_file))
+        runtimeOnly fg.deobf(curse('ftb-chunks', ftbchunks_file))
+        runtimeOnly fg.deobf(curse('architectury', architectury_file))
+        runtimeOnly fg.deobf(curse('ae2', ae2_file))
+        runtimeOnly fg.deobf(curse('guideme', guideme_file))
+        runtimeOnly fg.deobf(curse('jei', jei_file))
+        runtimeOnly fg.deobf(curse('mezz-config', mezzconfig_file))
+    }
+}
+if (project.hasProperty('withOc2r')) {
+    dependencies {
+        runtimeOnly fg.deobf(curse('oc2r', oc2r_file))
+    }
+}
+
+// MCEF à l'exécution, pour les lancements de client seulement (il est client seulement et obligatoire côté client).
+// Chromium n'est jamais téléchargé : il est recopié depuis l'instance du pack (ou `-PmcefSource=<dossier>` qui
+// contient windows_amd64/), et `skip-download=true` est posé dans config/mcef/mcef.properties.
+if (lancementClient) {
+    dependencies {
+        runtimeOnly fg.deobf("maven.modrinth:mcef:${mcef_version}")
+    }
+    def instancePack = 'C:/Users/killi/curseforge/minecraft/Instances/Skyzer Adventure V2'
+    def mcefSource = project.file(project.findProperty('mcefSource') ?: instancePack)
+    def ensureMcefSkipDownload = tasks.register('ensureMcefSkipDownload') {
+        group = 'build'
+        description = 'Pose skip-download=true dans config/mcef/mcef.properties de run et run-client2.'
+        doLast {
+            ['run', 'run-client2'].each { dossier ->
+                def reglages = project.file("${dossier}/config/mcef/mcef.properties")
+                def lignes = reglages.isFile() ? reglages.readLines('UTF-8')
+                        : ['use-cache=true', 'download-mirror=https://mcef-download.cinemamod.com', 'user-agent=null']
+                def autres = lignes.findAll { !it.trim().startsWith('skip-download') }
+                reglages.parentFile.mkdirs()
+                reglages.setText((autres + ['skip-download=true', '']).join(System.lineSeparator()), 'UTF-8')
+            }
+        }
+    }
+    // MCEF 2.1.6 cherche Chromium dans ../build/mcef-libraries quand ../build existe (cas de run/).
+    def prepareMcefLibraries = tasks.register('prepareMcefLibraries', Sync) {
+        group = 'build'
+        description = "Recopie Chromium de l'instance du pack dans build/mcef-libraries."
+        dependsOn ensureMcefSkipDownload
+        from(mcefSource) {
+            include 'windows_amd64/**'
+        }
+        into layout.buildDirectory.dir('mcef-libraries')
+        preserve { include '*.sha256' }
+        doFirst {
+            if (!new File(mcefSource, 'windows_amd64/libcef.dll').isFile()) {
+                throw new GradleException("Chromium absent de ${mcefSource}/windows_amd64 : passer -PmcefSource=<dossier>")
+            }
+        }
+    }
+    tasks.matching { it.name in ['runClient', 'runClient2'] }.configureEach { dependsOn prepareMcefLibraries }
+}
+
+// La console du serveur reçoit l'entrée standard de Gradle : `stop` (ou une commande) tapé ou envoyé par un pipe
+// arrive au serveur, qui s'arrête proprement en sauvegardant.
+tasks.matching { it.name in ['runServer', 'runGameTestServer'] }.configureEach {
+    standardInput = System.in
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    // Les tests d'isolation (client/serveur, MCEF) lisent les .class de main sans les charger.
+    systemProperty 'skyzer.mainClasses', sourceSets.main.output.classesDirs.asPath
+}
+
+def earlywindowTest = tasks.register('earlywindowTest', Test) {
+    group = 'verification'
+    description = 'Lance les tests unitaires du jar de service de la fenêtre anticipée.'
+    testClassesDirs = sourceSets.earlywindowTest.output.classesDirs
+    classpath = sourceSets.earlywindowTest.runtimeClasspath
+    useJUnitPlatform()
+}
+tasks.named('test').configure { dependsOn earlywindowTest }
+
+// Jar de service de l'écran de chargement (§13.1) : classes `earlywindow` seulement, sans mods.toml. FML le met
+// dans la couche SERVICE parce qu'il déclare un ImmediateWindowProvider.
+def earlyWindowJar = tasks.register('earlyWindowJar', Jar) {
+    group = 'build'
+    description = "Construit le jar de service de l'écran de chargement Skyzer."
+    archiveBaseName = "${mod_id}-earlywindow"
+    archiveVersion = mod_version
+    from sourceSets.earlywindow.output
+    manifest {
+        attributes([
+                'Automatic-Module-Name' : "${mod_id}.earlywindow",
+                'Implementation-Title'  : "${mod_id}-earlywindow",
+                'Implementation-Version': mod_version,
+                'Implementation-Vendor' : mod_authors,
+        ])
+    }
+}
+tasks.named('assemble').configure { dependsOn earlyWindowJar }
+
+// Essais : le jar de service va dans run/mods, comme dans le dossier mods d'un vrai client.
+tasks.register('installEarlyWindow', Copy) {
+    group = 'build'
+    description = 'Copie le jar de service de la fenêtre anticipée dans run/mods (ancienne version retirée).'
+    from earlyWindowJar
+    into project.file('run/mods')
+    doFirst {
+        delete project.fileTree('run/mods').matching { include "${mod_id}-earlywindow-*.jar" }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def proprietes = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+            erinium_rank_version: erinium_rank_version,
+    ]
+    inputs.properties proprietes
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand proprietes + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // Forge lit la configuration des mixins dans le manifeste du jar livré.
+                'MixinConfigs'            : "${mod_id}.mixins.json",
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

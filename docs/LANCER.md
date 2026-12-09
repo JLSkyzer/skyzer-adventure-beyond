@@ -1,0 +1,42 @@
+# Compiler, tester, lancer
+
+## Sans Minecraft (libre, à tout moment)
+| Commande | Effet |
+|---|---|
+| `./gradlew build` | compile le mod et le jar earlywindow, JUnit, `IsolationTest`, `reobfJar` |
+| `./gradlew test --tests '<Classe>'` | un test JUnit |
+| `./gradlew compileJava` | compilation seule (rapide) |
+
+## Avec Minecraft : **verrou obligatoire**
+Plusieurs sessions lancent Minecraft sur ce PC ; deux lancements en même temps le figent. Procédure complète :
+`C:\Users\killi\.claude\CLAUDE.md` §11. Résumé :
+1. Lire `C:\Users\killi\.claude\lancement-minecraft.txt`. Rempli → s'inscrire en fin de
+   `C:\Users\killi\.claude\lancement-minecraft-attente.txt` (`SKYZER_BEYOND — <heure>`), prévenir la session qui
+   tient le verrou (SendMessage), surveiller **en arrière-plan** jusqu'à ce qu'il soit vide et qu'on soit en tête.
+2. Vide et en tête : écrire `SKYZER_BEYOND — <ce qu'on lance> — <heure> — fin estimée <heure>`, retirer sa ligne de
+   la file, programmer un rappel à l'heure de fin, lancer.
+3. À la fin (réussite ou échec) : **vider** le verrou (ne pas supprimer le fichier), prévenir la suivante de la file.
+4. Ne jamais arrêter une JVM d'un autre projet.
+
+Un sous-agent qui lance Minecraft reçoit cette procédure dans son brief.
+
+## Lancements
+| Commande | Dossier | Usage |
+|---|---|---|
+| `./gradlew runServer` | `run-server/` | serveur dédié (taper `stop` ou fermer pour arrêter). Pour le Sceau : `online-mode=false` dans `run-server/server.properties` |
+| `./gradlew runClient [-Ppseudo=Steve]` | `run/` | client ; MCEF et Chromium (copié de l'instance du pack) chargés automatiquement |
+| `./gradlew runClient2 [-Ppseudo2=Dev2]` | `run-client2/` | second joueur (trade, PvP, Sceau) |
+| `./gradlew runGameTestServer` | `run-gametest/` | GameTests du mod puis arrêt ; code de sortie = nombre d'échecs |
+| `./gradlew runData` | `run-data/` | générateurs de données → `src/generated/resources` |
+| `-PsansOptionnels` | | sans FTB Teams/Chunks, AE2, JEI : preuve que le mod démarre sans ses dépendances optionnelles |
+| `-PwithOc2r` | | ajoute OC2R (périphérique des terminaux) |
+| `-PjvmXmx=4G` | | plafond du tas du jeu |
+| `./gradlew installEarlyWindow` | | copie le jar de l'écran de chargement dans `run/mods` (essais du §13) |
+
+Premier lancement d'un dossier : accepter l'EULA (`eula=true` dans `run-server/eula.txt`, idem `run-gametest/`).
+
+## Preuves attendues
+- `runServer` : `Done (…)!` dans la console, aucune erreur ni exception venant de `fr.eriniumgroup.skyzer`.
+- Copier les extraits de log qui prouvent un critère du §18 dans le rapport de fin de tâche.
+- Le pack complet (323 mods) : copier `build/libs/skyzer_beyond-<ver>.jar` (et le jar earlywindow) dans une
+  **copie** de l'instance, jamais dans l'instance de Killian sans son accord.

@@ -1,2 +1,29 @@
 # Aperçu 3D généré (22 Mo, contient les textures des mods du pack) : se régénère avec structures/spawn/outils
 structures/spawn/apercu_spawn.html
+
+# Gradle / IDE
+.gradle/
+build/
+out/
+bin/
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+eclipse/
+# Lancements de développement (mondes, logs, Chromium recopié)
+run/
+run-client2/
+run-server/
+run-gametest/
+run-data/
+logs/
+# Jars et assets tiers (jamais commités, cf. CLAUDE.md)
+libs/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+assets_blocs/

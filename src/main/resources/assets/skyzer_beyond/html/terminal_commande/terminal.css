@@ -1,9 +1,10 @@
 /* Terminaux de Messager (modèles et visuels provisoires) : même DA que le Comptoir, panneau latéral de 340 unités. */
 #panel { position: absolute; padding: 0; }
 #panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 17px; padding: 3px 8px 0; line-height: 12px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
-#balance { position: absolute; color: #fbbf24; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; line-height: 12px; }
+#balance { margin-top: 6px; text-align: right; font-size: 12px; color: #fbbf24; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; line-height: 12px; }
 #bufLabel { position: absolute; display: flex; align-items: center; color: var(--text); line-height: 1.1; }
-#msg { position: absolute; text-align: center; line-height: 1.2; color: #1D9E75; }
+#msg { margin-top: 4px; font-size: 11px; line-height: 1.25; color: #1D9E75; }
+#msg:empty { display: none; }
 #msg.err { color: #ef4444; }
 #side { position: absolute; width: 340px; background: #0d1117; border: 1px solid #21262d; padding: 8px 10px 10px; font-size: 11px; box-sizing: border-box; }
 #side .kit-tabs .tab { padding: 4px 8px; font-size: 11px; }

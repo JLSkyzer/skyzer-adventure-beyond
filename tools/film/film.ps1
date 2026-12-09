@@ -105,7 +105,7 @@ for ($essai = 1; $essai -le 2; $essai++) {
     }
     # Blocage connu de la connexion au premier lancement (30 s sans réponse) : un second passage suffit.
     $b = Join-Path $racine ("run-film" + [char]92 + "film-$Jalon" + [char]92 + "termine.json")
-    if ($essai -eq 1 -and (Test-Path $b) -and ((Get-Content $b -Raw) -match 'Failed to connect')) {
+    if ($essai -eq 1 -and (Test-Path $b) -and ((Get-Content $b -Raw) -match 'Failed to connect|Connexion au monde')) {
         Write-Host '[film] connexion bloquée au premier passage : nouveau passage du client'
         Remove-Item $b -Force
         continue

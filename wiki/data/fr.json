@@ -259,6 +259,122 @@
       "staff": "Réglages client dans `skyzer_beyond-client.toml` : `web.enabled`, `web.scale`. Les pages sont locales (`mod://skyzer_beyond/`), sans accès réseau."
     },
     {
+      "id": "comptoir-et-messagers",
+      "group": "Économie",
+      "status": "live",
+      "title": "Le Comptoir et les Messagers",
+      "lead": "Une boutique tenue par le staff, et des terminaux qui commandent à distance : un Messager vole jusqu'au Comptoir et rapporte la commande.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Modèles provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "src": "media/comptoir-achat.png",
+          "alt": "",
+          "caption": "L'écran du Comptoir : catalogue, panier, solde (image du film de validation)."
+        },
+        {
+          "k": "h2",
+          "t": "Acheter et vendre au Comptoir"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Le staff pose un Comptoir",
+              "d": "Seul le staff peut poser, casser ou ouvrir l'éditeur du Comptoir ; le bloc résiste aux explosions.",
+              "you": false
+            },
+            {
+              "t": "Clic droit : le catalogue",
+              "d": "Choisis un article, une quantité, ajoute au panier puis paie : les objets arrivent dans ton inventaire à l'instant, le solde baisse du prix exact.",
+              "you": true
+            },
+            {
+              "t": "Onglet Vendre",
+              "d": "Tes objets rachetables sont listés ; « Tout vendre » les convertit en Éclats.",
+              "you": true
+            },
+            {
+              "t": "Mes commandes",
+              "d": "L'historique garde tes achats et ventes.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Commander à distance avec un terminal"
+        },
+        {
+          "k": "hero",
+          "src": "media/terminal-commande.png",
+          "alt": "",
+          "caption": "Le terminal de commande : mêmes articles, frais de port compris dans la fiche."
+        },
+        {
+          "k": "text",
+          "t": "Pose un terminal de commande où tu veux, même à des milliers de blocs. Les frais de port (100 centimes + 10 par 100 blocs, +500 entre dimensions) s'ajoutent au prix. Quand tu paies, un Messager décolle, vole jusqu'au Comptoir, puis te rapporte la commande dans le tampon du terminal. L'onglet Statut montre la distance et le temps restants."
+        },
+        {
+          "k": "hero",
+          "src": "media/messager-vol.png",
+          "alt": "",
+          "caption": "Un Messager en vol (modèle et texture provisoires, Blockbench reporté)."
+        },
+        {
+          "k": "text",
+          "t": "Aucun chunk n'est chargé de force : le vol est simulé par le serveur, seul le client dessine la trajectoire. Un vol continue après un redémarrage du serveur sur l'horloge du jeu."
+        },
+        {
+          "k": "h2",
+          "t": "Chiffres"
+        },
+        {
+          "k": "numbers",
+          "items": [
+            {
+              "v": "8 / 40 blocs/s",
+              "l": "Vitesse d'un Messager (défaut ; réglage messenger.speedBlocksPerSecond, 40 dans le film)."
+            },
+            {
+              "v": "300 s",
+              "l": "Durée maximale d'une jambe, plus 60 s entre dimensions."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Pour le staff"
+        },
+        {
+          "k": "text",
+          "t": "Maj + clic droit sur le Comptoir ouvre l'éditeur du catalogue ; Enregistrer réécrit le JSON et le recharge. /skz shop reload|edit|stock, /skz messenger chunks (vérifie qu'aucun chunk n'est forcé), /skz terminal public."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Je ne peux pas poser de Comptoir",
+              "cause": "C'est voulu : seul le staff le peut (message « Seul le staff peut poser un Comptoir »)."
+            }
+          ]
+        },
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "Modèles et textures définitifs",
+              "d": "Le Comptoir, le terminal et le Messager sont provisoires : Blockbench est reporté."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "commandes-essentials",
       "group": "Bases",
       "status": "live",
@@ -441,16 +557,17 @@
               "/skz webtest [name <texte>|hybrid|unavailable]",
               "Démonstration du socle des écrans web (essais).",
               "Staff"
+            ],
+            [
+              "/skz messenger chunks",
+              "Relevé en lecture seule des chunks forcés de toutes les dimensions (vanilla et tickets Forge de tous les mods) : « aucun » tant que les Messagers n'en forcent aucun.",
+              "Staff"
+            ],
+            [
+              "/skz terminal public",
+              "Donne un terminal de commande « public » : sans propriétaire ni tampon, la commande est livrée au Relais postal du joueur.",
+              "Staff"
             ]
-          ]
-        },
-        {
-          "k": "planned",
-          "items": [
-            {
-              "t": "/skz messenger chunks",
-              "d": "Relevé des chunks forcés (critère de non-régression des Messagers). Présent dans le code du jalon Messagers en cours, pas encore livré."
-            }
           ]
         },
         {
@@ -1206,12 +1323,17 @@
               "/skz messenger",
               "skyzer_beyond.command.skz.messenger",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz terminal",
+              "skyzer_beyond.command.skz.terminal",
+              "Staff (OP 2)"
             ]
           ]
         },
         {
           "k": "text",
-          "t": "Les sous-commandes d'une commande staff exigent aussi le nœud de leur racine : /eco give demande skyzer_beyond.command.eco et skyzer_beyond.command.eco.give. /skz messenger appartient au jalon Messagers, en cours : à confirmer à sa livraison. Le nœud skyzer_beyond.command.skz lui-même, s'il est défini à false, ferme toute la racine /skz."
+          "t": "Les sous-commandes d'une commande staff exigent aussi le nœud de leur racine : /eco give demande skyzer_beyond.command.eco et skyzer_beyond.command.eco.give. /skz messenger et /skz terminal ont chacune leur nœud (skyzer_beyond.command.skz.messenger, skyzer_beyond.command.skz.terminal). Le nœud skyzer_beyond.command.skz lui-même, s'il est défini à false, ferme toute la racine /skz."
         },
         {
           "k": "h2",
@@ -1723,9 +1845,24 @@
               "Durée max d'un effet ; prix d'un indice précis (centimes) ; événement de démonstration."
             ],
             [
-              "messenger.*",
-              "jalon en cours",
-              "Section des Messagers (vitesse, frais de port, soute, file, intervalle) : sera décrite à la livraison."
+              "messenger.enabled / speedBlocksPerSecond / maxLegSeconds",
+              "true / 8.0 / 300",
+              "Active les Messagers ; vitesse en blocs par seconde (0,5 à 1000) ; durée maximale d'une jambe, hors supplément inter-dimension."
+            ],
+            [
+              "messenger.feeFixedCents / feeCentsPer100Blocks / interDimFeeCents",
+              "100 / 10 / 500",
+              "Frais de port en centimes : fixe, par 100 blocs, supplément inter-dimension (détruits). interDimPairs surcharge une paire de dimensions."
+            ],
+            [
+              "messenger.interDimExtraSeconds / baseCargoStacks / maxQueuePerTerminal",
+              "60 / 9 / 16",
+              "Durée ajoutée à chaque jambe inter-dimension ; piles par voyage ; commandes en attente par terminal."
+            ],
+            [
+              "messenger.stepIntervalTicks / trackRadiusBlocks",
+              "20 / 160",
+              "Pas de simulation des vols ; rayon autour d'un joueur où les trajectoires lui sont envoyées pour l'affichage. Le temps de jeu est la base de temps : un vol est figé serveur arrêté."
             ]
           ]
         },

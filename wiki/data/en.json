@@ -259,6 +259,122 @@
       "staff": "Client settings in `skyzer_beyond-client.toml`: `web.enabled`, `web.scale`. Pages are local (`mod://skyzer_beyond/`), with no network access."
     },
     {
+      "id": "comptoir-et-messagers",
+      "group": "Economy",
+      "status": "live",
+      "title": "The Counter and the Messengers",
+      "lead": "A shop run by the staff, and terminals that order remotely: a Messenger flies to the Counter and brings the order back.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Provisional models"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "src": "media/comptoir-achat.png",
+          "alt": "",
+          "caption": "The Counter screen: catalogue, cart, balance (image from the validation film)."
+        },
+        {
+          "k": "h2",
+          "t": "Buying and selling at the Counter"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Staff place a Counter",
+              "d": "Only staff can place, break or open the editor of the Counter; the block resists explosions.",
+              "you": false
+            },
+            {
+              "t": "Right-click: the catalogue",
+              "d": "Pick an article and a quantity, add to cart and pay: the items reach your inventory at once and the balance drops by the exact price.",
+              "you": true
+            },
+            {
+              "t": "Sell tab",
+              "d": "Your buyable items are listed; \"Sell all\" turns them into Shards.",
+              "you": true
+            },
+            {
+              "t": "My orders",
+              "d": "The history keeps your purchases and sales.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Ordering remotely with a terminal"
+        },
+        {
+          "k": "hero",
+          "src": "media/terminal-commande.png",
+          "alt": "",
+          "caption": "The order terminal: same articles, shipping fee included in the article page."
+        },
+        {
+          "k": "text",
+          "t": "Place an order terminal anywhere, even thousands of blocks away. Shipping (100 cents + 10 per 100 blocks, +500 across dimensions) is added to the price. When you pay, a Messenger takes off, flies to the Counter, then brings the order back into the terminal buffer. The Status tab shows the distance and time left."
+        },
+        {
+          "k": "hero",
+          "src": "media/messager-vol.png",
+          "alt": "",
+          "caption": "A Messenger in flight (provisional model and texture, Blockbench postponed)."
+        },
+        {
+          "k": "text",
+          "t": "No chunk is force-loaded: the server simulates the flight and only the client draws the trajectory. A flight resumes after a server restart on game time."
+        },
+        {
+          "k": "h2",
+          "t": "Numbers"
+        },
+        {
+          "k": "numbers",
+          "items": [
+            {
+              "v": "8 / 40 blocs/s",
+              "l": "Messenger speed (default; setting messenger.speedBlocksPerSecond, 40 in the film)."
+            },
+            {
+              "v": "300 s",
+              "l": "Maximum length of a leg, plus 60 s between dimensions."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "For staff"
+        },
+        {
+          "k": "text",
+          "t": "Shift + right-click on the Counter opens the catalogue editor; Save rewrites the JSON and reloads it. /skz shop reload|edit|stock, /skz messenger chunks (checks that no chunk is forced), /skz terminal public."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "I cannot place a Counter",
+              "cause": "By design: only staff can (message \"Only staff can place a Counter\")."
+            }
+          ]
+        },
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "Final models and textures",
+              "d": "The Counter, terminal and Messenger are provisional: Blockbench is postponed."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "commandes-essentials",
       "group": "Basics",
       "status": "live",
@@ -441,16 +557,17 @@
               "/skz webtest [name <texte>|hybrid|unavailable]",
               "Demo of the web screen foundation (testing).",
               "Staff"
+            ],
+            [
+              "/skz messenger chunks",
+              "Read-only report of forced chunks in every dimension (vanilla and every mod's Forge tickets): \"none\" as long as Messengers force nothing.",
+              "Staff"
+            ],
+            [
+              "/skz terminal public",
+              "Gives a \"public\" order terminal: no owner, no buffer, the order is delivered to the player's postal Relay.",
+              "Staff"
             ]
-          ]
-        },
-        {
-          "k": "planned",
-          "items": [
-            {
-              "t": "/skz messenger chunks",
-              "d": "Forced-chunk report (Messenger no-regression check). Present in the code of the Messengers milestone, still in progress and not delivered yet."
-            }
           ]
         },
         {
@@ -1206,12 +1323,17 @@
               "/skz messenger",
               "skyzer_beyond.command.skz.messenger",
               "Staff (op 2)"
+            ],
+            [
+              "/skz terminal",
+              "skyzer_beyond.command.skz.terminal",
+              "Staff (OP 2)"
             ]
           ]
         },
         {
           "k": "text",
-          "t": "Sub-commands of a staff command also need their root's node: /eco give needs skyzer_beyond.command.eco and skyzer_beyond.command.eco.give. /skz messenger belongs to the Messengers milestone, still in progress: to confirm when delivered. The skyzer_beyond.command.skz node itself, if set to false, closes the whole /skz root."
+          "t": "Sub-commands of a staff command also need their root's node: /eco give needs skyzer_beyond.command.eco and skyzer_beyond.command.eco.give. /skz messenger and /skz terminal each have their own node (skyzer_beyond.command.skz.messenger, skyzer_beyond.command.skz.terminal). The skyzer_beyond.command.skz node itself, if set to false, closes the whole /skz root."
         },
         {
           "k": "h2",
@@ -1723,9 +1845,24 @@
               "Max effect duration; price of a precise clue (cents); demo event."
             ],
             [
-              "messenger.*",
-              "milestone in progress",
-              "Messengers section (speed, postage, cargo, queue, interval): to be described on delivery."
+              "messenger.enabled / speedBlocksPerSecond / maxLegSeconds",
+              "true / 8.0 / 300",
+              "Enables Messengers; speed in blocks per second (0.5 to 1000); maximum length of one leg, excluding the inter-dimension extra."
+            ],
+            [
+              "messenger.feeFixedCents / feeCentsPer100Blocks / interDimFeeCents",
+              "100 / 10 / 500",
+              "Postage in cents: fixed, per 100 blocks, inter-dimension surcharge (destroyed). interDimPairs overrides one dimension pair."
+            ],
+            [
+              "messenger.interDimExtraSeconds / baseCargoStacks / maxQueuePerTerminal",
+              "60 / 9 / 16",
+              "Time added to each inter-dimension leg; stacks per trip; pending orders per terminal."
+            ],
+            [
+              "messenger.stepIntervalTicks / trackRadiusBlocks",
+              "20 / 160",
+              "Flight simulation step; radius around a player within which tracks are sent for display. Game time is the time base: a flight is frozen while the server is stopped."
             ]
           ]
         },

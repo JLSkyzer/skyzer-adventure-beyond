@@ -270,12 +270,6 @@
       ],
       "blocks": [
         {
-          "k": "hero",
-          "src": "media/commandes-warps.png",
-          "alt": "",
-          "caption": "Capture du film de validation M3."
-        },
-        {
           "k": "h2",
           "t": "Se déplacer"
         },

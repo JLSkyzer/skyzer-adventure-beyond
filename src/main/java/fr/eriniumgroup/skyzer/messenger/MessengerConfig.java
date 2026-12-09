@@ -1,0 +1,140 @@
+package fr.eriniumgroup.skyzer.messenger;
+
+import java.util.List;
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** Réglages des Messagers (section {@code messenger} du fichier serveur). */
+public final class MessengerConfig {
+
+    public static ForgeConfigSpec.BooleanValue ENABLED;
+    public static ForgeConfigSpec.DoubleValue SPEED;
+    public static ForgeConfigSpec.IntValue MAX_LEG_SECONDS, INTERDIM_EXTRA_SECONDS, BASE_CARGO_STACKS, MAX_QUEUE,
+            STEP_INTERVAL, TRACK_RADIUS;
+    public static ForgeConfigSpec.LongValue FEE_FIXED, FEE_PER_100, INTERDIM_FEE;
+    public static ForgeConfigSpec.ConfigValue<List<? extends String>> INTERDIM_PAIRS;
+
+    private MessengerConfig() {}
+
+    public static void define(ForgeConfigSpec.Builder b) {
+        b.push("messenger");
+        ENABLED = b.comment("Active les Messagers et leurs terminaux.").define("enabled", true);
+        b.comment("Base de temps des vols : le temps de jeu (ticks). Il est FIGE serveur arrete : un arret de",
+                "maintenance ne livre rien d'un coup et ne double rien (reglage informatif, non modifiable).")
+                .define("timeBase", "game_time");
+        SPEED = b.comment("Vitesse d'un Messager, en blocs par seconde.").defineInRange("speedBlocksPerSecond", 8.0, 0.5, 1000.0);
+        MAX_LEG_SECONDS = b.comment("Duree maximale d'une jambe (aller ou retour), en secondes, hors supplement inter-dimension.")
+                .defineInRange("maxLegSeconds", 300, 5, 86400);
+        FEE_FIXED = b.comment("Frais de port fixes, en centimes.").defineInRange("feeFixedCents", 100L, 0L, 100_000_000L);
+        FEE_PER_100 = b.comment("Frais de port par 100 blocs, en centimes.").defineInRange("feeCentsPer100Blocks", 10L, 0L, 100_000_000L);
+        INTERDIM_EXTRA_SECONDS = b.comment("Supplement de duree d'une jambe entre deux dimensions, en secondes.")
+                .defineInRange("interDimExtraSeconds", 60, 0, 86400);
+        INTERDIM_FEE = b.comment("Supplement de frais entre deux dimensions, en centimes.")
+                .defineInRange("interDimFeeCents", 500L, 0L, 100_000_000L);
+        INTERDIM_PAIRS = b.comment("Surcharges par paire de dimensions, lignes 'dimA|dimB|secondes|centimes' (paire non ordonnee).")
+                .defineListAllowEmpty("interDimPairs", List.of(), o -> o instanceof String);
+        BASE_CARGO_STACKS = b.comment("Piles d'objets qu'un Messager emporte en un voyage (soute de base).")
+                .defineInRange("baseCargoStacks", 9, 1, 54);
+        MAX_QUEUE = b.comment("Commandes ou expeditions en attente par terminal.").defineInRange("maxQueuePerTerminal", 16, 1, 256);
+        STEP_INTERVAL = b.comment("Intervalle de simulation des vols, en ticks.").defineInRange("stepIntervalTicks", 20, 5, 200);
+        TRACK_RADIUS = b.comment("Rayon (blocs) autour d'un joueur dans lequel les trajectoires lui sont envoyees pour l'affichage.")
+                .defineInRange("trackRadiusBlocks", 160, 32, 1024);
+        b.pop();
+    }
+
+    public static boolean enabled() {
+        try {
+            return ENABLED.get();
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    public static double speed() {
+        try {
+            return SPEED.get();
+        } catch (RuntimeException e) {
+            return 8.0;
+        }
+    }
+
+    public static int maxLegSeconds() {
+        try {
+            return MAX_LEG_SECONDS.get();
+        } catch (RuntimeException e) {
+            return 300;
+        }
+    }
+
+    public static long feeFixedCents() {
+        try {
+            return FEE_FIXED.get();
+        } catch (RuntimeException e) {
+            return 100L;
+        }
+    }
+
+    public static long feeCentsPer100Blocks() {
+        try {
+            return FEE_PER_100.get();
+        } catch (RuntimeException e) {
+            return 10L;
+        }
+    }
+
+    public static int interDimExtraSeconds() {
+        try {
+            return INTERDIM_EXTRA_SECONDS.get();
+        } catch (RuntimeException e) {
+            return 60;
+        }
+    }
+
+    public static long interDimFeeCents() {
+        try {
+            return INTERDIM_FEE.get();
+        } catch (RuntimeException e) {
+            return 500L;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<String> interDimPairs() {
+        try {
+            return (List<String>) INTERDIM_PAIRS.get();
+        } catch (RuntimeException e) {
+            return List.of();
+        }
+    }
+
+    public static int baseCargoStacks() {
+        try {
+            return BASE_CARGO_STACKS.get();
+        } catch (RuntimeException e) {
+            return 9;
+        }
+    }
+
+    public static int maxQueuePerTerminal() {
+        try {
+            return MAX_QUEUE.get();
+        } catch (RuntimeException e) {
+            return 16;
+        }
+    }
+
+    public static int stepIntervalTicks() {
+        try {
+            return STEP_INTERVAL.get();
+        } catch (RuntimeException e) {
+            return 20;
+        }
+    }
+
+    public static int trackRadiusBlocks() {
+        try {
+            return TRACK_RADIUS.get();
+        } catch (RuntimeException e) {
+            return 160;
+        }
+    }
+}

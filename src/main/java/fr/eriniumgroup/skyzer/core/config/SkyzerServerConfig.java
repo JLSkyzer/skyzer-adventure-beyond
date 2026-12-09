@@ -13,6 +13,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.sceau.SceauConfig.define(b);
         fr.eriniumgroup.skyzer.economy.EconomyConfig.define(b);
         fr.eriniumgroup.skyzer.essentials.EssentialsConfig.define(b);
+        fr.eriniumgroup.skyzer.messenger.MessengerConfig.define(b);
         fr.eriniumgroup.skyzer.schem.SchemConfig.define(b);
         fr.eriniumgroup.skyzer.shop.ShopConfig.define(b);
         fr.eriniumgroup.skyzer.spawn.SpawnConfig.define(b);

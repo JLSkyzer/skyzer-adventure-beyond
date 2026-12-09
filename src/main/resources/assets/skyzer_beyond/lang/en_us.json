@@ -117,5 +117,6 @@
   "skyzer_beyond.economy.cmd.eco.failed": "Operation refused: %s (balance: %s)",
   "skyzer_beyond.economy.cmd.eco.done": "Balance of %s: %s",
   "skyzer_beyond.economy.cmd.history.empty": "No operation.",
-  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s"
+  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s",
+  "block.skyzer_beyond.borne": "Network Terminal"
 }

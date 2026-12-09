@@ -18,6 +18,8 @@ public final class ClientWebSetup {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.economy.EconomyContent.BORNE_MENU.get(),
+                    fr.eriniumgroup.skyzer.client.economy.BorneScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.web.demo.WebTestMenu.TYPE.get(),
                     fr.eriniumgroup.skyzer.client.web.demo.WebTestHybridScreen::new);
             fr.eriniumgroup.skyzer.client.sceau.ClientLoginHandler.init();

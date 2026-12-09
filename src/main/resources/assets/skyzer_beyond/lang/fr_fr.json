@@ -117,5 +117,6 @@
   "skyzer_beyond.economy.cmd.eco.failed": "Opération refusée : %s (solde : %s)",
   "skyzer_beyond.economy.cmd.eco.done": "Solde de %s : %s",
   "skyzer_beyond.economy.cmd.history.empty": "Aucune opération.",
-  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s"
+  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s",
+  "block.skyzer_beyond.borne": "Borne du Réseau"
 }

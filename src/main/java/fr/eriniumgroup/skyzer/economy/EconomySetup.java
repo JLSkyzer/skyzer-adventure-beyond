@@ -16,9 +16,11 @@ public final class EconomySetup {
     public static void init(IEventBus modBus) {
         SkyzerPermissions.init();
         EconomyContent.init();
+        fr.eriniumgroup.skyzer.web.WebScreens.declare("borne", "skyzer_beyond.economy.borne.");
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
                 EconomyContent.CURRENCY.values().forEach(o -> e.accept(o.get()));
+                e.accept(EconomyContent.BORNE_ITEM.get());
             }
         });
     }

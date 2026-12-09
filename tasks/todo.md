@@ -63,3 +63,14 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 ## Wiki (consigne de Killian, nuit du 2026-12-09)
 - Règle permanente : chaque jalon livré ajoute/maj ses articles dans `wiki/data/fr.json` ET `en.json`, avec vraies captures (frames des films), rien d'inventé.
 - Fait : moteur + 3 articles (blocs protégés, écrans web, feuille de route). Pages activées via workflow `.github/workflows/wiki.yml`.
+
+## M1 — Sceau : décision d'architecture (2026-12-09)
+**Architecture A retenue** (essai en jeu, films `videos/m1.mp4` et `videos/m1b.mp4`, serveur dédié offline) :
+1. écran Sceau affiché pendant la connexion (~4 s après le lancement du client, avec chargement MCEF) : oui ;
+2. saisie avec accents (`éàç`) dans le champ masqué, clic de champ, Entrée : oui (Tab non éprouvé : touches du film passées sans scancode au premier essai, voir lessons) ;
+3. 70 s sans saisie : coupure par le Sceau à 60 s, motif « Login timed out. » (traduction `kick.timeout`), pas de `slow_login` : oui ;
+4. inscription puis entrée ; reconnexion même IP : pas d'écran (journal `ACCEPT_SESSION`) : oui ;
+5. `sessionHours = 0` : mauvais mot de passe → nouveau défi (4 essais) ; 5 échecs → `trop d'échecs` + déconnexion ; reconnexion immédiate → `REFUSE_IP_LOCKED` ; après 65 s → défi de nouveau : oui ;
+6. un seul mixin (`slow_login`), aucun access transformer : oui.
+Tâches 8B, 9B, 10B : sans objet (A retenue).
+Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 4-7 restants : pseudo en double, casse, limite IP, grep du mot de passe, solo/LAN), 13 (mesures), 14.

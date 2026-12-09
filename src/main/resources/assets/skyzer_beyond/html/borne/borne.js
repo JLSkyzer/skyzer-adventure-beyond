@@ -12,12 +12,21 @@
     if (!l.panel) { return; }
     panel.style.left = l.panel.x + 'px'; panel.style.top = l.panel.y + 'px';
     panel.style.width = l.panel.w + 'px'; panel.style.height = l.panel.h + 'px';
+    var u = (l.cell || 18) / 18;   // pixels CSS par unité d'interface
+    function put(id, x, y, w, h, font) {
+      var e = $(id); e.style.zoom = u;
+      e.style.left = x + 'px'; e.style.top = y + 'px';
+      if (w) { e.style.width = w + 'px'; } if (h) { e.style.height = h + 'px'; }
+      if (font) { e.style.fontSize = font + 'px'; }
+    }
     var z = (l.zones || []).filter(function (q) { return q.id === 'deposit'; })[0];
     if (z) {
-      var zx = z.x - l.panel.x, zy = z.y - l.panel.y, c = l.cell || 18, g = c * 0.22;
-      var dl = $('dropLabel'), da = $('depositAll');
-      dl.style.height = c + 'px'; dl.style.top = zy + 'px'; dl.style.left = (zx - g - 64) + 'px';
-      da.style.height = c + 'px'; da.style.top = zy + 'px'; da.style.left = (zx + c + g) + 'px';
+      var zx = (z.x - l.panel.x) / u, zy = (z.y - l.panel.y) / u;   // en unités
+      put('balance', 8, 19, 64, 12, 10);
+      put('dropLabel', zx - 4 - 52, zy, 52, 18, 8);
+      put('depositAll', zx + 18 + 4, zy, 0, 18, 9);
+      put('msg', 6, zy + 24, 164, 0, 9);
+      $('msg').style.right = 'auto';
     }
     if (l.side) {
       var zm = l.side.zoom || 1;

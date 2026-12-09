@@ -5,7 +5,8 @@
 .card img.pic { width: 100%; height: 96px; object-fit: cover; margin-bottom: 4px; }
 .card .kit-icon { width: 28px; height: 28px; }
 .card .nm { font-family: var(--title-font); font-size: 15px; letter-spacing: .08em; color: var(--text-bright); text-transform: capitalize; }
-.card .ds { font-size: 12px; line-height: 1.5; color: var(--text); min-height: 18px; }
+.card .ds { font-size: 12px; line-height: 1.5; color: var(--text); }
+.card .ds:empty { display: none; }
 .card .pr { color: var(--gear-light); font-size: 12px; letter-spacing: .06em; }
 .card .kit-btn { align-self: flex-start; margin-top: 6px; }
 #empty { grid-column: 1 / -1; text-align: center; color: var(--text); padding: 36px 0 28px; letter-spacing: .04em; }

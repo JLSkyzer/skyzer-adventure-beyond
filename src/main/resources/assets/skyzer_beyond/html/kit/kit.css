@@ -1,7 +1,7 @@
 /* Kit de pages Skyzer : identité propre au mod (docs/IDENTITE.md) : l'ancienne DA du pack est périmée. Aucune adresse externe.
  * Police des titres : Cinzel (SIL OFL 1.1, dépôt officiel Google Fonts), repli serif. */
 :root {
-  --bg: rgba(11, 15, 26, 0.93);
+  --bg: #0b0f1a;
   --border: #263042;
   --gold: #ff7a45;
   --gold-light: #ffc9a8;

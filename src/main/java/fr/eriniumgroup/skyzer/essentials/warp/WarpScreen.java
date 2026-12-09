@@ -44,7 +44,7 @@ public final class WarpScreen {
                 desc.addProperty(e.getKey(), e.getValue());
             }
             o.add("description", desc);
-            o.addProperty("costText", w.costCents() > 0 ? Money.format(w.costCents(), Locale.FRANCE) : "");
+            o.addProperty("costText", w.costCents() > 0 ? Money.format(w.costCents(), Locale.ENGLISH) : "");
             o.addProperty("costCents", w.costCents());
             list.add(o);
         }

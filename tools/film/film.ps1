@@ -16,6 +16,14 @@ $serveur = Join-Path $racine 'run-server'
 $monde = "film-$Jalon"
 New-Item -ItemType Directory -Force $serveur | Out-Null
 
+# Restes d'un lancement précédent de CE projet (jamais ceux d'un autre projet : critère = le dossier dans la ligne de commande).
+function Nettoyer {
+    Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'java' -and $_.CommandLine -like "*$racine*" } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+Nettoyer
+Start-Sleep -Seconds 2
+
 function UuidHorsLigne([string]$nom) {
     $md5 = [System.Security.Cryptography.MD5]::Create()
     $h = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes("OfflinePlayer:$nom"))
@@ -45,10 +53,13 @@ if (Test-Path $mondeDossier) { Remove-Item -Recurse -Force $mondeDossier }
 $logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"
 $logClient = Join-Path $racine "run-film-client-$Jalon.log"
 
+# L'entrée standard du processus commence par un BOM : le serveur lirait « ﻿stop ». On écrit les octets nous-mêmes.
+function Arreter { $b = [System.Text.Encoding]::ASCII.GetBytes("`nstop`n"); $srv.StandardInput.BaseStream.Write($b, 0, $b.Length); $srv.StandardInput.BaseStream.Flush() }
+
 # 2. Serveur dédié, entrée standard ouverte pour le « stop » final.
 $psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = 'cmd.exe'
-$psi.Arguments = "/c gradlew.bat runServer $($ArgsGradle -join ' ') > `"$logServeur`" 2>&1"
+$psi.FileName = "cmd.exe"
+$psi.Arguments = "/c `"`"$racine\gradlew.bat`" runServer $($ArgsGradle -join ' ') > `"$logServeur`" 2>&1`""
 $psi.WorkingDirectory = $racine
 $psi.RedirectStandardInput = $true
 $psi.UseShellExecute = $false
@@ -63,13 +74,13 @@ while (((Get-Date) - $debut).TotalSeconds -lt $AttenteServeurSec) {
 }
 if (-not $pret) {
     Write-Host "[film] ÉCHEC : le serveur n'est pas prêt (voir $logServeur)"
-    if (-not $srv.HasExited) { $srv.StandardInput.WriteLine('stop'); $srv.WaitForExit(60000) | Out-Null }
+    if (-not $srv.HasExited) { Arreter; $srv.WaitForExit(60000) | Out-Null }
     exit 2
 }
 Write-Host "[film] serveur prêt"
 
 # 3. Client automate.
-$cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c gradlew.bat runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1" `
+$cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$racine\gradlew.bat`" runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1`"" `
     -WorkingDirectory $racine -PassThru -WindowStyle Minimized
 if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
     Write-Host "[film] ÉCHEC : le client n'a pas fini en $AttenteClientSec s (arrêt de ce lancement-ci seulement)"
@@ -78,9 +89,13 @@ if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
 
 # 4. Arrêt propre du serveur.
 if (-not $srv.HasExited) {
-    $srv.StandardInput.WriteLine('stop')
+    Arreter
     if (-not $srv.WaitForExit(120000)) { Write-Host '[film] le serveur ne s''arrête pas : voir le log'; }
 }
+
+# Plus rien de ce projet ne doit survivre au film (un serveur oublié garde le port 25565).
+Start-Sleep -Seconds 3
+Nettoyer
 
 # 5. Bilan et montage.
 $bilan = Join-Path $racine "run-film\film-$Jalon\termine.json"

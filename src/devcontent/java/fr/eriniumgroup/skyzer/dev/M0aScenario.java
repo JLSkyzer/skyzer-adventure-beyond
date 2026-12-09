@@ -46,14 +46,20 @@ final class M0aScenario implements FilmScenario {
                 FilmStep.of("Le propriétaire s'accroupit", mc -> { attack(mc, false); sneak(mc, true); })
                         .hold(800).show(M0aScenario::etat),
                 FilmStep.of("Accroupi + clic gauche : le propriétaire démonte son bloc", mc -> attack(mc, true))
-                        .until(mc -> air(mc, T)).hold(1500).show(M0aScenario::etat),
+                        .until(mc -> {
+                            if (air(mc, T)) {
+                                attack(mc, false); // sinon le clic maintenu casserait aussi l'herbe de support
+                                return true;
+                            }
+                            return false;
+                        }).hold(1500).show(M0aScenario::etat),
                 FilmStep.of("Le bloc est rendu au propriétaire (ramassé)", mc -> {
                             attack(mc, false);
                             sneak(mc, false);
                             tpLook(mc, 0.5, -60, 3.5, 0f, 20.5f);
                         })
                         .until(mc -> has(mc, ID)).hold(1500).show(M0aScenario::etat),
-                FilmStep.of("Repose du bloc", mc -> { tpLook(mc, 0.5, -60, 0.5, 0f, 20.5f); })
+                FilmStep.of("Repose du bloc : le joueur le sélectionne et se replace", mc -> { select(mc, ID); tpLook(mc, 0.5, -60, 0.5, 0f, 20.5f); })
                         .until(mc -> mc.player.distanceToSqr(0.5, -60, 0.5) < 1.0).hold(500).show(M0aScenario::etat),
                 FilmStep.of("Le bloc est reposé", mc -> placeOnTop(mc, SUPPORT))
                         .until(mc -> blockIs(mc, T, ID)).hold(1500).show(M0aScenario::etat),

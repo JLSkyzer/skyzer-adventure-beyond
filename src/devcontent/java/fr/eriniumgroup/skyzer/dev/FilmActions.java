@@ -39,6 +39,17 @@ public final class FilmActions {
         return false;
     }
 
+    /** Sélectionne dans la barre rapide la case qui contient l'objet (comme le joueur le ferait à la molette). */
+    public static void select(Minecraft mc, String itemId) {
+        Item it = item(itemId);
+        for (int i = 0; i < 9; i++) {
+            if (mc.player.getInventory().items.get(i).is(it)) {
+                mc.player.getInventory().selected = i;
+                return;
+            }
+        }
+    }
+
     public static boolean blockIs(Minecraft mc, BlockPos pos, String id) {
         return mc.level.getBlockState(pos).getBlock() == block(id);
     }

@@ -102,6 +102,9 @@ minecraft {
         // GameTests : serveur qui lance les tests du mod puis s'arrête (code de sortie = échecs).
         gameTestServer {
             workingDirectory project.file('run-gametest')
+            // le spawn du mod est cherché loin des zones de test (qui occupent le voisinage de l'origine)
+            property 'skyzer.spawn.centerX', '60000'
+            property 'skyzer.spawn.centerZ', '60000'
             property 'forge.enabledGameTestNamespaces', mod_id
         }
 

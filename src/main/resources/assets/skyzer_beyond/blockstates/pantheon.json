@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,part=false": {
+   "model": "skyzer_beyond:block/pantheon"
+  },
+  "facing=north,part=true": {
+   "model": "skyzer_beyond:block/pantheon"
+  },
+  "facing=east,part=false": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 90
+  },
+  "facing=east,part=true": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 90
+  },
+  "facing=south,part=false": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 180
+  },
+  "facing=south,part=true": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 180
+  },
+  "facing=west,part=false": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 270
+  },
+  "facing=west,part=true": {
+   "model": "skyzer_beyond:block/pantheon",
+   "y": 270
+  }
+ }
+}

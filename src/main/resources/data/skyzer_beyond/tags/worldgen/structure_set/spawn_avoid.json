@@ -1,0 +1,207 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:villages",
+    "minecraft:pillager_outposts",
+    "minecraft:woodland_mansions",
+    "minecraft:desert_pyramids",
+    "minecraft:jungle_temples",
+    "minecraft:swamp_huts",
+    "minecraft:igloos",
+    "minecraft:ocean_monuments",
+    "minecraft:ancient_cities",
+    "minecraft:trail_ruins",
+    {
+      "id": "dungeoncrawl:dungeons",
+      "required": false
+    },
+    {
+      "id": "dungeons_arise:major_structures",
+      "required": false
+    },
+    {
+      "id": "dungeons_arise:minor_structures",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:black_citadel",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:castle",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:deep_crypt",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:desert_temple",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:desert_tomb",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:druid_circle",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:dungeon_variant",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:elders_temple",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:fishing_ship",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:flying_dutchman",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:hay_storage",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:ice_pit",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:jungle_monument",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:large_dungeon",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:miners_house",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:monster_maze",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:mushroom_house",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:pillager_camp",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:pirate_ship",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:ruined_building",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:stables",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:sunken_shrine",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:tall_witch_hut",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:tower_of_the_undead",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:tree_house",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:watch_tower",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:witch_tower",
+      "required": false
+    },
+    {
+      "id": "epic:large_dungeons",
+      "required": false
+    },
+    {
+      "id": "epic:large_dungeons_obelisks",
+      "required": false
+    },
+    {
+      "id": "epic:medium_dungeons",
+      "required": false
+    },
+    {
+      "id": "epic:small_dungeons",
+      "required": false
+    },
+    {
+      "id": "explorify:badlands_pyramids",
+      "required": false
+    },
+    {
+      "id": "explorify:black_spirals",
+      "required": false
+    },
+    {
+      "id": "explorify:campsites",
+      "required": false
+    },
+    {
+      "id": "explorify:dark_forest_settlements",
+      "required": false
+    },
+    {
+      "id": "explorify:desert_shrines",
+      "required": false
+    },
+    {
+      "id": "explorify:end_shipwrecks",
+      "required": false
+    },
+    {
+      "id": "explorify:farmsteads",
+      "required": false
+    },
+    {
+      "id": "explorify:guide_posts",
+      "required": false
+    },
+    {
+      "id": "explorify:mangrove_huts",
+      "required": false
+    },
+    {
+      "id": "explorify:mausoleums",
+      "required": false
+    },
+    {
+      "id": "explorify:ruins",
+      "required": false
+    },
+    {
+      "id": "explorify:supply_caches",
+      "required": false
+    },
+    {
+      "id": "explorify:taverns",
+      "required": false
+    },
+    {
+      "id": "explorify:watchtowers",
+      "required": false
+    }
+  ]
+}

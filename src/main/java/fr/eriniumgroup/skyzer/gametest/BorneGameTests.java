@@ -149,4 +149,55 @@ public final class BorneGameTests {
         }
         h.succeed();
     }
+
+    private static ServerPlayer player(GameTestHelper h, String prefix) {
+        return TestPlayers.join(h, prefix + Integer.toString(new java.util.Random().nextInt(1_000_000), 36));
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void withdrawSansMenuOuvertIgnore(GameTestHelper h) {
+        ServerPlayer p = player(h, "Wd");
+        EconomyService e = eco(h);
+        e.credit(p.getUUID(), 10_000, TxType.ADMIN, "t");
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.withdraw(p, "10");
+        if (e.balance(p.getUUID()) != 10_000) {
+            h.fail("débit sans Borne ouverte");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void actionsAvecBorneOuverte(GameTestHelper h) {
+        BlockPos rel = new BlockPos(1, 1, 1), abs = h.absolutePos(rel);
+        h.setBlock(rel, EconomyContent.BORNE.get().defaultBlockState());
+        ServerPlayer p = player(h, "Ab"), q = player(h, "Bb");
+        p.teleportTo(h.getLevel(), abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 0.5, 0, 0);
+        EconomyService e = eco(h);
+        e.credit(p.getUUID(), 10_000, TxType.ADMIN, "t");
+        p.containerMenu = new BorneMenu(7, p.getInventory(), abs);
+        fr.eriniumgroup.skyzer.web.WebSessions.open(p, "borne", abs);
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.withdraw(p, "12,345");
+        if (e.balance(p.getUUID()) != 10_000) {
+            h.fail("montant illisible accepté");
+        }
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.withdraw(p, "10");
+        if (e.balance(p.getUUID()) != 9_000) {
+            h.fail("retrait de 10 : " + e.balance(p.getUUID()));
+        }
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.transfer(p, q.getGameProfile().getName(), "20");
+        if (e.balance(p.getUUID()) != 7_000 || e.balance(q.getUUID()) != 2_000) {
+            h.fail("virement : " + e.balance(p.getUUID()) + " / " + e.balance(q.getUUID()));
+        }
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.deposit(p);
+        if (e.balance(p.getUUID()) != 8_000) {
+            h.fail("dépôt des 10 retirés : " + e.balance(p.getUUID()));
+        }
+        // la session pointe une autre position : tout est refusé
+        fr.eriniumgroup.skyzer.web.WebSessions.open(p, "borne", abs.above(5));
+        fr.eriniumgroup.skyzer.economy.borne.BorneActions.withdraw(p, "10");
+        if (e.balance(p.getUUID()) != 8_000) {
+            h.fail("position de session ignorée");
+        }
+        h.succeed();
+    }
 }

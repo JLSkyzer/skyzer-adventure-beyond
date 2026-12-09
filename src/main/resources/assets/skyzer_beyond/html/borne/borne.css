@@ -1,0 +1,26 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; padding: 6px 8px; font-size: 12px; letter-spacing: .16em; }
+#balance { position: absolute; left: 0; right: 0; top: 20px; text-align: center; font-size: 15px; color: var(--gear-light); font-variant-numeric: tabular-nums; font-weight: 600; }
+#dropLabel { position: absolute; font-size: 9px; color: var(--text); text-align: right; width: 70px; line-height: 1.1; }
+#depositAll { position: absolute; padding: 3px 8px; font-size: 11px; }
+#msg { position: absolute; left: 6px; right: 6px; top: 60px; font-size: 10px; color: var(--seve-light); text-align: center; line-height: 1.2; }
+#msg.err { color: var(--error); }
+#side { position: absolute; width: 244px; padding: 10px 12px; font-size: 11px; }
+#side label { display: block; margin: 4px 0 2px; color: var(--text); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+#side .kit-input { width: 100%; font-size: 12px; padding: 4px 6px; }
+#side .kit-tabs .tab { padding: 4px 8px; font-size: 11px; }
+#side .kit-btn { padding: 4px 10px; font-size: 11px; margin-top: 6px; }
+.pane[hidden] { display: none; }
+.quick { display: flex; gap: 4px; margin-top: 4px; }
+.quick .kit-btn { margin: 0; padding: 2px 6px; font-size: 10px; }
+.coins { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 8px; }
+.coins .c { display: flex; align-items: center; gap: 2px; font-size: 10px; color: var(--text); min-width: 56px; }
+.coins .kit-icon { width: 16px; height: 16px; }
+#taxNote { margin-top: 6px; font-size: 10px; color: var(--text); min-height: 14px; }
+#hist .row { display: flex; justify-content: space-between; gap: 6px; height: 15px; overflow: hidden; white-space: nowrap; font-size: 10px; border-bottom: 1px solid rgba(38, 48, 66, .6); }
+#hist .row .t { color: var(--gold-light); width: 72px; overflow: hidden; text-overflow: ellipsis; }
+#hist .row .d { width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+#hist .row .d.pos { color: var(--seve-light); } #hist .row .d.neg { color: var(--gold); }
+#hist .row .w { flex: 1; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+#hPage { font-size: 10px; }
+#side .kit-pager .kit-btn { margin: 0; padding: 1px 8px; }

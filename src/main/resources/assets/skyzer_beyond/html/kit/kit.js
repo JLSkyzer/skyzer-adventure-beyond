@@ -77,6 +77,21 @@
     window.skyzerQuery({ request: msg, onSuccess: function () {}, onFailure: function () {} });
   };
 
+
+  // Montants en centimes, même règle que Money.format côté serveur (fr : U+00A0 entre groupes et devant ⟡, virgule ;
+  // sinon format en). Vecteurs de contrôle (voir MoneyTest) : 123450 fr -> "1 234,50 ⟡", 5 fr -> "0,05 ⟡",
+  // 123450 en -> "1,234.50 ⟡", -1050 fr -> "-10,50 ⟡" (espaces = U+00A0).
+  Kit.money = function (cents, lang) {
+    var fr = String(lang || '').indexOf('fr') === 0, neg = cents < 0, abs = Math.abs(cents);
+    var whole = String(Math.floor(abs / 100)), out = '', i, group = fr ? '\u00a0' : ',';
+    for (i = 0; i < whole.length; i++) {
+      if (i > 0 && (whole.length - i) % 3 === 0) { out += group; }
+      out += whole.charAt(i);
+    }
+    var dec = String(abs % 100); if (dec.length < 2) { dec = '0' + dec; }
+    return (neg ? '-' : '') + out + (fr ? ',' : '.') + dec + '\u00a0\u27e1';
+  };
+
   // ---------------------------------------------------------------- traduction
   // %s et %n$s, comme les fichiers lang du jeu.
   Kit.t = function (key) {

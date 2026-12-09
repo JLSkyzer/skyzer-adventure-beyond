@@ -479,5 +479,18 @@
   "skyzer_beyond.shop.ui.trend.flat": "Stable",
   "skyzer_beyond.shop.ui.order.seve": "Sève",
   "skyzer_beyond.shop.ui.order.engrenage": "Engrenage",
-  "skyzer_beyond.shop.ui.order.etoiles": "Étoiles"
+  "skyzer_beyond.shop.ui.order.etoiles": "Étoiles",
+  "skyzer_beyond.messenger.error.disabled": "Les Messagers sont désactivés.",
+  "skyzer_beyond.messenger.error.terminal_unknown": "Ce terminal n'est pas connu du service des Messagers.",
+  "skyzer_beyond.messenger.error.no_comptoir": "Aucun Comptoir n'est joignable.",
+  "skyzer_beyond.messenger.error.queue_full": "La file d'attente de ce terminal est pleine.",
+  "skyzer_beyond.messenger.error.nothing_to_ship": "Rien à expédier.",
+  "skyzer_beyond.messenger.order.ok": "Commande envoyée (%s). Le Messager part au Comptoir.",
+  "skyzer_beyond.messenger.ship.ok": "Expédition partie (%s objets).",
+  "skyzer_beyond.messenger.chunks.none": "Aucun chunk forcé dans aucune dimension (%s vol(s) en cours).",
+  "skyzer_beyond.messenger.chunks.forced": "%s : %s chunk(s) forcé(s) (vanilla), tickets Forge : %s.",
+  "skyzer_beyond.messenger.chunks.yes": "oui",
+  "skyzer_beyond.messenger.chunks.no": "non",
+  "skyzer_beyond.messenger.mail.delivery": "Livraison de votre Messager",
+  "skyzer_beyond.messenger.mail.terminal_lost": "Terminal disparu : votre cargaison vous est rendue (remboursement : %s)"
 }

@@ -479,5 +479,18 @@
   "skyzer_beyond.shop.ui.trend.flat": "Steady",
   "skyzer_beyond.shop.ui.order.seve": "Sap",
   "skyzer_beyond.shop.ui.order.engrenage": "Gear",
-  "skyzer_beyond.shop.ui.order.etoiles": "Stars"
+  "skyzer_beyond.shop.ui.order.etoiles": "Stars",
+  "skyzer_beyond.messenger.error.disabled": "Messengers are disabled.",
+  "skyzer_beyond.messenger.error.terminal_unknown": "This terminal is unknown to the Messenger service.",
+  "skyzer_beyond.messenger.error.no_comptoir": "No Counter can be reached.",
+  "skyzer_beyond.messenger.error.queue_full": "This terminal's queue is full.",
+  "skyzer_beyond.messenger.error.nothing_to_ship": "Nothing to ship.",
+  "skyzer_beyond.messenger.order.ok": "Order sent (%s). The Messenger is heading to the Counter.",
+  "skyzer_beyond.messenger.ship.ok": "Shipment sent (%s items).",
+  "skyzer_beyond.messenger.chunks.none": "No forced chunk in any dimension (%s flight(s) in progress).",
+  "skyzer_beyond.messenger.chunks.forced": "%s: %s forced chunk(s) (vanilla), Forge tickets: %s.",
+  "skyzer_beyond.messenger.chunks.yes": "yes",
+  "skyzer_beyond.messenger.chunks.no": "no",
+  "skyzer_beyond.messenger.mail.delivery": "Delivery from your Messenger",
+  "skyzer_beyond.messenger.mail.terminal_lost": "Terminal gone: your cargo is returned to you (refund: %s)"
 }

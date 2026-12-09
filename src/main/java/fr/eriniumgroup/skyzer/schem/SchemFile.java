@@ -61,8 +61,19 @@ public final class SchemFile {
         return palette.get(paletteIndexAt(x, y, z));
     }
 
-    /** Résolution par la palette partagée (tâche 2 de M12bis). */
+    private volatile SchemPalette resolved;
+
+    /** Palette résolue paresseusement (registre de blocs et bloc de repli courants). */
+    public SchemPalette resolvedPalette() {
+        SchemPalette r = resolved;
+        if (r == null) {
+            r = SchemPalette.forFile(this);
+            resolved = r;
+        }
+        return r;
+    }
+
     public BlockState stateAt(int x, int y, int z) {
-        throw new UnsupportedOperationException("SchemPalette : tâche 2");
+        return resolvedPalette().state(paletteIndexAt(x, y, z));
     }
 }

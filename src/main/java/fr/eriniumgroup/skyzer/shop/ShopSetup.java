@@ -12,6 +12,7 @@ public final class ShopSetup {
     private ShopSetup() {}
 
     public static void init(IEventBus modBus) {
+        ShopContent.init();
         ShopPermissions.init();
         declareScreens();
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {

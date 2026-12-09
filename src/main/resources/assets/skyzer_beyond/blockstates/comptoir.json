@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=north": { "model": "skyzer_beyond:block/comptoir" },
+  "facing=east": { "model": "skyzer_beyond:block/comptoir", "y": 90 },
+  "facing=south": { "model": "skyzer_beyond:block/comptoir", "y": 180 },
+  "facing=west": { "model": "skyzer_beyond:block/comptoir", "y": 270 }
+ }
+}

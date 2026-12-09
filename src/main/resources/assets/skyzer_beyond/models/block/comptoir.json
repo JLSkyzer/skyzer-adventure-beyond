@@ -1,0 +1,12 @@
+{
+ "_commentaire": "MODELE PROVISOIRE (plan M4, tache 3) : a remplacer par le modele Blockbench valide par Killian.",
+ "textures": { "all": "skyzer_beyond:block/comptoir", "particle": "skyzer_beyond:block/comptoir" },
+ "elements": [
+  { "from": [1, 0, 1], "to": [15, 11, 15],
+    "faces": { "north": { "texture": "#all" }, "south": { "texture": "#all" }, "east": { "texture": "#all" },
+               "west": { "texture": "#all" }, "up": { "texture": "#all" }, "down": { "texture": "#all" } } },
+  { "from": [0, 11, 0], "to": [16, 14, 16],
+    "faces": { "north": { "texture": "#all" }, "south": { "texture": "#all" }, "east": { "texture": "#all" },
+               "west": { "texture": "#all" }, "up": { "texture": "#all" }, "down": { "texture": "#all" } } }
+ ]
+}

@@ -362,5 +362,8 @@
   "skyzer_beyond.shop.error.insufficient": "Insufficient balance.",
   "skyzer_beyond.shop.error.overflow": "This order exceeds the maximum amount.",
   "skyzer_beyond.shop.purchase.ok": "Purchase complete (%s items).",
-  "skyzer_beyond.shop.mail.overflow": "Items from the Counter that did not fit in your inventory"
+  "skyzer_beyond.shop.mail.overflow": "Items from the Counter that did not fit in your inventory",
+  "block.skyzer_beyond.comptoir": "Skyzer Counter",
+  "skyzer_beyond.shop.comptoir.place_denied": "Only staff can place a Counter.",
+  "skyzer_beyond.shop.comptoir.manage_denied": "Only staff can manage a Counter."
 }

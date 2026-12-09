@@ -362,5 +362,8 @@
   "skyzer_beyond.shop.error.insufficient": "Solde insuffisant.",
   "skyzer_beyond.shop.error.overflow": "Cette commande dépasse le montant maximal.",
   "skyzer_beyond.shop.purchase.ok": "Achat effectué (%s objets).",
-  "skyzer_beyond.shop.mail.overflow": "Objets du Comptoir qui ne tenaient pas dans votre inventaire"
+  "skyzer_beyond.shop.mail.overflow": "Objets du Comptoir qui ne tenaient pas dans votre inventaire",
+  "block.skyzer_beyond.comptoir": "Comptoir skyzéen",
+  "skyzer_beyond.shop.comptoir.place_denied": "Seul le staff peut poser un Comptoir.",
+  "skyzer_beyond.shop.comptoir.manage_denied": "Seul le staff gère un Comptoir."
 }

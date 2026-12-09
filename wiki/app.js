@@ -42,6 +42,19 @@
       b.items.forEach(function (p) { var d = el('div', 'problem'); add(d, el('div', 'msg', p.msg), el('p', '', p.cause)); s.appendChild(d); });
       return s;
     },
+    table: function (b) {
+      var w = el('div', 'tablewrap'), t = el('table'), h = el('tr');
+      (b.head || []).forEach(function (c) { h.appendChild(el('th', '', c)); });
+      t.appendChild(el('thead')).appendChild(h);
+      var body = el('tbody');
+      (b.rows || []).forEach(function (r) {
+        var tr = el('tr');
+        r.forEach(function (c, i) { tr.appendChild(el('td', i === 0 ? 'k' : '', c)); });
+        body.appendChild(tr);
+      });
+      t.appendChild(body); w.appendChild(t);
+      return w;
+    },
     text: function (b) { return el('p', '', b.t); },
     h2: function (b) { return el('h2', '', b.t); },
     planned: function (b) {

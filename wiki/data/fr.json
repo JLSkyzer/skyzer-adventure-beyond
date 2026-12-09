@@ -332,6 +332,1444 @@
       ]
     },
     {
+      "id": "staff-commandes",
+      "group": "Staff",
+      "status": "live",
+      "title": "Staff : toutes les commandes",
+      "lead": "La liste complète des commandes du mod avec leur syntaxe, leur effet et à qui elles sont ouvertes.",
+      "chips": [
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "text",
+          "t": "Toutes les commandes enregistrées par le mod, relevées dans le code (Commands.literal). « Staff » veut dire : OP niveau 2 ou plus, ou le nœud de permission accordé par un rang (voir l'article Permissions). Les commandes essentials sont coupées d'un coup par essentials.enabled = false dans la configuration serveur."
+        },
+        {
+          "k": "h2",
+          "t": "/skz : administration du mod"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz shop reload",
+              "Relit config/skyzer_beyond/shop/ et affiche le nombre d'articles et d'avertissements.",
+              "Staff"
+            ],
+            [
+              "/skz shop stock <article> <n|unlimited>",
+              "Fixe le stock restant d'un article (0 à 1 000 000 000) ou le rend illimité.",
+              "Staff"
+            ],
+            [
+              "/skz shop edit",
+              "Ouvre l'éditeur du Comptoir ; refusé sans le droit d'édition (staff ou skyzer_beyond.shop.edit).",
+              "Staff"
+            ],
+            [
+              "/skz kit save <id> [délai]",
+              "Crée ou met à jour un kit avec le contenu de ton inventaire principal. Délai : 0 (aucun), once (une fois) ou une durée (1h, 1d12h).",
+              "Staff"
+            ],
+            [
+              "/skz kit delete <id>",
+              "Supprime le fichier du kit.",
+              "Staff"
+            ],
+            [
+              "/skz kit reload",
+              "Relit tous les kits.",
+              "Staff"
+            ],
+            [
+              "/skz warp reload",
+              "Relit tous les warps.",
+              "Staff"
+            ],
+            [
+              "/skz schem place <nom> <x y z> [rotation] [miroir]",
+              "Pose une structure .schem (rotation : none, cw90, cw180, ccw90 ; miroir : none, left_right, front_back). Progression affichée ; refusé si schem.enabled = false.",
+              "Staff"
+            ],
+            [
+              "/skz schem reload",
+              "Vide le cache des structures : les fichiers modifiés sont relus à la demande suivante.",
+              "Staff"
+            ],
+            [
+              "/skz spawn info",
+              "Position du spawn, validité du site, état de la pose, marge de la zone protégée.",
+              "Staff"
+            ],
+            [
+              "/skz spawn check",
+              "Contrôle de développement : compte les marches de plus d'un bloc et les vides sous l'emprise (attendu 0 et 0).",
+              "Staff"
+            ],
+            [
+              "/skz spawn setradius <0-256>",
+              "Change la marge de la zone protégée du spawn et met la zone à jour.",
+              "Staff"
+            ],
+            [
+              "/skz spawn regenerate",
+              "Demande une repose du spawn : le serveur donne un code à 4 chiffres valable 60 secondes.",
+              "Staff"
+            ],
+            [
+              "/skz spawn regenerate confirm <code>",
+              "Confirme avec le code : le spawn est reposé à son emplacement.",
+              "Staff"
+            ],
+            [
+              "/skz event list",
+              "Liste les événements du monde : identifiant, dimension, état, délai avant le départ.",
+              "Staff"
+            ],
+            [
+              "/skz event start <id>",
+              "Lance un événement ; refusé s'il est inconnu, sans dimension, ou déjà en cours.",
+              "Staff"
+            ],
+            [
+              "/skz webtest [name <texte>|hybrid|unavailable]",
+              "Démonstration du socle des écrans web (essais).",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "/skz messenger chunks",
+              "d": "Relevé des chunks forcés (critère de non-régression des Messagers). Présent dans le code du jalon Messagers en cours, pas encore livré."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Économie et connexion"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/balance",
+              "Ton solde.",
+              "Tous"
+            ],
+            [
+              "/balance <joueur>",
+              "Le solde d'un autre joueur.",
+              "Staff"
+            ],
+            [
+              "/pay <joueur> <montant>",
+              "Virement ; le montant accepte la virgule ou le point. La taxe economy.payTaxPercent est détruite.",
+              "Tous"
+            ],
+            [
+              "/baltop [page]",
+              "Classement des fortunes, sans les joueurs qui portent skyzer_beyond.economy.baltop_hidden.",
+              "Tous"
+            ],
+            [
+              "/eco give|take|set <joueur> <montant>",
+              "Crédite, débite ou fixe le solde d'un joueur (opération journalisée de type ADMIN).",
+              "Staff"
+            ],
+            [
+              "/eco history <joueur> [page]",
+              "Relevé des opérations d'un joueur.",
+              "Staff"
+            ],
+            [
+              "/sceau password",
+              "Change son mot de passe (écran) ; message d'erreur si le Sceau est inactif.",
+              "Tous"
+            ],
+            [
+              "/sceau info <joueur>",
+              "Inscription, dernière connexion, fin de session, comptes sur l'IP et verrou en cours. Aucun identifiant n'est affiché.",
+              "Staff"
+            ],
+            [
+              "/sceau reset <joueur>",
+              "Efface les identifiants du compte ; le pseudo reste réservé.",
+              "Staff"
+            ],
+            [
+              "/sceau unregister <joueur>",
+              "Supprime le compte et déconnecte le joueur s'il est en ligne.",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Déplacements"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/home [nom]",
+              "Retour à un home (sans nom : le seul home, ou « home »). Délai d'immobilité et délai de réutilisation de la configuration.",
+              "Tous"
+            ],
+            [
+              "/sethome [nom]",
+              "Enregistre un home (nom : a-z, 0-9, _ ; 16 caractères). Limite : skyzer_beyond.home.max (3 par défaut).",
+              "Tous"
+            ],
+            [
+              "/delhome <nom>, /homes",
+              "Supprime un home ; liste les homes.",
+              "Tous"
+            ],
+            [
+              "/spawn",
+              "Retour au spawn du serveur.",
+              "Tous"
+            ],
+            [
+              "/warp <nom>, /warps",
+              "Va à un warp visible (peut coûter des Éclats) ; /warps ouvre l'écran des warps.",
+              "Tous"
+            ],
+            [
+              "/tpa <joueur>, /tpahere <joueur>",
+              "Demande de téléportation vers un joueur, ou vers soi. Expire après essentials.tpa.expireSeconds (60 s).",
+              "Tous"
+            ],
+            [
+              "/tpaccept [joueur], /tpdeny [joueur]",
+              "Accepte ou refuse une demande reçue.",
+              "Tous"
+            ],
+            [
+              "/back",
+              "Retour au dernier lieu quitté par une téléportation du mod, ou au lieu de la dernière mort.",
+              "Tous"
+            ],
+            [
+              "/rtp",
+              "Point aléatoire entre essentials.rtp.minRadius et maxRadius, dans les dimensions de essentials.rtp.dimensions.",
+              "Tous"
+            ],
+            [
+              "/setspawn",
+              "Définit le spawn du serveur à ta position (et le point d'apparition du monde si tu es dans l'Overworld).",
+              "Staff"
+            ],
+            [
+              "/setwarp <nom> [coût] [public]",
+              "Crée ou remplace un warp à ta position ; l'icône est l'objet en main (boussole sinon), le coût est en Éclats (0 : gratuit), public vaut true par défaut.",
+              "Staff"
+            ],
+            [
+              "/delwarp <nom>",
+              "Supprime un warp (et son fichier).",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Au quotidien"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/msg|/tell|/w <joueur> <message>, /r <message>",
+              "Messages privés ; /r répond au dernier correspondant. Remplacent les commandes vanilla.",
+              "Tous"
+            ],
+            [
+              "/ignore [joueur]",
+              "Sans nom : la liste ; avec un nom : bascule. Un message ignoré paraît envoyé à l'émetteur. Un membre du staff ne peut pas être ignoré.",
+              "Tous"
+            ],
+            [
+              "/nick <pseudo|off> [joueur]",
+              "Pseudo affiché. Couleurs, styles et pseudo d'un autre joueur selon skyzer_beyond.nick.color, format et others.",
+              "Tous"
+            ],
+            [
+              "/kit <id>, /kits",
+              "Récupère un kit autorisé (avec délai) ; /kits ouvre l'écran des kits.",
+              "Tous"
+            ],
+            [
+              "/hat, /craft, /enderchest",
+              "Objet en main sur la tête ; établi portable ; coffre de l'End.",
+              "Tous"
+            ],
+            [
+              "/trash",
+              "Corbeille : tout objet déposé est détruit.",
+              "Tous"
+            ],
+            [
+              "/near",
+              "Joueurs proches, dans le rayon skyzer_beyond.near.radius (200 par défaut).",
+              "Tous"
+            ],
+            [
+              "/seen <joueur>, /playtime [joueur]",
+              "Dernière connexion et première connexion ; temps de jeu. L'IP n'apparaît qu'avec skyzer_beyond.seen.ip (ou en console).",
+              "Tous"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Modération"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/mute <joueur> [durée] [motif]",
+              "Rend muet. Le premier mot est pris pour une durée s'il en est une (unités s, m, h, d, w : 1w2d12h) ; sans durée la sanction est définitive.",
+              "Staff"
+            ],
+            [
+              "/unmute <joueur>",
+              "Lève le mute.",
+              "Staff"
+            ],
+            [
+              "/warn <joueur> <motif>",
+              "Avertit ; courrier système si le joueur est hors ligne.",
+              "Staff"
+            ],
+            [
+              "/sanctions <joueur> [page]",
+              "Historique des sanctions d'un joueur.",
+              "Staff"
+            ],
+            [
+              "/freeze <joueur>",
+              "Gèle ou dégèle un joueur (il doit être en ligne pour être gelé).",
+              "Staff"
+            ],
+            [
+              "/kick <joueur> [motif]",
+              "Expulse un joueur en ligne. Remplace la commande vanilla.",
+              "Staff"
+            ],
+            [
+              "/ban <joueur> [ip] [motif]",
+              "Bannit ; le mot ip bannit aussi la dernière adresse IP (par défaut : essentials.sanctions.banIpByDefault). Remplace la commande vanilla.",
+              "Staff"
+            ],
+            [
+              "/tempban <joueur> <durée> [ip] [motif]",
+              "Bannissement temporaire.",
+              "Staff"
+            ],
+            [
+              "/unban <joueur>",
+              "Lève le bannissement (et le ban d'IP lié).",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Outils du staff"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/invsee <joueur>",
+              "Ouvre l'inventaire d'un joueur en ligne (pas le sien). Lecture seule sans skyzer_beyond.invsee.modify.",
+              "Staff"
+            ],
+            [
+              "/ecsee <joueur>",
+              "Ouvre le coffre de l'End d'un joueur en ligne. Lecture seule sans skyzer_beyond.ecsee.modify.",
+              "Staff"
+            ],
+            [
+              "/vanish",
+              "Bascule l'invisibilité ; visible du staff et de skyzer_beyond.vanish.see.",
+              "Staff"
+            ],
+            [
+              "/god, /fly",
+              "Bascule l'invulnérabilité ; bascule le vol.",
+              "Staff"
+            ],
+            [
+              "/heal [joueur], /feed [joueur]",
+              "Soigne (vie, faim, feu, effets nuisibles) ; remplit la faim.",
+              "Staff"
+            ],
+            [
+              "/broadcast <message>",
+              "Annonce à tous, avec les codes &couleur et &style.",
+              "Staff"
+            ],
+            [
+              "/sudo <joueur> <commande>",
+              "Exécute une commande au nom d'un joueur ; refusé si le joueur porte skyzer_beyond.sudo.exempt.",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Unknown or incomplete command, see below for error",
+              "cause": "Le nœud de permission de la commande est refusé (à false, ou commande réservée au staff sans nœud), ou essentials.enabled vaut false. Voir l'article Permissions."
+            },
+            {
+              "msg": "minecraft.command.home",
+              "cause": "Si la table config/erinium_rank_renewed/command_mapping.json est invalide, le mod la laisse intacte et ses commandes restent sous minecraft.command.* : les nœuds skyzer_beyond.command.* n'ont alors plus d'effet sur les racines."
+            }
+          ]
+        }
+      ],
+      "staff": "Source : les classes *Commands du paquet fr.eriniumgroup.skyzer (essentials, economy, sceau, shop, spawn, schem, web) et core.command.SkzRoot. /skz est une racine partagée : chaque jalon y ajoute sa sous-commande. Rien n'est affiché ici qui ne soit dans le code ; les captures d'écran manquent."
+    },
+    {
+      "id": "staff-permissions",
+      "group": "Staff",
+      "status": "live",
+      "title": "Staff : les permissions",
+      "lead": "Quel nœud ouvre quelle commande, la valeur par défaut, et comment l'accorder avec Erinium Rank Renewed.",
+      "chips": [
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "text",
+          "t": "Le mod lit ses permissions dans Erinium Rank Renewed. Une commande réservée au staff est autorisée aux OP de niveau 2 ou plus ; un rang peut aussi l'ouvrir (ou la fermer) joueur par joueur grâce à un nœud."
+        },
+        {
+          "k": "h2",
+          "t": "Comment ça se décide"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Un nœud par commande",
+              "d": "skyzer_beyond.command.<commande> pour une commande racine (home, ban…), skyzer_beyond.command.skz.<sous-commande> pour /skz (shop, kit, warp, schem, spawn, event, webtest, messenger). Les sous-commandes à droits propres ont un nœud de plus : balance.others, eco.give, sceau.reset…"
+            },
+            {
+              "t": "Sans nœud défini",
+              "d": "Joueur ordinaire : la colonne « Par défaut » du tableau. Staff : OP niveau 2 ou plus."
+            },
+            {
+              "t": "Nœud à true / false",
+              "d": "true autorise même un joueur non OP ; false refuse même un OP, et la commande disparaît de son autocomplétion."
+            },
+            {
+              "t": "Console et command blocks",
+              "d": "Pas de rang : une commande staff exige le niveau 2."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Accorder avec Erinium Rank Renewed"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/rank create staff 100",
+              "d": "Crée un rang (identifiant a-z0-9_) avec un poids ; le plus lourd l'emporte. Seul /rank, réservé au niveau OP 4 (console comprise), gère les rangs."
+            },
+            {
+              "t": "/rank perm set staff skyzer_beyond.staff true",
+              "d": "Déclare le rang comme staff (blocs staff, éditeurs, accueil)."
+            },
+            {
+              "t": "/rank perm set staff skyzer_beyond.command.* true",
+              "d": "Ouvre toutes les commandes du mod ; ou un seul nœud, par exemple skyzer_beyond.command.ban. Le caractère générique est accepté : le nœud le plus précis l'emporte, à égalité false l'emporte."
+            },
+            {
+              "t": "/rank give <joueur> staff [durée]",
+              "d": "Donne le rang, éventuellement pour une durée (1w2d12h). /rank remove <joueur> staff le retire."
+            },
+            {
+              "t": "/rank player <joueur> set <nœud> <valeur>",
+              "d": "Réglage propre à un joueur, prioritaire sur ses rangs ; /rank player <joueur> unset <nœud> l'enlève."
+            },
+            {
+              "t": "/rank info staff, /rank list, /rank reload",
+              "d": "Contrôler un rang, lister les rangs, relire les fichiers (rangs dans <monde>/erinium_rank/ranks/)."
+            }
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Valeurs : true ou false pour un droit ; 5 pour un entier ; 1.5 pour un décimal. Le type doit correspondre à celui du nœud, sinon la valeur par défaut s'applique et un avertissement est écrit au journal."
+        },
+        {
+          "k": "h2",
+          "t": "Commande, permission, valeur par défaut"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Nœud exigé",
+            "Par défaut"
+          ],
+          "rows": [
+            [
+              "/balance",
+              "skyzer_beyond.command.balance",
+              "Tous"
+            ],
+            [
+              "/balance <joueur>",
+              "skyzer_beyond.command.balance.others",
+              "Staff (OP 2)"
+            ],
+            [
+              "/pay",
+              "skyzer_beyond.command.pay",
+              "Tous"
+            ],
+            [
+              "/baltop",
+              "skyzer_beyond.command.baltop",
+              "Tous"
+            ],
+            [
+              "/eco (racine)",
+              "skyzer_beyond.command.eco",
+              "Staff (OP 2)"
+            ],
+            [
+              "/eco give",
+              "skyzer_beyond.command.eco.give",
+              "Staff (OP 2)"
+            ],
+            [
+              "/eco take",
+              "skyzer_beyond.command.eco.take",
+              "Staff (OP 2)"
+            ],
+            [
+              "/eco set",
+              "skyzer_beyond.command.eco.set",
+              "Staff (OP 2)"
+            ],
+            [
+              "/eco history",
+              "skyzer_beyond.command.eco.history",
+              "Staff (OP 2)"
+            ],
+            [
+              "/sceau (password)",
+              "skyzer_beyond.command.sceau",
+              "Tous"
+            ],
+            [
+              "/sceau reset",
+              "skyzer_beyond.command.sceau.reset",
+              "Staff (OP 2)"
+            ],
+            [
+              "/sceau unregister",
+              "skyzer_beyond.command.sceau.unregister",
+              "Staff (OP 2)"
+            ],
+            [
+              "/sceau info",
+              "skyzer_beyond.command.sceau.info",
+              "Staff (OP 2)"
+            ],
+            [
+              "/home",
+              "skyzer_beyond.command.home",
+              "Tous"
+            ],
+            [
+              "/sethome",
+              "skyzer_beyond.command.sethome",
+              "Tous"
+            ],
+            [
+              "/delhome",
+              "skyzer_beyond.command.delhome",
+              "Tous"
+            ],
+            [
+              "/homes",
+              "skyzer_beyond.command.homes",
+              "Tous"
+            ],
+            [
+              "/spawn",
+              "skyzer_beyond.command.spawn",
+              "Tous"
+            ],
+            [
+              "/setspawn",
+              "skyzer_beyond.command.setspawn",
+              "Staff (OP 2)"
+            ],
+            [
+              "/warp",
+              "skyzer_beyond.command.warp",
+              "Tous"
+            ],
+            [
+              "/warps",
+              "skyzer_beyond.command.warps",
+              "Tous"
+            ],
+            [
+              "/setwarp",
+              "skyzer_beyond.command.setwarp",
+              "Staff (OP 2)"
+            ],
+            [
+              "/delwarp",
+              "skyzer_beyond.command.delwarp",
+              "Staff (OP 2)"
+            ],
+            [
+              "/tpa",
+              "skyzer_beyond.command.tpa",
+              "Tous"
+            ],
+            [
+              "/tpahere",
+              "skyzer_beyond.command.tpahere",
+              "Tous"
+            ],
+            [
+              "/tpaccept",
+              "skyzer_beyond.command.tpaccept",
+              "Tous"
+            ],
+            [
+              "/tpdeny",
+              "skyzer_beyond.command.tpdeny",
+              "Tous"
+            ],
+            [
+              "/back",
+              "skyzer_beyond.command.back",
+              "Tous"
+            ],
+            [
+              "/rtp",
+              "skyzer_beyond.command.rtp",
+              "Tous"
+            ],
+            [
+              "/msg",
+              "skyzer_beyond.command.msg",
+              "Tous"
+            ],
+            [
+              "/tell",
+              "skyzer_beyond.command.tell",
+              "Tous"
+            ],
+            [
+              "/w",
+              "skyzer_beyond.command.w",
+              "Tous"
+            ],
+            [
+              "/r",
+              "skyzer_beyond.command.r",
+              "Tous"
+            ],
+            [
+              "/ignore",
+              "skyzer_beyond.command.ignore",
+              "Tous"
+            ],
+            [
+              "/nick",
+              "skyzer_beyond.command.nick",
+              "Tous"
+            ],
+            [
+              "/kit",
+              "skyzer_beyond.command.kit",
+              "Tous"
+            ],
+            [
+              "/kits",
+              "skyzer_beyond.command.kits",
+              "Tous"
+            ],
+            [
+              "/hat",
+              "skyzer_beyond.command.hat",
+              "Tous"
+            ],
+            [
+              "/craft",
+              "skyzer_beyond.command.craft",
+              "Tous"
+            ],
+            [
+              "/enderchest",
+              "skyzer_beyond.command.enderchest",
+              "Tous"
+            ],
+            [
+              "/trash",
+              "skyzer_beyond.command.trash",
+              "Tous"
+            ],
+            [
+              "/near",
+              "skyzer_beyond.command.near",
+              "Tous"
+            ],
+            [
+              "/seen",
+              "skyzer_beyond.command.seen",
+              "Tous"
+            ],
+            [
+              "/playtime",
+              "skyzer_beyond.command.playtime",
+              "Tous"
+            ],
+            [
+              "/mute",
+              "skyzer_beyond.command.mute",
+              "Staff (OP 2)"
+            ],
+            [
+              "/unmute",
+              "skyzer_beyond.command.unmute",
+              "Staff (OP 2)"
+            ],
+            [
+              "/warn",
+              "skyzer_beyond.command.warn",
+              "Staff (OP 2)"
+            ],
+            [
+              "/sanctions",
+              "skyzer_beyond.command.sanctions",
+              "Staff (OP 2)"
+            ],
+            [
+              "/freeze",
+              "skyzer_beyond.command.freeze",
+              "Staff (OP 2)"
+            ],
+            [
+              "/kick",
+              "skyzer_beyond.command.kick",
+              "Staff (OP 2)"
+            ],
+            [
+              "/ban",
+              "skyzer_beyond.command.ban",
+              "Staff (OP 2)"
+            ],
+            [
+              "/tempban",
+              "skyzer_beyond.command.tempban",
+              "Staff (OP 2)"
+            ],
+            [
+              "/unban",
+              "skyzer_beyond.command.unban",
+              "Staff (OP 2)"
+            ],
+            [
+              "/invsee",
+              "skyzer_beyond.command.invsee",
+              "Staff (OP 2)"
+            ],
+            [
+              "/ecsee",
+              "skyzer_beyond.command.ecsee",
+              "Staff (OP 2)"
+            ],
+            [
+              "/vanish",
+              "skyzer_beyond.command.vanish",
+              "Staff (OP 2)"
+            ],
+            [
+              "/god",
+              "skyzer_beyond.command.god",
+              "Staff (OP 2)"
+            ],
+            [
+              "/fly",
+              "skyzer_beyond.command.fly",
+              "Staff (OP 2)"
+            ],
+            [
+              "/heal",
+              "skyzer_beyond.command.heal",
+              "Staff (OP 2)"
+            ],
+            [
+              "/feed",
+              "skyzer_beyond.command.feed",
+              "Staff (OP 2)"
+            ],
+            [
+              "/broadcast",
+              "skyzer_beyond.command.broadcast",
+              "Staff (OP 2)"
+            ],
+            [
+              "/sudo",
+              "skyzer_beyond.command.sudo",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz shop",
+              "skyzer_beyond.command.skz.shop",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz kit",
+              "skyzer_beyond.command.skz.kit",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz warp",
+              "skyzer_beyond.command.skz.warp",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz schem",
+              "skyzer_beyond.command.skz.schem",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz spawn",
+              "skyzer_beyond.command.skz.spawn",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz event",
+              "skyzer_beyond.command.skz.event",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz webtest",
+              "skyzer_beyond.command.skz.webtest",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz messenger",
+              "skyzer_beyond.command.skz.messenger",
+              "Staff (OP 2)"
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Les sous-commandes d'une commande staff exigent aussi le nœud de leur racine : /eco give demande skyzer_beyond.command.eco et skyzer_beyond.command.eco.give. /skz messenger appartient au jalon Messagers, en cours : à confirmer à sa livraison. Le nœud skyzer_beyond.command.skz lui-même, s'il est défini à false, ferme toute la racine /skz."
+        },
+        {
+          "k": "h2",
+          "t": "Autres nœuds que les commandes"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Nœud",
+            "Type",
+            "Défaut",
+            "Effet"
+          ],
+          "rows": [
+            [
+              "skyzer_beyond.staff",
+              "boolean",
+              "OP niveau 2",
+              "Staff du mod : pose et démontage des blocs staff, éditeurs du Comptoir et de l'accueil, non ignorable, voit les joueurs masqués dans /near. Il n'ouvre PAS les commandes staff : il faut leurs nœuds."
+            ],
+            [
+              "skyzer_beyond.shop.edit",
+              "boolean",
+              "false",
+              "Éditer le catalogue et les stocks du Comptoir sans être staff."
+            ],
+            [
+              "skyzer_beyond.spawn.bypass",
+              "boolean",
+              "OP niveau 2",
+              "Contourner les règles de la zone du spawn (jamais celle des Étals)."
+            ],
+            [
+              "skyzer_beyond.sceau.bypass_ip_limit",
+              "boolean",
+              "false",
+              "Ignorer la limite de comptes par IP du Sceau."
+            ],
+            [
+              "skyzer_beyond.economy.baltop_hidden",
+              "boolean",
+              "false",
+              "Exclu de /baltop et du Panthéon (fortunes)."
+            ],
+            [
+              "skyzer_beyond.leaderboard.hidden",
+              "boolean",
+              "false",
+              "Masqué de tous les classements."
+            ],
+            [
+              "skyzer_beyond.home.max",
+              "entier",
+              "3",
+              "Nombre de homes."
+            ],
+            [
+              "skyzer_beyond.teleport.warmup",
+              "entier",
+              "-1",
+              "Délai d'immobilité en secondes ; -1 : valeur de la configuration (3)."
+            ],
+            [
+              "skyzer_beyond.teleport.bypass_warmup",
+              "boolean",
+              "false",
+              "Téléportation immédiate."
+            ],
+            [
+              "skyzer_beyond.teleport.bypass_cooldown",
+              "boolean",
+              "false",
+              "Aucun délai de réutilisation."
+            ],
+            [
+              "skyzer_beyond.teleport.cooldown.<cmd>",
+              "entier",
+              "-1",
+              "Délai de réutilisation de home, spawn, warp, tpa, tpahere, back ou rtp en secondes ; -1 : configuration."
+            ],
+            [
+              "skyzer_beyond.near.radius",
+              "entier",
+              "200",
+              "Rayon de /near."
+            ],
+            [
+              "skyzer_beyond.nick.color / .format",
+              "boolean",
+              "false",
+              "Couleurs / styles dans /nick."
+            ],
+            [
+              "skyzer_beyond.nick.others",
+              "boolean",
+              "false",
+              "/nick sur un autre joueur."
+            ],
+            [
+              "skyzer_beyond.seen.ip",
+              "boolean",
+              "false",
+              "Voir l'IP dans /seen."
+            ],
+            [
+              "skyzer_beyond.invsee.modify / ecsee.modify",
+              "boolean",
+              "false",
+              "Modifier l'inventaire ou le coffre de l'End inspecté."
+            ],
+            [
+              "skyzer_beyond.vanish.see",
+              "boolean",
+              "false",
+              "Voir les joueurs en /vanish."
+            ],
+            [
+              "skyzer_beyond.sanctions.exempt",
+              "boolean",
+              "false",
+              "Non sanctionnable par les commandes d'un joueur (la console passe outre)."
+            ],
+            [
+              "skyzer_beyond.sudo.exempt",
+              "boolean",
+              "false",
+              "Protégé de /sudo."
+            ],
+            [
+              "skyzer_beyond.kit.<id>",
+              "boolean",
+              "defaultAllowed du kit",
+              "Droit de prendre le kit <id>. Vrai par défaut si le kit a defaultAllowed = true."
+            ],
+            [
+              "skyzer_beyond.warp.<nom>",
+              "boolean",
+              "isPublic du warp",
+              "Droit d'utiliser le warp <nom>. Un warp privé (isPublic false) exige ce nœud."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Exemples"
+        },
+        {
+          "k": "numbers",
+          "items": [
+            {
+              "v": "/rank perm set vip skyzer_beyond.home.max 10",
+              "l": "Dix homes pour le rang vip."
+            },
+            {
+              "v": "/rank perm set modo skyzer_beyond.command.ban true",
+              "l": "Le rang modo peut bannir."
+            },
+            {
+              "v": "/rank perm set default skyzer_beyond.command.rtp false",
+              "l": "Ferme /rtp à tous."
+            },
+            {
+              "v": "/rank perm set staff skyzer_beyond.kit.depart false",
+              "l": "Retire le kit de départ au rang staff."
+            }
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "J'ai donné skyzer_beyond.staff mais /ban reste refusé",
+              "cause": "Le nœud staff ne gouverne que les blocs, éditeurs et l'ignore. Chaque commande a son nœud : skyzer_beyond.command.ban, ou le joker skyzer_beyond.command.*."
+            },
+            {
+              "msg": "Permission skyzer_beyond.home.max : type demandé int mais valeur stockée de type boolean",
+              "cause": "Le type de la valeur ne correspond pas au nœud : la valeur par défaut est utilisée. Recommence avec un entier (5) pour un nœud entier, true ou false pour un droit."
+            },
+            {
+              "msg": "/rank : Unknown or incomplete command",
+              "cause": "/rank demande le niveau OP 4 (console comprise). Un joueur sans ce niveau ne la voit pas ; Erinium lit aussi un nœud erinium_rank_renewed.command.rank pour la rouvrir. À vérifier en jeu."
+            }
+          ]
+        }
+      ],
+      "staff": "Sources : core.permission.Perms (command, isStaff), SkyzerPermissions, EssentialsPermissions, ShopPermissions, ZoneEvents, Leaderboards ; côté Erinium : RankCommand, CommandPermissionHandler, PermissionResolver, PermissionValueParser. Les messages exacts de /rank n'ont pas été relevés en jeu : à vérifier. Les lignes du tableau sont celles du code ; vérifier la liste à chaque jalon."
+    },
+    {
+      "id": "staff-fichiers",
+      "group": "Staff",
+      "status": "live",
+      "title": "Staff : fichiers et documents modifiables",
+      "lead": "Les JSON et TOML que le staff peut éditer sans rebâtir le mod : chemin, format, rechargement et pièges connus.",
+      "chips": [
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "text",
+          "t": "Tout ce que le staff peut changer sans rebâtir le jar. Les chemins sont relatifs au dossier de l'instance (serveur ou client) ; « <monde> » est le dossier du monde."
+        },
+        {
+          "k": "table",
+          "head": [
+            "Chemin",
+            "Rôle",
+            "Rechargement"
+          ],
+          "rows": [
+            [
+              "config/skyzer_beyond/shop/categories.json",
+              "Catégories du Comptoir.",
+              "/skz shop reload"
+            ],
+            [
+              "config/skyzer_beyond/shop/articles/*.json",
+              "Articles du Comptoir (un fichier par catégorie conseillé).",
+              "/skz shop reload"
+            ],
+            [
+              "config/skyzer_beyond/kits/<id>.json",
+              "Un kit par fichier.",
+              "/skz kit reload"
+            ],
+            [
+              "config/skyzer_beyond/warps/<nom>.json",
+              "Un warp par fichier.",
+              "/skz warp reload"
+            ],
+            [
+              "config/skyzer_beyond/taverne.json",
+              "Carte de la taverne (plats et boissons).",
+              "Relu à chaque usage"
+            ],
+            [
+              "config/skyzer_beyond/taverne/rumeurs_lore.json",
+              "Rumeurs de lore du Tableau des rumeurs.",
+              "Relu à chaque tirage"
+            ],
+            [
+              "config/skyzer_beyond/accueil/accueil.<langue>.json",
+              "Page d'accueil par langue (fr_fr, en_us).",
+              "Relu à l'ouverture de l'écran"
+            ],
+            [
+              "config/skyzer_beyond/schem/<nom>.schem",
+              "Structures Sponge posées par /skz schem place.",
+              "/skz schem reload"
+            ],
+            [
+              "<monde>/serverconfig/skyzer_beyond-server.toml",
+              "Réglages serveur de tous les systèmes.",
+              "Redémarrage"
+            ],
+            [
+              "config/skyzer_beyond-client.toml",
+              "Réglages client des écrans web (enabled, scale).",
+              "Redémarrage du client"
+            ],
+            [
+              "config/erinium_rank_renewed/command_mapping.json",
+              "Table qui rattache les commandes du mod au nœud skyzer_beyond.command.*.",
+              "Redémarrage"
+            ],
+            [
+              "<monde>/erinium_rank/ranks/<rang>.json, players.json",
+              "Rangs et permissions des joueurs (géré par /rank).",
+              "/rank reload"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Comment les fichiers d'exemple arrivent"
+        },
+        {
+          "k": "text",
+          "t": "Au démarrage, les exemples listés dans defaults/skyzer_beyond/index.txt du jar (kit depart, taverne, rumeurs, accueil fr et en, catalogue du Comptoir) sont copiés une seule fois dans config/skyzer_beyond/ ; un fichier existant n'est jamais écrasé. Supprimer un fichier le fait recopier, avec ses valeurs d'exemple, au démarrage suivant. Un JSON invalide est signalé dans le journal (préfixe [skyzer_beyond]) et laissé intact."
+        },
+        {
+          "k": "h2",
+          "t": "Comptoir : catalogue"
+        },
+        {
+          "k": "text",
+          "t": "categories.json est une liste d'objets. articles/*.json aussi, lus par ordre alphabétique ; un identifiant en double garde le premier. Identifiants : a-z, 0-9, point, tiret, souligné, 48 caractères au plus."
+        },
+        {
+          "k": "table",
+          "head": [
+            "Champ",
+            "Format",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "category: id, order, icon, name",
+              "texte, entier, id d'objet, {fr_fr, en_us}",
+              "Catégorie ; icône par défaut minecraft:chest."
+            ],
+            [
+              "id, item, category",
+              "obligatoires",
+              "Identifiant de l'article, objet (ex. botania:mana_pearl), catégorie."
+            ],
+            [
+              "buyPrice, sellPrice",
+              "centimes, entiers ≥ 0",
+              "Prix d'achat et de rachat ; absent : désactivé."
+            ],
+            [
+              "stock",
+              "entier",
+              "Stock initial ; absent : illimité (voir les pièges)."
+            ],
+            [
+              "dailyLimit",
+              "1 à 1 000 000",
+              "Achats par joueur et par jour."
+            ],
+            [
+              "match",
+              "strict (défaut) ou id",
+              "id : seul l'identifiant de l'objet compte, pas son NBT."
+            ],
+            [
+              "nbt",
+              "SNBT en texte",
+              "NBT exigé de l'objet."
+            ],
+            [
+              "reputation",
+              "{order, tier}",
+              "Ordre (seve, engrenage, etoiles) et palier 0 à 10 requis."
+            ],
+            [
+              "order, name, description",
+              "entier, {fr_fr, en_us}",
+              "Tri et textes ; repli sur en_us."
+            ],
+            [
+              "acceptDamaged, acceptEnchanted",
+              "booléens, false par défaut",
+              "Rachat d'objets abîmés ou enchantés."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Kits"
+        },
+        {
+          "k": "text",
+          "t": "Un fichier kits/<id>.json dont le nom est exactement l'identifiant (a-z, 0-9, _, 32 au plus) : sinon le kit est ignoré et le journal le dit. Champs : id, name {fr_fr, en_us}, icon {id, Count}, rewards, cooldownSeconds (-1 : une seule fois, 0 : aucun délai), defaultAllowed (true : ouvert à tous, false : nœud skyzer_beyond.kit.<id>), starter, order. Types de récompense : item {item, count 1-6400, nbt}, loot_table {table, rolls 1-16}, eclats {cents}, xp {points, levels}, command {command}. Le kit d'entrée est celui de essentials.kits.starterKit (depart)."
+        },
+        {
+          "k": "h2",
+          "t": "Warps"
+        },
+        {
+          "k": "text",
+          "t": "Un fichier warps/<nom>.json (nom : a-z, 0-9, _, 32 au plus, identique au nom du fichier). Champs : name, target {dim, pos [x, y, z], yaw, pitch}, icon {id, Count}, description {fr_fr, en_us}, costCents (0 : gratuit), isPublic (true par défaut), image (optionnel, nom.png). Le plus simple est /setwarp, qui écrit le fichier ; relire à la main avec /skz warp reload."
+        },
+        {
+          "k": "h2",
+          "t": "Taverne, rumeurs et accueil"
+        },
+        {
+          "k": "text",
+          "t": "taverne.json : {\"entries\": [...]}, 40 entrées au plus. Une entrée : id (a-z, 0-9, _), name {fr_fr, en_us}, kind (drink ou meal), priceCents, nutrition, saturation, effects [{effect, amplifier, durationTicks}]. Un effet n'est accepté que s'il existe en potion vanilla, sans dépasser l'amplificateur ni la durée de celle-ci, ni taverne.tavernMaxEffectTicks (1200) ; une entrée refusée n'est pas vendue et le journal dit pourquoi. Si le fichier devient invalide, la dernière lecture valide est gardée."
+        },
+        {
+          "k": "text",
+          "t": "taverne/rumeurs_lore.json : liste de {fr_fr, en_us}, 400 caractères au plus par texte ; trois rumeurs sont tirées par jour. Un fichier invalide est ignoré et conservé."
+        },
+        {
+          "k": "text",
+          "t": "accueil/accueil.<langue>.json : {title, sections [{id, title, body}], links [{label, url}]}. Limites : 12 sections, 8 liens (adresses en https:// obligatoires), 4 000 caractères par texte, 32 Ko le fichier. Langue absente : repli sur en_us. Le staff peut aussi modifier la page depuis l'écran lui-même ; le fichier est alors réécrit."
+        },
+        {
+          "k": "h2",
+          "t": "Configuration serveur : skyzer_beyond-server.toml"
+        },
+        {
+          "k": "text",
+          "t": "Fichier dans <monde>/serverconfig/, une section par système. Arrêter le serveur avant de le modifier : la prise en compte à chaud n'a pas été vérifiée."
+        },
+        {
+          "k": "table",
+          "head": [
+            "Clé",
+            "Défaut",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "core.journalFlushMillis",
+              "1000",
+              "Intervalle d'écriture des journaux (100 à 60 000 ms)."
+            ],
+            [
+              "sceau.enabled / mode",
+              "true / AUTO",
+              "AUTO : serveur hors ligne seulement ; ALWAYS : aussi en ligne et en LAN."
+            ],
+            [
+              "sceau.sessionHours",
+              "12",
+              "Reconnexion sans mot de passe (même IP) ; 0 : jamais."
+            ],
+            [
+              "sceau.maxAccountsPerIp / maxAttempts",
+              "3 / 5",
+              "Comptes par IP (0 : illimité) ; échecs avant verrou."
+            ],
+            [
+              "sceau.lockMinutes / lockResetHours",
+              "[1, 5, 30] / 24",
+              "Durées de verrou successives ; oubli du niveau de verrou."
+            ],
+            [
+              "sceau.loginTimeoutSeconds / minPasswordLength",
+              "60 / 6",
+              "Délai pour s'authentifier ; longueur minimale."
+            ],
+            [
+              "sceau.iterations",
+              "210000",
+              "PBKDF2 des nouveaux comptes ; plancher 210 000."
+            ],
+            [
+              "economy.enabled / startingCents / payTaxPercent",
+              "true / 0 / 0.0",
+              "Économie active ; solde de départ ; taxe de /pay (détruite)."
+            ],
+            [
+              "economy.values.*",
+              "voir le fichier",
+              "Valeur en centimes des 9 coupures ; jeu incohérent : valeurs par défaut et erreur au journal."
+            ],
+            [
+              "essentials.enabled",
+              "true",
+              "false : aucune commande essentials n'est enregistrée."
+            ],
+            [
+              "essentials.teleport.warmupSeconds / moveTolerance",
+              "3 / 0.5",
+              "Immobilité avant téléportation ; mouvement toléré en blocs."
+            ],
+            [
+              "essentials.teleport.cooldowns",
+              "home=5, spawn=5, warp=5, tpa=30, tpahere=30, back=10, rtp=300",
+              "Délai de réutilisation en secondes, « commande=secondes »."
+            ],
+            [
+              "essentials.tpa.expireSeconds",
+              "60",
+              "Durée de vie d'une demande de /tpa."
+            ],
+            [
+              "essentials.rtp.minRadius / maxRadius / attempts / dimensions",
+              "500 / 5000 / 16 / overworld",
+              "Zone du /rtp (minimum 200 pour rester hors du spawn)."
+            ],
+            [
+              "essentials.kits.starterKit",
+              "depart",
+              "Kit donné à la première connexion ; vide : aucun."
+            ],
+            [
+              "essentials.sanctions.banIpByDefault",
+              "false",
+              "Un /ban bannit aussi l'IP."
+            ],
+            [
+              "essentials.mute.blockedCommands",
+              "msg, tell, w, r, me, mail, say, trade",
+              "Commandes interdites à un joueur muet."
+            ],
+            [
+              "schem.enabled / fallbackBlock",
+              "true / minecraft:stone",
+              "Pose des structures ; bloc de repli d'un bloc inconnu."
+            ],
+            [
+              "schem.ticksBudgetMillis / maxBlocksPerTick",
+              "20 / 20000",
+              "Budget de pose par tick."
+            ],
+            [
+              "shop.enabled / pageSize / maxCartLines / ordersHistory",
+              "true / 12 / 32 / 50",
+              "Comptoir actif ; articles par page ; lignes du panier ; commandes gardées."
+            ],
+            [
+              "spawn.enabled, centerX, centerZ, searchRadius",
+              "true, 0, 0, 512",
+              "Choix de l'emplacement du spawn."
+            ],
+            [
+              "spawn.schem, maxRelief, ringWidth, zoneMargin, pantheonWidth",
+              "spawn_seuil_des_eveilles, 12, 24, 32, 7",
+              "Structure et raccord au terrain, zone protégée, mur du Panthéon."
+            ],
+            [
+              "taverne.tavernMaxEffectTicks / rumorPreciseCost / demoEvent",
+              "1200 / 500 / true",
+              "Durée max d'un effet ; prix d'un indice précis (centimes) ; événement de démonstration."
+            ],
+            [
+              "messenger.*",
+              "jalon en cours",
+              "Section des Messagers (vitesse, frais de port, soute, file, intervalle) : sera décrite à la livraison."
+            ]
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "[skyzer_beyond] Comptoir : article 'xxx' écarté : objet inconnu mod:objet",
+              "cause": "L'objet n'existe pas dans le pack (faute de frappe ou mod absent) : l'article n'est pas chargé, le reste du catalogue oui."
+            },
+            {
+              "msg": "Le stock du JSON ne change plus rien",
+              "cause": "Dès qu'un achat, une vente ou /skz shop stock a touché le stock d'un article, la valeur gardée dans le monde passe avant celle du fichier. Pour la corriger : /skz shop stock <article> <n|unlimited>."
+            },
+            {
+              "msg": "Le catalogue édité en jeu a changé de mise en forme",
+              "cause": "L'éditeur du Comptoir réécrit les JSON (un article va dans articles/<catégorie>.json, mise en forme normalisée). Ne pas éditer à la main pendant une session d'édition, et relire avec /skz shop reload après une modification à la main."
+            },
+            {
+              "msg": "[skyzer_beyond] warp xxx : le nom du fichier doit être xxx.json",
+              "cause": "Le nom du fichier et le champ name (ou id d'un kit) diffèrent : le fichier est ignoré."
+            },
+            {
+              "msg": "Une commande de kit tourne avec tous les droits",
+              "cause": "Une récompense de type command est exécutée par le serveur au niveau 4, sans affichage, avec {player} et {uuid} remplacés. N'y mettre que des commandes de confiance."
+            },
+            {
+              "msg": "Un warp avec image n'affiche rien",
+              "cause": "Le champ image désigne un .png des ressources du mod (assets/skyzer_beyond/html/warps/img/), dossier qui n'existe pas encore dans le jar : ne pas renseigner image pour l'instant."
+            },
+            {
+              "msg": "Les retours à la ligne de l'accueil s'affichent en \\n",
+              "cause": "À vérifier : le fichier d'exemple contient des \\\\n dans le JSON (soit la séquence \\n visible). Pour un vrai saut de ligne, écrire \\n une seule fois, ou passer par l'éditeur en jeu."
+            },
+            {
+              "msg": "command_mapping.json",
+              "cause": "Le mod ajoute ses commandes au fichier d'Erinium au démarrage et ne modifie jamais une entrée existante ; JSON invalide : fichier laissé intact (message d'erreur au journal). Après toute modification à la main, redémarrer."
+            }
+          ]
+        }
+      ],
+      "staff": "Sources : DataDir (dossier config/skyzer_beyond et fichiers d'exemple), CatalogLoader/Article, KitService/Kit, WarpService/Warp, TavernCatalog/TavernEntry, LoreRumors, WelcomeContent/WelcomePage, SchemLibrary, les classes *Config et EriniumCommandMapping. À vérifier : persistance dans le TOML de /skz spawn setradius, rechargement à chaud du TOML, rendu des \\n de l'accueil, emplacement exact de serverconfig sur un serveur dédié (relevé dans la documentation du dépôt, pas en jeu)."
+    },
+    {
       "id": "feuille-de-route",
       "group": "À venir",
       "status": "plan",

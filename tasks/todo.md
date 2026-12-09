@@ -62,6 +62,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 
 ## Wiki (consigne de Killian, nuit du 2026-12-09)
 - Règle permanente : chaque jalon livré ajoute/maj ses articles dans `wiki/data/fr.json` ET `en.json`, avec vraies captures (frames des films), rien d'inventé.
+- ✔ Section Staff (commandes, permissions, fichiers) FR+EN ajoutée au wiki ; chaque jalon doit la mettre à jour.
 - Fait : moteur + 3 articles (blocs protégés, écrans web, feuille de route). Pages activées via workflow `.github/workflows/wiki.yml`.
 
 ## M1 — Sceau : décision d'architecture (2026-12-09)

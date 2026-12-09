@@ -1,0 +1,53 @@
+package fr.eriniumgroup.skyzer.core.config;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DataDirTest {
+
+    private static java.io.InputStream open(String content) {
+        return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test void copieLesFichiersAbsents(@TempDir Path root) throws IOException {
+        int n = DataDir.copyMissing(root, List.of("LISEZMOI.txt", "shop/a.json"), e -> open("contenu:" + e));
+        assertEquals(2, n);
+        assertEquals("contenu:LISEZMOI.txt", Files.readString(root.resolve("LISEZMOI.txt")));
+        assertEquals("contenu:shop/a.json", Files.readString(root.resolve("shop/a.json")));
+    }
+
+    @Test void nEcraseJamaisUnFichierExistant(@TempDir Path root) throws IOException {
+        Files.createDirectories(root.resolve("shop"));
+        Files.writeString(root.resolve("shop/a.json"), "MAIN");
+        assertEquals(0, DataDir.copyMissing(root, List.of("shop/a.json"), e -> open("AUTRE")));
+        assertEquals("MAIN", Files.readString(root.resolve("shop/a.json")));
+    }
+
+    @Test void refuseLesCheminsQuiSortent(@TempDir Path root) throws IOException {
+        Path parent = root.resolve("sous");
+        Files.createDirectories(parent);
+        int n = DataDir.copyMissing(parent, List.of("../x.txt", "/abs.txt", "a\\b.txt", "c:x.txt", ""), e -> open("x"));
+        assertEquals(0, n);
+        try (Stream<Path> s = Files.list(root)) {
+            assertEquals(1, s.count()); // seulement "sous"
+        }
+        try (Stream<Path> s = Files.list(parent)) {
+            assertEquals(0, s.count());
+        }
+    }
+
+    @Test void ofRefuseUnNomInvalide() {
+        assertThrows(IllegalArgumentException.class, () -> DataDir.of("Shop"));
+        assertThrows(IllegalArgumentException.class, () -> DataDir.of("../x"));
+    }
+}

@@ -1,0 +1,9 @@
+Skyzer Adventure Beyond — dossier de données / data folder
+
+FR : Ce dossier contient les fichiers de configuration versionnés du mod (un sous-dossier par système).
+Les fichiers d'exemple sont copiés une seule fois et ne sont jamais écrasés. Supprimer un fichier le fait
+recopier au prochain démarrage. Un JSON invalide est signalé dans le journal et laissé intact.
+
+EN: This folder holds the mod's versioned configuration files (one sub-folder per system).
+Example files are copied once and never overwritten. Deleting a file makes it be copied again at next start.
+An invalid JSON file is reported in the log and left untouched.

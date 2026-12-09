@@ -1,6 +1,9 @@
 package fr.eriniumgroup.skyzer;
 
 import com.mojang.logging.LogUtils;
+import fr.eriniumgroup.skyzer.core.CoreSetup;
+import fr.eriniumgroup.skyzer.mail.MailSetup;
+import fr.eriniumgroup.skyzer.protection.ProtectionSetup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -23,8 +26,10 @@ public final class SkyzerBeyond {
 
     public SkyzerBeyond() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        // Les systèmes se branchent ici, un appel par système (plans de docs/plans/), par exemple :
-        // CoreRegistries.register(modBus);
+        // Les systèmes se branchent ici, un appel par système (plans de docs/superpowers/plans/).
+        CoreSetup.init(modBus);
+        ProtectionSetup.init(modBus);
+        MailSetup.init(modBus);
         LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
     }
 

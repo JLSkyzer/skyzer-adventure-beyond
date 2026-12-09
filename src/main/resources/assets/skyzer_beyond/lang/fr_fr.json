@@ -1,3 +1,13 @@
 {
-  "itemGroup.skyzer_beyond": "Skyzer Adventure Beyond"
+  "itemGroup.skyzer_beyond": "Skyzer Adventure Beyond",
+  "skyzer_beyond.format.duration.days": "%s j",
+  "skyzer_beyond.format.duration.hours": "%s h",
+  "skyzer_beyond.format.duration.minutes": "%s min",
+  "skyzer_beyond.format.duration.seconds": "%s s",
+  "skyzer_beyond.format.duration.pair": "%s %s",
+  "skyzer_beyond.protection.not_owner": "Seul son propriétaire ou le staff peut démonter ce bloc.",
+  "skyzer_beyond.protection.dismantled": "Bloc démonté.",
+  "block.skyzer_beyond.test_protected": "Bloc protégé d'essai",
+  "skyzer_beyond.mail.unread": "Relais postal : %s courrier(s) en attente.",
+  "skyzer_beyond.mail.received": "Nouveau courrier de %s au Relais postal."
 }

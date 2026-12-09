@@ -248,6 +248,8 @@ tasks.named('test', Test).configure {
     useJUnitPlatform()
     // Les tests d'isolation (client/serveur, MCEF) lisent les .class de main sans les charger.
     systemProperty 'skyzer.mainClasses', sourceSets.main.output.classesDirs.asPath
+    // Ressources du mod lues directement par les tests (parité des langues, etc.).
+    systemProperty 'skyzer.mainResources', file('src/main/resources').absolutePath
 }
 
 def earlywindowTest = tasks.register('earlywindowTest', Test) {

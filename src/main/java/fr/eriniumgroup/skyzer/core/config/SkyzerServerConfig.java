@@ -1,0 +1,17 @@
+package fr.eriniumgroup.skyzer.core.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** Fichier {@code skyzer_beyond-server.toml}. Chaque système ajoute une ligne {@code XxxConfig.define(b)}. */
+public final class SkyzerServerConfig {
+
+    public static final ForgeConfigSpec SPEC;
+
+    static {
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        CoreConfig.define(b);
+        SPEC = b.build();
+    }
+
+    private SkyzerServerConfig() {}
+}

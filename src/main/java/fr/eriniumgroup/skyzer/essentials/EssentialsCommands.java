@@ -27,11 +27,16 @@ public final class EssentialsCommands {
             return;
         }
         var d = e.getDispatcher();
+        for (String vanilla : new String[]{"msg", "tell", "w", "ban", "kick"}) {
+            fr.eriniumgroup.skyzer.essentials.command.CommandNodes.removeRoot(d, vanilla);
+        }
         fr.eriniumgroup.skyzer.essentials.home.HomeCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.warp.WarpCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.tpa.TpaCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.teleport.BackCommand.register(d);
         fr.eriniumgroup.skyzer.essentials.rtp.RtpCommand.register(d);
+        fr.eriniumgroup.skyzer.essentials.chat.MsgCommands.register(d);
+        fr.eriniumgroup.skyzer.essentials.nick.NickCommand.register(d);
         // Les autres sous-paquets branchent ici leur register.
     }
 }

@@ -341,4 +341,71 @@ public final class EssentialsGameTests {
         h.assertTrue(r.isDone() && r.join().isEmpty(), "dimension acceptée");
         h.succeed();
     }
+
+    // ---- Messages privés et ignore (tâche 10) ----
+
+    private static boolean got(ServerPlayer p, String text) {
+        return TestPlayers.systemMessages(p).stream().anyMatch(c -> c.getString().contains(text));
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void msgArrive(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Ma")), b = TestPlayers.join(h, name("Mb"));
+        TestPlayers.systemMessages(b);
+        cmd(a, "msg " + b.getGameProfile().getName() + " bonjour");
+        h.assertTrue(got(b, "bonjour"), "message non reçu");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void ignoreBloque(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Ia")), b = TestPlayers.join(h, name("Ib"));
+        cmd(b, "ignore " + a.getGameProfile().getName());
+        TestPlayers.systemMessages(a);
+        TestPlayers.systemMessages(b);
+        cmd(a, "msg " + b.getGameProfile().getName() + " secret");
+        h.assertTrue(!got(b, "secret"), "message reçu malgré l'ignore");
+        h.assertTrue(got(a, "secret"), "confirmation absente chez l'émetteur");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void rRepondAuDernier(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Ra")), b = TestPlayers.join(h, name("Rb"));
+        cmd(a, "msg " + b.getGameProfile().getName() + " salut");
+        TestPlayers.systemMessages(a);
+        cmd(b, "r coucou");
+        h.assertTrue(got(a, "coucou"), "réponse non reçue");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void staffNonIgnorable(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Sa")), s = TestPlayers.join(h, name("Ss"));
+        TestPlayers.op(s);
+        cmd(a, "ignore " + s.getGameProfile().getName());
+        h.assertTrue(!fr.eriniumgroup.skyzer.essentials.chat.IgnoreService.get(a.server).isIgnoring(a.getUUID(), s.getUUID()), "staff ignoré");
+        h.succeed();
+    }
+
+    // ---- Nick (tâche 11) ----
+
+    @GameTest(template = "empty3x3x3")
+    public static void nickPseudoDUnAutreRefuse(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Na")), b = TestPlayers.join(h, name("Nb"));
+        cmd(a, "nick " + b.getGameProfile().getName().toLowerCase());
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.nick.NickService.get(a.server).rawNick(a.getUUID()).isEmpty(), "pseudo d'un autre accepté");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void nickLibreAccepte(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Nc"));
+        String nick = "Zz" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        cmd(a, "nick " + nick);
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.nick.NickService.get(a.server).rawNick(a.getUUID()).orElse("").equals(nick), "pseudo non enregistré");
+        cmd(a, "nick off");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.nick.NickService.get(a.server).rawNick(a.getUUID()).isEmpty(), "pseudo non retiré");
+        h.succeed();
+    }
 }

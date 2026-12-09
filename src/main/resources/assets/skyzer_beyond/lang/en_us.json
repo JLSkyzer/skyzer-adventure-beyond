@@ -198,5 +198,21 @@
   "skyzer_beyond.essentials.back.none": "Nowhere to go back to.",
   "skyzer_beyond.essentials.rtp.searching": "Looking for a safe spot…",
   "skyzer_beyond.essentials.rtp.failed": "No safe spot found, try again.",
-  "skyzer_beyond.essentials.rtp.dimension": "/rtp is not allowed in this dimension."
+  "skyzer_beyond.essentials.rtp.dimension": "/rtp is not allowed in this dimension.",
+  "skyzer_beyond.essentials.msg.to": "Me → %s: %s",
+  "skyzer_beyond.essentials.msg.from": "%s → me: %s",
+  "skyzer_beyond.essentials.msg.nobody": "Nobody to reply to.",
+  "skyzer_beyond.essentials.msg.unknown": "Unknown player: %s.",
+  "skyzer_beyond.essentials.msg.self": "You cannot ignore yourself.",
+  "skyzer_beyond.essentials.msg.staff": "Staff cannot be ignored.",
+  "skyzer_beyond.essentials.msg.ignored": "You now ignore %s (private messages, teleport requests, trades).",
+  "skyzer_beyond.essentials.msg.unignored": "You no longer ignore %s.",
+  "skyzer_beyond.essentials.msg.ignore_list": "Ignored players: %s",
+  "skyzer_beyond.essentials.msg.ignore_help": "/ignore <player> toggles. Hide public chat from the Social Interactions screen (P key).",
+  "skyzer_beyond.essentials.nick.invalid": "Invalid nickname.",
+  "skyzer_beyond.essentials.nick.invalid_msg": "Invalid nickname: 3 to 16 characters (letters, digits, _), &color codes only if your rank allows it.",
+  "skyzer_beyond.essentials.nick.taken": "That name belongs to another player.",
+  "skyzer_beyond.essentials.nick.set": "Your display name is now %s.",
+  "skyzer_beyond.essentials.nick.cleared": "Display name removed.",
+  "skyzer_beyond.essentials.nick.no_others": "You cannot change another player's nickname."
 }

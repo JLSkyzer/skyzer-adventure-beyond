@@ -198,5 +198,21 @@
   "skyzer_beyond.essentials.back.none": "Aucun lieu où revenir.",
   "skyzer_beyond.essentials.rtp.searching": "Recherche d'un lieu sûr…",
   "skyzer_beyond.essentials.rtp.failed": "Aucun lieu sûr trouvé, réessaie.",
-  "skyzer_beyond.essentials.rtp.dimension": "/rtp n'est pas autorisé dans cette dimension."
+  "skyzer_beyond.essentials.rtp.dimension": "/rtp n'est pas autorisé dans cette dimension.",
+  "skyzer_beyond.essentials.msg.to": "Moi → %s : %s",
+  "skyzer_beyond.essentials.msg.from": "%s → moi : %s",
+  "skyzer_beyond.essentials.msg.nobody": "Personne à qui répondre.",
+  "skyzer_beyond.essentials.msg.unknown": "Joueur inconnu : %s.",
+  "skyzer_beyond.essentials.msg.self": "Tu ne peux pas t'ignorer toi-même.",
+  "skyzer_beyond.essentials.msg.staff": "Le staff ne peut pas être ignoré.",
+  "skyzer_beyond.essentials.msg.ignored": "Tu ignores désormais %s (messages privés, demandes de téléportation, échanges).",
+  "skyzer_beyond.essentials.msg.unignored": "Tu n'ignores plus %s.",
+  "skyzer_beyond.essentials.msg.ignore_list": "Joueurs ignorés : %s",
+  "skyzer_beyond.essentials.msg.ignore_help": "/ignore <joueur> bascule. Le chat public se masque via l'écran Interactions sociales (touche P).",
+  "skyzer_beyond.essentials.nick.invalid": "Pseudo invalide.",
+  "skyzer_beyond.essentials.nick.invalid_msg": "Pseudo invalide : 3 à 16 caractères (lettres, chiffres, _), codes &couleur seulement si ton rang le permet.",
+  "skyzer_beyond.essentials.nick.taken": "Ce pseudo appartient à un autre joueur.",
+  "skyzer_beyond.essentials.nick.set": "Ton pseudo d'affichage est maintenant %s.",
+  "skyzer_beyond.essentials.nick.cleared": "Pseudo d'affichage retiré.",
+  "skyzer_beyond.essentials.nick.no_others": "Tu ne peux pas changer le pseudo d'un autre joueur."
 }

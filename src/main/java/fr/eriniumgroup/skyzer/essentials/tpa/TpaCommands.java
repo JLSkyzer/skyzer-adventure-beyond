@@ -46,6 +46,10 @@ public final class TpaCommands {
             c.getSource().sendFailure(Texts.tr("essentials.tpa.self"));
             return 0;
         }
+        if (fr.eriniumgroup.skyzer.essentials.chat.IgnoreService.get(from.server).isIgnoring(to.getUUID(), from.getUUID()) && !Perms.isStaff(from)) {
+            c.getSource().sendSuccess(() -> Texts.tr("essentials.tpa.sent", to.getGameProfile().getName()), false);
+            return 1;
+        }
         TpaService.request(from, to, here);
         String name = from.getGameProfile().getName();
         MutableComponent msg = Texts.tr(here ? "essentials.tpa.incoming_here" : "essentials.tpa.incoming", name).append(Component.literal(" "))

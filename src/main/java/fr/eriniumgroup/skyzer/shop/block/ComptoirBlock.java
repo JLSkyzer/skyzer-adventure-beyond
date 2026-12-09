@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import fr.eriniumgroup.skyzer.shop.ShopConfig;
+import fr.eriniumgroup.skyzer.shop.ShopPermissions;
 import fr.eriniumgroup.skyzer.shop.ShopService;
+import fr.eriniumgroup.skyzer.shop.web.ShopEditorHandlers;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,6 +105,10 @@ public final class ComptoirBlock extends ProtectedBlock {
             return InteractionResult.FAIL;
         }
         if (!ShopConfig.enabled()) {
+            return InteractionResult.CONSUME;
+        }
+        if (sp.isShiftKeyDown() && ShopPermissions.canEdit(sp)) {
+            ShopEditorHandlers.open(sp, pos);
             return InteractionResult.CONSUME;
         }
         // Remplacé par ComptoirHandlers.open (tâche 6) : état complet de la page à l'ouverture.

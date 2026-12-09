@@ -15,6 +15,11 @@ public final class ShopSetup {
         ShopContent.init();
         ShopPermissions.init();
         declareScreens();
+        fr.eriniumgroup.skyzer.shop.web.ShopEditorHandlers.register();
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent e) ->
+                fr.eriniumgroup.skyzer.shop.command.ShopCommands.register(e.getDispatcher()));
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> fr.eriniumgroup.skyzer.client.shop.ShopClient.init(modBus));
         MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
             if (ShopConfig.enabled()) {
                 // Les exemples sont déjà copiés par DataDir.installDefaults (M0a).

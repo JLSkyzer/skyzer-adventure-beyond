@@ -1,6 +1,10 @@
 package fr.eriniumgroup.skyzer.gametest;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.core.config.DataDir;
+import fr.eriniumgroup.skyzer.shop.web.ShopEditorHandlers;
 import fr.eriniumgroup.skyzer.core.progress.ReputationService;
 import fr.eriniumgroup.skyzer.core.progress.ReputationTiers;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
@@ -37,6 +41,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -415,6 +421,171 @@ public final class ShopGameTests {
         }
         if (!s.purchase(b, cart("fer", 10), new ContainerSink(), OrderChannel.COMPTOIR).ok()) {
             h.fail("le compteur du jour n'a pas été remis");
+        }
+        h.succeed();
+    }
+
+    // --- éditeur du catalogue (tâche 5) : écrit dans config/skyzer_beyond/shop du dossier de lancement, nettoie après lui ---
+
+    private static JsonObject obj(String... kv) {
+        JsonObject o = new JsonObject();
+        for (int i = 0; i < kv.length; i += 2) {
+            o.addProperty(kv[i], kv[i + 1]);
+        }
+        return o;
+    }
+
+    private static String fileText(String name) throws java.io.IOException {
+        Path f = DataDir.of("shop").resolve("articles").resolve(name);
+        return Files.isRegularFile(f) ? Files.readString(f) : "";
+    }
+
+    /** Recharge depuis les fichiers (les autres tests installent des catalogues en mémoire) et exige la catégorie d'exemple. */
+    private static ShopService depuisLesFichiers(GameTestHelper h) {
+        ShopService s = ShopService.get(h.getLevel().getServer());
+        s.reload();
+        if (s.catalog().categories().stream().noneMatch(c -> c.id().equals("materiaux"))) {
+            h.fail("catégorie d'exemple 'materiaux' absente : fichiers d'exemple non installés dans config/skyzer_beyond/shop");
+        }
+        return s;
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void lEditeurEcritLeJsonEtRecharge(GameTestHelper h) throws java.io.IOException {
+        ShopService s = depuisLesFichiers(h);
+        JsonObject p = obj("id", "zz_cuivre", "category", "materiaux", "match", "id", "buy", "2.50", "sell", "1,20", "stock", "340",
+                "limit", "64", "repOrder", "engrenage", "repTier", "2", "order", "5", "nameFr", "Lingot de cuivre", "nameEn", "Copper ingot",
+                "descFr", "Du cuivre.", "descEn", "Copper.");
+        p.addProperty("acceptDamaged", false);
+        try {
+            var r = ShopEditorHandlers.save(UUID.randomUUID(), true, p, new ItemStack(Items.COPPER_INGOT), s);
+            if (!r.ok()) {
+                h.fail("enregistrement refusé : " + r.code());
+            }
+            if (!fileText("materiaux.json").contains("zz_cuivre")) {
+                h.fail("le fichier de la catégorie ne contient pas l'article");
+            }
+            Article a = s.catalog().article("zz_cuivre").orElse(null);
+            if (a == null) {
+                h.fail("article absent du catalogue rechargé");
+                return;
+            }
+            if (!a.item().equals(BuiltInRegistries.ITEM.getKey(Items.COPPER_INGOT)) || a.match() != ItemMatch.ID
+                    || a.buyPrice().orElse(-1) != 250 || a.sellPrice().orElse(-1) != 120 || a.stock().orElse(-1) != 340
+                    || a.dailyLimit().orElse(-1) != 64 || a.order() != 5
+                    || !a.reputation().equals(Optional.of(new RepRequirement(SkyzerOrder.ENGRENAGE, 2)))
+                    || !a.name().resolve("fr_fr").equals("Lingot de cuivre")) {
+                h.fail("champs relus incorrects : " + a);
+            }
+            if (s.remainingStock(a).orElse(-1) != 340) {
+                h.fail("stock restant " + s.remainingStock(a));
+            }
+        } finally {
+            ShopEditorHandlers.delete(true, "zz_cuivre", s);
+        }
+        if (s.catalog().article("zz_cuivre").isPresent() || fileText("materiaux.json").contains("zz_cuivre")) {
+            h.fail("la suppression n'a pas retiré l'article");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void lEditeurRefuseUnNonStaff(GameTestHelper h) throws java.io.IOException {
+        ShopService s = depuisLesFichiers(h);
+        String avant = fileText("materiaux.json");
+        var r = ShopEditorHandlers.save(UUID.randomUUID(), false, obj("id", "zz_pirate", "category", "materiaux", "buy", "1"),
+                new ItemStack(Items.DIRT), s);
+        if (r.ok() || !r.code().equals("not_staff")) {
+            h.fail("un non-staff a pu enregistrer : " + r);
+        }
+        if (!fileText("materiaux.json").equals(avant) || s.catalog().article("zz_pirate").isPresent()) {
+            h.fail("fichier ou catalogue modifié par un non-staff");
+        }
+        if (ShopEditorHandlers.delete(false, "fer", s).ok() || ShopEditorHandlers.saveCategories(false, new JsonArray(), s).ok()) {
+            h.fail("suppression ou catégories acceptées pour un non-staff");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void lEditeurRefuseDesValeursInvalides(GameTestHelper h) throws java.io.IOException {
+        ShopService s = depuisLesFichiers(h);
+        String avant = fileText("materiaux.json");
+        ItemStack t = new ItemStack(Items.DIRT);
+        String[][] cas = {
+                {"prix négatif", "invalid_price", "id", "zz_x", "category", "materiaux", "buy", "-1"},
+                {"prix texte", "invalid_price", "id", "zz_x", "category", "materiaux", "sell", "abc"},
+                {"id avec espace", "invalid_id", "id", "A B", "category", "materiaux"},
+                {"id vide", "invalid_id", "category", "materiaux"},
+                {"catégorie inconnue", "invalid_category", "id", "zz_x", "category", "n_existe_pas"},
+                {"stock négatif", "invalid_number", "id", "zz_x", "category", "materiaux", "stock", "-5"},
+                {"limite nulle", "invalid_number", "id", "zz_x", "category", "materiaux", "limit", "0"},
+                {"palier absurde", "invalid_number", "id", "zz_x", "category", "materiaux", "repOrder", "seve", "repTier", "99"},
+                {"nom trop long", "invalid_text", "id", "zz_x", "category", "materiaux", "nameFr", "x".repeat(65)},
+        };
+        for (String[] c : cas) {
+            String[] kv = java.util.Arrays.copyOfRange(c, 2, c.length);
+            var r = ShopEditorHandlers.save(UUID.randomUUID(), true, obj(kv), t, s);
+            if (r.ok() || !r.code().equals(c[1])) {
+                h.fail(c[0] + " : attendu " + c[1] + ", reçu " + r);
+            }
+        }
+        var sansModele = ShopEditorHandlers.save(UUID.randomUUID(), true, obj("id", "zz_x", "category", "materiaux"), ItemStack.EMPTY, s);
+        if (sansModele.ok() || !sansModele.code().equals("no_template")) {
+            h.fail("nouvel article sans objet modèle : " + sansModele);
+        }
+        if (!fileText("materiaux.json").equals(avant) || s.catalog().article("zz_x").isPresent()) {
+            h.fail("un refus a quand même écrit");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void retirerUneCategorieUtiliseeEstRefuse(GameTestHelper h) throws java.io.IOException {
+        ShopService s = depuisLesFichiers(h);
+        var cats = new JsonArray();
+        for (var c : s.catalog().categories()) {
+            if (!c.id().equals("tech")) {
+                cats.add(obj("id", c.id(), "nameFr", c.name().resolve("fr_fr"), "nameEn", c.name().resolve("en_us"), "icon", c.icon(),
+                        "order", String.valueOf(c.order())));
+            }
+        }
+        var ok = ShopEditorHandlers.save(UUID.randomUUID(), true, obj("id", "zz_tmp", "category", "tech", "buy", "1"), new ItemStack(Items.DIRT), s);
+        if (!ok.ok()) {
+            h.fail("préparation : " + ok);
+        }
+        try {
+            var r = ShopEditorHandlers.saveCategories(true, cats, s);
+            if (r.ok() || !r.code().equals("category_in_use")) {
+                h.fail("retrait d'une catégorie utilisée : " + r);
+            }
+            if (s.catalog().categories().stream().noneMatch(c -> c.id().equals("tech"))) {
+                h.fail("la catégorie 'tech' a disparu malgré le refus");
+            }
+        } finally {
+            ShopEditorHandlers.delete(true, "zz_tmp", s);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void reloadRelitUnFichierEditeALaMain(GameTestHelper h) throws java.io.IOException {
+        ShopService s = depuisLesFichiers(h);
+        Path f = DataDir.of("shop").resolve("articles").resolve("zz_main.json");
+        Files.createDirectories(f.getParent());
+        Files.writeString(f, "[{\"id\":\"zz_main\",\"item\":\"minecraft:stone\",\"category\":\"materiaux\",\"buyPrice\":100}]");
+        try {
+            var server = h.getLevel().getServer();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "skz shop reload");
+            if (s.catalog().article("zz_main").isEmpty()) {
+                h.fail("l'article écrit à la main n'est pas chargé par /skz shop reload");
+            }
+        } finally {
+            Files.deleteIfExists(f);
+            s.reload();
+        }
+        if (s.catalog().article("zz_main").isPresent()) {
+            h.fail("l'article devrait disparaître avec son fichier");
         }
         h.succeed();
     }

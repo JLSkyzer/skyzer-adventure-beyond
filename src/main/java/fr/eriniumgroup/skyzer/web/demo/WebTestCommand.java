@@ -34,6 +34,13 @@ public final class WebTestCommand {
                     WebNet.open(p, WebTestContent.SCREEN, WebTestContent.state(p.getUUID()), null);
                     return 1;
                 })))
+                .then(Commands.literal("hybrid").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    WebNet.openMenu(p, new net.minecraft.world.SimpleMenuProvider((id, inv, pl) -> new WebTestMenu(id, inv),
+                            net.minecraft.network.chat.Component.translatable("container.skyzer_beyond.webtest")),
+                            WebTestMenu::encode, "webtest_hybrid", new com.google.gson.JsonObject(), null);
+                    return 1;
+                }))
                 .then(Commands.literal("unavailable").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     WebSetup.PACKETS.send(p, new S2CWebOpen("webtest_unavailable", "{}", null));

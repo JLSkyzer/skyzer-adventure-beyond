@@ -108,4 +108,51 @@ public final class WebGameTests {
         TestPlayers.leave(p);
         h.succeed();
     }
+
+    @GameTest(template = "empty3x3x3")
+    public static void lesZonesCouvrentToutesLesCases(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, "WebZones");
+        var menu = new fr.eriniumgroup.skyzer.web.demo.WebTestMenu(0, p.getInventory());
+        var uncovered = fr.eriniumgroup.skyzer.web.HybridMenus.uncoveredSlots(menu);
+        TestPlayers.leave(p);
+        if (!uncovered.isEmpty()) {
+            h.fail(uncovered.size() + " case(s) hors de toute zone");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void fermerLeMenuRendLesObjets(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, "WebTampon");
+        var menu = new fr.eriniumgroup.skyzer.web.demo.WebTestMenu(0, p.getInventory());
+        menu.buffer().setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+        menu.removed(p);
+        int diamonds = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            var st = p.getInventory().getItem(i);
+            if (st.is(net.minecraft.world.item.Items.DIAMOND)) {
+                diamonds += st.getCount();
+            }
+        }
+        boolean emptyBuffer = menu.buffer().isEmpty();
+        TestPlayers.leave(p);
+        if (diamonds != 5 || !emptyBuffer) {
+            h.fail("diamants rendus : " + diamonds + ", tampon vide : " + emptyBuffer);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void echoRefuseUnTexteTropLong(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, "WebEcho");
+        WebNet.open(p, WebScreens.WEBTEST, new JsonObject(), null);
+        WebActionRouter.dispatch(p, new C2SWebAction(WebScreens.WEBTEST, "echo", "{\"text\":\"ok\"}"));
+        WebActionRouter.dispatch(p, new C2SWebAction(WebScreens.WEBTEST, "echo", "{\"text\":\"" + "x".repeat(257) + "\"}"));
+        String last = fr.eriniumgroup.skyzer.web.demo.WebTestContent.state(p.getUUID()).get("lastEcho").getAsString();
+        TestPlayers.leave(p);
+        if (!last.equals("ok")) {
+            h.fail("lastEcho = « " + last + " » (attendu ok : le texte de 257 caractères doit être refusé)");
+        }
+        h.succeed();
+    }
 }

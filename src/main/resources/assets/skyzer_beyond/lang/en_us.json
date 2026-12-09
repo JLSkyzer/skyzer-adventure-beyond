@@ -46,5 +46,8 @@
   "skyzer_beyond.web.webtest.counter": "Counter:",
   "skyzer_beyond.web.webtest.hostile": "Hostile name:",
   "skyzer_beyond.web.webtest.selftest": "Self-test:",
-  "skyzer_beyond.web.webtest.server_title": "Title sent by the server"
+  "skyzer_beyond.web.webtest.server_title": "Title sent by the server",
+  "skyzer_beyond.web.webtest_hybrid.title": "Hybrid test",
+  "skyzer_beyond.web.webtest_hybrid.buffer": "3 × 3 buffer: real slots",
+  "container.skyzer_beyond.webtest": "Hybrid test"
 }

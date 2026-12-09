@@ -18,6 +18,8 @@ public final class ClientWebSetup {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.web.demo.WebTestMenu.TYPE.get(),
+                    fr.eriniumgroup.skyzer.client.web.demo.WebTestHybridScreen::new);
             WebSetup.setClientSink(new ClientWebPackets());
             ClientSettings.register("web.scale", WebClientConfig.SCALE, 0.5, 2.0, 0.05, "skyzer_beyond.web.settings.option.scale");
         }));

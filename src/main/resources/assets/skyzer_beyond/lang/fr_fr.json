@@ -46,5 +46,8 @@
   "skyzer_beyond.web.webtest.counter": "Compteur :",
   "skyzer_beyond.web.webtest.hostile": "Nom hostile :",
   "skyzer_beyond.web.webtest.selftest": "Autotest :",
-  "skyzer_beyond.web.webtest.server_title": "Titre envoyé par le serveur"
+  "skyzer_beyond.web.webtest.server_title": "Titre envoyé par le serveur",
+  "skyzer_beyond.web.webtest_hybrid.title": "Essai hybride",
+  "skyzer_beyond.web.webtest_hybrid.buffer": "Tampon 3 × 3 : de vraies cases",
+  "container.skyzer_beyond.webtest": "Essai hybride"
 }

@@ -1,0 +1,21 @@
+{
+  "title": "Welcome to the Threshold of the Awakened",
+  "sections": [
+    {
+      "id": "rules",
+      "title": "Server rules",
+      "body": "Respect other players. No cheating or bug exploitation. The spawn is protected: no building, no fighting. Staff has the last word."
+    },
+    {
+      "id": "guide",
+      "title": "Beginner's guide",
+      "body": "1. Open the map with the M key.\\n2. Claim your starter kit at the Display.\\n3. Travel through the Arch to a destination.\\n4. Deposit and withdraw your Shards at the Terminals.\\n5. Read the Rumor Board at the tavern."
+    },
+    {
+      "id": "act1",
+      "title": "Act I: The Awakening of the Sap",
+      "body": "The Sap awakens beneath the world. Explore, find the ruins, and discover what hides inside."
+    }
+  ],
+  "links": []
+}

@@ -15,10 +15,15 @@ public final class SpawnEntities {
             () -> EntityType.Builder.of(SpawnSentinel::new, MobCategory.MISC).sized(2.4f, 12f).clientTrackingRange(16).fireImmune()
                     .build("skyzer_beyond:sentinelle"));
 
+    public static final RegistryObject<EntityType<fr.eriniumgroup.skyzer.spawn.tavern.Aubergiste>> AUBERGISTE = ModRegistries.ENTITY_TYPES.register("aubergiste",
+            () -> EntityType.Builder.of(fr.eriniumgroup.skyzer.spawn.tavern.Aubergiste::new, MobCategory.MISC).sized(0.7f, 1.9f).clientTrackingRange(10)
+                    .build("skyzer_beyond:aubergiste"));
+
     private SpawnEntities() {}
 
     public static void init(IEventBus modBus) {
         modBus.addListener((EntityAttributeCreationEvent e) -> e.put(SENTINELLE.get(), SpawnSentinel.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(AUBERGISTE.get(), fr.eriniumgroup.skyzer.spawn.tavern.Aubergiste.attributes().build()));
         MinecraftForge.EVENT_BUS.register(SpawnSentinel.class);
     }
 }

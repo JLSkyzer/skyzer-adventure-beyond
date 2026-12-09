@@ -1,0 +1,40 @@
+{
+ "textures": {
+  "all": "skyzer_beyond:block/enseigne_taverne",
+  "particle": "skyzer_beyond:block/enseigne_taverne"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    4,
+    13
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#all"
+    },
+    "south": {
+     "texture": "#all"
+    },
+    "east": {
+     "texture": "#all"
+    },
+    "west": {
+     "texture": "#all"
+    },
+    "up": {
+     "texture": "#all"
+    },
+    "down": {
+     "texture": "#all"
+    }
+   }
+  }
+ ]
+}

@@ -1,2 +1,6 @@
 LISEZMOI.txt
 kits/depart.json
+taverne.json
+taverne/rumeurs_lore.json
+accueil/accueil.fr_fr.json
+accueil/accueil.en_us.json

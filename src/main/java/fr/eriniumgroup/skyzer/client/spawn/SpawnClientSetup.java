@@ -18,5 +18,7 @@ public final class SpawnClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(SpawnEntities.SENTINELLE.get(), SpawnSentinelRenderer::new);
         e.registerBlockEntityRenderer(fr.eriniumgroup.skyzer.spawn.SpawnBlocks.PANTHEON_BE.get(), PantheonRenderer::new);
+        e.registerBlockEntityRenderer(fr.eriniumgroup.skyzer.spawn.SpawnBlocks.PRESENTOIR_BE.get(), PresentoirKitsRenderer::new);
+        e.registerEntityRenderer(fr.eriniumgroup.skyzer.spawn.entity.SpawnEntities.AUBERGISTE.get(), AubergisteRenderer::new);
     }
 }

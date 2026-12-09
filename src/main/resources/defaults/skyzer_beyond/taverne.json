@@ -1,0 +1,51 @@
+{
+  "entries": [
+    {
+      "id": "pain_auberge",
+      "name": {
+        "fr_fr": "Pain de l'auberge",
+        "en_us": "Inn bread"
+      },
+      "kind": "meal",
+      "priceCents": 150,
+      "nutrition": 5,
+      "saturation": 0.6
+    },
+    {
+      "id": "biere_ambree",
+      "name": {
+        "fr_fr": "Bière ambrée",
+        "en_us": "Amber ale"
+      },
+      "kind": "drink",
+      "priceCents": 350,
+      "nutrition": 1,
+      "saturation": 0.1,
+      "effects": [
+        {
+          "effect": "minecraft:speed",
+          "amplifier": 0,
+          "durationTicks": 600
+        }
+      ]
+    },
+    {
+      "id": "infusion_seve",
+      "name": {
+        "fr_fr": "Infusion de Sève",
+        "en_us": "Sap infusion"
+      },
+      "kind": "drink",
+      "priceCents": 500,
+      "nutrition": 1,
+      "saturation": 0.1,
+      "effects": [
+        {
+          "effect": "minecraft:regeneration",
+          "amplifier": 0,
+          "durationTicks": 400
+        }
+      ]
+    }
+  ]
+}

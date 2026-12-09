@@ -1,0 +1,21 @@
+{
+  "title": "Bienvenue au Seuil des Éveillés",
+  "sections": [
+    {
+      "id": "rules",
+      "title": "Règles du serveur",
+      "body": "Respectez les autres joueurs. Pas de triche, pas d'exploitation de bogues. Le spawn est protégé : ni construction ni combat. Le staff a le dernier mot."
+    },
+    {
+      "id": "guide",
+      "title": "Guide du débutant",
+      "body": "1. Ouvrez la carte avec la touche M.\\n2. Récupérez le kit de départ au Présentoir.\\n3. Voyagez par l'Arche jusqu'à une destination.\\n4. Déposez et retirez vos Éclats aux Bornes.\\n5. Lisez le Tableau des rumeurs à la taverne."
+    },
+    {
+      "id": "act1",
+      "title": "Acte I : L'Éveil de la Sève",
+      "body": "La Sève s'éveille sous le monde. Explorez, trouvez les ruines, et découvrez ce qui s'y cache."
+    }
+  ],
+  "links": []
+}

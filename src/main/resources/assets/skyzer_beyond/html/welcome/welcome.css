@@ -1,0 +1,7 @@
+#root { width: min(620px, 92vw); }
+.sec { margin-bottom: 18px; }
+.sec h2 { font-family: var(--title-font); font-size: 15px; letter-spacing: .08em; color: var(--text-bright); margin: 0 0 6px; }
+.sec p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text); white-space: pre-line; }
+#links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#actions { display: flex; justify-content: center; margin-top: 14px; }
+textarea { width: 100%; min-height: 80px; background: rgba(22, 27, 34, .8); color: var(--text-bright); border: 1px solid var(--border); font: inherit; }

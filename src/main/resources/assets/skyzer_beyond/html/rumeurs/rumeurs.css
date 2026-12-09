@@ -1,0 +1,6 @@
+#root { width: min(580px, 92vw); }
+.rumor { padding: 12px 14px; margin-bottom: 10px; background: rgba(22, 27, 34, .8); border: 1px solid var(--border); }
+.rumor .tx { color: var(--text-bright); line-height: 1.55; }
+.rumor .pr { margin-top: 8px; color: #fbbf24; }
+.rumor .kit-btn { margin-top: 8px; }
+#empty { text-align: center; color: var(--text); padding: 28px 0; letter-spacing: .04em; }

@@ -153,6 +153,8 @@
         document.body.appendChild(e);
       }
       e.style.left = z.x + 'px'; e.style.top = z.y + 'px'; e.style.width = z.w + 'px'; e.style.height = z.h + 'px';
+      var c = (lastLayout.cell || 18) + 'px ' + (lastLayout.cell || 18) + 'px';
+      e.style.backgroundSize = c + ', ' + c + ', auto';
     });
     document.querySelectorAll('.kit-zone').forEach(function (e) {
       if (!seen[e.getAttribute('data-zone')]) { e.remove(); }

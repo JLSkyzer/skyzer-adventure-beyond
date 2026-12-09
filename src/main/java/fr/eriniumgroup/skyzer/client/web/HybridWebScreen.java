@@ -82,10 +82,11 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         int leftSpace = leftPos - gap - margin, rightSpace = width - (leftPos + imageWidth + gap) - margin;
         boolean left = leftSpace >= w0 * 0.75 || leftSpace >= rightSpace;
         int space = Math.max(40, left ? leftSpace : rightSpace);
-        double zoom = Math.min(1.0, space / (double) w0);
+        int y0 = Math.max(margin, topPos + 8);
+        double zoom = Math.min(Math.min(1.0, space / (double) w0), (height - y0 - 34) / 205.0);
         int w = (int) Math.round(w0 * zoom);
         int x = left ? leftPos - gap - w : leftPos + imageWidth + gap;
-        int y = Math.max(margin, topPos + 8);
+        int y = y0;
         int h = Math.min(height - y - margin, (int) Math.round((imageHeight + 40) * zoom));
         return new Side(new net.minecraft.client.renderer.Rect2i(x, y, w, h), zoom);
     }
@@ -112,6 +113,7 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         gui.addProperty("w", width * k);
         gui.addProperty("h", height * k);
         JsonObject l = new JsonObject();
+        l.addProperty("cell", 18 * k);
         l.add("gui", gui);
         l.add("panel", panel);
         l.add("zones", zones);

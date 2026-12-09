@@ -14,9 +14,10 @@
     panel.style.width = l.panel.w + 'px'; panel.style.height = l.panel.h + 'px';
     var z = (l.zones || []).filter(function (q) { return q.id === 'deposit'; })[0];
     if (z) {
-      var zx = z.x - l.panel.x, zy = z.y - l.panel.y;
-      $('dropLabel').style.left = (zx - 70) + 'px'; $('dropLabel').style.top = (zy + 12) + 'px';
-      $('depositAll').style.left = (zx + 22) + 'px'; $('depositAll').style.top = (zy + 1) + 'px';
+      var zx = z.x - l.panel.x, zy = z.y - l.panel.y, c = l.cell || 18, g = c * 0.22;
+      var dl = $('dropLabel'), da = $('depositAll');
+      dl.style.height = c + 'px'; dl.style.top = zy + 'px'; dl.style.left = (zx - g - 64) + 'px';
+      da.style.height = c + 'px'; da.style.top = zy + 'px'; da.style.left = (zx + c + g) + 'px';
     }
     if (l.side) {
       var zm = l.side.zoom || 1;

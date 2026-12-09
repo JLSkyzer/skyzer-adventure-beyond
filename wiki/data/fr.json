@@ -1,0 +1,205 @@
+{
+ "ui": {
+  "site": "Skyzer Adventure Beyond · Wiki",
+  "home": "Accueil",
+  "skip": "Aller au contenu",
+  "shotTodo": "Capture à prendre",
+  "stuck": "Si ça bloque",
+  "staff": "Pour le staff",
+  "next": "Ensuite",
+  "status": {
+   "live": "En jeu",
+   "wip": "En cours",
+   "plan": "Prévu"
+  },
+  "foot": "Wiki du mod Skyzer Adventure Beyond, réservé au modpack Skyzer Adventure V2. Prévu : décidé, pas encore en jeu."
+ },
+ "home": {
+  "title": "Skyzer Adventure Beyond",
+  "lead": "Le mod du serveur Skyzer Adventure V2 : connexion, monnaie, échanges, contrats et écrans web dans le jeu. Ce wiki montre ce qui existe, image à l'appui, et ce qui est prévu.",
+  "want": "Qu'est-ce que tu veux comprendre ?"
+ },
+ "articles": [
+  {
+   "id": "blocs-proteges",
+   "group": "Bases",
+   "status": "live",
+   "title": "Les blocs du mod sont protégés",
+   "lead": "Seul le propriétaire d'un bloc du mod, ou le staff, peut le démonter. Les autres ne peuvent pas le casser.",
+   "chips": [
+    "Propriétaire",
+    "Staff"
+   ],
+   "blocks": [
+    {
+     "k": "hero",
+     "src": "media/bloc-protege.png",
+     "alt": "",
+     "caption": "Un bloc protégé de test dans le monde (capture du film de validation)."
+    },
+    {
+     "k": "h2",
+     "t": "Démonter son bloc"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Vise le bloc",
+       "d": "Le bloc doit être à ta portée normale.",
+       "you": true
+      },
+      {
+       "t": "Accroupis-toi",
+       "d": "Maintiens la touche d'accroupissement."
+      },
+      {
+       "t": "Clic gauche",
+       "d": "Le bloc est démonté et tu le récupères. Message : « Bloc démonté. »"
+      }
+     ]
+    },
+    {
+     "k": "states",
+     "items": [
+      {
+       "t": "Tu es le propriétaire",
+       "d": "Accroupi + clic gauche : le bloc est démonté.",
+       "kind": "ok"
+      },
+      {
+       "t": "Tu es du staff",
+       "d": "Même geste, sur n'importe quel bloc du mod.",
+       "kind": "ok"
+      },
+      {
+       "t": "Tu es un autre joueur",
+       "d": "Le bloc résiste et un message te le dit.",
+       "kind": "bad"
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Seul son propriétaire ou le staff peut démonter ce bloc.",
+       "cause": "Tu n'es ni le propriétaire ni du staff. Demande au propriétaire de le démonter."
+      }
+     ]
+    }
+   ],
+   "staff": "Vérifié par le GameTest et le film `videos/m0a.mp4` du dépôt (17 étapes). Le clic maintenu ne génère qu'un événement CLIENT_HOLD côté Forge : le client en tient compte."
+  },
+  {
+   "id": "ecrans-web",
+   "group": "Bases",
+   "status": "wip",
+   "title": "Les écrans sont des pages web dans le jeu",
+   "lead": "Les interfaces du mod s'affichent par le navigateur intégré MCEF. Le serveur décide, la page demande.",
+   "chips": [
+    "MCEF",
+    "Serveur d'abord"
+   ],
+   "blocks": [
+    {
+     "k": "hero",
+     "todo": "écran de démonstration /skz webtest"
+    },
+    {
+     "k": "h2",
+     "t": "Ce que ça change pour toi"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un écran s'ouvre",
+       "d": "Il couvre la fenêtre ; le jeu n'est jamais mis en pause.",
+       "you": true
+      },
+      {
+       "t": "Tu cliques, tu tapes",
+       "d": "La page envoie une demande au serveur ; seul le serveur change quelque chose."
+      },
+      {
+       "t": "Échap ferme",
+       "d": "La page est fermée avec l'écran, rien ne tourne en arrière-plan."
+      }
+     ]
+    },
+    {
+     "k": "states",
+     "items": [
+      {
+       "t": "Navigateur présent",
+       "d": "La page s'affiche à la direction artistique du pack.",
+       "kind": "ok"
+      },
+      {
+       "t": "Navigateur absent",
+       "d": "Un message natif l'explique, avec un bouton Retour (ou Se déconnecter au login).",
+       "kind": "bad"
+      }
+     ]
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "20 / s",
+       "l": "actions de page acceptées au plus"
+      },
+      {
+       "v": "× 1.0",
+       "l": "échelle des pages (réglable 0,5 à 2)"
+      }
+     ]
+    }
+   ],
+   "staff": "Réglages client dans `skyzer_beyond-client.toml` : `web.enabled`, `web.scale`. Les pages sont locales (`mod://skyzer_beyond/`), sans accès réseau."
+  },
+  {
+   "id": "feuille-de-route",
+   "group": "À venir",
+   "status": "plan",
+   "title": "Ce qui arrive",
+   "lead": "Le contenu décidé dans le cahier des charges, livré jalon après jalon. Chaque ligne devient un article avec captures quand elle est en jeu.",
+   "blocks": [
+    {
+     "k": "planned",
+     "items": [
+      {
+       "t": "Sceau",
+       "d": "Connexion et mot de passe sur serveur hors ligne."
+      },
+      {
+       "t": "Éclats ⟡",
+       "d": "La monnaie du serveur et les Bornes du Réseau."
+      },
+      {
+       "t": "Comptoir",
+       "d": "La boutique de l'administration."
+      },
+      {
+       "t": "Messagers",
+       "d": "Des drones qui livrent colis et courrier."
+      },
+      {
+       "t": "Échanges",
+       "d": "Échanges entre joueurs, étals, ordres d'achat."
+      },
+      {
+       "t": "Chroniques",
+       "d": "Les quêtes principales."
+      },
+      {
+       "t": "Contrats",
+       "d": "Missions et réputation des trois Ordres."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

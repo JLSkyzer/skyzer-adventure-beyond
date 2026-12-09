@@ -74,3 +74,13 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 6. un seul mixin (`slow_login`), aucun access transformer : oui.
 Tâches 8B, 9B, 10B : sans objet (A retenue).
 Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 4-7 restants : pseudo en double, casse, limite IP, grep du mot de passe, solo/LAN), 13 (mesures), 14.
+
+## Points ouverts (2026-12-09, après M0b / M1)
+- **Icônes d'objets de la page web (M0b)** : `ItemIcons.render` rend 0 pixel non transparent (journal DEBUG « icône rendue : 0 pixels ») malgré
+  projection/pile de matrices/états GL posés ; les cases de la démonstration restent vides. À résoudre avant M3 (Comptoir) : essayer le rendu
+  dans le framebuffer principal puis lecture, ou `Screenshot.takeScreenshot` sur la cible.
+- **Film** : au premier lancement la connexion peut se bloquer 30 s (« Failed to connect ») ; `film.ps1` relance le client une fois.
+- **M0b** : essais D2 (temps d'ouverture), D3 (AZERTY/keyCode), shaders Embeddium + Oculus (critères 37-40), mesures §17 : restent à faire.
+- **M1** : critères §18 n° 4, 5 (second client même pseudo / casse / limite IP) couverts par les tests unitaires de `SceauGate`, pas encore en jeu
+  à deux clients ; n° 7 solo/LAN : les GameTests (connexion mémoire) montrent `activeFor = false`, pas encore un vrai monde solo ;
+  tâche 13 (mesures < 300 ms) non faite ; `command_mapping.json` d'Erinium : ajouter `"sceau": "skyzer_beyond"` côté pack.

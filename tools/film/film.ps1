@@ -88,11 +88,22 @@ if (-not $pret) {
 Write-Host "[film] serveur prêt"
 
 # 3. Client automate.
-$cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$racine\gradlew.bat`" runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1`"" `
-    -WorkingDirectory $racine -PassThru -WindowStyle Minimized
-if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
-    Write-Host "[film] ÉCHEC : le client n'a pas fini en $AttenteClientSec s (arrêt de ce lancement-ci seulement)"
-    Stop-Process -Id $cli.Id -Force -ErrorAction SilentlyContinue
+for ($essai = 1; $essai -le 2; $essai++) {
+    $cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$racine\gradlew.bat`" runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1`"" `
+        -WorkingDirectory $racine -PassThru -WindowStyle Minimized
+    if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
+        Write-Host "[film] ÉCHEC : le client n'a pas fini en $AttenteClientSec s (arrêt de ce lancement-ci seulement)"
+        Stop-Process -Id $cli.Id -Force -ErrorAction SilentlyContinue
+        break
+    }
+    # Blocage connu de la connexion au premier lancement (30 s sans réponse) : un second passage suffit.
+    $b = Join-Path $racine ("run-film" + [char]92 + "film-$Jalon" + [char]92 + "termine.json")
+    if ($essai -eq 1 -and (Test-Path $b) -and ((Get-Content $b -Raw) -match 'Failed to connect')) {
+        Write-Host '[film] connexion bloquée au premier passage : nouveau passage du client'
+        Remove-Item $b -Force
+        continue
+    }
+    break
 }
 
 # 4. Arrêt propre du serveur.

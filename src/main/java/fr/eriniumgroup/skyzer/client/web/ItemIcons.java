@@ -124,6 +124,10 @@ public final class ItemIcons {
             target.bindWrite(true);
             target.setClearColor(0f, 0f, 0f, 0f);
             target.clear(Minecraft.ON_OSX);
+            RenderSystem.enableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
             RenderSystem.backupProjectionMatrix();
             RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, 16, 16, 0, 1000, 3000), VertexSorting.ORTHOGRAPHIC_Z);
             var pose = RenderSystem.getModelViewStack();
@@ -134,10 +138,20 @@ public final class ItemIcons {
             GuiGraphics g = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
             g.renderItem(stack, 0, 0);
             g.flush();
+            com.mojang.blaze3d.platform.GlStateManager._getError();
             try (NativeImage image = new NativeImage(SIZE, SIZE, false)) {
                 RenderSystem.bindTexture(target.getColorTextureId());
                 image.downloadTexture(0, false);
                 image.flipY();
+                int opaque = 0;
+                for (int yy = 0; yy < SIZE; yy++) {
+                    for (int xx = 0; xx < SIZE; xx++) {
+                        if ((image.getPixelRGBA(xx, yy) >>> 24) != 0) {
+                            opaque++;
+                        }
+                    }
+                }
+                LOG.debug("[web] icône rendue : {} pixels non transparents", opaque);
                 return image.asByteArray();
             } finally {
                 pose.popPose();

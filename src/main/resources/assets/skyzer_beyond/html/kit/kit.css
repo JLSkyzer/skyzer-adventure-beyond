@@ -49,3 +49,18 @@ body { width: 100vw; height: 100vh; position: relative; }
 
 /* Zone de cases réelles (écrans hybrides) : le jeu dessine les cases, la page laisse le cadre transparent. */
 .kit-zone { position: absolute; border: 1px solid rgba(201, 133, 10, .25); background: transparent; pointer-events: none; }
+
+/* ---- Pages pures : espace de conception 960 x 540, aération, défilement discret ---- */
+::-webkit-scrollbar { width: 6px; height: 0; background: transparent; }
+::-webkit-scrollbar-thumb { background: #263042; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+.kit-page { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+  width: min(560px, 90vw); max-height: 84vh; padding: 28px 32px 30px; overflow: hidden; }
+.kit-page .kit-title { font-size: 18px; letter-spacing: .24em; margin: 0 0 22px; padding-bottom: 14px; }
+.kit-page .scroll { overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 4px; }
+.kit-page .stack { display: flex; flex-direction: column; gap: 14px; }
+.kit-page .empty { text-align: center; color: var(--text); padding: 36px 0 28px; letter-spacing: .04em; }
+.kit-btn { padding: 8px 20px; font-size: 13px; }
+.kit-card { padding: 16px 18px; border-radius: 0; }

@@ -16,7 +16,7 @@
     return Kit.el.apply(null, ['div', { 'class': 'card' }].concat(parts));
   }
 
-  Kit.onInit(function (init) {
+  Kit.onState(function (init) {
     while (grid.firstChild) { grid.removeChild(grid.firstChild); }
     var list = init.warps || [];
     if (!list.length) { grid.appendChild(Kit.el('div', { id: 'empty', text: Kit.t('essentials.warps.empty') })); return; }

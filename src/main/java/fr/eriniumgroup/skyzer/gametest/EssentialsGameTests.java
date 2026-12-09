@@ -725,4 +725,16 @@ public final class EssentialsGameTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty3x3x3")
+    public static void warpCreeVisibleDansLEcran(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Wv"));
+        TestPlayers.op(a);
+        String n = "vis" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        cmd(a, "setwarp " + n + " 10");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.warp.WarpService.get().get(n).isPresent(), "warp non créé");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.warp.WarpService.get().visibleTo(a).stream().anyMatch(w -> w.name().equals(n)), "warp invisible pour le joueur");
+        fr.eriniumgroup.skyzer.essentials.warp.WarpService.get().remove(n);
+        h.succeed();
+    }
 }

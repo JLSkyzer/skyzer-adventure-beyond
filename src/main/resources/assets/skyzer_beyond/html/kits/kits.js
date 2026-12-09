@@ -20,6 +20,6 @@
     if (!kits.length) { list.appendChild(Kit.el('div', { id: 'empty', text: Kit.t('essentials.kits.empty') })); return; }
     kits.forEach(function (k) { list.appendChild(row(k)); });
   }
-  Kit.onInit(render);
+
   Kit.onState(render);
 })();

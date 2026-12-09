@@ -3,7 +3,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var panel = $('panel');
 
-  Kit.onInit(function (init) {
+  Kit.onState(function (init) {
     $('title').textContent = init.name || '';
     $('stats').textContent = Kit.t('essentials.invsee.stats', init.health, init.food);
     $('ro').hidden = !!init.modify;

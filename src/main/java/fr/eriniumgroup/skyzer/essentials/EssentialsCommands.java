@@ -14,6 +14,11 @@ public final class EssentialsCommands {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void register(RegisterCommandsEvent e) {
-        // Les sous-paquets branchent ici leurs XxxCommands.register(e.getDispatcher(), e.getBuildContext()).
+        if (!EssentialsConfig.ENABLED.get()) {
+            return;
+        }
+        var d = e.getDispatcher();
+        fr.eriniumgroup.skyzer.essentials.home.HomeCommands.register(d);
+        // Les autres sous-paquets branchent ici leur register.
     }
 }

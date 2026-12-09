@@ -156,5 +156,21 @@
   "skyzer_beyond.economy.reward.to_mail": "Ton inventaire est plein : le reste de ta récompense t'attend au courrier.",
   "skyzer_beyond.economy.reward.loot": "Butin (%s tirages)",
   "skyzer_beyond.economy.reward.xp": "%s points et %s niveaux d'expérience",
-  "skyzer_beyond.economy.reward.command": "Récompense spéciale"
+  "skyzer_beyond.economy.reward.command": "Récompense spéciale",
+  "skyzer_beyond.essentials.teleport.already_pending": "Une téléportation est déjà en cours.",
+  "skyzer_beyond.essentials.teleport.cooldown": "Patiente encore %s s avant de réutiliser cette commande.",
+  "skyzer_beyond.essentials.teleport.cancelled_move": "Téléportation annulée : tu as bougé.",
+  "skyzer_beyond.essentials.teleport.cancelled_damage": "Téléportation annulée : tu as subi des dégâts.",
+  "skyzer_beyond.essentials.teleport.countdown": "Téléportation dans %s s, ne bouge pas.",
+  "skyzer_beyond.essentials.teleport.world_missing": "Ce monde n'existe plus.",
+  "skyzer_beyond.essentials.home.none": "Tu n'as aucun home. Utilise /sethome.",
+  "skyzer_beyond.essentials.home.choose": "Plusieurs homes : précise lequel (/homes).",
+  "skyzer_beyond.essentials.home.unknown": "Home inconnu : %s.",
+  "skyzer_beyond.essentials.home.world_missing": "Le monde du home %s n'existe plus ; le home est conservé.",
+  "skyzer_beyond.essentials.home.bad_name": "Nom invalide (a-z, 0-9, _ ; 16 caractères au plus).",
+  "skyzer_beyond.essentials.home.limit": "Limite atteinte : %s homes au maximum.",
+  "skyzer_beyond.essentials.home.created": "Home %s créé.",
+  "skyzer_beyond.essentials.home.replaced": "Home %s déplacé.",
+  "skyzer_beyond.essentials.home.deleted": "Home %s supprimé.",
+  "skyzer_beyond.essentials.home.list": "Tes homes (%s/%s) :"
 }

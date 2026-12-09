@@ -156,5 +156,21 @@
   "skyzer_beyond.economy.reward.to_mail": "Your inventory is full: the rest of your reward is waiting in your mail.",
   "skyzer_beyond.economy.reward.loot": "Loot (%s rolls)",
   "skyzer_beyond.economy.reward.xp": "%s experience points and %s levels",
-  "skyzer_beyond.economy.reward.command": "Special reward"
+  "skyzer_beyond.economy.reward.command": "Special reward",
+  "skyzer_beyond.essentials.teleport.already_pending": "A teleport is already in progress.",
+  "skyzer_beyond.essentials.teleport.cooldown": "Wait %s more s before using this command again.",
+  "skyzer_beyond.essentials.teleport.cancelled_move": "Teleport cancelled: you moved.",
+  "skyzer_beyond.essentials.teleport.cancelled_damage": "Teleport cancelled: you took damage.",
+  "skyzer_beyond.essentials.teleport.countdown": "Teleporting in %s s, stand still.",
+  "skyzer_beyond.essentials.teleport.world_missing": "That world no longer exists.",
+  "skyzer_beyond.essentials.home.none": "You have no home. Use /sethome.",
+  "skyzer_beyond.essentials.home.choose": "Several homes: say which one (/homes).",
+  "skyzer_beyond.essentials.home.unknown": "Unknown home: %s.",
+  "skyzer_beyond.essentials.home.world_missing": "The world of home %s no longer exists; the home is kept.",
+  "skyzer_beyond.essentials.home.bad_name": "Invalid name (a-z, 0-9, _ ; 16 characters at most).",
+  "skyzer_beyond.essentials.home.limit": "Limit reached: %s homes at most.",
+  "skyzer_beyond.essentials.home.created": "Home %s created.",
+  "skyzer_beyond.essentials.home.replaced": "Home %s moved.",
+  "skyzer_beyond.essentials.home.deleted": "Home %s deleted.",
+  "skyzer_beyond.essentials.home.list": "Your homes (%s/%s):"
 }

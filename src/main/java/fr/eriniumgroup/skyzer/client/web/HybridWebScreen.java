@@ -85,7 +85,7 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         double zoom = Math.min(1.0, space / (double) w0);
         int w = (int) Math.round(w0 * zoom);
         int x = left ? leftPos - gap - w : leftPos + imageWidth + gap;
-        int y = Math.max(margin, topPos - 10);
+        int y = Math.max(margin, topPos + 8);
         int h = Math.min(height - y - margin, (int) Math.round((imageHeight + 40) * zoom));
         return new Side(new net.minecraft.client.renderer.Rect2i(x, y, w, h), zoom);
     }

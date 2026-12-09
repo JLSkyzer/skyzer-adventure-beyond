@@ -31,6 +31,12 @@ class IsolationTest {
     @Test
     void mcefNestNommeQueDansClientWebMcef() throws IOException {
         assertAucune("com/cinemamod/", RACINE + "client/web/mcef/");
+        assertAucune("org/cef/", RACINE + "client/web/mcef/");
+    }
+
+    @Test
+    void clientWebMcefNestNommeQueDepuisClient() throws IOException {
+        assertAucune(RACINE + "client/web/mcef/", RACINE + "client/");
     }
 
     @Test

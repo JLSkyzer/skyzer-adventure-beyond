@@ -1,0 +1,35 @@
+package fr.eriniumgroup.skyzer.client.web.mcef;
+
+import com.cinemamod.mcef.ModScheme;
+import fr.eriniumgroup.skyzer.client.web.WebPages;
+import org.cef.browser.CefBrowser;
+import org.cef.browser.CefFrame;
+import org.cef.callback.CefSchemeHandlerFactory;
+import org.cef.handler.CefResourceHandler;
+import org.cef.network.CefRequest;
+
+/**
+ * Fabrique du schéma {@code mod://} (D1) : sert le domaine {@code skyzer_beyond} (pages, icônes, avatars) et délègue
+ * tout autre domaine à {@link ModScheme} de MCEF, pour que WebDisplays et les autres mods gardent leur comportement.
+ */
+final class SkyzerSchemeFactory implements CefSchemeHandlerFactory {
+
+    @Override
+    public CefResourceHandler create(CefBrowser browser, CefFrame frame, String schemeName, CefRequest request) {
+        String url = request.getURL();
+        if (url != null && url.startsWith(WebPages.BASE)) {
+            return WebPages.route(url).map(SkyzerSchemeFactory::handlerFor).orElse(null);
+        }
+        return new ModScheme(url);
+    }
+
+    private static CefResourceHandler handlerFor(WebPages.Route route) {
+        if (route instanceof WebPages.Page p) {
+            return new ClasspathResourceHandler(p.resourcePath());
+        }
+        if (route instanceof WebPages.Icon i) {
+            return new IconResourceHandler(i);
+        }
+        return new AvatarResourceHandler((WebPages.Avatar) route);
+    }
+}

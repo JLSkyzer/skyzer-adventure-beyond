@@ -1,5 +1,12 @@
 [
  {
+  "bloc": "skyzer_beyond:pylone",
+  "x": 0,
+  "y": 3,
+  "z": 0,
+  "note": "Pylône actif : cœur du bloc multiple, la flèche y = 3..43 est son décor"
+ },
+ {
   "bloc": "skyzer_beyond:plaque_ordre",
   "x": 8,
   "y": 2,
@@ -61,132 +68,6 @@
   "y": 1,
   "z": -37,
   "note": "Borne du Réseau (ATM)"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -48,
-  "y": 1,
-  "z": -23,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -48,
-  "y": 1,
-  "z": -15,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -40,
-  "y": 1,
-  "z": -31,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -40,
-  "y": 1,
-  "z": -23,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -40,
-  "y": 1,
-  "z": -15,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -32,
-  "y": 1,
-  "z": -39,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -32,
-  "y": 1,
-  "z": -31,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -32,
-  "y": 1,
-  "z": -23,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -32,
-  "y": 1,
-  "z": -15,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -24,
-  "y": 1,
-  "z": -47,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -24,
-  "y": 1,
-  "z": -39,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -24,
-  "y": 1,
-  "z": -31,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -24,
-  "y": 1,
-  "z": -23,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -24,
-  "y": 1,
-  "z": -15,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -16,
-  "y": 1,
-  "z": -47,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -16,
-  "y": 1,
-  "z": -39,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -16,
-  "y": 1,
-  "z": -31,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
- },
- {
-  "bloc": "skyzer_beyond:etal",
-  "x": -16,
-  "y": 1,
-  "z": -23,
-  "note": "Étal (distributeur de vente joueur), emplacement à louer"
  },
  {
   "bloc": "skyzer_beyond:tableau_contrats",
@@ -264,13 +145,6 @@
   "y": 2,
   "z": 53,
   "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)"
- },
- {
-  "bloc": "skyzer_beyond:pylone",
-  "x": 0,
-  "y": 3,
-  "z": 0,
-  "note": "Pylône actif : cœur du bloc multiple, la flèche y = 3..43 est son décor"
  },
  {
   "bloc": "skyzer_beyond:sentinelle",

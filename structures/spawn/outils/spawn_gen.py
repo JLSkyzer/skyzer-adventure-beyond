@@ -361,6 +361,7 @@ def plaza():
 
 
 def pylon():
+    marker("skyzer_beyond:pylone", 0, 3, 0, "Pylône actif : cœur du bloc multiple, la flèche y = 3..43 est son décor")
     # estrade en deux marches
     disk(0, 0, 1, 7, slab("polished_deepslate_slab"))
     disk(0, 0, 1, 6, S("polished_deepslate"))
@@ -470,7 +471,7 @@ def obelisk(angle, ordre, r=12):
         put(cx + dx, 2, cz + dz, S(o["flower"]))
     for (dx, dz) in ((2, 2), (2, -2), (-2, 2), (-2, -2)):
         put(cx + dx, 2, cz + dz, light(o["light"]))
-    marker("plaque_ordre", cx, 2, cz + 3 if cz < 0 else cz - 3, f"Plaque de l'Ordre ({ordre}) : nom et réputation")
+    marker("skyzer_beyond:plaque_ordre", cx, 2, cz + 3 if cz < 0 else cz - 3, f"Plaque de l'Ordre ({ordre}) : nom et réputation")
 
 
 def fountain(angle, r=12):
@@ -585,6 +586,26 @@ def comptoir_pavilion():
     for x in (x1 + 1, x2 - 1):
         for z in (z1 + 1, z2 - 1):
             put(x, 7, z, light("ochre"))
+
+
+def square_nw():
+    """Placette du quart nord-ouest : fontaine, arbres, bancs. Les Étals sont aux bases des joueurs, jamais ici."""
+    cx, cz = -34, -34
+    for x in range(cx - 8, cx + 9):
+        for z in range(cz - 8, cz + 9):
+            d = dist(x, z, cx, cz)
+            if d <= 8.4:
+                put(x, 0, z, S("polished_andesite") if (x + z) % 3 else S("stone_bricks"))
+            if 6.5 <= d <= 7.4:
+                put(x, 0, z, S("waxed_cut_copper"))
+    fountain(-135, r=48)
+    for (dx, dz) in ((6, 0), (-6, 0), (0, 6), (0, -6)):
+        tree(cx + dx * 2 // 1 + (2 if dx > 0 else -2 if dx < 0 else 0), cz + dz + (2 if dz > 0 else -2 if dz < 0 else 0))
+    for (dx, dz, f) in ((5, 3, "west"), (5, -3, "west"), (-5, 3, "east"), (-5, -3, "east"),
+                        (3, 5, "north"), (-3, 5, "north"), (3, -5, "south"), (-3, -5, "south")):
+        put(cx + dx, 1, cz + dz, stair("spruce_stairs", OPP[f]))
+    for (dx, dz) in ((5, 5), (5, -5), (-5, 5), (-5, -5)):
+        lamp_post(cx + dx, cz + dz)
 
 
 def market():
@@ -725,7 +746,7 @@ def atelier():
          cap=light("ochre"))
     put(-40, 1, 19, S("lodestone"))
     marker("skyzer_beyond:relais_postal", -40, 1, 19, "Relais postal")
-    marker("kits", -35, 1, 36, "Pavillon des kits (dans l'Atelier)")
+    marker("skyzer_beyond:presentoir_kits", -35, 1, 36, "Présentoir à kits (pavillon des kits, Atelier)")
     put(-35, 1, 36, S("lodestone"))
 
 
@@ -745,8 +766,8 @@ def gate_plaza():
         for y in range(1, 4):
             put(x, y, 54, S("polished_blackstone_bricks"))
         put(x, 4, 54, light("ochre"))
-    marker("panneau_regles", -6, 2, 53, "Règles du serveur")
-    marker("panneau_info", 6, 2, 53, "Informations / Discord")
+    marker("skyzer_beyond:pupitre_accueil", -6, 2, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)")
+    marker("skyzer_beyond:pupitre_accueil", 6, 2, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)")
 
 
 def arch(cx, cz):
@@ -777,6 +798,7 @@ def statues():
 
 
 def sentinel(cx, cz, f):
+    marker("skyzer_beyond:sentinelle", cx, 1, cz, "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)")
     # silhouette massive : jambes, torse, tête, oeil lumineux
     for y in range(1, 5):
         for dz in (-1, 1):
@@ -906,7 +928,7 @@ def build():
     roads()
     plaza()
     comptoir_pavilion()
-    market()
+    square_nw()
     ordres_hall()
     gardens()
     atelier()

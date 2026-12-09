@@ -456,6 +456,9 @@ Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`)
 - Variante d'achat [proposé, si simple] : l'Étal peut aussi **racheter** (le propriétaire paie, les objets vont
   dans son stockage). Sinon les ordres d'achat (§9.3) couvrent ce besoin.
 - Aucune taxe [décidé].
+- **Jamais au spawn** [décidé le 2026-12-09] : un Étal se pose à la base du joueur. Sa pose est refusée
+  dans toute zone protégée (spawn et futures zones), même pour un porteur de `skyzer_beyond.spawn.bypass`.
+  Le spawn ne contient aucun Étal ni emplacement de location.
 
 ### 9.3 Ordres d'achat [décidé]
 - « J'achète N × objet à P ⟡ l'unité » : la somme totale est **bloquée** à la création.

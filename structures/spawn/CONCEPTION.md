@@ -1,5 +1,8 @@
 # Spawn « Le Seuil des Éveillés » — validé par Killian le 2026-12-09
 
+Révision du même jour : le Marché aux 18 Étals est retiré (décision de Killian : **les Étals sont aux bases
+des joueurs, jamais au spawn**), remplacé par une placette à fontaine et des maisons.
+
 Fichier : `spawn_seuil_des_eveilles.schem` (Sponge v2, DataVersion 3465 = 1.20.1), 133 × 54 × 133.
 - `Offset` = (-66, -6, -66) : le centre de la place est en (0, 0) du schematic, **le sol du spawn est
   en y = 0** (on marche en y = 1), les fondations descendent jusqu'à y = -6. Métadonnée `SkyzerSolY` = 6
@@ -12,16 +15,16 @@ Fichier : `spawn_seuil_des_eveilles.schem` (Sponge v2, DataVersion 3465 = 1.20.1
 ## Repères (`reperes.json`)
 Les blocs du mod n'existaient pas encore : leur emplacement est tenu par une **pierre d'aimant (lodestone)**
 dans le `.schem`. À la pose, le mod remplace chaque lodestone listée dans `reperes.json` par le bloc indiqué
-(coordonnées relatives au centre (0, 0), sol y = 0). Repères sans lodestone : `plaque_ordre`, `panneau_*`,
-`pantheon`, `point_apparition` (plaque de pression), `skyzer_beyond:etal` (tonneau au milieu de l'étal),
-`skyzer_beyond:arche_voyage` (le portail est le vide de l'arche).
+(coordonnées relatives au centre (0, 0), sol y = 0). Repères sans lodestone : `plaque_ordre` (contre l'obélisque),
+`pupitre_accueil` (à la place des piliers de la porte sud), `pantheon` (le mur), `point_apparition` (plaque de
+pression), `arche_voyage` (le portail est le vide de l'arche), `pylone` (le pied de la flèche), `sentinelle`
+(remplace la statue de blocs).
 
 | Repère | Nb | Rôle |
 |---|---|---|
 | `point_apparition` | 1 | point de réapparition du monde (0, 1, 10), regard vers le nord (Pylône) |
 | `skyzer_beyond:comptoir` | 1 | Comptoir, sous la coupole, avenue nord |
 | `skyzer_beyond:borne` | 4 | Bornes autour du Comptoir |
-| `skyzer_beyond:etal` | 18 | Étals du Marché des Éveillés (quart nord-ouest), emplacements à louer |
 | `skyzer_beyond:tableau_contrats` | 2 | dans le Hall des Ordres et sur la place |
 | `skyzer_beyond:plaque_ordre` | 3 | pied des obélisques Sève / Engrenage / Étoiles |
 | `skyzer_beyond:pantheon` | 1 | mur des classements face à la place |
@@ -36,7 +39,7 @@ dans le `.schem`. À la pose, le mod remplace chaque lodestone listée dans `rep
 
 ## Quartiers
 Place centrale (Pylône à planète annelée, 3 obélisques d'Ordre, fontaine, douves), avenues pavées en croix,
-enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), Marché (nord-ouest),
+enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), placette à fontaine et maisons (nord-ouest),
 Hall des Ordres à colombages (nord-est), Jardins de la Sève (sud-est), Atelier de l'Engrenage (sud-ouest),
 Porte des Voyageurs avec waystone (sud), Sentinelles géantes (portes est et ouest), maisons.
 

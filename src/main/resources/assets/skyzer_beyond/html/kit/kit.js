@@ -97,7 +97,9 @@
         if (side === 'left' || side === 'right') { h = h || 18; y = zy; x = side === 'left' ? zx - gap - w : zx + Math.min(zw, 18) + gap; }
         else { x = zx; y = side === 'above' ? zy - gap - h : zy + zh + gap; }
       }
-      e.style.left = x + 'px'; e.style.top = y + 'px';
+      // les enfants en absolu partent de l'intérieur de la bordure du cadre : on retire cette bordure (px CSS -> unités)
+      var bx = panel ? panel.clientLeft / u : 0, by = panel ? panel.clientTop / u : 0;
+      e.style.left = (x - bx) + 'px'; e.style.top = (y - by) + 'px';
       if (w) { e.style.width = w + 'px'; }
       if (h) { e.style.height = h + 'px'; }
     });

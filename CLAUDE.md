@@ -12,6 +12,11 @@ contenu de monde (ruines, Gardiens, système Skyzer via Ad Astra), spawn protég
 2. `structures/spawn/CONCEPTION.md` : le spawn **validé**, son `.schem`, ses repères (`reperes.json`).
 3. `tasks/lessons.md` et `tasks/todo.md` (à créer à la première session : chantier multi-étapes).
 
+## Plans et contrats
+- `docs/superpowers/plans/` : un plan par jalon, exécutable tel quel (index : `README.md` du dossier). Ne pas
+  re-planifier le cahier actuel : exécuter le plan du jalon, tâche par tâche, dans l'ordre de ses dépendances.
+- `docs/ARCHITECTURE.md` : contrats communs (paquets, noms, signatures). `docs/LANCER.md` : compiler, tester, lancer.
+
 ## Stack
 - Minecraft **1.20.1**, Forge **47.4.20** (version du pack, ne pas compiler contre plus récent), Java 17,
   mappings `official`, ForgeGradle 6, `org.gradle.daemon=false`.
@@ -58,6 +63,6 @@ contenu de monde (ruines, Gardiens, système Skyzer via Ad Astra), spawn protég
   du cahier) ; y verser la forme générale des pièges rencontrés.
 
 ## Git
-- Branche `master`. **Pas de remote pour l'instant** : commiter quand même, mais ne jamais annoncer un push.
-  Si Killian crée un dépôt distant, pousser après chaque étape vérifiée.
+- Branche `master`, dépôt **public** `https://github.com/JLSkyzer/skyzer-adventure-beyond` (remote `origin`) :
+  pousser après chaque étape vérifiée. Dépôt public : jamais de secret, ni d'asset extrait d'un autre mod.
 - Commits petits, en français, seulement les fichiers qu'on a modifiés (`git status` avant).

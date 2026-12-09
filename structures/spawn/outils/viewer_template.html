@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aperçu du spawn — Le Seuil des Éveillés</title>
+<style>
+  html,body{margin:0;height:100%;background:#04040f;color:#e6edf3;font-family:Segoe UI,system-ui,sans-serif;overflow:hidden}
+  #ui{position:absolute;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:rgba(13,17,23,.88);
+      border:1px solid #21262d;border-radius:10px;padding:12px 14px;font-size:13px}
+  h1{font-size:15px;margin:0 0 4px;letter-spacing:.5px;background:linear-gradient(90deg,#a855f7,#38bdf8,#fb923c);
+     -webkit-background-clip:text;color:transparent}
+  .sub{color:#8b949e;margin-bottom:10px}
+  label{display:block;margin:8px 0 2px;color:#c9d1d9}
+  input[type=range]{width:100%}
+  button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:5px 8px;margin:2px 2px 2px 0;cursor:pointer;font-size:12px}
+  button:hover{border-color:#a855f7}
+  button.on{background:#a855f7;border-color:#a855f7}
+  ul{list-style:none;padding:0;margin:6px 0 0}
+  li{padding:4px 6px;border-radius:5px;cursor:pointer}
+  li:hover{background:#21262d}
+  li b{color:#fbbf24}
+  li span{color:#8b949e;font-size:11px;display:block}
+  #help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(13,17,23,.85);padding:6px 12px;
+        border-radius:8px;font-size:12px;color:#8b949e}
+  #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;color:#a855f7}
+  .pin{position:absolute;transform:translate(-50%,-100%);background:#fbbf24;color:#04040f;font-size:11px;font-weight:600;
+       padding:1px 5px;border-radius:4px;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="load">Chargement du spawn…</div>
+<div id="ui">
+  <h1>Le Seuil des Éveillés</h1>
+  <div class="sub">Spawn de l'overworld — 133 × 133 blocs, textures réelles du pack</div>
+  <button id="orbit" class="on">Orbite</button><button id="fly">Vol libre</button><button id="top">Vue du dessus</button>
+  <label>Coupe en hauteur : <span id="cutv">tout</span></label>
+  <input id="cut" type="range" min="-6" max="48" value="48">
+  <label><input id="pins" type="checkbox" checked> Repères des blocs du mod</label>
+  <ul id="list"></ul>
+</div>
+<div id="help">Orbite : clic gauche tourner · clic droit déplacer · molette zoom — Vol libre : clic pour capturer la souris, ZQSD/WASD, Espace monter, Maj descendre, Échap quitter</div>
+<div id="pinlayer"></div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const GLB = "__GLB__";
+const REPERES = __REPERES__;
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.localClippingEnabled = true;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#8fb8e8');
+scene.fog = new THREE.Fog('#8fb8e8', 180, 420);
+const cam = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 2000);
+cam.position.set(70, 60, 110);
+
+// sol autour : herbe à perte de vue
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200), new THREE.MeshBasicMaterial({color:'#5f9a4a'}));
+ground.rotation.x = -Math.PI/2; ground.position.y = 0.98; scene.add(ground);
+
+const clip = new THREE.Plane(new THREE.Vector3(0,-1,0), 1000);
+const orbit = new OrbitControls(cam, renderer.domElement);
+orbit.target.set(0, 8, 0); orbit.maxPolarAngle = Math.PI*0.495; orbit.update();
+const fly = new PointerLockControls(cam, document.body);
+
+const bin = Uint8Array.from(atob(GLB), c => c.charCodeAt(0)).buffer;
+new GLTFLoader().parse(bin, '', g => {
+  g.scene.traverse(o => { if (o.isMesh) {
+    const ms = Array.isArray(o.material) ? o.material : [o.material];
+    ms.forEach(m => { m.clippingPlanes = [clip]; if (m.map){ m.map.magFilter = THREE.NearestFilter; m.map.minFilter = THREE.NearestFilter; m.map.generateMipmaps=false; }
+      if (m.transparent) { m.depthWrite = false; m.opacity = 1; } });
+  }});
+  scene.add(g.scene);
+  document.getElementById('load').remove();
+}, e => { document.getElementById('load').textContent = 'Erreur : ' + e; });
+
+// repères
+const NOMS = {"skyzer_beyond:comptoir":"Comptoir","skyzer_beyond:borne":"Borne","skyzer_beyond:etal":"Étal",
+  "skyzer_beyond:tableau_contrats":"Tableau des Contrats","skyzer_beyond:pantheon":"Panthéon",
+  "skyzer_beyond:autel_recompenses":"Autel des récompenses","skyzer_beyond:terminal_commande":"Aire des Messagers",
+  "skyzer_beyond:relais_postal":"Relais postal","skyzer_beyond:arche_voyage":"Arche de voyage",
+  "plaque_ordre":"Plaque d'Ordre","point_apparition":"Point d'apparition","kits":"Kits",
+  "panneau_regles":"Règles","panneau_info":"Infos"};
+const pinLayer = document.getElementById('pinlayer');
+const list = document.getElementById('list');
+const groups = {};
+REPERES.forEach(r => { (groups[r.bloc] ||= []).push(r); });
+const pins = [];
+Object.entries(groups).forEach(([k, arr]) => {
+  arr.forEach(r => { const el = document.createElement('div'); el.className='pin'; el.textContent = NOMS[k]||k;
+    pinLayer.appendChild(el); pins.push({el, v:new THREE.Vector3(r.x+.5, r.y+1.6, r.z+.5)}); });
+  const li = document.createElement('li');
+  li.innerHTML = `<b>${NOMS[k]||k}</b> ×${arr.length}<span>${arr[0].note}</span>`;
+  let i = 0;
+  li.onclick = () => { const r = arr[i++ % arr.length]; setMode('orbit');
+    orbit.target.set(r.x+.5, r.y+1, r.z+.5); cam.position.set(r.x+14, r.y+11, r.z+14); orbit.update(); };
+  list.appendChild(li);
+});
+
+// interface
+const cut = document.getElementById('cut');
+cut.oninput = () => { const v = +cut.value; clip.constant = v >= 48 ? 1000 : v + 1;
+  document.getElementById('cutv').textContent = v >= 48 ? 'tout' : 'y ≤ ' + v; };
+const showPins = document.getElementById('pins');
+function setMode(m){
+  document.getElementById('orbit').classList.toggle('on', m==='orbit');
+  document.getElementById('fly').classList.toggle('on', m==='fly');
+  orbit.enabled = m === 'orbit';
+  if (m === 'fly') fly.lock(); else if (fly.isLocked) fly.unlock();
+  if (m === 'orbit') { const d = new THREE.Vector3(); cam.getWorldDirection(d); orbit.target.copy(cam.position).addScaledVector(d, 30); orbit.update(); }
+}
+document.getElementById('orbit').onclick = () => setMode('orbit');
+document.getElementById('fly').onclick = () => { cam.position.set(0, 3, 52); cam.lookAt(0, 10, 0); setMode('fly'); };
+document.getElementById('top').onclick = () => { setMode('orbit'); cam.position.set(0.01, 190, 0); orbit.target.set(0,0,0); orbit.update(); };
+fly.addEventListener('unlock', () => setMode('orbit'));
+const keys = {};
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05);
+  if (fly.isLocked) {
+    const s = (keys.ControlLeft ? 30 : 12) * dt;
+    if (keys.KeyW || keys.KeyZ) fly.moveForward(s);
+    if (keys.KeyS) fly.moveForward(-s);
+    if (keys.KeyA || keys.KeyQ) fly.moveRight(-s);
+    if (keys.KeyD) fly.moveRight(s);
+    if (keys.Space) cam.position.y += s;
+    if (keys.ShiftLeft) cam.position.y -= s;
+  }
+  renderer.render(scene, cam);
+  pins.forEach(p => { tmp.copy(p.v).project(cam);
+    const vis = showPins.checked && tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1 && cam.position.distanceTo(p.v) < 120;
+    p.el.style.display = vis ? 'block' : 'none';
+    if (vis) { p.el.style.left = (tmp.x+1)/2*innerWidth + 'px'; p.el.style.top = (1-tmp.y)/2*innerHeight + 'px'; } });
+});
+</script>
+</body>
+</html>

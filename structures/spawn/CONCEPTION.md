@@ -1,0 +1,51 @@
+# Spawn « Le Seuil des Éveillés » — validé par Killian le 2026-12-09
+
+Fichier : `spawn_seuil_des_eveilles.schem` (Sponge v2, DataVersion 3465 = 1.20.1), 133 × 54 × 133.
+- `Offset` = (-66, -6, -66) : le centre de la place est en (0, 0) du schematic, **le sol du spawn est
+  en y = 0** (on marche en y = 1), les fondations descendent jusqu'à y = -6. Métadonnée `SkyzerSolY` = 6
+  (index de la couche du sol dans le volume).
+- `minecraft:structure_void` = « ne rien poser » (hors de l'octogone). `minecraft:air` = dégager le
+  terrain (dans l'emprise, au-dessus du sol). Le lecteur du mod doit respecter cette distinction.
+- Aucune block entity enregistrée : coffres, tonneaux, pupitres sont recréés vides par le jeu.
+- **Ne pas redessiner.** Les retouches passent par `outils/spawn_gen.py` puis une nouvelle validation de Killian.
+
+## Repères (`reperes.json`)
+Les blocs du mod n'existaient pas encore : leur emplacement est tenu par une **pierre d'aimant (lodestone)**
+dans le `.schem`. À la pose, le mod remplace chaque lodestone listée dans `reperes.json` par le bloc indiqué
+(coordonnées relatives au centre (0, 0), sol y = 0). Repères sans lodestone : `plaque_ordre`, `panneau_*`,
+`pantheon`, `point_apparition` (plaque de pression), `skyzer_beyond:etal` (tonneau au milieu de l'étal),
+`skyzer_beyond:arche_voyage` (le portail est le vide de l'arche).
+
+| Repère | Nb | Rôle |
+|---|---|---|
+| `point_apparition` | 1 | point de réapparition du monde (0, 1, 10), regard vers le nord (Pylône) |
+| `skyzer_beyond:comptoir` | 1 | Comptoir, sous la coupole, avenue nord |
+| `skyzer_beyond:borne` | 4 | Bornes autour du Comptoir |
+| `skyzer_beyond:etal` | 18 | Étals du Marché des Éveillés (quart nord-ouest), emplacements à louer |
+| `skyzer_beyond:tableau_contrats` | 2 | dans le Hall des Ordres et sur la place |
+| `plaque_ordre` | 3 | pied des obélisques Sève / Engrenage / Étoiles |
+| `skyzer_beyond:pantheon` | 1 | mur des classements face à la place |
+| `skyzer_beyond:autel_recompenses` | 1 | sanctuaire des Jardins de la Sève |
+| `skyzer_beyond:terminal_commande` | 1 | aire d'atterrissage des Messagers (Atelier) |
+| `skyzer_beyond:relais_postal` | 1 | Relais postal |
+| `kits` | 1 | pavillon des kits (Atelier) |
+| `skyzer_beyond:arche_voyage` | 2 | arches de voyage, porte sud |
+| `panneau_regles`, `panneau_info` | 1+1 | porte sud |
+
+## Quartiers
+Place centrale (Pylône à planète annelée, 3 obélisques d'Ordre, fontaine, douves), avenues pavées en croix,
+enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), Marché (nord-ouest),
+Hall des Ordres à colombages (nord-est), Jardins de la Sève (sud-est), Atelier de l'Engrenage (sud-ouest),
+Porte des Voyageurs avec waystone (sud), Sentinelles géantes (portes est et ouest), maisons.
+
+## Mods utilisés dans le schematic
+create (casings, roue à eau), botania (livingrock, fleurs mystiques), waystones, blocksyouneed_luna (auvents).
+Les rendre dépendances obligatoires, ou prévoir le bloc de repli (§14 quater du cahier).
+
+## Régénérer
+`outils/` : `spawn_gen.py` (la conception, bloc par bloc), `rendu.py` (écrit le `.schem` + un GLB texturé à
+partir de `.pourclaude/assets_blocs` du pack), `viewer_template.html` (aperçu three.js).
+```
+python -I outils/rendu.py "<instance>/.pourclaude/assets_blocs" sortie
+```
+puis injecter `spawn.glb` (base64) et `reperes.json` dans le gabarit pour obtenir `apercu_spawn.html`.

@@ -1,0 +1,268 @@
+[
+ {
+  "bloc": "plaque_ordre",
+  "x": 8,
+  "y": 2,
+  "z": 5,
+  "note": "Plaque de l'Ordre (seve) : nom et réputation"
+ },
+ {
+  "bloc": "plaque_ordre",
+  "x": -8,
+  "y": 2,
+  "z": 5,
+  "note": "Plaque de l'Ordre (engrenage) : nom et réputation"
+ },
+ {
+  "bloc": "plaque_ordre",
+  "x": 8,
+  "y": 2,
+  "z": -5,
+  "note": "Plaque de l'Ordre (etoiles) : nom et réputation"
+ },
+ {
+  "bloc": "point_apparition",
+  "x": 0,
+  "y": 1,
+  "z": 10,
+  "note": "Point de réapparition du monde, face au nord (au Pylône)"
+ },
+ {
+  "bloc": "skyzer_beyond:comptoir",
+  "x": 0,
+  "y": 2,
+  "z": -40,
+  "note": "Comptoir skyzéen (admin shop), incassable"
+ },
+ {
+  "bloc": "skyzer_beyond:borne",
+  "x": -8,
+  "y": 1,
+  "z": -43,
+  "note": "Borne du Réseau (ATM)"
+ },
+ {
+  "bloc": "skyzer_beyond:borne",
+  "x": -8,
+  "y": 1,
+  "z": -37,
+  "note": "Borne du Réseau (ATM)"
+ },
+ {
+  "bloc": "skyzer_beyond:borne",
+  "x": 8,
+  "y": 1,
+  "z": -43,
+  "note": "Borne du Réseau (ATM)"
+ },
+ {
+  "bloc": "skyzer_beyond:borne",
+  "x": 8,
+  "y": 1,
+  "z": -37,
+  "note": "Borne du Réseau (ATM)"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -48,
+  "y": 1,
+  "z": -23,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -48,
+  "y": 1,
+  "z": -15,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -40,
+  "y": 1,
+  "z": -31,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -40,
+  "y": 1,
+  "z": -23,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -40,
+  "y": 1,
+  "z": -15,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -32,
+  "y": 1,
+  "z": -39,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -32,
+  "y": 1,
+  "z": -31,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -32,
+  "y": 1,
+  "z": -23,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -32,
+  "y": 1,
+  "z": -15,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -24,
+  "y": 1,
+  "z": -47,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -24,
+  "y": 1,
+  "z": -39,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -24,
+  "y": 1,
+  "z": -31,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -24,
+  "y": 1,
+  "z": -23,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -24,
+  "y": 1,
+  "z": -15,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -16,
+  "y": 1,
+  "z": -47,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -16,
+  "y": 1,
+  "z": -39,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -16,
+  "y": 1,
+  "z": -31,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:etal",
+  "x": -16,
+  "y": 1,
+  "z": -23,
+  "note": "Étal (distributeur de vente joueur), emplacement à louer"
+ },
+ {
+  "bloc": "skyzer_beyond:tableau_contrats",
+  "x": 28,
+  "y": 1,
+  "z": -41,
+  "note": "Tableau des Contrats (intérieur du Hall)"
+ },
+ {
+  "bloc": "skyzer_beyond:tableau_contrats",
+  "x": 26,
+  "y": 1,
+  "z": -30,
+  "note": "Tableau des Contrats (extérieur, sur la place)"
+ },
+ {
+  "bloc": "skyzer_beyond:pantheon",
+  "x": 20,
+  "y": 4,
+  "z": -27,
+  "note": "Panthéon : panneaux de classement (baltop, Contrats, Gardiens)"
+ },
+ {
+  "bloc": "skyzer_beyond:autel_recompenses",
+  "x": 28,
+  "y": 2,
+  "z": 28,
+  "note": "Autel des récompenses de connexion"
+ },
+ {
+  "bloc": "skyzer_beyond:terminal_commande",
+  "x": -21,
+  "y": 1,
+  "z": 49,
+  "note": "Démonstration : terminal + aire d'atterrissage des Messagers"
+ },
+ {
+  "bloc": "skyzer_beyond:relais_postal",
+  "x": -40,
+  "y": 1,
+  "z": 19,
+  "note": "Relais postal"
+ },
+ {
+  "bloc": "kits",
+  "x": -35,
+  "y": 1,
+  "z": 36,
+  "note": "Pavillon des kits (dans l'Atelier)"
+ },
+ {
+  "bloc": "skyzer_beyond:arche_voyage",
+  "x": -10,
+  "y": 1,
+  "z": 46,
+  "note": "Arche de voyage (warp) — proposée au CDC"
+ },
+ {
+  "bloc": "skyzer_beyond:arche_voyage",
+  "x": 10,
+  "y": 1,
+  "z": 46,
+  "note": "Arche de voyage (warp) — proposée au CDC"
+ },
+ {
+  "bloc": "panneau_regles",
+  "x": -6,
+  "y": 2,
+  "z": 53,
+  "note": "Règles du serveur"
+ },
+ {
+  "bloc": "panneau_info",
+  "x": 6,
+  "y": 2,
+  "z": 53,
+  "note": "Informations / Discord"
+ }
+]

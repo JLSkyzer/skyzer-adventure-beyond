@@ -945,6 +945,12 @@ synchronisé pour que les autres joueurs voient la même chose.
 - **Permission admin** `skyzer_beyond.spawn.bypass` (Erinium Rank) : le porteur peut tout faire dans la zone.
   Commandes staff : `/skz spawn info`, `/skz spawn setradius <r>`, `/skz spawn regenerate` (repose le `.schem`,
   avec confirmation).
+- Contenu du spawn validé et emplacement de chaque bloc du mod : `structures/spawn/CONCEPTION.md` et
+  `reperes.json`. Il introduit des éléments [proposés, présents dans le spawn validé] à implémenter :
+  **Arches de voyage** (warp public vers des destinations configurées par le staff), **Panthéon** (panneaux
+  de classement en jeu : fortunes, Contrats, Gardiens vaincus), **Autel des récompenses** (bloc où l'on
+  réclame la récompense de connexion du §12), **Plaques d'Ordre** (affichent la réputation du joueur
+  auprès de l'Ordre, §11), **pavillon des kits** (kits de départ / par rang, §6).
 - La protection est un **système générique de zones** [proposé] (le spawn en est la première), réutilisable pour
   les quartiers et arènes de la Cité Figée.
 

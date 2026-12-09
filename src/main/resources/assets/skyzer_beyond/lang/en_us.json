@@ -151,5 +151,10 @@
   "skyzer_beyond.economy.borne.tx.reward": "Reward",
   "skyzer_beyond.economy.borne.tx.admin": "Staff",
   "skyzer_beyond.economy.borne.tx.fee": "Fee",
-  "skyzer_beyond.economy.borne.tx.tax": "Tax"
+  "skyzer_beyond.economy.borne.tx.tax": "Tax",
+  "skyzer_beyond.economy.reward.mail_subject": "Reward",
+  "skyzer_beyond.economy.reward.to_mail": "Your inventory is full: the rest of your reward is waiting in your mail.",
+  "skyzer_beyond.economy.reward.loot": "Loot (%s rolls)",
+  "skyzer_beyond.economy.reward.xp": "%s experience points and %s levels",
+  "skyzer_beyond.economy.reward.command": "Special reward"
 }

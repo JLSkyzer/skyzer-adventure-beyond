@@ -151,5 +151,10 @@
   "skyzer_beyond.economy.borne.tx.reward": "Récompense",
   "skyzer_beyond.economy.borne.tx.admin": "Staff",
   "skyzer_beyond.economy.borne.tx.fee": "Frais",
-  "skyzer_beyond.economy.borne.tx.tax": "Taxe"
+  "skyzer_beyond.economy.borne.tx.tax": "Taxe",
+  "skyzer_beyond.economy.reward.mail_subject": "Récompense",
+  "skyzer_beyond.economy.reward.to_mail": "Ton inventaire est plein : le reste de ta récompense t'attend au courrier.",
+  "skyzer_beyond.economy.reward.loot": "Butin (%s tirages)",
+  "skyzer_beyond.economy.reward.xp": "%s points et %s niveaux d'expérience",
+  "skyzer_beyond.economy.reward.command": "Récompense spéciale"
 }

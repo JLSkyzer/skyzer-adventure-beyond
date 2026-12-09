@@ -29,3 +29,4 @@ stop
 [2026-12-09] | Touches du film sans effet dans la page MCEF (Tab, Entrée) | `keyPressed(key, 0, 0)` : MCEF a besoin du scancode | passer `GLFW.glfwGetKeyScancode(key)` ; ne pas conclure que la touche est perdue.
 [2026-12-09] | Écran de connexion vu comme « échec » par le film | limite d'étape 45 s < délai Sceau 60 s | limite d'étape 90 s ; les films de connexion démarrent à la phase CONNEXION (`FilmScenario.login()`).
 [2026-12-09] | test du plan M2 T2 faux (116 510 cts décomposé sans le 50 ⟡) | arithmétique du plan non vérifiée | recalculer à la main les valeurs attendues d'un plan avant de les copier.
+[2026-12-09] | j'ai écrasé le verrou d'une autre session (lu la ligne, écrit la mienne) | cat et écriture dans deux commandes, sans condition | prendre le verrou par un seul test conditionnel : [ -s fichier ] => s'inscrire en file, sinon écrire.

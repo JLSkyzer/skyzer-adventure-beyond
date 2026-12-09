@@ -477,4 +477,63 @@ public final class EssentialsGameTests {
             h.succeed();
         });
     }
+
+    // ---- Kits (tâche 13) ----
+
+    private static fr.eriniumgroup.skyzer.essentials.kit.Kit kit(String id, long cooldown, boolean allowed) {
+        return new fr.eriniumgroup.skyzer.essentials.kit.Kit(id, java.util.Map.of("fr_fr", id), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST),
+                java.util.List.of(new fr.eriniumgroup.skyzer.economy.reward.ItemReward(new ResourceLocation("minecraft:bread"), 16, java.util.Optional.empty())),
+                cooldown, allowed, false, 100);
+    }
+
+    private static int bread(ServerPlayer p) {
+        int n = 0;
+        for (var s : p.getInventory().items) {
+            if (s.is(net.minecraft.world.item.Items.BREAD)) {
+                n += s.getCount();
+            }
+        }
+        return n;
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void kitDeDepartDonneUneFois(GameTestHelper h) throws java.io.IOException {
+        ServerPlayer p = TestPlayers.join(h, name("Kd"));
+        if (fr.eriniumgroup.skyzer.essentials.kit.KitService.kit("depart").isEmpty()) {
+            fr.eriniumgroup.skyzer.essentials.kit.KitService.put(kit("depart", -1, true));
+        }
+        var ev = new fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent(p, false, false, false);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(ev);
+        int first = bread(p);
+        h.assertTrue(first >= 16, "pains reçus : " + first);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent(p, false, false, false));
+        h.assertTrue(bread(p) == first, "second don");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void kitSansPermissionRefuse(GameTestHelper h) throws java.io.IOException {
+        ServerPlayer p = TestPlayers.join(h, name("Kp"));
+        String id = "ferme_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        fr.eriniumgroup.skyzer.essentials.kit.KitService.put(kit(id, 0, false));
+        var r = fr.eriniumgroup.skyzer.essentials.kit.KitService.get(p.server).claim(p, id);
+        fr.eriniumgroup.skyzer.essentials.kit.KitService.delete(id);
+        h.assertTrue(r == fr.eriniumgroup.skyzer.essentials.kit.KitService.ClaimResult.NO_PERMISSION, "résultat : " + r);
+        h.assertTrue(bread(p) == 0, "pain reçu");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void kitDelaiRestant(GameTestHelper h) throws java.io.IOException {
+        ServerPlayer p = TestPlayers.join(h, name("Kc"));
+        String id = "delai_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        fr.eriniumgroup.skyzer.essentials.kit.KitService.put(kit(id, 3600, true));
+        var svc = fr.eriniumgroup.skyzer.essentials.kit.KitService.get(p.server);
+        var a = svc.claim(p, id);
+        var b = svc.claim(p, id);
+        fr.eriniumgroup.skyzer.essentials.kit.KitService.delete(id);
+        h.assertTrue(a == fr.eriniumgroup.skyzer.essentials.kit.KitService.ClaimResult.OK, "premier : " + a);
+        h.assertTrue(b == fr.eriniumgroup.skyzer.essentials.kit.KitService.ClaimResult.COOLDOWN, "second : " + b);
+        h.succeed();
+    }
 }

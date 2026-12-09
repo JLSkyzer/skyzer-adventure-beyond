@@ -17,6 +17,7 @@ public final class EssentialsSetup {
     public static void init(IEventBus modBus) {
         EssentialsPermissions.init();
         EssentialsContent.init();
+        fr.eriniumgroup.skyzer.essentials.kit.KitScreens.declare();
         fr.eriniumgroup.skyzer.web.WebScreens.declare("trash", "skyzer_beyond.essentials.trash.");
         fr.eriniumgroup.skyzer.essentials.warp.WarpScreen.declare();
         EriniumCommandMapping.addRoots(ROOTS);

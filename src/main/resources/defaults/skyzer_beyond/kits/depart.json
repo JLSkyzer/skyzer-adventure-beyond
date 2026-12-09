@@ -1,0 +1,14 @@
+{
+  "id": "depart",
+  "name": { "fr_fr": "Kit de départ", "en_us": "Starter kit" },
+  "icon": { "id": "minecraft:bread", "Count": 1 },
+  "rewards": [
+    { "type": "item", "item": "minecraft:bread", "count": 16 },
+    { "type": "item", "item": "minecraft:stone_pickaxe", "count": 1 },
+    { "type": "eclats", "cents": 1000 }
+  ],
+  "cooldownSeconds": -1,
+  "defaultAllowed": true,
+  "starter": true,
+  "order": 0
+}

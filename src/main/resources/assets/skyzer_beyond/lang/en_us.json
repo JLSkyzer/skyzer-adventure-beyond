@@ -226,5 +226,19 @@
   "skyzer_beyond.essentials.util.ip": "Last address: %s",
   "skyzer_beyond.essentials.util.playtime": "Play time of %s: %s",
   "skyzer_beyond.essentials.trash.title": "Trash",
-  "skyzer_beyond.essentials.trash.warning": "Everything placed here is destroyed when you close this screen."
+  "skyzer_beyond.essentials.trash.warning": "Everything placed here is destroyed when you close this screen.",
+  "skyzer_beyond.essentials.kit.claimed": "Kit %s received.",
+  "skyzer_beyond.essentials.kit.cooldown": "Kit %s: cooldown not over yet.",
+  "skyzer_beyond.essentials.kit.unknown": "Unknown or not allowed kit: %s.",
+  "skyzer_beyond.essentials.kit.deleted": "Kit %s deleted.",
+  "skyzer_beyond.essentials.kit.reloaded": "%s kits reloaded.",
+  "skyzer_beyond.essentials.kit.io": "Could not write the kit (see the log).",
+  "skyzer_beyond.essentials.kit.bad_id": "Invalid id (a-z, 0-9, _).",
+  "skyzer_beyond.essentials.kit.bad_delay": "Invalid delay (0, once, or 1h, 1d12h…).",
+  "skyzer_beyond.essentials.kit.empty": "Your inventory is empty: nothing to save.",
+  "skyzer_beyond.essentials.kit.saved": "Kit %s saved (%s rewards).",
+  "skyzer_beyond.essentials.kits.title": "Kits",
+  "skyzer_beyond.essentials.kits.claim": "Claim",
+  "skyzer_beyond.essentials.kits.once": "Already received",
+  "skyzer_beyond.essentials.kits.empty": "No kit available."
 }

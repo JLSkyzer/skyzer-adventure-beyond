@@ -38,6 +38,7 @@ public final class EssentialsCommands {
         fr.eriniumgroup.skyzer.essentials.chat.MsgCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.nick.NickCommand.register(d);
         fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.register(d);
+        fr.eriniumgroup.skyzer.essentials.kit.KitCommands.register(d);
         // Les autres sous-paquets branchent ici leur register.
     }
 }

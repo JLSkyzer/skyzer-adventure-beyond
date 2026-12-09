@@ -226,5 +226,19 @@
   "skyzer_beyond.essentials.util.ip": "Dernière adresse : %s",
   "skyzer_beyond.essentials.util.playtime": "Temps de jeu de %s : %s",
   "skyzer_beyond.essentials.trash.title": "Corbeille",
-  "skyzer_beyond.essentials.trash.warning": "Tout ce qui est déposé ici est détruit à la fermeture."
+  "skyzer_beyond.essentials.trash.warning": "Tout ce qui est déposé ici est détruit à la fermeture.",
+  "skyzer_beyond.essentials.kit.claimed": "Kit %s reçu.",
+  "skyzer_beyond.essentials.kit.cooldown": "Kit %s : délai pas encore écoulé.",
+  "skyzer_beyond.essentials.kit.unknown": "Kit inconnu ou non autorisé : %s.",
+  "skyzer_beyond.essentials.kit.deleted": "Kit %s supprimé.",
+  "skyzer_beyond.essentials.kit.reloaded": "%s kits rechargés.",
+  "skyzer_beyond.essentials.kit.io": "Écriture du kit impossible (voir le journal).",
+  "skyzer_beyond.essentials.kit.bad_id": "Identifiant invalide (a-z, 0-9, _).",
+  "skyzer_beyond.essentials.kit.bad_delay": "Délai invalide (0, once, ou 1h, 1d12h…).",
+  "skyzer_beyond.essentials.kit.empty": "Ton inventaire est vide : rien à enregistrer.",
+  "skyzer_beyond.essentials.kit.saved": "Kit %s enregistré (%s récompenses).",
+  "skyzer_beyond.essentials.kits.title": "Kits",
+  "skyzer_beyond.essentials.kits.claim": "Réclamer",
+  "skyzer_beyond.essentials.kits.once": "Déjà reçu",
+  "skyzer_beyond.essentials.kits.empty": "Aucun kit disponible."
 }

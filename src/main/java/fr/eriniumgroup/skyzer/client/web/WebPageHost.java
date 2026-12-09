@@ -62,12 +62,18 @@ public final class WebPageHost {
     private boolean stateReceived;
     private JsonObject layout;
     private double scale = 1.0;
+    private boolean local;
 
     public WebPageHost(String screen, JsonObject init, @Nullable BlockPos pos, Owner owner) {
         this.screen = screen;
         this.init = init;
         this.pos = pos;
         this.owner = owner;
+    }
+
+    /** Écran sans serveur (réglages, accueil) : aucune action ni fermeture n'est envoyée. */
+    public void local(boolean local) {
+        this.local = local;
     }
 
     /** Crée la vue à la taille donnée (pixels réels) ; sans navigateur, prévient l'écran. */
@@ -141,7 +147,7 @@ public final class WebPageHost {
 
     /** Envoie une action au serveur, validée comme le fera le routeur (taille, noms). */
     public void sendToServer(String action, JsonObject payload) {
-        if (Minecraft.getInstance().getConnection() == null) {
+        if (local || Minecraft.getInstance().getConnection() == null) {
             return;
         }
         String json = payload.toString();
@@ -292,7 +298,7 @@ public final class WebPageHost {
             view.close();
             view = null;
         }
-        if (Minecraft.getInstance().getConnection() != null) {
+        if (!local && Minecraft.getInstance().getConnection() != null) {
             WebSetup.PACKETS.sendToServer(new C2SWebAction(screen, WebActionRouter.KIT_CLOSE, "{}"));
         }
     }

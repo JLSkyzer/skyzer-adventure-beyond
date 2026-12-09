@@ -1,0 +1,5 @@
+#root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 520px; }
+.opt { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.opt .name { flex: 1; color: var(--text-bright); }
+.opt input[type=range] { width: 160px; }
+.opt .val { width: 52px; text-align: right; font-variant-numeric: tabular-nums; color: var(--gold-light); }

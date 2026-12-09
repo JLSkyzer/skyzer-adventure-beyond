@@ -1,15 +1,25 @@
 package fr.eriniumgroup.skyzer.client.web;
 
+import fr.eriniumgroup.skyzer.client.web.settings.ClientSettings;
+import fr.eriniumgroup.skyzer.client.web.settings.SettingsScreen;
+import fr.eriniumgroup.skyzer.web.WebClientConfig;
 import fr.eriniumgroup.skyzer.web.WebSetup;
+import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** Branchement client du socle web : récepteur des paquets (les réglages et la touche viennent à la tâche 7 bis). */
+/** Branchement client du socle web : récepteur des paquets, réglages, bouton « Config » de la liste des mods. */
 public final class ClientWebSetup {
 
     private ClientWebSetup() {}
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> WebSetup.setClientSink(new ClientWebPackets())));
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            WebSetup.setClientSink(new ClientWebPackets());
+            ClientSettings.register("web.scale", WebClientConfig.SCALE, 0.5, 2.0, 0.05, "skyzer_beyond.web.settings.option.scale");
+        }));
     }
 }

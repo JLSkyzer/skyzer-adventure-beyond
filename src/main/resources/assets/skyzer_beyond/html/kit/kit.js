@@ -62,8 +62,51 @@
 
   Kit._layout = function (l) {
     lastLayout = l;
+    Kit.u = (l.cell || 18) / 18;
     Kit.zones();
+    Kit.place(l);
     layoutFns.forEach(function (fn) { fn(l); });
+  };
+
+  // ---------------------------------------------------------------- mise en page déclarative (écrans hybrides)
+  // Toutes les valeurs sont en UNITÉS D'INTERFACE du jeu (jamais en pixels) : le Kit applique l'échelle (zoom = Kit.u).
+  //   #panel                      : cadre du conteneur, placé sur le cadre du jeu
+  //   data-at="x,y,w,h"           : position/taille dans le cadre (0 ou absent = automatique)
+  //   data-anchor="idZone"        : colle l'élément à une zone de cases ; data-side = left|right|above|below (défaut right),
+  //                                 data-gap = écart (défaut 4), data-w / data-h = taille (h défaut 18 pour left/right)
+  //   data-font="n"               : corps du texte en unités
+  //   data-kit="side"             : panneau latéral (à gauche du cadre s'il y a la place, sinon à droite, réduit au besoin)
+  // La zone de cases est dessinée sur la cellule de 18 (l'origine d'une case est celle de son objet, 1 unité plus loin).
+  Kit.place = function (l) {
+    var u = Kit.u || 1, panel = document.getElementById('panel'), zones = {};
+    (l.zones || []).forEach(function (z) { zones[z.id] = z; });
+    if (panel && l.panel) {
+      panel.style.left = l.panel.x + 'px'; panel.style.top = l.panel.y + 'px';
+      panel.style.width = l.panel.w + 'px'; panel.style.height = l.panel.h + 'px';
+    }
+    function num(e, k, d) { var v = parseFloat(e.getAttribute(k)); return isNaN(v) ? d : v; }
+    document.querySelectorAll('[data-at],[data-anchor]').forEach(function (e) {
+      e.style.position = 'absolute'; e.style.zoom = u;
+      var f = num(e, 'data-font', 0); if (f) { e.style.fontSize = f + 'px'; }
+      var at = (e.getAttribute('data-at') || '').split(',').map(parseFloat);
+      var x = at[0] || 0, y = at[1] || 0, w = at[2] || num(e, 'data-w', 0), h = at[3] || num(e, 'data-h', 0);
+      var a = e.getAttribute('data-anchor');
+      if (a && zones[a] && l.panel) {
+        var z = zones[a], zx = (z.x - l.panel.x) / u, zy = (z.y - l.panel.y) / u, zw = z.w / u, zh = z.h / u;
+        var gap = num(e, 'data-gap', 4), side = e.getAttribute('data-side') || 'right';
+        if (side === 'left' || side === 'right') { h = h || 18; y = zy; x = side === 'left' ? zx - gap - w : zx + Math.min(zw, 18) + gap; }
+        else { x = zx; y = side === 'above' ? zy - gap - h : zy + zh + gap; }
+      }
+      e.style.left = x + 'px'; e.style.top = y + 'px';
+      if (w) { e.style.width = w + 'px'; }
+      if (h) { e.style.height = h + 'px'; }
+    });
+    var side = document.querySelector('[data-kit="side"]');
+    if (side && l.side) {
+      var zm = l.side.zoom || 1;
+      side.style.position = 'absolute'; side.style.zoom = zm;
+      side.style.left = (l.side.x / zm) + 'px'; side.style.top = (l.side.y / zm) + 'px';
+    }
   };
 
   // ---------------------------------------------------------------- page -> jeu

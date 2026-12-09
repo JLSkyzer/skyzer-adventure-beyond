@@ -10,12 +10,12 @@
 <body>
 <div class="kit-frame" id="panel">
   <h1 class="kit-title" data-i18n="economy.borne.title"></h1>
-  <div id="balance"><span id="balanceNum"></span></div>
-  <span id="dropLabel" data-i18n="economy.borne.drop"></span>
-  <button class="kit-btn seve" id="depositAll" data-i18n="economy.borne.deposit_all"></button>
-  <div id="msg"></div>
+  <div id="balance" data-at="8,19,64,12" data-font="10"><span id="balanceNum"></span></div>
+  <span id="dropLabel" data-anchor="deposit" data-side="left" data-w="52" data-font="8" data-i18n="economy.borne.drop"></span>
+  <button class="kit-btn seve" id="depositAll" data-anchor="deposit" data-side="right" data-font="9" data-i18n="economy.borne.deposit_all"></button>
+  <div id="msg" data-at="6,58,164,0" data-font="9"></div>
 </div>
-<div class="kit-frame" id="side">
+<div class="kit-frame" id="side" data-kit="side">
   <div class="kit-tabs" id="tabs">
     <div class="tab on" data-tab="withdraw" data-i18n="economy.borne.tab_withdraw"></div>
     <div class="tab" data-tab="transfer" data-i18n="economy.borne.tab_transfer"></div>

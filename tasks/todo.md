@@ -19,7 +19,15 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [x] Plans M0a → M17 rédigés, audités contre le cahier (§0-§20, critères 1-58) et réconciliés (commit 0b7c151).
 
 ## Jalons, dans l'ordre d'exécution
-- [ ] 1. M0a Socle serveur
+- [x] 1. M0a Socle serveur — FAIT le 2026-12-09 : 49 tests JUnit verts, `runGameTestServer` « All 30 required tests passed »,
+      serveur dédié + client automate : film `videos/m0a.mp4` (17 étapes, aucun échec : /skz, bloc protégé posé, clic gauche
+      maintenu sans effet, démontage accroupi + clic par le propriétaire, TNT sans effet, refus à un non-propriétaire).
+      `world/skyzer_beyond/mail.dat` écrit, `serverconfig/skyzer_beyond-server.toml` ([core] journalFlushMillis = 1000),
+      `config/skyzer_beyond/LISEZMOI.txt` installé, aucune ERREUR du mod au démarrage.
+      Restent, non bloquants : `runServer -PsansOptionnels`, mesure `/forge tps` (dans un prochain créneau), et l'essai
+      sur le **pack complet** — en attente de Killian (critère 36 non revendiqué).
+      Côté modpack (à lui proposer, rien fait) : ajouter le jar d'Erinium Rank Renewed à l'instance et à `_liste_fichiers.txt` ;
+      entrées `command_mapping.json` à compléter à l'étape M3.
 - [ ] 2. M0b Socle MCEF
 - [ ] 3. M1 Sceau
 - [ ] 4. M2 Économie

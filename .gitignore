@@ -33,3 +33,4 @@ videos/*.mp4
 run-film/
 run-film-*.log
 captures/
+run-gametest-out.log

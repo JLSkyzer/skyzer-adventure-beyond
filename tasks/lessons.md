@@ -9,3 +9,19 @@ Format : [date] | ce qui a mal tourné | cause | règle pour l'éviter
   lancement de ForgeGradle ne lit pas l'entrée standard par défaut | `standardInput = System.in` sur runServer /
   runGameTestServer (build.gradle) ; à défaut, arrêter **sa** JVM (ligne de commande contenant
   `skyzer_adventure_beyond` et `forgeserveruserdev`), jamais une autre.
+- [2026-12-09] | Film : le démontage « clic gauche accroupi » ne partait pas | Forge ne déclenche `LeftClickBlock` START
+  qu'au premier clic sur une cible ; un clic **maintenu** n'envoie ensuite que `CLIENT_HOLD` | un geste de joueur
+  « maintenir » se gère sur START **et** CLIENT_HOLD (limité côté client) ; ne jamais ne tester que START.
+- [2026-12-09] | Film : un clic maintenu par l'automate continuait après la disparition du bloc et cassait le support |
+  l'automate n'avait pas relâché | un scénario relâche le clic dès que sa condition est atteinte.
+- [2026-12-09] | Film : le client se connectait à un serveur zombie d'un essai précédent (port 25565 occupé) | le « stop »
+  arrivait avec un BOM (U+FEFF) par l'entrée standard redirigée de PowerShell, donc jamais exécuté | écrire « 
+stop
+ »
+  en octets sur `StandardInput.BaseStream` ; le script film.ps1 tue ses propres JVM (critère : dossier du projet dans la
+  ligne de commande) avant et après.
+- [2026-12-09] | Deux `gradlew` lancés en même temps sur le même dossier ont verrouillé un fichier (« un autre processus
+  en a verrouillé une partie ») | une tâche de fond précédente tournait encore | vérifier qu'aucune JVM du projet ne
+  tourne avant de lancer (même commande de nettoyage que film.ps1).
+- [2026-12-09] | `cmd /c gradlew.bat …` : « n'est pas reconnu » depuis Process.Start | chemin relatif non résolu | passer le
+  chemin complet entre guillemets, la ligne entière entre guillemets pour `cmd /c`.

@@ -25,9 +25,12 @@ sourceSets {
     earlywindow
     // Tests unitaires du jar de service (JUnit seul).
     earlywindowTest
+    // Outils de développement (films de preuve, automate client) : jamais dans le jar livré.
+    devcontent
 }
 
 configurations {
+    devcontentImplementation.extendsFrom implementation
     // fmlloader, fmlearlydisplay, LWJGL et Gson, déjà résolus pour le mod.
     earlywindowCompileClasspath.extendsFrom compileClasspath
     earlywindowTestImplementation.extendsFrom earlywindowImplementation
@@ -67,6 +70,20 @@ minecraft {
             property 'forge.enabledGameTestNamespaces', mod_id
             // Pseudo du joueur de développement (mode hors ligne : l'UUID dépend du pseudo, casse comprise).
             args '--username', project.findProperty('pseudo') ?: 'Dev'
+        }
+
+        // Film de preuve : client qui se connecte seul à runServer et joue le scénario `-Pfilm=<jalon>` (src/devcontent).
+        // Le nom contient « runClient » : MCEF et Chromium sont donc chargés comme pour un client normal.
+        clientFilm {
+            parent minecraft.runs.client
+            workingDirectory project.file('run-film')
+            property 'skyzer.film', project.findProperty('film') ?: 'm0a'
+            args '--width', '1280', '--height', '656'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.devcontent
+                }
+            }
         }
 
         // Second joueur (trade, Sceau, PvP) : se connecte à runServer, dans son propre dossier.
@@ -242,6 +259,10 @@ if (lancementClient) {
 // arrive au serveur, qui s'arrête proprement en sauvegardant.
 tasks.matching { it.name in ['runServer', 'runGameTestServer'] }.configureEach {
     standardInput = System.in
+}
+
+dependencies {
+    devcontentImplementation sourceSets.main.output
 }
 
 tasks.named('test', Test).configure {

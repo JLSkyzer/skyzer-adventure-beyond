@@ -1,0 +1,100 @@
+# Film de preuve d'un jalon : serveur dédié (runServer) + client automate (runClientFilm), puis montage MP4.
+#   powershell -File tools/film/film.ps1 -Jalon m0a
+# Prérequis : avoir pris le verrou Minecraft (docs/LANCER.md). Le script ne touche pas au verrou.
+# Résultat : videos/<jalon>.mp4 et run-film/film-<jalon>/termine.json (bilan : images, échec).
+param(
+    [Parameter(Mandatory = $true)][string]$Jalon,
+    [int]$AttenteServeurSec = 420,
+    [int]$AttenteClientSec = 900,
+    [string]$Pseudo = 'Dev',
+    [string[]]$ArgsGradle = @()
+)
+$ErrorActionPreference = 'Stop'
+$racine = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+Set-Location $racine
+$serveur = Join-Path $racine 'run-server'
+$monde = "film-$Jalon"
+New-Item -ItemType Directory -Force $serveur | Out-Null
+
+function UuidHorsLigne([string]$nom) {
+    $md5 = [System.Security.Cryptography.MD5]::Create()
+    $h = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes("OfflinePlayer:$nom"))
+    $h[6] = ($h[6] -band 0x0f) -bor 0x30
+    $h[8] = ($h[8] -band 0x3f) -bor 0x80
+    $hex = ($h | ForEach-Object { $_.ToString('x2') }) -join ''
+    return "$($hex.Substring(0,8))-$($hex.Substring(8,4))-$($hex.Substring(12,4))-$($hex.Substring(16,4))-$($hex.Substring(20,12))"
+}
+
+# 1. Préparer le serveur : EULA, propriétés (hors ligne, monde plat neuf), opérateur du pseudo.
+Set-Content -Encoding ASCII (Join-Path $serveur 'eula.txt') 'eula=true'
+$props = [ordered]@{
+    'online-mode' = 'false'; 'level-name' = $monde; 'level-type' = 'minecraft\:flat'; 'spawn-protection' = '0'
+    'difficulty' = 'peaceful'; 'spawn-monsters' = 'false'; 'spawn-animals' = 'false'; 'gamemode' = 'survival'
+    'force-gamemode' = 'true'; 'motd' = "Skyzer Beyond film $Jalon"; 'enable-command-block' = 'false'
+    'view-distance' = '8'; 'simulation-distance' = '6'
+}
+$pf = Join-Path $serveur 'server.properties'
+$lignes = @()
+if (Test-Path $pf) { $lignes = Get-Content $pf | Where-Object { $k = ($_ -split '=', 2)[0]; -not $props.Contains($k) } }
+foreach ($k in $props.Keys) { $lignes += "$k=$($props[$k])" }
+Set-Content -Encoding ASCII $pf $lignes
+$ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4,`"bypassesPlayerLimit`":false}]"
+[System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
+$mondeDossier = Join-Path $serveur $monde
+if (Test-Path $mondeDossier) { Remove-Item -Recurse -Force $mondeDossier }
+$logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"
+$logClient = Join-Path $racine "run-film-client-$Jalon.log"
+
+# 2. Serveur dédié, entrée standard ouverte pour le « stop » final.
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = 'cmd.exe'
+$psi.Arguments = "/c gradlew.bat runServer $($ArgsGradle -join ' ') > `"$logServeur`" 2>&1"
+$psi.WorkingDirectory = $racine
+$psi.RedirectStandardInput = $true
+$psi.UseShellExecute = $false
+$srv = [System.Diagnostics.Process]::Start($psi)
+Write-Host "[film] serveur lancé (pid cmd $($srv.Id)), attente de « Done »"
+$debut = Get-Date
+$pret = $false
+while (((Get-Date) - $debut).TotalSeconds -lt $AttenteServeurSec) {
+    Start-Sleep -Seconds 3
+    if ($srv.HasExited) { break }
+    if ((Test-Path $logServeur) -and (Select-String -Path $logServeur -Pattern 'Done \(' -Quiet)) { $pret = $true; break }
+}
+if (-not $pret) {
+    Write-Host "[film] ÉCHEC : le serveur n'est pas prêt (voir $logServeur)"
+    if (-not $srv.HasExited) { $srv.StandardInput.WriteLine('stop'); $srv.WaitForExit(60000) | Out-Null }
+    exit 2
+}
+Write-Host "[film] serveur prêt"
+
+# 3. Client automate.
+$cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c gradlew.bat runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1" `
+    -WorkingDirectory $racine -PassThru -WindowStyle Minimized
+if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
+    Write-Host "[film] ÉCHEC : le client n'a pas fini en $AttenteClientSec s (arrêt de ce lancement-ci seulement)"
+    Stop-Process -Id $cli.Id -Force -ErrorAction SilentlyContinue
+}
+
+# 4. Arrêt propre du serveur.
+if (-not $srv.HasExited) {
+    $srv.StandardInput.WriteLine('stop')
+    if (-not $srv.WaitForExit(120000)) { Write-Host '[film] le serveur ne s''arrête pas : voir le log'; }
+}
+
+# 5. Bilan et montage.
+$bilan = Join-Path $racine "run-film\film-$Jalon\termine.json"
+$frames = Join-Path $racine "run-film\film-$Jalon\frames"
+if (-not (Test-Path $bilan)) { Write-Host "[film] ÉCHEC : pas de termine.json (voir $logClient)"; exit 3 }
+Write-Host "[film] bilan : $(Get-Content $bilan -Raw)"
+$enc = Join-Path $racine 'build\film\MfEncoder.exe'
+if (-not (Test-Path $enc)) {
+    $fw = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
+    $um = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\UnionMetadata' -Directory | Sort-Object Name | Select-Object -Last 1).FullName + '\Windows.winmd'
+    New-Item -ItemType Directory -Force (Split-Path $enc) | Out-Null
+    & "$fw\csc.exe" /nologo /out:$enc "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$fw\System.Runtime.dll" "/r:$fw\System.Threading.Tasks.dll" "/r:$fw\System.IO.dll" "/r:$um" (Join-Path $PSScriptRoot 'MfEncoder.cs')
+}
+New-Item -ItemType Directory -Force (Join-Path $racine 'videos') | Out-Null
+$mp4 = Join-Path $racine "videos\$Jalon.mp4"
+& $enc $frames $mp4 10 1280 720 4000000
+Write-Host "[film] vidéo : $mp4"

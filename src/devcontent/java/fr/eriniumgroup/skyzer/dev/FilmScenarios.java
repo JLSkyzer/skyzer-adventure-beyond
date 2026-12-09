@@ -1,0 +1,16 @@
+package fr.eriniumgroup.skyzer.dev;
+
+import java.util.List;
+
+/** Registre des scénarios de film : un par jalon, ajouté avec le plan correspondant. */
+public final class FilmScenarios {
+
+    private static final List<FilmScenario> ALL = List.of(new M0aScenario());
+
+    private FilmScenarios() {}
+
+    public static FilmScenario byId(String id) {
+        return ALL.stream().filter(s -> s.id().equals(id)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("scénario de film inconnu : " + id));
+    }
+}

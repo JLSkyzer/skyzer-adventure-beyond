@@ -27,3 +27,9 @@ libs/
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 assets_blocs/
+
+# Films de preuve (générés, hors dépôt public : lourds)
+videos/*.mp4
+run-film/
+run-film-*.log
+captures/

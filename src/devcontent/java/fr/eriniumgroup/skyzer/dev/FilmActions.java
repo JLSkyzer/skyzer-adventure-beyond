@@ -1,0 +1,75 @@
+package fr.eriniumgroup.skyzer.dev;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/** Vraies actions de joueur et lectures du monde client, pour les scénarios. */
+public final class FilmActions {
+
+    private FilmActions() {}
+
+    /** Commande tapée par le joueur (le serveur la valide comme toute commande). */
+    public static void cmd(Minecraft mc, String command) {
+        mc.player.connection.sendCommand(command);
+    }
+
+    public static Item item(String id) {
+        return ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+    }
+
+    public static Block block(String id) {
+        return ForgeRegistries.BLOCKS.getValue(new ResourceLocation(id));
+    }
+
+    public static boolean has(Minecraft mc, String itemId) {
+        Item it = item(itemId);
+        for (var s : mc.player.getInventory().items) {
+            if (s.is(it)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean blockIs(Minecraft mc, BlockPos pos, String id) {
+        return mc.level.getBlockState(pos).getBlock() == block(id);
+    }
+
+    public static boolean air(Minecraft mc, BlockPos pos) {
+        return mc.level.getBlockState(pos).isAir();
+    }
+
+    /** Clic droit sur la face du dessus d'un bloc (pose d'un bloc au-dessus). */
+    public static void placeOnTop(Minecraft mc, BlockPos support) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(support).add(0, 0.5, 0), Direction.UP, support, false);
+        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+    }
+
+    public static void sneak(Minecraft mc, boolean down) {
+        mc.options.keyShift.setDown(down);
+    }
+
+    /** Maintient (ou relâche) le clic gauche : la vraie voie du joueur, avec le viseur sur le bloc. */
+    public static void attack(Minecraft mc, boolean down) {
+        mc.options.keyAttack.setDown(down);
+    }
+
+    /** Un clic gauche d'un seul tick. */
+    public static void click(Minecraft mc) {
+        mc.options.keyAttack.setDown(true);
+        mc.tell(() -> {});
+    }
+
+    /** Place le joueur et sa vue par commande serveur (le film ne triche pas sur ce qu'il prouve). */
+    public static void tpLook(Minecraft mc, double x, double y, double z, float yaw, float pitch) {
+        cmd(mc, String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
+    }
+}

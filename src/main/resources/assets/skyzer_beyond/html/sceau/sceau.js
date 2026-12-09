@@ -58,7 +58,7 @@
 
   $('submit').addEventListener('click', submit);
   $('cancel').addEventListener('click', function () { Kit.send(st.mode === 'change' ? 'cancel' : 'disconnect', {}); });
-  document.addEventListener('keydown', function (e) { if (Kit.key(e) === 13) { submit(); } });
+  document.addEventListener('keydown', function (e) { if (Kit.key(e) === 13) { e.preventDefault(); submit(); } });
 
   Kit.onState(render);
 })();

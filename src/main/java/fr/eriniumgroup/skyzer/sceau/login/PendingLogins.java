@@ -124,7 +124,7 @@ public final class PendingLogins {
         SceauState st = SceauState.get();
         long now = System.currentTimeMillis();
         SceauGate.Decision again = SceauGate.decide(s.profile.getName(), s.ip, now, s.account,
-                st.accounts().countByRegistrationIp(s.ip), fr.eriniumgroup.skyzer.sceau.SceauPerms.bypassIpLimit(c.getPacketListener() == null ? null : serverOf(c), s.profile),
+                st.accounts().countByRegistrationIp(s.ip), fr.eriniumgroup.skyzer.sceau.SceauPerms.bypassIpLimit(serverOf(c), s.profile),
                 st.ipGuard().status(s.ip), st.accounts().broken(), SceauConfig.rules());
         if (again.outcome() != SceauGate.Outcome.ASK_REGISTER) {
             pending.remove(c);
@@ -134,7 +134,7 @@ public final class PendingLogins {
         }
         Credentials cr = new Credentials(s.salt, s.iterations, m.storedKey, m.serverKey);
         SceauAccount a = s.account.map(x -> x.withCredentials(cr).authenticated(now, s.ip))
-                .orElseGet(() -> new SceauAccount(s.profile.getName(), s.profile.getId(), Optional.of(cr), now, s.ip, now, now, s.ip));
+                .orElseGet(() -> new SceauAccount(s.profile.getName(), fr.eriniumgroup.skyzer.sceau.SceauPerms.withId(s.profile).getId(), Optional.of(cr), now, s.ip, now, now, s.ip));
         st.accounts().put(a);
         LoginWire.send(c, new S2CAccepted(new byte[0]));
         finish(s, "new");

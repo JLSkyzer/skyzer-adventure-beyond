@@ -52,7 +52,7 @@ final class M1Scenario implements FilmScenario {
         List<FilmStep> s = new ArrayList<>();
         s.add(etape("L'écran Sceau s'ouvre pendant la connexion (inscription)", mc -> {}).until(M1Scenario::sceau).hold(3000));
         s.add(etape("Saisie du mot de passe (lettres accentuées)", mc -> typeOnScreen(mc, MDP)).hold(2000));
-        s.add(etape("Tab : champ de confirmation", mc -> keyOnScreen(mc, 258)).hold(800));
+        s.add(etape("Clic sur le champ de confirmation", mc -> clickAt(mc, 640, 430)).hold(800));
         s.add(etape("Confirmation du mot de passe", mc -> typeOnScreen(mc, MDP)).hold(1500));
         s.add(etape("Entrée : inscription", mc -> keyOnScreen(mc, 257)).until(M1Scenario::enJeu).hold(4000));
         if (!rigoureux) {

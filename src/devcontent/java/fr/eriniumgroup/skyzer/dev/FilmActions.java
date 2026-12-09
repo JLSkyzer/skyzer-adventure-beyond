@@ -100,8 +100,9 @@ public final class FilmActions {
     public static void keyOnScreen(Minecraft mc, int glfwKey) {
         net.minecraft.client.gui.screens.Screen sc = mc.screen;
         if (sc != null) {
-            sc.keyPressed(glfwKey, 0, 0);
-            sc.keyReleased(glfwKey, 0, 0);
+            int scan = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(glfwKey);
+            sc.keyPressed(glfwKey, scan, 0);
+            sc.keyReleased(glfwKey, scan, 0);
         }
     }
 

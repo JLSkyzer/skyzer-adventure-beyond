@@ -1,12 +1,14 @@
 body { background: linear-gradient(#070a14, #0f1830); }
-#panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 94vw); text-align: center; padding: 14px 20px; }
-.seal { width: 44px; height: 44px; }
-#panel .kit-title { text-align: center; font-size: 22px; margin: 4px 0; border: 0; }
+#panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 94vw); text-align: center; padding: 8px 18px; }
+.seal { width: 30px; height: 30px; }
+#panel .kit-title { text-align: center; font-size: 17px; margin: 2px 0; padding-bottom: 4px; border: 0; }
 .hint { margin: 0; font-size: 12px; color: var(--text); }
-.who { margin: 8px 0; color: var(--text); font-size: 13px; }
+#panel .kit-rule { margin: 5px 0; }
+.who { margin: 3px 0; color: var(--text); font-size: 12px; }
 .who b { color: var(--text-bright); }
-.kit-input { display: block; width: 100%; margin: 6px 0; }
-.error { min-height: 18px; margin: 4px 0; color: var(--error); font-size: 13px; }
-.actions { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
-.meta { margin: 8px 0 0; font-size: 11px; color: var(--text-dim); }
+.kit-input { display: block; width: 100%; margin: 4px 0; padding: 4px 8px; font-size: 13px; }
+.error { min-height: 16px; margin: 2px 0; color: var(--error); font-size: 12px; }
+.actions { display: flex; gap: 10px; justify-content: center; margin-top: 2px; }
+.actions .kit-btn { padding: 3px 14px; font-size: 13px; }
+.meta { margin: 4px 0 0; font-size: 11px; color: var(--text-dim); }
 [hidden] { display: none !important; }

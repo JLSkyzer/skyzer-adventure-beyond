@@ -7,7 +7,13 @@ public final class SceauSetup {
 
     private SceauSetup() {}
 
+    /** Déclare l'écran et ses préfixes de traduction : à l'initialisation commune (le client les connaît aussi en phase de connexion). */
+    public static void declareScreens() {
+        fr.eriniumgroup.skyzer.web.WebScreens.declare("sceau", "skyzer_beyond.sceau.page.");
+    }
+
     public static void init(IEventBus modBus) {
+        declareScreens();
         fr.eriniumgroup.skyzer.core.permission.SkyzerPermissions.init();
     }
 }

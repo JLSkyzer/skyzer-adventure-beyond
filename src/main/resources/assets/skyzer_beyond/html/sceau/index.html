@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/sceau/sceau.css">
+</head>
+<body>
+<div class="kit-frame" id="panel">
+  <img class="seal" src="mod://skyzer_beyond/sceau/seal.svg" alt="">
+  <h1 class="kit-title" data-i18n="sceau.page.title"></h1>
+  <p id="hint" class="hint"></p>
+  <div class="kit-rule"></div>
+  <div class="who"><span data-i18n="sceau.page.name"></span> <b id="name"></b></div>
+  <input class="kit-input" id="current" type="password" autocomplete="current-password" spellcheck="false" data-i18n-placeholder="sceau.page.current" hidden>
+  <input class="kit-input" id="password" type="password" autocomplete="current-password" spellcheck="false" data-i18n-placeholder="sceau.page.password">
+  <input class="kit-input" id="confirm" type="password" autocomplete="new-password" spellcheck="false" data-i18n-placeholder="sceau.page.confirm" hidden>
+  <p id="error" class="error" role="alert"></p>
+  <div class="actions">
+    <button class="kit-btn seve" id="submit" data-i18n="sceau.page.submit"></button>
+    <button class="kit-btn danger" id="cancel" data-i18n="sceau.page.disconnect"></button>
+  </div>
+  <p id="meta" class="meta"></p>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/sceau/sceau.js"></script>
+</body>
+</html>

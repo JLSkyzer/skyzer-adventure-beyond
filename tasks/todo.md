@@ -84,3 +84,8 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - **M1** : critères §18 n° 4, 5 (second client même pseudo / casse / limite IP) couverts par les tests unitaires de `SceauGate`, pas encore en jeu
   à deux clients ; n° 7 solo/LAN : les GameTests (connexion mémoire) montrent `activeFor = false`, pas encore un vrai monde solo ;
   tâche 13 (mesures < 300 ms) non faite ; `command_mapping.json` d'Erinium : ajouter `"sceau": "skyzer_beyond"` côté pack.
+
+## M2 — avancement (2026-12-09)
+- ✔ T1–T4 (Money, CurrencyMath, PaymentMath, journal, EconomyService, PaymentService), T6 (objets Éclats + textures SVG→PNG), T7 (/balance /pay /baltop /eco) : 63 GameTests passent.
+- Côté modpack : `command_mapping.json` Erinium → `"balance"`, `"pay"`, `"baltop"`, `"eco"` : `skyzer_beyond`.
+- Reste : T5 modèle Borne (Blockbench), T8 Borne (bloc/menu), T9 page MCEF, T10 récompenses, T11 intégrité, T12 classement, T13 film m2 + wiki, T14 mesures, T15 BDC.

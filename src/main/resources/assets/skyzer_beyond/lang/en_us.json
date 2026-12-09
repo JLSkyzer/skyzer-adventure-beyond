@@ -106,5 +106,16 @@
   "item.skyzer_beyond.bill_100": "100 ⟡ Crystal Note",
   "item.skyzer_beyond.bill_500": "500 ⟡ Crystal Note",
   "item.skyzer_beyond.bill_1000": "1,000 ⟡ Crystal Note",
-  "skyzer_beyond.economy.tooltip.value": "Value: %s (stack: %s)"
+  "skyzer_beyond.economy.tooltip.value": "Value: %s (stack: %s)",
+  "skyzer_beyond.economy.cmd.unknown_player": "Unknown player: %s.",
+  "skyzer_beyond.economy.cmd.balance": "Your balance: %s",
+  "skyzer_beyond.economy.cmd.balance_of": "Balance of %s: %s",
+  "skyzer_beyond.economy.cmd.pay.done": "You paid %s to %s (tax: %s). Remaining balance: %s",
+  "skyzer_beyond.economy.cmd.baltop.empty": "No balance to show.",
+  "skyzer_beyond.economy.cmd.baltop.head": "Richest players — page %s",
+  "skyzer_beyond.economy.cmd.baltop.line": "%s. %s — %s",
+  "skyzer_beyond.economy.cmd.eco.failed": "Operation refused: %s (balance: %s)",
+  "skyzer_beyond.economy.cmd.eco.done": "Balance of %s: %s",
+  "skyzer_beyond.economy.cmd.history.empty": "No operation.",
+  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s"
 }

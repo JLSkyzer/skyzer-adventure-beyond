@@ -106,5 +106,16 @@
   "item.skyzer_beyond.bill_100": "Billet-cristal de 100 ⟡",
   "item.skyzer_beyond.bill_500": "Billet-cristal de 500 ⟡",
   "item.skyzer_beyond.bill_1000": "Billet-cristal de 1 000 ⟡",
-  "skyzer_beyond.economy.tooltip.value": "Valeur : %s (pile : %s)"
+  "skyzer_beyond.economy.tooltip.value": "Valeur : %s (pile : %s)",
+  "skyzer_beyond.economy.cmd.unknown_player": "Joueur inconnu : %s.",
+  "skyzer_beyond.economy.cmd.balance": "Ton solde : %s",
+  "skyzer_beyond.economy.cmd.balance_of": "Solde de %s : %s",
+  "skyzer_beyond.economy.cmd.pay.done": "Tu as payé %s à %s (taxe : %s). Solde restant : %s",
+  "skyzer_beyond.economy.cmd.baltop.empty": "Aucun solde à afficher.",
+  "skyzer_beyond.economy.cmd.baltop.head": "Classement des fortunes — page %s",
+  "skyzer_beyond.economy.cmd.baltop.line": "%s. %s — %s",
+  "skyzer_beyond.economy.cmd.eco.failed": "Opération refusée : %s (solde : %s)",
+  "skyzer_beyond.economy.cmd.eco.done": "Solde de %s : %s",
+  "skyzer_beyond.economy.cmd.history.empty": "Aucune opération.",
+  "skyzer_beyond.economy.cmd.history.line": "%s %s %s → %s (%s) %s"
 }

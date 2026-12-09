@@ -1,5 +1,7 @@
 # Cahier des charges — Skyzer Adventure Beyond Mod
 
+> **Validé par Killian le 2026-12-09.**
+>
 > Rédigé le 2026-12-09 avec Killian (JLSkyzer). Destiné à la session qui va **créer le mod** : il doit se
 > suffire à lui-même. Les décisions prises avec Killian sont marquées **[décidé]** ; les choix laissés au
 > développeur sont marqués **[à toi]** ; les propositions de la rédaction que Killian n'a pas tranchées sont

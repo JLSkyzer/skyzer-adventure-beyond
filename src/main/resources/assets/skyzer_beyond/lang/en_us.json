@@ -96,5 +96,15 @@
   "skyzer_beyond.economy.error.insufficient": "Insufficient balance.",
   "skyzer_beyond.economy.error.self": "You cannot pay yourself.",
   "skyzer_beyond.economy.pay.received": "You received %s from %s.",
-  "skyzer_beyond.economy.pay.mail_subject": "Payment from %s"
+  "skyzer_beyond.economy.pay.mail_subject": "Payment from %s",
+  "item.skyzer_beyond.coin_10c": "0.10 ⟡ Coin",
+  "item.skyzer_beyond.coin_50c": "0.50 ⟡ Coin",
+  "item.skyzer_beyond.coin_1": "1 ⟡ Coin",
+  "item.skyzer_beyond.coin_5": "5 ⟡ Coin",
+  "item.skyzer_beyond.coin_10": "10 ⟡ Coin",
+  "item.skyzer_beyond.coin_50": "50 ⟡ Coin",
+  "item.skyzer_beyond.bill_100": "100 ⟡ Crystal Note",
+  "item.skyzer_beyond.bill_500": "500 ⟡ Crystal Note",
+  "item.skyzer_beyond.bill_1000": "1,000 ⟡ Crystal Note",
+  "skyzer_beyond.economy.tooltip.value": "Value: %s (stack: %s)"
 }

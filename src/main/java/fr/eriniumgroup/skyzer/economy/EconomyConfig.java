@@ -38,6 +38,11 @@ public final class EconomyConfig {
         } catch (RuntimeException e) {
             return CurrencyMath.DEFAULT_VALUES.clone();
         }
+        return valuesFrom(v);
+    }
+
+    /** Valide un jeu de valeurs : les valeurs elles-mêmes, ou les défauts (avec une erreur au journal). */
+    public static long[] valuesFrom(long[] v) {
         var err = CurrencyMath.validate(v);
         if (err.isPresent()) {
             LogManager.getLogger("skyzer-economy").error("Coupures incohérentes ({}) : valeurs par défaut gardées", err.get());

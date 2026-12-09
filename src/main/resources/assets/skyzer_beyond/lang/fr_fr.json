@@ -96,5 +96,15 @@
   "skyzer_beyond.economy.error.insufficient": "Solde insuffisant.",
   "skyzer_beyond.economy.error.self": "Tu ne peux pas te payer toi-même.",
   "skyzer_beyond.economy.pay.received": "Tu as reçu %s de %s.",
-  "skyzer_beyond.economy.pay.mail_subject": "Paiement de %s"
+  "skyzer_beyond.economy.pay.mail_subject": "Paiement de %s",
+  "item.skyzer_beyond.coin_10c": "Pièce de 0,10 ⟡",
+  "item.skyzer_beyond.coin_50c": "Pièce de 0,50 ⟡",
+  "item.skyzer_beyond.coin_1": "Pièce de 1 ⟡",
+  "item.skyzer_beyond.coin_5": "Pièce de 5 ⟡",
+  "item.skyzer_beyond.coin_10": "Pièce de 10 ⟡",
+  "item.skyzer_beyond.coin_50": "Pièce de 50 ⟡",
+  "item.skyzer_beyond.bill_100": "Billet-cristal de 100 ⟡",
+  "item.skyzer_beyond.bill_500": "Billet-cristal de 500 ⟡",
+  "item.skyzer_beyond.bill_1000": "Billet-cristal de 1 000 ⟡",
+  "skyzer_beyond.economy.tooltip.value": "Valeur : %s (pile : %s)"
 }

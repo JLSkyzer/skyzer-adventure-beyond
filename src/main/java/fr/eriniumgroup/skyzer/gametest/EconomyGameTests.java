@@ -149,4 +149,63 @@ public final class EconomyGameTests {
         }
         h.succeed();
     }
+
+    private static net.minecraft.world.item.ItemStack stack(fr.eriniumgroup.skyzer.economy.Denomination d, int n) {
+        return new net.minecraft.world.item.ItemStack(fr.eriniumgroup.skyzer.economy.EconomyContent.CURRENCY.get(d).get(), n);
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void valeurEtMonnaie(GameTestHelper h) {
+        var D = fr.eriniumgroup.skyzer.economy.Denomination.class;
+        if (fr.eriniumgroup.skyzer.economy.Currency.valueOf(stack(fr.eriniumgroup.skyzer.economy.Denomination.BILL_100, 3)) != 30_000) {
+            h.fail("3 billets de 100");
+        }
+        if (fr.eriniumgroup.skyzer.economy.Currency.valueOf(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 64)) != 0) {
+            h.fail("un diamant n'est pas de la monnaie");
+        }
+        var l = fr.eriniumgroup.skyzer.economy.Currency.change(116_510);
+        if (l.stream().mapToLong(fr.eriniumgroup.skyzer.economy.Currency::valueOf).sum() != 116_510 || l.size() != 6) {
+            h.fail("116,51 attendu en 6 piles : " + l.size());
+        }
+        if (fr.eriniumgroup.skyzer.economy.Currency.representable(5)) {
+            h.fail("0,05 représentable");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void grosRetraitEnPilesDe64(GameTestHelper h) {
+        var l = fr.eriniumgroup.skyzer.economy.Currency.change(100 * 100_000L);
+        if (l.size() != 2 || l.get(0).getCount() != 64 || l.get(1).getCount() != 36) {
+            h.fail("piles : " + l.size());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void aucuneRecetteNeProduitDEclat(GameTestHelper h) {
+        if (fr.eriniumgroup.skyzer.economy.CurrencyRecipeGuard.scan(h.getLevel().getServer()) != 0) {
+            h.fail("une recette produit des Éclats");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void configIncoherenteRevientAuxDefauts(GameTestHelper h) {
+        long[] bad = {10, 30, 40, 100, 500, 1_000, 5_000, 10_000, 50_000};
+        if (!java.util.Arrays.equals(fr.eriniumgroup.skyzer.economy.EconomyConfig.valuesFrom(bad), fr.eriniumgroup.skyzer.economy.CurrencyMath.DEFAULT_VALUES)) {
+            h.fail("valeurs incohérentes gardées");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void tagMonnaieContientLes9Objets(GameTestHelper h) {
+        long n = fr.eriniumgroup.skyzer.economy.EconomyContent.CURRENCY.values().stream()
+                .filter(o -> new net.minecraft.world.item.ItemStack(o.get()).is(fr.eriniumgroup.skyzer.economy.EconomyContent.CURRENCY_TAG)).count();
+        if (n != 9) {
+            h.fail("objets dans l'étiquette : " + n);
+        }
+        h.succeed();
+    }
 }

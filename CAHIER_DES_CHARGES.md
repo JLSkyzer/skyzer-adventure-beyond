@@ -765,22 +765,84 @@ Modèles, textures et animations : Blockbench, par l'agent (§0.2 bis) ; entité
   est déjà dans un autre système (`ad_astra:proxima_centauri`), donc un système supplémentaire est prévu par
   le format. Rendu du ciel : `assets/<ns>/planet_renderers/<id>.json`. **À vérifier en jeu** : que l'écran de
   sélection de planète d'Ad Astra affiche correctement un système de plus.
-- **Planète « Cité Figée »** (tier 5, posable [décidé]) : dimension du mod (générateur, biomes, structures) —
-  ruines de la dernière cité Skyzer, mobs propres, Fusionite, et le boss final.
-- **Lune** (tier 5, visitable [décidé]) : dimension avec son propre contenu — paysage, ressources (Fusionite),
-  structures, mobs.
+- **Planète « Cité Figée »** et **lune** (tier 5, toutes deux visitables, avec un vrai contenu [décidé]) :
+  détail dans la sous-section « Le système Skyzer en détail » ci-dessous.
 - **Stations spatiales** autour de la planète **et** de la lune [décidé] : dimensions d'orbite
   (`..._orbit`) et recettes de station (`SpaceStationRecipe` d'Ad Astra, une par dimension d'orbite).
-- Valeurs de gravité, oxygène, température : [à toi], cohérentes avec le lore (la Cité est figée : froide,
-  sans air ?).
+- Valeurs exactes de gravité, oxygène, température : [à toi], dans le cadre fixé ci-dessous.
 
 ### Reliques [décidé]
 - Objets portés dans des emplacements **Curios**, effets passifs uniques [proposé : 8 à 12 reliques].
 - Sources : collections du Codex, Gardiens (une relique par Gardien), boss final (relique ultime), mini-boss.
 - Équilibrage PvP : effets plafonnés et désactivables par config (serveur PvP partout).
 
-### Mobs de la Cité Figée et de la lune [décidé]
-- 2-4 mobs par dimension [proposé], adaptés au milieu (faible gravité, froid), plus les Sentinelles de la cité.
+### Le système Skyzer en détail [décidé le 2026-12-09]
+
+Progression : la **lune** est l'étape intermédiaire (on y mine, on s'y équipe), la **Cité Figée** est la fin de
+partie (quartiers, boss final) et le lieu où l'on revient ensuite.
+
+#### Combinaison de Fusion [décidé]
+- Nouvelle combinaison spatiale **compatible Ad Astra**, fabriquée au Noyau de Fusion. Vérifié par `javap` :
+  `SpaceSuitItem(ArmorMaterial, ArmorItem.Type, long tankSize, Item.Properties)` est public ; Ad Astra
+  reconnaît les protections par tags d'objets (`ad_astra:space_suit_items`, `ad_astra:freeze_resistant_armor`,
+  `ad_astra:heat_resistant_armor`, `ad_astra:jet_suit_items`) et expose `OxygenApi`, `TemperatureApi`,
+  `GravityApi`. Étendre `SpaceSuitItem` et ajouter la combinaison aux tags voulus.
+- **Meilleure, pas exclusive** [décidé] : les combinaisons d'Ad Astra suffisent pour survivre sur la lune et la
+  Cité ; celle de Fusion apporte en plus : grande réserve d'oxygène, protection contre le froid renforcé des
+  tempêtes de givre, **vol plané et courts sauts propulsés** (déplacement entre les îles) [décidé], rendu à la DA.
+- Équilibrage PvP : bonus plafonnés, désactivables par config.
+
+#### La Cité Figée (planète) [décidé]
+- **Terrain : îles flottantes** au-dessus du vide [décidé] — fragments de la cité suspendus, reliés par des
+  ponts brisés. Générateur propre (îles de tailles variées, denses au centre, plus rares en périphérie) ;
+  ciel nocturne avec le soleil Skyzer et la lune visibles (`planet_renderers`).
+- Climat : sans air, très froid (le givre fige les ruines), faible gravité [proposé].
+- **Biomes** [proposé, 4] : îles de givre (périphérie, ressources), jardins figés (Sève cristallisée, faune),
+  quartiers effondrés (ruines denses, Sentinelles), cœur de la cité (palais, boss final).
+- **Blocs propres** [proposé] : pierre skyzéenne (variantes taillées, briques, piliers — aussi pour la déco des
+  joueurs), givre éternel, verre de Fusion, végétation cristallisée, lampes skyzéennes éteintes / rallumées.
+- **Déplacement entre les îles** [décidé, les quatre] :
+  - **Ponts de lumière** : ponts skyzéens brisés qu'on réactive avec de la Fusionite ou de la Sève
+    cristallisée ; une fois rallumés, ils restent allumés **pour tous** (ce sont des chemins, pas un objectif
+    communautaire) ;
+  - **combinaison de Fusion** (vol plané, sauts propulsés) ;
+  - **monture** du mod (planeur vivant) ;
+  - **construction** : les joueurs peuvent bâtir leurs propres ponts.
+- **Chute dans le vide = mort** [décidé] (comme l'End ; les objets suivent la règle de mort du pack, Corpse).
+- **Quartiers à rallumer** [décidé] : plusieurs grands quartiers [proposé : Marché, Atelier, Observatoire,
+  Jardins, Palais] ; chacun propose un **défi par joueur** (énigme, vagues de Sentinelles, mini-boss) ; le
+  réussir donne sa récompense au joueur (relique, plan, ressources rares, titre) et le quartier **se réarme** ;
+  rien ne change pour les autres joueurs [décidé]. La progression de chaque joueur sur les quartiers est suivie
+  (Chroniques).
+- **Boss final** au Palais, au cœur de la cité ; sa défaite est **personnelle** [décidé] : le joueur « rallume »
+  la cité pour lui (fin des Chroniques, récompenses, accès à une salle réservée du Palais [proposé]) ; le boss
+  reste disponible pour les autres.
+- **Ressources exclusives** [décidé] : matériaux que l'on ne trouve que là [proposé : Givre éternel, Cristal
+  de mémoire] pour les améliorations ultimes des Messagers, des reliques, et un jeu de blocs décoratifs skyzéens.
+- **Contrats de la Cité** [décidé] : une catégorie de Contrats de fin de partie (planète et lune), débloquée en
+  atteignant le système Skyzer, avec un générateur et un barème propres.
+- **Colonisation** [décidé] : on peut s'installer, construire et protéger (FTB Chunks) sur les îles. Les
+  quartiers, ponts et arènes sont **protégés** (non cassables, non claimables).
+- **Mobs** [proposé, 3-4] : Sentinelles d'élite, « Échos » (spectres des Skyzer, actifs pendant les tempêtes),
+  une créature volante du vide, une faune cristalline passive.
+
+#### La lune — avant-poste minier [décidé]
+- Surface grise et bleutée à cratères, faible gravité, sans air ; les combinaisons Ad Astra suffisent.
+- **Cratères de Fusionite** [décidé] : gisements en surface et en profondeur.
+- **Avant-postes skyzéens** [décidé] : bases abandonnées avec butin (compatible Lootr), fragments du Codex,
+  Sentinelles, plans d'améliorations.
+- **Épaves de Messagers** [décidé] : drones séculaires écrasés, à démonter pour des pièces d'amélioration.
+- **Faune lunaire** [décidé] : 2-3 mobs, dont une **menace nocturne** [proposé].
+- Les joueurs peuvent s'y installer comme ailleurs (base minière).
+
+#### Événements récurrents [décidé, les trois]
+- **Pluie de météores** (lune) : de temps en temps, annoncée aux joueurs présents ; des météores de Fusionite
+  tombent et se récoltent. Fréquence, durée, zone configurables. Aucun dégât de terrain dans les claims.
+- **Tempête de givre** (Cité) : visibilité réduite, froid accru (la combinaison de Fusion protège mieux), plus
+  de mobs (Échos), meilleur butin.
+- **Résonance** (Cité) : un quartier s'illumine brièvement et offre un **défi bonus** aux joueurs présents.
+- Ces événements n'existent que dans le système Skyzer ; ils ne tournent pas si aucun joueur n'est présent
+  dans la dimension.
 
 ---
 
@@ -912,7 +974,16 @@ gratuit / jour, 1 Messager par terminal.
 43. Le Noyau de Fusion se forme, accepte mana Botania + FE + rotation Create, et produit sa recette ; JEI l'affiche.
 44. La fusée tier 5 décolle vers le système Skyzer ; l'écran d'Ad Astra montre le système ; atterrissage sur la
     lune et sur la Cité Figée ; une station se construit en orbite des deux.
-45. Le boss final se trouve et se bat sur la Cité Figée ; sa défaite met fin aux Chroniques.
+45. Le boss final se trouve et se bat sur la Cité Figée ; sa défaite met fin aux Chroniques du joueur et le boss
+    reste disponible pour un autre joueur.
+48. Cité Figée : îles générées sans trou ni coupure de chunk ; un pont de lumière réactivé reste allumé après
+    redémarrage et pour un autre joueur ; une chute dans le vide tue.
+49. Un défi de quartier réussi donne sa récompense, puis se réarme ; un second joueur peut le refaire.
+50. Combinaison de Fusion : reconnue par Ad Astra (oxygène, froid), vol plané et sauts fonctionnels ; une
+    combinaison Ad Astra seule permet aussi de survivre.
+51. Lune : cratères de Fusionite, avant-postes, épaves et faune présents ; une pluie de météores se déclenche
+    et dépose de la Fusionite.
+52. Tempête de givre et Résonance se déclenchent sur la Cité et respectent leur config.
 46. Les reliques s'équipent dans Curios et leurs effets se désactivent par la config.
 47. Les apparitions de la faune ne font pas chuter les autres mobs du pack (comparer les comptes par catégorie
     avant/après sur une même zone).
@@ -948,8 +1019,8 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M13 | Ressources + Ruines + Sentinelles | §14 ter (structures, Codex dans les coffres) |
 | M14 | Faune, montures, mini-boss | §14 ter |
 | M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |
-| M16 | Fusée tier 5 + système Skyzer (lune, stations) | §14 ter |
-| M17 | Cité Figée + boss final | §14 ter |
+| M16 | Fusée tier 5 + système Skyzer + combinaison de Fusion + lune complète + stations | §14 ter |
+| M17 | Cité Figée : îles, ponts de lumière, quartiers, boss final, événements, Contrats de la Cité | §14 ter |
 
 Le socle MCEF (kit de pages, schéma `mod://`, pont, icônes d'objets) fait partie de M0 : tous les écrans en dépendent.
 

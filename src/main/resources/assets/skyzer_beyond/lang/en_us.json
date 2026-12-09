@@ -283,5 +283,12 @@
   "skyzer_beyond.essentials.invsee.mine": "Your inventory",
   "skyzer_beyond.essentials.invsee.readonly": "Read only",
   "skyzer_beyond.essentials.invsee.stats": "♥ %s · food %s",
-  "skyzer_beyond.essentials.invsee.self": "Use your own inventory."
+  "skyzer_beyond.essentials.invsee.self": "Use your own inventory.",
+  "skyzer_beyond.schem.unknown": "Unknown structure: %s.",
+  "skyzer_beyond.schem.invalid": "Invalid value: %s.",
+  "skyzer_beyond.schem.start": "Placing %s at %s %s %s…",
+  "skyzer_beyond.schem.progress": "%s: %s %%",
+  "skyzer_beyond.schem.done": "%s placed: %s cells in %s ms.",
+  "skyzer_beyond.schem.reloaded": "Structure library reloaded.",
+  "skyzer_beyond.schem.disabled": ".schem structures are disabled."
 }

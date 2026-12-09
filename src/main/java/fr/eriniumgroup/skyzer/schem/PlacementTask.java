@@ -51,6 +51,25 @@ public final class PlacementTask {
         this.maxBlocksPerStep = maxBlocksPerStep;
     }
 
+    private java.util.function.IntConsumer progressListener;
+    private int lastDecile;
+
+    /** Appelé à chaque nouveau palier de 10 % (10, 20, … 90) ; jamais pour 100 %. */
+    public void onProgress(java.util.function.IntConsumer listener) {
+        this.progressListener = listener;
+    }
+
+    private void notifyProgress() {
+        if (progressListener == null) {
+            return;
+        }
+        int decile = (int) (progress() * 10);
+        while (lastDecile < decile && lastDecile < 9) {
+            lastDecile++;
+            progressListener.accept(lastDecile * 10);
+        }
+    }
+
     public boolean done() {
         return phase == Phase.DONE;
     }
@@ -93,6 +112,7 @@ public final class PlacementTask {
             }
             if (budget <= 0 || System.nanoTime() > deadline) {
                 if (phase == Phase.TERRAIN || phase == Phase.BLOCKS || phase == Phase.SHAPES) {
+                    notifyProgress();
                     return false;
                 }
             }

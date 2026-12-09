@@ -315,4 +315,99 @@ public final class SchemGameTests {
             nettoyer(h);
         }
     }
+
+    // ------------------------------------------------------------------ tâche 6 : pièce de génération découpée par chunk
+
+    @GameTest(template = "empty3x3x3")
+    public static void pieceSeDecoupeParChunk(GameTestHelper h) throws IOException {
+        net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(ancre(h));
+        BlockPos origin = new BlockPos(cp.getMaxBlockX() + 1, Y0, cp.getMinBlockZ() + 5);   // la pièce chevauche deux chunks
+        SchemFile f = mini();
+        fr.eriniumgroup.skyzer.schem.SchemPiece piece = new fr.eriniumgroup.skyzer.schem.SchemPiece("test/mini_v2", f, origin, Rotation.NONE, Mirror.NONE);
+        net.minecraft.world.level.levelgen.structure.BoundingBox premier = new net.minecraft.world.level.levelgen.structure.BoundingBox(
+                cp.getMinBlockX(), Y0 - 2, cp.getMinBlockZ(), cp.getMaxBlockX(), Y0 + 10, cp.getMaxBlockZ());
+        try {
+            piece.postProcess(h.getLevel(), h.getLevel().structureManager(), h.getLevel().getChunkSource().getGenerator(), h.getLevel().getRandom(),
+                    premier, cp, origin);
+            BlockState dedans = h.getLevel().getBlockState(new BlockPos(origin.getX() - 1, Y0, origin.getZ()));
+            BlockState dehors = h.getLevel().getBlockState(new BlockPos(origin.getX(), Y0, origin.getZ()));
+            if (!dedans.is(Blocks.STONE)) {
+                h.fail("case du premier chunk non posée : " + dedans);
+                return;
+            }
+            if (!dehors.isAir()) {
+                h.fail("case hors de la boîte du chunk posée : " + dehors);
+                return;
+            }
+            h.succeed();
+        } finally {
+            for (int dx = -2; dx <= 3; dx++) {
+                for (int dy = -1; dy <= 4; dy++) {
+                    for (int dz = -2; dz <= 3; dz++) {
+                        h.getLevel().setBlock(origin.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ tâche 7 : commande /skz schem place
+
+    private static int commande(GameTestHelper h, String c) {
+        var server = h.getLevel().getServer();
+        try {
+            return server.getCommands().getDispatcher().execute(c, server.createCommandSourceStack().withLevel(h.getLevel()));
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return -2;
+        }
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void commandePlace(GameTestHelper h) {
+        BlockPos o = new BlockPos(ancre(h).getX(), Y0, ancre(h).getZ());
+        int r = commande(h, "skz schem place test/mini_v2 " + o.getX() + " " + o.getY() + " " + o.getZ() + " cw90");
+        if (r != 1) {
+            h.fail("commande refusée : " + r);
+            return;
+        }
+        h.runAfterDelay(5, () -> {
+            BlockState centre = h.getLevel().getBlockState(o);
+            BlockState escalier = h.getLevel().getBlockState(o.offset(1, 1, -1));   // cellule (0,1,0) du fichier tournée de 90° autour de l'ancre
+            boolean ok = centre.is(Blocks.LODESTONE) && escalier.is(Blocks.OAK_STAIRS);
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -1; dy <= 4; dy++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        h.getLevel().setBlock(o.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+            if (ok) {
+                h.succeed();
+            } else {
+                h.fail("structure absente après la commande : centre " + centre + ", escalier " + escalier);
+            }
+        });
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void nomInconnu(GameTestHelper h) {
+        BlockPos o = new BlockPos(ancre(h).getX(), Y0, ancre(h).getZ());
+        int r = commande(h, "skz schem place test/inexistant " + o.getX() + " " + o.getY() + " " + o.getZ());
+        if (r != 0 || !h.getLevel().getBlockState(o).isAir()) {
+            h.fail("nom inconnu : résultat " + r + ", bloc " + h.getLevel().getBlockState(o));
+            return;
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void nomInvalide(GameTestHelper h) {
+        BlockPos o = new BlockPos(ancre(h).getX(), Y0, ancre(h).getZ());
+        int r = commande(h, "skz schem place ../x " + o.getX() + " " + o.getY() + " " + o.getZ());
+        if (r != 0 || !h.getLevel().getBlockState(o).isAir()) {
+            h.fail("nom invalide : résultat " + r);
+            return;
+        }
+        h.succeed();
+    }
 }

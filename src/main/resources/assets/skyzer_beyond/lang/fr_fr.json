@@ -283,5 +283,12 @@
   "skyzer_beyond.essentials.invsee.mine": "Ton inventaire",
   "skyzer_beyond.essentials.invsee.readonly": "Lecture seule",
   "skyzer_beyond.essentials.invsee.stats": "♥ %s · faim %s",
-  "skyzer_beyond.essentials.invsee.self": "Utilise ton propre inventaire."
+  "skyzer_beyond.essentials.invsee.self": "Utilise ton propre inventaire.",
+  "skyzer_beyond.schem.unknown": "Structure inconnue : %s.",
+  "skyzer_beyond.schem.invalid": "Valeur invalide : %s.",
+  "skyzer_beyond.schem.start": "Pose de %s en %s %s %s…",
+  "skyzer_beyond.schem.progress": "%s : %s %%",
+  "skyzer_beyond.schem.done": "%s posée : %s cases en %s ms.",
+  "skyzer_beyond.schem.reloaded": "Bibliothèque de structures rechargée.",
+  "skyzer_beyond.schem.disabled": "Les structures .schem sont désactivées."
 }

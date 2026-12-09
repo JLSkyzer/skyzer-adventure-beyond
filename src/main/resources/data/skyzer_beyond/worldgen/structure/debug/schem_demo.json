@@ -1,0 +1,13 @@
+{
+  "type": "skyzer_beyond:schem",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "pieces": [
+    { "schem": "test/mini_v2", "offset": [0, 0, 0], "weight": 1, "slot": "main" }
+  ],
+  "rotation": "random",
+  "height": { "type": "surface" },
+  "terrain": "beard"
+}

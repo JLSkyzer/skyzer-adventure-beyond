@@ -39,6 +39,7 @@ final class ClasspathResourceHandler extends BytesResourceHandler {
         String mime = mimeOf(resourcePath);
         if (mime == null) {
             set(404, "text/plain", new byte[0], "no-store");
+            callback.Continue();
             return true;
         }
         try (InputStream in = SkyzerBeyond.class.getResourceAsStream(resourcePath)) {
@@ -50,6 +51,7 @@ final class ClasspathResourceHandler extends BytesResourceHandler {
         } catch (IOException e) {
             set(500, "text/plain", new byte[0], "no-store");
         }
+        callback.Continue(); // sans cet appel CEF n'obtient jamais la réponse (ERR_UNKNOWN_URL_SCHEME)
         return true;
     }
 }

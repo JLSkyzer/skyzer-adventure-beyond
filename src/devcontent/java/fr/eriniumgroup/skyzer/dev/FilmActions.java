@@ -88,18 +88,20 @@ public final class FilmActions {
     public static void clickAt(Minecraft mc, double pixelX, double pixelY) {
         double g = mc.getWindow().getGuiScale();
         double x = pixelX / g, y = pixelY / g;
-        if (mc.screen != null) {
-            mc.screen.mouseMoved(x, y);
-            mc.screen.mouseClicked(x, y, 0);
-            mc.screen.mouseReleased(x, y, 0);
+        net.minecraft.client.gui.screens.Screen sc = mc.screen;
+        if (sc != null) {
+            sc.mouseMoved(x, y);
+            sc.mouseClicked(x, y, 0);
+            sc.mouseReleased(x, y, 0);
         }
     }
 
     /** Touche pressée sur l'écran ouvert (code GLFW), puis relâchée. */
     public static void keyOnScreen(Minecraft mc, int glfwKey) {
-        if (mc.screen != null) {
-            mc.screen.keyPressed(glfwKey, 0, 0);
-            mc.screen.keyReleased(glfwKey, 0, 0);
+        net.minecraft.client.gui.screens.Screen sc = mc.screen;
+        if (sc != null) {
+            sc.keyPressed(glfwKey, 0, 0);
+            sc.keyReleased(glfwKey, 0, 0);
         }
     }
 

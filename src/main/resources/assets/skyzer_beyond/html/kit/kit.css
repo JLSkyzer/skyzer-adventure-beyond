@@ -1,6 +1,5 @@
 /* Kit de pages Skyzer : palette et formes de LORE_ET_DA.md §2. Aucune adresse externe.
  * Police des titres : Cinzel (SIL OFL 1.1, dépôt officiel Google Fonts), repli serif. */
-@font-face { font-family: 'Cinzel'; src: url('mod://skyzer_beyond/kit/fonts/cinzel-wght.ttf') format('truetype'); font-weight: 400 900; }
 :root {
   --bg: rgba(13, 17, 23, 0.92);
   --border: #21262d;

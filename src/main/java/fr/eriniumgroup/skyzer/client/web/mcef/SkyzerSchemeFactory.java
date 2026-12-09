@@ -18,7 +18,9 @@ final class SkyzerSchemeFactory implements CefSchemeHandlerFactory {
     public CefResourceHandler create(CefBrowser browser, CefFrame frame, String schemeName, CefRequest request) {
         String url = request.getURL();
         if (url != null && url.startsWith(WebPages.BASE)) {
-            return WebPages.route(url).map(SkyzerSchemeFactory::handlerFor).orElse(null);
+            CefResourceHandler h = WebPages.route(url).map(SkyzerSchemeFactory::handlerFor).orElse(null);
+            org.apache.logging.log4j.LogManager.getLogger("skyzer-web").debug("[web] schéma {} -> {}", url, h == null ? "refusé" : h.getClass().getSimpleName());
+            return h;
         }
         return new ModScheme(url);
     }

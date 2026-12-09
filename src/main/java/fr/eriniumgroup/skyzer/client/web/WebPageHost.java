@@ -69,6 +69,10 @@ public final class WebPageHost {
         this.init = init;
         this.pos = pos;
         this.owner = owner;
+        if (init != null && init.size() > 0) {
+            this.state = init; // l'état initial envoyé à l'ouverture est le premier état de la page
+            this.stateReceived = true;
+        }
     }
 
     /** Écran sans serveur (réglages, accueil) : aucune action ni fermeture n'est envoyée. */

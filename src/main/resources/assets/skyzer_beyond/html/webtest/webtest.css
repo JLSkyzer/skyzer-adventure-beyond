@@ -1,6 +1,8 @@
-#root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 560px; }
-.row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+#root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); padding: 12px 16px; }
+#root .kit-title { font-size: 15px; margin-bottom: 6px; }
+.row { display: flex; gap: 8px; align-items: center; margin: 5px 0; flex-wrap: wrap; font-size: 13px; }
 .dim { color: var(--text-dim); }
-.small { font-size: 12px; }
-#items .item { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
+.small { font-size: 11px; }
+#items .item { display: flex; align-items: center; gap: 6px; padding: 2px 6px; }
+#hint { margin: 2px 0; font-size: 12px; }
 b { color: var(--text-bright); font-weight: 600; }

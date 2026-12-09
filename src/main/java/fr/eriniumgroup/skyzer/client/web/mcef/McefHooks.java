@@ -51,7 +51,8 @@ final class McefHooks {
         client.getHandle().addMessageRouter(CefMessageRouter.create(
                 new CefMessageRouter.CefMessageRouterConfig("skyzerQuery", "skyzerQueryCancel"), new QueryHandler()));
         // D1 : notre fabrique remplace celle de MCEF pour « mod:// » ; tout autre domaine lui est rendu.
-        MCEF.getApp().getHandle().registerSchemeHandlerFactory("mod", "", new SkyzerSchemeFactory());
+        boolean ok = MCEF.getApp().getHandle().registerSchemeHandlerFactory("mod", "", new SkyzerSchemeFactory());
+        LOG.info("[web] fabrique du schéma mod:// enregistrée : {}", ok);
         installed = true;
         LOG.info("[web] gestionnaires de MCEF posés (chargement, affichage, routeur skyzerQuery, schéma mod://)");
     }

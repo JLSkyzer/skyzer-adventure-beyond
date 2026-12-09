@@ -29,7 +29,7 @@ class WebResourcesTest {
     private static final Path LANG = Path.of(System.getProperty("skyzer.mainResources"), "assets", "skyzer_beyond", "lang");
 
     private static final String CSP = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src mod:; "
-            + "style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod:; connect-src 'none'; object-src 'none'; "
+            + "style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; "
             + "base-uri 'none'; form-action 'none'\">";
 
     private static List<Path> files() throws IOException {

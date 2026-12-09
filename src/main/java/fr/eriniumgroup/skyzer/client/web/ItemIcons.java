@@ -106,6 +106,13 @@ public final class ItemIcons {
         } catch (RuntimeException | IOException e) {
             LOG.warn("[web] icône {} non rendue", key, e);
         }
+        LOG.debug("[web] icône {} : {} octets", key, out.length);
+        if (System.getProperty("skyzer.iconDebug") != null) {
+            try {
+                java.nio.file.Files.write(java.nio.file.Path.of("icon-debug-" + key.replaceAll("[^a-z0-9]", "_") + ".png"), out);
+            } catch (IOException ignored) {
+            }
+        }
         PNGS.put(key, out);
         return out;
     }

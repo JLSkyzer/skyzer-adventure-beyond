@@ -13,7 +13,7 @@ import static fr.eriniumgroup.skyzer.dev.FilmActions.*;
 final class M0bScenario implements FilmScenario {
 
     /** Position du bouton Ping et du champ d'écho (relevées sur la page à 1280 x 656 ; ajustées par essai). */
-    static final double PING_X = 640, PING_Y = 440;
+    static final double PING_X = 175, PING_Y = 369;
 
     @Override
     public String id() {

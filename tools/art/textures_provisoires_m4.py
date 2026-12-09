@@ -33,7 +33,27 @@ def comptoir():
     return im
 
 
+def terminal(accent):
+    """Terminal de Messager : pierre sombre, cadre doré, écran cyan (commande) ou ambre (expédition)."""
+    im = Image.new("RGBA", (16, 16))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = STONE[(x * 5 + y * 11 + (x * y) % 3) % 4]
+    for i in range(16):
+        for (x, y) in ((i, 0), (i, 15), (0, i), (15, i)):
+            px[x, y] = GOLD
+    for y in range(3, 8):  # écran
+        for x in range(3, 13):
+            px[x, y] = accent if (x + y) % 3 else (12, 40, 58, 255)
+    for x in range(3, 13):
+        px[x, 10] = GOLD
+    return im
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     comptoir().save(OUT / "comptoir.png")
-    print("écrit :", OUT / "comptoir.png")
+    terminal(CYAN).save(OUT / "terminal_commande.png")
+    terminal(GOLD).save(OUT / "shipping_terminal.png")
+    print("écrit :", OUT / "comptoir.png", OUT / "terminal_commande.png", OUT / "shipping_terminal.png")

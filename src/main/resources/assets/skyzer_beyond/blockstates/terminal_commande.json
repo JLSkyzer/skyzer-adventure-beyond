@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=north": { "model": "skyzer_beyond:block/terminal_commande" },
+  "facing=east": { "model": "skyzer_beyond:block/terminal_commande", "y": 90 },
+  "facing=south": { "model": "skyzer_beyond:block/terminal_commande", "y": 180 },
+  "facing=west": { "model": "skyzer_beyond:block/terminal_commande", "y": 270 }
+ }
+}

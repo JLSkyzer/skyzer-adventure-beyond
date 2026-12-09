@@ -1,0 +1,8 @@
+{
+ "variants": {
+  "facing=north": { "model": "skyzer_beyond:block/shipping_terminal" },
+  "facing=east": { "model": "skyzer_beyond:block/shipping_terminal", "y": 90 },
+  "facing=south": { "model": "skyzer_beyond:block/shipping_terminal", "y": 180 },
+  "facing=west": { "model": "skyzer_beyond:block/shipping_terminal", "y": 270 }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["GEG", "BCB", "BPB"],
+  "key": {
+    "G": { "tag": "forge:gems/sap_crystal" },
+    "E": { "item": "create:electron_tube" },
+    "B": { "tag": "forge:plates/brass" },
+    "C": { "item": "create:brass_casing" },
+    "P": { "item": "create:chute" }
+  },
+  "result": { "item": "skyzer_beyond:shipping_terminal" }
+}

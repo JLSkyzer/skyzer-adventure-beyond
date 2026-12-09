@@ -1,0 +1,169 @@
+package fr.eriniumgroup.skyzer.messenger.terminal;
+
+import fr.eriniumgroup.skyzer.messenger.MessengerService;
+import fr.eriniumgroup.skyzer.messenger.TerminalBuffer;
+import fr.eriniumgroup.skyzer.messenger.TerminalKind;
+import fr.eriniumgroup.skyzer.messenger.TerminalRef;
+import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.ItemStackHandler;
+
+import java.util.UUID;
+
+/**
+ * Terminal de Messager : identifiant stable (créé à la première pose, gardé dans le NBT de l'objet démonté puis reposé),
+ * tampon de 18 cases, inscription auprès de {@link MessengerService}. Sans propriétaire, le terminal est <b>public</b>
+ * (posé par le spawn ou par le staff) : pas de tampon, la livraison va au Relais postal de l'acheteur.
+ */
+public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity implements TerminalBuffer {
+
+    public static final int BUFFER_SLOTS = 18;
+
+    private UUID terminalId;
+    private boolean publicFlag;
+    private final ItemStackHandler buffer = new ItemStackHandler(BUFFER_SLOTS) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return acceptsFromPlayer(stack);
+        }
+    };
+
+    protected AbstractTerminalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public abstract TerminalKind kind();
+
+    /** Ce que le joueur peut déposer lui-même dans le tampon (la livraison d'un Messager ne passe pas par ce filtre). */
+    protected abstract boolean acceptsFromPlayer(ItemStack stack);
+
+    @Override
+    public UUID terminalId() {
+        if (terminalId == null) {
+            terminalId = UUID.randomUUID();
+            setChanged();
+        }
+        return terminalId;
+    }
+
+    public ItemStackHandler buffer() {
+        return buffer;
+    }
+
+    /** Sans propriétaire : utilisable par tous (terminal de commande seulement). */
+    public boolean isPublic() {
+        return owner() == null;
+    }
+
+    /** Objet posé par le staff avec {@code BlockEntityTag.Public = 1} : le poseur ne devient pas propriétaire. */
+    public boolean publicFlag() {
+        return publicFlag;
+    }
+
+    /** Dépose une livraison dans le tampon (fusion puis cases vides) ; rend ce qui n'a pas pu entrer. */
+    @Override
+    public ItemStack insertDelivery(ItemStack in) {
+        ItemStack rest = in.copy();
+        for (int i = 0; i < buffer.getSlots() && !rest.isEmpty(); i++) {
+            ItemStack cur = buffer.getStackInSlot(i);
+            if (!cur.isEmpty() && ItemStack.isSameItemSameTags(cur, rest)) {
+                int room = Math.min(cur.getMaxStackSize(), buffer.getSlotLimit(i)) - cur.getCount();
+                if (room > 0) {
+                    int n = Math.min(room, rest.getCount());
+                    ItemStack merged = cur.copy();
+                    merged.grow(n);
+                    buffer.setStackInSlot(i, merged);
+                    rest.shrink(n);
+                }
+            }
+        }
+        for (int i = 0; i < buffer.getSlots() && !rest.isEmpty(); i++) {
+            if (buffer.getStackInSlot(i).isEmpty()) {
+                int n = Math.min(rest.getMaxStackSize(), rest.getCount());
+                ItemStack placed = rest.copy();
+                placed.setCount(n);
+                buffer.setStackInSlot(i, placed);
+                rest.shrink(n);
+            }
+        }
+        return rest;
+    }
+
+    // --- inscription auprès du service ---
+
+    /** Inscrit (ou déplace) ce terminal. Sur un autre fil que celui du serveur, reporté au tick suivant. */
+    public void refreshRegistration() {
+        if (!(level instanceof ServerLevel sl)) {
+            return;
+        }
+        Runnable r = () -> {
+            if (!isRemoved()) {
+                MessengerService.get(sl.getServer()).registerTerminal(
+                        new TerminalRef(terminalId(), GlobalPos.of(sl.dimension(), worldPosition), owner(), kind()));
+            }
+        };
+        if (sl.getServer().isSameThread()) {
+            r.run();
+        } else {
+            sl.getServer().execute(r);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        refreshRegistration();
+    }
+
+    /** Le propriétaire est posé après la création de l'entité (pose par un joueur) : on réinscrit. */
+    @Override
+    public void setOwner(ServerPlayer p) {
+        super.setOwner(p);
+        refreshRegistration();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putUUID("TerminalId", terminalId());
+        if (publicFlag) {
+            tag.putBoolean("Public", true);
+        }
+        tag.put("Buffer", buffer.serializeNBT());
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        UUID before = terminalId;
+        super.load(tag);
+        if (tag.hasUUID("TerminalId")) {
+            terminalId = tag.getUUID("TerminalId");
+        }
+        publicFlag = tag.getBoolean("Public");
+        if (tag.contains("Buffer")) {
+            buffer.deserializeNBT(tag.getCompound("Buffer"));
+        }
+        // Objet posé : l'entité est créée (et inscrite sous un identifiant neuf) avant que le NBT de l'objet ne soit lu.
+        if (level instanceof ServerLevel sl && before != null && !before.equals(terminalId)) {
+            Runnable r = () -> MessengerService.get(sl.getServer()).markTerminalRemoved(before);
+            if (sl.getServer().isSameThread()) {
+                r.run();
+            } else {
+                sl.getServer().execute(r);
+            }
+            refreshRegistration();
+        }
+    }
+}

@@ -1,0 +1,29 @@
+/* Terminaux de Messager (modèles et visuels provisoires) : même DA que le Comptoir, panneau latéral de 340 unités. */
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 17px; padding: 3px 8px 0; line-height: 12px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+#balance { position: absolute; color: #fbbf24; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; line-height: 12px; }
+#bufLabel { position: absolute; display: flex; align-items: center; color: var(--text); line-height: 1.1; }
+#msg { position: absolute; text-align: center; line-height: 1.2; color: #1D9E75; }
+#msg.err { color: #ef4444; }
+#side { position: absolute; width: 340px; background: #0d1117; border: 1px solid #21262d; padding: 8px 10px 10px; font-size: 11px; box-sizing: border-box; }
+#side .kit-tabs .tab { padding: 4px 8px; font-size: 11px; }
+#side .scroll { max-height: 290px; overflow-y: auto; overflow-x: hidden; margin-top: 6px; padding-right: 3px; }
+.sbar .kit-input { width: 100%; margin-top: 6px; background: #010409; border-color: #21262d; box-sizing: border-box; }
+#side .grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#side .card { min-height: 100px; padding: 6px; }
+#side .card .kit-icon { width: 32px; height: 32px; }
+#side .line { gap: 6px; padding: 4px 6px; flex-wrap: wrap; }
+#side .qtybox .kit-btn.small:nth-child(n+4) { display: none; }
+#side .kit-input.qty { width: 38px; }
+#side .phead .kit-icon { width: 40px; height: 40px; }
+#side .ptitle .nm { font-size: 14px; }
+#side .buyrow { gap: 6px; }
+.flight { padding: 6px 8px; background: rgba(22, 27, 34, .85); border: 1px solid #21262d; margin-bottom: 6px; }
+.flight .fh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.flight .fp { color: #ffc9a8; font-size: 11px; }
+.flight .fw { color: var(--text); font-size: 10.5px; margin-top: 3px; }
+.flight .bar { height: 5px; background: #010409; border: 1px solid #21262d; margin-top: 4px; }
+.flight .bar > i { display: block; height: 100%; background: #c9850a; }
+.flight .cargo { display: flex; gap: 2px; margin-top: 4px; flex-wrap: wrap; }
+.flight .cargo .kit-icon { width: 18px; height: 18px; }
+.sumline { display: flex; justify-content: space-between; color: var(--text); font-size: 11px; margin-bottom: 6px; }

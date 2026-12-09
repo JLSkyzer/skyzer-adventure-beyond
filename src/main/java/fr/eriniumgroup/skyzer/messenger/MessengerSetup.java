@@ -2,6 +2,9 @@ package fr.eriniumgroup.skyzer.messenger;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.messenger.command.MessengerCommands;
+import fr.eriniumgroup.skyzer.messenger.terminal.TerminalHandlers;
+import fr.eriniumgroup.skyzer.messenger.terminal.TerminalMenu;
+import fr.eriniumgroup.skyzer.web.WebScreens;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -13,13 +16,35 @@ public final class MessengerSetup {
 
     private MessengerSetup() {}
 
+    /** Écrans web des terminaux (aussi appelé par les tests) : mêmes textes que le Comptoir, plus ceux des Messagers. */
+    public static void declareScreens() {
+        WebScreens.declare("terminal_commande", "skyzer_beyond.shop.ui.", "skyzer_beyond.messenger.terminal.",
+                "skyzer_beyond.messenger.status.", "skyzer_beyond.messenger.phase.");
+        WebScreens.declare("shipping_terminal", "skyzer_beyond.shop.ui.", "skyzer_beyond.messenger.terminal.",
+                "skyzer_beyond.messenger.status.", "skyzer_beyond.messenger.phase.");
+    }
+
     public static void init(IEventBus modBus) {
+        MessengerContent.init();
+        declareScreens();
+        TerminalHandlers.register();
+        modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
+                e.accept(MessengerContent.ORDER_TERMINAL_ITEM.get());
+                e.accept(MessengerContent.SHIPPING_TERMINAL_ITEM.get());
+            }
+        });
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> fr.eriniumgroup.skyzer.client.messenger.MessengerClient.init(modBus));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MessengerCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END || !MessengerConfig.enabled()) {
                 return;
             }
             MinecraftServer server = e.getServer();
+            if (server.getTickCount() % 20 == 0) {
+                TerminalHandlers.tickStatus(server);
+            }
             if (server.getTickCount() % MessengerConfig.stepIntervalTicks() != 0) {
                 return;
             }

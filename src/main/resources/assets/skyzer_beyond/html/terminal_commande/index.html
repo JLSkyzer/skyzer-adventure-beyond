@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/catalog/catalog.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/terminal_commande/terminal.css">
+</head>
+<body>
+<div class="kit-frame" id="panel">
+  <h1 class="kit-title" data-i18n="messenger.terminal.order_title"></h1>
+  <div id="balance" data-at="8,19,100,12" data-font="10"></div>
+  <span id="bufLabel" data-anchor="buffer" data-side="above" data-w="120" data-font="8" data-i18n="messenger.terminal.buffer"></span>
+  <div id="msg" data-at="6,58,164,0" data-font="9"></div>
+</div>
+<div class="kit-frame" id="side" data-kit="side">
+  <div class="kit-tabs" id="tabs">
+    <div class="tab on" data-tab="buy" data-i18n="shop.ui.tab_buy"></div>
+    <div class="tab" data-tab="cart" id="tabCart"></div>
+    <div class="tab" data-tab="status" data-i18n="messenger.terminal.tab_status"></div>
+  </div>
+  <div class="sbar" id="sbar"><input class="kit-input" id="q" maxlength="64" data-i18n-placeholder="shop.ui.search"></div>
+  <div class="scroll" id="main"></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/catalog/catalog.js"></script>
+<script src="mod://skyzer_beyond/terminal_commande/status.js"></script>
+<script src="mod://skyzer_beyond/terminal_commande/terminal.js"></script>
+</body>
+</html>

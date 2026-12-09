@@ -91,17 +91,17 @@ public final class ComptoirHandlers {
         WebNet.push(p, SCREEN, state);
     }
 
-    private static String locale(ServerPlayer p) {
+    public static String locale(ServerPlayer p) {
         return p.getLanguage().toLowerCase(Locale.ROOT);
     }
 
-    private static long now(ServerPlayer p) {
+    public static long now(ServerPlayer p) {
         return p.server.overworld().getGameTime();
     }
 
     // --- en-tête commun et vues ---
 
-    private static JsonObject base(ServerPlayer p, String view) {
+    public static JsonObject base(ServerPlayer p, String view) {
         ShopService s = ShopService.get(p.server);
         JsonObject o = new JsonObject();
         o.addProperty("view", view);
@@ -328,7 +328,7 @@ public final class ComptoirHandlers {
 
     // --- lecture tolérante des payloads ---
 
-    static String str(JsonObject o, String k, int max) {
+    public static String str(JsonObject o, String k, int max) {
         if (!o.has(k) || !o.get(k).isJsonPrimitive()) {
             return "";
         }
@@ -337,7 +337,7 @@ public final class ComptoirHandlers {
     }
 
     /** Texte libre optionnel : vide accepté, caractères de contrôle ou excès de longueur refusés (vide). */
-    static String text(JsonObject o, String k, int max) {
+    public static String text(JsonObject o, String k, int max) {
         if (!o.has(k) || !o.get(k).isJsonPrimitive()) {
             return "";
         }
@@ -345,7 +345,7 @@ public final class ComptoirHandlers {
         return s.isEmpty() || !Guard.shortString(s, max) ? "" : s;
     }
 
-    static int intIn(JsonObject o, String k, int min, int max, int def) {
+    public static int intIn(JsonObject o, String k, int min, int max, int def) {
         if (!o.has(k) || !o.get(k).isJsonPrimitive() || !o.get(k).getAsJsonPrimitive().isNumber()) {
             return def;
         }

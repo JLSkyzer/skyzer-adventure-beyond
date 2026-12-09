@@ -49,5 +49,14 @@
   "skyzer_beyond.web.webtest.server_title": "Titre envoyé par le serveur",
   "skyzer_beyond.web.webtest_hybrid.title": "Essai hybride",
   "skyzer_beyond.web.webtest_hybrid.buffer": "Tampon 3 × 3 : de vraies cases",
-  "container.skyzer_beyond.webtest": "Essai hybride"
+  "container.skyzer_beyond.webtest": "Essai hybride",
+  "skyzer_beyond.sceau.cmd.unknown": "Aucun compte Sceau nommé %s.",
+  "skyzer_beyond.sceau.cmd.reset.done": "Identifiants de %s effacés : il devra se réinscrire (son pseudo reste réservé).",
+  "skyzer_beyond.sceau.cmd.unregister.done": "Compte de %s supprimé : le pseudo est libre.",
+  "skyzer_beyond.sceau.kick.unregistered": "Ton compte Sceau a été supprimé par le staff.",
+  "skyzer_beyond.sceau.cmd.info.head": "Compte %s (mot de passe défini : %s)",
+  "skyzer_beyond.sceau.cmd.info.registered": "Inscrit le %s depuis %s",
+  "skyzer_beyond.sceau.cmd.info.last": "Dernière connexion prouvée le %s depuis %s",
+  "skyzer_beyond.sceau.cmd.info.session": "Session valable jusqu'au %s",
+  "skyzer_beyond.sceau.cmd.info.ip": "Comptes de cette IP d'inscription : %s, verrou IP : %s"
 }

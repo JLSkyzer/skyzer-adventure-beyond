@@ -49,5 +49,14 @@
   "skyzer_beyond.web.webtest.server_title": "Title sent by the server",
   "skyzer_beyond.web.webtest_hybrid.title": "Hybrid test",
   "skyzer_beyond.web.webtest_hybrid.buffer": "3 × 3 buffer: real slots",
-  "container.skyzer_beyond.webtest": "Hybrid test"
+  "container.skyzer_beyond.webtest": "Hybrid test",
+  "skyzer_beyond.sceau.cmd.unknown": "No Sceau account named %s.",
+  "skyzer_beyond.sceau.cmd.reset.done": "Credentials of %s erased: they must register again (the name stays reserved).",
+  "skyzer_beyond.sceau.cmd.unregister.done": "Account of %s deleted: the name is free.",
+  "skyzer_beyond.sceau.kick.unregistered": "Your Sceau account was deleted by staff.",
+  "skyzer_beyond.sceau.cmd.info.head": "Account %s (password set: %s)",
+  "skyzer_beyond.sceau.cmd.info.registered": "Registered on %s from %s",
+  "skyzer_beyond.sceau.cmd.info.last": "Last proven login on %s from %s",
+  "skyzer_beyond.sceau.cmd.info.session": "Session valid until %s",
+  "skyzer_beyond.sceau.cmd.info.ip": "Accounts from this registration IP: %s, IP lock: %s"
 }

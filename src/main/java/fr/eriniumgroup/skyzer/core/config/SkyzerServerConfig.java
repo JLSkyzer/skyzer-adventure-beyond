@@ -10,6 +10,7 @@ public final class SkyzerServerConfig {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         CoreConfig.define(b);
+        fr.eriniumgroup.skyzer.sceau.SceauConfig.define(b);
         SPEC = b.build();
     }
 

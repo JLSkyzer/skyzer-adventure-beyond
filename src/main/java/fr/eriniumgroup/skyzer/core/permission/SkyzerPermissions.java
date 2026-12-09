@@ -9,6 +9,9 @@ public final class SkyzerPermissions {
     public static final PermissionKey<Boolean> STAFF = PermissionKeys.register(
             PermissionKey.bool("skyzer_beyond.staff", false, "Staff de Skyzer Adventure Beyond"));
 
+    public static final PermissionKey<Boolean> SCEAU_BYPASS_IP_LIMIT = PermissionKeys.register(
+            PermissionKey.bool("skyzer_beyond.sceau.bypass_ip_limit", false, "Sceau : ignorer la limite de comptes par IP"));
+
     private SkyzerPermissions() {}
 
     /** Force le chargement de la classe (enregistrement des clés). */

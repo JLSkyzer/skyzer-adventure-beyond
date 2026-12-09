@@ -32,7 +32,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 3. M1 Sceau
 - [ ] 4. M2 Économie
 - [ ] 5. M3 Commandes
-- [ ] 6. M12bis .schem, spawn, zones (tâches 1-19 faites et poussées, 174 GameTests verts ; 20-24 codées, GameTests en cours ; reste 17 visuels, 25-27 vérification en jeu, 28 en attente de M8)
+- [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
 - [ ] 7. M4 Comptoir + Messagers manuels
 - [ ] 8. M5 Automatisation + marché vivant
 - [ ] 9. M7 Chroniques

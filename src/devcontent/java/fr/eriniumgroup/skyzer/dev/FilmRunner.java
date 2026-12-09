@@ -32,7 +32,7 @@ public final class FilmRunner {
 
     private static final Logger LOG = LogManager.getLogger("skyzer-film");
     private static final String ID = System.getProperty("skyzer.film");
-    private static final long LIMITE_ETAPE_MS = 45_000;
+    private static final long LIMITE_ETAPE_MS = 90_000;
 
     private enum Phase { TITRE, CONNEXION, ATTENTE_MONDE, SCENE, FIN }
 
@@ -174,7 +174,7 @@ public final class FilmRunner {
             if (s.ready().test(mc)) {
                 prêtDepuis = now;
             } else if (now - debutEtape > LIMITE_ETAPE_MS) {
-                echec("étape non prête au bout de 45 s : " + s.legend());
+                echec("étape non prête au bout de 90 s : " + s.legend());
             }
         }
     }

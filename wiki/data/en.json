@@ -1,304 +1,383 @@
 {
- "ui": {
-  "site": "Skyzer Adventure Beyond · Wiki",
-  "home": "Home",
-  "skip": "Skip to content",
-  "shotTodo": "Screenshot to take",
-  "stuck": "If it doesn't work",
-  "staff": "For staff",
-  "next": "Next",
-  "status": {
-   "live": "In game",
-   "wip": "In progress",
-   "plan": "Planned"
+  "ui": {
+    "site": "Skyzer Adventure Beyond · Wiki",
+    "home": "Home",
+    "skip": "Skip to content",
+    "shotTodo": "Screenshot to take",
+    "stuck": "If it doesn't work",
+    "staff": "For staff",
+    "next": "Next",
+    "status": {
+      "live": "In game",
+      "wip": "In progress",
+      "plan": "Planned"
+    },
+    "foot": "Wiki of the Skyzer Adventure Beyond mod, made for the Skyzer Adventure V2 modpack. Planned: decided, not in game yet."
   },
-  "foot": "Wiki of the Skyzer Adventure Beyond mod, made for the Skyzer Adventure V2 modpack. Planned: decided, not in game yet."
- },
- "home": {
-  "title": "Skyzer Adventure Beyond",
-  "lead": "The mod behind the Skyzer Adventure V2 server: login, currency, trading, contracts and in-game web screens. This wiki shows what exists, with pictures, and what is planned.",
-  "want": "What do you want to understand?"
- },
- "articles": [
-  {
-   "id": "blocs-proteges",
-   "group": "Basics",
-   "status": "live",
-   "title": "Mod blocks are protected",
-   "lead": "Only a mod block's owner, or staff, can dismantle it. Nobody else can break it.",
-   "chips": [
-    "Owner",
-    "Staff"
-   ],
-   "blocks": [
-    {
-     "k": "hero",
-     "src": "media/bloc-protege.png",
-     "alt": "",
-     "caption": "A protected test block in the world (frame from the validation film)."
-    },
-    {
-     "k": "h2",
-     "t": "Dismantle your block"
-    },
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Aim at the block",
-       "d": "Within your normal reach.",
-       "you": true
-      },
-      {
-       "t": "Sneak",
-       "d": "Hold the sneak key."
-      },
-      {
-       "t": "Left-click",
-       "d": "The block is dismantled and you get it back. Message: “Bloc démonté.” (Dismantled.)"
-      }
-     ]
-    },
-    {
-     "k": "states",
-     "items": [
-      {
-       "t": "You are the owner",
-       "d": "Sneak + left-click: the block is dismantled.",
-       "kind": "ok"
-      },
-      {
-       "t": "You are staff",
-       "d": "Same gesture, on any mod block.",
-       "kind": "ok"
-      },
-      {
-       "t": "You are another player",
-       "d": "The block holds and a message tells you why.",
-       "kind": "bad"
-      }
-     ]
-    },
-    {
-     "k": "problems",
-     "items": [
-      {
-       "msg": "Seul son propriétaire ou le staff peut démonter ce bloc.",
-       "cause": "You are neither the owner nor staff. Ask the owner to dismantle it. (The in-game message is in French in the current build.)"
-      }
-     ]
-    }
-   ],
-   "staff": "Verified by the GameTests and the repository film `videos/m0a.mp4` (17 steps). A held click only fires CLIENT_HOLD in Forge; the client handles it."
+  "home": {
+    "title": "Skyzer Adventure Beyond",
+    "lead": "The mod behind the Skyzer Adventure V2 server: login, currency, trading, contracts and in-game web screens. This wiki shows what exists, with pictures, and what is planned.",
+    "want": "What do you want to understand?"
   },
-  {
-   "id": "eclats-et-borne",
-   "group": "Economy",
-   "status": "live",
-   "title": "Shards ⟡ and the Network Terminal",
-   "lead": "The server currency: coins and crystal notes, a balance on your account, and a Terminal to convert between the two.",
-   "chips": [
-    "Player",
-    "Staff"
-   ],
-   "blocks": [
+  "articles": [
     {
-     "k": "hero",
-     "src": "media/borne-retrait.png",
-     "alt": "",
-     "caption": "The Terminal screen: balance, deposit, withdrawal with its denominations (frame from the validation film)."
+      "id": "blocs-proteges",
+      "group": "Basics",
+      "status": "live",
+      "title": "Mod blocks are protected",
+      "lead": "Only a mod block's owner, or staff, can dismantle it. Nobody else can break it.",
+      "chips": [
+        "Owner",
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "src": "media/bloc-protege.png",
+          "alt": "",
+          "caption": "A protected test block in the world (frame from the validation film)."
+        },
+        {
+          "k": "h2",
+          "t": "Dismantle your block"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Aim at the block",
+              "d": "Within your normal reach.",
+              "you": true
+            },
+            {
+              "t": "Sneak",
+              "d": "Hold the sneak key."
+            },
+            {
+              "t": "Left-click",
+              "d": "The block is dismantled and you get it back. Message: “Bloc démonté.” (Dismantled.)"
+            }
+          ]
+        },
+        {
+          "k": "states",
+          "items": [
+            {
+              "t": "You are the owner",
+              "d": "Sneak + left-click: the block is dismantled.",
+              "kind": "ok"
+            },
+            {
+              "t": "You are staff",
+              "d": "Same gesture, on any mod block.",
+              "kind": "ok"
+            },
+            {
+              "t": "You are another player",
+              "d": "The block holds and a message tells you why.",
+              "kind": "bad"
+            }
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Seul son propriétaire ou le staff peut démonter ce bloc.",
+              "cause": "You are neither the owner nor staff. Ask the owner to dismantle it. (The in-game message is in French in the current build.)"
+            }
+          ]
+        }
+      ],
+      "staff": "Verified by the GameTests and the repository film `videos/m0a.mp4` (17 steps). A held click only fires CLIENT_HOLD in Forge; the client handles it."
     },
     {
-     "k": "h2",
-     "t": "Deposit and withdraw"
+      "id": "eclats-et-borne",
+      "group": "Economy",
+      "status": "live",
+      "title": "Shards ⟡ and the Network Terminal",
+      "lead": "The server currency: coins and crystal notes, a balance on your account, and a Terminal to convert between the two.",
+      "chips": [
+        "Player",
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "src": "media/borne-retrait.png",
+          "alt": "",
+          "caption": "The Terminal screen: balance, deposit, withdrawal with its denominations (frame from the validation film)."
+        },
+        {
+          "k": "h2",
+          "t": "Deposit and withdraw"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Place a Terminal and right-click it",
+              "d": "The recipe uses Create items (brass, electron tube, polished rose quartz). Only its owner or staff can dismantle it.",
+              "you": true
+            },
+            {
+              "t": "Deposit your Shards",
+              "d": "Shift-click a stack, or drop it in the slot: it is credited instantly. \"Deposit all\" empties your inventory of all its currency.",
+              "you": true
+            },
+            {
+              "t": "Withdraw an amount",
+              "d": "Withdraw tab: type the amount with a comma (155,60) or pick 10 / 100 / 1000. It must come out exactly in denominations, from 0.10 to 1,000.",
+              "you": true
+            },
+            {
+              "t": "The server checks everything",
+              "d": "Balance, inventory room, readable amount: when in doubt nothing moves."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Transfers and history"
+        },
+        {
+          "k": "hero",
+          "src": "media/borne-historique.png",
+          "alt": "",
+          "caption": "History: deposits and withdrawals, newest first."
+        },
+        {
+          "k": "text",
+          "t": "The Transfer tab sends Shards to a player the server knows; a tax can apply (set by staff, destroyed, not redistributed). History keeps the last 50 operations."
+        },
+        {
+          "k": "h2",
+          "t": "Commands"
+        },
+        {
+          "k": "numbers",
+          "items": [
+            {
+              "v": "/balance",
+              "l": "Your balance."
+            },
+            {
+              "v": "/pay <player> <amount>",
+              "l": "Transfer, with comma or dot."
+            },
+            {
+              "v": "/baltop",
+              "l": "The richest players."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "For staff"
+        },
+        {
+          "k": "text",
+          "t": "/eco give, take, set and history change and inspect an account. Every operation is written to the server journal, one line per movement. Balances reach the disk only through the game's save."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "My withdrawal is refused",
+              "cause": "The amount must be payable in denominations (no 0.05), your balance must cover it and your inventory must have room."
+            }
+          ]
+        }
+      ]
     },
     {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Place a Terminal and right-click it",
-       "d": "The recipe uses Create items (brass, electron tube, polished rose quartz). Only its owner or staff can dismantle it.",
-       "you": true
-      },
-      {
-       "t": "Deposit your Shards",
-       "d": "Shift-click a stack, or drop it in the slot: it is credited instantly. \"Deposit all\" empties your inventory of all its currency.",
-       "you": true
-      },
-      {
-       "t": "Withdraw an amount",
-       "d": "Withdraw tab: type the amount with a comma (155,60) or pick 10 / 100 / 1000. It must come out exactly in denominations, from 0.10 to 1,000.",
-       "you": true
-      },
-      {
-       "t": "The server checks everything",
-       "d": "Balance, inventory room, readable amount: when in doubt nothing moves."
-      }
-     ]
+      "id": "ecrans-web",
+      "group": "Basics",
+      "status": "wip",
+      "title": "Screens are web pages inside the game",
+      "lead": "The mod's interfaces are drawn by the built-in MCEF browser. The server decides, the page only asks.",
+      "chips": [
+        "MCEF",
+        "Server first"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "demo screen /skz webtest"
+        },
+        {
+          "k": "h2",
+          "t": "What it means for you"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "A screen opens",
+              "d": "It covers the window; the game is never paused.",
+              "you": true
+            },
+            {
+              "t": "You click and type",
+              "d": "The page sends a request to the server; only the server changes anything."
+            },
+            {
+              "t": "Esc closes",
+              "d": "The page closes with the screen; nothing keeps running."
+            }
+          ]
+        },
+        {
+          "k": "states",
+          "items": [
+            {
+              "t": "Browser available",
+              "d": "The page is shown in the pack's art direction.",
+              "kind": "ok"
+            },
+            {
+              "t": "Browser missing",
+              "d": "A native message explains it, with a Back button (or Disconnect at login).",
+              "kind": "bad"
+            }
+          ]
+        },
+        {
+          "k": "numbers",
+          "items": [
+            {
+              "v": "20 / s",
+              "l": "page actions accepted at most"
+            },
+            {
+              "v": "× 1.0",
+              "l": "page scale (adjustable 0.5 to 2)"
+            }
+          ]
+        }
+      ],
+      "staff": "Client settings in `skyzer_beyond-client.toml`: `web.enabled`, `web.scale`. Pages are local (`mod://skyzer_beyond/`), with no network access."
     },
     {
-     "k": "h2",
-     "t": "Transfers and history"
+      "id": "commandes-essentials",
+      "group": "Basics",
+      "status": "live",
+      "title": "Everyday commands",
+      "lead": "Homes, warps, delayed teleports, kits, trash, private messages and staff tools.",
+      "chips": [
+        "Player",
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "src": "media/commandes-warps.png",
+          "alt": "",
+          "caption": "Capture from the M3 validation film."
+        },
+        {
+          "k": "h2",
+          "t": "Getting around"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/sethome <nom>",
+              "d": "Saves a return point; the limit depends on your rank.",
+              "you": true
+            },
+            {
+              "t": "/home <nom>",
+              "d": "Three seconds standing still: moving or being hit cancels it."
+            },
+            {
+              "t": "/warps, /tpa, /back, /rtp",
+              "d": "Server destinations, player requests, return, random spot outside claims."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Day to day"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/kits, /trash",
+              "d": "Cooldown kits and a trash can: anything dropped in is destroyed."
+            },
+            {
+              "t": "/msg, /ignore, /nick",
+              "d": "Private messages, muting a player, coloured nickname per your rights."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "For staff"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/mute /warn /ban /freeze",
+              "d": "Sanctions with duration and history."
+            },
+            {
+              "t": "/invsee /vanish /god /fly /heal",
+              "d": "Inventory inspection, invisibility, invulnerability, flight, healing."
+            },
+            {
+              "t": "/broadcast, /sudo",
+              "d": "Announcement to all; command run as a player."
+            }
+          ]
+        }
+      ]
     },
     {
-     "k": "hero",
-     "src": "media/borne-historique.png",
-     "alt": "",
-     "caption": "History: deposits and withdrawals, newest first."
-    },
-    {
-     "k": "text",
-     "t": "The Transfer tab sends Shards to a player the server knows; a tax can apply (set by staff, destroyed, not redistributed). History keeps the last 50 operations."
-    },
-    {
-     "k": "h2",
-     "t": "Commands"
-    },
-    {
-     "k": "numbers",
-     "items": [
-      {
-       "v": "/balance",
-       "l": "Your balance."
-      },
-      {
-       "v": "/pay <player> <amount>",
-       "l": "Transfer, with comma or dot."
-      },
-      {
-       "v": "/baltop",
-       "l": "The richest players."
-      }
-     ]
-    },
-    {
-     "k": "h2",
-     "t": "For staff"
-    },
-    {
-     "k": "text",
-     "t": "/eco give, take, set and history change and inspect an account. Every operation is written to the server journal, one line per movement. Balances reach the disk only through the game's save."
-    },
-    {
-     "k": "problems",
-     "items": [
-      {
-       "msg": "My withdrawal is refused",
-       "cause": "The amount must be payable in denominations (no 0.05), your balance must cover it and your inventory must have room."
-      }
-     ]
+      "id": "feuille-de-route",
+      "group": "Coming",
+      "status": "plan",
+      "title": "What is coming",
+      "lead": "Content decided in the specification, delivered milestone by milestone. Each line becomes an article with screenshots once it is in the game.",
+      "blocks": [
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "Seal",
+              "d": "Login and password on an offline server."
+            },
+            {
+              "t": "Shards ⟡",
+              "d": "The server currency and the Network Terminals."
+            },
+            {
+              "t": "Counter",
+              "d": "The admin shop."
+            },
+            {
+              "t": "Couriers",
+              "d": "Drones that deliver parcels and mail."
+            },
+            {
+              "t": "Trading",
+              "d": "Player trades, stalls, buy orders."
+            },
+            {
+              "t": "Chronicles",
+              "d": "The main quests."
+            },
+            {
+              "t": "Contracts",
+              "d": "Missions and reputation with the three Orders."
+            }
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "ecrans-web",
-   "group": "Basics",
-   "status": "wip",
-   "title": "Screens are web pages inside the game",
-   "lead": "The mod's interfaces are drawn by the built-in MCEF browser. The server decides, the page only asks.",
-   "chips": [
-    "MCEF",
-    "Server first"
-   ],
-   "blocks": [
-    {
-     "k": "hero",
-     "todo": "demo screen /skz webtest"
-    },
-    {
-     "k": "h2",
-     "t": "What it means for you"
-    },
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "A screen opens",
-       "d": "It covers the window; the game is never paused.",
-       "you": true
-      },
-      {
-       "t": "You click and type",
-       "d": "The page sends a request to the server; only the server changes anything."
-      },
-      {
-       "t": "Esc closes",
-       "d": "The page closes with the screen; nothing keeps running."
-      }
-     ]
-    },
-    {
-     "k": "states",
-     "items": [
-      {
-       "t": "Browser available",
-       "d": "The page is shown in the pack's art direction.",
-       "kind": "ok"
-      },
-      {
-       "t": "Browser missing",
-       "d": "A native message explains it, with a Back button (or Disconnect at login).",
-       "kind": "bad"
-      }
-     ]
-    },
-    {
-     "k": "numbers",
-     "items": [
-      {
-       "v": "20 / s",
-       "l": "page actions accepted at most"
-      },
-      {
-       "v": "× 1.0",
-       "l": "page scale (adjustable 0.5 to 2)"
-      }
-     ]
-    }
-   ],
-   "staff": "Client settings in `skyzer_beyond-client.toml`: `web.enabled`, `web.scale`. Pages are local (`mod://skyzer_beyond/`), with no network access."
-  },
-  {
-   "id": "feuille-de-route",
-   "group": "Coming",
-   "status": "plan",
-   "title": "What is coming",
-   "lead": "Content decided in the specification, delivered milestone by milestone. Each line becomes an article with screenshots once it is in the game.",
-   "blocks": [
-    {
-     "k": "planned",
-     "items": [
-      {
-       "t": "Seal",
-       "d": "Login and password on an offline server."
-      },
-      {
-       "t": "Shards ⟡",
-       "d": "The server currency and the Network Terminals."
-      },
-      {
-       "t": "Counter",
-       "d": "The admin shop."
-      },
-      {
-       "t": "Couriers",
-       "d": "Drones that deliver parcels and mail."
-      },
-      {
-       "t": "Trading",
-       "d": "Player trades, stalls, buy orders."
-      },
-      {
-       "t": "Chronicles",
-       "d": "The main quests."
-      },
-      {
-       "t": "Contracts",
-       "d": "Missions and reputation with the three Orders."
-      }
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }

@@ -12,9 +12,18 @@ public final class EssentialsCommands {
 
     private EssentialsCommands() {}
 
+    /** La configuration n'est pas toujours chargée à l'enregistrement des commandes : actif par défaut. */
+    private static boolean enabled() {
+        try {
+            return EssentialsConfig.ENABLED.get();
+        } catch (IllegalStateException e) {
+            return true;
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void register(RegisterCommandsEvent e) {
-        if (!EssentialsConfig.ENABLED.get()) {
+        if (!enabled()) {
             return;
         }
         var d = e.getDispatcher();

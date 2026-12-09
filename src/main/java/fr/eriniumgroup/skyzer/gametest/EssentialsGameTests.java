@@ -1,0 +1,150 @@
+package fr.eriniumgroup.skyzer.gametest;
+
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.essentials.home.Home;
+import fr.eriniumgroup.skyzer.essentials.home.HomeData;
+import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
+import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
+import fr.eriniumgroup.skyzer.essentials.teleport.TeleportService;
+import fr.eriniumgroup.skyzer.essentials.teleport.TeleportTarget;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/** Essentials (M3, tâches 1 à 5). Noms uniques : les fiches survivent d'un test à l'autre. */
+@GameTestHolder(SkyzerBeyond.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class EssentialsGameTests {
+
+    private EssentialsGameTests() {}
+
+    private static String name(String p) {
+        return p + Integer.toString(new java.util.Random().nextInt(1_000_000), 36);
+    }
+
+    private static TeleportTarget away(ServerPlayer p, double dx) {
+        return new TeleportTarget(p.level().dimension(), p.position().add(dx, 0, 0), 0, 0);
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void unJoueurEntreEtSort(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Lv"));
+        TestPlayers.leave(p);
+        h.assertTrue(h.getLevel().getServer().getPlayerList().getPlayer(p.getUUID()) == null, "joueur resté");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void connexionEnregistree(GameTestHelper h) {
+        String n = name("Sn");
+        ServerPlayer p = TestPlayers.join(h, n);
+        PlayerRecords r = PlayerRecords.get(h.getLevel().getServer());
+        h.assertTrue(r.byName(n.toLowerCase()).map(x -> x.id().equals(p.getUUID())).orElse(false), "recherche insensible à la casse");
+        TestPlayers.leave(p);
+        h.assertTrue(r.byId(p.getUUID()).orElseThrow().lastSeen() > 0, "lastSeen");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void nomInconnuNestPasInvente(GameTestHelper h) {
+        h.assertTrue(PlayerLookup.resolve(h.getLevel().getServer(), "JamaisVu42").isEmpty(), "profil inventé");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 260)
+    public static void immobileTeleporteApres60Ticks(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Tp"));
+        TeleportService.resetForTests();
+        h.runAfterDelay(15, () -> {
+        Vec3 start = p.position();
+        TeleportService.start(p, away(p, 20), "x", true);
+        h.runAfterDelay(50, () -> h.assertTrue(p.position().distanceTo(start) < 0.1, "parti trop tôt"));
+        h.runAfterDelay(75, () -> {
+            h.assertTrue(Math.abs(p.getX() - (start.x + 20)) < 1, "pas arrivé : " + p.position());
+            h.assertTrue(PlayerRecords.get(p.server).byId(p.getUUID()).orElseThrow().backPos() != null, "back non mémorisé");
+            h.succeed();
+        });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 260)
+    public static void mouvementAnnule(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Mv"));
+        TeleportService.resetForTests();
+        h.runAfterDelay(15, () -> {
+        Vec3 start = p.position();
+        TeleportService.start(p, away(p, 20), "mv", true);
+        h.runAfterDelay(20, () -> p.teleportTo(h.getLevel(), start.x + 1, start.y, start.z, 0, 0));
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(Math.abs(p.getX() - (start.x + 1)) < 0.5, "téléporté malgré le pas : " + p.position());
+            h.assertTrue(!TeleportService.isPending(p.getUUID()), "attente restée");
+            h.succeed();
+        });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 260)
+    public static void degatAnnule(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Dg"));
+        TeleportService.resetForTests();
+        h.runAfterDelay(15, () -> {
+        Vec3 start = p.position();
+        TeleportService.start(p, away(p, 20), "dg", true);
+        h.runAfterDelay(20, () -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingHurtEvent(p, h.getLevel().damageSources().generic(), 1f));
+            h.assertTrue(!TeleportService.isPending(p.getUUID()), "attente non annulée par le coup");
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(p.position().distanceTo(start) < 1.5, "téléporté malgré le coup : " + p.position());
+            h.succeed();
+        });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 260)
+    public static void deconnexionPendantLeDelaiAnnule(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Dc"));
+        TeleportService.resetForTests();
+        h.runAfterDelay(15, () -> {
+        UUID id = p.getUUID();
+        TeleportService.start(p, away(p, 20), "dc", true);
+        h.runAfterDelay(20, () -> TestPlayers.leave(p));
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(!TeleportService.isPending(id), "attente restée");
+            h.succeed();
+        });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void limiteRespectee(GameTestHelper h) {
+        HomeData d = HomeData.get(h.getLevel().getServer());
+        UUID id = UUID.randomUUID();
+        TeleportTarget t = new TeleportTarget(h.getLevel().dimension(), Vec3.ZERO, 0, 0);
+        h.assertTrue(d.set(id, new Home("a", t), 2) == HomeData.SetResult.CREATED, "a");
+        h.assertTrue(d.set(id, new Home("b", t), 2) == HomeData.SetResult.CREATED, "b");
+        h.assertTrue(d.set(id, new Home("c", t), 2) == HomeData.SetResult.LIMIT, "c");
+        h.assertTrue(d.set(id, new Home("a", t), 2) == HomeData.SetResult.REPLACED, "a remplacé");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void dimensionAbsenteRefusee(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Dm"));
+        HomeData d = HomeData.get(p.server);
+        ResourceKey<net.minecraft.world.level.Level> absent = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("absent:monde"));
+        d.set(p.getUUID(), new Home("home", new TeleportTarget(absent, Vec3.ZERO, 0, 0)), 3);
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), "home");
+        h.assertTrue(!TeleportService.isPending(p.getUUID()), "téléportation lancée");
+        h.assertTrue(d.get(p.getUUID(), "home").isPresent(), "home perdu");
+        h.succeed();
+    }
+}

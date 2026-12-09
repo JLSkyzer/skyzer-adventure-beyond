@@ -70,6 +70,34 @@
   "note": "Borne du Réseau (ATM)"
  },
  {
+  "bloc": "skyzer_beyond:enseigne_taverne",
+  "x": -23,
+  "y": 6,
+  "z": -33,
+  "note": "Enseigne de la Taverne des Éveillés"
+ },
+ {
+  "bloc": "skyzer_beyond:aubergiste",
+  "x": -40,
+  "y": 1,
+  "z": -33,
+  "note": "Aubergiste (PNJ) : nourriture et boissons à effets contre Éclats"
+ },
+ {
+  "bloc": "skyzer_beyond:tableau_rumeurs",
+  "x": -33,
+  "y": 3,
+  "z": -27,
+  "note": "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches"
+ },
+ {
+  "bloc": "musique_taverne",
+  "x": -30,
+  "y": 1,
+  "z": -27,
+  "note": "Musique d'ambiance de la taverne"
+ },
+ {
   "bloc": "skyzer_beyond:tableau_contrats",
   "x": 28,
   "y": 1,

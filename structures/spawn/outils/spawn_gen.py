@@ -588,6 +588,88 @@ def comptoir_pavilion():
             put(x, 7, z, light("ochre"))
 
 
+def tavern():
+    """Taverne des Éveillés (quart nord-ouest) : salle commune, comptoir de l'aubergiste, mezzanine, terrasse."""
+    x1, z1, x2, z2 = -42, -40, -24, -26
+    h = 10
+    # parvis pavé et terrasse côté place (est)
+    for x in range(x1 - 2, x2 + 8):
+        for z in range(z1 - 2, z2 + 3):
+            if in_oct(x, z, R_WALL - 3) and dist(x, z) > 26:
+                put(x, 0, z, S("polished_andesite") if (x * 3 + z) % 5 else S("stone_bricks"))
+    hall(x1, z1, x2, z2, h, glass="orange_stained_glass", door_side="east", roof_stair="dark_oak_stairs",
+         roof_full="dark_oak_planks", floor="spruce_planks", cap=lantern())
+    # enseigne et lanternes de façade
+    for z in (z1 + 3, z2 - 3):
+        put(x2 + 1, 4, z, S("lantern", hanging="false", waterlogged="false"))
+    marker("skyzer_beyond:enseigne_taverne", x2 + 1, 6, (z1 + z2) // 2, "Enseigne de la Taverne des Éveillés")
+    # comptoir de l'aubergiste (fond ouest)
+    bx = x1 + 3
+    for z in range(z1 + 3, z2 - 2):
+        put(bx, 1, z, S("dark_oak_planks"))
+        put(bx, 2, z, slab("dark_oak_slab", "bottom"))
+    for z in range(z1 + 2, z2 - 1, 2):
+        put(x1 + 1, 1, z, S("barrel", facing="east", open="false"))
+        put(x1 + 1, 2, z, S("barrel", facing="east", open="false"))
+    put(x1 + 2, 1, (z1 + z2) // 2, S("lodestone"))
+    marker("skyzer_beyond:aubergiste", x1 + 2, 1, (z1 + z2) // 2,
+           "Aubergiste (PNJ) : nourriture et boissons à effets contre Éclats")
+    put(x1 + 2, 1, z1 + 2, S("smoker", facing="east", lit="true"))
+    put(x1 + 2, 1, z2 - 2, S("brewing_stand", has_bottle_0="true", has_bottle_1="false", has_bottle_2="true"))
+    # tables et chaises de la salle
+    for tx in range(x1 + 7, x2 - 1, 5):
+        for tz in (z1 + 4, z2 - 4):
+            put(tx, 1, tz, S("dark_oak_fence", north="false", south="false", east="false", west="false",
+                             waterlogged="false"))
+            put(tx, 2, tz, S("dark_oak_pressure_plate", powered="false"))
+            put(tx - 1, 1, tz, stair("spruce_stairs", "west"))
+            put(tx + 1, 1, tz, stair("spruce_stairs", "east"))
+    # cheminée (mur nord)
+    cx = (x1 + x2) // 2
+    put(cx, 1, z1 + 1, S("campfire", facing="south", lit="true", signal_fire="false", waterlogged="false"))
+    for y in range(1, h + 6):
+        for dx in (-1, 1):
+            put(cx + dx, y, z1, S("bricks"))
+        if y > 1:
+            put(cx, y, z1, S("bricks"))
+    # mezzanine (étage partiel, côté ouest) avec garde-corps
+    my = 5
+    for x in range(x1 + 1, x1 + 7):
+        for z in range(z1 + 1, z2):
+            put(x, my, z, S("spruce_planks"))
+    for z in range(z1 + 1, z2):
+        put(x1 + 7, my + 1, z, S("spruce_fence", north="false", south="false", east="false", west="false",
+                                 waterlogged="false"))
+    for i in range(4):
+        put(x1 + 8 + i, 1 + i, z2 - 1, stair("spruce_stairs", "west"))
+    # tableau des rumeurs (mur sud, intérieur)
+    put(cx, 3, z2 - 1, S("lodestone"))
+    marker("skyzer_beyond:tableau_rumeurs", cx, 3, z2 - 1,
+           "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches")
+    put(cx + 3, 1, z2 - 1, S("jukebox", has_record="false"))
+    marker("musique_taverne", cx + 3, 1, z2 - 1, "Musique d'ambiance de la taverne")
+    # lustres
+    for x in range(x1 + 4, x2 - 1, 5):
+        put(x, h - 1, (z1 + z2) // 2, S("chain", axis="y", waterlogged="false"))
+        put(x, h - 2, (z1 + z2) // 2, lantern(hanging=True))
+    # terrasse : tables sous auvents
+    for tz in (z1 + 1, (z1 + z2) // 2, z2 - 1):
+        tx = x2 + 4
+        if not in_oct(tx + 2, tz, R_WALL - 3):
+            continue
+        put(tx, 1, tz, S("dark_oak_fence", north="false", south="false", east="false", west="false",
+                         waterlogged="false"))
+        put(tx, 2, tz, S("dark_oak_pressure_plate", powered="false"))
+        put(tx, 1, tz - 1, stair("spruce_stairs", "south"))
+        put(tx, 1, tz + 1, stair("spruce_stairs", "north"))
+        for dz in (-1, 0, 1):
+            put(tx, 4, tz + dz, S("blocksyouneed_luna:awning_orange", facing="east"))
+        put(tx - 1, 4, tz, S("dark_oak_planks"))
+        for y in range(1, 4):
+            put(tx - 1, y, tz + 1, S("dark_oak_fence", north="false", south="false", east="false",
+                                     west="false", waterlogged="false"))
+
+
 def square_nw():
     """Placette du quart nord-ouest : fontaine, arbres, bancs. Les Étals sont aux bases des joueurs, jamais ici."""
     cx, cz = -34, -34
@@ -928,7 +1010,7 @@ def build():
     roads()
     plaza()
     comptoir_pavilion()
-    square_nw()
+    tavern()
     ordres_hall()
     gardens()
     atelier()

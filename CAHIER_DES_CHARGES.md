@@ -1009,6 +1009,16 @@ permission propre), et leurs écrans passent par MCEF (§14 bis).
   hostile approche de la frontière de la zone protégée, effet visible de répulsion (rayon / onde) qui le
   repousse. Purement côté serveur pour la logique, l'animation côté client.
 
+- **Taverne des Éveillés** [décidé le 2026-12-09] (quart nord-ouest du spawn) — le lieu social du spawn :
+  - **Aubergiste** (PNJ GeckoLib, invulnérable, immobile derrière son comptoir) : vend nourriture et boissons à
+    effets (durée courte, jamais plus fortes que les potions vanilla de même effet) contre Éclats ; catalogue et
+    prix dans `config/skyzer_beyond/taverne.json`, éditable en jeu par le staff ; écran MCEF.
+  - **Tableau des rumeurs** : rumeurs générées depuis l'état du monde — ruine non explorée la plus proche
+    (direction et distance approximatives, jamais les coordonnées exactes), Gardien encore invaincu, prochain
+    événement (repris du Pylône), plus des rumeurs de lore écrites par Killian. Renouvelées chaque jour ; les
+    indices précis peuvent coûter quelques Éclats [proposé].
+  - **Musique d'ambiance** jouée dans la salle (son du mod, en boucle, coupée hors de la taverne).
+  - Salle commune avec cheminée, tables, mezzanine et terrasse : décor dans le `.schem`.
 - La protection est un **système générique de zones** [proposé] (le spawn en est la première), réutilisable pour
   les quartiers et arènes de la Cité Figée.
 

@@ -1,7 +1,7 @@
 # Spawn « Le Seuil des Éveillés » — validé par Killian le 2026-12-09
 
 Révision du même jour : le Marché aux 18 Étals est retiré (décision de Killian : **les Étals sont aux bases
-des joueurs, jamais au spawn**), remplacé par une placette à fontaine et des maisons.
+des joueurs, jamais au spawn**), remplacé par la **Taverne des Éveillés** (salle commune, comptoir, mezzanine, terrasse) et des maisons.
 
 Fichier : `spawn_seuil_des_eveilles.schem` (Sponge v2, DataVersion 3465 = 1.20.1), 133 × 54 × 133.
 - `Offset` = (-66, -6, -66) : le centre de la place est en (0, 0) du schematic, **le sol du spawn est
@@ -35,11 +35,15 @@ pression), `arche_voyage` (le portail est le vide de l'arche), `pylone` (le pied
 | `skyzer_beyond:arche_voyage` | 2 | arches de voyage, porte sud |
 | `skyzer_beyond:pupitre_accueil` | 2 | porte sud (anciens panneaux Règles / Infos) |
 | `skyzer_beyond:pylone` | 1 | Pylône central rendu actif (§14 quater du cahier) |
+| `skyzer_beyond:aubergiste` | 1 | PNJ derrière le comptoir de la Taverne (lodestone) |
+| `skyzer_beyond:tableau_rumeurs` | 1 | mur sud intérieur de la Taverne (lodestone) |
+| `skyzer_beyond:enseigne_taverne` | 1 | façade est de la Taverne (décor à créer, sans lodestone) |
+| `musique_taverne` | 1 | jukebox : source de la musique d'ambiance |
 | `skyzer_beyond:sentinelle` | 4 | entités qui remplacent les statues des portes est et ouest |
 
 ## Quartiers
 Place centrale (Pylône à planète annelée, 3 obélisques d'Ordre, fontaine, douves), avenues pavées en croix,
-enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), placette à fontaine et maisons (nord-ouest),
+enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), Taverne des Éveillés et maisons (nord-ouest),
 Hall des Ordres à colombages (nord-est), Jardins de la Sève (sud-est), Atelier de l'Engrenage (sud-ouest),
 Porte des Voyageurs avec waystone (sud), Sentinelles géantes (portes est et ouest), maisons.
 

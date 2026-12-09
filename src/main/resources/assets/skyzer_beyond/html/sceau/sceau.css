@@ -1,4 +1,4 @@
-body { background: linear-gradient(#04040f, #08082a); }
+body { background: linear-gradient(#070a14, #0f1830); }
 #panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 94vw); text-align: center; padding: 14px 20px; }
 .seal { width: 44px; height: 44px; }
 #panel .kit-title { text-align: center; font-size: 22px; margin: 4px 0; border: 0; }

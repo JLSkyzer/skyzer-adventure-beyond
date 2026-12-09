@@ -23,8 +23,8 @@
     if (z) {
       var zx = (z.x - l.panel.x) / u, zy = (z.y - l.panel.y) / u;   // en unités
       put('balance', 8, 19, 64, 12, 10);
-      put('dropLabel', zx - 4 - 52, zy, 52, 18, 8);
-      put('depositAll', zx + 18 + 4, zy, 0, 18, 9);
+      put('dropLabel', zx - 4 - 52, zy - 1, 52, 18, 8);
+      put('depositAll', zx + 18 + 4, zy - 1, 0, 18, 9);
       put('msg', 6, zy + 24, 164, 0, 9);
       $('msg').style.right = 'auto';
     }

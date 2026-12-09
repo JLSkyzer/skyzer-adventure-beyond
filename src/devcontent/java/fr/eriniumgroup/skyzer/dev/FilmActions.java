@@ -138,4 +138,21 @@ public final class FilmActions {
         String n = mc.screen.getClass().getSimpleName();
         return mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen ? n + " : " + mc.screen.getTitle().getString() : n;
     }
+
+    /** Clic droit sur un bloc (ouvre son interface), comme le joueur. */
+    public static void useBlock(Minecraft mc, BlockPos pos) {
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+    }
+
+    /** Maj+clic sur toutes les piles dont l'identifiant d'objet commence par le préfixe (menu ouvert). */
+    public static void quickMove(Minecraft mc, String idPrefix) {
+        var menu = mc.player.containerMenu;
+        for (int i = 0; i < menu.slots.size(); i++) {
+            var st = menu.slots.get(i).getItem();
+            if (!st.isEmpty() && i > 0 && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem()).toString().startsWith(idPrefix)) {
+                mc.gameMode.handleInventoryMouseClick(menu.containerId, i, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+            }
+        }
+    }
 }

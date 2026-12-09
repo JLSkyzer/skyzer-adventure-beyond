@@ -130,16 +130,10 @@ public final class EconomyCommands {
         return 1;
     }
 
-    private static boolean hidden(net.minecraft.server.MinecraftServer s, UUID id) {
-        ServerPlayer p = s.getPlayerList().getPlayer(id);
-        return p != null ? Perms.has(p, "skyzer_beyond.economy.baltop_hidden", false)
-                : fr.eriniumgroup.api.RankAPI.hasPermission(id, "skyzer_beyond.economy.baltop_hidden", false);
-    }
-
     private static int baltop(CommandContext<CommandSourceStack> c, int page) {
         var server = c.getSource().getServer();
         EconomyService e = EconomyService.get(server);
-        List<BalanceEntry> all = e.top(page * PAGE, id -> hidden(server, id));
+        List<BalanceEntry> all = FortuneRanking.top(server, page * PAGE);
         int from = (page - 1) * PAGE;
         if (from >= all.size()) {
             c.getSource().sendFailure(Texts.tr("economy.cmd.baltop.empty"));

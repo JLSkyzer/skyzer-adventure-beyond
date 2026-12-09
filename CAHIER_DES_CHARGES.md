@@ -790,6 +790,10 @@ partie (quartiers, boss final) et le lieu où l'on revient ensuite.
 - **Meilleure, pas exclusive** [décidé] : les combinaisons d'Ad Astra suffisent pour survivre sur la lune et la
   Cité ; celle de Fusion apporte en plus : grande réserve d'oxygène, protection contre le froid renforcé des
   tempêtes de givre, **vol plané et courts sauts propulsés** (déplacement entre les îles) [décidé], rendu à la DA.
+- Emplacements : comme celles d'Ad Astra, la combinaison occupe les **4 emplacements d'armure vanilla**
+  (vérifié : `SpaceSuitItem` étend `ArmorItem`, et `hasFullSet` parcourt `LivingEntity.getArmorSlots()`). Dans
+  l'espace, on ne porte donc pas d'autre armure : en PvP, sa valeur de protection doit être celle d'une armure
+  de fin de partie [proposé].
 - Équilibrage PvP : bonus plafonnés, désactivables par config.
 
 #### La Cité Figée (planète) [décidé]

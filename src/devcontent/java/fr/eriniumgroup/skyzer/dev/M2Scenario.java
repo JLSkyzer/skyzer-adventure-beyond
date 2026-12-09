@@ -12,9 +12,28 @@ import static fr.eriniumgroup.skyzer.dev.FilmActions.*;
 final class M2Scenario implements FilmScenario {
 
     /** Coordonnées en pixels réels (fenêtre du film), relevées sur les images du premier passage. */
-    static final int DEPOSIT_ALL_X = 742, DEPOSIT_ALL_Y = 275;
-    static final int TAB_Y = 188, TAB_WITHDRAW_X = 112, TAB_TRANSFER_X = 237, TAB_HISTORY_X = 349;
-    static final int AMOUNT_X = 235, AMOUNT_Y = 291;
+    /** Positions relatives à la géométrie réelle de l'écran (valables à toute taille de fenêtre). */
+    private static void clickGui(Minecraft mc, double gx, double gy) {
+        double k = mc.getWindow().getGuiScale();
+        clickAt(mc, gx * k, gy * k);
+    }
+
+    private static void clickDepositAll(Minecraft mc) {
+        if (mc.screen instanceof fr.eriniumgroup.skyzer.client.web.HybridWebScreen<?> h) {
+            clickGui(mc, h.getGuiLeft() + 79 + 22 + 22, h.getGuiTop() + 34 + 1 + 7);
+        }
+    }
+
+    /** colonne 0 = Retrait, 1 = Virement, 2 = Historique ; ligne 0 = onglets, 1 = champ du montant. */
+    private static void clickSide(Minecraft mc, int tab, boolean amountField) {
+        if (mc.screen instanceof fr.eriniumgroup.skyzer.client.web.HybridWebScreen<?> h && h.sideRect() != null) {
+            var r = h.sideRect();
+            double z = r.getWidth() / 212.0;
+            double x = r.getX() + (new double[]{40, 110, 175}[tab]) * z;
+            double y = r.getY() + (amountField ? 64 : 16) * z;
+            clickGui(mc, amountField ? r.getX() + 100 * z : x, y);
+        }
+    }
 
     private BlockPos borne;
 
@@ -53,11 +72,11 @@ final class M2Scenario implements FilmScenario {
                 .until(mc -> screenIs(mc, "BorneScreen")).hold(3500));
         s.add(etape("Maj+clic des billets et des pièces vers la case de dépôt", mc -> quickMove(mc, "skyzer_beyond:")).hold(3500));
         s.add(etape("Une pièce de 5 de plus, puis « Tout déposer »", mc -> cmd(mc, "give @s skyzer_beyond:coin_5 1")).hold(1500));
-        s.add(etape("Clic sur « Tout déposer »", mc -> clickAt(mc, DEPOSIT_ALL_X, DEPOSIT_ALL_Y)).hold(3000));
-        s.add(etape("Retrait : clic sur le champ du montant", mc -> clickAt(mc, AMOUNT_X, AMOUNT_Y)).hold(1000));
+        s.add(etape("Clic sur « Tout déposer »", mc -> clickDepositAll(mc)).hold(3000));
+        s.add(etape("Retrait : clic sur le champ du montant", mc -> clickSide(mc, 0, true)).hold(1000));
         s.add(etape("Saisie de 155,60 avec la virgule", mc -> typeOnScreen(mc, "155,60")).hold(2500));
         s.add(etape("Entrée : retrait", mc -> keyOnScreen(mc, 257)).hold(3500));
-        s.add(etape("Onglet Historique", mc -> clickAt(mc, TAB_HISTORY_X, TAB_Y)).hold(3500));
+        s.add(etape("Onglet Historique", mc -> clickSide(mc, 2, false)).hold(3500));
         s.add(etape("Échap puis /balance", mc -> { keyOnScreen(mc, 256); cmd(mc, "balance"); }).hold(3000));
         s.add(etape("/baltop", mc -> cmd(mc, "baltop")).hold(3000));
         s.add(etape("Fin", mc -> {}).hold(1500));

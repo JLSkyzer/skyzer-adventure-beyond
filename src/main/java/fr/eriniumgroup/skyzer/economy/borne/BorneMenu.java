@@ -57,6 +57,11 @@ public final class BorneMenu extends AbstractContainerMenu implements HybridMenu
     }
 
     @Override
+    public int sideWidth() {
+        return 212;
+    }
+
+    @Override
     public int panelWidth() {
         return 176;
     }

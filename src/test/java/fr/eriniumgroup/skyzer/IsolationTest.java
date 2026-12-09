@@ -45,7 +45,7 @@ class IsolationTest {
         assertAucune("dev/ftb/mods/ftbteams/", RACINE + "compat/ftbteams/");
         assertAucune("dev/ftb/mods/ftbchunks/", RACINE + "compat/ftbchunks/");
         assertAucune("li/cil/oc2/", RACINE + "compat/oc2r/");
-        assertAucune("mezz/jei/", RACINE + "compat/jei/");
+        assertAucune("mezz/jei/", RACINE + "client/compat/jei/");
     }
 
     /** Échoue si une classe hors des préfixes autorisés contient {@code motif} dans son pool de constantes. */

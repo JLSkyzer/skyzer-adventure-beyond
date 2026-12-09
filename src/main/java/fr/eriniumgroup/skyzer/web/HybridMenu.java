@@ -11,4 +11,9 @@ public interface HybridMenu {
     int panelHeight();
 
     List<WebSlotZone> zones();
+
+    /** Largeur (unités d'interface) d'un panneau latéral dessiné par la page, 0 s'il n'y en a pas. */
+    default int sideWidth() {
+        return 0;
+    }
 }

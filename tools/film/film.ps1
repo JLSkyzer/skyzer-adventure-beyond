@@ -8,9 +8,12 @@ param(
     [int]$AttenteClientSec = 900,
     [string]$Pseudo = 'Dev',
     [string]$SceauToml = '',
-    [string[]]$ArgsGradle = @()
+    [string[]]$ArgsGradle = @(),
+    [switch]$Grand
 )
 $ErrorActionPreference = 'Stop'
+$largeur = 1280; $hauteur = 720; $suffixe = ''
+if ($Grand) { $ArgsGradle += @('-PfilmW=1920', '-PfilmH=1016'); $largeur = 1920; $hauteur = 1080; $suffixe = '-grand' }
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $racine
 $serveur = Join-Path $racine 'run-server'
@@ -129,6 +132,6 @@ if (-not (Test-Path $enc)) {
     & "$fw\csc.exe" /nologo /out:$enc "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$fw\System.Runtime.dll" "/r:$fw\System.Threading.Tasks.dll" "/r:$fw\System.IO.dll" "/r:$um" (Join-Path $PSScriptRoot 'MfEncoder.cs')
 }
 New-Item -ItemType Directory -Force (Join-Path $racine 'videos') | Out-Null
-$mp4 = Join-Path $racine "videos\$Jalon.mp4"
-& $enc $frames $mp4 10 1280 720 4000000
+$mp4 = Join-Path $racine "videos\$Jalon$suffixe.mp4"
+& $enc $frames $mp4 10 $largeur $hauteur 6000000
 Write-Host "[film] vidéo : $mp4"

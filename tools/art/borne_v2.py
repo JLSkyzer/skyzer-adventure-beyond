@@ -1,82 +1,91 @@
-"""Borne du Réseau v2 : atlas 32x32 + modèle de bloc. Usage : python tools/art/borne_v2.py (écrit dans src/main/resources)."""
+"""Borne du Réseau v3 : atlas 64x64 (4 px par unité de modèle) + modèle de bloc sans rotation. Usage : python tools/art/borne_v2.py"""
 import json, os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "assets", "skyzer_beyond")
-NAVY, NAVY2, NAVY3 = (34, 46, 74), (52, 68, 106), (92, 112, 160)
-ORANGE, ORANGE_D = (255, 122, 69), (201, 84, 40)
-TEAL, TEAL_D = (62, 230, 196), (13, 148, 136)
+S0, S1, S2, S3, S4 = (22, 30, 50), (32, 43, 70), (46, 61, 96), (74, 94, 138), (122, 145, 190)
+OR, OR_D, OR_L = (255, 122, 69), (196, 82, 38), (255, 176, 128)
+TL, TL_D, TL_L = (62, 230, 196), (13, 148, 136), (190, 255, 240)
+SCR0, SCR1 = (6, 34, 40), (12, 70, 74)
+
+def shell(d, x0, y0, w, h, top=False):
+    base = S2 if top else S1
+    d.rectangle([x0, y0, x0 + w - 1, y0 + h - 1], fill=base)
+    d.rectangle([x0, y0, x0 + w - 1, y0 + h - 1], outline=S0)
+    d.line([x0 + 1, y0 + 1, x0 + w - 2, y0 + 1], fill=S3)           # arête haute éclairée
+    d.line([x0 + 1, y0 + 1, x0 + 1, y0 + h - 2], fill=S2 if not top else S3)
+    d.line([x0 + 1, y0 + h - 2, x0 + w - 2, y0 + h - 2], fill=S0)   # ombre basse
+    for fx in (0.5,):                                                 # joint central
+        d.line([x0 + 2, y0 + int(h * fx), x0 + w - 3, y0 + int(h * fx)], fill=S0)
+    for (rx, ry) in ((3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4)):
+        d.point((x0 + rx, y0 + ry), fill=S4)
+    if top:
+        for i in range(6, w - 4, 8):
+            d.line([x0 + i, y0 + 3, x0 + i, y0 + h - 4], fill=S3)
 
 def atlas():
-    im = Image.new("RGBA", (32, 32), NAVY + (255,))
+    im = Image.new("RGBA", (64, 64), S1 + (255,))
     d = ImageDraw.Draw(im)
-    # A (0,0)-(15,15) : coque sombre, joints, rivets
-    d.rectangle([0, 0, 15, 15], fill=NAVY)
-    d.rectangle([0, 0, 15, 15], outline=NAVY3)
-    d.line([0, 8, 15, 8], fill=NAVY2)
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        d.point((x, y), fill=(150, 170, 210))
-    d.line([3, 15, 12, 15], fill=ORANGE_D)
-    # B (16,0)-(31,15) : dessus plus clair, quadrillage
-    d.rectangle([16, 0, 31, 15], fill=NAVY2, outline=NAVY3)
-    for i in range(18, 31, 4):
-        d.line([i, 1, i, 14], fill=NAVY3); d.line([17, i - 16, 30, i - 16], fill=NAVY3)
-    # C (0,16)-(15,31) : écran
-    d.rectangle([0, 16, 15, 31], fill=(10, 70, 76))
-    for y in range(17, 31):
-        d.line([0, y, 15, y], fill=(10 + (y - 17) * 2, 70 + (y - 17) * 3, 76 + (y - 17) * 3))
-    d.rectangle([1, 17, 14, 19], fill=(8, 40, 46))
-    d.rectangle([2, 18, 6, 18], fill=(210, 255, 245))
-    for i, w in enumerate((11, 8, 10, 6)):
-        d.rectangle([2, 21 + i * 2, 2 + w, 21 + i * 2], fill=(190, 255, 240) if i % 2 == 0 else TEAL)
-    d.regular_polygon((12, 27, 2.6), 6, fill=ORANGE)
-    for y in range(17, 31, 2):
-        d.line([0, y, 15, y], fill=(0, 0, 0, 28))
-    d.rectangle([0, 16, 15, 31], outline=TEAL)
-    # D (16,16)-(31,31) : orange / filet teal / grille
-    d.rectangle([16, 16, 31, 21], fill=ORANGE)
-    d.line([16, 21, 31, 21], fill=ORANGE_D)
-    d.rectangle([16, 22, 31, 23], fill=TEAL)
-    d.rectangle([16, 24, 31, 31], fill=NAVY)
-    for x in range(17, 31, 3):
-        d.rectangle([x, 25, x + 1, 30], fill=TEAL_D)
+    # écran 40x16 : px (0,0)-(39,15)
+    for y in range(16):
+        c = tuple(int(SCR0[i] + (SCR1[i] - SCR0[i]) * y / 15) for i in range(3))
+        d.line([0, y, 39, y], fill=c)
+    d.rectangle([0, 0, 39, 15], outline=TL_D)
+    d.rectangle([1, 1, 38, 4], fill=(4, 22, 28))                      # bandeau d'état
+    d.rectangle([3, 2, 12, 3], fill=TL_L)
+    d.rectangle([30, 2, 36, 3], fill=OR)
+    d.regular_polygon((9, 10, 3.6), 6, fill=OR, outline=OR_L)         # hexagone du Réseau
+    for i, (w, col) in enumerate(((20, TL), (14, TL_D), (17, TL))):
+        d.rectangle([16, 7 + i * 3, 16 + w, 8 + i * 3], fill=col)
+    for y in range(5, 15, 2):
+        d.line([1, y, 38, y], fill=(5, 38, 44))
+    d.line([1, 5, 38, 5], fill=TL_D)
+    # coque 32x32 (px 0,16) et dessus 32x32 (px 32,16)
+    shell(d, 0, 16, 32, 32)
+    shell(d, 32, 16, 32, 32, top=True)
+    # accents : orange (40,0)-(63,7), filet teal (40,8)-(63,11), grille (40,12)-(63,15)
+    d.rectangle([40, 0, 63, 7], fill=OR)
+    d.line([40, 0, 63, 0], fill=OR_L)
+    d.line([40, 7, 63, 7], fill=OR_D)
+    d.rectangle([40, 8, 63, 11], fill=TL)
+    d.line([40, 8, 63, 8], fill=TL_L)
+    d.rectangle([40, 12, 63, 15], fill=S0)
+    for x in range(42, 62, 4):
+        d.rectangle([x, 13, x + 1, 14], fill=TL_D)
     return im
 
-def uv(x0, y0, x1, y1):  # pixels de l'atlas -> unités de modèle (0-16)
-    return [x0 / 2, y0 / 2, x1 / 2, y1 / 2]
+U = lambda x0, y0, x1, y1: [x0 / 4, y0 / 4, x1 / 4, y1 / 4]
+SHELL, TOPU = U(0, 16, 32, 48), U(32, 16, 64, 48)
+ORANGE, TEALU, GRILLE = U(40, 0, 64, 8), U(40, 8, 64, 12), U(40, 12, 64, 16)
+SCREEN = U(0, 0, 40, 16)
 
-A, B, C, D = uv(0, 0, 16, 16), uv(16, 0, 32, 16), uv(0, 16, 16, 32), uv(16, 16, 32, 22)
-TEALU, GRILLE = uv(16, 22, 32, 24), uv(16, 24, 32, 32)
+def f(uv): return {"texture": "#t", "uv": uv}
+def box(frm, to, n=SHELL, s=SHELL, e=SHELL, w=SHELL, u=TOPU, d=SHELL):
+    return {"from": frm, "to": to, "faces": {"north": f(n), "south": f(s), "east": f(e), "west": f(w), "up": f(u), "down": f(d)}}
+def solid(frm, to, uv): return box(frm, to, uv, uv, uv, uv, uv, uv)
 
-def f(tex_uv, tex="#t"):
-    return {"texture": tex, "uv": tex_uv}
-
-def box(frm, to, n, s, e, w, u, dn, rot=None):
-    el = {"from": frm, "to": to, "faces": {"north": f(n), "south": f(s), "east": f(e), "west": f(w), "up": f(u), "down": f(dn)}}
-    if rot:
-        el["rotation"] = rot
-    return el
-
-TILT = {"angle": -22.5, "axis": "x", "origin": [8, 12, 6]}
 elements = [
-    box([1, 0, 1], [15, 2, 15], A, A, A, A, B, A),
-    box([1.5, 2, 1.5], [14.5, 2.6, 14.5], D, D, D, D, D, D),
-    box([3, 2.6, 3], [13, 4.6, 13], A, A, A, A, B, A),
-    box([4, 3.9, 2.4], [12, 4.5, 3], TEALU, TEALU, TEALU, TEALU, TEALU, TEALU),
-    box([5, 4.6, 5], [11, 9, 11], A, A, A, A, B, A),
-    box([3.4, 4.6, 6], [5, 7.6, 10], A, A, A, A, B, A),
-    box([11, 4.6, 6], [12.6, 7.6, 10], A, A, A, A, B, A),
-    box([6, 5.6, 4.5], [10, 8, 5], GRILLE, A, A, A, B, A),
-    box([2, 9, 3], [14, 16, 9], A, A, A, A, B, A, TILT),
-    box([3, 10, 2.55], [13, 15, 3], C, C, C, C, C, C, TILT),
-    box([2, 15.5, 2.8], [14, 16.2, 9], D, D, D, D, D, D, TILT),
+    box([1, 0, 1], [15, 3, 15]),                                # socle
+    solid([0.8, 1.2, 0.8], [15.2, 1.9, 15.2], ORANGE),           # bandeau orange autour du socle
+    box([3, 3.5, 3], [13, 5, 13]),                              # gradin
+    box([5.5, 5, 5.5], [10.5, 8.5, 10.5]),                      # fût
+    box([2.5, 5, 6.5], [4.5, 8, 9.5]), box([11.5, 5, 6.5], [13.5, 8, 9.5]),   # ailerons
+    box([6.5, 5.6, 5.1], [9.5, 7.4, 5.5], n=GRILLE, s=SHELL),   # fente de dépôt
+    solid([4, 3.5, 2.6], [12, 4.1, 3], TEALU),                  # filet teal au pied
+    box([2, 8.5, 3], [14, 15, 11]),                             # tête
+    box([2.4, 8.2, 2.4], [13.6, 9.4, 3], n=SHELL),              # menton
+    solid([3, 10, 2.6], [13, 14, 3], SCREEN),                   # écran (net, sans rotation)
+    solid([3, 14.2, 2.6], [13, 14.6, 3], TEALU),                # filet haut de l'écran
+    solid([5, 15, 5], [11, 15.8, 9], ORANGE),                    # couronne
 ]
+# l'écran ne doit afficher l'atlas d'écran que sur sa face avant
+elements[10]["faces"] = {"north": f(SCREEN), "south": f(SHELL), "east": f(SHELL), "west": f(SHELL), "up": f(SHELL), "down": f(SHELL)}
 model = {"textures": {"t": "skyzer_beyond:block/borne", "particle": "skyzer_beyond:block/borne"}, "elements": elements,
          "display": {"gui": {"rotation": [30, 225, 0], "scale": [0.62, 0.62, 0.62]}, "fixed": {"scale": [0.62, 0.62, 0.62]},
                      "thirdperson_righthand": {"scale": [0.3, 0.3, 0.3]}, "firstperson_righthand": {"scale": [0.4, 0.4, 0.4]},
                      "ground": {"scale": [0.4, 0.4, 0.4]}}}
 if __name__ == "__main__":
-    tex = os.path.join(ROOT, "textures", "block")
-    atlas().save(os.path.join(tex, "borne.png"))
+    atlas().save(os.path.join(ROOT, "textures", "block", "borne.png"))
     json.dump(model, open(os.path.join(ROOT, "models", "block", "borne.json"), "w"), indent=2)
+    atlas().resize((256, 256), Image.NEAREST).save(os.path.join(os.path.dirname(__file__), "borne_atlas_preview.png"))
     print("ok")

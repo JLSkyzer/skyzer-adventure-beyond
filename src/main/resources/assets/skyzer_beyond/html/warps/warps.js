@@ -9,7 +9,7 @@
     else if (w.icon) { parts.push(Kit.icon(w.icon)); }
     parts.push(Kit.el('div', { 'class': 'nm', text: w.name }));
     parts.push(Kit.el('div', { 'class': 'ds', text: desc }));
-    parts.push(Kit.el('div', { 'class': 'pr', text: w.costText ? w.costText + ' \u27E1' : Kit.t('essentials.warps.free') }));
+    parts.push(Kit.el('div', { 'class': 'pr', text: w.costText ? w.costText : Kit.t('essentials.warps.free') }));
     var go = Kit.el('button', { 'class': 'kit-btn seve', text: Kit.t('essentials.warps.go') });
     go.addEventListener('click', function () { Kit.send('travel', { name: w.name }); });
     parts.push(go);

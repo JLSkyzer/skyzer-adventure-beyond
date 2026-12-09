@@ -81,21 +81,22 @@ public final class FilmCapture {
     }
 
     private void ecrire(Path fichier, int[] abgr, int l, int h, String legende, String valeurs, long ecoule) {
-        BufferedImage img = new BufferedImage(1280, 720, BufferedImage.TYPE_INT_RGB);
+        final int W = l, H = h + BANDEAU;
+        BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
         int[] rgb = new int[abgr.length];
         for (int i = 0; i < abgr.length; i++) {
             int p = abgr[i];
             rgb[i] = ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
         }
-        img.setRGB(0, 0, Math.min(l, 1280), Math.min(h, 720 - BANDEAU), rgb, 0, l);
+        img.setRGB(0, 0, l, h, rgb, 0, l);
         Graphics2D g = img.createGraphics();
         try {
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            int y0 = 720 - BANDEAU;
+            int y0 = H - BANDEAU;
             g.setColor(new Color(0x14, 0x1B, 0x25));
-            g.fillRect(0, y0, 1280, BANDEAU);
+            g.fillRect(0, y0, W, BANDEAU);
             g.setColor(new Color(0x1D, 0x9E, 0x75));
-            g.fillRect(0, y0, 1280, 3);
+            g.fillRect(0, y0, W, 3);
             g.setFont(new Font("Segoe UI", Font.BOLD, 23));
             g.setColor(Color.WHITE);
             g.drawString(legende, 16, y0 + 28);
@@ -104,7 +105,7 @@ public final class FilmCapture {
             g.drawString(valeurs, 16, y0 + 54);
             g.setFont(new Font("Segoe UI", Font.PLAIN, 15));
             g.setColor(new Color(0x9A, 0xA7, 0xB5));
-            g.drawString(titre + " | " + String.format("%02d:%02d", ecoule / 60, ecoule % 60), 1280 - 420, y0 + 24);
+            g.drawString(titre + " | " + String.format("%02d:%02d", ecoule / 60, ecoule % 60), W - 420, y0 + 24);
         } finally {
             g.dispose();
         }

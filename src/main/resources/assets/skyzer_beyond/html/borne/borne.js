@@ -15,12 +15,13 @@
     var z = (l.zones || []).filter(function (q) { return q.id === 'deposit'; })[0];
     if (z) {
       var zx = z.x - l.panel.x, zy = z.y - l.panel.y;
-      $('dropLabel').style.left = (zx - 41) + 'px'; $('dropLabel').style.top = (zy + 21) + 'px';
-      $('depositAll').style.left = (zx + 24) + 'px'; $('depositAll').style.top = (zy + 2) + 'px';
+      $('dropLabel').style.left = (zx - 70) + 'px'; $('dropLabel').style.top = (zy + 8) + 'px';
+      $('depositAll').style.left = (zx + 22) + 'px'; $('depositAll').style.top = (zy + 1) + 'px';
     }
-    var w = 212, left = l.panel.x - w - 8;
-    side.style.left = (left >= 4 ? left : l.panel.x + l.panel.w + 8) + 'px';
-    side.style.top = Math.max(4, l.panel.y - 10) + 'px';
+    if (l.side) {
+      side.style.left = l.side.x + 'px'; side.style.top = l.side.y + 'px';
+      side.style.zoom = l.side.zoom;
+    }
   });
 
   function show(name) {

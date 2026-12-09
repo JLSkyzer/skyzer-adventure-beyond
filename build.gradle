@@ -78,7 +78,7 @@ minecraft {
             parent minecraft.runs.client
             workingDirectory project.file('run-film')
             property 'skyzer.film', project.findProperty('film') ?: 'm0a'
-            args '--width', '1280', '--height', '656'
+            args '--width', (project.findProperty('filmW') ?: '1280'), '--height', (project.findProperty('filmH') ?: '656')
             mods {
                 "${mod_id}" {
                     source sourceSets.devcontent

@@ -90,5 +90,11 @@
   "skyzer_beyond.sceau.kick.cancelled": "Login cancelled.",
   "skyzer_beyond.sceau.cmd.inactive": "The Seal does not apply to your connection.",
   "skyzer_beyond.sceau.pause.button": "Seal: password",
-  "skyzer_beyond.sceau.page.changed": "Password changed."
+  "skyzer_beyond.sceau.page.changed": "Password changed.",
+  "skyzer_beyond.economy.error.invalid_amount": "Invalid amount.",
+  "skyzer_beyond.economy.error.overflow": "This amount exceeds the maximum.",
+  "skyzer_beyond.economy.error.insufficient": "Insufficient balance.",
+  "skyzer_beyond.economy.error.self": "You cannot pay yourself.",
+  "skyzer_beyond.economy.pay.received": "You received %s from %s.",
+  "skyzer_beyond.economy.pay.mail_subject": "Payment from %s"
 }

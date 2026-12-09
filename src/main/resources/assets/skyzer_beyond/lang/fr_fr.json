@@ -90,5 +90,11 @@
   "skyzer_beyond.sceau.kick.cancelled": "Connexion annulée.",
   "skyzer_beyond.sceau.cmd.inactive": "Le Sceau ne s'applique pas à ta connexion.",
   "skyzer_beyond.sceau.pause.button": "Sceau : mot de passe",
-  "skyzer_beyond.sceau.page.changed": "Mot de passe changé."
+  "skyzer_beyond.sceau.page.changed": "Mot de passe changé.",
+  "skyzer_beyond.economy.error.invalid_amount": "Montant invalide.",
+  "skyzer_beyond.economy.error.overflow": "Ce montant dépasse le maximum possible.",
+  "skyzer_beyond.economy.error.insufficient": "Solde insuffisant.",
+  "skyzer_beyond.economy.error.self": "Tu ne peux pas te payer toi-même.",
+  "skyzer_beyond.economy.pay.received": "Tu as reçu %s de %s.",
+  "skyzer_beyond.economy.pay.mail_subject": "Paiement de %s"
 }

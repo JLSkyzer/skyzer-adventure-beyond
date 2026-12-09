@@ -11,6 +11,7 @@ public final class SkyzerServerConfig {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         CoreConfig.define(b);
         fr.eriniumgroup.skyzer.sceau.SceauConfig.define(b);
+        fr.eriniumgroup.skyzer.economy.EconomyConfig.define(b);
         SPEC = b.build();
     }
 

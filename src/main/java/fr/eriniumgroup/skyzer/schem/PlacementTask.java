@@ -9,6 +9,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +25,7 @@ import java.util.function.Consumer;
  */
 public final class PlacementTask {
 
-    private enum Phase { BLOCKS, SHAPES, BLOCK_ENTITIES, ENTITIES, SETTING_MARKERS, FILE_MARKERS, DONE }
+    private enum Phase { TERRAIN, BLOCKS, SHAPES, SHELL, BLOCK_ENTITIES, ENTITIES, SETTING_MARKERS, FILE_MARKERS, DONE }
 
     private final ServerLevel level;
     private final SchemFile file;
@@ -34,7 +36,8 @@ public final class PlacementTask {
     private final long total;
     private final int maxBlocksPerStep;
 
-    private Phase phase = Phase.BLOCKS;
+    private Phase phase = Phase.TERRAIN;
+    private fr.eriniumgroup.skyzer.schem.terrain.TerrainApplier terrain;
     private long cursor;       // cellule courante pour BLOCKS puis SHAPES
     private int listIndex;     // index dans la liste courante pour les phases à listes
 
@@ -58,6 +61,7 @@ public final class PlacementTask {
 
     public double progress() {
         return switch (phase) {
+            case TERRAIN -> 0.0;
             case BLOCKS -> 0.5 * cursor / (double) Math.max(1, total);
             case SHAPES -> 0.5 + 0.4 * cursor / (double) Math.max(1, total);
             case DONE -> 1.0;
@@ -77,7 +81,9 @@ public final class PlacementTask {
         int budget = maxBlocksPerStep;
         while (phase != Phase.DONE) {
             switch (phase) {
+                case TERRAIN -> terrainStep(deadline);
                 case BLOCKS -> budget = placeBlocks(budget, deadline);
+                case SHELL -> shell();
                 case SHAPES -> budget = updateShapes(budget, deadline);
                 case BLOCK_ENTITIES -> blockEntities();
                 case ENTITIES -> entities();
@@ -86,7 +92,7 @@ public final class PlacementTask {
                 default -> { }
             }
             if (budget <= 0 || System.nanoTime() > deadline) {
-                if (phase == Phase.BLOCKS || phase == Phase.SHAPES) {
+                if (phase == Phase.TERRAIN || phase == Phase.BLOCKS || phase == Phase.SHAPES) {
                     return false;
                 }
             }
@@ -99,6 +105,56 @@ public final class PlacementTask {
         while (!step(0)) {
             // la pose sans limite de temps termine en un pas : la boucle protège d'un budget de blocs fini
         }
+    }
+
+    private void terrainStep(long deadline) {
+        if (settings.terrain() == TerrainMode.NONE) {
+            phase = Phase.BLOCKS;
+            return;
+        }
+        if (terrain == null) {
+            terrain = new fr.eriniumgroup.skyzer.schem.terrain.TerrainApplier(level, file, origin, settings.rotation(), settings.mirror(), settings.terrain());
+        }
+        if (terrain.step(deadline)) {
+            phase = Phase.BLOCKS;
+        }
+    }
+
+    /** Coque de pierre d'épaisseur 1 sous le sol autour des faces exposées, hors de la boîte du fichier. */
+    private void shell() {
+        int solY = fr.eriniumgroup.skyzer.schem.terrain.TerrainApplier.solIndexY(file);
+        Rotation inv = switch (settings.rotation()) {
+            case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+            case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+            default -> settings.rotation();
+        };
+        BlockPos o = file.offset();
+        int base = origin.getY() + o.getY() + solY;
+        for (int y = 0; y < Math.min(solY, file.height()); y++) {
+            for (int z = 0; z < file.length(); z++) {
+                for (int x = 0; x < file.width(); x++) {
+                    int idx = file.paletteIndexAt(x, y, z);
+                    if (palette.isVoid(idx) || palette.isAir(idx)) {
+                        continue;
+                    }
+                    BlockPos c = worldOf(x, y, z);
+                    for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                        BlockPos n = c.relative(d);
+                        if (n.getY() >= base || !level.getBlockState(n).isAir()) {
+                            continue;
+                        }
+                        BlockPos rel = SchemTransform.apply(SchemTransform.apply(n.subtract(origin), inv, Mirror.NONE), Rotation.NONE, settings.mirror());
+                        boolean inBox = rel.getX() >= o.getX() && rel.getX() < o.getX() + file.width()
+                                && rel.getY() >= o.getY() && rel.getY() < o.getY() + file.height()
+                                && rel.getZ() >= o.getZ() && rel.getZ() < o.getZ() + file.length();
+                        if (!inBox) {
+                            level.setBlock(n, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        }
+                    }
+                }
+            }
+        }
+        phase = Phase.BLOCK_ENTITIES;
     }
 
     private int placeBlocks(int budget, long deadline) {
@@ -146,7 +202,7 @@ public final class PlacementTask {
             }
         }
         if (cursor >= total) {
-            phase = Phase.BLOCK_ENTITIES;
+            phase = settings.terrain() == TerrainMode.ENCAPSULATED ? Phase.SHELL : Phase.BLOCK_ENTITIES;
             listIndex = 0;
         }
         return budget;

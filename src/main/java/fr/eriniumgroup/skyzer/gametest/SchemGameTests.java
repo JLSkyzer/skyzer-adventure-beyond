@@ -211,4 +211,108 @@ public final class SchemGameTests {
             }
         });
     }
+
+    // ------------------------------------------------------------------ tâche 5 : terrassement (plateforme à y = 150, loin du relief)
+
+    private static final int Y0 = 150;
+
+    private static void plateforme(GameTestHelper h, BlockState haut, BlockState dessous, BlockState profond) {
+        BlockPos a = ancre(h);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                for (int y = Y0 - 6; y <= Y0; y++) {
+                    BlockState s = y == Y0 ? haut : (y >= Y0 - 3 ? dessous : profond);
+                    h.getLevel().setBlock(new BlockPos(a.getX() + dx, y, a.getZ() + dz), s, 2);
+                }
+            }
+        }
+    }
+
+    private static void nettoyer(GameTestHelper h) {
+        BlockPos a = ancre(h);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                for (int y = Y0 - 8; y <= Y0 + 16; y++) {
+                    h.getLevel().setBlock(new BlockPos(a.getX() + dx, y, a.getZ() + dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    private static void poserEnterre(GameTestHelper h) throws IOException {
+        BlockPos o = new BlockPos(ancre(h).getX(), Y0 + 11, ancre(h).getZ());
+        SchemPlacer.place(h.getLevel(), mini(), o, new PlaceSettings(Rotation.NONE, Mirror.NONE, TerrainMode.BURIED, java.util.Map.of())).runToCompletion();
+    }
+
+    private static BlockState en(GameTestHelper h, int dy) {
+        BlockPos a = ancre(h);
+        return h.getLevel().getBlockState(new BlockPos(a.getX(), Y0 + dy, a.getZ()));
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void remblaiSousLaStructure(GameTestHelper h) throws IOException {
+        plateforme(h, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        BlockPos a = ancre(h);
+        h.getLevel().setBlock(new BlockPos(a.getX() + 1, Y0 - 2, a.getZ()), Blocks.AIR.defaultBlockState(), 2);   // trou sous le sol
+        poserEnterre(h);
+        try {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int y = Y0 - 5; y <= Y0 + 10; y++) {
+                        BlockState s = h.getLevel().getBlockState(new BlockPos(a.getX() + dx, y, a.getZ() + dz));
+                        if (s.isAir() || !s.getFluidState().isEmpty()) {
+                            h.fail("case vide à (" + dx + "," + (y - Y0) + "," + dz + ") entre le sol et la structure : " + s);
+                            return;
+                        }
+                    }
+                }
+            }
+            h.succeed();
+        } finally {
+            nettoyer(h);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void remblaiSurfaceDuBiomeHerbe(GameTestHelper h) throws IOException {
+        plateforme(h, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        poserEnterre(h);
+        try {
+            String attendu = "stone x6, dirt x3, grass_block";
+            boolean ok = true;
+            for (int dy = 1; dy <= 6; dy++) {
+                ok &= en(h, dy).is(Blocks.STONE);
+            }
+            for (int dy = 7; dy <= 9; dy++) {
+                ok &= en(h, dy).is(Blocks.DIRT);
+            }
+            ok &= en(h, 10).is(Blocks.GRASS_BLOCK);
+            if (!ok) {
+                StringBuilder sb = new StringBuilder();
+                for (int dy = 1; dy <= 10; dy++) {
+                    sb.append(en(h, dy).getBlock().getName().getString()).append(' ');
+                }
+                h.fail("colonne remblayée : " + sb + "(attendu " + attendu + ")");
+                return;
+            }
+            h.succeed();
+        } finally {
+            nettoyer(h);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void remblaiSurfaceDuBiomeSable(GameTestHelper h) throws IOException {
+        plateforme(h, Blocks.SAND.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        poserEnterre(h);
+        try {
+            if (!en(h, 10).is(Blocks.SAND) || !en(h, 9).is(Blocks.SANDSTONE) || !en(h, 7).is(Blocks.SANDSTONE) || !en(h, 6).is(Blocks.STONE)) {
+                h.fail("sable : haut " + en(h, 10) + ", dessous " + en(h, 9) + ", " + en(h, 7) + ", " + en(h, 6));
+                return;
+            }
+            h.succeed();
+        } finally {
+            nettoyer(h);
+        }
+    }
 }

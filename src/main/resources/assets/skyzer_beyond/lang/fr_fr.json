@@ -195,5 +195,8 @@
   "skyzer_beyond.essentials.tpa.gone": "Le demandeur n'est plus connecté.",
   "skyzer_beyond.essentials.tpa.denied": "%s a refusé ta demande.",
   "skyzer_beyond.essentials.tpa.deny_done": "Demande refusée.",
-  "skyzer_beyond.essentials.back.none": "Aucun lieu où revenir."
+  "skyzer_beyond.essentials.back.none": "Aucun lieu où revenir.",
+  "skyzer_beyond.essentials.rtp.searching": "Recherche d'un lieu sûr…",
+  "skyzer_beyond.essentials.rtp.failed": "Aucun lieu sûr trouvé, réessaie.",
+  "skyzer_beyond.essentials.rtp.dimension": "/rtp n'est pas autorisé dans cette dimension."
 }

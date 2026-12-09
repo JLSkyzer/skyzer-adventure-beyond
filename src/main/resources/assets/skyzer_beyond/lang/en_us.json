@@ -195,5 +195,8 @@
   "skyzer_beyond.essentials.tpa.gone": "The requester is no longer online.",
   "skyzer_beyond.essentials.tpa.denied": "%s denied your request.",
   "skyzer_beyond.essentials.tpa.deny_done": "Request denied.",
-  "skyzer_beyond.essentials.back.none": "Nowhere to go back to."
+  "skyzer_beyond.essentials.back.none": "Nowhere to go back to.",
+  "skyzer_beyond.essentials.rtp.searching": "Looking for a safe spot…",
+  "skyzer_beyond.essentials.rtp.failed": "No safe spot found, try again.",
+  "skyzer_beyond.essentials.rtp.dimension": "/rtp is not allowed in this dimension."
 }

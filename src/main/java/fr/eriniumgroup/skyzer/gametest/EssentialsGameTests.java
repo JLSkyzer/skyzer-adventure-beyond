@@ -304,4 +304,41 @@ public final class EssentialsGameTests {
         h.assertTrue(!TeleportService.isPending(p.getUUID()), "attente lancée sans position");
         h.succeed();
     }
+
+    // ---- Rtp (tâche 9) ----
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 600)
+    public static void rtpArriveSurUnSolSec(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Rt"));
+        var min = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.RTP_MIN_RADIUS;
+        var max = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.RTP_MAX_RADIUS;
+        min.set(200);
+        max.set(300);
+        fr.eriniumgroup.skyzer.essentials.rtp.RtpService.find(p, h.getLevel()).thenAccept(o -> h.getLevel().getServer().execute(() -> {
+            min.set(500);
+            max.set(5000);
+            if (o.isEmpty()) {
+                h.fail("aucun point trouvé");
+                return;
+            }
+            var v = o.get().pos();
+            var feet = net.minecraft.core.BlockPos.containing(v);
+            var lvl = h.getLevel();
+            h.assertTrue(lvl.getFluidState(feet).isEmpty() && lvl.getFluidState(feet.below()).isEmpty(), "liquide en " + feet);
+            h.assertTrue(lvl.getBlockState(feet.below()).isFaceSturdy(lvl, feet.below(), net.minecraft.core.Direction.UP), "sol non solide en " + feet);
+            h.succeed();
+        }));
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void rtpRefuseDimensionNonAutorisee(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Rd"));
+        var dims = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.RTP_DIMENSIONS;
+        var old = dims.get();
+        dims.set(java.util.List.of("minecraft:the_end"));
+        var r = fr.eriniumgroup.skyzer.essentials.rtp.RtpService.find(p, h.getLevel());
+        dims.set(old);
+        h.assertTrue(r.isDone() && r.join().isEmpty(), "dimension acceptée");
+        h.succeed();
+    }
 }

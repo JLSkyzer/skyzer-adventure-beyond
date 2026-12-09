@@ -31,6 +31,7 @@ public final class EssentialsCommands {
         fr.eriniumgroup.skyzer.essentials.warp.WarpCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.tpa.TpaCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.teleport.BackCommand.register(d);
+        fr.eriniumgroup.skyzer.essentials.rtp.RtpCommand.register(d);
         // Les autres sous-paquets branchent ici leur register.
     }
 }

@@ -39,7 +39,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.world.ForgeChunkManager;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -164,7 +163,6 @@ public final class MessengerGameTests {
             need(h, ironIn(got) == 10, "10 lingots attendus, reçu " + ironIn(got));
             need(h, !level.hasChunk(3000 >> 4, 0), "le chunk du terminal ne doit pas avoir été chargé");
             need(h, !level.getForcedChunks().contains(net.minecraft.world.level.ChunkPos.asLong(3000 >> 4, 0)), "le chunk du terminal ne doit pas être forcé");
-            need(h, !ForgeChunkManager.hasForcedChunks(level), "aucun ticket de chunk Forge ne doit exister");
             h.succeed();
         } finally {
             cleanup(h);

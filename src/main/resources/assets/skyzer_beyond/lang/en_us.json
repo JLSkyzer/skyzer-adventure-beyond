@@ -275,5 +275,13 @@
   "skyzer_beyond.essentials.inspect.fly_on": "Flight enabled.",
   "skyzer_beyond.essentials.inspect.fly_off": "Flight disabled.",
   "skyzer_beyond.essentials.inspect.healed": "%s is healed.",
-  "skyzer_beyond.essentials.inspect.fed": "%s is fed."
+  "skyzer_beyond.essentials.inspect.fed": "%s is fed.",
+  "skyzer_beyond.essentials.broadcast.prefix": "⬡ Announcement",
+  "skyzer_beyond.essentials.broadcast.sudo_exempt": "This player is protected from /sudo.",
+  "skyzer_beyond.essentials.broadcast.sudo_done": "Command run as %s: /%s",
+  "skyzer_beyond.essentials.invsee.target": "Inspected inventory",
+  "skyzer_beyond.essentials.invsee.mine": "Your inventory",
+  "skyzer_beyond.essentials.invsee.readonly": "Read only",
+  "skyzer_beyond.essentials.invsee.stats": "♥ %s · food %s",
+  "skyzer_beyond.essentials.invsee.self": "Use your own inventory."
 }

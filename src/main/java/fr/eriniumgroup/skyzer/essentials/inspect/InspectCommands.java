@@ -36,6 +36,8 @@ public final class InspectCommands {
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("ecsee").requires(Perms.command("ecsee", false))
                 .then(Commands.argument("joueur", EntityArgument.player()).executes(InspectCommands::ecsee)));
+        d.register(Commands.literal("invsee").requires(Perms.command("invsee", false))
+                .then(Commands.argument("joueur", EntityArgument.player()).executes(InspectCommands::invsee)));
         d.register(Commands.literal("vanish").requires(Perms.command("vanish", false)).executes(InspectCommands::vanish));
         d.register(Commands.literal("god").requires(Perms.command("god", false)).executes(c -> flag(c, FlagsData.Flag.GOD)));
         d.register(Commands.literal("fly").requires(Perms.command("fly", false)).executes(c -> flag(c, FlagsData.Flag.FLY)));
@@ -83,6 +85,23 @@ public final class InspectCommands {
         public boolean stillValid(Player p) {
             return !target.hasDisconnected();
         }
+    }
+
+    private static int invsee(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer staff = c.getSource().getPlayerOrException(), target = EntityArgument.getPlayer(c, "joueur");
+        if (staff == target) {
+            c.getSource().sendFailure(Texts.tr("essentials.invsee.self"));
+            return 0;
+        }
+        boolean modify = Perms.get(staff, EssentialsPermissions.INVSEE_MODIFY);
+        com.google.gson.JsonObject init = new com.google.gson.JsonObject();
+        init.addProperty("name", target.getGameProfile().getName());
+        init.addProperty("health", Math.round(target.getHealth()));
+        init.addProperty("food", target.getFoodData().getFoodLevel());
+        init.addProperty("modify", modify);
+        fr.eriniumgroup.skyzer.web.WebNet.openMenu(staff, new SimpleMenuProvider((id, inv, pl) -> new InvseeMenu(id, inv, target, modify),
+                Component.literal(target.getGameProfile().getName())), buf -> buf.writeBoolean(modify), "invsee", init, null);
+        return 1;
     }
 
     private static int vanish(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

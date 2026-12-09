@@ -680,4 +680,49 @@ public final class EssentialsGameTests {
         h.assertTrue(a.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "effet bénéfique retiré");
         h.succeed();
     }
+
+    // ---- Monde (tâche 16) ----
+
+    @GameTest(template = "empty3x3x3")
+    public static void broadcastPosteLEvenement(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Bc"));
+        String[] got = {null};
+        java.util.function.Consumer<fr.eriniumgroup.skyzer.essentials.world.BroadcastEvent> l = e -> got[0] = e.message().getString();
+        net.minecraftforge.eventbus.api.IEventBus bus = net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+        bus.addListener(l);
+        try {
+            console(a, "broadcast &cBonjour tout le monde");
+        } finally {
+            bus.unregister(l);
+        }
+        h.assertTrue(got[0] != null && got[0].contains("Bonjour tout le monde"), "événement : " + got[0]);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void sudoExecuteCommeLaCible(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Sd"));
+        console(a, "sudo " + a.getGameProfile().getName() + " sethome atelier");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.home.HomeData.get(a.server).get(a.getUUID(), "atelier").isPresent(), "home absent");
+        h.succeed();
+    }
+
+    // ---- Invsee (tâche 15) ----
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 60)
+    public static void invseeLectureSeule(GameTestHelper h) {
+        ServerPlayer staff = TestPlayers.join(h, name("Is")), t = TestPlayers.join(h, name("It"));
+        TestPlayers.op(staff);
+        t.getInventory().setItem(9, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+        cmd(staff, "invsee " + t.getGameProfile().getName());
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(staff.containerMenu instanceof fr.eriniumgroup.skyzer.essentials.inspect.InvseeMenu, "menu : " + staff.containerMenu);
+            var m = staff.containerMenu;
+            m.clicked(0, 0, net.minecraft.world.inventory.ClickType.PICKUP, staff);
+            h.assertTrue(t.getInventory().getItem(9).getCount() == 3, "objet pris sans permission");
+            h.assertTrue(m.getCarried().isEmpty(), "objet porté");
+            staff.closeContainer();
+            h.succeed();
+        });
+    }
 }

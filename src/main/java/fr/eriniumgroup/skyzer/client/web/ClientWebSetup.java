@@ -22,6 +22,8 @@ public final class ClientWebSetup {
                     fr.eriniumgroup.skyzer.client.economy.BorneScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.essentials.EssentialsContent.TRASH_MENU.get(),
                     fr.eriniumgroup.skyzer.client.essentials.TrashScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.essentials.EssentialsContent.INVSEE_MENU.get(),
+                    fr.eriniumgroup.skyzer.client.essentials.InvseeScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(fr.eriniumgroup.skyzer.web.demo.WebTestMenu.TYPE.get(),
                     fr.eriniumgroup.skyzer.client.web.demo.WebTestHybridScreen::new);
             fr.eriniumgroup.skyzer.client.sceau.ClientLoginHandler.init();

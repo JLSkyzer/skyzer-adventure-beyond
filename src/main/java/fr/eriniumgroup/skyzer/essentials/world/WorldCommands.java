@@ -1,0 +1,81 @@
+package fr.eriniumgroup.skyzer.essentials.world;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.essentials.EssentialsPermissions;
+import fr.eriniumgroup.skyzer.essentials.nick.NickFormat;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.common.MinecraftForge;
+
+/** {@code /broadcast} et {@code /sudo} (commandes seulement : pas de chat forcé, le chat signé ne se fabrique pas). */
+public final class WorldCommands {
+
+    private static final int STARS = 0xA855F7;
+
+    private WorldCommands() {}
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("broadcast").requires(Perms.command("broadcast", false))
+                .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
+                    String raw = StringArgumentType.getString(c, "message");
+                    var parsed = parseFree(raw);
+                    MutableComponent msg = Texts.tr("essentials.broadcast.prefix").withStyle(s -> s.withColor(TextColor.fromRgb(STARS)).withBold(true))
+                            .append(Component.literal(" ")).append(parsed);
+                    var server = c.getSource().getServer();
+                    server.getPlayerList().broadcastSystemMessage(msg, false);
+                    MinecraftForge.EVENT_BUS.post(new BroadcastEvent(msg, c.getSource().getTextName(), server.overworld().getGameTime()));
+                    return 1;
+                })));
+        d.register(Commands.literal("sudo").requires(Perms.command("sudo", false))
+                .then(Commands.argument("joueur", EntityArgument.player())
+                        .then(Commands.argument("commande", StringArgumentType.greedyString()).executes(c -> {
+                            ServerPlayer t = EntityArgument.getPlayer(c, "joueur");
+                            if (Perms.get(t, EssentialsPermissions.SUDO_EXEMPT)) {
+                                c.getSource().sendFailure(Texts.tr("essentials.broadcast.sudo_exempt"));
+                                return 0;
+                            }
+                            String cmd = StringArgumentType.getString(c, "commande");
+                            c.getSource().getServer().getCommands().performPrefixedCommand(t.createCommandSourceStack(), cmd);
+                            c.getSource().sendSuccess(() -> Texts.tr("essentials.broadcast.sudo_done", t.getGameProfile().getName(), cmd), true);
+                            return 1;
+                        }))));
+    }
+
+    /** Texte libre du staff avec codes &couleur et &style (tous permis) ; sans règle de caractères d'un pseudo. */
+    private static Component parseFree(String raw) {
+        MutableComponent out = Component.empty();
+        net.minecraft.network.chat.Style style = net.minecraft.network.chat.Style.EMPTY;
+        StringBuilder run = new StringBuilder();
+        for (int i = 0; i < raw.length(); i++) {
+            char ch = raw.charAt(i);
+            if (ch == '&' && i + 1 < raw.length()) {
+                var f = net.minecraft.ChatFormatting.getByCode(Character.toLowerCase(raw.charAt(i + 1)));
+                if (f != null) {
+                    if (run.length() > 0) {
+                        out.append(Component.literal(run.toString()).withStyle(style));
+                        run.setLength(0);
+                    }
+                    style = f == net.minecraft.ChatFormatting.RESET ? net.minecraft.network.chat.Style.EMPTY : style.applyFormat(f);
+                    i++;
+                    continue;
+                }
+            }
+            run.append(ch);
+        }
+        if (run.length() > 0) {
+            out.append(Component.literal(run.toString()).withStyle(style));
+        }
+        return out;
+    }
+
+    @SuppressWarnings("unused")
+    private static void unused(NickFormat n) {}
+}

@@ -275,5 +275,13 @@
   "skyzer_beyond.essentials.inspect.fly_on": "Vol activé.",
   "skyzer_beyond.essentials.inspect.fly_off": "Vol désactivé.",
   "skyzer_beyond.essentials.inspect.healed": "%s est soigné.",
-  "skyzer_beyond.essentials.inspect.fed": "%s est rassasié."
+  "skyzer_beyond.essentials.inspect.fed": "%s est rassasié.",
+  "skyzer_beyond.essentials.broadcast.prefix": "⬡ Annonce",
+  "skyzer_beyond.essentials.broadcast.sudo_exempt": "Ce joueur est protégé de /sudo.",
+  "skyzer_beyond.essentials.broadcast.sudo_done": "Commande exécutée au nom de %s : /%s",
+  "skyzer_beyond.essentials.invsee.target": "Inventaire inspecté",
+  "skyzer_beyond.essentials.invsee.mine": "Ton inventaire",
+  "skyzer_beyond.essentials.invsee.readonly": "Lecture seule",
+  "skyzer_beyond.essentials.invsee.stats": "♥ %s · faim %s",
+  "skyzer_beyond.essentials.invsee.self": "Utilise ton propre inventaire."
 }

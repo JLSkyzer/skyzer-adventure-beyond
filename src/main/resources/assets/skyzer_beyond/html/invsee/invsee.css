@@ -1,0 +1,5 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; padding: 4px 8px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+#stats { position: absolute; font-size: 9px; color: var(--text); white-space: nowrap; }
+.lbl { position: absolute; font-size: 8px; text-transform: uppercase; letter-spacing: .08em; color: var(--text); }
+#ro { position: absolute; font-size: 9px; color: var(--seve-light); right: 8px; bottom: 4px; }

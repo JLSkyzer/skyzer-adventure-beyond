@@ -1,8 +1,8 @@
 /* Wiki Skyzer Beyond. Même principes que le wiki Lost Island (image d'abord, blocs, repères) avec la DA du pack :
    fond nuit, or, losanges, titres Cinzel, navigation latérale. Aucune image décorative externe. */
-:root{--bg:#0d1117;--panel:#131923;--card:#171e29;--card2:#1e2735;--line:#21262d;--line2:#3a4553;
---gold:#c9850a;--gold2:#FAC775;--text:#e6edf3;--soft:#b3bec8;--dim:#7d8894;
---ok:#34d399;--bad:#ef4444;--you:#38bdf8;--plan:#a855f7;--serif:'Cinzel',Georgia,serif;--sans:'Inter','Segoe UI',system-ui,sans-serif}
+:root{--bg:#0b0f1a;--panel:#111827;--card:#151d2e;--card2:#1c2740;--line:#263042;--line2:#3a4553;
+--gold:#ff7a45;--gold2:#ffc9a8;--text:#e6edf3;--soft:#b3bec8;--dim:#7d8894;
+--ok:#3ee6c4;--bad:#ef4444;--you:#38bdf8;--plan:#a855f7;--serif:'Cinzel',Georgia,serif;--sans:'Inter','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--sans);
 background-image:radial-gradient(circle at 15% -10%,rgba(168,85,247,.12),transparent 40%),radial-gradient(circle at 90% 0,rgba(56,189,248,.08),transparent 35%)}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/webtest/webtest.css">
+</head>
+<body>
+<div class="kit-frame" id="root">
+  <h1 class="kit-title" data-i18n="web.webtest.title"></h1>
+  <p id="hint" data-i18n="web.webtest.hint"></p>
+  <div class="kit-rule"></div>
+  <div class="row">
+    <input class="kit-input" id="echo" type="text" data-i18n-placeholder="web.webtest.echo.placeholder">
+    <button class="kit-btn seve" id="echoBtn" data-i18n="web.webtest.echo.button"></button>
+    <span class="dim" data-i18n="web.webtest.echo.last"></span> <b id="lastEcho"></b>
+  </div>
+  <div class="row">
+    <input class="kit-input" id="num" type="number" step="any" data-i18n-placeholder="web.webtest.number.placeholder">
+    <button class="kit-btn" id="numBtn" data-i18n="web.webtest.number.button"></button>
+  </div>
+  <div class="row">
+    <button class="kit-btn engrenage" id="ping" data-i18n="web.webtest.ping"></button>
+    <span class="dim" data-i18n="web.webtest.counter"></span> <b id="counter"></b>
+  </div>
+  <div class="row" id="items"></div>
+  <div class="row"><span class="dim" data-i18n="web.webtest.hostile"></span> <b id="hostile"></b></div>
+  <div class="kit-rule"></div>
+  <div class="row small"><span class="dim" data-i18n="web.webtest.selftest"></span> <span id="selftest"></span></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/webtest/webtest.js"></script>
+</body>
+</html>

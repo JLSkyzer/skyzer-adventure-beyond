@@ -36,5 +36,15 @@
   "skyzer_beyond.web.webtest.title": "Browser demonstration",
   "skyzer_beyond.web.webtest.hint": "This page comes from the mod: state, patches and actions go through the server.",
   "key.skyzer_beyond.settings": "Skyzer settings",
-  "key.categories.skyzer_beyond": "Skyzer Adventure Beyond"
+  "key.categories.skyzer_beyond": "Skyzer Adventure Beyond",
+  "skyzer_beyond.web.webtest.echo.placeholder": "Type some text (accents: é à ç)",
+  "skyzer_beyond.web.webtest.echo.button": "Echo",
+  "skyzer_beyond.web.webtest.echo.last": "Last echo:",
+  "skyzer_beyond.web.webtest.number.placeholder": "Number (numeric keypad)",
+  "skyzer_beyond.web.webtest.number.button": "Send",
+  "skyzer_beyond.web.webtest.ping": "Ping",
+  "skyzer_beyond.web.webtest.counter": "Counter:",
+  "skyzer_beyond.web.webtest.hostile": "Hostile name:",
+  "skyzer_beyond.web.webtest.selftest": "Self-test:",
+  "skyzer_beyond.web.webtest.server_title": "Title sent by the server"
 }

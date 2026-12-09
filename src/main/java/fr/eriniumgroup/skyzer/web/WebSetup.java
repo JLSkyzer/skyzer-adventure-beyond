@@ -32,10 +32,10 @@ public final class WebSetup {
         PACKETS.toClient(S2CWebState.class, S2CWebState::encode, S2CWebState::decode, m -> sink().state(m));
         PACKETS.toClient(S2CWebPatch.class, S2CWebPatch::encode, S2CWebPatch::decode, m -> sink().patch(m));
         PACKETS.toClient(S2CWebClose.class, S2CWebClose::encode, S2CWebClose::decode, m -> sink().close(m.screen()));
-        WebScreens.declare(WebScreens.WEBTEST);
-        WebScreens.declare(WebScreens.WEBTEST_HYBRID);
-        WebScreens.declare(WebScreens.WEBTEST_UNAVAILABLE);
-        WebScreens.declare(WebScreens.SETTINGS);
+        WebScreens.declare("webtest");
+        WebScreens.declare("webtest_hybrid");
+        WebScreens.declare("webtest_unavailable");
+        WebScreens.declare("settings");
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SkyzerClientConfig.SPEC);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> fr.eriniumgroup.skyzer.client.web.ClientWebSetup.init(modBus));
     }

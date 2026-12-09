@@ -1,0 +1,161 @@
+/* Kit de pages Skyzer (M0b, §14 bis). Objet global Kit.
+ * Jeu -> page : Kit._init, Kit._state, Kit._patch, Kit._layout (appelés par le jeu via WebScript).
+ * Page -> jeu : Kit.send(action, payload) -> {"a": action, "p": payload} validé par le jeu puis par le serveur.
+ * Règles : texte inséré par textContent seulement (jamais innerHTML), aucune adresse externe, touches lues par keyCode. */
+(function () {
+  'use strict';
+
+  var Kit = {
+    state: null,
+    init: null,
+    i18n: {},
+    lang: 'en_us',
+    mock: []
+  };
+
+  var initFns = [], stateFns = [], patchFns = [], layoutFns = [];
+  var lastLayout = null;
+
+  Kit.onInit = function (fn) { initFns.push(fn); if (Kit.init) { fn(Kit.init); } };
+  Kit.onState = function (fn) { stateFns.push(fn); if (Kit.state) { fn(Kit.state); } };
+  Kit.onPatch = function (fn) { patchFns.push(fn); };
+  Kit.onLayout = function (fn) { layoutFns.push(fn); if (lastLayout) { fn(lastLayout); } };
+
+  // ---------------------------------------------------------------- JSON Merge Patch (RFC 7386)
+  // Même algorithme que web.WebJsonMergePatch côté jeu : tableaux remplacés, null supprime la clé.
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  Kit._applyPatch = function (target, patch) {
+    if (!isObj(patch)) { return patch; }
+    var out = {};
+    if (isObj(target)) {
+      Object.keys(target).forEach(function (k) { out[k] = target[k]; });
+    }
+    Object.keys(patch).forEach(function (k) {
+      if (patch[k] === null) { delete out[k]; } else { out[k] = Kit._applyPatch(out[k], patch[k]); }
+    });
+    return out;
+  };
+
+  // ---------------------------------------------------------------- jeu -> page
+  Kit._init = function (a) {
+    Kit.init = a;
+    Kit.i18n = a.i18n || {};
+    Kit.lang = a.lang || 'en_us';
+    document.documentElement.setAttribute('lang', Kit.lang.split('_')[0]);
+    Kit.i18nDom(document);
+    initFns.forEach(function (fn) { fn(a); });
+  };
+
+  Kit._state = function (s) {
+    Kit.state = s;
+    stateFns.forEach(function (fn) { fn(s); });
+  };
+
+  Kit._patch = function (p) {
+    Kit.state = Kit._applyPatch(Kit.state, p);
+    if (patchFns.length === 0) {
+      stateFns.forEach(function (fn) { fn(Kit.state); });
+    } else {
+      patchFns.forEach(function (fn) { fn(p, Kit.state); });
+    }
+  };
+
+  Kit._layout = function (l) {
+    lastLayout = l;
+    Kit.zones();
+    layoutFns.forEach(function (fn) { fn(l); });
+  };
+
+  // ---------------------------------------------------------------- page -> jeu
+  Kit.send = function (action, payload) {
+    var msg = JSON.stringify({ a: action, p: payload || {} });
+    if (location.hash === '#mock' || typeof window.skyzerQuery !== 'function') {
+      Kit.mock.push(msg);
+      if (window.console) { console.log('[mock] ' + msg); }
+      return;
+    }
+    window.skyzerQuery({ request: msg, onSuccess: function () {}, onFailure: function () {} });
+  };
+
+  // ---------------------------------------------------------------- traduction
+  // %s et %n$s, comme les fichiers lang du jeu.
+  Kit.t = function (key) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    var full = key.indexOf('skyzer_beyond.') === 0 ? key : 'skyzer_beyond.' + key;
+    var s = Object.prototype.hasOwnProperty.call(Kit.i18n, full) ? Kit.i18n[full] : full;
+    var next = 0;
+    return s.replace(/%(?:(\d+)\$)?s/g, function (m, n) {
+      var i = n ? parseInt(n, 10) - 1 : next++;
+      return i < args.length ? String(args[i]) : '';
+    });
+  };
+
+  Kit.i18nDom = function (root) {
+    root.querySelectorAll('[data-i18n]').forEach(function (e) { e.textContent = Kit.t(e.getAttribute('data-i18n')); });
+    root.querySelectorAll('[data-i18n-placeholder]').forEach(function (e) {
+      e.setAttribute('placeholder', Kit.t(e.getAttribute('data-i18n-placeholder')));
+    });
+  };
+
+  // ---------------------------------------------------------------- DOM sans injection
+  function safeUrl(v) { return /^(mod:|data:)/.test(v); }
+  Kit.el = function (tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (k.indexOf('on') === 0) { return; }                 // jamais de gestionnaire en attribut
+        if ((k === 'href' || k === 'src') && !safeUrl(String(v))) { return; }
+        if (k === 'class') { e.className = v; } else if (k === 'text') { e.textContent = v; } else { e.setAttribute(k, v); }
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c === null || c === undefined) { continue; }
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return e;
+  };
+
+  Kit.icon = function (item) {
+    var img = Kit.el('img', { 'class': 'kit-icon', src: item.icon, alt: item.name || '' });
+    if (item.name) { img.title = item.name; }
+    return img;
+  };
+
+  // Les touches se lisent par keyCode : e.key ne suit pas le clavier AZERTY dans Chromium hors écran (note BDC).
+  Kit.key = function (e) { return e.keyCode; };
+
+  // Zones de cases (écrans hybrides) : une .kit-zone[data-zone] par zone du Kit._layout, en pixels CSS = unités d'interface.
+  Kit.zones = function () {
+    if (!lastLayout) { return; }
+    var seen = {};
+    (lastLayout.zones || []).forEach(function (z) {
+      seen[z.id] = true;
+      var e = document.querySelector('.kit-zone[data-zone="' + z.id.replace(/[^a-z0-9_]/g, '') + '"]');
+      if (!e) {
+        e = Kit.el('div', { 'class': 'kit-zone', 'data-zone': z.id.replace(/[^a-z0-9_]/g, '') });
+        document.body.appendChild(e);
+      }
+      e.style.left = z.x + 'px'; e.style.top = z.y + 'px'; e.style.width = z.w + 'px'; e.style.height = z.h + 'px';
+    });
+    document.querySelectorAll('.kit-zone').forEach(function (e) {
+      if (!seen[e.getAttribute('data-zone')]) { e.remove(); }
+    });
+  };
+
+  // ---------------------------------------------------------------- garde-fous du navigateur
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  window.open = function () { return null; };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (a && !safeUrl(a.getAttribute('href') || '')) { e.preventDefault(); }
+  });
+
+  function isField(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); }
+  document.addEventListener('focusin', function (e) { if (isField(e.target)) { Kit.send('kit:focus', { on: true }); } });
+  document.addEventListener('focusout', function (e) { if (isField(e.target)) { Kit.send('kit:focus', { on: false }); } });
+
+  window.Kit = Kit;
+  document.addEventListener('DOMContentLoaded', function () { Kit.send('kit:ready', {}); });
+})();

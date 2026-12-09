@@ -1,0 +1,51 @@
+/* Kit de pages Skyzer : palette et formes de LORE_ET_DA.md §2. Aucune adresse externe.
+ * Police des titres : Cinzel (OFL) quand son fichier sera ajouté à kit/fonts/ (accord de Killian attendu), sinon serif. */
+:root {
+  --bg: rgba(13, 17, 23, 0.92);
+  --border: #21262d;
+  --gold: #c9850a;
+  --gold-light: #FAC775;
+  --seve: #1D9E75; --seve-light: #34d399; --seve-dark: #059669;
+  --gear: #fb923c; --gear-light: #fbbf24; --gear-dark: #d97706;
+  --stars: #a855f7; --stars-mid: #7F77DD; --stars-light: #38bdf8;
+  --error: #ef4444;
+  --text: #8b949e; --text-dim: #484f58; --text-bright: #e6edf3;
+  --signature: linear-gradient(90deg, #a855f7, #38bdf8, #fb923c);
+  --title-font: 'Cinzel', Georgia, 'Times New Roman', serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: transparent; color: var(--text); font: 14px/1.4 'Segoe UI', system-ui, sans-serif; user-select: none; overflow: hidden; }
+body { width: 100vw; height: 100vh; position: relative; }
+
+.kit-frame { position: relative; background: var(--bg); border: 1px solid var(--border); padding: 18px 22px; }
+.kit-frame::before, .kit-frame::after { content: ''; position: absolute; width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg); }
+.kit-frame::before { left: -5px; top: -5px; }
+.kit-frame::after { right: -5px; bottom: -5px; }
+
+.kit-title { font-family: var(--title-font); text-transform: uppercase; letter-spacing: .2em; color: var(--gold-light); font-size: 20px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gold); }
+.kit-gradient { background: var(--signature); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.kit-rule { height: 7px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); position: relative; margin: 10px 0; opacity: .8; }
+.kit-rule::after { content: ''; position: absolute; right: -2px; top: -2px; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+.kit-hex { display: inline-block; width: 22px; height: 22px; background: url('mod://skyzer_beyond/kit/img/hex.svg') center/contain no-repeat; }
+
+.kit-btn { font: inherit; color: var(--text-bright); background: #161b22; border: 1px solid var(--border); padding: 6px 16px; cursor: pointer; letter-spacing: .04em; }
+.kit-btn:hover { border-color: var(--gold); box-shadow: 0 0 8px rgba(201, 133, 10, .45); }
+.kit-btn.seve { border-color: var(--seve); } .kit-btn.seve:hover { box-shadow: 0 0 8px var(--seve-light); border-color: var(--seve-light); }
+.kit-btn.engrenage { border-color: var(--gear-dark); } .kit-btn.engrenage:hover { box-shadow: 0 0 8px var(--gear); border-color: var(--gear); }
+.kit-btn.danger { border-color: var(--error); } .kit-btn.danger:hover { box-shadow: 0 0 8px var(--error); }
+.kit-price { color: var(--gear-light); font-variant-numeric: tabular-nums; } .kit-price::after { content: ' ⟡'; }
+
+.kit-input { font: inherit; color: var(--text-bright); background: #0d1117; border: 1px solid var(--border); padding: 6px 8px; user-select: text; }
+.kit-input:focus { outline: none; border-color: var(--stars-light); box-shadow: 0 0 6px rgba(56, 189, 248, .5); }
+
+.kit-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.kit-tabs .tab { padding: 6px 14px; color: var(--text); cursor: pointer; border-bottom: 2px solid transparent; }
+.kit-tabs .tab.on { color: var(--gold-light); border-bottom-color: var(--gold); }
+.kit-pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; color: var(--text); }
+.kit-card { background: rgba(22, 27, 34, .8); border: 1px solid var(--border); padding: 10px 12px; }
+.kit-icon { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
+.kit-error { color: var(--error); }
+
+/* Zone de cases réelles (écrans hybrides) : le jeu dessine les cases, la page laisse le cadre transparent. */
+.kit-zone { position: absolute; border: 1px solid rgba(201, 133, 10, .25); background: transparent; pointer-events: none; }

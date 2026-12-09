@@ -271,6 +271,7 @@ tasks.named('test', Test).configure {
     systemProperty 'skyzer.mainClasses', sourceSets.main.output.classesDirs.asPath
     // Ressources du mod lues directement par les tests (parité des langues, etc.).
     systemProperty 'skyzer.mainResources', file('src/main/resources').absolutePath
+    systemProperty 'skyzer.mainJava', file('src/main/java').absolutePath
 }
 
 def earlywindowTest = tasks.register('earlywindowTest', Test) {

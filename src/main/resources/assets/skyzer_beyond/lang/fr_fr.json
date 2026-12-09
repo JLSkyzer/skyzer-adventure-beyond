@@ -36,5 +36,15 @@
   "skyzer_beyond.web.webtest.title": "Démonstration du navigateur",
   "skyzer_beyond.web.webtest.hint": "Cette page vient du mod : état, différences et actions passent par le serveur.",
   "key.skyzer_beyond.settings": "Réglages de Skyzer",
-  "key.categories.skyzer_beyond": "Skyzer Adventure Beyond"
+  "key.categories.skyzer_beyond": "Skyzer Adventure Beyond",
+  "skyzer_beyond.web.webtest.echo.placeholder": "Tape un texte (accents : é à ç)",
+  "skyzer_beyond.web.webtest.echo.button": "Écho",
+  "skyzer_beyond.web.webtest.echo.last": "Dernier écho :",
+  "skyzer_beyond.web.webtest.number.placeholder": "Nombre (pavé numérique)",
+  "skyzer_beyond.web.webtest.number.button": "Envoyer",
+  "skyzer_beyond.web.webtest.ping": "Ping",
+  "skyzer_beyond.web.webtest.counter": "Compteur :",
+  "skyzer_beyond.web.webtest.hostile": "Nom hostile :",
+  "skyzer_beyond.web.webtest.selftest": "Autotest :",
+  "skyzer_beyond.web.webtest.server_title": "Titre envoyé par le serveur"
 }

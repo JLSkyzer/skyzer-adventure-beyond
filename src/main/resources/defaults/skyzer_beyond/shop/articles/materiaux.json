@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fer", "item": "minecraft:iron_ingot", "match": "id", "category": "materiaux", "order": 1,
+    "buyPrice": 250, "sellPrice": 120, "stock": 340, "dailyLimit": 64,
+    "name": { "fr_fr": "Lingot de fer", "en_us": "Iron ingot" },
+    "description": { "fr_fr": "Un lingot de fer, base de tout atelier.", "en_us": "An iron ingot, the basis of any workshop." }
+  },
+  {
+    "id": "cuivre", "item": "minecraft:copper_ingot", "match": "id", "category": "materiaux", "order": 2,
+    "buyPrice": 200, "sellPrice": 90,
+    "name": { "fr_fr": "Lingot de cuivre", "en_us": "Copper ingot" },
+    "description": { "fr_fr": "Un lingot de cuivre.", "en_us": "A copper ingot." }
+  }
+]

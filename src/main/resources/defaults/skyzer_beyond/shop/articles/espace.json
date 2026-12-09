@@ -1,0 +1,8 @@
+[
+  {
+    "id": "desh", "item": "ad_astra:desh_ingot", "match": "id", "category": "espace", "order": 1,
+    "buyPrice": 1500, "sellPrice": 600, "stock": 100,
+    "name": { "fr_fr": "Lingot de desh", "en_us": "Desh ingot" },
+    "description": { "fr_fr": "Un métal lunaire.", "en_us": "A lunar metal." }
+  }
+]

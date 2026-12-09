@@ -4,3 +4,8 @@ taverne.json
 taverne/rumeurs_lore.json
 accueil/accueil.fr_fr.json
 accueil/accueil.en_us.json
+shop/categories.json
+shop/articles/materiaux.json
+shop/articles/magie.json
+shop/articles/tech.json
+shop/articles/espace.json

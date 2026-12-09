@@ -1,0 +1,6 @@
+[
+  { "id": "materiaux", "order": 1, "icon": "minecraft:iron_ingot", "name": { "fr_fr": "Matériaux", "en_us": "Materials" } },
+  { "id": "magie", "order": 2, "icon": "botania:mana_pearl", "name": { "fr_fr": "Magie", "en_us": "Magic" } },
+  { "id": "tech", "order": 3, "icon": "create:brass_ingot", "name": { "fr_fr": "Tech", "en_us": "Tech" } },
+  { "id": "espace", "order": 4, "icon": "ad_astra:desh_ingot", "name": { "fr_fr": "Espace", "en_us": "Space" } }
+]

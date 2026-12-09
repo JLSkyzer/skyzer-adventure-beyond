@@ -1,0 +1,8 @@
+[
+  {
+    "id": "laiton", "item": "create:brass_ingot", "match": "id", "category": "tech", "order": 1,
+    "buyPrice": 450, "sellPrice": 200,
+    "name": { "fr_fr": "Lingot de laiton", "en_us": "Brass ingot" },
+    "description": { "fr_fr": "Un alliage de cuivre et de zinc.", "en_us": "An alloy of copper and zinc." }
+  }
+]

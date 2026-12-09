@@ -1,0 +1,128 @@
+package fr.eriniumgroup.skyzer.shop.catalog;
+
+import fr.eriniumgroup.skyzer.shop.Trend;
+
+import java.text.Collator;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/** Catalogue immuable : catégories et articles lus des JSON (§7.2). */
+public final class ShopCatalog {
+
+    public static final int DEFAULT_PAGE_SIZE = 12;
+    private static final java.util.regex.Pattern DIACRITICS = java.util.regex.Pattern.compile("\\p{M}+");
+
+    private final List<Category> categories;
+    private final Map<String, Article> byId;
+    private final List<Article> articles;
+    private final int pageSize;
+
+    public ShopCatalog(List<Category> categories, List<Article> articles) {
+        this(categories, articles, DEFAULT_PAGE_SIZE);
+    }
+
+    public ShopCatalog(List<Category> categories, List<Article> articles, int pageSize) {
+        List<Category> cats = new ArrayList<>(categories);
+        cats.sort(Comparator.comparingInt(Category::order).thenComparing(Category::id));
+        this.categories = List.copyOf(cats);
+        Map<String, Article> map = new LinkedHashMap<>();
+        for (Article a : articles) {
+            map.putIfAbsent(a.id(), a);
+        }
+        this.byId = Map.copyOf(map);
+        this.articles = List.copyOf(map.values());
+        this.pageSize = Math.max(1, pageSize);
+    }
+
+    public ShopCatalog withPageSize(int size) {
+        return new ShopCatalog(categories, articles, size);
+    }
+
+    public List<Category> categories() {
+        return categories;
+    }
+
+    public List<Article> articles() {
+        return articles;
+    }
+
+    public Optional<Article> article(String id) {
+        return Optional.ofNullable(byId.get(id));
+    }
+
+    public int pageSize() {
+        return pageSize;
+    }
+
+    /**
+     * Liste filtrée, triée et paginée. {@code visible} masque (réputation, objet inconnu) ; {@code sortPrice} donne le prix
+     * trié (achat dans l'onglet Acheter, rachat courant dans l'onglet Vendre) ; {@code trend} sert au tri par tendance.
+     */
+    public CatalogPage query(ShopQuery q, Predicate<Article> visible, Function<Article, Long> sortPrice,
+                             Function<Article, Trend> trend, String locale) {
+        String needle = normalize(q.text());
+        List<Article> hits = new ArrayList<>();
+        for (Article a : articles) {
+            if (!(q.sellTab() ? a.sellable() : a.buyable()) || !visible.test(a)) {
+                continue;
+            }
+            if (!q.category().isEmpty() && !q.category().equals(a.category())) {
+                continue;
+            }
+            if (!needle.isEmpty() && !matches(a, needle, locale)) {
+                continue;
+            }
+            hits.add(a);
+        }
+        Collator collator = Collator.getInstance(Locale.forLanguageTag(locale == null ? "en-US" : locale.replace('_', '-')));
+        Comparator<Article> byName = (x, y) -> collator.compare(x.name().resolve(locale), y.name().resolve(locale));
+        Comparator<Article> tie = Comparator.comparingInt(Article::order).thenComparing(Article::id);
+        Comparator<Article> cmp = switch (q.sort()) {
+            case PRICE_ASC -> Comparator.comparing((Article a) -> price(sortPrice, a)).thenComparing(tie);
+            case PRICE_DESC -> Comparator.comparing((Article a) -> price(sortPrice, a)).reversed().thenComparing(tie);
+            case NAME -> byName.thenComparing(tie);
+            case TREND -> Comparator.comparingInt((Article a) -> trendRank(trend.apply(a))).thenComparing(byName).thenComparing(tie);
+        };
+        hits.sort(cmp);
+        int total = hits.size();
+        int pages = Math.max(1, (total + pageSize - 1) / pageSize);
+        int page = Math.min(q.page(), pages - 1);
+        int from = page * pageSize;
+        return new CatalogPage(List.copyOf(hits.subList(from, Math.min(total, from + pageSize))), page, pages, total);
+    }
+
+    private static long price(Function<Article, Long> f, Article a) {
+        Long p = f.apply(a);
+        return p == null ? Long.MAX_VALUE : p;
+    }
+
+    private static int trendRank(Trend t) {
+        return t == Trend.UP ? 0 : t == Trend.FLAT ? 1 : 2;
+    }
+
+    private static boolean matches(Article a, String needle, String locale) {
+        if (normalize(a.name().resolve(locale)).contains(needle) || normalize(a.item().toString()).contains(needle)) {
+            return true;
+        }
+        for (String n : a.name().byLocale().values()) {
+            if (normalize(n).contains(needle)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Minuscules sans accents. */
+    public static String normalize(String s) {
+        String d = Normalizer.normalize(s, Normalizer.Form.NFD);
+        return DIACRITICS.matcher(d).replaceAll("").toLowerCase(Locale.ROOT).strip();
+    }
+}

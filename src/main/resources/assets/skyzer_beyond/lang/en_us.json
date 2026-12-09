@@ -184,5 +184,16 @@
   "skyzer_beyond.essentials.warps.title": "Destinations",
   "skyzer_beyond.essentials.warps.go": "Travel",
   "skyzer_beyond.essentials.warps.free": "Free",
-  "skyzer_beyond.essentials.warps.empty": "No accessible destination."
+  "skyzer_beyond.essentials.warps.empty": "No accessible destination.",
+  "skyzer_beyond.essentials.tpa.self": "You cannot target yourself.",
+  "skyzer_beyond.essentials.tpa.incoming": "%s wants to teleport to you.",
+  "skyzer_beyond.essentials.tpa.incoming_here": "%s wants you to come to them.",
+  "skyzer_beyond.essentials.tpa.accept": "[Accept]",
+  "skyzer_beyond.essentials.tpa.deny": "[Deny]",
+  "skyzer_beyond.essentials.tpa.sent": "Request sent to %s.",
+  "skyzer_beyond.essentials.tpa.none": "No pending request.",
+  "skyzer_beyond.essentials.tpa.gone": "The requester is no longer online.",
+  "skyzer_beyond.essentials.tpa.denied": "%s denied your request.",
+  "skyzer_beyond.essentials.tpa.deny_done": "Request denied.",
+  "skyzer_beyond.essentials.back.none": "Nowhere to go back to."
 }

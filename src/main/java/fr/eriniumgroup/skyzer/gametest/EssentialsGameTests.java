@@ -211,4 +211,97 @@ public final class EssentialsGameTests {
         ws.remove(n);
         h.succeed();
     }
+
+    // ---- Tpa (tâche 7) ----
+
+    private static void cmd(ServerPlayer p, String c) {
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack(), c);
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 300)
+    public static void tpaAccepteTeleporteLeDemandeur(GameTestHelper h) {
+        String na = name("Ta"), nb = name("Tb");
+        ServerPlayer a = TestPlayers.join(h, na), b = TestPlayers.join(h, nb);
+        TeleportService.resetForTests();
+        fr.eriniumgroup.skyzer.essentials.tpa.TpaService.resetForTests();
+        h.runAfterDelay(10, () -> {
+            b.teleportTo(h.getLevel(), a.getX() + 30, a.getY(), a.getZ(), 0, 0);
+            h.runAfterDelay(10, () -> {
+                cmd(a, "tpa " + nb);
+                cmd(b, "tpaccept");
+                h.runAfterDelay(75, () -> {
+                    h.assertTrue(a.position().distanceTo(b.position()) < 2, "distance " + a.position().distanceTo(b.position()));
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 300)
+    public static void tpahereDeplaceLaCible(GameTestHelper h) {
+        String na = name("Ha"), nb = name("Hb");
+        ServerPlayer a = TestPlayers.join(h, na), b = TestPlayers.join(h, nb);
+        TeleportService.resetForTests();
+        fr.eriniumgroup.skyzer.essentials.tpa.TpaService.resetForTests();
+        h.runAfterDelay(10, () -> {
+            b.teleportTo(h.getLevel(), a.getX() + 30, a.getY(), a.getZ(), 0, 0);
+            h.runAfterDelay(10, () -> {
+                cmd(a, "tpahere " + nb);
+                cmd(b, "tpaccept " + na);
+                h.runAfterDelay(75, () -> {
+                    h.assertTrue(a.position().distanceTo(b.position()) < 2, "distance " + a.position().distanceTo(b.position()));
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 200)
+    public static void tpdenyNeTeleportePas(GameTestHelper h) {
+        String na = name("Da"), nb = name("Db");
+        ServerPlayer a = TestPlayers.join(h, na), b = TestPlayers.join(h, nb);
+        TeleportService.resetForTests();
+        fr.eriniumgroup.skyzer.essentials.tpa.TpaService.resetForTests();
+        h.runAfterDelay(10, () -> {
+            b.teleportTo(h.getLevel(), a.getX() + 30, a.getY(), a.getZ(), 0, 0);
+            h.runAfterDelay(10, () -> {
+                var start = a.position();
+                cmd(a, "tpa " + nb);
+                cmd(b, "tpdeny");
+                h.runAfterDelay(80, () -> {
+                    h.assertTrue(a.position().distanceTo(start) < 0.5, "téléporté malgré le refus");
+                    h.assertTrue(fr.eriniumgroup.skyzer.essentials.tpa.TpaService.find(a.server, b.getUUID(), null).isEmpty(), "demande restée");
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    // ---- Back (tâche 8) ----
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 400)
+    public static void backApresTeleportation(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Bk"));
+        TeleportService.resetForTests();
+        h.runAfterDelay(15, () -> {
+            var start = p.position();
+            TeleportService.start(p, away(p, 25), "bk1", true);
+            h.runAfterDelay(75, () -> {
+                cmd(p, "back");
+                h.runAfterDelay(75, () -> {
+                    h.assertTrue(p.position().distanceTo(start) < 1.5, "pas revenu : " + p.position());
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void backSansPositionRefuse(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, name("Bn"));
+        TeleportService.resetForTests();
+        cmd(p, "back");
+        h.assertTrue(!TeleportService.isPending(p.getUUID()), "attente lancée sans position");
+        h.succeed();
+    }
 }

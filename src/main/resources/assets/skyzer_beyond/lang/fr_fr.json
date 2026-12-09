@@ -184,5 +184,16 @@
   "skyzer_beyond.essentials.warps.title": "Destinations",
   "skyzer_beyond.essentials.warps.go": "Voyager",
   "skyzer_beyond.essentials.warps.free": "Gratuit",
-  "skyzer_beyond.essentials.warps.empty": "Aucune destination accessible."
+  "skyzer_beyond.essentials.warps.empty": "Aucune destination accessible.",
+  "skyzer_beyond.essentials.tpa.self": "Tu ne peux pas te cibler toi-même.",
+  "skyzer_beyond.essentials.tpa.incoming": "%s veut se téléporter vers toi.",
+  "skyzer_beyond.essentials.tpa.incoming_here": "%s veut que tu viennes à lui.",
+  "skyzer_beyond.essentials.tpa.accept": "[Accepter]",
+  "skyzer_beyond.essentials.tpa.deny": "[Refuser]",
+  "skyzer_beyond.essentials.tpa.sent": "Demande envoyée à %s.",
+  "skyzer_beyond.essentials.tpa.none": "Aucune demande en attente.",
+  "skyzer_beyond.essentials.tpa.gone": "Le demandeur n'est plus connecté.",
+  "skyzer_beyond.essentials.tpa.denied": "%s a refusé ta demande.",
+  "skyzer_beyond.essentials.tpa.deny_done": "Demande refusée.",
+  "skyzer_beyond.essentials.back.none": "Aucun lieu où revenir."
 }

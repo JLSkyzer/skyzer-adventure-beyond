@@ -12,6 +12,7 @@ public final class SkyzerServerConfig {
         CoreConfig.define(b);
         fr.eriniumgroup.skyzer.sceau.SceauConfig.define(b);
         fr.eriniumgroup.skyzer.economy.EconomyConfig.define(b);
+        fr.eriniumgroup.skyzer.essentials.EssentialsConfig.define(b);
         SPEC = b.build();
     }
 

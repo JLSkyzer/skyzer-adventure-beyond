@@ -34,6 +34,7 @@ public final class SkyzerBeyond {
         WebSetup.init(modBus);
         fr.eriniumgroup.skyzer.sceau.SceauSetup.init(modBus);
         fr.eriniumgroup.skyzer.economy.EconomySetup.init(modBus);
+        fr.eriniumgroup.skyzer.essentials.EssentialsSetup.init(modBus);
         LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
     }
 

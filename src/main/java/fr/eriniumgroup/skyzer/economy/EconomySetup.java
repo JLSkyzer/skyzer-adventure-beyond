@@ -16,6 +16,7 @@ public final class EconomySetup {
     public static void init(IEventBus modBus) {
         SkyzerPermissions.init();
         EconomyContent.init();
+        fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping.addRoots("balance", "pay", "baltop", "eco");
         fr.eriniumgroup.skyzer.economy.reward.RewardTypes.registerBuiltins();
         declareScreens();
         fr.eriniumgroup.skyzer.economy.borne.BorneActions.register();

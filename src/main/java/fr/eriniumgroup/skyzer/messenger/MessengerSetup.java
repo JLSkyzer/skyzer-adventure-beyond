@@ -27,6 +27,7 @@ public final class MessengerSetup {
     public static void init(IEventBus modBus) {
         MessengerContent.init();
         declareScreens();
+        fr.eriniumgroup.skyzer.messenger.net.MessengerNet.init();
         TerminalHandlers.register();
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
@@ -37,6 +38,8 @@ public final class MessengerSetup {
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
                 () -> () -> fr.eriniumgroup.skyzer.client.messenger.MessengerClient.init(modBus));
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MessengerCommands.register(e.getDispatcher()));
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
+                fr.eriniumgroup.skyzer.messenger.net.FlightTrackSender.forget(e.getEntity().getUUID()));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END || !MessengerConfig.enabled()) {
                 return;
@@ -44,6 +47,9 @@ public final class MessengerSetup {
             MinecraftServer server = e.getServer();
             if (server.getTickCount() % 20 == 0) {
                 TerminalHandlers.tickStatus(server);
+            }
+            if (server.getTickCount() % 40 == 0) {
+                fr.eriniumgroup.skyzer.messenger.net.FlightTrackSender.tick(server);
             }
             if (server.getTickCount() % MessengerConfig.stepIntervalTicks() != 0) {
                 return;

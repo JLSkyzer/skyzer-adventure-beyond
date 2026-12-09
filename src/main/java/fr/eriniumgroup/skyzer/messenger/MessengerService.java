@@ -492,6 +492,15 @@ public final class MessengerService extends SavedData {
         return out;
     }
 
+    /** Jambe courante de chaque vol en l'air (aller ou retour), par identifiant de vol : source des trajectoires envoyées aux clients. */
+    public Map<UUID, fr.eriniumgroup.skyzer.messenger.flight.Leg> airLegs() {
+        Map<UUID, fr.eriniumgroup.skyzer.messenger.flight.Leg> out = new HashMap<>(flights.size() * 2);
+        for (Flight f : flights.values()) {
+            out.put(f.id, f.leg);
+        }
+        return out;
+    }
+
     /** Piles en attente de tampon pour ce terminal, sans les retirer. */
     public int pendingStacks(UUID terminalId) {
         return pending.getOrDefault(terminalId, List.of()).stream().mapToInt(b -> b.stacks.size()).sum();

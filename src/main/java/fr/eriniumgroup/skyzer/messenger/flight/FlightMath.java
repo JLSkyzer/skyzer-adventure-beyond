@@ -33,9 +33,10 @@ public final class FlightMath {
         return Math.max(20, Math.min(raw, maxLegTicks)) + extraTicks;
     }
 
-    private static double progress(Leg leg, long now) {
+    /** Avancement de la jambe, de 0 à 1 ({@code now} fractionnaire : le rendu client interpole entre deux ticks). */
+    public static double progress(Leg leg, double now) {
         if (leg.durationTicks() <= 0) return 1.0;
-        double p = (double) (now - leg.startTick()) / (double) leg.durationTicks();
+        double p = (now - leg.startTick()) / (double) leg.durationTicks();
         return Math.max(0.0, Math.min(1.0, p));
     }
 
@@ -43,7 +44,7 @@ public final class FlightMath {
      * Position à l'instant {@code now}. Inter-dimension : avant la mi-parcours dans la dimension de départ
      * (arrivée ramenée à l'échelle de départ), après dans celle d'arrivée (départ ramené à l'échelle d'arrivée).
      */
-    public static Waypoint position(Leg leg, long now) {
+    public static Waypoint position(Leg leg, double now) {
         double p = progress(leg, now);
         Waypoint from = leg.from();
         Waypoint to = leg.to();

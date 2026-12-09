@@ -12,6 +12,9 @@ import fr.eriniumgroup.skyzer.messenger.ShipResult;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
 import fr.eriniumgroup.skyzer.messenger.TerminalRef;
 import fr.eriniumgroup.skyzer.messenger.flight.FlightPhase;
+import fr.eriniumgroup.skyzer.messenger.flight.FlightSettings;
+import fr.eriniumgroup.skyzer.messenger.net.FlightTrackSender;
+import fr.eriniumgroup.skyzer.messenger.net.S2CFlightTracks;
 import fr.eriniumgroup.skyzer.messenger.flight.FlightStatus;
 import fr.eriniumgroup.skyzer.shop.CartLine;
 import fr.eriniumgroup.skyzer.shop.OrderStatus;
@@ -32,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -478,6 +482,55 @@ public final class MessengerGameTests {
             need(h, svc(h).flightsOf(a, T0 + 1200).isEmpty(), "une livraison en attente de tampon n'est plus un vol en l'air");
             h.succeed();
         } finally {
+            cleanup(h);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "messenger_lestrajectoiresnesontenvoyeesquauxjoueursproches")
+    public static void lesTrajectoiresNeSontEnvoyeesQuAuxJoueursProches(GameTestHelper h) {
+        ServerPlayer p = null;
+        try {
+            setup(h);
+            FlightTrackSender.resetForTests();
+            p = TestPlayers.join(h, "pisteur");
+            BlockPos base = p.blockPosition();
+            int by = base.getY();
+            double radius = FlightSettings.fromConfig().trackRadius();
+            ShopService shop = ShopService.get(server(h));
+            UUID owner = funded(h, 10_000_000);
+
+            // Vol A : passe à 100 blocs du joueur (rayon d'envoi 160 par défaut).
+            shop.registerComptoir(at(h, base.getX() + 100, by, base.getZ() + 500));
+            TerminalRef near = terminal(at(h, base.getX() + 100, by, base.getZ() - 500), owner, TerminalKind.ORDER);
+            svc(h).registerTerminal(near);
+            need(h, svc(h).placeOrder(near.id(), owner, fer(1)).ok(), "commande A refusée");
+            need(h, FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0) == null, "rien en l'air avant le départ : aucun paquet");
+            svc(h).step(server(h), T0);
+            S2CFlightTracks first = FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0);
+            need(h, first != null && first.added().size() == 1 && first.removed().isEmpty(),
+                    "un Track attendu pour le vol proche, lu " + (first == null ? "aucun paquet" : first.added().size()));
+            need(h, FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0 + 40) == null, "second envoi sans changement : aucun paquet");
+
+            // Vol B : à 1 000 blocs du joueur, hors du rayon.
+            shop.registerComptoir(at(h, base.getX() + 1000, by, base.getZ() + 500));
+            TerminalRef far = terminal(at(h, base.getX() + 1000, by, base.getZ() - 500), owner, TerminalKind.ORDER);
+            svc(h).registerTerminal(far);
+            need(h, svc(h).placeOrder(far.id(), owner, fer(1)).ok(), "commande B refusée");
+            svc(h).step(server(h), T0 + 1);
+            need(h, svc(h).airLegs().size() == 2, "deux vols en l'air, lu " + svc(h).airLegs().size());
+            need(h, FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0 + 80) == null, "le vol lointain n'est pas envoyé");
+
+            // Le vol proche disparaît : le client est prévenu une fois.
+            svc(h).step(server(h), T0 + 20_000);
+            S2CFlightTracks gone = FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0 + 20_000);
+            need(h, gone != null && gone.added().isEmpty() && gone.removed().size() == 1, "un retrait attendu pour le vol terminé");
+            need(h, FlightTrackSender.diffFor(p, svc(h).airLegs(), radius, T0 + 20_040) == null, "retrait déjà notifié : aucun paquet");
+            h.succeed();
+        } finally {
+            if (p != null) {
+                TestPlayers.leave(p);
+            }
+            FlightTrackSender.resetForTests();
             cleanup(h);
         }
     }

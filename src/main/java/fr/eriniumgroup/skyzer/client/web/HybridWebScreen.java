@@ -103,8 +103,9 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         for (WebSlotZone z : menu.zones()) {
             JsonObject o = new JsonObject();
             o.addProperty("id", z.id());
-            o.addProperty("x", (leftPos + z.x()) * k);
-            o.addProperty("y", (topPos + z.y()) * k);
+            // l'origine d'une case est celle de son objet (16) : la cellule (18) commence 1 unité plus haut et plus à gauche
+            o.addProperty("x", (leftPos + z.x() - 1) * k);
+            o.addProperty("y", (topPos + z.y() - 1) * k);
             o.addProperty("w", z.width() * k);
             o.addProperty("h", z.height() * k);
             zones.add(o);

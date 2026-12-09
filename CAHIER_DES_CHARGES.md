@@ -895,6 +895,61 @@ synchronisé pour que les autres joueurs voient la même chose.
 
 ---
 
+## 14 quater. Structures en `.schem` et spawn protégé [décidé le 2026-12-09]
+
+### Toutes les structures en `.schem`
+- **Toutes** les structures du mod (Ruines, arènes des Gardiens, avant-postes lunaires, épaves, quartiers et
+  palais de la Cité Figée, spawn) sont stockées au format **Sponge Schematic `.schem`** (v2 ou v3, le format de
+  WorldEdit depuis 1.13) [décidé]. Pas de `.nbt` vanilla ni de `.schematic` (ancien format à identifiants
+  numériques, inadapté aux blocs moddés).
+- Le mod contient son propre **lecteur de `.schem`** (palette de blockstates par nom, `BlockData` en varints,
+  `BlockEntities`, `Entities`, `Offset`) et les pose lui-même. **WorldEdit est open source mais sous GPL v3** : on
+  peut lire son code pour comprendre, **pas le copier** (le mod deviendrait GPL) ; réimplémenter d'après la
+  spécification publique du format Sponge. WorldEdit n'est pas une dépendance.
+- Les structures **peuvent utiliser les blocs des autres mods du pack** (Create, Macaw's, Supplementaries,
+  Chipped, Rechiseled, FramedBlocks…) [décidé] : un bloc absent au chargement est remplacé par un bloc de
+  repli configurable et signalé une fois dans le log, jamais un crash.
+- **Deux modes de pose** [décidé] :
+  - **génération automatique** dans le monde : type de structure du mod qui charge un `.schem` (ou un ensemble
+    de pièces), déclaré par données (`worldgen/structure`, `structure_set`), découpé par chunk ;
+  - **pose à une position précise** : commande staff `/skz schem place <nom> <x y z> [rotation] [miroir]` et
+    API interne (spawn, quartiers, arènes). Grosses structures posées sur plusieurs ticks.
+- **Adaptation automatique au terrain** [décidé] : chaque structure déclare son mode — enterrée, posée avec
+  remblai (talus sous la structure et dégagement au-dessus, comme `beard_box` / `beard_thin` de la génération
+  vanilla, `StructureTerrainAdaptation`), ou encapsulée. Pour la pose précise, le mod fait lui-même le
+  terrassement : remplir sous la structure jusqu'au sol avec les blocs du biome (talus en pente douce), dégager
+  au-dessus, raccorder les bords au terrain environnant.
+- **Assets de rendu** : les blockstates, modèles et textures des blocs du pack (mods + vanilla) sont extraits
+  dans l'instance, `C:\Users\killi\curseforge\minecraft\Instances\Skyzer Adventure V2\.pourclaude\assets_blocs\`
+  (`index.json` : id de bloc → mod, blockstate ; voir le `LISEZMOI.md` du dossier). S'en servir pour choisir les
+  blocs d'une structure et pour produire des aperçus 3D à faire valider par Killian avant d'intégrer une
+  structure. Ces fichiers appartiennent aux auteurs des mods : **jamais commités ni publiés**.
+
+### Le spawn [décidé]
+- À la **création de tout monde** (solo ou serveur), le mod pose le **spawn** au centre de la carte (0, 0,
+  hauteur du terrain), avec adaptation au terrain, et y place le point de réapparition du monde. Une seule fois
+  par monde (état mémorisé). Config : activer/désactiver, coordonnées, `.schem` utilisé.
+- Le `.schem` du spawn est **conçu et validé par Killian** : `structures/spawn/` dans ce dossier projet
+  (fichier `.schem` + notes de conception). Ne pas le redessiner ; le mod le charge depuis ses ressources.
+- **Zone protégée** = l'emprise du spawn **plus une marge** autour (défaut : emprise + 32 blocs [proposé],
+  configurable). Dans la zone :
+  - **pas de PvP** ;
+  - **pas de cassage ni de pose de blocs** (joueurs, machines, faux joueurs, pistons qui entrent dans la zone) ;
+  - **interactions autorisées** : portes, boutons, leviers, coffres publics, blocs du mod (Comptoir, Borne,
+    Tableau des Contrats…), sièges, PNJ ;
+  - **pas d'explosions** (TNT, creepers, boules de feu, Create Big Cannons, TaCZ, Mekanism…) ni de dégâts de
+    terrain, pas de propagation du feu, pas d'écoulement de liquides depuis l'extérieur ;
+  - **mobs hostiles** : n'apparaissent pas dans la zone, ne la traversent pas (repoussés à la frontière), et ne
+    prennent pas pour cible un joueur qui s'y trouve ; les projectiles venus de l'extérieur sont arrêtés ;
+  - pas de claim FTB Chunks possible sur la zone.
+- **Permission admin** `skyzer_beyond.spawn.bypass` (Erinium Rank) : le porteur peut tout faire dans la zone.
+  Commandes staff : `/skz spawn info`, `/skz spawn setradius <r>`, `/skz spawn regenerate` (repose le `.schem`,
+  avec confirmation).
+- La protection est un **système générique de zones** [proposé] (le spawn en est la première), réutilisable pour
+  les quartiers et arènes de la Cité Figée.
+
+---
+
 ## 15. Configuration
 
 - `config/skyzer_beyond-server.toml` (ou `serverconfig` du monde) : réglages par système, chacun avec un
@@ -1042,6 +1097,14 @@ gratuit / jour, 1 Messager par terminal.
 47. Les apparitions de la faune ne font pas chuter les autres mobs du pack (comparer les comptes par catégorie
     avant/après sur une même zone).
 
+**Spawn et structures**
+55. Nouveau monde solo et nouveau serveur : le spawn apparaît au centre, raccordé au terrain sans falaise ni
+    trou, et le joueur y réapparaît.
+56. Dans la zone : coup d'épée entre joueurs sans effet, cassage et pose refusés (y compris par un déployeur
+    Create), TNT et creeper sans dégâts, aucun mob hostile n'y apparaît ni n'y entre ; un admin avec
+    `skyzer_beyond.spawn.bypass` construit librement.
+57. Un `.schem` contenant un bloc d'un mod absent se pose avec le bloc de repli et un avertissement.
+
 **Général**
 36. `runServer` démarre sans erreur du mod ; le pack complet (323 mods) démarre avec le mod, sans nouvelle
     erreur dans `logs/latest.log`.
@@ -1070,6 +1133,7 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M10 | Écrans | §13 |
 | M11 | Vigie | §14 |
 | M12 | Journal des actions | §6.3 |
+| M12 bis | Lecteur `.schem`, pose avec adaptation au terrain, spawn auto + zone protégée | §14 quater (tôt : le spawn est la vitrine du monde) |
 | M13 | Ressources + Ruines + Sentinelles | §14 ter (structures, Codex dans les coffres) |
 | M14 | Faune, montures, mini-boss | §14 ter |
 | M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |

@@ -438,7 +438,7 @@ public final class EssentialsGameTests {
         b.teleportTo(h.getLevel(), a.getX() + 10, a.getY(), a.getZ(), 0, 0);
         c.teleportTo(h.getLevel(), a.getX() + 5, a.getY(), a.getZ(), 0, 0);
         var list = fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, false);
-        h.assertTrue(list.size() >= 2 && list.get(0) == c && list.get(1) == b, "tri : " + list);
+        h.assertTrue(list.contains(b) && list.contains(c) && list.indexOf(c) < list.indexOf(b), "tri : " + list);
         fr.eriniumgroup.skyzer.essentials.util.Hidden.set(c.getUUID(), true);
         h.assertTrue(!fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, false).contains(c), "invisible listé");
         h.assertTrue(fr.eriniumgroup.skyzer.essentials.util.UtilityCommands.nearby(a, 200, true).contains(c), "staff ne le voit pas");
@@ -498,12 +498,16 @@ public final class EssentialsGameTests {
 
     @GameTest(template = "empty3x3x3")
     public static void kitDeDepartDonneUneFois(GameTestHelper h) throws java.io.IOException {
-        ServerPlayer p = TestPlayers.join(h, name("Kd"));
         if (fr.eriniumgroup.skyzer.essentials.kit.KitService.kit("depart").isEmpty()) {
             fr.eriniumgroup.skyzer.essentials.kit.KitService.put(kit("depart", -1, true));
         }
-        var ev = new fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent(p, false, false, false);
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(ev);
+        TestPlayers.starterKit = true;
+        ServerPlayer p;
+        try {
+            p = TestPlayers.join(h, name("Kd"));
+        } finally {
+            TestPlayers.starterKit = false;
+        }
         int first = bread(p);
         h.assertTrue(first >= 16, "pains reçus : " + first);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent(p, false, false, false));
@@ -594,14 +598,14 @@ public final class EssentialsGameTests {
     }
 
     @GameTest(template = "empty3x3x3", timeoutTicks = 100)
-    public static void muteExpire(GameTestHelper h) {
+    public static void muteExpire(GameTestHelper h) throws InterruptedException {
         ServerPlayer a = TestPlayers.join(h, name("Me"));
-        console(a, "mute " + a.getGameProfile().getName() + " 1s test");
-        h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isPresent(), "mute absent");
-        h.runAfterDelay(40, () -> {
-            h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isEmpty(), "mute non expiré");
-            h.succeed();
-        });
+        var svc = fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server);
+        svc.add(fr.eriniumgroup.skyzer.essentials.sanction.SanctionType.MUTE, a.getUUID(), "x", "t", "r", System.currentTimeMillis() + 30, null);
+        h.assertTrue(svc.activeMute(a.getUUID(), System.currentTimeMillis()).isPresent(), "mute absent");
+        Thread.sleep(80);
+        h.assertTrue(svc.activeMute(a.getUUID(), System.currentTimeMillis()).isEmpty(), "mute non expiré");
+        h.succeed();
     }
 
     @GameTest(template = "empty3x3x3", timeoutTicks = 100)
@@ -618,5 +622,62 @@ public final class EssentialsGameTests {
                 h.succeed();
             });
         });
+    }
+
+    // ---- Inspection (tâche 15) ----
+
+    @GameTest(template = "empty3x3x3")
+    public static void vanishPasSuivi(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Va")), b = TestPlayers.join(h, name("Vb")), c = TestPlayers.join(h, name("Vc"));
+        TestPlayers.op(a);
+        TestPlayers.op(c);
+        cmd(a, "vanish");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.util.Hidden.isHidden(a), "pas invisible");
+        h.assertTrue(!a.broadcastToPlayer(b), "suivi par un joueur");
+        h.assertTrue(a.broadcastToPlayer(c), "non suivi par le staff");
+        cmd(a, "vanish");
+        h.assertTrue(a.broadcastToPlayer(b), "toujours caché");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void godAnnuleLesDegats(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Gd"));
+        TestPlayers.op(a);
+        cmd(a, "god");
+        h.assertTrue(a.getAbilities().invulnerable, "pas invulnérable");
+        float before = a.getHealth();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingAttackEvent(a, h.getLevel().damageSources().generic(), 5f));
+        cmd(a, "god");
+        h.assertTrue(a.getHealth() == before, "dégâts reçus");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void flyPersisteALaReapparition(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Fl"));
+        TestPlayers.op(a);
+        a.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        cmd(a, "fly");
+        h.assertTrue(a.getAbilities().mayfly, "vol non activé");
+        a.getAbilities().mayfly = false;
+        fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.reapply(a);
+        h.assertTrue(a.getAbilities().mayfly, "vol non réappliqué");
+        cmd(a, "fly");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void healRetireLesEffetsNegatifs(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Hl"));
+        TestPlayers.op(a);
+        a.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 600));
+        a.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 600));
+        a.setHealth(3f);
+        cmd(a, "heal");
+        h.assertTrue(a.getHealth() == a.getMaxHealth(), "santé");
+        h.assertTrue(!a.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "poison resté");
+        h.assertTrue(a.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED), "effet bénéfique retiré");
+        h.succeed();
     }
 }

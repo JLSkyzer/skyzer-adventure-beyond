@@ -44,7 +44,22 @@ public final class TestPlayers {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** Le kit de départ (donné à l'entrée réelle) fausse les soldes des tests : coupé sauf demande. */
+    public static boolean starterKit = false;
+
     public static ServerPlayer join(GameTestHelper h, String name) {
+        String starter = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.get();
+        if (!starterKit) {
+            fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set("");
+        }
+        try {
+            return joinInner(h, name);
+        } finally {
+            fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set(starter);
+        }
+    }
+
+    private static ServerPlayer joinInner(GameTestHelper h, String name) {
         MinecraftServer server = h.getLevel().getServer();
         ServerLevel level = h.getLevel();
         ServerPlayer p = new ServerPlayer(server, level, new GameProfile(offlineUuid(name), name));

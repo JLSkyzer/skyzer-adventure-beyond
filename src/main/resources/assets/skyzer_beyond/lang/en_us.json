@@ -266,5 +266,14 @@
   "skyzer_beyond.essentials.sanction.banned": "Banned: %s",
   "skyzer_beyond.essentials.sanction.banned_done": "%s is banned.",
   "skyzer_beyond.essentials.sanction.not_banned": "%s is not banned.",
-  "skyzer_beyond.essentials.sanction.unbanned_done": "%s is unbanned."
+  "skyzer_beyond.essentials.sanction.unbanned_done": "%s is unbanned.",
+  "skyzer_beyond.essentials.ecsee.title": "%s's Ender Chest",
+  "skyzer_beyond.essentials.inspect.vanish_on": "You are invisible.",
+  "skyzer_beyond.essentials.inspect.vanish_off": "You are visible again.",
+  "skyzer_beyond.essentials.inspect.god_on": "Invulnerability enabled.",
+  "skyzer_beyond.essentials.inspect.god_off": "Invulnerability disabled.",
+  "skyzer_beyond.essentials.inspect.fly_on": "Flight enabled.",
+  "skyzer_beyond.essentials.inspect.fly_off": "Flight disabled.",
+  "skyzer_beyond.essentials.inspect.healed": "%s is healed.",
+  "skyzer_beyond.essentials.inspect.fed": "%s is fed."
 }

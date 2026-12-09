@@ -266,5 +266,14 @@
   "skyzer_beyond.essentials.sanction.banned": "Banni : %s",
   "skyzer_beyond.essentials.sanction.banned_done": "%s est banni.",
   "skyzer_beyond.essentials.sanction.not_banned": "%s n'est pas banni.",
-  "skyzer_beyond.essentials.sanction.unbanned_done": "%s est débanni."
+  "skyzer_beyond.essentials.sanction.unbanned_done": "%s est débanni.",
+  "skyzer_beyond.essentials.ecsee.title": "Coffre de l'End de %s",
+  "skyzer_beyond.essentials.inspect.vanish_on": "Tu es invisible.",
+  "skyzer_beyond.essentials.inspect.vanish_off": "Tu es de nouveau visible.",
+  "skyzer_beyond.essentials.inspect.god_on": "Invulnérabilité activée.",
+  "skyzer_beyond.essentials.inspect.god_off": "Invulnérabilité désactivée.",
+  "skyzer_beyond.essentials.inspect.fly_on": "Vol activé.",
+  "skyzer_beyond.essentials.inspect.fly_off": "Vol désactivé.",
+  "skyzer_beyond.essentials.inspect.healed": "%s est soigné.",
+  "skyzer_beyond.essentials.inspect.fed": "%s est rassasié."
 }

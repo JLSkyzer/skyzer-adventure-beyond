@@ -42,6 +42,10 @@ public final class TpaCommands {
         if (!Guard.realPlayer(from)) {
             return 0;
         }
+        if (fr.eriniumgroup.skyzer.essentials.util.Hidden.isHidden(to) && !fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.canSeeHidden(from)) {
+            c.getSource().sendFailure(Component.translatable("argument.entity.notfound.player"));
+            return 0;
+        }
         if (from == to) {
             c.getSource().sendFailure(Texts.tr("essentials.tpa.self"));
             return 0;

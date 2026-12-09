@@ -54,6 +54,10 @@ public final class MsgCommands {
         if (!Guard.realPlayer(from)) {
             return 0;
         }
+        if (fr.eriniumgroup.skyzer.essentials.util.Hidden.isHidden(to) && !fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.canSeeHidden(from)) {
+            c.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("argument.entity.notfound.player"));
+            return 0;
+        }
         String fromName = from.getGameProfile().getName(), toName = to.getGameProfile().getName();
         from.sendSystemMessage(Texts.tr("essentials.msg.to", toName, text));
         LAST.put(from.getUUID(), to.getUUID());

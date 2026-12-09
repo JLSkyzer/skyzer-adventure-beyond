@@ -33,7 +33,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 4. M2 Économie
 - [ ] 5. M3 Commandes
 - [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
-- [ ] 7. M4 Comptoir + Messagers manuels
+- [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
 - [ ] 8. M5 Automatisation + marché vivant
 - [ ] 9. M7 Chroniques
 - [ ] 10. M6 Échanges (Tâche 15 : en attente de M8)
@@ -102,3 +102,13 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - Simplifications notées : cooldown de `/tpa` appliqué à l'arrivée du demandeur (pas à l'envoi) ; la barre d'action de décompte envoie un message système chaque seconde.
 - ✔ M3 clos (2026-12-09) : 125/125 GameTests verts ; `runServer` « Done (1.9 s) » sans erreur skyzer, `runServer -PsansOptionnels` « Done (2.4 s) » ; `command_mapping.json` contient home, warp, tpa, msg, ban, sudo, kit, invsee, vanish → `skyzer_beyond` ; film `videos/m3.mp4` envoyé ; wiki FR+EN ; 3 notes BDC.
 - Non vérifié en jeu (reporté) : critère 31 à deux clients (coups pendant /tpa, `rank perm set`), `/rtp` avec claims FTB réels, mesures `/forge tps`, écrans `/invsee` avec Maj+clic, capture wiki.
+
+## M4 — bilan (2026-12-09 / 10)
+- Preuves en jeu (film `videos/m4.mp4`, 6 min 48, relu par planches d'images) : achat direct puis vente au Comptoir, solde et historique ; éditeur du catalogue (JSON réécrit sur disque : `buyPrice` du desh 1500 -> 300) ; commande à ~3 000 blocs avec statut ALLER/RETOUR et « No forced chunk in any dimension » aux trois relevés ; tampon rempli puis vidé ; Messager visible à l'arrivée au Comptoir ; frais inter-dimension plus élevés (6,01 contre 3,99) ; non-staff : pose refusée (« Only staff can place a Counter. »), clic gauche maintenu et TNT sans effet.
+- Redémarrage en plein vol (critère 15) : prouvé par les données, pas à l'écran. Serveur arrêté pendant l'ALLER (`m4r1`), relancé : à l'arrêt suivant `messenger.dat` n'a plus de vol et le terminal détient en attente les 5 lingots. Le client de `m4r2` n'a pas réussi à se connecter (deux passages), donc aucune image de la reprise.
+- Mesures (GameTest `mesureDuPasAvecMilleVols`, 1 000 vols, 20 pas) : moyenne 110 puis 118 µs, max 319 puis 684 µs (deux passes). `/forge tps`, taille du JSON des pages et temps d'ouverture : non mesurés.
+- GameTests : 231, monde neuf : 230 verts, 1 rouge `rtparrivesurunsolsec` (instable connu, délai 1800 ticks). Sur un `run-gametest/world` non effacé, `checkoututilise…` et `etatposeapresdemarrage` échouent aussi (état persistant) : effacer le monde avant la suite.
+- Non vérifié : éclat violet inter-dimension (jamais visible à l'image), décollage du Messager (à peine visible), deux clients (non-staff simulé par `/deop`), shaders Embeddium + Oculus, pack complet.
+- Provisoire : modèles et textures du Comptoir, des terminaux et du Messager (Blockbench reporté).
+- A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Non corrigé (règle à décider).
+

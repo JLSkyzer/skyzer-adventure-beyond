@@ -536,4 +536,87 @@ public final class EssentialsGameTests {
         h.assertTrue(b == fr.eriniumgroup.skyzer.essentials.kit.KitService.ClaimResult.COOLDOWN, "second : " + b);
         h.succeed();
     }
+
+    // ---- Modération (tâche 14) ----
+
+    private static void console(ServerPlayer any, String c) {
+        any.server.getCommands().performPrefixedCommand(any.server.createCommandSourceStack(), c);
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void tempbanEcritLaListeVanilla(GameTestHelper h) {
+        ServerPlayer t = TestPlayers.join(h, name("Tb"));
+        var profile = t.getGameProfile();
+        console(t, "tempban " + profile.getName() + " 2h grief");
+        var bans = t.server.getPlayerList().getBans();
+        h.assertTrue(bans.isBanned(profile), "pas banni");
+        var e = bans.get(profile);
+        long left = e.getExpires().getTime() - System.currentTimeMillis();
+        bans.remove(profile);
+        h.assertTrue(Math.abs(left - 7_200_000L) < 3000, "expiration : " + left);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void banAvecIpEtUnban(GameTestHelper h) {
+        ServerPlayer t = TestPlayers.join(h, name("Bi"));
+        var profile = t.getGameProfile();
+        String ip = fr.eriniumgroup.skyzer.essentials.player.PlayerRecords.get(t.server).byId(t.getUUID()).orElseThrow().lastIp();
+        h.assertTrue(!ip.isEmpty(), "IP non enregistrée");
+        console(t, "ban " + profile.getName() + " ip test");
+        h.assertTrue(t.server.getPlayerList().getIpBans().isBanned(ip), "IP non bannie : " + ip);
+        console(t, "unban " + profile.getName());
+        h.assertTrue(!t.server.getPlayerList().getBans().isBanned(profile), "profil toujours banni");
+        h.assertTrue(!t.server.getPlayerList().getIpBans().isBanned(ip), "IP toujours bannie");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void banDUnInconnuRefuse(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Bu"));
+        String n = "Inconnu" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        console(a, "ban " + n);
+        h.assertTrue(a.server.getPlayerList().getBans().getEntries().stream().noneMatch(e -> e.getDisplayName().getString().equals(n)), "profil inventé");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void muteBloqueLesMessages(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Mu")), b = TestPlayers.join(h, name("Mw"));
+        console(a, "mute " + a.getGameProfile().getName() + " spam");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isPresent(), "mute absent");
+        TestPlayers.systemMessages(b);
+        cmd(a, "msg " + b.getGameProfile().getName() + " coucou");
+        h.assertTrue(!got(b, "coucou"), "message passé malgré le mute");
+        console(a, "unmute " + a.getGameProfile().getName());
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isEmpty(), "mute resté");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void muteExpire(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Me"));
+        console(a, "mute " + a.getGameProfile().getName() + " 1s test");
+        h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isPresent(), "mute absent");
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).activeMute(a.getUUID(), System.currentTimeMillis()).isEmpty(), "mute non expiré");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void freezeImmobilise(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, name("Fz"));
+        h.runAfterDelay(10, () -> {
+            var start = a.position();
+            console(a, "freeze " + a.getGameProfile().getName());
+            a.teleportTo(h.getLevel(), start.x + 6, start.y, start.z, 0, 0);
+            h.runAfterDelay(5, () -> {
+                h.assertTrue(a.position().distanceTo(start) < 0.5, "pas ramené : " + a.position());
+                console(a, "freeze " + a.getGameProfile().getName());
+                h.assertTrue(!fr.eriniumgroup.skyzer.essentials.sanction.SanctionService.get(a.server).isFrozen(a.getUUID()), "toujours figé");
+                h.succeed();
+            });
+        });
+    }
 }

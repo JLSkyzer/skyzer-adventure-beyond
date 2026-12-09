@@ -1,0 +1,20 @@
+[19:37:21] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] élargissement à 1024 blocs : site valable
+[19:37:21] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] site choisi (-608, 768, y 90) en 45903 ms
+[19:37:38] [Server thread/INFO] [minecraft/DedicatedServer]: Done (63.852s)! For help, type "help"
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 10 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 20 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 30 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 40 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 50 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 60 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 70 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 80 %
+[19:37:39] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] posé en 1140 ms (ancre BlockPos{x=-608, y=90, z=768})
+[19:37:46] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn: anchor at -608, 90, 768.
+[19:37:46] [Server thread/INFO] [minecraft/MinecraftServer]: Site: valid; relief 9.
+[spawn check] marche en -694,682 (z) : 114 -> 112
+[spawn check] marche en -694,683 : 112 -> 114
+[spawn check] marche en -694,684 (z) : 112 -> 105
+[spawn check] marche en -694,685 (z) : 105 -> 109
+[spawn check] marche en -694,688 : 109 -> 111
+[19:37:48] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn check: 1169 steps over one block in the ring, 0 air cells under the footprint (half-width 66, ring 24). Expected: 0 and 0.

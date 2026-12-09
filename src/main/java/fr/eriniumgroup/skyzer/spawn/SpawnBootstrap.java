@@ -54,10 +54,23 @@ public final class SpawnBootstrap {
         SchemFile f = file.get();
         SiteParams p = new SiteParams(SpawnConfig.center(true), SpawnConfig.center(false), SpawnConfig.SEARCH_RADIUS.get(), 16,
                 SpawnFootprint.half(f), SpawnConfig.RING_WIDTH.get(), SpawnConfig.ZONE_MARGIN.get(), SpawnConfig.MAX_RELIEF.get(),
-                level.getChunkSource().getGenerator().getSeaLevel(), 4);
+                level.getChunkSource().getGenerator().getSeaLevel(), 8);
         long t0 = System.nanoTime();
-        SiteResult site = SpawnSiteFinder.find(p, WorldSamplers.heights(level), WorldSamplers.water(level), StructureAvoidance.probe(level),
-                SpawnFootprint.mask(f));
+        var heights = WorldSamplers.heights(level);
+        var water = WorldSamplers.water(level);
+        var structures = StructureAvoidance.probe(level);
+        boolean[][] mask = SpawnFootprint.mask(f);
+        SiteResult site = SpawnSiteFinder.find(p, heights, water, structures, mask);
+        if (!site.valid() && p.radius() < 1024) {
+            // aucun site valable : on élargit une fois (rayon doublé, pas doublé : même nombre de candidats) avant de retenir le moins mauvais
+            SiteParams wide = new SiteParams(p.centerX(), p.centerZ(), p.radius() * 2, p.step() * 2, p.footprintHalf(), p.ringWidth(), p.zoneMargin(),
+                    p.maxRelief(), p.seaLevel(), p.sampleStep());
+            SiteResult second = SpawnSiteFinder.find(wide, heights, water, structures, mask);
+            LOGGER.info("[spawn] élargissement à {} blocs : {}", wide.radius(), second.valid() ? "site valable" : second.reason());
+            if (second.valid()) {
+                site = second;
+            }
+        }
         if (!site.valid()) {
             LOGGER.warn("[spawn] aucun emplacement valable dans {} blocs : {} ; retenu ({}, {})", p.radius(), site.reason(), site.x(), site.z());
         }

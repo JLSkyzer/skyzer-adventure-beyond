@@ -1,0 +1,16 @@
+[20:05:31] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] site choisi (96, -320, y 111) en 8242 ms
+[20:05:48] [Server thread/INFO] [minecraft/DedicatedServer]: Done (25.972s)! For help, type "help"
+[20:05:49] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 10 %
+[20:05:49] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 20 %
+[20:05:49] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 30 %
+[20:05:49] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 40 %
+[20:05:49] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 50 %
+[20:05:50] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 60 %
+[20:05:50] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 70 %
+[20:05:50] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 80 %
+[20:05:50] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] posé en 1207 ms (ancre BlockPos{x=96, y=111, z=-320})
+[20:05:55] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn: anchor at 96, 111, -320.
+[20:05:55] [Server thread/INFO] [minecraft/MinecraftServer]: Site: valid; relief 11.
+[spawn check] marche en 163,-317 blocs Block{minecraft:dirt_path} (distance 5) : 112 -> 116
+[spawn check] marches par bande de 6 blocs depuis l'emprise : [1, 3, 5, 3]
+[20:05:57] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn check: 12 steps over one block in the ring, 0 air cells under the footprint (half-width 66, ring 24). Expected: 0 and 0.

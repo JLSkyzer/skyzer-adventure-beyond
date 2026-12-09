@@ -1,0 +1,21 @@
+[19:29:35] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] élargissement à 1024 blocs : relief 19
+[19:29:35] [Server thread/WARN] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] aucun emplacement valable dans 512 blocs : relief 42 ; retenu (-400, -304)
+[19:29:35] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] site choisi (-400, -304, y 104) en 27196 ms
+[19:29:50] [Server thread/INFO] [minecraft/DedicatedServer]: Done (43.170s)! For help, type "help"
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 10 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 20 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 30 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 40 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 50 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 60 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 70 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 80 %
+[19:29:52] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] posé en 1670 ms (ancre BlockPos{x=-400, y=104, z=-304})
+[19:29:57] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn: anchor at -400, 104, -304.
+[19:29:57] [Server thread/INFO] [minecraft/MinecraftServer]: Site: not valid (relief 42); relief 42.
+[spawn check] marche en -490,-394 : 96 -> 94
+[spawn check] marche en -490,-394 (z) : 96 -> 99
+[spawn check] marche en -490,-393 (z) : 99 -> 103
+[spawn check] marche en -490,-392 (z) : 103 -> 105
+[spawn check] marche en -490,-391 (z) : 105 -> 107
+[19:29:59] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn check: 2198 steps over one block in the ring, 0 air cells under the footprint (half-width 66, ring 24). Expected: 0 and 0.

@@ -348,5 +348,6 @@
   "item.skyzer_beyond.tavern_meal": "Plat de la taverne",
   "entity.skyzer_beyond.aubergiste": "Aubergiste",
   "skyzer_beyond.event.demo_event": "Événement de démonstration",
-  "skyzer_beyond.sign.taverne": "Taverne des Éveillés"
+  "skyzer_beyond.sign.taverne": "Taverne des Éveillés",
+  "skyzer_beyond.spawn.check.result": "Contrôle du spawn : %s marches de plus de 2 blocs dans la couronne, %s cases d'air sous l'emprise (demi-largeur %s, couronne %s). Attendu : 0 et 0."
 }

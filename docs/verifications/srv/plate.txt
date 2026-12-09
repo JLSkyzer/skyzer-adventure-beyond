@@ -1,0 +1,14 @@
+[19:23:13] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] site choisi (0, 0, y -61) en 29 ms
+[19:23:16] [Server thread/INFO] [minecraft/DedicatedServer]: Done (3.383s)! For help, type "help"
+[19:23:16] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 10 %
+[19:23:16] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 20 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 30 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 40 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 50 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 60 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 70 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] pose 80 %
+[19:23:17] [Server thread/INFO] [fr.er.sk.sp.SpawnBootstrap/]: [spawn] posé en 813 ms (ancre BlockPos{x=0, y=-61, z=0})
+[19:23:22] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn: anchor at 0, -61, 0.
+[19:23:22] [Server thread/INFO] [minecraft/MinecraftServer]: Site: valid; relief 0.
+[19:23:24] [Server thread/INFO] [minecraft/MinecraftServer]: Spawn check: 0 steps over one block in the ring, 0 air cells under the footprint (half-width 66, ring 24). Expected: 0 and 0.

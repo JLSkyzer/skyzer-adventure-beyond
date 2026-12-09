@@ -348,5 +348,6 @@
   "item.skyzer_beyond.tavern_meal": "Tavern Meal",
   "entity.skyzer_beyond.aubergiste": "Innkeeper",
   "skyzer_beyond.event.demo_event": "Demonstration event",
-  "skyzer_beyond.sign.taverne": "Tavern of the Awakened"
+  "skyzer_beyond.sign.taverne": "Tavern of the Awakened",
+  "skyzer_beyond.spawn.check.result": "Spawn check: %s steps of more than 2 blocks in the ring, %s air cells under the footprint (half-width %s, ring %s). Expected: 0 and 0."
 }

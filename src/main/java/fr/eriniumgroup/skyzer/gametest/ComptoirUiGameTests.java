@@ -71,7 +71,7 @@ public final class ComptoirUiGameTests {
         WebActionRouter.dispatch(p, new C2SWebAction("comptoir", action, json));
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shopui_queryrenddouzearticlesetlenombredepages")
     public static void queryRendDouzeArticlesEtLeNombreDePages(GameTestHelper h) {
         install(h, 30);
         ServerPlayer p = at(h, "ComptoirQ", 1);
@@ -90,7 +90,7 @@ public final class ComptoirUiGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shopui_queryloinducomptoirestignore")
     public static void queryLoinDuComptoirEstIgnore(GameTestHelper h) {
         install(h, 3);
         ServerPlayer p = at(h, "ComptoirLoin", 40);
@@ -108,7 +108,7 @@ public final class ComptoirUiGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shopui_checkoututiliselepanierserveuretpaslapag")
     public static void checkoutUtiliseLePanierServeurEtPasLaPage(GameTestHelper h) {
         install(h, 3);
         ServerPlayer p = at(h, "ComptoirPaie", 1);
@@ -135,7 +135,7 @@ public final class ComptoirUiGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shopui_ventedepuislinventaireretireetcredite")
     public static void venteDepuisLInventaireRetireEtCredite(GameTestHelper h) {
         install(h, 1);
         ServerPlayer p = at(h, "ComptoirVend", 1);
@@ -152,7 +152,7 @@ public final class ComptoirUiGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shopui_unfauxjoueurnouvrepaslecomptoir")
     public static void unFauxJoueurNOuvrePasLeComptoir(GameTestHelper h) {
         install(h, 3);
         h.setBlock(AT, ShopContent.COMPTOIR.get().defaultBlockState());

@@ -114,6 +114,7 @@ public final class ShopGameTests {
 
     private static ShopService shop(GameTestHelper h, Article... articles) {
         ShopService s = ShopService.get(h.getLevel().getServer());
+        s.resetStateForTests();
         s.reloadFrom(new ShopCatalog(List.of(), List.of(articles)));
         return s;
     }
@@ -132,7 +133,7 @@ public final class ShopGameTests {
         return List.of(new CartLine(id, n));
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_achatdirectdebiteetlivre")
     public static void achatDirectDebiteEtLivre(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.empty()));
         UUID b = richBuyer(h, 100_000);
@@ -158,7 +159,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_achatrefusesisoldeinsuffisant")
     public static void achatRefuseSiSoldeInsuffisant(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.empty()));
         UUID b = richBuyer(h, 1_000);
@@ -172,7 +173,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_achatrefusesiinventaireplein")
     public static void achatRefuseSiInventairePlein(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.of(50), OptionalInt.empty()));
         UUID b = richBuyer(h, 100_000);
@@ -187,7 +188,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_achatencreatifneperdrien")
     public static void achatEnCreatifNePerdRien(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.empty()));
         ServerPlayer p = TestPlayers.join(h, "AcheteurCreatif");
@@ -228,7 +229,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_paniercumuleleslignesdumemearticle")
     public static void panierCumuleLesLignesDuMemeArticle(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.of(64)));
         UUID b = richBuyer(h, 1_000_000);
@@ -243,7 +244,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_panierhorsbornesrefuse")
     public static void panierHorsBornesRefuse(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.empty()));
         UUID b = richBuyer(h, 100_000_000);
@@ -274,7 +275,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_stockdecrementeetepuise")
     public static void stockDecrementeEtEpuise(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.of(15), OptionalInt.empty()));
         Article a = s.catalog().article("fer").orElseThrow();
@@ -293,7 +294,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_limitedujourparjoueur")
     public static void limiteDuJourParJoueur(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.of(16)));
         UUID a = richBuyer(h, 100_000), b = richBuyer(h, 100_000);
@@ -310,7 +311,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_articlereserveinvisiblesouslepalier")
     public static void articleReserveInvisibleSousLePalier(GameTestHelper h) {
         long[] old = ReputationTiers.thresholds(SkyzerOrder.ETOILES);
         ReputationTiers.set(SkyzerOrder.ETOILES, new long[]{100});
@@ -339,7 +340,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_rachatrefuseendommageouenchantesaufartic")
     public static void rachatRefuseEndommageOuEnchanteSaufArticle(GameTestHelper h) {
         UUID u = UUID.randomUUID();
         ItemStack damaged = new ItemStack(Items.IRON_SWORD);
@@ -364,7 +365,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_ventedirectecrediteauprixdupricer")
     public static void venteDirecteCrediteAuPrixDuPricer(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.empty(), OptionalInt.empty()));
         UUID u = UUID.randomUUID();
@@ -395,7 +396,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_reservationpuisremboursementrendtout")
     public static void reservationPuisRemboursementRendTout(GameTestHelper h) {
         ShopService s = shop(h, fer("fer", OptionalLong.of(340), OptionalInt.of(10)));
         Article a = s.catalog().article("fer").orElseThrow();
@@ -450,7 +451,7 @@ public final class ShopGameTests {
         return s;
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_lediteurecritlejsonetrecharge")
     public static void lEditeurEcritLeJsonEtRecharge(GameTestHelper h) throws java.io.IOException {
         ShopService s = depuisLesFichiers(h);
         JsonObject p = obj("id", "zz_cuivre", "category", "materiaux", "match", "id", "buy", "2.50", "sell", "1,20", "stock", "340",
@@ -489,7 +490,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_lediteurrefuseunnonstaff")
     public static void lEditeurRefuseUnNonStaff(GameTestHelper h) throws java.io.IOException {
         ShopService s = depuisLesFichiers(h);
         String avant = fileText("materiaux.json");
@@ -507,7 +508,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_lediteurrefusedesvaleursinvalides")
     public static void lEditeurRefuseDesValeursInvalides(GameTestHelper h) throws java.io.IOException {
         ShopService s = depuisLesFichiers(h);
         String avant = fileText("materiaux.json");
@@ -540,7 +541,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_retirerunecategorieutiliseeestrefuse")
     public static void retirerUneCategorieUtiliseeEstRefuse(GameTestHelper h) throws java.io.IOException {
         ShopService s = depuisLesFichiers(h);
         var cats = new JsonArray();
@@ -568,7 +569,7 @@ public final class ShopGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "shop_reloadrelitunfichiereditealamain")
     public static void reloadRelitUnFichierEditeALaMain(GameTestHelper h) throws java.io.IOException {
         ShopService s = depuisLesFichiers(h);
         Path f = DataDir.of("shop").resolve("articles").resolve("zz_main.json");

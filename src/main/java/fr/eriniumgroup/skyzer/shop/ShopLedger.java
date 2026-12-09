@@ -37,6 +37,15 @@ public final class ShopLedger extends SavedData {
     private final Set<GlobalPos> comptoirs = new LinkedHashSet<>();
     private final Map<UUID, Deque<OrderRecord>> orders = new HashMap<>();
 
+    /** Remise à zéro du stock, des compteurs du jour et des commandes (les Comptoirs restent) : isolation des GameTests. */
+    void resetForTests() {
+        stock.clear();
+        bought.clear();
+        orders.clear();
+        day = "";
+        setDirty();
+    }
+
     // --- stock ---
 
     /** Stock enregistré pour l'article : absent = suit le catalogue ; {@link #UNLIMITED} = illimité. */

@@ -110,6 +110,11 @@ public final class ShopService {
         catalog = c;
     }
 
+    /** Pour les GameTests : repart d'un registre vierge avant d'installer un catalogue d'essai. */
+    public void resetStateForTests() {
+        ledger().resetForTests();
+    }
+
     private ShopLedger ledger() {
         return SkyzerData.get(server, "shop", ShopLedger::load, ShopLedger::new);
     }

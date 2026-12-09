@@ -52,7 +52,7 @@ public final class ComptoirGameTests {
         });
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "comptoir_lecomptoirestincassable")
     public static void leComptoirEstIncassable(GameTestHelper h) {
         h.setBlock(AT, ShopContent.COMPTOIR.get().defaultBlockState());
         BlockPos abs = h.absolutePos(AT);
@@ -70,7 +70,7 @@ public final class ComptoirGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "comptoir_unjoueurnonstaffnepeutpasposer")
     public static void unJoueurNonStaffNePeutPasPoser(GameTestHelper h) {
         ServerPlayer p = TestPlayers.join(h, "CptPose" + Integer.toString(new java.util.Random().nextInt(100000), 36));
         BlockPos sol = new BlockPos(1, 1, 1);
@@ -93,7 +93,7 @@ public final class ComptoirGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3")
+    @GameTest(template = "empty3x3x3", batch = "comptoir_deuxcomptoirspartagentlecatalogueetsonte")
     public static void deuxComptoirsPartagentLeCatalogueEtSontEnregistres(GameTestHelper h) {
         BlockPos a = new BlockPos(0, 1, 0), b = new BlockPos(2, 1, 2);
         h.setBlock(a, ShopContent.COMPTOIR.get().defaultBlockState());

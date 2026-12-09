@@ -79,5 +79,13 @@
   "skyzer_beyond.sceau.page.err.too_short": "At least %s characters.",
   "skyzer_beyond.sceau.page.err.timeout": "Time is up.",
   "skyzer_beyond.sceau.page.err.server_signature_mismatch": "The server did not prove its identity.",
-  "skyzer_beyond.sceau.page.err.busy": "Computing…"
+  "skyzer_beyond.sceau.page.err.busy": "Computing…",
+  "skyzer_beyond.sceau.kick.invalid_name": "Invalid name.",
+  "skyzer_beyond.sceau.kick.name_case": "This name is already taken as \"%s\": respect the case.",
+  "skyzer_beyond.sceau.kick.ip_locked": "Too many failures from your address: try again in %s.",
+  "skyzer_beyond.sceau.kick.too_many_accounts": "Too many accounts are already registered from your address.",
+  "skyzer_beyond.sceau.kick.store_broken": "The Seal is unavailable (unreadable account file): tell the staff.",
+  "skyzer_beyond.sceau.kick.timeout": "Login timed out.",
+  "skyzer_beyond.sceau.kick.too_many_attempts": "Too many wrong passwords.",
+  "skyzer_beyond.sceau.kick.cancelled": "Login cancelled."
 }

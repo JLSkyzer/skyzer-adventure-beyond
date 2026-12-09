@@ -79,5 +79,13 @@
   "skyzer_beyond.sceau.page.err.too_short": "Au moins %s caractères.",
   "skyzer_beyond.sceau.page.err.timeout": "Délai dépassé.",
   "skyzer_beyond.sceau.page.err.server_signature_mismatch": "Le serveur n'a pas prouvé son identité.",
-  "skyzer_beyond.sceau.page.err.busy": "Calcul en cours…"
+  "skyzer_beyond.sceau.page.err.busy": "Calcul en cours…",
+  "skyzer_beyond.sceau.kick.invalid_name": "Pseudo invalide.",
+  "skyzer_beyond.sceau.kick.name_case": "Ce pseudo est déjà pris sous la forme « %s » : respecte la casse.",
+  "skyzer_beyond.sceau.kick.ip_locked": "Trop d'échecs depuis ton adresse : réessaie dans %s.",
+  "skyzer_beyond.sceau.kick.too_many_accounts": "Trop de comptes sont déjà inscrits depuis ton adresse.",
+  "skyzer_beyond.sceau.kick.store_broken": "Le Sceau est indisponible (fichier de comptes illisible) : préviens le staff.",
+  "skyzer_beyond.sceau.kick.timeout": "Délai de connexion dépassé.",
+  "skyzer_beyond.sceau.kick.too_many_attempts": "Trop de mots de passe erronés.",
+  "skyzer_beyond.sceau.kick.cancelled": "Connexion annulée."
 }

@@ -7,7 +7,12 @@ import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
+import fr.eriniumgroup.skyzer.core.config.SkyzerClientConfig;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Branchement du socle web : canal « web », paquets, écrans de démonstration. */
@@ -31,6 +36,8 @@ public final class WebSetup {
         WebScreens.declare(WebScreens.WEBTEST_HYBRID);
         WebScreens.declare(WebScreens.WEBTEST_UNAVAILABLE);
         WebScreens.declare(WebScreens.SETTINGS);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SkyzerClientConfig.SPEC);
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> fr.eriniumgroup.skyzer.client.web.ClientWebSetup.init(modBus));
     }
 
     /** Posé par le code client ; avant cela (ou sur un serveur) les paquets reçus sont ignorés. */

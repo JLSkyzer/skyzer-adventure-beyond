@@ -25,6 +25,22 @@ public final class SchemTransform {
         };
     }
 
+    /** Même transformation pour une position fractionnaire (entités). */
+    public static net.minecraft.world.phys.Vec3 apply(net.minecraft.world.phys.Vec3 rel, Rotation r, Mirror m) {
+        double x = rel.x, z = rel.z;
+        switch (m) {
+            case LEFT_RIGHT -> z = -z;
+            case FRONT_BACK -> x = -x;
+            default -> { }
+        }
+        return switch (r) {
+            case CLOCKWISE_90 -> new net.minecraft.world.phys.Vec3(-z, rel.y, x);
+            case CLOCKWISE_180 -> new net.minecraft.world.phys.Vec3(-x, rel.y, -z);
+            case COUNTERCLOCKWISE_90 -> new net.minecraft.world.phys.Vec3(z, rel.y, -x);
+            default -> new net.minecraft.world.phys.Vec3(x, rel.y, z);
+        };
+    }
+
     /** Boîte occupée dans le monde quand la structure est posée avec son origine (point de repère après {@code Offset}) en {@code anchor}. */
     public static BoundingBox bounds(SchemFile f, BlockPos anchor, Rotation r, Mirror m) {
         BlockPos o = f.offset();

@@ -2,11 +2,27 @@ package fr.eriniumgroup.skyzer.gametest;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.schem.MissingBlocks;
+import fr.eriniumgroup.skyzer.schem.PlaceSettings;
+import fr.eriniumgroup.skyzer.schem.PlacementTask;
 import fr.eriniumgroup.skyzer.schem.SchemFile;
+import fr.eriniumgroup.skyzer.schem.SchemMarkers;
+import fr.eriniumgroup.skyzer.schem.SchemPlacer;
+import fr.eriniumgroup.skyzer.schem.TerrainMode;
 import fr.eriniumgroup.skyzer.schem.SchemReader;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -71,5 +87,128 @@ public final class SchemGameTests {
             return;
         }
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------ tâche 4 : pose précise (mini_v2 3x3x3, décalage (-1,0,-1))
+
+    /** Ancre au centre du gabarit : les cellules du fichier occupent alors les positions relatives (0..2, 0..2, 0..2). */
+    private static BlockPos ancre(GameTestHelper h) {
+        return h.absolutePos(new BlockPos(1, 0, 1));
+    }
+
+    private static PlacementTask poser(GameTestHelper h, Rotation r) throws IOException {
+        PlacementTask t = SchemPlacer.place(h.getLevel(), mini(), ancre(h), new PlaceSettings(r, Mirror.NONE, TerrainMode.NONE, java.util.Map.of()));
+        t.runToCompletion();
+        return t;
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void poseMiniV2(GameTestHelper h) throws IOException {
+        poser(h, Rotation.NONE);
+        h.assertBlock(new BlockPos(0, 0, 0), b -> b == Blocks.STONE, "pierre au coin");
+        h.assertBlock(new BlockPos(1, 0, 1), b -> b == Blocks.LODESTONE, "lodestone au centre");
+        BlockState stairs = h.getBlockState(new BlockPos(0, 1, 0));
+        if (!stairs.is(Blocks.OAK_STAIRS) || stairs.getValue(StairBlock.FACING) != Direction.NORTH) {
+            h.fail("escalier : " + stairs);
+            return;
+        }
+        if (!(h.getBlockEntity(new BlockPos(2, 1, 0)) instanceof ChestBlockEntity chest) || !chest.getItem(0).is(Items.DIAMOND)) {
+            h.fail("coffre sans diamant");
+            return;
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void poseRotee(GameTestHelper h) throws IOException {
+        poser(h, Rotation.CLOCKWISE_90);
+        BlockState stairs = h.getBlockState(new BlockPos(2, 1, 0));
+        if (!stairs.is(Blocks.OAK_STAIRS) || stairs.getValue(StairBlock.FACING) != Direction.EAST) {
+            h.fail("escalier tourné : " + stairs);
+            return;
+        }
+        if (!(h.getBlockEntity(new BlockPos(2, 1, 2)) instanceof ChestBlockEntity)) {
+            h.fail("coffre absent à la position tournée");
+            return;
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void airDegageVoidPreserve(GameTestHelper h) throws IOException {
+        h.setBlock(new BlockPos(1, 1, 1), Blocks.WHITE_WOOL);   // case « air » du fichier
+        h.setBlock(new BlockPos(1, 2, 1), Blocks.WHITE_WOOL);   // case « structure_void » du fichier
+        poser(h, Rotation.NONE);
+        h.assertBlock(new BlockPos(1, 1, 1), b -> b == Blocks.AIR, "air du fichier doit dégager");
+        h.assertBlock(new BlockPos(1, 2, 1), b -> b == Blocks.WHITE_WOOL, "structure_void doit préserver");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void blockEntityEtEntite(GameTestHelper h) throws IOException {
+        poser(h, Rotation.NONE);
+        Vec3 attendu = Vec3.atCenterOf(ancre(h)).add(0.0, -0.5, 0.0);   // (1.5, 1.0, 1.5) relatif au gabarit = ancre + (0.5, 1, 0.5)
+        Vec3 pos = new Vec3(ancre(h).getX() + 0.5, ancre(h).getY() + 1.0, ancre(h).getZ() + 0.5);
+        if (h.getLevel().getEntitiesOfClass(ArmorStand.class, new AABB(pos, pos).inflate(0.3, 0.3, 0.3)).isEmpty()) {
+            h.fail("porte-armure absent près de " + pos + " (attendu " + attendu + ")");
+            return;
+        }
+        h.succeed();
+    }
+
+    private static final AtomicInteger MARQUEUR_APPELS = new AtomicInteger();
+    private static volatile String marqueurValeur = "";
+
+    @GameTest(template = "empty3x3x3")
+    public static void marqueurAppele(GameTestHelper h) throws IOException {
+        if (!SchemMarkers.isRegistered("test")) {
+            SchemMarkers.register("test", (level, worldPos, rotation, data, random) -> {
+                MARQUEUR_APPELS.incrementAndGet();
+                marqueurValeur = data.getString("k");
+            });
+        }
+        MARQUEUR_APPELS.set(0);
+        poser(h, Rotation.NONE);
+        if (MARQUEUR_APPELS.get() != 1 || !marqueurValeur.equals("v")) {
+            h.fail("appels " + MARQUEUR_APPELS.get() + ", k=" + marqueurValeur);
+            return;
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void marqueurEnregistreConnu(GameTestHelper h) {
+        if (SchemMarkers.isRegistered("test_connu") || SchemMarkers.isRegistered("inconnu")) {
+            h.fail("un type non enregistré est déclaré connu");
+            return;
+        }
+        SchemMarkers.register("test_connu", (level, worldPos, rotation, data, random) -> { });
+        if (!SchemMarkers.isRegistered("test_connu") || SchemMarkers.isRegistered("inconnu")) {
+            h.fail("enregistrement non reflété");
+            return;
+        }
+        try {
+            SchemMarkers.register("test_connu", (level, worldPos, rotation, data, random) -> { });
+            h.fail("double enregistrement accepté");
+        } catch (IllegalStateException e) {
+            h.succeed();
+        }
+    }
+
+    @GameTest(template = "empty3x3x3", timeoutTicks = 40)
+    public static void poseRepartieSurPlusieursTicks(GameTestHelper h) throws IOException {
+        PlacementTask t = SchemPlacer.place(h.getLevel(), mini(), ancre(h), PlaceSettings.DEFAULT, 5);
+        h.runAfterDelay(1, () -> {
+            if (t.done()) {
+                h.fail("pose terminée dès le premier tick malgré 5 blocs par tick");
+            }
+        });
+        h.runAfterDelay(12, () -> {
+            if (!t.done()) {
+                h.fail("pose pas terminée au bout de 12 ticks, progression " + t.progress());
+            } else {
+                h.succeed();
+            }
+        });
     }
 }

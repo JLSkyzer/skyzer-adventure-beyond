@@ -1,0 +1,214 @@
+package fr.eriniumgroup.skyzer.schem;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+
+/**
+ * Pose d'un {@code .schem} répartie sur plusieurs pas : blocs (couche par couche, du bas vers le haut), passe de formes des voisins,
+ * blocs à données, entités, marqueurs du réglage, marqueurs du fichier.
+ */
+public final class PlacementTask {
+
+    private enum Phase { BLOCKS, SHAPES, BLOCK_ENTITIES, ENTITIES, SETTING_MARKERS, FILE_MARKERS, DONE }
+
+    private final ServerLevel level;
+    private final SchemFile file;
+    private final BlockPos origin;
+    private final PlaceSettings settings;
+    private final SchemPalette palette;
+    private final CompletableFuture<Void> future = new CompletableFuture<>();
+    private final long total;
+    private final int maxBlocksPerStep;
+
+    private Phase phase = Phase.BLOCKS;
+    private long cursor;       // cellule courante pour BLOCKS puis SHAPES
+    private int listIndex;     // index dans la liste courante pour les phases à listes
+
+    PlacementTask(ServerLevel level, SchemFile file, BlockPos origin, PlaceSettings settings, int maxBlocksPerStep) {
+        this.level = level;
+        this.file = file;
+        this.origin = origin;
+        this.settings = settings;
+        this.palette = file.resolvedPalette();
+        this.total = (long) file.width() * file.height() * file.length();
+        this.maxBlocksPerStep = maxBlocksPerStep;
+    }
+
+    public boolean done() {
+        return phase == Phase.DONE;
+    }
+
+    public CompletableFuture<Void> future() {
+        return future;
+    }
+
+    public double progress() {
+        return switch (phase) {
+            case BLOCKS -> 0.5 * cursor / (double) Math.max(1, total);
+            case SHAPES -> 0.5 + 0.4 * cursor / (double) Math.max(1, total);
+            case DONE -> 1.0;
+            default -> 0.95;
+        };
+    }
+
+    /** Monde → position : décalage du fichier, miroir, rotation, puis ancre. */
+    BlockPos worldOf(int x, int y, int z) {
+        BlockPos o = file.offset();
+        return origin.offset(SchemTransform.apply(new BlockPos(o.getX() + x, o.getY() + y, o.getZ() + z), settings.rotation(), settings.mirror()));
+    }
+
+    /** Fait avancer la pose ; {@code nanosBudget <= 0} : sans limite de temps. Vrai quand tout est posé. */
+    public boolean step(long nanosBudget) {
+        long deadline = nanosBudget > 0 ? System.nanoTime() + nanosBudget : Long.MAX_VALUE;
+        int budget = maxBlocksPerStep;
+        while (phase != Phase.DONE) {
+            switch (phase) {
+                case BLOCKS -> budget = placeBlocks(budget, deadline);
+                case SHAPES -> budget = updateShapes(budget, deadline);
+                case BLOCK_ENTITIES -> blockEntities();
+                case ENTITIES -> entities();
+                case SETTING_MARKERS -> settingMarkers();
+                case FILE_MARKERS -> fileMarkers();
+                default -> { }
+            }
+            if (budget <= 0 || System.nanoTime() > deadline) {
+                if (phase == Phase.BLOCKS || phase == Phase.SHAPES) {
+                    return false;
+                }
+            }
+        }
+        future.complete(null);
+        return true;
+    }
+
+    public void runToCompletion() {
+        while (!step(0)) {
+            // la pose sans limite de temps termine en un pas : la boucle protège d'un budget de blocs fini
+        }
+    }
+
+    private int placeBlocks(int budget, long deadline) {
+        final int w = file.width(), l = file.length();
+        while (cursor < total && budget > 0) {
+            int x = (int) (cursor % w), z = (int) (cursor / w % l), y = (int) (cursor / ((long) w * l));
+            int idx = file.paletteIndexAt(x, y, z);
+            cursor++;
+            budget--;
+            if (!palette.isVoid(idx)) {
+                BlockPos pos = worldOf(x, y, z);
+                if (palette.isAir(idx)) {
+                    if (!level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                } else {
+                    BlockState s = palette.state(idx).mirror(settings.mirror()).rotate(settings.rotation());
+                    level.setBlock(pos, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+            if ((cursor & 255) == 0 && System.nanoTime() > deadline) {
+                return 0;
+            }
+        }
+        if (cursor >= total) {
+            phase = Phase.SHAPES;
+            cursor = 0;
+        }
+        return budget;
+    }
+
+    private int updateShapes(int budget, long deadline) {
+        final int w = file.width(), l = file.length();
+        while (cursor < total && budget > 0) {
+            int x = (int) (cursor % w), z = (int) (cursor / w % l), y = (int) (cursor / ((long) w * l));
+            int idx = file.paletteIndexAt(x, y, z);
+            cursor++;
+            budget--;
+            if (!palette.isVoid(idx) && !palette.isAir(idx)) {
+                BlockPos pos = worldOf(x, y, z);
+                level.getBlockState(pos).updateNeighbourShapes(level, pos, Block.UPDATE_CLIENTS);
+            }
+            if ((cursor & 255) == 0 && System.nanoTime() > deadline) {
+                return 0;
+            }
+        }
+        if (cursor >= total) {
+            phase = Phase.BLOCK_ENTITIES;
+            listIndex = 0;
+        }
+        return budget;
+    }
+
+    private void blockEntities() {
+        for (SchemBlockEntity be : file.blockEntities()) {
+            BlockPos pos = worldOf(be.pos().getX(), be.pos().getY(), be.pos().getZ());
+            CompoundTag tag = be.data().copy();
+            tag.putString("id", be.id());
+            tag.putInt("x", pos.getX());
+            tag.putInt("y", pos.getY());
+            tag.putInt("z", pos.getZ());
+            BlockEntity existing = level.getBlockEntity(pos);
+            if (existing != null) {
+                existing.load(tag);
+                existing.setChanged();
+            } else {
+                BlockEntity created = BlockEntity.loadStatic(pos, level.getBlockState(pos), tag);
+                if (created != null) {
+                    level.getChunkAt(pos).setBlockEntity(created);
+                }
+            }
+        }
+        phase = Phase.ENTITIES;
+    }
+
+    private void entities() {
+        BlockPos o = file.offset();
+        for (SchemEntity se : file.entities()) {
+            Vec3 rel = new Vec3(o.getX() + se.pos().x, o.getY() + se.pos().y, o.getZ() + se.pos().z);
+            Vec3 t = SchemTransform.apply(rel, settings.rotation(), settings.mirror());
+            Vec3 at = new Vec3(origin.getX() + t.x, origin.getY() + t.y, origin.getZ() + t.z);
+            CompoundTag tag = se.data().copy();
+            tag.putString("id", se.id());
+            ListTag pos = new ListTag();
+            pos.add(DoubleTag.valueOf(at.x));
+            pos.add(DoubleTag.valueOf(at.y));
+            pos.add(DoubleTag.valueOf(at.z));
+            tag.put("Pos", pos);
+            tag.remove("UUID");
+            EntityType.create(tag, level).ifPresent(e -> {
+                float yaw = e.rotate(settings.rotation());
+                yaw += e.getYRot() - e.mirror(settings.mirror());
+                e.moveTo(at.x, at.y, at.z, yaw, e.getXRot());
+                level.addFreshEntityWithPassengers(e);
+            });
+        }
+        phase = Phase.SETTING_MARKERS;
+    }
+
+    private void settingMarkers() {
+        for (Map.Entry<BlockPos, Consumer<ServerLevel>> m : settings.markers().entrySet()) {
+            m.getValue().accept(level);
+        }
+        phase = Phase.FILE_MARKERS;
+    }
+
+    private void fileMarkers() {
+        for (SchemMarker m : file.markers()) {
+            SchemMarkers.apply(m, level, worldOf(m.pos().getX(), m.pos().getY(), m.pos().getZ()), settings.rotation(), level.getRandom());
+        }
+        phase = Phase.DONE;
+    }
+}

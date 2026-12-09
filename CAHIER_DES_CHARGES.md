@@ -790,11 +790,54 @@ partie (quartiers, boss final) et le lieu où l'on revient ensuite.
 - **Meilleure, pas exclusive** [décidé] : les combinaisons d'Ad Astra suffisent pour survivre sur la lune et la
   Cité ; celle de Fusion apporte en plus : grande réserve d'oxygène, protection contre le froid renforcé des
   tempêtes de givre, **vol plané et courts sauts propulsés** (déplacement entre les îles) [décidé], rendu à la DA.
-- Emplacements : comme celles d'Ad Astra, la combinaison occupe les **4 emplacements d'armure vanilla**
-  (vérifié : `SpaceSuitItem` étend `ArmorItem`, et `hasFullSet` parcourt `LivingEntity.getArmorSlots()`). Dans
-  l'espace, on ne porte donc pas d'autre armure : en PvP, sa valeur de protection doit être celle d'une armure
-  de fin de partie [proposé].
+- Emplacements : la combinaison se porte dans l'**Équipement spatial** (ci-dessous), pas dans l'armure.
 - Équilibrage PvP : bonus plafonnés, désactivables par config.
+
+#### Équipement spatial — emplacements dédiés, façon Galacticraft [décidé le 2026-12-09]
+**Pourquoi** : dans Ad Astra, une combinaison occupe les 4 emplacements d'armure vanilla ; dans l'espace on ne
+peut donc pas porter d'armure de combat, ce qui bride le joueur face aux mobs puissants des planètes et en PvP.
+Killian veut, comme dans Galacticraft 1.12.2, des **emplacements propres à la combinaison** : la combinaison
+garantit la survie, l'armure normale reste portée pour se battre.
+
+**Règle** [décidé] : une combinaison (celles d'**Ad Astra** comme celle de Fusion) ne protège **que** portée dans
+l'Équipement spatial. Portée dans l'armure vanilla, elle ne protège plus de rien dans l'espace. S'applique à
+**toutes** les planètes, celles d'Ad Astra comme celles du mod.
+
+**Menu** [décidé] : un **onglet « Équipement spatial »** dans l'inventaire ouvre un menu dédié (écran hybride :
+vraies cases Minecraft + page MCEF autour, §14 bis). Emplacements [décidé] :
+| Emplacement | Rôle |
+|---|---|
+| Casque, plastron, jambières, bottes de combinaison (4) | protection contre le vide, le froid et la chaleur (selon la combinaison) |
+| Masque à oxygène | relie les réservoirs à la respiration |
+| Harnais à oxygène | idem, porte les réservoirs |
+| Réservoirs d'oxygène (2) | séparés, rechargeables (distributeur / chargeur d'oxygène d'Ad Astra) et échangeables à chaud |
+| Modules (3 [proposé]) | **parachute** (atterrissage sans Lander / chute), **propulseur** (déplacement, remplace le vol du jet suit), **rembourrage thermique** (froid / chaleur extrêmes) |
+
+Respiration = masque + harnais + au moins un réservoir non vide + combinaison complète. Les pièces d'Ad Astra
+(combinaison, combinaison en netherite, jet suit) s'y équipent ; leur oxygène interne est soit utilisé, soit
+remplacé par les réservoirs [à toi, le documenter].
+
+**Apparence** [décidé : choix du joueur] : une bascule dans le menu choisit ce qui est dessiné sur le joueur
+(combinaison ou armure). Prévoir une couche de rendu du joueur pour dessiner la combinaison hors des
+emplacements d'armure (modèles d'Ad Astra pour ses pièces, les nôtres pour la Fusion). Le choix est
+synchronisé pour que les autres joueurs voient la même chose.
+
+**Intégration avec Ad Astra 1.15.21** — vérifié par `javap` sur le jar :
+- `OxygenApiImpl.entityTick` et `TemperatureApiImpl.entityTick` / `freezeEntity` décident de la survie en appelant
+  `SpaceSuitItem.hasFullSet(LivingEntity, TagKey)` (tags `SPACE_RESISTANT_ARMOR`, `OXYGEN_SUPPLYING_ARMOR`,
+  `HEAT_RESISTANT_ARMOR`, `FREEZE_RESISTANT_ARMOR`), `SpaceSuitItem.hasFullSet(LivingEntity)` et
+  `SpaceSuitItem.hasOxygen(Entity)` ; `hasFullSet` parcourt `LivingEntity.getArmorSlots()`.
+- Autres lecteurs de ces méthodes : `JetSuitItem`, `Rocket`, `Lander`, `PlanetHandler`, `OverlayScreen` (HUD
+  d'oxygène), `MobMixin`, `ServerLevelMixin`, `ServerGamePacketListenerImplMixin`, `DetectorBlockEntity`,
+  `OxygenDistributorBlockEntity`.
+- API d'événements publique `earth.terrarium.adastra.api.events.AdAstraEvents` : `EntityOxygenEvent`
+  (`hasOxygen(Entity, boolean)`), `OxygenTickEvent`, `TemperatureTickEvent`, `Cold/HotTemperatureTickEvent`,
+  `EntityGravityEvent`…
+- Approche [à toi] : rediriger `hasFullSet` / `hasOxygen` / `getOxygenAmount` / `consumeOxygen` vers
+  l'Équipement spatial (Mixin ciblé sur `SpaceSuitItem`, un par besoin), et utiliser les événements d'Ad Astra
+  là où ils suffisent. Vérifier chaque lecteur listé ci-dessus (HUD d'oxygène compris) et que les mobs
+  (`MobMixin`) ne sont pas affectés à tort.
+- Mort : l'Équipement spatial suit la règle de mort du pack (tombe avec le reste, compatible Corpse) [proposé].
 
 #### La Cité Figée (planète) [décidé]
 - **Terrain : îles flottantes** au-dessus du vide [décidé] — fragments de la cité suspendus, reliés par des
@@ -988,6 +1031,11 @@ gratuit / jour, 1 Messager par terminal.
 51. Lune : cratères de Fusionite, avant-postes, épaves et faune présents ; une pluie de météores se déclenche
     et dépose de la Fusionite.
 52. Tempête de givre et Résonance se déclenchent sur la Cité et respectent leur config.
+53. Équipement spatial : sur la Lune d'Ad Astra puis sur la Cité Figée, un joueur en armure de netherite avec
+    une combinaison Ad Astra complète + masque + harnais + réservoir dans l'onglet survit ; réservoirs vides ou
+    combinaison dans l'armure vanilla seulement = il suffoque. Le HUD d'oxygène d'Ad Astra affiche la bonne réserve.
+54. Parachute, propulseur et rembourrage thermique font leur effet ; la bascule d'apparence est vue par les
+    autres joueurs.
 46. Les reliques s'équipent dans Curios et leurs effets se désactivent par la config.
 47. Les apparitions de la faune ne font pas chuter les autres mobs du pack (comparer les comptes par catégorie
     avant/après sur une même zone).
@@ -1023,7 +1071,7 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M13 | Ressources + Ruines + Sentinelles | §14 ter (structures, Codex dans les coffres) |
 | M14 | Faune, montures, mini-boss | §14 ter |
 | M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |
-| M16 | Fusée tier 5 + système Skyzer + combinaison de Fusion + lune complète + stations | §14 ter |
+| M16 | Équipement spatial (onglet, emplacements, intégration Ad Astra) + fusée tier 5 + système Skyzer + combinaison de Fusion + lune complète + stations | §14 ter |
 | M17 | Cité Figée : îles, ponts de lumière, quartiers, boss final, événements, Contrats de la Cité | §14 ter |
 
 Le socle MCEF (kit de pages, schéma `mod://`, pont, icônes d'objets) fait partie de M0 : tous les écrans en dépendent.

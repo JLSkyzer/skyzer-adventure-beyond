@@ -92,6 +92,105 @@
    "staff": "Verified by the GameTests and the repository film `videos/m0a.mp4` (17 steps). A held click only fires CLIENT_HOLD in Forge; the client handles it."
   },
   {
+   "id": "eclats-et-borne",
+   "group": "Economy",
+   "status": "live",
+   "title": "Shards ⟡ and the Network Terminal",
+   "lead": "The server currency: coins and crystal notes, a balance on your account, and a Terminal to convert between the two.",
+   "chips": [
+    "Player",
+    "Staff"
+   ],
+   "blocks": [
+    {
+     "k": "hero",
+     "src": "media/borne-retrait.png",
+     "alt": "",
+     "caption": "The Terminal screen: balance, deposit, withdrawal with its denominations (frame from the validation film)."
+    },
+    {
+     "k": "h2",
+     "t": "Deposit and withdraw"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place a Terminal and right-click it",
+       "d": "The recipe uses Create items (brass, electron tube, polished rose quartz). Only its owner or staff can dismantle it.",
+       "you": true
+      },
+      {
+       "t": "Deposit your Shards",
+       "d": "Shift-click a stack, or drop it in the slot: it is credited instantly. \"Deposit all\" empties your inventory of all its currency.",
+       "you": true
+      },
+      {
+       "t": "Withdraw an amount",
+       "d": "Withdraw tab: type the amount with a comma (155,60) or pick 10 / 100 / 1000. It must come out exactly in denominations, from 0.10 to 1,000.",
+       "you": true
+      },
+      {
+       "t": "The server checks everything",
+       "d": "Balance, inventory room, readable amount: when in doubt nothing moves."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Transfers and history"
+    },
+    {
+     "k": "hero",
+     "src": "media/borne-historique.png",
+     "alt": "",
+     "caption": "History: deposits and withdrawals, newest first."
+    },
+    {
+     "k": "text",
+     "t": "The Transfer tab sends Shards to a player the server knows; a tax can apply (set by staff, destroyed, not redistributed). History keeps the last 50 operations."
+    },
+    {
+     "k": "h2",
+     "t": "Commands"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/balance",
+       "l": "Your balance."
+      },
+      {
+       "v": "/pay <player> <amount>",
+       "l": "Transfer, with comma or dot."
+      },
+      {
+       "v": "/baltop",
+       "l": "The richest players."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "For staff"
+    },
+    {
+     "k": "text",
+     "t": "/eco give, take, set and history change and inspect an account. Every operation is written to the server journal, one line per movement. Balances reach the disk only through the game's save."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "My withdrawal is refused",
+       "cause": "The amount must be payable in denominations (no 0.05), your balance must cover it and your inventory must have room."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "ecrans-web",
    "group": "Basics",
    "status": "wip",

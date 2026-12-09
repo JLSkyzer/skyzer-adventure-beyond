@@ -1,11 +1,11 @@
 #panel { position: absolute; padding: 0; }
-#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; padding: 6px 8px; font-size: 12px; letter-spacing: .16em; }
-#balance { position: absolute; left: 0; right: 0; top: 20px; text-align: center; font-size: 15px; color: var(--gear-light); font-variant-numeric: tabular-nums; font-weight: 600; }
-#dropLabel { position: absolute; font-size: 9px; color: var(--text); text-align: right; width: 70px; line-height: 1.1; }
-#depositAll { position: absolute; padding: 3px 8px; font-size: 11px; }
-#msg { position: absolute; left: 6px; right: 6px; top: 60px; font-size: 10px; color: var(--seve-light); text-align: center; line-height: 1.2; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; padding: 6px 8px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+#balance { position: absolute; left: 8px; width: 66px; top: 31px; font-size: 12px; color: var(--gear-light); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+#dropLabel { position: absolute; font-size: 9px; color: var(--text); text-align: center; width: 100px; line-height: 1.1; }
+#depositAll { position: absolute; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+#msg { position: absolute; left: 6px; right: 6px; top: 70px; font-size: 10px; color: var(--seve-light); text-align: center; line-height: 1.2; }
 #msg.err { color: var(--error); }
-#side { position: absolute; width: 244px; padding: 10px 12px; font-size: 11px; }
+#side { position: absolute; width: 212px; padding: 10px 12px; font-size: 11px; }
 #side label { display: block; margin: 4px 0 2px; color: var(--text); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 #side .kit-input { width: 100%; font-size: 12px; padding: 4px 6px; }
 #side .kit-tabs .tab { padding: 4px 8px; font-size: 11px; }

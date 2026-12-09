@@ -154,7 +154,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         pressStartedInZone = inZone(mx, my);
-        if (pressStartedInZone || hasClickedOutside(mx, my, leftPos, topPos, button)) {
+        // Hors du cadre, la page reçoit le clic (cartes latérales) ; seul un objet porté est lâché par le jeu.
+        if (pressStartedInZone || (hasClickedOutside(mx, my, leftPos, topPos, button) && !menu.getCarried().isEmpty())) {
             return super.mouseClicked(mx, my, button);
         }
         host.mousePress(px(mx), px(my), button);

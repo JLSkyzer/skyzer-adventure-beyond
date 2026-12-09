@@ -92,6 +92,105 @@
    "staff": "Vérifié par le GameTest et le film `videos/m0a.mp4` du dépôt (17 étapes). Le clic maintenu ne génère qu'un événement CLIENT_HOLD côté Forge : le client en tient compte."
   },
   {
+   "id": "eclats-et-borne",
+   "group": "Économie",
+   "status": "live",
+   "title": "Les Éclats ⟡ et la Borne du Réseau",
+   "lead": "La monnaie du serveur : des pièces et des billets-cristaux, un solde sur ton compte, et une Borne pour passer de l'un à l'autre.",
+   "chips": [
+    "Joueur",
+    "Staff"
+   ],
+   "blocks": [
+    {
+     "k": "hero",
+     "src": "media/borne-retrait.png",
+     "alt": "",
+     "caption": "L'écran de la Borne : solde, dépôt, retrait avec ses coupures (image du film de validation)."
+    },
+    {
+     "k": "h2",
+     "t": "Déposer et retirer"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose une Borne et fais un clic droit",
+       "d": "La recette utilise des objets de Create (laiton, tube électronique, quartz rose poli). Seul son propriétaire ou le staff peut la démonter.",
+       "you": true
+      },
+      {
+       "t": "Dépose tes Éclats",
+       "d": "Maj+clic sur une pile, ou glisse-la dans la case : elle est créditée à l'instant. « Tout déposer » vide ton inventaire de toute sa monnaie.",
+       "you": true
+      },
+      {
+       "t": "Retire un montant",
+       "d": "Onglet Retrait : tape le montant avec une virgule (155,60) ou prends 10 / 100 / 1000. Il doit tomber juste en coupures, de 0,10 à 1 000.",
+       "you": true
+      },
+      {
+       "t": "Le serveur vérifie tout",
+       "d": "Solde, place dans l'inventaire, montant lisible : au moindre doute rien ne bouge."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Virements et historique"
+    },
+    {
+     "k": "hero",
+     "src": "media/borne-historique.png",
+     "alt": "",
+     "caption": "L'historique : dépôts et retraits, du plus récent au plus ancien."
+    },
+    {
+     "k": "text",
+     "t": "L'onglet Virement envoie des Éclats à un joueur connu du serveur ; une taxe peut s'y ajouter (réglée par le staff, détruite et non reversée). L'historique garde les 50 dernières opérations."
+    },
+    {
+     "k": "h2",
+     "t": "Commandes"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/balance",
+       "l": "Ton solde."
+      },
+      {
+       "v": "/pay <joueur> <montant>",
+       "l": "Virement, avec virgule ou point."
+      },
+      {
+       "v": "/baltop",
+       "l": "Les joueurs les plus riches."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Pour le staff"
+    },
+    {
+     "k": "text",
+     "t": "/eco give, take, set et history modifient et consultent un compte. Chaque opération est écrite au journal du serveur, une ligne par mouvement. Les soldes ne sont écrits sur disque que par la sauvegarde du jeu."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Mon retrait est refusé",
+       "cause": "Le montant doit se payer en coupures (pas de 0,05), ton solde doit le couvrir et ton inventaire doit avoir la place."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "ecrans-web",
    "group": "Bases",
    "status": "wip",

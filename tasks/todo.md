@@ -89,3 +89,7 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - ✔ T1–T4 (Money, CurrencyMath, PaymentMath, journal, EconomyService, PaymentService), T6 (objets Éclats + textures SVG→PNG), T7 (/balance /pay /baltop /eco) : 63 GameTests passent.
 - Côté modpack : `command_mapping.json` Erinium → `"balance"`, `"pay"`, `"baltop"`, `"eco"` : `skyzer_beyond`.
 - Reste : T5 modèle Borne (Blockbench), T8 Borne (bloc/menu), T9 page MCEF, T10 récompenses, T11 intégrité, T12 classement, T13 film m2 + wiki, T14 mesures, T15 BDC.
+- GameTest flaky constaté : ProtectionGameTests.demontageParLeProprietaire (« objet non rendu ») a échoué 1 fois sur 3 lancements ; à stabiliser (attente de l'entité objet).
+- ✔ T8–T12 faits ; film `m2` (videos/m2.mp4, envoyé) : Borne en jeu, dépôt Maj+clic, « Tout déposer », retrait 155,60 → 205,70 − 155,60 = 50,10 ⟡ ; `/balance`, `/baltop`. Article wiki « Les Éclats et la Borne » FR+EN.
+- Corrigé en passant : `HybridWebScreen` ne transmettait pas à la page les clics hors du cadre 176×166 (cartes latérales) ; modèle de bloc `scale` doit être un tableau.
+- Reste M2 : n°9 (taxe 5 %, relance serveur), n°10 (PvP/Corpse, pack complet), n°11 (arrêt brutal), n°36 pack, T14 mesures, T15 BDC.

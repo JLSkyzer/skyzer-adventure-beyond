@@ -59,3 +59,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 
 ## En attente de Killian
 - Validations listées dans `docs/superpowers/plans/README.md` (« Validations de Killian attendues »).
+
+## Wiki (consigne de Killian, nuit du 2026-12-09)
+- Règle permanente : chaque jalon livré ajoute/maj ses articles dans `wiki/data/fr.json` ET `en.json`, avec vraies captures (frames des films), rien d'inventé.
+- Fait : moteur + 3 articles (blocs protégés, écrans web, feuille de route). Pages activées via workflow `.github/workflows/wiki.yml`.

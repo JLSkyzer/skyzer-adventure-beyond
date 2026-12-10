@@ -358,3 +358,4 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
       Deux échecs GameTest corrigés (Boussole, kit de départ des joueurs d’essai). **GameTests à relancer.**
 - 2026-12-10 : direction visuelle (scène d'accueil) validée par Killian ; déclinaisons du pack dans `art/pack/` (non installées dans l'instance : accord à demander).
 - 2026-12-10 : planches M14 (`art/planches/m14/`) **validées** par Killian (« parfait ! ») : les modèles en jeu doivent les reproduire.
+- 2026-12-10 : Killian **valide les films** M4, lot3, lot4 et lot5 (M4 à M12, M9, M10).

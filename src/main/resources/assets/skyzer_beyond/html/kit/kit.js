@@ -77,6 +77,10 @@
   //   data-font="n"               : corps du texte en unités
   //   data-kit="side"             : panneau latéral (à gauche du cadre s'il y a la place, sinon à droite, réduit au besoin)
   // La zone de cases est dessinée sur la cellule de 18 (l'origine d'une case est celle de son objet, 1 unité plus loin).
+  // En jeu, le panneau latéral reste caché tant que le jeu n'a pas donné sa place (sinon il clignote en haut à gauche).
+  if (typeof window.skyzerQuery === 'function') {
+    document.querySelectorAll('[data-kit="side"]').forEach(function (e) { e.style.visibility = 'hidden'; });
+  }
   Kit.place = function (l) {
     var u = Kit.u || 1, panel = document.getElementById('panel'), zones = {};
     (l.zones || []).forEach(function (z) { zones[z.id] = z; });
@@ -106,7 +110,7 @@
     var side = document.querySelector('[data-kit="side"]');
     if (side && l.side) {
       var zm = l.side.zoom || 1;
-      side.style.position = 'absolute'; side.style.zoom = zm;
+      side.style.position = 'absolute'; side.style.zoom = zm; side.style.visibility = '';
       side.style.left = (l.side.x / zm) + 'px'; side.style.top = (l.side.y / zm) + 'px';
       // jamais plus bas que la fenêtre : au-delà, le contenu défile
       side.style.boxSizing = 'border-box'; side.style.overflow = 'hidden auto';

@@ -434,7 +434,7 @@ public final class MessengerService extends SavedData {
 
     private static String approx(BlockPos p) {
         BlockPos ap = Formats.approxPos(p, 16);
-        return ap.getX() + ", " + ap.getY() + ", " + ap.getZ();
+        return ap.getX() + ", " + ap.getZ(); // sans l'altitude : seule la position au sol parle au joueur
     }
 
     private FlightStatus statusOfFlight(Flight f, long now) {

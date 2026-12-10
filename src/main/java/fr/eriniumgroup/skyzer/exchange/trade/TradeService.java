@@ -11,12 +11,12 @@ import fr.eriniumgroup.skyzer.essentials.chat.IgnoreService;
 import fr.eriniumgroup.skyzer.exchange.ExchangeConfig;
 import fr.eriniumgroup.skyzer.exchange.common.ExchangeDelivery;
 import fr.eriniumgroup.skyzer.mail.MailKind;
+import fr.eriniumgroup.skyzer.mail.MailService;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -48,9 +48,9 @@ public final class TradeService {
 
     public enum CancelReason { CLOSED, DISCONNECT, DEATH, MANUAL, INVALID }
 
-    /** Séances dont les objets sont déjà revenus dans l'inventaire, écrites avec le fichier du joueur. */
-    private static final String SETTLED = "skyzer_trades_settled";
-    private static final int SETTLED_MAX = 16;
+    /** Marques des séances terminées, écrites avec le fichier du joueur : voir {@link TradeRecovery.Mark}. */
+    private static final String MARKS = "skyzer_trade_marks";
+    private static final int MARKS_MAX = 16;
 
     private static TradeService instance;
 
@@ -346,8 +346,10 @@ public final class TradeService {
         Map<UUID, List<ItemStack>> escrow = close(s);
         a.closeContainer();
         b.closeContainer();
-        deliver(a, join(escrow.get(b.getUUID()), carriedA), s, "exchange.trade.mail_received");
-        deliver(b, join(escrow.get(a.getUUID()), carriedB), s, "exchange.trade.mail_received");
+        List<ItemStack> toA = join(escrow.get(b.getUUID()), carriedA);
+        List<ItemStack> toB = join(escrow.get(a.getUUID()), carriedB);
+        mark(a, s.id(), true, deliver(a, toA, s, "exchange.trade.mail_received"), toB);
+        mark(b, s.id(), true, deliver(b, toB, s, "exchange.trade.mail_received"), toA);
         a.sendSystemMessage(Texts.tr("exchange.trade.done", b.getGameProfile().getName()));
         b.sendSystemMessage(Texts.tr("exchange.trade.done", a.getGameProfile().getName()));
     }
@@ -360,11 +362,14 @@ public final class TradeService {
         return out;
     }
 
-    /** Remet à un joueur ; si tout est entré dans son inventaire, son fichier le retiendra. */
-    private void deliver(ServerPlayer p, List<ItemStack> items, TradeSession s, String subject) {
-        if (ExchangeDelivery.giveAll(p, items, MailKind.DELIVERY, Texts.tr(subject), "trade:" + s.id()) == 0) {
-            settle(p, s.id());
+    /** Remet à un joueur. @return ce qui n'est pas entré dans son inventaire et se trouve au courrier. */
+    private List<ItemStack> deliver(ServerPlayer p, List<ItemStack> items, TradeSession s, String subject) {
+        String ref = "trade:" + s.id();
+        if (ExchangeDelivery.giveAll(p, items, MailKind.DELIVERY, Texts.tr(subject), ref) == 0) {
+            return List.of();
         }
+        return MailService.get(server).inbox(p.getUUID()).stream().filter(m -> m.body().equals(ref))
+                .flatMap(m -> m.items().stream()).toList();
     }
 
     /** L'objet tenu à la souris fait partie des affaires du joueur : il ne doit ni tomber ni se perdre. */
@@ -435,7 +440,7 @@ public final class TradeService {
                 }
                 return;
             }
-            deliver(p, items, s, "exchange.trade.mail_cancelled");
+            mark(p, s.id(), false, deliver(p, items, s, "exchange.trade.mail_cancelled"), List.of());
             if (reason != CancelReason.DISCONNECT || p != cause) {
                 p.sendSystemMessage(Texts.tr("exchange.trade.cancelled"));
             }
@@ -459,41 +464,67 @@ public final class TradeService {
 
     // ---------------------------------------------------------------- reprise après arrêt brutal
 
-    private static void settle(Player p, UUID session) {
+    private static void mark(Player p, UUID session, boolean concluded, List<ItemStack> overflow,
+                             List<ItemStack> partner) {
         CompoundTag root = p.getPersistentData();
         CompoundTag kept = root.getCompound(Player.PERSISTED_NBT_TAG);
-        ListTag list = kept.getList(SETTLED, Tag.TAG_INT_ARRAY);
-        list.add(NbtUtils.createUUID(session));
-        while (list.size() > SETTLED_MAX) {
+        ListTag list = kept.getList(MARKS, Tag.TAG_COMPOUND);
+        CompoundTag mark = new CompoundTag();
+        mark.putUUID("Id", session);
+        mark.putBoolean("Concluded", concluded);
+        mark.put("Overflow", save(overflow));
+        mark.put("Partner", save(partner));
+        list.add(mark);
+        while (list.size() > MARKS_MAX) {
             list.remove(0);
         }
-        kept.put(SETTLED, list);
+        kept.put(MARKS, list);
         root.put(Player.PERSISTED_NBT_TAG, kept);
     }
 
-    /** Vrai si le fichier du joueur, tel qu'écrit sur le disque, porte déjà le retour de ses objets. */
-    private boolean settledOnDisk(UUID owner, UUID session) {
+    private static ListTag save(List<ItemStack> stacks) {
+        ListTag list = new ListTag();
+        ExchangeDelivery.split(stacks).forEach(i -> list.add(i.save(new CompoundTag())));
+        return list;
+    }
+
+    private static List<ItemStack> load(ListTag list) {
+        List<ItemStack> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = ItemStack.of(list.getCompound(i));
+            if (!stack.isEmpty()) {
+                out.add(stack);
+            }
+        }
+        return out;
+    }
+
+    /** La marque de cette séance dans le fichier du joueur tel qu'écrit sur le disque, ou {@code null}. */
+    private TradeRecovery.Mark<ItemStack> markOnDisk(UUID owner, UUID session) {
         File f = new File(server.getWorldPath(LevelResource.PLAYER_DATA_DIR).toFile(), owner + ".dat");
         if (!f.isFile()) {
-            return false;
+            return null;
         }
         try {
             ListTag list = NbtIo.readCompressed(f).getCompound("ForgeData").getCompound(Player.PERSISTED_NBT_TAG)
-                    .getList(SETTLED, Tag.TAG_INT_ARRAY);
-            for (Tag t : list) {
-                if (NbtUtils.loadUUID(t).equals(session)) {
-                    return true;
+                    .getList(MARKS, Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag mark = list.getCompound(i);
+                if (mark.getUUID("Id").equals(session)) {
+                    return new TradeRecovery.Mark<>(mark.getBoolean("Concluded"),
+                            load(mark.getList("Overflow", Tag.TAG_COMPOUND)),
+                            load(mark.getList("Partner", Tag.TAG_COMPOUND)));
                 }
             }
         } catch (IOException | RuntimeException e) {
             SkyzerBeyond.LOGGER.error("[skyzer_beyond] fichier de joueur illisible à la reprise d'un échange : {}", f, e);
         }
-        return false;
+        return null;
     }
 
     /**
-     * Toute garde sans séance ouverte (arrêt brutal) revient au courrier de son propriétaire, sauf s'il l'a déjà reçue
-     * d'après son propre fichier (déconnexion survenue après la dernière sauvegarde du monde).
+     * Toute garde sans séance ouverte (arrêt brutal) est réglée au courrier, d'après les fichiers des deux participants
+     * ({@link TradeRecovery}). L'argent, sauvegardé avec le monde, n'est pas rejoué.
      */
     public void recover() {
         TradeEscrowData data = TradeEscrowData.get(server);
@@ -501,12 +532,16 @@ public final class TradeService {
             if (byPlayer.values().stream().anyMatch(s -> s.id().equals(session))) {
                 continue;
             }
-            data.remove(session).forEach((owner, items) -> {
-                if (!items.isEmpty() && !settledOnDisk(owner, session)) {
-                    ExchangeDelivery.toMail(server, owner, items, MailKind.SYSTEM,
-                            Texts.tr("exchange.trade.mail_interrupted"), "", 0);
+            Map<UUID, List<ItemStack>> escrow = data.remove(session);
+            Map<UUID, TradeRecovery.Mark<ItemStack>> marks = new LinkedHashMap<>();
+            for (UUID owner : escrow.keySet()) {
+                TradeRecovery.Mark<ItemStack> mark = markOnDisk(owner, session);
+                if (mark != null) {
+                    marks.put(owner, mark);
                 }
-            });
+            }
+            TradeRecovery.plan(escrow, marks).forEach((owner, items) -> ExchangeDelivery.toMail(server, owner, items,
+                    MailKind.SYSTEM, Texts.tr("exchange.trade.mail_interrupted"), "", 0));
         }
     }
 }

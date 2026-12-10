@@ -205,4 +205,56 @@ public final class TradeGameTests {
         TestPlayers.leave(b);
         h.succeed();
     }
+
+    @GameTest(template = "empty3x3x3", batch = "m6trade10")
+    public static void repriseApresEchangeConclu(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, "TrdA10");
+        ServerPlayer b = TestPlayers.join(h, "TrdB10");
+        TradeSession s = open(h, a, b);
+        offer(a, 0, new ItemStack(Items.DIAMOND, 3));
+        offer(b, 0, new ItemStack(Items.IRON_INGOT, 5));
+        h.runAfterDelay(AFTER_LOCK, () -> {
+            need(h, validate(a, s) && validate(b, s) && validate(a, s) && validate(b, s), "validation refusée");
+            TestPlayers.leave(a); // le fichier de A porte « conclu », pas celui de B
+            TradeEscrowData data = TradeEscrowData.get(b.server);
+            data.items(s.id(), a.getUUID()).set(0, new ItemStack(Items.DIAMOND, 3));
+            data.items(s.id(), b.getUUID()).set(0, new ItemStack(Items.IRON_INGOT, 5));
+            data.setDirty();
+            MailService mail = MailService.get(b.server);
+            int beforeA = mail.inbox(a.getUUID()).size(), beforeB = mail.inbox(b.getUUID()).size();
+            TradeService.get(b.server).recover();
+            need(h, mail.inbox(a.getUUID()).size() == beforeA, "A reçoit encore quelque chose");
+            var inbox = mail.inbox(b.getUUID());
+            need(h, inbox.size() == beforeB + 1 && inbox.stream().anyMatch(m -> m.items().size() == 1
+                    && m.items().get(0).is(Items.DIAMOND) && m.items().get(0).getCount() == 3), "part de B : " + inbox);
+            TestPlayers.leave(b);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m6trade11")
+    public static void repriseNeRedonneQueLeSurplus(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, "TrdA11");
+        ServerPlayer b = TestPlayers.join(h, "TrdB11");
+        TradeSession s = open(h, a, b);
+        offer(a, 0, new ItemStack(Items.DIAMOND, 3));
+        offer(a, 1, new ItemStack(Items.EMERALD, 2));
+        for (int i = 1; i < 36; i++) {
+            a.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
+        }
+        TestPlayers.leave(a);
+        need(h, count(a, Items.DIAMOND) == 3 && count(a, Items.EMERALD) == 0, "une seule case libre attendue");
+        TradeEscrowData data = TradeEscrowData.get(b.server);
+        data.items(s.id(), a.getUUID()).set(0, new ItemStack(Items.DIAMOND, 3));
+        data.items(s.id(), a.getUUID()).set(1, new ItemStack(Items.EMERALD, 2));
+        data.setDirty();
+        MailService mail = MailService.get(b.server);
+        var before = mail.inbox(a.getUUID()).stream().map(m -> m.id()).toList();
+        TradeService.get(b.server).recover();
+        var added = mail.inbox(a.getUUID()).stream().filter(m -> !before.contains(m.id())).toList();
+        need(h, added.size() == 1 && added.get(0).items().size() == 1 && added.get(0).items().get(0).is(Items.EMERALD),
+                "repris : " + added);
+        TestPlayers.leave(b);
+        h.succeed();
+    }
 }

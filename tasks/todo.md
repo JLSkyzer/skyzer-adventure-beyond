@@ -338,6 +338,7 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
   Fusion, ports, recettes, écran, JEI, améliorations ultimes ; onze reliques ; textes FR/EN ; wiki.
 - Coupé par défaut : `guardians.enabled` et `fusion.enabled` (`skyzer_beyond-world.toml`).
 - **En attente de validation de Killian** : `docs/apercus/m15-gardiens.md` et `docs/apercus/m15-fusion-reliques.md`.
-- [ ] Verrou libre : `./gradlew build` (vérifie aussi l'extraction de Ponder et Flywheel dans `build.gradle`) puis
-      `runGameTestServer`.
+- [x] `./gradlew compileJava compileTestJava compileDevcontentJava test` : BUILD SUCCESSFUL (extraction de Ponder et Flywheel
+      comprise).
+- [ ] Verrou libre : `runGameTestServer`.
 - [ ] Essais en jeu (T18), mesures (T19), film.

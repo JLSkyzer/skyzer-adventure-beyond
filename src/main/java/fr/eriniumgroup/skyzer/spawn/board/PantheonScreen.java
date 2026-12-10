@@ -2,11 +2,11 @@ package fr.eriniumgroup.skyzer.spawn.board;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.time.ZoneId;
@@ -30,7 +30,7 @@ public final class PantheonScreen {
             var format = Leaderboards.format(id);
             JsonObject b = new JsonObject();
             b.addProperty("id", id);
-            b.add("label", WebJson.text(Texts.tr(Leaderboards.displayKey(id))));
+            b.add("label", WebJson.text(Component.translatable(Leaderboards.displayKey(id))));
             b.addProperty("format", format.name());
             JsonArray entries = new JsonArray();
             for (LeaderboardEntry e : Leaderboards.topVisible(p.server, id, ENTRIES)) {

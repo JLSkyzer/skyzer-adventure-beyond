@@ -134,4 +134,23 @@ public final class LookupGameTest {
         await(h, s, m -> m.startsWith("skyzer_beyond.actionlog.page(") && m.contains(";1000;"),
                 () -> TestPlayers.leave(s));
     }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_inspectseau")
+    public static void inspectSeauNeVersePas(GameTestHelper h) {
+        ActionLogTestSupport.clear(h);
+        h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        ServerPlayer s = staff(h, "LogInspecteurSeau");
+        command(s, "skz inspect");
+        ActionLogTestSupport.lookDown(h, s);
+        s.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        ActionLogTestSupport.useItem(s);
+        BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+        boolean poured = !h.getLevel().getBlockState(at).isAir();
+        h.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        command(s, "skz inspect");
+        TestPlayers.leave(s);
+        ActionLogTestSupport.clear(h);
+        ActionLogTestSupport.need(h, !poured, "seau vidé en mode inspection");
+        h.succeed();
+    }
 }

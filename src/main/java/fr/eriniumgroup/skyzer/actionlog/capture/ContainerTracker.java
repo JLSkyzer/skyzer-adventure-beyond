@@ -42,12 +42,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Conteneurs de bloc : un instantané des cases à l'ouverture, la différence à la fermeture (déconnexion comprise,
- * {@code Player.remove} ferme le menu). Un menu ouvert sans clic sur un bloc (sac à dos, {@code /enderchest},
- * {@code /invsee}, entité) n'est pas suivi : il n'a pas de position.
+ * Conteneurs de bloc : ce que le joueur a pris ou déposé est mesuré <b>geste par geste</b> (cases lues juste avant et
+ * juste après), cumulé dans sa session et écrit à la fermeture (déconnexion comprise, {@code Player.remove} ferme le
+ * menu). Ce que font pendant ce temps un entonnoir, un four, un autre joueur ou la casse du bloc ne lui est donc pas
+ * imputé. Un menu ouvert sans clic sur un bloc (sac à dos, {@code /enderchest}, {@code /invsee}, entité) n'est pas
+ * suivi : il n'a pas de position.
  *
- * <p>Quand plusieurs joueurs regardent le même conteneur, la différence seule accuserait l'un des gestes de l'autre :
- * le mixin {@code ContainerClickMixin} reporte chaque clic dans l'instantané des autres.
+ * <p>Gestes mesurés (mixins) : clic de case, bouton de menu (pupitre, table d'enchantement), livre de recettes et
+ * fermeture du menu (ce qu'une table d'enchantement ou une balise rend au joueur). Un menu de mod qui déplace des
+ * objets par ses propres paquets (transfert JEI, réseaux AE2, tri d'inventaire) n'est pas mesuré.
  *
  * <p>Fil du serveur uniquement.
  */
@@ -63,12 +66,13 @@ public final class ContainerTracker {
     private record Click(ResourceKey<Level> dimension, BlockPos pos, int tick) {}
 
     private record Session(ServerPlayer player, AbstractContainerMenu menu, ResourceKey<Level> dimension, BlockPos pos,
-                           BlockPos shared, Map<ItemKey, Integer> baseline) {}
+                           Map<ItemKey, Integer> moved) {}
 
     private static final Map<UUID, Click> CLICKS = new HashMap<>();
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    /** Cases lues avant le geste en cours. */
     @Nullable
-    private static Map<ItemKey, Integer> beforeClick;
+    private static Map<ItemKey, Integer> beforeGesture;
 
     private ContainerTracker() {}
 
@@ -96,10 +100,7 @@ public final class ContainerTracker {
         }
         ActionLogService.get(p.server).ifPresent(log -> {
             long start = System.nanoTime();
-            BlockPos other = otherHalf(p.level(), click.pos());
-            BlockPos shared = other != null && other.asLong() < click.pos().asLong() ? other : click.pos();
-            SESSIONS.put(p.getUUID(), new Session(p, e.getContainer(), click.dimension(), click.pos(), shared,
-                    snapshot(e.getContainer(), p)));
+            SESSIONS.put(p.getUUID(), new Session(p, e.getContainer(), click.dimension(), click.pos(), new HashMap<>()));
             BlockState state = p.level().getBlockState(click.pos());
             write(log, p, click.dimension(), click.pos(), ActionType.CONTAINER_OPEN,
                     BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), 1, "");
@@ -128,14 +129,26 @@ public final class ContainerTracker {
     /** Solde les conteneurs encore ouverts (arrêt du serveur). */
     public static void settleAll(MinecraftServer server) {
         List<Session> open = new ArrayList<>(SESSIONS.values());
+        for (Session session : open) {
+            ServerPlayer p = session.player();
+            if (p.server != server) {
+                continue;
+            }
+            // Fermer le menu d'abord : ce qu'il rend alors au joueur n'est pas un dépôt, et Close solde la session.
+            if (p.containerMenu == session.menu()) {
+                p.closeContainer();
+            }
+            if (SESSIONS.remove(p.getUUID(), session)) {
+                settle(session);
+            }
+        }
         SESSIONS.clear();
-        open.stream().filter(s -> s.player().server == server).forEach(ContainerTracker::settle);
     }
 
     public static void clear() {
         SESSIONS.clear();
         CLICKS.clear();
-        beforeClick = null;
+        beforeGesture = null;
     }
 
     /** L'autre moitié d'un coffre double, ou {@code null}. */
@@ -148,27 +161,25 @@ public final class ContainerTracker {
         return null;
     }
 
-    /** Appelé par le mixin avant chaque clic de menu ; ne coûte rien tant qu'un conteneur n'est pas partagé. */
-    public static void beforeClick(AbstractContainerMenu menu, Player player) {
-        beforeClick = null;
-        if (SESSIONS.size() < 2 || !(player instanceof ServerPlayer p)) {
+    /** Appelé par les mixins avant un geste du joueur sur son menu. */
+    public static void beforeGesture(AbstractContainerMenu menu, Player player) {
+        // En solo le client passe aussi par clicked, sur son propre fil : sortir avant de toucher aux champs.
+        if (!(player instanceof ServerPlayer p)) {
             return;
         }
         Session own = SESSIONS.get(p.getUUID());
-        if (own != null && own.menu() == menu && SESSIONS.values().stream().anyMatch(s -> sameContainer(own, s))) {
-            beforeClick = snapshot(menu, p);
-        }
+        beforeGesture = own != null && own.menu() == menu ? snapshot(menu, p) : null;
     }
 
-    /** Appelé par le mixin après le clic : le geste est retiré de ce que les autres spectateurs se verront attribuer. */
-    public static void afterClick(AbstractContainerMenu menu, Player player) {
-        Map<ItemKey, Integer> before = beforeClick;
-        beforeClick = null;
-        if (before == null || !(player instanceof ServerPlayer p)) {
+    /** Appelé par les mixins après le geste : la différence est ce que ce joueur a pris ou déposé. */
+    public static void afterGesture(AbstractContainerMenu menu, Player player) {
+        if (!(player instanceof ServerPlayer p)) {
             return;
         }
+        Map<ItemKey, Integer> before = beforeGesture;
+        beforeGesture = null;
         Session own = SESSIONS.get(p.getUUID());
-        if (own == null || own.menu() != menu) {
+        if (before == null || own == null || own.menu() != menu) {
             return;
         }
         Map<ItemKey, Integer> after = snapshot(menu, p);
@@ -177,28 +188,18 @@ public final class ContainerTracker {
         for (ItemKey key : keys) {
             int delta = after.getOrDefault(key, 0) - before.getOrDefault(key, 0);
             if (delta != 0) {
-                for (Session other : SESSIONS.values()) {
-                    if (sameContainer(own, other)) {
-                        other.baseline().merge(key, delta, Integer::sum);
-                    }
-                }
+                own.moved().merge(key, delta, Integer::sum);
             }
         }
-    }
-
-    private static boolean sameContainer(Session own, Session other) {
-        return own != other && own.dimension().equals(other.dimension()) && own.shared().equals(other.shared());
     }
 
     private static void settle(Session session) {
         ServerPlayer p = session.player();
         ActionLogService.get(p.server).ifPresent(log -> {
             long start = System.nanoTime();
-            Map<ItemKey, Integer> now = snapshot(session.menu(), p);
-            Set<ItemKey> keys = new HashSet<>(session.baseline().keySet());
-            keys.addAll(now.keySet());
-            for (ItemKey key : keys) {
-                int delta = now.getOrDefault(key, 0) - session.baseline().getOrDefault(key, 0);
+            for (Map.Entry<ItemKey, Integer> moved : session.moved().entrySet()) {
+                ItemKey key = moved.getKey();
+                int delta = moved.getValue();
                 if (delta != 0) {
                     write(log, p, session.dimension(), session.pos(), delta < 0 ? ActionType.ITEM_TAKE : ActionType.ITEM_PUT,
                             BuiltInRegistries.ITEM.getKey(key.item()).toString(), Math.abs(delta),

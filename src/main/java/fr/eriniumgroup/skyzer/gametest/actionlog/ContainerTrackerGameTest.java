@@ -8,13 +8,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.LecternMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -106,6 +115,122 @@ public final class ContainerTrackerGameTest {
         need(h, ActionLogTestSupport.of(seen, ActionType.ITEM_TAKE).isEmpty(), "témoin accusé : " + seen);
         TestPlayers.leave(thief);
         TestPlayers.leave(witness);
+        h.succeed();
+    }
+
+    private static boolean moved(List<ActionRecord> records) {
+        return !ActionLogTestSupport.of(records, ActionType.ITEM_TAKE).isEmpty()
+                || !ActionLogTestSupport.of(records, ActionType.ITEM_PUT).isEmpty();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_entonnoir", timeoutTicks = 200)
+    public static void entonnoirNonImputeAuSpectateur(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(new BlockPos(0, 2, 0), Blocks.HOPPER);
+        BlockPos top = new BlockPos(0, 3, 0);
+        BlockPos at = ActionLogTestSupport.chest(h, top, new ItemStack(Items.IRON_INGOT, 20));
+        ServerPlayer p = ActionLogTestSupport.player(h, "LogRegarde");
+        ActionLogTestSupport.use(p, at);
+        h.runAfterDelay(40, () -> {
+            need(h, p.containerMenu != p.inventoryMenu, "le coffre n'est plus regardé");
+            need(h, ((ChestBlockEntity) h.getBlockEntity(top)).getItem(0).getCount() < 20, "l'entonnoir n'a rien pris");
+            p.closeContainer();
+            List<ActionRecord> records = ActionLogTestSupport.by(h, "LogRegarde", since);
+            need(h, !moved(records), "l'entonnoir est imputé au spectateur : " + records);
+            TestPlayers.leave(p);
+            ActionLogTestSupport.clear(h);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_coffrecasse")
+    public static void coffreCasseNonImputeAuSpectateur(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        BlockPos at = ActionLogTestSupport.chest(h, CHEST, new ItemStack(Items.IRON_INGOT, 20));
+        ServerPlayer watcher = ActionLogTestSupport.player(h, "LogBadaud");
+        ServerPlayer breaker = ActionLogTestSupport.player(h, "LogCasseur");
+        ActionLogTestSupport.use(watcher, at);
+        need(h, watcher.containerMenu != watcher.inventoryMenu, "coffre non ouvert");
+        need(h, breaker.gameMode.destroyBlock(at), "coffre non cassé");
+        watcher.closeContainer();
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogBadaud", since);
+        need(h, !moved(records), "la casse est imputée au spectateur : " + records);
+        TestPlayers.leave(watcher);
+        TestPlayers.leave(breaker);
+        ActionLogTestSupport.sweep(h);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_enchantement")
+    public static void tableDEnchantementADeux(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(CHEST, Blocks.ENCHANTING_TABLE);
+        BlockPos at = h.absolutePos(CHEST);
+        ServerPlayer user = ActionLogTestSupport.player(h, "LogEnchanteur");
+        ServerPlayer other = ActionLogTestSupport.player(h, "LogVoisin");
+        user.getInventory().setItem(0, new ItemStack(Items.LAPIS_LAZULI, 3));
+        ActionLogTestSupport.use(user, at);
+        ActionLogTestSupport.use(other, at);
+        // Cases de la table : 0 objet, 1 lapis, 2-28 inventaire, 29-37 barre.
+        user.containerMenu.clicked(29, 0, ClickType.QUICK_MOVE, user);
+        need(h, user.containerMenu.getSlot(1).getItem().getCount() == 3, "lapis non posé");
+        other.closeContainer();
+        // La table rend le lapis en se fermant : ni dépôt ni prise.
+        user.closeContainer();
+        need(h, user.getInventory().countItem(Items.LAPIS_LAZULI) == 3, "lapis non rendu");
+        List<ActionRecord> seen = ActionLogTestSupport.by(h, "LogVoisin", since);
+        need(h, !moved(seen), "vol inventé chez le voisin : " + seen);
+        List<ActionRecord> mine = ActionLogTestSupport.by(h, "LogEnchanteur", since);
+        need(h, !moved(mine), "objet rendu journalisé : " + mine);
+        TestPlayers.leave(user);
+        TestPlayers.leave(other);
+        ActionLogTestSupport.clear(h);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_pupitre")
+    public static void livrePrisAuPupitreParBouton(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(CHEST, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.HAS_BOOK, true));
+        ((LecternBlockEntity) h.getBlockEntity(CHEST)).setBook(new ItemStack(Items.WRITTEN_BOOK));
+        BlockPos at = h.absolutePos(CHEST);
+        ServerPlayer p = ActionLogTestSupport.player(h, "LogLecteurPupitre");
+        ActionLogTestSupport.use(p, at);
+        p.connection.handleContainerButtonClick(new ServerboundContainerButtonClickPacket(p.containerMenu.containerId,
+                LecternMenu.BUTTON_TAKE_BOOK));
+        p.closeContainer();
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogLecteurPupitre", since);
+        need(h, has(records, ActionType.ITEM_TAKE, "minecraft:written_book", 1, at), "livre pris non journalisé : " + records);
+        TestPlayers.leave(p);
+        ActionLogTestSupport.clear(h);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_livrerecettes")
+    public static void depotParLeLivreDeRecettes(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(CHEST, Blocks.FURNACE);
+        BlockPos at = h.absolutePos(CHEST);
+        ServerPlayer p = ActionLogTestSupport.player(h, "LogCuisinier");
+        p.getInventory().setItem(0, new ItemStack(Items.RAW_IRON, 4));
+        Recipe<?> recipe = h.getLevel().getRecipeManager()
+                .byKey(new ResourceLocation("minecraft", "iron_ingot_from_smelting_raw_iron")).orElseThrow();
+        p.awardRecipes(List.of(recipe));
+        ActionLogTestSupport.use(p, at);
+        ((RecipeBookMenu<?>) p.containerMenu).handlePlacement(false, recipe, p);
+        int placed = p.containerMenu.getSlot(0).getItem().getCount();
+        need(h, placed > 0, "le livre de recettes n'a rien posé");
+        p.closeContainer();
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogCuisinier", since);
+        need(h, has(records, ActionType.ITEM_PUT, "minecraft:raw_iron", placed, at), "dépôt non journalisé : " + records);
+        TestPlayers.leave(p);
+        ActionLogTestSupport.clear(h);
+        ActionLogTestSupport.sweep(h);
         h.succeed();
     }
 }

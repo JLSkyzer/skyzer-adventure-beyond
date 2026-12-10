@@ -12,10 +12,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,6 +65,29 @@ final class ActionLogTestSupport {
         ItemStack held = p.getItemInHand(InteractionHand.MAIN_HAND);
         p.gameMode.useItemOn(p, p.serverLevel(), held, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(absolute).add(0, 0.5, 0), Direction.UP, absolute, false));
+    }
+
+    /** La structure d'essai peut être générée dans le terrain : vider le volume avant d'y travailler. */
+    static void clear(GameTestHelper h) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 2, 5, 2)) {
+            h.setBlock(pos, Blocks.AIR);
+        }
+    }
+
+    /** Retire les objets tombés autour de la structure. */
+    static void sweep(GameTestHelper h) {
+        h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(new BlockPos(1, 2, 1))).inflate(4))
+                .forEach(ItemEntity::discard);
+    }
+
+    /** Regarde droit vers le bas, au-dessus de la case (1, 2, 1). */
+    static void lookDown(GameTestHelper h, ServerPlayer p) {
+        BlockPos at = h.absolutePos(new BlockPos(1, 3, 1));
+        p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 90);
+    }
+
+    static void useItem(ServerPlayer p) {
+        p.gameMode.useItem(p, p.serverLevel(), p.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND);
     }
 
     /** Coffre en {@code relative}, rempli par la première case. */

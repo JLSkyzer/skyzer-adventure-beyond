@@ -132,7 +132,11 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] T8 : relever la ligne `ACTIONLOG_LOAD` du journal ; objectif < 0,5 ms/tick. **Aucun chiffre mesuré à ce jour.**
 - [ ] T9 en jeu : coffre pillé à deux clients (critère 32), arrêt brutal puis relecture, `/skz actionlog stats` et `/forge tps`.
 - [ ] Boutons de page cliquables du chat et lisibilité des lignes, à voir en jeu. Aucun visuel (pas d'écran).
-- Limites connues : seaux, feu, pistons non journalisés ; machines et entonnoirs attribués au joueur qui regarde ; contenu des
+- Relecture (2026-12-10) : prises et dépôts mesurés geste par geste (clic, bouton de menu, livre de recettes, fermeture) ;
+  seaux journalisés et bloqués en inspection ; un groupe d'écriture en échec ne bloque plus les autres. GameTests ajoutés :
+  entonnoir, coffre cassé, table d'enchantement à deux, pupitre, livre de recettes, seaux, seau en inspection (à lancer).
+- Limites connues : feu, pistons, chaudrons non journalisés ; transferts sans clic d'autres mods (JEI, tri d'inventaire)
+  non mesurés ; contenu des
   réseaux AE2 invisible.
 
 ## M7 Chroniques — avancement (2026-12-10)

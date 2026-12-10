@@ -103,6 +103,18 @@ public final class InspectMode {
         }
     }
 
+    /** Un seau (ou tout objet utilisé « en l'air » ou sur un liquide) agirait encore sur le monde. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onUseItem(PlayerInteractEvent.RightClickItem e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !ACTIVE.contains(p.getUUID())) {
+            return;
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        // Le client a pu prévoir l'effet (seau vidé) : lui renvoyer son inventaire.
+        p.containerMenu.sendAllDataToRemote();
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         UUID id = e.getEntity().getUUID();

@@ -612,7 +612,7 @@
       "blocks": [
         {
           "k": "text",
-          "t": "The server records blocks placed and broken, containers opened with the items taken and put in, blocks destroyed by explosions (with their cause), player deaths (with the killer) and staff commands. Writing happens in batches on a separate thread, per dimension and per day, and 30 days are kept."
+          "t": "The server records blocks placed and broken (buckets included), containers opened with the items taken and put in, blocks destroyed by explosions (with their cause), player deaths (with the killer) and staff commands. Writing happens in batches on a separate thread, per dimension and per day, and 30 days are kept."
         },
         {
           "k": "h2",
@@ -623,7 +623,7 @@
           "items": [
             {
               "t": "/skz inspect",
-              "d": "Turns inspect mode on: clicks no longer touch the world."
+              "d": "Turns inspect mode on: clicks no longer touch the world, and neither does a bucket in hand."
             },
             {
               "t": "Right click the chest",
@@ -645,7 +645,7 @@
         },
         {
           "k": "text",
-          "t": "Backpacks, /enderchest, /invsee, entity inventories and your own Ender Chest contents are not tracked (no position). Buckets, fire and pistons are not logged. Whatever a machine or hopper moves while a player has the container open is attributed to that player. Items inserted into a storage network (AE2) do not go through the container slots."
+          "t": "Backpacks, /enderchest, /invsee, entity inventories and your own Ender Chest contents are not tracked (no position). Buckets (pouring and scooping a liquid) are logged; fire and pistons are not. Only the player's own actions (clicks, menu buttons, recipe book) count: whatever a hopper, a machine or breaking the container moves while they look is not attributed to them. In return, a transfer made by another mod without a click (JEI button, inventory sorting) is not recorded. Items inserted into a storage network (AE2) do not go through the container slots."
         }
       ]
     },

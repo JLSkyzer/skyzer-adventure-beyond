@@ -612,7 +612,7 @@
       "blocks": [
         {
           "k": "text",
-          "t": "Le serveur note les blocs posés et cassés, les conteneurs ouverts avec les objets pris et déposés, les blocs détruits par une explosion (avec sa cause), les morts de joueurs (avec le tueur) et les commandes du staff. L'écriture se fait par lots sur un fil à part, par dimension et par jour, et 30 jours sont conservés."
+          "t": "Le serveur note les blocs posés et cassés (seaux compris), les conteneurs ouverts avec les objets pris et déposés, les blocs détruits par une explosion (avec sa cause), les morts de joueurs (avec le tueur) et les commandes du staff. L'écriture se fait par lots sur un fil à part, par dimension et par jour, et 30 jours sont conservés."
         },
         {
           "k": "h2",
@@ -623,7 +623,7 @@
           "items": [
             {
               "t": "/skz inspect",
-              "d": "Active le mode inspection : les clics ne touchent plus au monde."
+              "d": "Active le mode inspection : les clics ne touchent plus au monde, un seau tenu en main non plus."
             },
             {
               "t": "Clic droit sur le coffre",
@@ -645,7 +645,7 @@
         },
         {
           "k": "text",
-          "t": "Les sacs à dos, /enderchest, /invsee, les entités à inventaire et les contenus de son propre coffre de l'End ne sont pas suivis (pas de position). Les seaux, le feu et les pistons ne sont pas journalisés. Ce qu'une machine ou un entonnoir déplace pendant qu'un joueur a le conteneur ouvert lui est attribué. Les objets insérés dans un réseau de stockage (AE2) ne passent pas par les cases du conteneur."
+          "t": "Les sacs à dos, /enderchest, /invsee, les entités à inventaire et les contenus de son propre coffre de l'End ne sont pas suivis (pas de position). Les seaux (poser et ramasser un liquide) sont journalisés ; le feu et les pistons ne le sont pas. Seuls les gestes du joueur (clics, boutons du menu, livre de recettes) comptent : ce qu'un entonnoir, une machine ou la casse du conteneur déplace pendant qu'il regarde ne lui est pas attribué. En contrepartie, un transfert fait par un autre mod sans clic (bouton de JEI, tri d'inventaire) n'est pas noté. Les objets insérés dans un réseau de stockage (AE2) ne passent pas par les cases du conteneur."
         }
       ]
     },

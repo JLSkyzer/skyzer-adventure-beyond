@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.actionlog.ActionRecord;
 import fr.eriniumgroup.skyzer.actionlog.ActionType;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -13,9 +14,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -102,6 +106,51 @@ public final class CaptureGameTest {
                 .anyMatch(r -> r.target().equals("time query gametime")), "commande de console absente");
         TestPlayers.leave(staff);
         TestPlayers.leave(simple);
+        h.succeed();
+    }
+
+    private static long count(List<ActionRecord> records, ActionType type, String target, BlockPos at) {
+        return ActionLogTestSupport.of(records, type).stream().filter(r -> r.target().equals(target)
+                && r.x() == at.getX() && r.y() == at.getY() && r.z() == at.getZ()).count();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "actionlog_seaudelave")
+    public static void seauDeLavePoseEtRamasse(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        ServerPlayer p = ActionLogTestSupport.player(h, "LogSeau");
+        ActionLogTestSupport.lookDown(h, p);
+        BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LAVA_BUCKET));
+        ActionLogTestSupport.useItem(p);
+        need(h, h.getLevel().getBlockState(at).is(Blocks.LAVA), "lave non posée");
+        ActionLogTestSupport.useItem(p);
+        need(h, h.getLevel().getBlockState(at).isAir(), "lave non ramassée");
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogSeau", since);
+        need(h, count(records, ActionType.BLOCK_PLACE, "minecraft:lava", at) == 1, "pose non journalisée : " + records);
+        need(h, count(records, ActionType.BLOCK_BREAK, "minecraft:lava", at) == 1, "ramassage non journalisé : " + records);
+        TestPlayers.leave(p);
+        ActionLogTestSupport.clear(h);
+        h.succeed();
+    }
+
+    /** La case visée ne peut pas recevoir le liquide : il va à côté, et une seule ligne le dit. */
+    @GameTest(template = "empty3x3x3", batch = "actionlog_seauvoisin")
+    public static void seauReporteSurLaVoisine(GameTestHelper h) {
+        long since = System.currentTimeMillis();
+        ActionLogTestSupport.clear(h);
+        h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        ServerPlayer p = ActionLogTestSupport.player(h, "LogSeauVoisin");
+        BlockPos aimed = h.absolutePos(new BlockPos(1, 1, 1));
+        ((BucketItem) Items.WATER_BUCKET).emptyContents(p, h.getLevel(), aimed,
+                new BlockHitResult(Vec3.atCenterOf(aimed), Direction.UP, aimed, false), null);
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogSeauVoisin", since);
+        need(h, ActionLogTestSupport.of(records, ActionType.BLOCK_PLACE).size() == 1
+                && count(records, ActionType.BLOCK_PLACE, "minecraft:water", aimed.above()) == 1,
+                "une ligne attendue sur la voisine : " + records);
+        TestPlayers.leave(p);
+        ActionLogTestSupport.clear(h);
         h.succeed();
     }
 }

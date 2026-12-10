@@ -510,7 +510,7 @@
   "skyzer_beyond.messenger.terminal.public_given": "Terminal de commande public donné : sans propriétaire, il livre au Relais postal.",
   "skyzer_beyond.messenger.status.purchase": "Achat",
   "skyzer_beyond.messenger.status.sale": "Vente",
-  "skyzer_beyond.messenger.status.where": "Vers %s (environ %s s)",
+  "skyzer_beyond.messenger.status.where": "Près de %s (environ %s s restantes)",
   "skyzer_beyond.messenger.status.free": "Messagers libres : %s",
   "skyzer_beyond.messenger.status.queue": "File : %s",
   "skyzer_beyond.messenger.status.none": "Aucun voyage en cours.",

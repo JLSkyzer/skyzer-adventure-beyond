@@ -22,7 +22,7 @@ final class M4Scenario implements FilmScenario {
     private static final BlockPos COMPTOIR = new BlockPos(0, -60, 403);
     private static final BlockPos TERMINAL = new BlockPos(2997, -60, 400);
     private static final BlockPos NEAR = new BlockPos(60, -60, 403);
-    private static final BlockPos NETHER_TERMINAL = new BlockPos(0, 63, 415); // près du x,z du Comptoir : l'éclat reste dans la salle
+    private static final BlockPos NETHER_TERMINAL = new BlockPos(0, 63, 62); // sous le Comptoir à l'échelle 1:8 (z = 403 / 8) : le Messager reste dans la salle
 
     private static final String CLICK_IRON = "(function(){var c=document.querySelectorAll('.card');for(var i=0;i<c.length;i++){"
             + "if(/iron|fer/i.test(c[i].textContent)){c[i].click();return;}}})()";
@@ -260,21 +260,21 @@ final class M4Scenario implements FilmScenario {
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).hold(800));
 
         // ---- critère 16 : inter-dimension (terminal dans le Nether, Comptoirs dans l'Overworld)
-        s.add(etape("Préparation d'une salle dans le Nether", mc -> nether(mc, "forceload add -13 389 13 441")).hold(5000));
+        s.add(etape("Préparation d'une salle dans le Nether", mc -> nether(mc, "forceload add -13 29 13 89")).hold(5000));
         s.add(etape("Préparation d'une salle dans le Nether", mc -> {
-            nether(mc, "fill -12 62 390 12 62 440 minecraft:stone");
-            nether(mc, "fill -12 63 390 12 93 415 minecraft:air");
-            nether(mc, "fill -12 63 416 12 93 440 minecraft:air");
-            for (String mur : new String[] {"-13 62 389 -13 94 441", "13 62 389 13 94 441", "-13 62 389 13 94 389", "-13 62 441 13 94 441"}) {
+            nether(mc, "fill -12 62 30 12 62 88 minecraft:stone");
+            nether(mc, "fill -12 63 30 12 93 59 minecraft:air");
+            nether(mc, "fill -12 63 60 12 93 88 minecraft:air");
+            for (String mur : new String[] {"-13 62 29 -13 94 89", "13 62 29 13 94 89", "-13 62 29 13 94 29", "-13 62 89 13 94 89"}) {
                 nether(mc, "fill " + mur + " minecraft:smooth_stone");
             }
-            for (String bande : new String[] {"-13 70 389 -13 70 441", "13 70 389 13 70 441", "-13 70 441 13 70 441",
-                    "-12 62 390 -12 62 440", "12 62 390 12 62 440"}) {
+            for (String bande : new String[] {"-13 70 29 -13 70 89", "13 70 29 13 70 89", "-13 70 89 13 70 89",
+                    "-12 62 30 -12 62 88", "12 62 30 12 62 88"}) {
                 nether(mc, "fill " + bande + " minecraft:glowstone");
             }
-            nether(mc, "fill -13 94 389 13 94 441 minecraft:glowstone");
+            nether(mc, "fill -13 94 29 13 94 89 minecraft:glowstone");
         }).hold(2000));
-        s.add(etape("Dans le Nether", mc -> cmd(mc, "execute in minecraft:the_nether run tp @s 0.5 63 412.5 0 15"))
+        s.add(etape("Dans le Nether", mc -> cmd(mc, "execute in minecraft:the_nether run tp @s 0.5 63 59.5 0 15"))
                 .until(mc -> inDimension(mc, "the_nether")).hold(5000));
         poser(s, "skyzer_beyond:terminal_commande", NETHER_TERMINAL.below(), NETHER_TERMINAL, "skyzer_beyond:terminal_commande",
                 "Terminal de commande dans le Nether");
@@ -284,13 +284,13 @@ final class M4Scenario implements FilmScenario {
         s.add(etape("Paiement", mc -> page(mc, PAY)).hold(2500));
         s.add(suivi("Le Messager s'élève, puis disparaît dans un éclat violet à mi-parcours", mc -> {
             keyOnScreen(mc, 256);
-            tpLook(mc, 0.5, 63, 394.5, 0, -30);
-        }, 36000));
+            tpLook(mc, 0.5, 63, 34.5, 0, -30);
+        }, 14000));
         s.add(etape("Il n'est plus dans le Nether : il continue dans l'Overworld", mc -> {}).hold(4000));
         s.add(etape("On revient au terminal", mc -> {
             mc.options.fov().set(70);
             nether(mc, "forceload remove all");
-            tpLook(mc, 0.5, 63, 412.5, 0, 12);
+            tpLook(mc, 0.5, 63, 59.5, 0, 12);
         }).hold(1200));
         s.add(etape("Statut après l'éclat", mc -> useBlock(mc, NETHER_TERMINAL)).until(mc -> screenIs(mc, "TerminalScreen")).hold(2500));
         s.add(etape("Onglet Statut", mc -> tab(mc, "status")).hold(4000));

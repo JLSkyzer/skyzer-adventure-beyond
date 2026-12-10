@@ -113,7 +113,10 @@ public final class ObjectiveEvents {
             // l'événement précède l'écriture du niveau : on relit après, au tick courant
             p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount(), () -> {
                 var team = ChroniclesService.get(p.server).teamOf(p.getUUID());
-                PossessionTicker.evaluate(p.server, team, java.util.List.of(p));
+                // toute l'équipe : un seul membre ferait passer pour perdu ce que les autres tiennent
+                var members = java.util.List.copyOf(
+                        fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers.active().onlineMembers(p.server, team));
+                PossessionTicker.evaluate(p.server, team, members.isEmpty() ? java.util.List.of(p) : members);
             }));
         }
     }

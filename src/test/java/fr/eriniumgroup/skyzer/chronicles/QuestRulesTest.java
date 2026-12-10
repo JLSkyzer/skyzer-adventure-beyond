@@ -70,6 +70,14 @@ class QuestRulesTest {
     }
 
     @Test
+    void repetableSansDelaiAttendQuandMeme() {
+        Quest q = quest("\"repeatable\":true,", "all");
+        QuestProgress p = completedAt(1_000);
+        assertEquals(QuestStatus.COOLDOWN, QuestRules.status(q, p, x -> true, 1_000));
+        assertTrue(QuestRules.shouldRestart(q, p, 1_000 + Quest.MIN_REPEAT_COOLDOWN * 1000));
+    }
+
+    @Test
     void compteurBorne() {
         assertEquals(10, QuestRules.add(8, 5, 10));
         assertEquals(0, QuestRules.add(0, -3, 10));

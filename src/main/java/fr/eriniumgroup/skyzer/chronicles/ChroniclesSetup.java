@@ -47,7 +47,11 @@ public final class ChroniclesSetup {
             }
         });
         MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent e) -> ChronicleRepository.get().reload());
-        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> started());
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+            started();
+            // reprend les compteurs d'avant les clés d'objectif tant que les fichiers n'ont pas bougé
+            ChroniclesService.get(e.getServer()).reevaluate();
+        });
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> ChroniclesService.clear());
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ChroniclesCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> StarterBook.grantIfFirst(e.getPlayer()));

@@ -145,6 +145,9 @@ public final class ChronicleRepository {
                 .forEach(c -> warnings.add("chapitre " + c.id() + " : groupe inconnu " + c.group()));
         Map<String, List<String>> edges = new LinkedHashMap<>();
         for (Quest q : quests.values()) {
+            if (q.repeatable() && q.repeatCooldownSeconds() < Quest.MIN_REPEAT_COOLDOWN) {
+                warnings.add("quête " + q.id() + " : délai de répétition relevé à " + Quest.MIN_REPEAT_COOLDOWN + " s");
+            }
             edges.put(q.id(), q.dependencies().quests());
             for (String d : q.dependencies().quests()) {
                 if (!quests.containsKey(d)) {

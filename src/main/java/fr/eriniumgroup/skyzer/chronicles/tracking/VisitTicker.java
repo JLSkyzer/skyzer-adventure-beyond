@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.chronicles.tracking;
 
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
+import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.objective.VisitBiomeObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.VisitDimensionObjective;
@@ -35,15 +36,24 @@ public final class VisitTicker {
         if (!level.hasChunkAt(pos)) {
             return;
         }
-        service.addProgress(p, ObjectiveType.VISIT_DIMENSION,
-                o -> ((VisitDimensionObjective) o).dimension().equals(level.dimension().location()), 1);
-        service.addProgress(p, ObjectiveType.VISIT_BIOME, o -> {
-            VisitBiomeObjective b = (VisitBiomeObjective) o;
+        service.addProgress(p, ObjectiveType.VISIT_DIMENSION, o -> matches(p, o), 1);
+        service.addProgress(p, ObjectiveType.VISIT_BIOME, o -> matches(p, o), 1);
+        service.addProgress(p, ObjectiveType.VISIT_STRUCTURE, o -> matches(p, o), 1);
+    }
+
+    /** Le joueur est-il à l'endroit demandé ? */
+    static boolean matches(ServerPlayer p, Objective objective) {
+        ServerLevel level = p.serverLevel();
+        BlockPos pos = p.blockPosition();
+        if (objective instanceof VisitDimensionObjective d) {
+            return d.dimension().equals(level.dimension().location());
+        }
+        if (objective instanceof VisitBiomeObjective b) {
             var holder = level.getBiome(pos);
             return b.biome().map(id -> holder.is(ResourceKey.create(Registries.BIOME, id))).orElse(false)
                     || b.biomeTag().map(tag -> holder.is(TagKey.create(Registries.BIOME, tag))).orElse(false);
-        }, 1);
-        service.addProgress(p, ObjectiveType.VISIT_STRUCTURE, o -> inStructure(level, pos, (VisitStructureObjective) o), 1);
+        }
+        return objective instanceof VisitStructureObjective s && inStructure(level, pos, s);
     }
 
     private static boolean inStructure(ServerLevel level, BlockPos pos, VisitStructureObjective o) {

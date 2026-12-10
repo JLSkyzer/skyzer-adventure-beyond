@@ -1,9 +1,11 @@
 package fr.eriniumgroup.skyzer.chronicles;
 
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
 import fr.eriniumgroup.skyzer.chronicles.model.Dependencies;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
+import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveKeys;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.progress.ChroniclesData;
 import fr.eriniumgroup.skyzer.chronicles.progress.QuestProgress;
@@ -12,6 +14,7 @@ import fr.eriniumgroup.skyzer.chronicles.progress.QuestStatus;
 import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
+import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -88,17 +91,83 @@ public final class ChroniclesService {
 
     // ---------------------------------------------------------------- lecture
 
+    /** Les compteurs rendus suivent toujours l'ordre actuel des objectifs. */
     @Nullable
     private QuestProgress teamProgress(UUID team, String questId) {
         Map<String, QuestProgress> quests = data().teams.get(team);
-        return quests == null ? null : quests.get(questId);
+        QuestProgress p = quests == null ? null : quests.get(questId);
+        Quest q = p == null ? null : defs().quests().get(questId);
+        if (q != null) {
+            align(p, q);
+        }
+        return p;
+    }
+
+    private void align(QuestProgress p, Quest q) {
+        if (p.align(ObjectiveKeys.of(q.objectives()))) {
+            data().setDirty();
+        }
     }
 
     private QuestProgress progressOrCreate(UUID team, Quest q) {
         QuestProgress p = data().teams.computeIfAbsent(team, k -> new LinkedHashMap<>())
                 .computeIfAbsent(q.id(), k -> new QuestProgress());
-        p.ensureSize(q.objectives().size());
+        align(p, q);
         return p;
+    }
+
+    /** Vrai si cet objectif d'état attend de redevenir faux avant de recompter. */
+    public boolean held(UUID team, String questId, int objective) {
+        QuestProgress p = teamProgress(team, questId);
+        return p != null && p.held(objective);
+    }
+
+    public void release(UUID team, String questId, int objective) {
+        QuestProgress p = teamProgress(team, questId);
+        if (p != null && p.release(objective)) {
+            data().setDirty();
+        }
+    }
+
+    /** Avant d'écrire une quête dont des objectifs changent de clé : les compteurs de chaque équipe suivent. */
+    public void renameObjectives(String questId, Map<String, String> oldToNew) {
+        if (oldToNew.isEmpty()) {
+            return;
+        }
+        for (UUID team : List.copyOf(data().teams.keySet())) {
+            QuestProgress p = teamProgress(team, questId);
+            if (p != null) {
+                p.rename(oldToNew);
+                data().setDirty();
+            }
+        }
+    }
+
+    /**
+     * Après un chargement ou une modification des définitions : les quêtes actives dont tous les objectifs sont déjà
+     * atteints se terminent (aucun événement ne viendrait le faire).
+     */
+    public void reevaluate() {
+        if (!ChroniclesConfig.enabled()) {
+            return;
+        }
+        for (UUID team : List.copyOf(data().teams.keySet())) {
+            Set<String> changed = new LinkedHashSet<>();
+            List<Quest> done = new ArrayList<>();
+            boolean again = true;
+            while (again) {
+                again = false;
+                for (Quest q : defs().quests().values()) {
+                    QuestProgress p = teamProgress(team, q.id());
+                    if (p != null && !p.complete && statusOfTeam(team, q).active() && QuestRules.objectivesDone(q, p)) {
+                        completeIfDone(team, q, done);
+                        changed.add(q.id());
+                        again = true;
+                    }
+                }
+            }
+            publish(team, changed, done);
+        }
     }
 
     @Nullable
@@ -184,6 +253,13 @@ public final class ChroniclesService {
                 if (o.type() != type || !matches.test(o)) {
                     continue;
                 }
+                if (held(team, q.id(), i)) {
+                    // un progrès obtenu à nouveau est un vrai passage de faux à vrai ; une visite qui dure, non
+                    if (type != ObjectiveType.ADVANCEMENT) {
+                        continue;
+                    }
+                    release(team, q.id(), i);
+                }
                 restartIfDue(team, q);
                 QuestProgress p = progressOrCreate(team, q);
                 long next = QuestRules.add(p.counters[i], delta, o.required());
@@ -207,8 +283,14 @@ public final class ChroniclesService {
                 || !statusOfTeam(teamKey, q).active()) {
             return;
         }
-        restartIfDue(teamKey, q);
         long bounded = Math.max(0, Math.min(q.objectives().get(objective).required(), value));
+        if (held(teamKey, questId, objective)) {
+            if (bounded >= q.objectives().get(objective).required()) {
+                return;
+            }
+            release(teamKey, questId, objective);
+        }
+        restartIfDue(teamKey, q);
         QuestProgress current = teamProgress(teamKey, questId);
         if (bounded == (current == null ? 0 : current.counter(objective))) {
             return;
@@ -271,26 +353,37 @@ public final class ChroniclesService {
         return true;
     }
 
-    /** Remet à zéro la progression de l'équipe et les réclamations de ses membres ; {@code null} = tout. */
+    /**
+     * Remet à zéro la progression de l'équipe ({@code null} = toute) et, pour ses membres, les seules réclamations
+     * faites sur cette progression : celles obtenues dans une autre équipe restent.
+     */
     public void reset(UUID player, @Nullable String questId) {
         UUID team = teamOf(player);
         ChroniclesData d = data();
         Map<String, QuestProgress> quests = d.teams.getOrDefault(team, Map.of());
         Set<String> ids = new LinkedHashSet<>(questId == null ? quests.keySet() : Set.of(questId));
-        if (d.teams.containsKey(team)) {
-            d.teams.get(team).keySet().removeAll(ids);
-        }
+        // une réclamation sans équipe (ancienne sauvegarde) ne tombe que si cette équipe avait bien fini la quête
+        Set<String> completed = new LinkedHashSet<>(ids);
+        completed.removeIf(id -> !quests.containsKey(id) || quests.get(id).completions <= 0);
         Set<UUID> members = new LinkedHashSet<>(TeamResolvers.active().members(team));
         members.add(player);
         for (UUID member : members) {
             Map<String, Integer> claims = d.claimed.get(member);
-            if (claims != null) {
-                if (questId == null) {
-                    claims.clear();
-                } else {
-                    claims.remove(questId);
+            if (claims == null) {
+                continue;
+            }
+            for (String id : ids) {
+                boolean removed = claims.remove(claimKey(id, team)) != null;
+                if (completed.contains(id)) {
+                    removed |= claims.remove(id) != null;
+                }
+                if (removed && d.claimedAt.containsKey(member)) {
+                    d.claimedAt.get(member).remove(id);
                 }
             }
+        }
+        if (d.teams.containsKey(team)) {
+            d.teams.get(team).keySet().removeAll(ids);
         }
         d.setDirty();
         notifyChanged(team, ids);
@@ -302,6 +395,11 @@ public final class ChroniclesService {
             p.complete = true;
             p.completions++;
             p.lastCompletedAt = now();
+            for (int i = 0; i < q.objectives().size(); i++) {
+                if (ObjectiveKeys.isState(q.objectives().get(i))) {
+                    p.hold(i);
+                }
+            }
             done.add(q);
         }
         data().setDirty();
@@ -324,14 +422,52 @@ public final class ChroniclesService {
 
     // ---------------------------------------------------------------- réclamations
 
+    private static String claimKey(String quest, UUID team) {
+        return quest + "@" + team;
+    }
+
+    /**
+     * Répétable : les réclamations se comptent par (joueur, équipe, quête), comme les complétions. Sinon la quête ne se
+     * réclame qu'une fois par joueur, quelle que soit l'équipe.
+     */
+    private boolean alreadyClaimed(UUID player, Quest q, UUID team, int completions) {
+        Map<String, Integer> claims = data().claimed.get(player);
+        if (claims == null) {
+            return false;
+        }
+        if (!q.repeatable()) {
+            String prefix = q.id() + "@";
+            return claims.entrySet().stream()
+                    .anyMatch(e -> e.getValue() > 0 && (e.getKey().equals(q.id()) || e.getKey().startsWith(prefix)));
+        }
+        Integer legacy = claims.remove(q.id());
+        if (legacy != null) {
+            claims.putIfAbsent(claimKey(q.id(), team), legacy);
+            data().setDirty();
+        }
+        return claims.getOrDefault(claimKey(q.id(), team), 0) >= completions;
+    }
+
+    /** Changer d'équipe ne doit pas permettre de réclamer une répétable plus souvent que son délai. */
+    private boolean claimCooling(UUID player, Quest q) {
+        Long last = data().claimedAt.getOrDefault(player, Map.of()).get(q.id());
+        return q.repeatable() && last != null && now() < last + q.effectiveCooldownSeconds() * 1000;
+    }
+
     public boolean claimable(UUID player, String questId) {
-        int completions = completions(teamOf(player), questId);
-        return completions > data().claimed.getOrDefault(player, Map.of()).getOrDefault(questId, 0);
+        Quest q = defs().quests().get(questId);
+        if (q == null) {
+            return false;
+        }
+        UUID team = teamOf(player);
+        int completions = completions(team, questId);
+        return completions > 0 && !alreadyClaimed(player, q, team, completions) && !claimCooling(player, q);
     }
 
     /**
      * Une récompense par réclamation : les complétions antérieures non réclamées d'une quête répétable sont soldées avec
-     * elle (rejoindre une équipe qui l'a faite cent fois ne rapporte pas cent fois).
+     * elle (rejoindre une équipe qui l'a faite cent fois ne rapporte pas cent fois). Rien n'est marqué tant qu'une
+     * récompense ne peut pas être donnée.
      */
     public ClaimResult claim(ServerPlayer p, String questId) {
         Quest q = defs().quests().get(questId);
@@ -341,18 +477,27 @@ public final class ChroniclesService {
         if (!ChroniclesConfig.enabled() || !Guard.realPlayer(p)) {
             return ClaimResult.NOT_COMPLETE;
         }
-        int completions = completions(teamOf(p.getUUID()), questId);
+        UUID team = teamOf(p.getUUID());
+        int completions = completions(team, questId);
         if (completions <= 0) {
             return ClaimResult.NOT_COMPLETE;
         }
-        Map<String, Integer> claims = data().claimed.computeIfAbsent(p.getUUID(), k -> new LinkedHashMap<>());
-        if (claims.getOrDefault(questId, 0) >= completions) {
+        if (alreadyClaimed(p.getUUID(), q, team, completions) || claimCooling(p.getUUID(), q)) {
             return ClaimResult.ALREADY_CLAIMED;
         }
-        claims.put(questId, completions);
+        if (!q.rewards().stream().allMatch(r -> r.available(server))) {
+            SkyzerBeyond.LOGGER.warn("[Chroniques] récompense de {} introuvable (table ou objet) : réclamation de {} refusée",
+                    questId, p.getGameProfile().getName());
+            p.sendSystemMessage(Texts.tr("chronicles.reward_unavailable"));
+            return ClaimResult.REWARD_UNAVAILABLE;
+        }
+        data().claimed.computeIfAbsent(p.getUUID(), k -> new LinkedHashMap<>()).put(claimKey(questId, team), completions);
+        if (q.repeatable()) {
+            data().claimedAt.computeIfAbsent(p.getUUID(), k -> new LinkedHashMap<>()).put(questId, now());
+        }
         data().setDirty();
         RewardGranter.grant(p, q.rewards(), "chronicles:" + questId + "#" + completions);
-        notifyChanged(teamOf(p.getUUID()), Set.of(questId));
+        notifyChanged(team, Set.of(questId));
         return ClaimResult.OK;
     }
 

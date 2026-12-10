@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.economy.reward.RewardContext;
 import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -63,6 +64,12 @@ public record RewardTableReward(String table, int rolls) implements Reward {
             long ticket = Math.floorMod(random.nextLong(), total);
             RewardGranter.grant(player, pick(t.entries(), ticket).rewards(), ctx.ref() + "/table:" + table);
         }
+    }
+
+    @Override
+    public boolean available(MinecraftServer server) {
+        RewardTable t = resolve();
+        return t != null && t.entries().stream().flatMap(e -> e.rewards().stream()).allMatch(r -> r.available(server));
     }
 
     @Override

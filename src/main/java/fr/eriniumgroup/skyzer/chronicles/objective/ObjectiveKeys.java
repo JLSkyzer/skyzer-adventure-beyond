@@ -1,0 +1,69 @@
+package fr.eriniumgroup.skyzer.chronicles.objective;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Clé stable de chaque objectif d'une quête, sous laquelle son compteur est rangé : son identifiant, ou à défaut son
+ * type et sa cible (la quantité et le libellé peuvent changer sans perdre l'avancement). Réordonner ne déplace rien.
+ */
+public final class ObjectiveKeys {
+
+    private ObjectiveKeys() {}
+
+    public static List<String> of(List<Objective> objectives) {
+        Map<String, Integer> seen = new HashMap<>();
+        List<String> out = new ArrayList<>(objectives.size());
+        for (Objective o : objectives) {
+            String key = o.id().orElseGet(() -> "@" + o.type().serializedName() + ":" + target(o));
+            int n = seen.merge(key, 1, Integer::sum);
+            out.add(n == 1 ? key : key + "~" + n);
+        }
+        return out;
+    }
+
+    /** Un objectif d'état se constate (posséder, niveau, progrès, lieu) ; les autres comptent des gestes. */
+    public static boolean isState(Objective o) {
+        return o instanceof ItemObjective item && !item.consume() || o instanceof XpLevelObjective
+                || o instanceof AdvancementObjective || o instanceof VisitBiomeObjective
+                || o instanceof VisitDimensionObjective || o instanceof VisitStructureObjective;
+    }
+
+    private static String either(Optional<?> one, Optional<?> tag) {
+        return one.map(String::valueOf).orElseGet(() -> "#" + tag.map(String::valueOf).orElse(""));
+    }
+
+    private static String target(Objective o) {
+        if (o instanceof ItemObjective i) {
+            return either(i.item(), i.tag()) + i.nbt().map(String::valueOf).orElse("") + (i.consume() ? "!" : "");
+        }
+        if (o instanceof CraftObjective c) {
+            return either(c.item(), c.tag());
+        }
+        if (o instanceof KillObjective k) {
+            return either(k.entity(), k.entityTag());
+        }
+        if (o instanceof PlaceObjective b) {
+            return either(b.block(), b.blockTag());
+        }
+        if (o instanceof BreakObjective b) {
+            return either(b.block(), b.blockTag());
+        }
+        if (o instanceof VisitBiomeObjective b) {
+            return either(b.biome(), b.biomeTag());
+        }
+        if (o instanceof VisitDimensionObjective d) {
+            return d.dimension().toString();
+        }
+        if (o instanceof VisitStructureObjective s) {
+            return either(s.structure(), s.structureTag());
+        }
+        if (o instanceof AdvancementObjective a) {
+            return a.advancement().toString();
+        }
+        return "";
+    }
+}

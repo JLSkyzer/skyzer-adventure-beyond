@@ -36,7 +36,7 @@ public final class QuestRules {
     }
 
     public static boolean shouldRestart(Quest q, QuestProgress p, long nowMs) {
-        return q.repeatable() && p.complete && nowMs >= p.lastCompletedAt + q.repeatCooldownSeconds() * 1000;
+        return q.repeatable() && p.complete && nowMs >= p.lastCompletedAt + q.effectiveCooldownSeconds() * 1000;
     }
 
     public static boolean objectivesDone(Quest q, QuestProgress p) {

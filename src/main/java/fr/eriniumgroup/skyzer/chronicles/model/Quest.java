@@ -19,6 +19,8 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
     public static final String DEFAULT_COLOR = "#1D9E75";
     public static final String DEFAULT_BORDER = "#c9850a";
     public static final long MAX_COOLDOWN = 31_536_000L;
+    /** Délai appliqué au minimum à une quête répétable : sans lui, ses récompenses seraient sans fin. */
+    public static final long MIN_REPEAT_COOLDOWN = 60L;
     public static final int MAX_OBJECTIVES = 16;
     public static final int MAX_REWARDS = 16;
 
@@ -68,6 +70,15 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
     ).apply(i, (id, title, desc, icon, s, f, objectives, rewards, revision) -> new Quest(id, title, desc, icon, s.shape(),
             s.size(), s.color(), s.borderColor(), s.x(), s.y(), f.dependencies(), f.hidden(), f.optional(), f.repeatable(),
             f.cooldown(), f.setsAct(), objectives, rewards, revision))).codec();
+
+    public long effectiveCooldownSeconds() {
+        return Math.max(MIN_REPEAT_COOLDOWN, repeatCooldownSeconds);
+    }
+
+    public Quest withObjectives(List<Objective> o) {
+        return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, dependencies,
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, o, rewards, revision);
+    }
 
     public Quest withRevision(int r) {
         return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, dependencies,

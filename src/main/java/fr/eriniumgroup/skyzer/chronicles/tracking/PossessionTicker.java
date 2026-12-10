@@ -49,6 +49,7 @@ public final class PossessionTicker {
         }
         ChroniclesService service = ChroniclesService.get(server);
         ChronicleRepository repo = ChronicleRepository.get();
+        releaseHeld(server, service, repo, team, members);
         Set<Quest> quests = new LinkedHashSet<>(repo.questsWith(ObjectiveType.ITEM));
         quests.addAll(repo.questsWith(ObjectiveType.XP_LEVEL));
         quests.addAll(repo.questsWith(ObjectiveType.ADVANCEMENT));
@@ -69,12 +70,49 @@ public final class PossessionTicker {
                     service.setProgress(team, q.id(), i, Math.max(current, best));
                 } else if (o instanceof AdvancementObjective a) {
                     Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
-                    if (advancement != null && members.stream()
-                            .anyMatch(m -> m.getAdvancements().getOrStartProgress(advancement).isDone())) {
+                    if (advancement != null && done(advancement, members)) {
                         service.setProgress(team, q.id(), i, 1);
                     }
                 }
             }
         }
+    }
+
+    private static boolean done(Advancement advancement, List<ServerPlayer> members) {
+        return members.stream().anyMatch(m -> m.getAdvancements().getOrStartProgress(advancement).isDone());
+    }
+
+    /**
+     * Les objectifs d'état d'une répétable qui ont déjà servi se libèrent dès qu'on les voit faux, quel que soit l'état
+     * de la quête (pendant le délai aussi).
+     */
+    private static void releaseHeld(MinecraftServer server, ChroniclesService service, ChronicleRepository repo, UUID team,
+                                    List<ServerPlayer> members) {
+        Set<Quest> quests = new LinkedHashSet<>();
+        for (ObjectiveType type : List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
+                ObjectiveType.VISIT_BIOME, ObjectiveType.VISIT_DIMENSION, ObjectiveType.VISIT_STRUCTURE)) {
+            repo.questsWith(type).stream().filter(Quest::repeatable).forEach(quests::add);
+        }
+        for (Quest q : quests) {
+            for (int i = 0; i < q.objectives().size(); i++) {
+                if (service.held(team, q.id(), i) && !satisfied(server, members, q.objectives().get(i))) {
+                    service.release(team, q.id(), i);
+                }
+            }
+        }
+    }
+
+    private static boolean satisfied(MinecraftServer server, List<ServerPlayer> members, Objective o) {
+        if (o instanceof ItemObjective item) {
+            return members.stream().anyMatch(m -> ItemMatch.count(m.getInventory(), item) >= item.required());
+        }
+        if (o instanceof XpLevelObjective xp) {
+            return members.stream().anyMatch(m -> m.experienceLevel >= xp.level());
+        }
+        if (o instanceof AdvancementObjective a) {
+            Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
+            return advancement == null || done(advancement, members);
+        }
+        return members.stream().anyMatch(m -> VisitTicker.matches(m, o));
     }
 }

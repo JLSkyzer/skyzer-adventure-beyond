@@ -10,10 +10,13 @@ public final class SkyzerSystemRenderer {
 
     private SkyzerSystemRenderer() {}
 
-    public static void render(GuiGraphics g, ResourceLocation system, int x, int y) {
+    public static void render(GuiGraphics g, ResourceLocation system, int width, int height) {
         if (!SkyzerDimensions.SKYZER_SYSTEM.equals(system)) {
             return;
         }
+        // Ad Astra passe la taille de l'écran, pas le centre
+        int x = width / 2;
+        int y = height / 2;
         disc(g, x, y, 14, 0x55FFB45A);
         disc(g, x, y, 10, 0xFFFFE9C4);
         orbit(g, x, y, 60, 0xFF7F77DD);

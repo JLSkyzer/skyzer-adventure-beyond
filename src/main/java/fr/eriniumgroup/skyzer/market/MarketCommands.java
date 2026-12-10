@@ -56,7 +56,8 @@ public final class MarketCommands {
         long now = src.getServer().overworld().getGameTime();
         LivingMarket m = LivingMarket.get(src.getServer());
         for (Article a : articles) {
-            String base = Money.format(a.sellPrice().getAsLong(), Locale.ENGLISH);
+            String base = Money.format(ShopService.get(src.getServer()).catalog().buyback(a).sellPrice().getAsLong(),
+                    Locale.ENGLISH);
             Component name = displayName(src, a);
             src.sendSuccess(() -> Texts.tr("market.command.article", name, base, percent(m.multiplierBp(a, now)),
                     percent(m.targetBp(a, now)), m.windowVolume(a, now),

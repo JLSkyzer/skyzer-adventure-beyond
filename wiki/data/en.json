@@ -2899,7 +2899,7 @@
             [
               "buyPrice, sellPrice",
               "cents, integers ≥ 0",
-              "Buy and sell price; absent: disabled. The buyback price cannot exceed the buy price: the editor refuses to save, and a file that does so is flagged on load (the article stays loaded: fix it, or money is endless)."
+              "Buy and sell price; absent: disabled. The buyback price cannot exceed the buy price of the same item: the editor refuses to save. A file that does so is flagged on load, and the buyback paid is capped at the lowest buy price of that item (no buy-then-resell profit; crafting into another item is not checked)."
             ],
             [
               "stock",
@@ -3557,6 +3557,14 @@
               "you": false
             }
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Which network it reads"
+        },
+        {
+          "k": "text",
+          "t": "The stock is only read on your network or your FTB team's. AE2 has no network owner, so the Watchtower looks at who placed the controllers; without a controller, who placed each block and part of the network. All of them must be you or a teammate, otherwise it stays \"OFFLINE\" (message on right click). A network placed by no known player (command, structure) is not read. Limits: this rule only guards the Watchtower (an AE2 terminal on a neighbouring cable still reads the network), and a network relayed through a storage bus counts as the relaying one."
         },
         {
           "k": "h2",

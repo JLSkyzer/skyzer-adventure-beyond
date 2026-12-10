@@ -104,6 +104,9 @@ public final class VigieBlock extends ProtectedBlock {
         } else if (!Ownership.canManage(sp, be)) {
             sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.not_owner"));
         } else {
+            if (be.stockSource().foreign()) {
+                sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.foreign_network"));
+            }
             VigieHandlers.open(sp, be);
         }
         return InteractionResult.CONSUME;

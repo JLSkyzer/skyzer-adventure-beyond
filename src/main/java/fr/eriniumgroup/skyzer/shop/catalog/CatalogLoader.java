@@ -54,17 +54,20 @@ public final class CatalogLoader {
             for (Article a : read.get()) {
                 if (ids.add(a.id())) {
                     articles.add(a);
-                    if (a.sellsAboveBuy()) {
-                        warnings.add("articles/" + file.getFileName() + " : article '" + a.id() + "' : rachat ("
-                                + a.sellPrice().getAsLong() + ") supérieur au prix d'achat (" + a.buyPrice().getAsLong()
-                                + "), argent infini");
-                    }
                 } else {
                     warnings.add("articles/" + file.getFileName() + " : article en double '" + a.id() + "', le premier est gardé");
                 }
             }
         }
-        return new LoadReport(new ShopCatalog(categories, articles), List.copyOf(warnings));
+        ShopCatalog catalog = new ShopCatalog(categories, articles);
+        for (Article a : catalog.articles()) {
+            Article paid = catalog.buyback(a);
+            if (paid != a) {
+                warnings.add("article '" + a.id() + "' : rachat (" + a.sellPrice().getAsLong()
+                        + ") supérieur au prix d'achat du même objet, plafonné à " + paid.sellPrice().getAsLong());
+            }
+        }
+        return new LoadReport(catalog, List.copyOf(warnings));
     }
 
     /** Fichiers {@code articles/*.json}, par ordre alphabétique. */

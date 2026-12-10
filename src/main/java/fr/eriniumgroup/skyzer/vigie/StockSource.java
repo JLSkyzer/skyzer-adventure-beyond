@@ -37,6 +37,11 @@ public interface StockSource {
         return false;
     }
 
+    /** Réseau actif mais d'un autre joueur : non lu, la Vigie se tient hors ligne. */
+    default boolean foreign() {
+        return false;
+    }
+
     /**
      * Décalage des lectures dans l'intervalle, ou -1 pour laisser la Vigie choisir. Les Vigies d'un même réseau
      * donnent le même : elles lisent au même tick et le réseau ne recalcule son inventaire qu'une fois.

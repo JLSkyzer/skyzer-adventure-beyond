@@ -54,8 +54,11 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 ## Décisions de Killian (2026-12-10)
 - Visuels et structures de M14, M16, M17 : **s'arrêter à chaque planche**, rien intégré avant son accord (la logique sans visuel peut avancer).
 - M13 et M15 restent coupés par défaut ; il décide de les activer après la vidéo.
-- Comptoir : refuser à l'enregistrement un prix de rachat supérieur au prix de vente.
-- Vigie : ne lit que le réseau AE2 de son propriétaire ou de son équipe.
+- Comptoir : refuser à l'enregistrement un prix de rachat supérieur au prix de vente. **Fait** : refus aussi entre articles
+  d'un même objet, et rachat plafonné au plus bas prix d'achat pour un JSON incohérent (`ShopCatalog.buyback`).
+- Vigie : ne lit que le réseau AE2 de son propriétaire ou de son équipe. **Codé** (`vigie.logic.NetworkAccess` : poseurs
+  des contrôleurs, sinon de tous les nœuds) ; javac et JUnit 533/533, `ShopGameTests` et `Ae2VigieGameTests` (dont
+  `leReseauDUnAutreNEstPasLu`) non lancés.
 
 ## Décisions de Killian (2026-12-09)
 - M3 : le mod complète `command_mapping.json` d'Erinium (nœuds `skyzer_beyond.command.<nom>`), sans toucher Erinium
@@ -118,7 +121,7 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - GameTests : 231, monde neuf : 230 verts, 1 rouge `rtparrivesurunsolsec` (instable connu, délai 1800 ticks). Sur un `run-gametest/world` non effacé, `checkoututilise…` et `etatposeapresdemarrage` échouent aussi (état persistant) : effacer le monde avant la suite.
 - Non vérifié : éclat violet inter-dimension (jamais visible à l'image), décollage du Messager (à peine visible), deux clients (non-staff simulé par `/deop`), shaders Embeddium + Oculus, pack complet.
 - Provisoire : modèles et textures du Comptoir, des terminaux et du Messager (Blockbench reporté).
-- A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Non corrigé (règle à décider).
+- A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Corrigé (décision du 2026-12-10, ci-dessus).
 
 
 ### M4 — retouches du 2026-12-10, À VÉRIFIER EN JEU puis refilmer
@@ -273,7 +276,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Trouvé par les essais : l'accueil du spawn fermait un échange en cours (corrigé).
 - Film `videos/lot4.mp4` (09:18, aucun blocage) ; relu : noms du Panthéon et texte d'un courrier illisibles, corrigés, seconde prise.
 - Non essayé : deux vrais clients, plantage réel pendant un échange, FTB Teams et FTB Chunks, pack complet, mesures de performance (hors `ACTIONLOG_LOAD` et collecte des pools : 366 ms au premier calcul, 240 ms de calcul).
-- En attente de Killian : visuels de l'Étal, du Relais, du Tableau, des plaques et de la Vigie ; la Vigie posée sur le réseau AE2 d'un autre lit son stock ; minage retiré de la « récolte » des Contrats (les cultures mûres comptent).
+- En attente de Killian : visuels de l'Étal, du Relais, du Tableau, des plaques et de la Vigie ; la Vigie sur le réseau AE2 d'un autre (réglé le 2026-12-10) ; minage retiré de la « récolte » des Contrats (les cultures mûres comptent).
 - M6 Tâches 14 et 15 : faites le 2026-12-10 (section « Avatar et cadre de profil »).
 
 ## Avatar et cadre de profil — M6 T15 et M12bis T28 (2026-12-10)

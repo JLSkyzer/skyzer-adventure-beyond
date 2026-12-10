@@ -41,7 +41,12 @@ final class Ae2StockSource implements StockSource {
 
     @Override
     public boolean online() {
-        return link.node().isActive();
+        return link.node().isActive() && link.readable();
+    }
+
+    @Override
+    public boolean foreign() {
+        return link.node().isActive() && !link.readable();
     }
 
     @Override
@@ -60,7 +65,7 @@ final class Ae2StockSource implements StockSource {
     public long count(WatchedItem w) {
         IGrid grid = link.grid();
         Item item = ForgeRegistries.ITEMS.getValue(w.item());
-        if (grid == null || item == null || item == Items.AIR) {
+        if (grid == null || item == null || item == Items.AIR || !link.readable()) {
             return 0;
         }
         KeyCounter inventory = grid.getStorageService().getCachedInventory();
@@ -85,7 +90,7 @@ final class Ae2StockSource implements StockSource {
     @Override
     public List<StockEntry> contents(String filter, int page, int pageSize) {
         IGrid grid = link.grid();
-        if (grid == null) {
+        if (grid == null || !link.readable()) {
             return List.of();
         }
         long now = System.currentTimeMillis();

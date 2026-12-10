@@ -27,6 +27,16 @@ public final class Buyback {
     }
 
     /**
+     * L'article de rachat {@code buyback} peut-il reprendre ce que vend {@code sold} ? Même objet et NBT compatible ;
+     * les dégâts ne sont pas regardés (le plafond du rachat préfère être trop strict).
+     */
+    public static boolean takesGoodsOf(Article buyback, Article sold) {
+        return buyback.item().equals(sold.item())
+                && (buyback.match() == ItemMatch.ID
+                || Objects.equals(stripped(buyback, sold.nbt().orElse(null)), stripped(buyback, buyback.nbt().orElse(null))));
+    }
+
+    /**
      * NBT égaux, absent = absent. Les marques que les drapeaux de l'article autorisent (dégâts, enchantements) et le coût
      * de réparation, artefact de l'enclume, ne comptent pas.
      */

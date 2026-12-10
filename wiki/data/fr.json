@@ -2899,7 +2899,7 @@
             [
               "buyPrice, sellPrice",
               "centimes, entiers ≥ 0",
-              "Prix d'achat et de rachat ; absent : désactivé. Le rachat ne peut pas dépasser le prix d'achat : l'éditeur refuse l'enregistrement, et un fichier qui le fait est signalé au chargement (l'article reste chargé : corrige-le, sinon c'est de l'argent infini)."
+              "Prix d'achat et de rachat ; absent : désactivé. Le rachat ne peut pas dépasser le prix d'achat du même objet : l'éditeur refuse l'enregistrement. Un fichier qui le fait est signalé au chargement, et le rachat payé est plafonné au plus bas prix d'achat de cet objet (aucun achat puis revente à profit ; la fabrication d'un autre objet n'est pas contrôlée)."
             ],
             [
               "stock",
@@ -3557,6 +3557,14 @@
               "you": false
             }
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Quel réseau elle lit"
+        },
+        {
+          "k": "text",
+          "t": "Le stock n'est lu que sur ton réseau ou celui de ton équipe FTB. AE2 n'a pas de propriétaire de réseau, la Vigie regarde donc qui a posé les contrôleurs ; sans contrôleur, qui a posé chaque bloc et pièce du réseau. Tous doivent être toi ou un coéquipier, sinon elle reste « HORS LIGNE » (message au clic droit). Un réseau posé sans joueur connu (commande, structure) n'est pas lu. Limites : cette règle ne protège que de la Vigie (un terminal AE2 branché sur un câble voisin lit toujours le réseau), et un réseau relayé par un bus de stockage compte comme celui du relais."
         },
         {
           "k": "h2",

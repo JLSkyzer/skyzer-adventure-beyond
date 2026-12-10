@@ -86,6 +86,11 @@ public record Article(String id, ResourceLocation item, Optional<CompoundTag> nb
     }
 
     /** Rachat plus cher que l'achat : acheter puis revendre en boucle crée de l'argent sans fin. */
+    public Article withSellPrice(long cents) {
+        return new Article(id, item, nbt, match, buyPrice, OptionalLong.of(cents), stock, dailyLimit, reputation, category,
+                order, name, description, acceptDamaged, acceptEnchanted, market);
+    }
+
     public boolean sellsAboveBuy() {
         return buyPrice.isPresent() && sellPrice.isPresent() && sellPrice.getAsLong() > buyPrice.getAsLong();
     }

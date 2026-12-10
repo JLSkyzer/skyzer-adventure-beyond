@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.shop.catalog;
 
+import fr.eriniumgroup.skyzer.shop.Buyback;
 import fr.eriniumgroup.skyzer.shop.Trend;
 import net.minecraft.resources.ResourceLocation;
 
@@ -26,6 +27,7 @@ public final class ShopCatalog {
     private final Map<String, Article> byId;
     private final List<Article> articles;
     private final Map<ResourceLocation, List<Article>> sellableByItem;
+    private final Map<ResourceLocation, List<Article>> buyableByItem;
     private final int pageSize;
 
     public ShopCatalog(List<Category> categories, List<Article> articles) {
@@ -43,6 +45,8 @@ public final class ShopCatalog {
         this.byId = Map.copyOf(map);
         this.articles = List.copyOf(map.values());
         this.sellableByItem = this.articles.stream().filter(Article::sellable)
+                .collect(Collectors.groupingBy(Article::item));
+        this.buyableByItem = this.articles.stream().filter(Article::buyable)
                 .collect(Collectors.groupingBy(Article::item));
         this.pageSize = Math.max(1, pageSize);
     }
@@ -62,6 +66,41 @@ public final class ShopCatalog {
     /** Articles rachetables de cet objet, dans l'ordre du catalogue (index construit au chargement). */
     public List<Article> sellable(ResourceLocation item) {
         return sellableByItem.getOrDefault(item, List.of());
+    }
+
+    /**
+     * L'article tel que le Comptoir le rachète : son prix de rachat est plafonné au plus bas prix d'achat de tout article
+     * (lui compris) dont il reprendrait la marchandise. Un catalogue incohérent ne permet donc pas d'acheter puis revendre
+     * à profit. Rend {@code a} lui-même quand rien n'est à plafonner.
+     */
+    public Article buyback(Article a) {
+        if (!a.sellable()) {
+            return a;
+        }
+        long cap = a.buyPrice().orElse(Long.MAX_VALUE);
+        for (Article sold : buyableByItem.getOrDefault(a.item(), List.of())) {
+            if (!sold.id().equals(a.id()) && Buyback.takesGoodsOf(a, sold)) {
+                cap = Math.min(cap, sold.buyPrice().getAsLong());
+            }
+        }
+        return a.sellPrice().getAsLong() > cap ? a.withSellPrice(cap) : a;
+    }
+
+    /**
+     * Enregistrer {@code candidate} (à la place de l'article de même id) créerait-il un achat puis revente à profit,
+     * avec lui-même ou avec un autre article du même objet ?
+     */
+    public boolean wouldProfit(Article candidate) {
+        if (candidate.sellsAboveBuy()) {
+            return true;
+        }
+        return articles.stream().filter(o -> !o.id().equals(candidate.id()))
+                .anyMatch(o -> profits(o, candidate) || profits(candidate, o));
+    }
+
+    private static boolean profits(Article bought, Article sold) {
+        return bought.buyable() && sold.sellable() && sold.sellPrice().getAsLong() > bought.buyPrice().getAsLong()
+                && Buyback.takesGoodsOf(sold, bought);
     }
 
     public Optional<Article> article(String id) {

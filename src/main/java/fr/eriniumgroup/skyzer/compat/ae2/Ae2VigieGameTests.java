@@ -6,6 +6,8 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.MEStorage;
 import appeng.blockentity.storage.ChestBlockEntity;
+import appeng.me.helpers.IGridConnectedBlockEntity;
+import com.mojang.authlib.GameProfile;
 import fr.eriniumgroup.skyzer.vigie.VigieBlockEntity;
 import fr.eriniumgroup.skyzer.vigie.VigieContent;
 import fr.eriniumgroup.skyzer.vigie.logic.Combinator;
@@ -21,11 +23,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Vigie sur un vrai réseau AE2 ad hoc : cellule d'énergie créative, ME Chest avec une cellule 1k, Vigie. Enregistrés
@@ -43,15 +48,37 @@ public final class Ae2VigieGameTests {
 
     private Ae2VigieGameTests() {}
 
+    private static final UUID OWNER = UUID.nameUUIDFromBytes("vigie_proprietaire".getBytes());
+    private static final UUID STRANGER = UUID.nameUUIDFromBytes("vigie_etranger".getBytes());
+
+    private static FakePlayer player(GameTestHelper h, UUID id, String name) {
+        return FakePlayerFactory.get(h.getLevel(), new GameProfile(id, name));
+    }
+
+    private static void own(GameTestHelper h, BlockPos pos, UUID owner) {
+        ((IGridConnectedBlockEntity) h.getBlockEntity(pos)).getMainNode().setOwningPlayer(player(h, owner, "skz_ae2"));
+    }
+
     private static VigieBlockEntity build(GameTestHelper h, boolean powered) {
+        return build(h, powered, OWNER);
+    }
+
+    /** {@code networkOwner} pose l'énergie et le ME Chest ; la Vigie est à {@link #OWNER}. */
+    private static VigieBlockEntity build(GameTestHelper h, boolean powered, UUID networkOwner) {
         if (powered) {
             h.setBlock(ENERGY, ForgeRegistries.BLOCKS.getValue(new ResourceLocation("ae2", "creative_energy_cell")));
         }
         h.setBlock(CHEST, ForgeRegistries.BLOCKS.getValue(new ResourceLocation("ae2", "chest")));
         ((ChestBlockEntity) h.getBlockEntity(CHEST)).setCell(
                 new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("ae2", "item_storage_cell_1k"))));
+        if (powered) {
+            own(h, ENERGY, networkOwner);
+        }
+        own(h, CHEST, networkOwner);
         h.setBlock(WATCHER, VigieContent.STOCK_WATCHER.get());
-        return (VigieBlockEntity) h.getBlockEntity(WATCHER);
+        VigieBlockEntity be = (VigieBlockEntity) h.getBlockEntity(WATCHER);
+        be.setOwner(player(h, OWNER, "skz_vigie"));
+        return be;
     }
 
     private static Ae2GridLink link(VigieBlockEntity be) {
@@ -133,6 +160,19 @@ public final class Ae2VigieGameTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    @GameTest(templateNamespace = NS, template = TEMPLATE, batch = "vigie_ae2_etranger", timeoutTicks = 200)
+    public static void leReseauDUnAutreNEstPasLu(GameTestHelper h) {
+        VigieBlockEntity be = build(h, true, STRANGER);
+        be.applySettings(new VigieSettings(List.of(new Condition(iron(false), Comparison.GE, 0)),
+                Combinator.AND, OutputMode.BINARY, Optional.empty(), 0, 1000, 20));
+        h.runAfterDelay(100, () -> {
+            if (!be.stockSource().foreign() || be.online() || be.signal() != 0) {
+                h.fail("réseau étranger lu : en ligne " + be.online() + ", signal " + be.signal());
+            }
+            h.succeed();
+        });
     }
 
     @GameTest(templateNamespace = NS, template = TEMPLATE, batch = "vigie_ae2_sans_energie", timeoutTicks = 200)

@@ -148,7 +148,7 @@ public final class ShopService {
     }
 
     public long buybackUnitPrice(Article a, long nowTick) {
-        return a.sellable() ? pricer.quote(a, 1, nowTick) : 0;
+        return a.sellable() ? pricer.quote(catalog.buyback(a), 1, nowTick) : 0;
     }
 
     public Trend trend(Article a, long nowTick) {
@@ -442,9 +442,11 @@ public final class ShopService {
         long credited = 0;
         List<OrderLine> sold = new ArrayList<>();
         for (Map.Entry<String, Integer> e : counts.entrySet()) {
-            Article a = articles.get(e.getKey());
+            Article listed = articles.get(e.getKey());
+            Article a = catalog.buyback(listed);
             long cents = pricer.quote(a, e.getValue(), nowTick);
-            if (cents < 0 || cents > Money.MAX_CENTS - credited) {
+            // plafonné à rien (objet vendu gratuitement) : le joueur garde ses objets
+            if (cents < 0 || cents > Money.MAX_CENTS - credited || (cents == 0 && a != listed)) {
                 rejected.addAll(stacks.get(e.getKey()));
                 continue;
             }
@@ -464,7 +466,7 @@ public final class ShopService {
             }
         }
         for (OrderLine l : sold) {
-            pricer.commit(articles.get(l.articleId()), l.count(), nowTick);
+            pricer.commit(catalog.buyback(articles.get(l.articleId())), l.count(), nowTick);
         }
         ledger().addOrder(seller, new OrderRecord(id, System.currentTimeMillis(), channel, true, sold, credited, 0,
                 OrderStatus.SOLD), ShopConfig.ordersHistory());

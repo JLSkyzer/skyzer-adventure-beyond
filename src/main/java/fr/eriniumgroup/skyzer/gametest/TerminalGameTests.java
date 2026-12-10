@@ -291,7 +291,7 @@ public final class TerminalGameTests {
             TerminalMenu own = new TerminalMenu(2, p.getInventory(), abs, true, true, null);
             need(h, pub.zones().stream().noneMatch(z -> z.id().equals("buffer")), "un terminal public n'a pas de zone de tampon");
             need(h, own.zones().stream().anyMatch(z -> z.id().equals("buffer")), "un terminal à propriétaire a sa zone de tampon");
-            need(h, pub.slots.size() == 36 && own.slots.size() == 36 + 18, "36 cases sans tampon, 54 avec");
+            need(h, pub.slots.size() == 36 && own.slots.size() == 36 + 18 + 4, "36 cases sans tampon, 58 avec (tampon et améliorations)");
             h.succeed();
         } finally {
             if (p != null) {

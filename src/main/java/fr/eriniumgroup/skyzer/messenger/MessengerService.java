@@ -230,7 +230,8 @@ public final class MessengerService extends SavedData {
         }
         Waypoint to = wp(c.get());
         double distance = FlightMath.distance(from, scaleOf(from.dim()), to, scaleOf(to.dim()));
-        long interDim = from.dim().equals(to.dim()) ? 0 : st.interDim().resolve(from.dim(), to.dim()).extraCents();
+        long interDim = from.dim().equals(to.dim()) ? 0
+                : st.interDim().resolve(from.dim(), to.dim()).extraCents() * caps(terminalId).interDimPercent() / 100;
         return FlightMath.shippingFee(distance, st.feeFixedCents(), st.feeCentsPer100Blocks(), interDim);
     }
 

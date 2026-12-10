@@ -4,6 +4,8 @@ import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.messenger.TerminalBuffer;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
 import fr.eriniumgroup.skyzer.messenger.TerminalRef;
+import fr.eriniumgroup.skyzer.messenger.TerminalCaps;
+import fr.eriniumgroup.skyzer.messenger.upgrade.MessengerUpgrades;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -25,6 +27,7 @@ import java.util.UUID;
 public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity implements TerminalBuffer {
 
     public static final int BUFFER_SLOTS = 18;
+    public static final int UPGRADE_SLOTS = 4;
 
     private UUID terminalId;
     private boolean publicFlag;
@@ -37,6 +40,19 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return acceptsFromPlayer(stack);
+        }
+    };
+
+    private final ItemStackHandler upgrades = new ItemStackHandler(UPGRADE_SLOTS) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+            pushCaps();
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return MessengerUpgrades.effectOf(stack).isPresent();
         }
     };
 
@@ -60,6 +76,21 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
 
     public ItemStackHandler buffer() {
         return buffer;
+    }
+
+    public ItemStackHandler upgrades() {
+        return upgrades;
+    }
+
+    /** Reporte l'effet des améliorations sur le service ; sans effet si rien n'a changé. */
+    public void pushCaps() {
+        if (level instanceof ServerLevel sl && sl.getServer().isSameThread() && !isRemoved()) {
+            MessengerService svc = MessengerService.get(sl.getServer());
+            TerminalCaps next = MessengerUpgrades.capsFor(upgrades);
+            if (!next.equals(svc.caps(terminalId()))) {
+                svc.setCaps(terminalId(), next);
+            }
+        }
     }
 
     /** Sans propriétaire : utilisable par tous (terminal de commande seulement). */
@@ -112,6 +143,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             if (!isRemoved()) {
                 MessengerService.get(sl.getServer()).registerTerminal(
                         new TerminalRef(terminalId(), GlobalPos.of(sl.dimension(), worldPosition), owner(), kind()));
+                pushCaps();
             }
         };
         if (sl.getServer().isSameThread()) {
@@ -142,6 +174,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             tag.putBoolean("Public", true);
         }
         tag.put("Buffer", buffer.serializeNBT());
+        tag.put("Upgrades", upgrades.serializeNBT());
     }
 
     @Override
@@ -154,6 +187,9 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         publicFlag = tag.getBoolean("Public");
         if (tag.contains("Buffer")) {
             buffer.deserializeNBT(tag.getCompound("Buffer"));
+        }
+        if (tag.contains("Upgrades")) {
+            upgrades.deserializeNBT(tag.getCompound("Upgrades"));
         }
         // Objet posé : l'entité est créée (et inscrite sous un identifiant neuf) avant que le NBT de l'objet ne soit lu.
         if (level instanceof ServerLevel sl && before != null && !before.equals(terminalId)) {

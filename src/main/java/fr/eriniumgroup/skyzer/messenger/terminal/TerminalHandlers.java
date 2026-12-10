@@ -122,8 +122,14 @@ public final class TerminalHandlers {
         String screen = shipping ? SHIPPING : ORDER;
         JsonObject init = shipping ? shipStateFor(p, be, null, false) : listStateFor(p, be, new JsonObject());
         Component title = Component.translatable(shipping ? "block.skyzer_beyond.shipping_terminal" : "block.skyzer_beyond.terminal_commande");
-        WebNet.openMenu(p, new SimpleMenuProvider((id, inv, pl) -> new TerminalMenu(id, inv, pos, shipping, buffer,
-                buffer ? be.buffer() : null), title), buf -> {
+        WebNet.openMenu(p, new SimpleMenuProvider((id, inv, pl) -> {
+            TerminalMenu menu = new TerminalMenu(id, inv, pos, shipping, buffer, buffer ? be.buffer() : null,
+                    buffer ? be.upgrades() : null);
+            if (buffer) {
+                menu.onUpgradeSync(be::pushCaps);
+            }
+            return menu;
+        }, title), buf -> {
             buf.writeBlockPos(pos);
             buf.writeBoolean(shipping);
             buf.writeBoolean(buffer);

@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -85,13 +86,18 @@ public abstract class AbstractTerminalBlock extends ProtectedBlock {
     @Override
     protected void onDismantle(ServerLevel l, BlockPos pos, OwnedBlockEntity be, ServerPlayer by) {
         if (be instanceof AbstractTerminalBlockEntity t) {
-            for (int i = 0; i < t.buffer().getSlots(); i++) {
-                ItemStack st = t.buffer().getStackInSlot(i);
-                if (!st.isEmpty()) {
-                    t.buffer().setStackInSlot(i, ItemStack.EMPTY);
-                    if (!by.getInventory().add(st)) {
-                        by.drop(st, false);
-                    }
+            giveBack(t.buffer(), by);
+            giveBack(t.upgrades(), by);
+        }
+    }
+
+    private static void giveBack(ItemStackHandler h, ServerPlayer by) {
+        for (int i = 0; i < h.getSlots(); i++) {
+            ItemStack st = h.getStackInSlot(i);
+            if (!st.isEmpty()) {
+                h.setStackInSlot(i, ItemStack.EMPTY);
+                if (!by.getInventory().add(st)) {
+                    by.drop(st, false);
                 }
             }
         }

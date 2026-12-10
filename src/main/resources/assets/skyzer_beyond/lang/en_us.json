@@ -528,5 +528,17 @@
   "skyzer_beyond.shop.editor.market_floor": "Floor %",
   "skyzer_beyond.shop.editor.market_disabled": "Fixed price",
   "skyzer_beyond.shop.editor.market_off": "Buyback market",
-  "skyzer_beyond.shop.editor.market_hint": "Empty fields use the server settings."
+  "skyzer_beyond.shop.editor.market_hint": "Empty fields use the server settings.",
+  "item.skyzer_beyond.messenger_speed_upgrade_1": "Messenger Speed Upgrade I",
+  "item.skyzer_beyond.messenger_speed_upgrade_2": "Messenger Speed Upgrade II",
+  "item.skyzer_beyond.messenger_speed_upgrade_3": "Messenger Speed Upgrade III",
+  "item.skyzer_beyond.messenger_cargo_upgrade_1": "Messenger Cargo Upgrade I",
+  "item.skyzer_beyond.messenger_cargo_upgrade_2": "Messenger Cargo Upgrade II",
+  "item.skyzer_beyond.messenger_cargo_upgrade_3": "Messenger Cargo Upgrade III",
+  "item.skyzer_beyond.messenger_swarm_upgrade": "Messenger Swarm Upgrade",
+  "item.skyzer_beyond.messenger_dimensional_jump_upgrade": "Dimensional Jump Upgrade",
+  "skyzer_beyond.messenger.upgrade.speed": "Faster Messengers (highest tier only).",
+  "skyzer_beyond.messenger.upgrade.cargo": "More stacks per trip (highest tier only).",
+  "skyzer_beyond.messenger.upgrade.swarm": "One more Messenger per upgrade.",
+  "skyzer_beyond.messenger.upgrade.dim_jump": "Shortens and cheapens flights between dimensions."
 }

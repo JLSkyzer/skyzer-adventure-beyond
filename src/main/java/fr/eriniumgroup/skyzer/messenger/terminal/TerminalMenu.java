@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.messenger.terminal;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.messenger.MessengerContent;
+import fr.eriniumgroup.skyzer.messenger.upgrade.MessengerUpgrades;
 import fr.eriniumgroup.skyzer.web.HybridMenu;
 import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.core.BlockPos;
@@ -37,9 +38,17 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
     private final boolean shipping;
     private final boolean hasBuffer;
     private final int bufferSlots;
+    private final int upgradeStart;
+    private Runnable upgradeSync = () -> {};
 
     /** @param buffer le tampon du terminal côté serveur ; {@code null} côté client (cases fictives synchronisées). */
     public TerminalMenu(int id, Inventory inv, BlockPos pos, boolean shipping, boolean hasBuffer, @Nullable IItemHandler buffer) {
+        this(id, inv, pos, shipping, hasBuffer, buffer, null);
+    }
+
+    /** @param upgrades les cases d'amélioration côté serveur ; absentes d'un terminal sans tampon. */
+    public TerminalMenu(int id, Inventory inv, BlockPos pos, boolean shipping, boolean hasBuffer, @Nullable IItemHandler buffer,
+                        @Nullable IItemHandler upgrades) {
         super(MessengerContent.TERMINAL_MENU.get(), id);
         this.pos = pos;
         this.shipping = shipping;
@@ -66,6 +75,36 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
         for (int c = 0; c < 9; c++) {
             addSlot(new Slot(inv, c, 8 + c * 18, 142));
         }
+        // Après l'inventaire : les index du tampon et de l'inventaire ne changent pas.
+        this.upgradeStart = slots.size();
+        if (hasBuffer) {
+            IItemHandler u = upgrades != null ? upgrades : new ItemStackHandler(AbstractTerminalBlockEntity.UPGRADE_SLOTS) {
+                @Override
+                public boolean isItemValid(int slot, ItemStack stack) {
+                    return MessengerUpgrades.effectOf(stack).isPresent();
+                }
+            };
+            for (int i = 0; i < AbstractTerminalBlockEntity.UPGRADE_SLOTS; i++) {
+                addSlot(new SlotItemHandler(u, i, 98 + i * 18, 64));
+            }
+        }
+    }
+
+    /** Appelé côté serveur à chaque synchronisation : une pile agrandie en place ne prévient pas son inventaire. */
+    public void onUpgradeSync(Runnable r) {
+        this.upgradeSync = r;
+    }
+
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        upgradeSync.run();
+    }
+
+    @Override
+    public void removed(Player p) {
+        super.removed(p);
+        upgradeSync.run();
     }
 
     public BlockPos pos() {
@@ -105,6 +144,7 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
         List<WebSlotZone> z = new ArrayList<>();
         if (hasBuffer) {
             z.add(new WebSlotZone("buffer", 7, 24, 9, 2));
+            z.add(new WebSlotZone("upgrades", 97, 63, 4, 1));
         }
         z.add(new WebSlotZone("inventory", 7, 83, 9, 3));
         z.add(new WebSlotZone("hotbar", 7, 141, 9, 1));
@@ -120,8 +160,11 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
         ItemStack s = slot.getItem();
         ItemStack ret = s.copy();
         boolean moved;
-        if (index < bufferSlots) {
-            moved = moveItemStackTo(s, bufferSlots, slots.size(), true);
+        if (index < bufferSlots || index >= upgradeStart) {
+            moved = moveItemStackTo(s, bufferSlots, upgradeStart, true);
+        } else if (upgradeStart < slots.size() && MessengerUpgrades.effectOf(s).isPresent()
+                && moveItemStackTo(s, upgradeStart, slots.size(), false)) {
+            moved = true;
         } else {
             moved = bufferSlots > 0 && moveItemStackTo(s, 0, bufferSlots, false);
         }

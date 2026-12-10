@@ -29,10 +29,12 @@ public final class MessengerSetup {
         declareScreens();
         fr.eriniumgroup.skyzer.messenger.net.MessengerNet.init();
         TerminalHandlers.register();
+        fr.eriniumgroup.skyzer.messenger.upgrade.UpgradeContent.init();
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
                 e.accept(MessengerContent.ORDER_TERMINAL_ITEM.get());
                 e.accept(MessengerContent.SHIPPING_TERMINAL_ITEM.get());
+                fr.eriniumgroup.skyzer.messenger.upgrade.UpgradeContent.all().forEach(u -> e.accept(u.get()));
             }
         });
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,

@@ -528,5 +528,17 @@
   "skyzer_beyond.shop.editor.market_floor": "Plancher %",
   "skyzer_beyond.shop.editor.market_disabled": "Prix fixe",
   "skyzer_beyond.shop.editor.market_off": "Marché du rachat",
-  "skyzer_beyond.shop.editor.market_hint": "Champs vides : réglages du serveur."
+  "skyzer_beyond.shop.editor.market_hint": "Champs vides : réglages du serveur.",
+  "item.skyzer_beyond.messenger_speed_upgrade_1": "Amélioration Vitesse I",
+  "item.skyzer_beyond.messenger_speed_upgrade_2": "Amélioration Vitesse II",
+  "item.skyzer_beyond.messenger_speed_upgrade_3": "Amélioration Vitesse III",
+  "item.skyzer_beyond.messenger_cargo_upgrade_1": "Amélioration Soute I",
+  "item.skyzer_beyond.messenger_cargo_upgrade_2": "Amélioration Soute II",
+  "item.skyzer_beyond.messenger_cargo_upgrade_3": "Amélioration Soute III",
+  "item.skyzer_beyond.messenger_swarm_upgrade": "Amélioration Essaim",
+  "item.skyzer_beyond.messenger_dimensional_jump_upgrade": "Amélioration Saut dimensionnel",
+  "skyzer_beyond.messenger.upgrade.speed": "Messagers plus rapides (seul le plus haut palier compte).",
+  "skyzer_beyond.messenger.upgrade.cargo": "Plus de piles par voyage (seul le plus haut palier compte).",
+  "skyzer_beyond.messenger.upgrade.swarm": "Un Messager de plus par amélioration.",
+  "skyzer_beyond.messenger.upgrade.dim_jump": "Raccourcit les vols entre dimensions et en baisse le port."
 }

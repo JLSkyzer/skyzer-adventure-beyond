@@ -9,7 +9,9 @@ public final class MessengerConfig {
     public static ForgeConfigSpec.BooleanValue ENABLED;
     public static ForgeConfigSpec.DoubleValue SPEED;
     public static ForgeConfigSpec.IntValue MAX_LEG_SECONDS, INTERDIM_EXTRA_SECONDS, BASE_CARGO_STACKS, MAX_QUEUE,
-            STEP_INTERVAL, TRACK_RADIUS;
+            STEP_INTERVAL, TRACK_RADIUS, SWARM_MAX, DIM_JUMP_PERCENT;
+    public static ForgeConfigSpec.ConfigValue<List<? extends Double>> SPEED_MULTIPLIERS;
+    public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> CARGO_STACKS;
     public static ForgeConfigSpec.LongValue FEE_FIXED, FEE_PER_100, INTERDIM_FEE;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> INTERDIM_PAIRS;
 
@@ -38,6 +40,14 @@ public final class MessengerConfig {
         STEP_INTERVAL = b.comment("Intervalle de simulation des vols, en ticks.").defineInRange("stepIntervalTicks", 20, 5, 200);
         TRACK_RADIUS = b.comment("Rayon (blocs) autour d'un joueur dans lequel les trajectoires lui sont envoyees pour l'affichage.")
                 .defineInRange("trackRadiusBlocks", 160, 32, 1024);
+        SPEED_MULTIPLIERS = b.comment("Multiplicateur de vitesse des ameliorations Vitesse, paliers 1 a 3.")
+                .defineList("speedMultipliers", List.of(1.5, 2.0, 3.0), o -> o instanceof Double d && d > 0);
+        CARGO_STACKS = b.comment("Piles par voyage des ameliorations Soute, paliers 1 a 3.")
+                .defineList("cargoStacks", List.of(18, 27, 36), o -> o instanceof Integer i && i >= 1);
+        SWARM_MAX = b.comment("Nombre maximal de Messagers d'un terminal avec les ameliorations Essaim.")
+                .defineInRange("swarmMaxMessengers", 4, 1, 16);
+        DIM_JUMP_PERCENT = b.comment("Part de la penalite inter-dimension conservee avec le Saut dimensionnel, en pourcent.")
+                .defineInRange("dimJumpPercent", 50, 0, 100);
         b.pop();
     }
 
@@ -135,6 +145,48 @@ public final class MessengerConfig {
             return TRACK_RADIUS.get();
         } catch (RuntimeException e) {
             return 160;
+        }
+    }
+
+    public static double[] speedMultipliers() {
+        double[] out = {1.5, 2.0, 3.0};
+        try {
+            List<? extends Number> l = SPEED_MULTIPLIERS.get();
+            for (int i = 0; i < Math.min(3, l.size()); i++) {
+                out[i] = l.get(i).doubleValue();
+            }
+        } catch (RuntimeException e) {
+            return out;
+        }
+        return out;
+    }
+
+    public static int[] cargoStacks() {
+        int[] out = {18, 27, 36};
+        try {
+            List<? extends Number> l = CARGO_STACKS.get();
+            for (int i = 0; i < Math.min(3, l.size()); i++) {
+                out[i] = l.get(i).intValue();
+            }
+        } catch (RuntimeException e) {
+            return out;
+        }
+        return out;
+    }
+
+    public static int swarmMaxMessengers() {
+        try {
+            return SWARM_MAX.get();
+        } catch (RuntimeException e) {
+            return 4;
+        }
+    }
+
+    public static int dimJumpPercent() {
+        try {
+            return DIM_JUMP_PERCENT.get();
+        } catch (RuntimeException e) {
+            return 50;
         }
     }
 }

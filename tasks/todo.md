@@ -46,12 +46,14 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
 - [x] 16. M13 Ressources, Ruines, Sentinelles (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : génération en vrai relief.
 - [x] 17. M15 Gardiens, Fusion, reliques (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : difficulté réelle des combats.
-- [ ] 18. M14 Faune, montures, mini-boss : code, modèles et GameTests écrits (non lancés), rien vu en jeu, coupé (fauna.enabled).
-- [ ] 19. M16 Espace : code, données, visuels validés et 4 structures intégrés, JUnit et GameTests écrits, coupé (space.enabled) ; GameTests non lancés, rien vu en jeu.
-- [ ] 20. M17 Cité Figée : code et planches faits, planches validées (intégration en cours), rien vu en jeu, coupé (city.enabled).
+- [ ] 18. M14 Faune, montures, mini-boss : code, visuels validés, GameTests verts (535/535, 2026-12-10), rien vu en jeu, coupé (fauna.enabled).
+- [ ] 19. M16 Espace : code, visuels validés, 4 structures, GameTests verts (535/535), rien vu en jeu, coupé (space.enabled).
+- [ ] 20. M17 Cité Figée : code, visuels validés et intégrés, GameTests verts (535/535), rien vu en jeu, coupé (city.enabled).
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-10)
+- Musique de la taverne : les 7 morceaux CC0 proposés sont retenus. **Intégrés**, jamais entendus en jeu.
+- Activation des jalons M13 à M17 : il décidera quand ils seront annoncés prêts.
 - Visuels et structures de M14, M16, M17 : **s'arrêter à chaque planche**, rien intégré avant son accord (la logique sans visuel peut avancer).
 - M13 et M15 restent coupés par défaut ; il décide de les activer après la vidéo.
 - Comptoir : refuser à l'enregistrement un prix de rachat supérieur au prix de vente. **Fait** : refus aussi entre articles

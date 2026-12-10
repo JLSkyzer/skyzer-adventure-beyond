@@ -286,6 +286,6 @@ final class Lot8Server {
         }
         LOG.info("[film] météorite en {}", trouve);
         Vec3 cible = Vec3.atCenterOf(trouve);
-        FilmWorld.camera(dev, level, cible.add(6, 6, 6), cible);
+        FilmWorld.camera(dev, level, cible.add(1.5, 9, 1.5), cible); // presque à la verticale : le bord du cratère cachait la Fusionite
     }
 }

@@ -30,7 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Socle à Sève. {@code code=0} : un cristal de Sève l'active. {@code code=1..6} : seuls les trois leviers posés sur ses
+ * Socle à Sève. {@code code=0} : un cristal de Sève ou un signal de redstone (front montant) l'active. {@code code=1..6} : seuls les trois leviers posés sur ses
  * côtés, tirés dans l'ordre, l'activent. Chargé, il ouvre les portes à portée et émet un signal pendant 200 ticks.
  */
 public final class SapSocketBlock extends BaseEntityBlock {
@@ -103,7 +103,14 @@ public final class SapSocketBlock extends BaseEntityBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         int code = state.getValue(CODE);
-        if (level.isClientSide || code == 0 || !(level.getBlockEntity(pos) instanceof SapSocketBlockEntity be)) {
+        if (level.isClientSide || !(level.getBlockEntity(pos) instanceof SapSocketBlockEntity be)) {
+            return;
+        }
+        if (code == 0) {
+            // front montant seulement : un fil alimenté par le socle lui-même ne le recharge pas en boucle
+            if (be.risingEdge(level.hasNeighborSignal(pos)) && !state.getValue(CHARGED)) {
+                charge(level, pos, state);
+            }
             return;
         }
         Direction facing = state.getValue(FACING);

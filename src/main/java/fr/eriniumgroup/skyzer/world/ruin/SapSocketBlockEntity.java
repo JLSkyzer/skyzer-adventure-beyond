@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class SapSocketBlockEntity extends BlockEntity {
 
     private LeverSequence.State state = LeverSequence.State.IDLE;
+    private boolean signal;
 
     public SapSocketBlockEntity(BlockPos pos, BlockState block) {
         super(RuinContent.SAP_SOCKET_BE.get(), pos, block);
@@ -24,16 +25,28 @@ public final class SapSocketBlockEntity extends BlockEntity {
         return step.solved();
     }
 
+    /** @return vrai quand le signal passe d'absent à présent */
+    boolean risingEdge(boolean now) {
+        boolean rising = now && !signal;
+        if (now != signal) {
+            signal = now;
+            setChanged();
+        }
+        return rising;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putInt("Pressed", state.pressed());
         tag.putInt("Progress", state.progress());
+        tag.putBoolean("Signal", signal);
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         state = new LeverSequence.State(tag.getInt("Pressed"), tag.getInt("Progress"));
+        signal = tag.getBoolean("Signal");
     }
 }

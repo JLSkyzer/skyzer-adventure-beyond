@@ -23,8 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /**
- * Porte à Sève : s'ouvre tant qu'un socle à portée est chargé ou qu'elle reçoit un signal. Posée par un {@code .schem}
- * ({@code natural=true}), elle est incassable ; posée par un joueur, elle se casse normalement.
+ * Porte à Sève : s'ouvre tant qu'un socle à portée est chargé. Posée par un joueur ({@code natural=false}), elle se
+ * casse normalement et s'ouvre aussi sur un signal de redstone. Posée par un {@code .schem} ({@code natural=true}), elle
+ * est incassable et ignore la redstone : un levier collé contre elle contournerait l'énigme.
  */
 public final class SapDoorBlock extends Block {
 
@@ -88,7 +89,7 @@ public final class SapDoorBlock extends Block {
         if (level.isClientSide) {
             return;
         }
-        if (level.hasNeighborSignal(pos)) {
+        if (!state.getValue(NATURAL) && level.hasNeighborSignal(pos)) {
             if (!state.getValue(OPEN)) {
                 SapDoorNetwork.setOpen(level, SapDoorNetwork.group(level, pos), true);
             }

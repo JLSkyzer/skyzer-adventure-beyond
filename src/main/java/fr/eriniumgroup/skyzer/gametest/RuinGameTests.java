@@ -139,6 +139,19 @@ public final class RuinGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty3x3x3")
+    public static void redstoneNOuvrePasUnePorteNaturelle(GameTestHelper h) {
+        BlockPos door = new BlockPos(1, 1, 1);
+        h.setBlock(door, RuinContent.SAP_DOOR.get().defaultBlockState());
+        h.setBlock(door.east(), Blocks.REDSTONE_BLOCK);
+        h.assertTrue(!open(h, door), "une porte naturelle obéit à la redstone");
+        h.setBlock(door.east(), Blocks.AIR);
+        h.setBlock(door, RuinContent.SAP_DOOR.get().defaultBlockState().setValue(SapDoorBlock.NATURAL, false));
+        h.setBlock(door.east(), Blocks.REDSTONE_BLOCK);
+        h.assertTrue(open(h, door), "une porte de joueur ignore la redstone");
+        h.succeed();
+    }
+
     private static void pull(GameTestHelper h, BlockPos rel) {
         BlockPos at = h.absolutePos(rel);
         BlockState state = h.getLevel().getBlockState(at);

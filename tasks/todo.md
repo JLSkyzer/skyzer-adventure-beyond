@@ -42,7 +42,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 13. M10 Écrans hors jeu (Tâche 16 « Intégration au pack » : chaque action sur l'accord de Killian)
 - [ ] 14. M11 Vigie
 - [ ] 15. M12 Journal des actions (code et tests écrits ; GameTests et essais en jeu à faire, voir « M12 — avancement »)
-- [ ] 16. M13 Ressources, Ruines, Sentinelles
+- [ ] 16. M13 Ressources, Ruines, Sentinelles (code livré, génération coupée : voir la section M13)
 - [ ] 17. M15 Gardiens, Fusion, reliques
 - [ ] 18. M14 Faune, montures, mini-boss
 - [ ] 19. M16 Espace
@@ -304,3 +304,17 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 
 ## M9, M10, avatar et cadre (2026-12-10)
 - Codés, relus, dix défauts corrigés. GameTests 440 sur 440 (avant les correctifs de relecture). Aucun film propre à M9 et M10 : à faire.
+
+## M13 Ressources, Ruines, Sentinelles — avancement (2026-12-10)
+
+Livré et compilé, 513 essais JUnit réussis (javac + lanceur JUnit, sans Gradle). **GameTests écrits, jamais lancés.
+Rien d'essayé en jeu** (ni serveur, ni client).
+
+- Fait : Sève et Fusionite (blocs, objets, tags, recettes), géodes, porte et socle à Sève, 12 `.schem` et leurs
+  aperçus 3D (`structures/ruines/`), butin, 9 structures et ensembles, suivi exploré/pillé, 4 Sentinelles, rumeur,
+  `/skz ruins`, wiki.
+- **En attente de validation de Killian** : structures (`structures/ruines/CONCEPTION.md`), textures, modèles et
+  animations provisoires (`tools/art/m13_provisoire.py`, Blockbench injoignable), chiffres des Sentinelles, textes de
+  la quête et des rumeurs. Rien ne se génère tant que `ruins.generate` et `sapGeodes.generate` sont à `false`.
+- Non fait : essais en jeu (T15), mesures (T16), essai avec Lootr, visuel du rayon (particules vanilla à la place).
+- Serveurs déjà installés : `codex_loot.json` n'est pas réécrit, la règle des grands complexes est à ajouter à la main.

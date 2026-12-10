@@ -873,6 +873,95 @@
       "staff": "Écrit depuis le code des paquets exchange et mail.relay ; pas encore essayé en jeu. Voir les articles Staff pour les commandes, permissions et réglages."
     },
     {
+      "id": "ruines",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Ruines, Sentinelles et Sève",
+      "lead": "Des ruines à explorer, gardées par des Sentinelles, et deux nouvelles matières. Le contenu est livré mais pas encore activé dans le monde.",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Les trois familles"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Ruine",
+            "Où",
+            "Ressources des coffres"
+          ],
+          "rows": [
+            [
+              "Sève",
+              "Forêts et jungles",
+              "Sève cristallisée, graines, manacier (rare)"
+            ],
+            [
+              "Engrenage",
+              "Montagnes et collines, sous terre",
+              "Laiton, alliage d'andésite, mécanisme de précision (rare)"
+            ],
+            [
+              "Étoiles",
+              "Badlands, déserts, montagnes",
+              "Fusionite brute, Sève, desh"
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Chaque famille existe en trois tailles : petite (un coffre), moyenne (une énigme et quelques Sentinelles) et grand complexe, rare, gardé par un Colosse."
+        },
+        {
+          "k": "h2",
+          "t": "Portes et socles à Sève"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Trouve le socle",
+              "d": "Il est près de la porte qu'il commande."
+            },
+            {
+              "t": "Sans leviers",
+              "d": "Clique avec un cristal de Sève : il est consommé et la porte s'ouvre une dizaine de secondes.",
+              "you": true
+            },
+            {
+              "t": "Avec trois leviers",
+              "d": "Tire-les dans l'ordre donné par les bougies : une, puis deux, puis trois. En cas d'erreur, rebaisse tout et recommence.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Les Sentinelles"
+        },
+        {
+          "k": "text",
+          "t": "Elles ne t'attaquent pas tant que tu ne les frappes pas et que tu ne pilles pas. Ouvrir un coffre ou casser un bloc d'une ruine fait de toi, et de ton équipe, un pillard : les Sentinelles de cette ruine-là te seront hostiles pour de bon. Les autres ruines ne le savent pas."
+        },
+        {
+          "k": "h2",
+          "t": "Sève et Fusionite"
+        },
+        {
+          "k": "text",
+          "t": "La Sève cristallisée pousse dans des géodes souterraines, comme l'améthyste. La Fusionite est un minerai qui demande une pioche en diamant. Quand les géodes sont activées, la Borne demande une Sève à la place de la vitre et la quête « La Sève sous la roche » apparaît."
+        },
+        {
+          "k": "text",
+          "t": "Le Tableau des rumeurs peut indiquer la direction d'une ruine encore inexplorée."
+        }
+      ],
+      "staff": "Activation : config/skyzer_beyond-world.toml, ruins.generate et sapGeodes.generate (false par défaut), puis redémarrage ; seuls les chunks neufs sont concernés. Commandes /skz ruins info, reset et overlap <rayon> (nœud skyzer_beyond.command.skz.ruins). Structures et visuels provisoires, à valider. Non essayé en jeu."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1526,6 +1615,35 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Ruines"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz ruins info",
+              "La Ruine où tu te trouves : structure, explorée ou non, nombre de pillards enregistrés.",
+              "Staff"
+            ],
+            [
+              "/skz ruins reset",
+              "Oublie cette Ruine : plus explorée, plus de pillards. Les coffres ne se remplissent pas à nouveau.",
+              "Staff"
+            ],
+            [
+              "/skz ruins overlap <rayon>",
+              "Cherche, dans les chunks en mémoire (rayon 1 à 64), les Ruines qui recoupent une structure d'un autre mod.",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -2071,6 +2189,11 @@
             [
               "/skz daily setlast",
               "skyzer_beyond.command.skz.daily.setlast",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz ruins",
+              "skyzer_beyond.command.skz.ruins",
               "Staff (OP 2)"
             ]
           ]
@@ -2934,6 +3057,34 @@
               "Rappel à la connexion."
             ]
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Contenu de monde : skyzer_beyond-world.toml"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Clé",
+            "Défaut",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "ruins.generate",
+              "false",
+              "Génère les Ruines et leurs rumeurs."
+            ],
+            [
+              "sapGeodes.generate",
+              "false",
+              "Génère les géodes de Sève, met la Sève dans la recette de la Borne et installe la quête."
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Dans skyzer_beyond-server.toml, sentinels.healthMultiplier et sentinels.damageMultiplier (1.0) règlent les Sentinelles créées ensuite. Sur un serveur déjà installé, codex_loot.json n'est pas réécrit : ajoute à la main, avant la règle générale, une règle de chance 0.5 pour skyzer_beyond:chests/ruins/*/complex."
         },
         {
           "k": "h2",

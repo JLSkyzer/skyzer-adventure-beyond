@@ -57,10 +57,11 @@ final class SapDoorNetwork {
                 pos.offset(SOCKET_RADIUS, SOCKET_RADIUS, SOCKET_RADIUS));
     }
 
-    /** Un socle à Sève chargé à portée d'un bloc de la porte, ou un signal de redstone sur la porte. */
+    /** Un socle à Sève chargé à portée d'un bloc de la porte, ou un signal sur une porte posée par un joueur. */
     static boolean powered(Level level, List<BlockPos> group) {
         for (BlockPos pos : group) {
-            if (level.hasNeighborSignal(pos)) {
+            BlockState door = level.getBlockState(pos);
+            if (door.getBlock() instanceof SapDoorBlock && !door.getValue(SapDoorBlock.NATURAL) && level.hasNeighborSignal(pos)) {
                 return true;
             }
         }

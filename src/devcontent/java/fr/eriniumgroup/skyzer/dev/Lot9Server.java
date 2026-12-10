@@ -42,7 +42,7 @@ final class Lot9Server {
             case "l9_vue_atelier" -> once(() -> quartier(dev, CityAnchors.WORKSHOP));
             case "l9_vue_observatoire" -> once(() -> quartier(dev, CityAnchors.OBSERVATORY));
             case "l9_vue_jardins" -> once(() -> quartier(dev, CityAnchors.GARDENS));
-            case "l9_vue_givre" -> once(() -> vue(dev, new Vec3(560, 180, 120), new Vec3(660, 95, 230)));
+            case "l9_vue_givre" -> once(() -> givre(dev));
             case "l9_vue_pont" -> once(() -> vue(dev, new Vec3(70, 130, -150), new Vec3(0, 100, -200)));
             case "l9_vue_pont2" -> once(() -> vue(dev, new Vec3(14, 112, -40), new Vec3(0, 100, -170)));
             case "l9_pont" -> once(() -> pont(dev));
@@ -106,6 +106,17 @@ final class Lot9Server {
 
     private static void vue(ServerPlayer dev, Vec3 pos, Vec3 cible) {
         FilmWorld.camera(dev, city(dev), pos, cible);
+    }
+
+    /** Îles de givre à l'est de l'Atelier ; générées avant d'y poser la caméra, sinon le plan ne montre que le ciel. */
+    private static void givre(ServerPlayer dev) {
+        ServerLevel city = city(dev);
+        for (int cx = 28; cx <= 41; cx++) {
+            for (int cz = 6; cz <= 19; cz++) {
+                city.getChunk(cx, cz);
+            }
+        }
+        vue(dev, new Vec3(470, 180, 100), new Vec3(575, 95, 225));
     }
 
     private static void quartier(ServerPlayer dev, CityAnchors a) {

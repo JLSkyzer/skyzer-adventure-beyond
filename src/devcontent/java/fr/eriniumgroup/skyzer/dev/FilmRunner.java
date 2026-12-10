@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.dev;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -171,6 +172,10 @@ public final class FilmRunner {
     private static void jouer(Minecraft mc) {
         if (!login && (mc.level == null || mc.player == null)) {
             echec("connexion perdue pendant l'étape " + index);
+            return;
+        }
+        if (index >= 0 && index < steps.size() && !steps.get(index).mortVoulue() && mc.screen instanceof DeathScreen) {
+            echec("le joueur est mort pendant l'étape " + (index + 1) + " : " + steps.get(index).legend());
             return;
         }
         long now = System.currentTimeMillis();

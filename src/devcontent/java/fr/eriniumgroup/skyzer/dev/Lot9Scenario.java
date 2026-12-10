@@ -385,6 +385,8 @@ final class Lot9Scenario implements FilmScenario {
         serveur(s, "La chute dans le vide", "l9_vide", 200);
         souple(s, "La chute dans le vide", mc -> {}, mc -> mc.screen instanceof DeathScreen, 25_000, 3000,
                 mc -> String.format(Locale.ROOT, "altitude %.0f", mc.player.getY()));
+        s.set(s.size() - 1, s.get(s.size() - 1).mortel()); // la seule mort voulue de tous les films
         faire(s, "Réapparition", mc -> mc.player.respawn(), 6000);
+        s.set(s.size() - 1, s.get(s.size() - 1).mortel());
     }
 }

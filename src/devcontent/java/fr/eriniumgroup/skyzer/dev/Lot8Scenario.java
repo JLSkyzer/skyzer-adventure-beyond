@@ -193,15 +193,16 @@ final class Lot8Scenario implements FilmScenario {
             mc.player.setXRot(5);
         }, 4000);
         faire(s, "De dos", mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK), 2000);
-        serveur(s, "Lâché de 60 blocs", "l8_haut", 200);
+        // 100 blocs : de 60, les deux sauts (2 s d'écart exigés) laissaient le sol avant que le vol plané ne prenne
+        serveur(s, "Lâché de 100 blocs", "l8_tres_haut", 200);
         saut(s, "Fusion : chute libre", false, 900);
         saut(s, "Saut propulsé en l'air", true, 200);
-        saut(s, "Saut propulsé en l'air", false, 1500);
+        saut(s, "Saut propulsé en l'air", false, 1900);
         saut(s, "Second saut propulsé", true, 200);
-        saut(s, "Second saut propulsé", false, 900);
+        saut(s, "Second saut propulsé", false, 600);
         saut(s, "Saut maintenu : vol plané", true, 5000);
         souple(s, "Vol plané jusqu'au sol, sans dégât", mc -> mc.options.keyJump.setDown(true),
-                mc -> mc.player.onGround(), 25_000, 500, Lot8Scenario::vie);
+                mc -> mc.player.onGround(), 40_000, 500, Lot8Scenario::vie);
         saut(s, "Posé", false, 1500);
         faire(s, "Vue à la première personne", mc -> mc.options.setCameraType(CameraType.FIRST_PERSON), 300);
     }

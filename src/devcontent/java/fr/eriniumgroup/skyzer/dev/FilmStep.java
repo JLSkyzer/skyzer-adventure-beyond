@@ -11,21 +11,26 @@ import java.util.function.Predicate;
  * résultat, et un texte de valeurs lues en direct (affiché dans le bandeau).
  */
 public record FilmStep(String legend, Consumer<Minecraft> action, Predicate<Minecraft> ready, int holdMs,
-                       Function<Minecraft, String> values) {
+                       Function<Minecraft, String> values, boolean mortVoulue) {
 
     public static FilmStep of(String legend, Consumer<Minecraft> action) {
-        return new FilmStep(legend, action, mc -> true, 1500, mc -> "");
+        return new FilmStep(legend, action, mc -> true, 1500, mc -> "", false);
     }
 
     public FilmStep until(Predicate<Minecraft> ready) {
-        return new FilmStep(legend, action, ready, holdMs, values);
+        return new FilmStep(legend, action, ready, holdMs, values, mortVoulue);
     }
 
     public FilmStep hold(int ms) {
-        return new FilmStep(legend, action, ready, ms, values);
+        return new FilmStep(legend, action, ready, ms, values, mortVoulue);
     }
 
     public FilmStep show(Function<Minecraft, String> values) {
-        return new FilmStep(legend, action, ready, holdMs, values);
+        return new FilmStep(legend, action, ready, holdMs, values, mortVoulue);
+    }
+
+    /** Cette étape veut le joueur mort : ailleurs, un écran de mort fait échouer le film. */
+    public FilmStep mortel() {
+        return new FilmStep(legend, action, ready, holdMs, values, true);
     }
 }

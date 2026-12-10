@@ -44,7 +44,8 @@ final class Lot8Server {
         return switch (name) {
             case "l8_monde" -> once(() -> monde(dev));
             case "l8_equiper" -> once(() -> equiper(dev));
-            case "l8_haut" -> once(() -> haut(dev));
+            case "l8_haut" -> once(() -> haut(dev, 60));
+            case "l8_tres_haut" -> once(() -> haut(dev, 100));
             case "l8_propulseur" -> once(() -> module(dev, "propulsor_module"));
             case "l8_fusion" -> once(() -> fusion(dev));
             case "l8_pas_de_tir" -> once(() -> pasDeTir(dev));
@@ -122,8 +123,8 @@ final class Lot8Server {
         return SpaceEquipment.of(dev).orElseThrow(() -> new IllegalStateException("équipement spatial absent"));
     }
 
-    private static void haut(ServerPlayer dev) {
-        dev.teleportTo(dev.serverLevel(), dev.getX(), base.getY() + 60, dev.getZ(), dev.getYRot(), 20);
+    private static void haut(ServerPlayer dev, int blocs) {
+        dev.teleportTo(dev.serverLevel(), dev.getX(), base.getY() + blocs, dev.getZ(), dev.getYRot(), 20);
         dev.fallDistance = 0;
     }
 
@@ -185,6 +186,7 @@ final class Lot8Server {
         moon.getChunk(0, 0);
         int y = moon.getHeight(Heightmap.Types.MOTION_BLOCKING, 8, 8);
         dev.teleportTo(moon, 8.5, y, 8.5, 0, 0);
+        dev.fallDistance = 0; // la hauteur accumulée avant le saut de dimension le tuait à l'arrivée
     }
 
     private static void oxygene(ServerPlayer dev, boolean plein) {

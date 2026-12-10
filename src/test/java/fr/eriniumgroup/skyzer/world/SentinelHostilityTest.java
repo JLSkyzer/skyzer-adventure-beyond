@@ -22,6 +22,13 @@ class SentinelHostilityTest {
     }
 
     @Test
+    void leProvocateurEstCiblableAussiLoinQuEnAlerte() {
+        assertEquals(32, SentinelHostility.range(false, true));
+        assertEquals(16, SentinelHostility.range(false, false));
+        assertEquals(32, SentinelHostility.range(true, false));
+    }
+
+    @Test
     void jamaisUnCreatifOuUnSpectateur() {
         assertFalse(SentinelHostility.shouldTarget(true, true, true, true));
     }

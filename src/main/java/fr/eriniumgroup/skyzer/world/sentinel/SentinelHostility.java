@@ -17,4 +17,9 @@ public final class SentinelHostility {
     public static double range(boolean alertActive) {
         return alertActive ? ALERT_RANGE : RANGE;
     }
+
+    /** Portée contre un joueur donné : qui l'a frappée reste ciblable aussi loin qu'en alerte. */
+    public static double range(boolean alertActive, boolean attackedBySelf) {
+        return range(alertActive || attackedBySelf);
+    }
 }

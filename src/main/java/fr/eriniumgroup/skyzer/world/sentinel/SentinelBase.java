@@ -164,7 +164,9 @@ public abstract class SentinelBase extends SkyzerGeoEntity {
             setTarget(null);
             target = null;
         }
-        if (home != null && distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > LEASH * LEASH) {
+        // un provocateur se poursuit aussi loin qu'il peut la frapper, sinon la laisse l'offrirait à ses flèches
+        double leash = target != null && provokers.contains(target.getUUID()) ? SentinelHostility.ALERT_RANGE : LEASH;
+        if (home != null && distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > leash * leash) {
             setTarget(null);
             returnHome();
         } else if (target != null) {
@@ -180,11 +182,12 @@ public abstract class SentinelBase extends SkyzerGeoEntity {
         }
         RuinTracker tracker = ruin == null ? null : RuinTracker.get(server.getServer());
         boolean alert = tracker != null && tracker.alertUntil(ruin) > now;
-        double best = SentinelHostility.range(alert) * SentinelHostility.range(alert);
+        double best = Double.MAX_VALUE;
         ServerPlayer chosen = null;
         for (ServerPlayer p : server.players()) {
             double d = distanceToSqr(p);
-            if (d <= best && p.isAlive() && targets(tracker, alert, p)) {
+            double range = SentinelHostility.range(alert, provokers.contains(p.getUUID()));
+            if (d <= range * range && d < best && p.isAlive() && targets(tracker, alert, p)) {
                 best = d;
                 chosen = p;
             }
@@ -255,11 +258,21 @@ public abstract class SentinelBase extends SkyzerGeoEntity {
             if (isNoAi() && distanceToSqr(p) > SLEEP_RANGE * SLEEP_RANGE) {
                 return false;
             }
+            // hors de la zone où la laisse lui permet d'aller, et hors de sa portée : pas de tir impuni
+            if (!p.isCreative() && !inDefendedZone(p) && !inReach(p)) {
+                return false;
+            }
             if (!p.isCreative() && provokers.size() < MAX_PROVOKERS) {
                 provokers.add(p.getUUID());
             }
         }
         return super.hurt(source, amount);
+    }
+
+    private boolean inDefendedZone(ServerPlayer p) {
+        double range = SentinelHostility.ALERT_RANGE;
+        return home == null ? distanceToSqr(p) <= range * range
+                : p.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) <= range * range;
     }
 
     @Override

@@ -753,7 +753,7 @@
         },
         {
           "k": "text",
-          "t": "/ordres (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste."
+          "t": "/ordres (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « données exactes », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et les « données exactes ». Les Étals suivent la même règle."
         },
         {
           "k": "h2",
@@ -761,7 +761,7 @@
         },
         {
           "k": "text",
-          "t": "/mail ou le bloc Relais postal : ouvrir ses courriers, reprendre objets et argent, écrire à un joueur même hors ligne (/mail send <joueur> <message>). Un courrier ne se supprime que vidé. Boîte pleine (100) : plus de messages de joueurs, les livraisons arrivent toujours."
+          "t": "/mail ou le bloc Relais postal : ouvrir ses courriers, reprendre objets et argent, écrire à un joueur même hors ligne (/mail send <joueur> <message>). Un courrier ne se supprime que vidé. Entre deux messages au même joueur : 10 s, et 5 messages non lus au plus par destinataire. Boîte pleine (100) : plus de messages de joueurs, les livraisons arrivent toujours."
         },
         {
           "k": "problems",
@@ -2684,8 +2684,8 @@
               "Annuaire."
             ],
             [
-              "postal.enabled / capacity / messageMaxLength / notifyIntervalTicks",
-              "true / 100 / 256 / 100",
+              "postal.enabled / capacity / messageMaxLength / messageDelaySeconds / maxUnreadPerSender / notifyIntervalTicks",
+              "true / 100 / 256 / 10 / 5 / 100",
               "Relais postal."
             ]
           ]

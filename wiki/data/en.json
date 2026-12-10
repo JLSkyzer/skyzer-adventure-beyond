@@ -753,7 +753,7 @@
         },
         {
           "k": "text",
-          "t": "/ordres (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest."
+          "t": "/ordres (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest. Without “exact data”, only an as-new item is accepted (not damaged, enchanted, modified or filled); potions, tipped arrows and enchanted books require the item in hand and “exact data”. Stalls follow the same rule."
         },
         {
           "k": "h2",
@@ -761,7 +761,7 @@
         },
         {
           "k": "text",
-          "t": "/mail or the Post Relay block: read your mail, take items and money, write to a player even offline (/mail send <player> <message>). Mail can only be deleted once emptied. Full box (100): no more player messages, deliveries still arrive."
+          "t": "/mail or the Post Relay block: read your mail, take items and money, write to a player even offline (/mail send <player> <message>). Mail can only be deleted once emptied. Between two messages to the same player: 10 s, and at most 5 unread messages per recipient. Full box (100): no more player messages, deliveries still arrive."
         },
         {
           "k": "problems",
@@ -2684,8 +2684,8 @@
               "Directory."
             ],
             [
-              "postal.enabled / capacity / messageMaxLength / notifyIntervalTicks",
-              "true / 100 / 256 / 100",
+              "postal.enabled / capacity / messageMaxLength / messageDelaySeconds / maxUnreadPerSender / notifyIntervalTicks",
+              "true / 100 / 256 / 10 / 5 / 100",
               "Post Relay."
             ]
           ]

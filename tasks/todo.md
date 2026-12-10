@@ -235,6 +235,8 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [x] `compileJava compileTestJava compileDevcontentJava test` sur l'arbre fusionné avec M8 : 415 tests JUnit verts.
   Recherche d'annuaire mesurée en JUnit (hors jeu, 1 000 Étals de 12 offres) : 1,3 ms sans texte, 2,3 ms avec.
 - [ ] GameTests `gametest/exchange/` écrits, **jamais lancés** (dont `DIRECTORY_SEARCH`, tâche 13).
+- [x] Relecture : reprise après plantage (`TradeRecovery`), correspondance d’objets stricte, Étal refusant mort et
+  spectateur, délai et limite de non lus des messages (JUnit ; GameTests ajoutés, à lancer).
 - [ ] Essais en jeu : aucun (écrans à 320x240 et grande échelle, deux clients pour l'échange, Étal contre un coffre
   Create/AE2, objets des mods).
 - [ ] Visuels provisoires (textures et modèles de l'Étal et du Relais postal) : **en attente de validation** de Killian.

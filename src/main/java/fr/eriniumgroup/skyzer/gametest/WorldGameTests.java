@@ -132,7 +132,10 @@ public final class WorldGameTests {
         BlockPos from = origin.offset(-4, -4, -4), to = origin.offset(14, 14, 14);
         fill(level, from, to, Blocks.STONE.defaultBlockState());
         boolean found = false;
+        boolean enabled = WorldFlags.GENERATE_SAP_GEODES.get();
         try {
+            // la géode ne se pose que contenu activé (coupé par défaut)
+            WorldFlags.GENERATE_SAP_GEODES.set(true);
             h.assertTrue(geode.place(level, level.getChunkSource().getGenerator(), RandomSource.create(42L), origin),
                     "géode refusée");
             for (BlockPos p : BlockPos.betweenClosed(from, to)) {
@@ -142,6 +145,7 @@ public final class WorldGameTests {
                 }
             }
         } finally {
+            WorldFlags.GENERATE_SAP_GEODES.set(enabled);
             fill(level, from, to, Blocks.AIR.defaultBlockState());
         }
         h.assertTrue(found, "aucun bloc de Sève");

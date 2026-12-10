@@ -19,6 +19,8 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [x] Plans M0a → M17 rédigés, audités contre le cahier (§0-§20, critères 1-58) et réconciliés (commit 0b7c151).
 
 ## Jalons, dans l'ordre d'exécution
+Case cochée = code écrit, GameTests verts et vu en jeu (film). Ce qui reste est noté sur la ligne ; ce n'est pas sauté.
+Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes : 472/472 verts le 2026-12-10 (M0 à M13).
 - [x] 1. M0a Socle serveur — FAIT le 2026-12-09 : 49 tests JUnit verts, `runGameTestServer` « All 30 required tests passed »,
       serveur dédié + client automate : film `videos/m0a.mp4` (17 étapes, aucun échec : /skz, bloc protégé posé, clic gauche
       maintenu sans effet, démontage accroupi + clic par le propriétaire, TNT sans effet, refus à un non-propriétaire).
@@ -28,26 +30,26 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
       sur le **pack complet** — en attente de Killian (critère 36 non revendiqué).
       Côté modpack (à lui proposer, rien fait) : ajouter le jar d'Erinium Rank Renewed à l'instance et à `_liste_fichiers.txt` ;
       entrées `command_mapping.json` à compléter à l'étape M3.
-- [ ] 2. M0b Socle MCEF
-- [ ] 3. M1 Sceau
-- [ ] 4. M2 Économie
-- [ ] 5. M3 Commandes
+- [x] 2. M0b Socle MCEF (film m0b). Reste : temps d'ouverture, clavier AZERTY, shaders (critères 37-40), mesures §17.
+- [x] 3. M1 Sceau (films m1, m1b). Reste : deux clients, vrai monde solo, mesure < 300 ms.
+- [x] 4. M2 Économie (film m2). Reste : critères 9 à 11 en jeu (relance, PvP, arrêt brutal), mesures.
+- [x] 5. M3 Commandes (film m3). Reste : critère 31 à deux clients, /rtp avec claims FTB, mesures.
 - [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
 - [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
-- [ ] 8. M5 Automatisation + marché vivant (code, tests JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M5 — avancement »)
-- [ ] 9. M7 Chroniques (code et tests écrits ; GameTests et essais en jeu à faire, voir « M7 Chroniques — avancement »)
-- [ ] 10. M6 Échanges (code, JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M6 Échanges — avancement » ; Tâche 15 : en attente de M8)
-- [ ] 11. M8 Contrats + Ordres
-- [ ] 12. M9 Codex + connexion (code, JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M9 — avancement »)
-- [ ] 13. M10 Écrans hors jeu (Tâche 16 « Intégration au pack » : chaque action sur l'accord de Killian)
-- [ ] 14. M11 Vigie
-- [ ] 15. M12 Journal des actions (code et tests écrits ; GameTests et essais en jeu à faire, voir « M12 — avancement »)
-- [ ] 16. M13 Ressources, Ruines, Sentinelles (code livré, génération coupée : voir la section M13)
-- [ ] 17. M15 Gardiens, Fusion, reliques (code livré, coupé par défaut : voir la section M15)
-- [ ] 18. M14 Faune, montures, mini-boss
-- [ ] 19. M16 Espace
-- [ ] 20. M17 Cité Figée
-- [ ] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées (voir « Avatar et cadre de profil ») ; reste `/skz spawn regenerate` ou monde neuf.
+- [x] 8. M5 Automatisation + marché (film lot3). Reste : redstone et énergie des terminaux, OC2R, mesures.
+- [x] 9. M7 Chroniques (film lot3). Reste : équipe FTB à deux clients, saisie à la souris dans l'éditeur, mesures.
+- [x] 10. M6 Échanges (film lot4). Reste : deux vrais clients, plantage réel pendant un échange.
+- [x] 11. M8 Contrats + Ordres (film lot4). Reste : mesures §17.
+- [x] 12. M9 Codex + connexion (film lot5). Reste : Lootr, mesures.
+- [x] 13. M10 Écrans hors jeu (film lot5). Reste : écran de chargement de démarrage en vrai, mesures, Tâche 16 (accord de Killian).
+- [x] 14. M11 Vigie (film lot4). Reste : AE2 en jeu, sans AE2, mesures.
+- [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
+- [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
+- [ ] 17. M15 Gardiens, Fusion, reliques : code fait, GameTests en cours de correction, rien vu en jeu.
+- [ ] 18. M14 Faune, montures, mini-boss : pas commencé.
+- [ ] 19. M16 Espace : pas commencé.
+- [ ] 20. M17 Cité Figée : pas commencé.
+- [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-09)
 - M3 : le mod complète `command_mapping.json` d'Erinium (nœuds `skyzer_beyond.command.<nom>`), sans toucher Erinium

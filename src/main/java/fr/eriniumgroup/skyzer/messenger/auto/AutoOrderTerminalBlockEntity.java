@@ -83,6 +83,14 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
         return pending.size();
     }
 
+    @Override
+    protected void resetForNewOwner() {
+        super.resetForNewOwner();
+        settings = AutoOrderSettings.DEFAULT;
+        pending.clear();
+        lastError = null;
+    }
+
     /**
      * Applique des réglages demandés par un joueur. Faux : refusés (pas le droit ou valeurs hors bornes). Seul le
      * propriétaire change l'autorisation donnée aux ordinateurs.
@@ -92,7 +100,7 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
             return false;
         }
         boolean allow = actor.getUUID().equals(owner()) ? s.allowComputer() : settings.allowComputer();
-        if (s.trigger() != settings.trigger()) {
+        if (s.trigger() != settings.trigger() || !s.lines().equals(settings.lines())) {
             pending.clear();
         }
         settings = new AutoOrderSettings(s.lines(), s.trigger(), s.threshold(), s.outputFace(), allow);
@@ -137,6 +145,12 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
             return;
         }
         AutoTriggerMode mode = settings.trigger();
+        // Sans case à compter en sortie (rien, ou une entrée aveugle), le stock paraîtrait toujours bas : achat sans fin.
+        if (mode == AutoTriggerMode.STORAGE_THRESHOLD && !settings.lines().isEmpty()
+                && neighbor(settings.outputFace()).filter(h -> h.getSlots() > 0).isEmpty()) {
+            setStatus(AutoStatus.UNREADABLE_OUTPUT);
+            return;
+        }
         boolean discrete = AutoLogic.isDiscrete(mode);
         boolean want = discrete ? !pending.isEmpty()
                 : !settings.lines().isEmpty() && AutoLogic.shouldOrder(mode, sl.hasNeighborSignal(worldPosition), powered,
@@ -193,7 +207,12 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
             stacks += (l.count() + max - 1) / max;
         }
         int per = Math.max(1, svc.caps(terminalId()).cargoStacks());
-        long needed = (long) ((stacks + per - 1) / per) * MessengerConfig.autoEnergyPerTrip();
+        int trips = (stacks + per - 1) / per;
+        long needed = (long) trips * MessengerConfig.autoEnergyPerTrip();
+        // Jamais réalisable : plus d'énergie que la réserve, ou plus de voyages que la file. Attendre ne servirait à rien.
+        if (needed > energy().getMaxEnergyStored() || trips > MessengerConfig.maxQueuePerTerminal()) {
+            return refused(AutoStatus.TOO_LARGE);
+        }
         if (energy().getEnergyStored() < needed) {
             return refused(AutoStatus.NO_ENERGY);
         }

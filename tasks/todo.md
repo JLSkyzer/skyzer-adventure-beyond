@@ -179,3 +179,15 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - GameTests : 305 sur 305 verts (monde et config effacés, 05:11). Seul correctif : le test de charge M12 vide son volume.
 - `ACTIONLOG_LOAD` : 0,007 ms/tick en moyenne, 0,11 au maximum, 20 joueurs fictifs (cible < 0,5).
 - Reste : relecture du code des trois lots, essais en jeu, build `-PsansOptionnels`.
+
+## Relecture M5 : terminaux (2026-12-10)
+
+- Corrigé : reprise d'un terminal par un autre joueur (identifiant neuf, ancien remboursé et servi au Relais postal) ;
+  terminal jamais reposé soldé après `messenger.removedTerminalGraceSeconds` (600 s, [proposé]) ; expédition filtrée par la
+  réputation et suspendue après un voyage entièrement refusé ; maj-clic partiel enregistré ; déclenchement impossible
+  retiré ; « seuil de stock » refusé sans stockage lisible ; index de rachat par objet.
+- [ ] `runGameTestServer` : `TerminalHandoverGameTests` (8 essais), compilés mais jamais lancés.
+- [ ] Limite connue : une sortie à cases toujours vides (tuyau « aveugle ») reste comptée comme vide en « seuil de stock ».
+
+- Vu en jeu (1280x720) : bas du panneau latéral des terminaux automatiques coupé. Rangée fixe `#foot` (case ordinateur, Enregistrer) ; rendu vérifié hors jeu dans Edge (427x240 et 320x240, FR et EN), pas encore en jeu.
+- `/skz market` affiche le nom de l’article, plus son identifiant.

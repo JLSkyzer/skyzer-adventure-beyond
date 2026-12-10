@@ -6,7 +6,6 @@ import fr.eriniumgroup.skyzer.messenger.MessengerConfig;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.messenger.ShipResult;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
-import fr.eriniumgroup.skyzer.shop.Buyback;
 import fr.eriniumgroup.skyzer.shop.SaleResult;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import net.minecraft.core.BlockPos;
@@ -54,9 +53,9 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
         return sellable(sl, stack);
     }
 
-    private static boolean sellable(ServerLevel sl, ItemStack stack) {
-        return !stack.isEmpty()
-                && ShopService.get(sl.getServer()).buybackArticle(stack).filter(a -> Buyback.accepts(a, stack)).isPresent();
+    /** Racheté <b>à ce propriétaire</b> : un article à réputation non atteinte serait refusé à l'arrivée, sans fin. */
+    private boolean sellable(ServerLevel sl, ItemStack stack) {
+        return ShopService.get(sl.getServer()).buybackFor(owner(), stack).isPresent();
     }
 
     public AutoShippingSettings settings() {
@@ -78,6 +77,13 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
         setChanged();
     }
 
+    @Override
+    protected void resetForNewOwner() {
+        super.resetForNewOwner();
+        settings = AutoShippingSettings.DEFAULT;
+        lastSaleCents = 0;
+    }
+
     /** Même règle que le terminal d'achat : seul le propriétaire change l'autorisation donnée aux ordinateurs. */
     public boolean applySettings(ServerPlayer actor, AutoShippingSettings s) {
         if (!canManage(actor) || s == null || !s.valid()) {
@@ -85,6 +91,9 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
         }
         boolean allow = actor.getUUID().equals(owner()) ? s.allowComputer() : settings.allowComputer();
         settings = new AutoShippingSettings(s.mode(), s.threshold(), s.inputFace(), allow);
+        if (level instanceof ServerLevel sl) {
+            service(sl).resume(terminalId()); // enregistrer les réglages relance un terminal suspendu
+        }
         setChanged();
         return true;
     }
@@ -95,6 +104,10 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
             return;
         }
         MessengerService svc = service(sl);
+        if (svc.suspended(terminalId())) {
+            setStatus(AutoStatus.SUSPENDED);
+            return;
+        }
         List<AutoLogic.Stock> stocks = candidates(sl);
         if (stocks.isEmpty()) {
             setStatus(svc.statusOf(terminalId(), sl.getGameTime()).isEmpty() ? AutoStatus.IDLE : AutoStatus.IN_FLIGHT);
@@ -118,6 +131,9 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
             return new ShipResult(false, "", 0, Component.translatable("skyzer_beyond.messenger.error.disabled"));
         }
         MessengerService svc = service(sl);
+        if (svc.suspended(terminalId())) {
+            return fail(AutoStatus.SUSPENDED);
+        }
         List<AutoLogic.Stock> pick = AutoLogic.pickShipment(ShippingMode.ASAP, 1, candidates(sl), capacity(svc));
         if (pick.isEmpty()) {
             return new ShipResult(false, "", 0, Component.translatable("skyzer_beyond.messenger.error.nothing_to_ship"));
@@ -141,7 +157,7 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
         return out;
     }
 
-    private static void collect(ServerLevel sl, IItemHandler h, int base, List<AutoLogic.Stock> out) {
+    private void collect(ServerLevel sl, IItemHandler h, int base, List<AutoLogic.Stock> out) {
         for (int i = 0; i < h.getSlots(); i++) {
             ItemStack st = h.getStackInSlot(i);
             if (st.isEmpty() || !sellable(sl, st)) {

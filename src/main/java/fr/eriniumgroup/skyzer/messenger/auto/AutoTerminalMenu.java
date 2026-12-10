@@ -13,7 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import fr.eriniumgroup.skyzer.messenger.terminal.HandlerSlot;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -51,7 +51,7 @@ public final class AutoTerminalMenu extends AbstractContainerMenu implements Hyb
             }
         };
         for (int c = 0; c < BUFFER; c++) {
-            addSlot(new SlotItemHandler(b, c, 8 + c * 18, 25));
+            addSlot(new HandlerSlot(b, c, 8 + c * 18, 25));
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
@@ -69,7 +69,7 @@ public final class AutoTerminalMenu extends AbstractContainerMenu implements Hyb
             }
         };
         for (int i = 0; i < 4; i++) {
-            addSlot(new SlotItemHandler(u, i, 98 + i * 18, 64));
+            addSlot(new HandlerSlot(u, i, 98 + i * 18, 64));
         }
     }
 

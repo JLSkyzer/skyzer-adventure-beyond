@@ -9,7 +9,7 @@ public final class MessengerConfig {
     public static ForgeConfigSpec.BooleanValue ENABLED;
     public static ForgeConfigSpec.DoubleValue SPEED;
     public static ForgeConfigSpec.IntValue MAX_LEG_SECONDS, INTERDIM_EXTRA_SECONDS, BASE_CARGO_STACKS, MAX_QUEUE,
-            STEP_INTERVAL, TRACK_RADIUS, SWARM_MAX, DIM_JUMP_PERCENT;
+            STEP_INTERVAL, TRACK_RADIUS, SWARM_MAX, DIM_JUMP_PERCENT, REMOVED_GRACE_SECONDS;
     public static ForgeConfigSpec.IntValue AUTO_CAPACITY, AUTO_MAX_RECEIVE, AUTO_PER_TRIP, AUTO_STEP_TICKS;
     public static ForgeConfigSpec.ConfigValue<List<? extends Double>> SPEED_MULTIPLIERS;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> CARGO_STACKS;
@@ -38,6 +38,9 @@ public final class MessengerConfig {
         BASE_CARGO_STACKS = b.comment("Piles d'objets qu'un Messager emporte en un voyage (soute de base).")
                 .defineInRange("baseCargoStacks", 9, 1, 54);
         MAX_QUEUE = b.comment("Commandes ou expeditions en attente par terminal.").defineInRange("maxQueuePerTerminal", 16, 1, 256);
+        REMOVED_GRACE_SECONDS = b.comment("Delai pour reposer un terminal demonte (temps de jeu, en secondes). Ensuite les",
+                        "voyages en file sont rembourses et les livraisons en attente vont au Relais postal.")
+                .defineInRange("removedTerminalGraceSeconds", 600, 0, 604800);
         STEP_INTERVAL = b.comment("Intervalle de simulation des vols, en ticks.").defineInRange("stepIntervalTicks", 20, 5, 200);
         TRACK_RADIUS = b.comment("Rayon (blocs) autour d'un joueur dans lequel les trajectoires lui sont envoyees pour l'affichage.")
                 .defineInRange("trackRadiusBlocks", 160, 32, 1024);
@@ -138,6 +141,14 @@ public final class MessengerConfig {
             return MAX_QUEUE.get();
         } catch (RuntimeException e) {
             return 16;
+        }
+    }
+
+    public static long removedTerminalGraceTicks() {
+        try {
+            return REMOVED_GRACE_SECONDS.get() * 20L;
+        } catch (RuntimeException e) {
+            return 600 * 20L;
         }
     }
 

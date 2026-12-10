@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -62,7 +61,7 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
             };
             for (int r = 0; r < 2; r++) {
                 for (int c = 0; c < 9; c++) {
-                    addSlot(new SlotItemHandler(h, r * 9 + c, 8 + c * 18, 25 + r * 18));
+                    addSlot(new HandlerSlot(h, r * 9 + c, 8 + c * 18, 25 + r * 18));
                 }
             }
         }
@@ -85,7 +84,7 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
                 }
             };
             for (int i = 0; i < AbstractTerminalBlockEntity.UPGRADE_SLOTS; i++) {
-                addSlot(new SlotItemHandler(u, i, 98 + i * 18, 64));
+                addSlot(new HandlerSlot(u, i, 98 + i * 18, 64));
             }
         }
     }

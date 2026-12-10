@@ -54,6 +54,12 @@ public abstract class AbstractAutoTerminalBlockEntity extends AbstractTerminalBl
         }
     }
 
+    @Override
+    protected void resetForNewOwner() {
+        super.resetForNewOwner();
+        status = AutoStatus.IDLE;
+    }
+
     /** Droit de lire et de changer les réglages : propriétaire ou staff. */
     public boolean canManage(ServerPlayer p) {
         return Ownership.canManage(p, this);

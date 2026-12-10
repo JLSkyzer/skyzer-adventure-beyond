@@ -2,7 +2,6 @@ package fr.eriniumgroup.skyzer.messenger.terminal;
 
 import fr.eriniumgroup.skyzer.messenger.MessengerContent;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
-import fr.eriniumgroup.skyzer.shop.Buyback;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.messenger.ShipResult;
@@ -16,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Terminal d'expédition : le joueur y dépose ce que le Comptoir rachète ({@link ShopService#buybackArticle} puis
- * {@link Buyback#accepts}) ; les Messagers y rapportent ce que le Comptoir a refusé.
+ * Terminal d'expédition : le joueur y dépose ce que le Comptoir lui rachète ({@link ShopService#buybackFor}) ; les
+ * Messagers y rapportent ce que le Comptoir a refusé.
  */
 public final class ShippingTerminalBlockEntity extends AbstractTerminalBlockEntity {
 
@@ -55,6 +54,6 @@ public final class ShippingTerminalBlockEntity extends AbstractTerminalBlockEnti
         if (!(level instanceof ServerLevel sl)) {
             return true; // côté client : le serveur décide
         }
-        return ShopService.get(sl.getServer()).buybackArticle(stack).filter(a -> Buyback.accepts(a, stack)).isPresent();
+        return ShopService.get(sl.getServer()).buybackFor(owner(), stack).isPresent();
     }
 }

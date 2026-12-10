@@ -429,6 +429,14 @@
         },
         {
           "k": "h2",
+          "t": "Dismantling, refusals and stalls"
+        },
+        {
+          "k": "text",
+          "t": "A terminal dismantled and placed again by its owner resumes its queue and deliveries. Placed by another player, it starts fresh (default settings, computer not allowed): the previous owner is refunded for queued trips and gets their items at the Postal Relay. A terminal never placed again (lost item) is settled the same way after 10 minutes of game time. Shipping only accepts what the Counter buys back from you (reputation included); if a whole trip is refused, the automatic terminal turns \"Suspended\": save its settings to restart it. A purchase too big for the energy store or the queue is dropped, and the \"Low stock\" mode needs a readable storage on the output side."
+        },
+        {
+          "k": "h2",
           "t": "Computers (OC2R, optional)"
         },
         {
@@ -2234,6 +2242,11 @@
               "messenger.interDimExtraSeconds / baseCargoStacks / maxQueuePerTerminal",
               "60 / 9 / 16",
               "Time added to each inter-dimension leg; stacks per trip; pending orders per terminal."
+            ],
+            [
+              "messenger.removedTerminalGraceSeconds",
+              "600",
+              "Game time to place a dismantled terminal again before its queue is refunded and its deliveries go to the Postal Relay."
             ],
             [
               "messenger.stepIntervalTicks / trackRadiusBlocks",

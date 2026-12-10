@@ -51,11 +51,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
@@ -100,6 +103,10 @@ public final class MessengerService extends SavedData {
     private final Map<UUID, List<Flight>> byOwner = new HashMap<>();
     private final Map<UUID, Integer> airborne = new HashMap<>();
     private final Map<UUID, List<PendingBatch>> pending = new LinkedHashMap<>();
+    /** Terminaux d'expédition dont un voyage a été entièrement refusé. */
+    private final Set<UUID> suspended = new HashSet<>();
+    /** Terminaux absents qui ont encore une file ou des livraisons : depuis quel instant. */
+    private final Map<UUID, Long> orphanedSince = new HashMap<>();
     private MinecraftServer server;
 
     private static long stepNanos;
@@ -130,6 +137,8 @@ public final class MessengerService extends SavedData {
         byOwner.clear();
         airborne.clear();
         pending.clear();
+        suspended.clear();
+        orphanedSince.clear();
         setDirty();
     }
 
@@ -148,14 +157,108 @@ public final class MessengerService extends SavedData {
     /** Ajout, ou déplacement si l'{@code id} est déjà connu (terminal démonté puis reposé). */
     public void registerTerminal(TerminalRef t) {
         TerminalRef old = terminals.put(t.id(), t);
-        if (!t.equals(old)) {
+        boolean back = orphanedSince.remove(t.id()) != null;
+        if (back || !t.equals(old)) {
             setDirty();
         }
     }
 
-    /** Le terminal n'existe plus (démonté, détruit). Ses files restent : un terminal reposé avec le même id les reprend. */
+    /**
+     * Le terminal n'existe plus (démonté, détruit). Ses files restent : un terminal reposé avec le même id les reprend,
+     * sinon {@link #retireTerminal} les solde après le délai {@code removedTerminalGraceSeconds}.
+     */
     public void markTerminalRemoved(UUID terminalId) {
         if (terminals.remove(terminalId) != null) {
+            setDirty();
+        }
+    }
+
+    /**
+     * Retire définitivement un terminal (autre propriétaire, ou jamais reposé : objet détruit). Voyages en file : achat
+     * remboursé, expédition rendue avec ses frais ; livraisons en attente et cargaisons : Relais postal de leur
+     * propriétaire. Les Messagers en l'air finissent leur vol et, le terminal inconnu, vont au Relais postal.
+     */
+    public void retireTerminal(UUID terminalId) {
+        terminals.remove(terminalId);
+        caps.remove(terminalId);
+        suspended.remove(terminalId);
+        orphanedSince.remove(terminalId);
+        Deque<QueuedJob> q = queues.remove(terminalId);
+        List<PendingBatch> batches = pending.remove(terminalId);
+        setDirty();
+        Map<UUID, List<ItemStack>> goods = new LinkedHashMap<>();
+        Map<UUID, Long> refunded = new LinkedHashMap<>();
+        if (q != null) {
+            for (QueuedJob j : q) {
+                if (j.kind() == FlightKind.PURCHASE && j.reservation() != null) {
+                    ShopService.get(server).refund(j.reservation());
+                    refunded.merge(j.owner(), j.reservation().itemsCents() + j.reservation().feeCents(), Long::sum);
+                    if (othersOf(j.orderId(), j.id()) > 0) {
+                        ShopService.get(server).setOrderStatus(j.owner(), j.orderId(), OrderStatus.IN_FLIGHT);
+                    }
+                } else {
+                    if (j.feeCents() > 0) {
+                        EconomyService.get(server).credit(j.owner(), j.feeCents(), TxType.FEE, "refund:" + j.orderId());
+                        refunded.merge(j.owner(), j.feeCents(), Long::sum);
+                    }
+                    goods.computeIfAbsent(j.owner(), k -> new ArrayList<>()).addAll(copies(j.cargo()));
+                }
+            }
+        }
+        if (batches != null) {
+            for (PendingBatch b : batches) {
+                goods.computeIfAbsent(b.owner, k -> new ArrayList<>()).addAll(copies(b.stacks));
+                settled(b.kind, b.owner, b.orderId, OrderStatus.MAILED, null);
+            }
+        }
+        Set<UUID> owners = new LinkedHashSet<>(goods.keySet());
+        owners.addAll(refunded.keySet());
+        for (UUID owner : owners) {
+            mailLost(owner, goods.getOrDefault(owner, List.of()), refunded.getOrDefault(owner, 0L));
+        }
+    }
+
+    private void mailLost(UUID owner, List<ItemStack> goods, long refundedCents) {
+        if (goods.isEmpty() && refundedCents <= 0) {
+            return;
+        }
+        MailService.get(server).deliver(owner, Mail.create(MailKind.TERMINAL_LOST, "Skyzer",
+                Texts.tr("messenger.mail.terminal_lost", Money.format(refundedCents, Locale.ENGLISH)), "", goods, 0));
+    }
+
+    /** Solde les files des terminaux absents depuis plus longtemps que le délai de repose. */
+    private void retireOrphans(long now) {
+        if (queues.isEmpty() && pending.isEmpty()) {
+            if (!orphanedSince.isEmpty()) {
+                orphanedSince.clear();
+                setDirty();
+            }
+            return;
+        }
+        Set<UUID> orphans = new LinkedHashSet<>(queues.keySet());
+        orphans.addAll(pending.keySet());
+        orphans.removeAll(terminals.keySet());
+        if (orphanedSince.keySet().retainAll(orphans)) {
+            setDirty();
+        }
+        long grace = MessengerConfig.removedTerminalGraceTicks();
+        for (UUID id : orphans) {
+            Long since = orphanedSince.putIfAbsent(id, now);
+            if (since == null) {
+                setDirty();
+            } else if (now - since >= grace) {
+                retireTerminal(id);
+            }
+        }
+    }
+
+    /** Terminal d'expédition automatique arrêté après un voyage entièrement refusé. */
+    public boolean suspended(UUID terminalId) {
+        return suspended.contains(terminalId);
+    }
+
+    public void resume(UUID terminalId) {
+        if (suspended.remove(terminalId)) {
             setDirty();
         }
     }
@@ -549,6 +652,7 @@ public final class MessengerService extends SavedData {
                 removeFlight(f);
             }
         }
+        retireOrphans(now);
         launchPass(now, st, comptoirs);
         flushPending();
         stepNanos += System.nanoTime() - t0;
@@ -720,6 +824,10 @@ public final class MessengerService extends SavedData {
         if (f.kind == FlightKind.SALE) {
             SaleResult r = ShopService.get(server).sell(f.owner, f.cargo, end, OrderChannel.TERMINAL);
             f.cargo = new ArrayList<>(r.rejected());
+            TerminalRef from = terminals.get(f.terminalId);
+            if (r.sold().isEmpty() && !r.rejected().isEmpty() && from != null && from.kind() == TerminalKind.AUTO_SHIPPING) {
+                suspended.add(f.terminalId); // sinon la cargaison refusée repart sans fin, port débité à chaque tour
+            }
             for (ArrivalListener l : LISTENERS) {
                 l.onSaleArrived(f.terminalId, f.owner, r, end);
             }
@@ -733,11 +841,7 @@ public final class MessengerService extends SavedData {
         List<ItemStack> goods = f.cargo;
         if (t == null) {
             // Terminal disparu : le Relais postal garde la cargaison et dit ce qui a été rendu.
-            if (!goods.isEmpty() || f.refundedCents > 0) {
-                Mail m = Mail.create(MailKind.TERMINAL_LOST, "Skyzer",
-                        Texts.tr("messenger.mail.terminal_lost", Money.format(f.refundedCents, Locale.ENGLISH)), "", goods, 0);
-                MailService.get(server).deliver(f.owner, m);
-            }
+            mailLost(f.owner, goods, f.refundedCents);
             settled(f.kind, f.owner, f.orderId, goods.isEmpty() ? OrderStatus.REFUNDED : OrderStatus.MAILED, f.id);
             return;
         }
@@ -849,6 +953,21 @@ public final class MessengerService extends SavedData {
             ps.add(e);
         });
         tag.put("Pending", ps);
+        ListTag su = new ListTag();
+        suspended.forEach(id -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Id", id);
+            su.add(e);
+        });
+        tag.put("Suspended", su);
+        ListTag os = new ListTag();
+        orphanedSince.forEach((id, since) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Id", id);
+            e.putLong("Since", since);
+            os.add(e);
+        });
+        tag.put("Orphans", os);
         return tag;
     }
 
@@ -904,6 +1023,14 @@ public final class MessengerService extends SavedData {
             if (!list.isEmpty()) {
                 s.pending.put(e.getUUID("Terminal"), list);
             }
+        }
+        ListTag su = tag.getList("Suspended", Tag.TAG_COMPOUND);
+        for (int i = 0; i < su.size(); i++) {
+            s.suspended.add(su.getCompound(i).getUUID("Id"));
+        }
+        ListTag os = tag.getList("Orphans", Tag.TAG_COMPOUND);
+        for (int i = 0; i < os.size(); i++) {
+            s.orphanedSince.put(os.getCompound(i).getUUID("Id"), os.getCompound(i).getLong("Since"));
         }
         return s;
     }

@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.shop.catalog;
 
 import fr.eriniumgroup.skyzer.shop.Trend;
+import net.minecraft.resources.ResourceLocation;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** Catalogue immuable : catégories et articles lus des JSON (§7.2). */
 public final class ShopCatalog {
@@ -23,6 +25,7 @@ public final class ShopCatalog {
     private final List<Category> categories;
     private final Map<String, Article> byId;
     private final List<Article> articles;
+    private final Map<ResourceLocation, List<Article>> sellableByItem;
     private final int pageSize;
 
     public ShopCatalog(List<Category> categories, List<Article> articles) {
@@ -39,6 +42,8 @@ public final class ShopCatalog {
         }
         this.byId = Map.copyOf(map);
         this.articles = List.copyOf(map.values());
+        this.sellableByItem = this.articles.stream().filter(Article::sellable)
+                .collect(Collectors.groupingBy(Article::item));
         this.pageSize = Math.max(1, pageSize);
     }
 
@@ -52,6 +57,11 @@ public final class ShopCatalog {
 
     public List<Article> articles() {
         return articles;
+    }
+
+    /** Articles rachetables de cet objet, dans l'ordre du catalogue (index construit au chargement). */
+    public List<Article> sellable(ResourceLocation item) {
+        return sellableByItem.getOrDefault(item, List.of());
     }
 
     public Optional<Article> article(String id) {

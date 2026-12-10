@@ -181,11 +181,35 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         refreshRegistration();
     }
 
-    /** Le propriétaire est posé après la création de l'entité (pose par un joueur) : on réinscrit. */
+    /**
+     * Le propriétaire est posé après la création de l'entité (pose par un joueur) : on réinscrit. Un terminal démonté puis
+     * reposé par un <b>autre</b> joueur ({@code BlockEntityTag} de l'ancien déjà lu) repart à neuf.
+     */
     @Override
     public void setOwner(ServerPlayer p) {
+        if (owner() != null && !owner().equals(p.getUUID())) {
+            handOver();
+        }
         super.setOwner(p);
         refreshRegistration();
+    }
+
+    /**
+     * Changement de mains : l'ancien identifiant est retiré du service (l'ancien propriétaire récupère son argent et ses
+     * objets, aucun voyage ne passe au nouveau), le terminal en prend un neuf avec les réglages par défaut.
+     */
+    private void handOver() {
+        if (level instanceof ServerLevel sl) {
+            MessengerService.get(sl.getServer()).retireTerminal(terminalId());
+        }
+        terminalId = UUID.randomUUID();
+        resetForNewOwner();
+        setChanged();
+    }
+
+    /** Remet à leur valeur par défaut les réglages propres au propriétaire. */
+    protected void resetForNewOwner() {
+        allowComputer = false;
     }
 
     @Override

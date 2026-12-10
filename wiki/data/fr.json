@@ -429,6 +429,14 @@
         },
         {
           "k": "h2",
+          "t": "Démontage, refus et blocages"
+        },
+        {
+          "k": "text",
+          "t": "Un terminal démonté puis reposé par son propriétaire reprend sa file et ses livraisons. Reposé par un autre joueur, il repart à neuf (réglages par défaut, ordinateur non autorisé) : l'ancien propriétaire est remboursé des voyages en file et reçoit ses objets au Relais postal. Un terminal jamais reposé (objet perdu) est soldé de la même façon après 10 minutes de jeu. L'expédition n'accepte que ce que le Comptoir te rachète à toi (réputation comprise) ; si un voyage est entièrement refusé, le terminal automatique passe « Suspendu » : enregistre ses réglages pour le relancer. Un achat trop gros pour la réserve d'énergie ou la file est abandonné, et le mode « Stock bas » exige un stockage lisible en sortie."
+        },
+        {
+          "k": "h2",
           "t": "Ordinateurs (OC2R, optionnel)"
         },
         {
@@ -2234,6 +2242,11 @@
               "messenger.interDimExtraSeconds / baseCargoStacks / maxQueuePerTerminal",
               "60 / 9 / 16",
               "Durée ajoutée à chaque jambe inter-dimension ; piles par voyage ; commandes en attente par terminal."
+            ],
+            [
+              "messenger.removedTerminalGraceSeconds",
+              "600",
+              "Délai de jeu pour reposer un terminal démonté avant de rembourser sa file et d'envoyer ses livraisons au Relais postal."
             ],
             [
               "messenger.stepIntervalTicks / trackRadiusBlocks",

@@ -402,8 +402,8 @@ public final class ShopService {
     /** L'article qui rachète cet objet : une correspondance stricte passe avant une correspondance par id. */
     public Optional<Article> buybackArticle(ItemStack s) {
         Article byId = null;
-        for (Article a : catalog.articles()) {
-            if (a.sellable() && Buyback.accepts(a, s)) {
+        for (Article a : catalog.sellable(BuiltInRegistries.ITEM.getKey(s.getItem()))) {
+            if (Buyback.accepts(a, s)) {
                 if (a.match() == fr.eriniumgroup.skyzer.shop.catalog.ItemMatch.STRICT) {
                     return Optional.of(a);
                 }
@@ -413,6 +413,11 @@ public final class ShopService {
             }
         }
         return Optional.ofNullable(byId);
+    }
+
+    /** L'article qui rachète cet objet à ce vendeur (réputation comprise) ; {@code null} = pas de filtre de vendeur. */
+    public Optional<Article> buybackFor(UUID seller, ItemStack s) {
+        return buybackArticle(s).filter(a -> seller == null || visibleTo(seller, a));
     }
 
     /** Rachète les objets acceptés ; les autres reviennent dans {@code rejected}. N'enlève rien à personne : l'appelant retire. */
@@ -425,7 +430,7 @@ public final class ShopService {
             if (s.isEmpty()) {
                 continue;
             }
-            Optional<Article> a = buybackArticle(s).filter(x -> visibleTo(seller, x));
+            Optional<Article> a = buybackFor(seller, s);
             if (a.isEmpty()) {
                 rejected.add(s.copy());
                 continue;

@@ -1,0 +1,767 @@
+{
+ "seve_small_1": {
+  "taille": [
+   11,
+   9,
+   11
+  ],
+  "origine": [
+   -5,
+   0,
+   -5
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     1
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "seve_small_2": {
+  "taille": [
+   11,
+   9,
+   11
+  ],
+  "origine": [
+   -5,
+   0,
+   -5
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -1
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "seve_medium_1": {
+  "taille": [
+   23,
+   13,
+   23
+  ],
+  "origine": [
+   -11,
+   -1,
+   -11
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -9
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/medium",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     8,
+     1,
+     10
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/medium",
+     "facing": "west"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -7,
+     1,
+     4
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     7,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   }
+  ]
+ },
+ "seve_complex_1": {
+  "taille": [
+   61,
+   30,
+   61
+  ],
+  "origine": [
+   -30,
+   0,
+   -30
+  ],
+  "reperes": [
+   {
+    "type": "arena_core",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "data": {
+     "family": "seve"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -1,
+     1,
+     -21
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     1,
+     1,
+     -21
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -21,
+     1,
+     0
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/complex",
+     "facing": "east"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     21,
+     1,
+     0
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/seve/complex",
+     "facing": "west"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -17,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     17,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     -15
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     17
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -8,
+     1,
+     -15
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     8,
+     1,
+     -15
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     -6
+    ],
+    "data": {
+     "kind": "colossus",
+     "count": 1
+    }
+   }
+  ]
+ },
+ "engrenage_small_1": {
+  "taille": [
+   13,
+   8,
+   13
+  ],
+  "origine": [
+   -6,
+   0,
+   -6
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -4
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "engrenage_small_2": {
+  "taille": [
+   13,
+   8,
+   13
+  ],
+  "origine": [
+   -6,
+   0,
+   -6
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -4
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "engrenage_medium_1": {
+  "taille": [
+   25,
+   19,
+   25
+  ],
+  "origine": [
+   -12,
+   -3,
+   -12
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     -10,
+     1,
+     -10
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/medium",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     10,
+     1,
+     -10
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/medium",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "data": {
+     "kind": "drone",
+     "count": 4
+    }
+   }
+  ]
+ },
+ "engrenage_complex_1": {
+  "taille": [
+   57,
+   34,
+   57
+  ],
+  "origine": [
+   -28,
+   0,
+   -28
+  ],
+  "reperes": [
+   {
+    "type": "arena_core",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "data": {
+     "family": "engrenage"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -2,
+     1,
+     -25
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     2,
+     1,
+     -25
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -24,
+     1,
+     24
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/complex",
+     "facing": "north"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     24,
+     1,
+     -24
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/engrenage/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -18,
+     1,
+     -8
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -18,
+     1,
+     8
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     18,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "warden",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -8,
+     7,
+     17
+    ],
+    "data": {
+     "kind": "drone",
+     "count": 4
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     8,
+     7,
+     -17
+    ],
+    "data": {
+     "kind": "drone",
+     "count": 4
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     -7
+    ],
+    "data": {
+     "kind": "colossus",
+     "count": 1
+    }
+   }
+  ]
+ },
+ "etoiles_small_1": {
+  "taille": [
+   9,
+   13,
+   10
+  ],
+  "origine": [
+   -4,
+   0,
+   -5
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -2
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "etoiles_small_2": {
+  "taille": [
+   9,
+   11,
+   9
+  ],
+  "origine": [
+   -4,
+   0,
+   -4
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -2
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/small",
+     "facing": "south"
+    }
+   }
+  ]
+ },
+ "etoiles_medium_1": {
+  "taille": [
+   21,
+   26,
+   21
+  ],
+  "origine": [
+   -10,
+   0,
+   -10
+  ],
+  "reperes": [
+   {
+    "type": "loot_chest",
+    "pos": [
+     0,
+     1,
+     -7
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/medium",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -7,
+     1,
+     3
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/medium",
+     "facing": "east"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -5,
+     1,
+     -1
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     5,
+     1,
+     -1
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   }
+  ]
+ },
+ "etoiles_complex_1": {
+  "taille": [
+   55,
+   42,
+   55
+  ],
+  "origine": [
+   -27,
+   0,
+   -27
+  ],
+  "reperes": [
+   {
+    "type": "arena_core",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "data": {
+     "family": "etoiles"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -1,
+     1,
+     -17
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     1,
+     1,
+     -17
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/complex",
+     "facing": "south"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     -18,
+     1,
+     18
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/complex",
+     "facing": "east"
+    }
+   },
+   {
+    "type": "loot_chest",
+    "pos": [
+     18,
+     1,
+     18
+    ],
+    "data": {
+     "table": "skyzer_beyond:chests/ruins/etoiles/complex",
+     "facing": "west"
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     -15,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     15,
+     1,
+     0
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     15
+    ],
+    "data": {
+     "kind": "sapcaster",
+     "count": 1
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     10,
+     8
+    ],
+    "data": {
+     "kind": "drone",
+     "count": 4
+    }
+   },
+   {
+    "type": "sentinel",
+    "pos": [
+     0,
+     1,
+     -7
+    ],
+    "data": {
+     "kind": "colossus",
+     "count": 1
+    }
+   }
+  ]
+ }
+}

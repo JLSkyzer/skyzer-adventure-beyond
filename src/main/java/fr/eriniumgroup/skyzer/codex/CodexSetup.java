@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.codex.loot.CodexLootConfig;
 import fr.eriniumgroup.skyzer.codex.reward.CodexFragmentReward;
 import fr.eriniumgroup.skyzer.codex.web.CodexScreen;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
+import fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping;
 import fr.eriniumgroup.skyzer.economy.reward.RewardTypes;
 import fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent;
 import fr.eriniumgroup.skyzer.web.WebScreens;
@@ -29,6 +30,7 @@ public final class CodexSetup {
     public static void init(IEventBus modBus) {
         CodexContent.init();
         CodexPermissions.init();
+        EriniumCommandMapping.addRoots("daily");
         // les types de M2 doivent exister avant que les fichiers soient lus ; idempotent
         RewardTypes.registerBuiltins();
         RewardTypes.register("codex_fragment", CodexFragmentReward.CODEC);

@@ -2,15 +2,14 @@ package fr.eriniumgroup.skyzer.world.ruin;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
@@ -19,10 +18,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 /**
  * Petite ou moyenne Ruine non explorée la plus proche, sans générer ni charger un chunk : grille de
- * {@code random_spread}, biome au centre, puis vérification complète sur {@link #MAX_FULL_CHECKS} candidats au plus.
+ * {@code random_spread}, biome au centre, puis présence (comme {@code /locate} : un chunk déjà généré sans la Ruine
+ * est écarté) sur {@link #MAX_FULL_CHECKS} candidats au plus.
  */
 public final class RuinLocator {
 
@@ -55,6 +56,22 @@ public final class RuinLocator {
     }
 
     public static Optional<Found> nearestUnexplored(ServerLevel level, BlockPos from) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        return nearestUnexplored(level, from,
+                (structure, chunk) -> structure.biomes().contains(generator.getBiomeSource().getNoiseBiome(
+                        QuartPos.fromBlock(chunk.getMiddleBlockX()), QuartPos.fromBlock(level.getSeaLevel()),
+                        QuartPos.fromBlock(chunk.getMiddleBlockZ()), random.sampler())),
+                (structure, chunk) -> level.structureManager().checkStructurePresence(chunk, structure, false)
+                        != StructureCheckResult.START_NOT_PRESENT);
+    }
+
+    /**
+     * Même recherche, biome et présence fournis par l'appelant : le monde plat des GameTests n'a aucun biome de Ruine.
+     */
+    public static Optional<Found> nearestUnexplored(ServerLevel level, BlockPos from,
+                                                    BiPredicate<Structure, ChunkPos> biomeFits,
+                                                    BiPredicate<Structure, ChunkPos> present) {
         var access = level.registryAccess();
         var sets = access.registryOrThrow(Registries.STRUCTURE_SET);
         var structures = access.registryOrThrow(Registries.STRUCTURE);
@@ -78,28 +95,19 @@ public final class RuinLocator {
         }
         candidates.sort(Comparator.comparingDouble(Candidate::distance));
         Set<RuinKey> explored = RuinTracker.get(level.getServer()).explored();
-        ChunkGenerator generator = level.getChunkSource().getGenerator();
-        var random = level.getChunkSource().randomState();
         int checks = 0;
         for (Candidate c : candidates) {
             RuinKey key = new RuinKey(level.dimension(), c.chunk());
-            if (explored.contains(key) || !c.placement().isStructureChunk(state, c.chunk().x, c.chunk().z)) {
-                continue;
-            }
-            int x = c.chunk().getMiddleBlockX(), z = c.chunk().getMiddleBlockZ();
-            Holder<Biome> biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(x),
-                    QuartPos.fromBlock(level.getSeaLevel()), QuartPos.fromBlock(z), random.sampler());
-            if (!c.structure().biomes().contains(biome)) {
+            if (explored.contains(key) || !c.placement().isStructureChunk(state, c.chunk().x, c.chunk().z)
+                    || !biomeFits.test(c.structure(), c.chunk())) {
                 continue;
             }
             if (++checks > MAX_FULL_CHECKS) {
                 break;
             }
-            Structure.GenerationContext context = new Structure.GenerationContext(access, generator,
-                    generator.getBiomeSource(), random, level.getStructureManager(), state.getLevelSeed(), c.chunk(),
-                    level, c.structure().biomes()::contains);
-            if (c.structure().findValidGenerationPoint(context).isPresent()) {
-                return Optional.of(new Found(key, c.family(), new BlockPos(x, from.getY(), z)));
+            if (present.test(c.structure(), c.chunk())) {
+                BlockPos pos = new BlockPos(c.chunk().getMiddleBlockX(), from.getY(), c.chunk().getMiddleBlockZ());
+                return Optional.of(new Found(key, c.family(), pos));
             }
         }
         return Optional.empty();

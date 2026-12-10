@@ -11,9 +11,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiFunction;
 
 /** Rumeur du Tableau : la Ruine non explorée la plus proche, par secteur et distance, jamais par coordonnées. */
 public final class RuinRumorSource implements RumorSource {
+
+    private final BiFunction<ServerLevel, BlockPos, Optional<RuinLocator.Found>> locator;
+
+    public RuinRumorSource() {
+        this(RuinLocator::nearestUnexplored);
+    }
+
+    public RuinRumorSource(BiFunction<ServerLevel, BlockPos, Optional<RuinLocator.Found>> locator) {
+        this.locator = locator;
+    }
 
     @Override
     public String id() {
@@ -25,7 +37,7 @@ public final class RuinRumorSource implements RumorSource {
         if (!WorldFlags.enabled(WorldFlags.RUINS)) {
             return List.of();
         }
-        return RuinLocator.nearestUnexplored(level, board).map(found -> {
+        return locator.apply(level, board).map(found -> {
             int dx = found.pos().getX() - board.getX(), dz = found.pos().getZ() - board.getZ();
             int distance = (int) Math.sqrt((double) dx * dx + (double) dz * dz);
             var vague = Texts.tr("rumor.ruin", Texts.tr("rumor.ruin.family." + found.family()),

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/orders/orders.css">
+</head>
+<body>
+<div class="kit-frame kit-page" id="root">
+  <h1 class="kit-title" data-i18n="exchange.orders.title"></h1>
+  <div id="tabs"></div>
+  <div class="head"><span id="balance"></span><span id="count"></span></div>
+  <div class="line"><button class="kit-btn" id="vAll" data-i18n="exchange.orders.all"></button><button class="kit-btn" id="vMine" data-i18n="exchange.orders.mine"></button><button class="kit-btn engrenage" id="vNew" data-i18n="exchange.orders.new"></button></div>
+  <div id="msg"></div>
+  <div class="line" id="searchLine"><input class="kit-input" id="text" maxlength="64" data-i18n-placeholder="exchange.orders.search_item"><button class="kit-btn" id="search" data-i18n="exchange.orders.search"></button></div>
+  <div class="scroll">
+    <div id="rows"></div>
+    <div id="create" hidden>
+      <div class="line wrap"><button class="kit-btn" id="fromHand"></button><button class="kit-btn" id="exact"></button></div>
+      <div id="suggest" class="line wrap"></div>
+      <div id="chosen"></div>
+      <div class="line"><input class="kit-input" id="qty" maxlength="7" inputmode="numeric" data-i18n-placeholder="exchange.orders.quantity"><input class="kit-input" id="unit" maxlength="20" inputmode="decimal" data-i18n-placeholder="exchange.orders.unit_price"></div>
+      <div id="total"></div>
+      <button class="kit-btn seve" id="make" data-i18n="exchange.orders.create"></button>
+    </div>
+  </div>
+  <div class="kit-pager" id="pager"><button class="kit-btn" id="prev"></button><span id="pageInfo"></span><button class="kit-btn" id="next"></button></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/booktabs.js"></script>
+<script src="mod://skyzer_beyond/orders/orders.js"></script>
+</body>
+</html>

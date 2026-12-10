@@ -31,6 +31,12 @@ class HybridPlacementTest {
             {ShopEditorMenu.PANEL_WIDTH, ShopEditorMenu.PANEL_HEIGHT, 0},
             {TrashMenu.PANEL_WIDTH, TrashMenu.PANEL_HEIGHT, 0},
             {InvseeMenu.PANEL_WIDTH, InvseeMenu.PANEL_HEIGHT, 0},
+            {fr.eriniumgroup.skyzer.exchange.trade.TradeMenu.PANEL_WIDTH,
+                    fr.eriniumgroup.skyzer.exchange.trade.TradeMenu.PANEL_HEIGHT,
+                    fr.eriniumgroup.skyzer.exchange.trade.TradeMenu.SIDE_WIDTH},
+            {fr.eriniumgroup.skyzer.mail.relay.MailMenu.PANEL_WIDTH,
+                    fr.eriniumgroup.skyzer.mail.relay.MailMenu.PANEL_HEIGHT,
+                    fr.eriniumgroup.skyzer.mail.relay.MailMenu.SIDE_WIDTH},
     };
 
     /** Échelle d'interface de Minecraft : la valeur demandée (0 = auto), bornée pour garder 320 x 240. */

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/stall/stall.css">
+</head>
+<body>
+<div class="kit-frame kit-page" id="root">
+  <h1 class="kit-title" id="title"></h1>
+  <div class="head"><span id="owner"></span><span id="balance"></span></div>
+  <div id="warn" hidden data-i18n="exchange.stall.no_storage"></div>
+  <div id="msg"></div>
+  <div class="scroll">
+    <div id="offers"></div>
+    <div id="manage" hidden>
+      <h2 data-i18n="exchange.stall.settings"></h2>
+      <div class="line"><input class="kit-input" id="name" maxlength="64" data-i18n-placeholder="exchange.stall.name"><button class="kit-btn" id="rename" data-i18n="exchange.stall.rename"></button></div>
+      <label data-i18n="exchange.stall.link"></label>
+      <div id="faces" class="line wrap"></div>
+      <h2 data-i18n="exchange.stall.new_offer"></h2>
+      <div class="line wrap"><button class="kit-btn" id="fromHand"></button><div id="storage" class="line wrap"></div></div>
+      <div class="line wrap">
+        <input class="kit-input small" id="lot" maxlength="5" inputmode="numeric" data-i18n-placeholder="exchange.stall.lot">
+        <input class="kit-input small" id="price" maxlength="20" inputmode="decimal" data-i18n-placeholder="exchange.stall.price">
+        <button class="kit-btn" id="mode"></button>
+        <button class="kit-btn" id="exact"></button>
+        <button class="kit-btn seve" id="add" data-i18n="exchange.stall.add"></button>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><button class="kit-btn" id="refresh" data-i18n="exchange.stall.refresh"></button></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/stall/stall.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+#root.kit-page { width: min(620px, 96vw); height: 92vh; max-height: 92vh; padding: 14px 20px; }
+#root .kit-title { margin: 0 0 6px; padding-bottom: 6px; font-size: 16px; flex: 0 0 auto; }
+#tabs { flex: 0 0 auto; }
+.line { display: flex; gap: 6px; margin-bottom: 6px; flex: 0 0 auto; }
+.line > .kit-input { flex: 1; min-width: 0; padding: 3px 6px; font-size: 12px; }
+.line .kit-btn { padding: 3px 10px; font-size: 12px; }
+.scroll { flex: 1 1 auto; }
+.row { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.row .info { flex: 1; min-width: 0; font-size: 12px; }
+.row .n { color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .where { text-align: right; font-size: 11px; max-width: 45%; }
+.p { color: var(--gear-light); }
+.kit-pager { flex: 0 0 auto; margin-top: 6px; }
+.kit-pager .kit-btn { padding: 2px 12px; }

@@ -24,6 +24,10 @@ public final class WebNet {
 
     public static void open(ServerPlayer p, String screen, JsonObject init, @Nullable BlockPos pos) {
         requireDeclared(screen);
+        // Une page seule remplace chez le client un écran hybride, dont le menu doit aussi être fermé ici.
+        if (p.containerMenu instanceof HybridMenu) {
+            p.closeContainer();
+        }
         WebSessions.open(p, screen, pos);
         WebSetup.PACKETS.send(p, new S2CWebOpen(screen, init.toString(), pos));
     }

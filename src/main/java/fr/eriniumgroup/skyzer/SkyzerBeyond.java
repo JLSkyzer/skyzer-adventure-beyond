@@ -43,6 +43,8 @@ public final class SkyzerBeyond {
         fr.eriniumgroup.skyzer.actionlog.ActionLogSetup.init(modBus);
         fr.eriniumgroup.skyzer.chronicles.ChroniclesSetup.init(modBus);
         fr.eriniumgroup.skyzer.contracts.ContractsSetup.init(modBus);
+        fr.eriniumgroup.skyzer.exchange.ExchangeSetup.init(modBus);
+        fr.eriniumgroup.skyzer.mail.relay.PostalSetup.init(modBus);
         LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
     }
 

@@ -52,6 +52,7 @@
     quick.appendChild(b);
   });
   $('wGo').addEventListener('click', function () { Kit.send('withdraw', { amount: $('wAmount').value }); });
+  $('orders').addEventListener('click', function () { Kit.send('open_orders', {}); });
   $('depositAll').addEventListener('click', function () { Kit.send('deposit_all', {}); });
   $('tGo').addEventListener('click', function () { Kit.send('transfer', { to: $('tTo').value, amount: $('tAmount').value }); });
   $('hPrev').addEventListener('click', function () { Kit.send('history', { page: Math.max(0, page - 1) }); });

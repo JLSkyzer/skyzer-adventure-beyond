@@ -1,0 +1,16 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 17px; padding: 3px 8px 0; line-height: 12px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+.lbl { color: var(--text-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 10px; }
+.st { text-align: center; line-height: 1.2; color: var(--text); }
+.st.ready { color: var(--gear-light); }
+.st.confirmed { color: var(--seve-light); }
+#side { position: absolute; width: 160px; background: #0d1117; border: 1px solid #2c3850; padding: 6px 8px; font-size: 11px; display: flex; flex-direction: column; }
+#side .body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
+#side .foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+#side label { display: block; margin: 3px 0 1px; color: var(--text); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
+.amount { color: var(--gear-light); font-variant-numeric: tabular-nums; font-weight: 600; }
+.line { display: flex; gap: 4px; margin-top: 3px; }
+.line .kit-input { flex: 1; min-width: 0; font-size: 11px; padding: 2px 4px; }
+#side .kit-btn { padding: 3px 8px; font-size: 11px; margin: 0; }
+#side .kit-btn[disabled] { opacity: .45; cursor: default; }
+#msg { margin-top: 4px; color: var(--gold); font-size: 10px; min-height: 12px; line-height: 1.2; }

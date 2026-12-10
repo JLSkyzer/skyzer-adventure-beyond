@@ -1,0 +1,29 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 17px; padding: 3px 8px 0; line-height: 12px; font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+#items { position: absolute; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--text); }
+.kit-btn.mini { padding: 0 6px; font-size: 9px; margin: 0; line-height: 10px; }
+#side { position: absolute; width: 180px; background: #0d1117; border: 1px solid #2c3850; padding: 4px 6px; font-size: 10px; display: flex; flex-direction: column; }
+#tabs { flex: 0 0 auto; flex-wrap: wrap; margin-bottom: 3px; gap: 0; }
+#side .kit-tabs .tab { padding: 1px 5px; font-size: 9px; }
+.modes { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; }
+.modes .kit-btn { padding: 1px 6px; font-size: 10px; margin: 0; }
+.modes .kit-btn.on { border-color: var(--gold); color: var(--gold-light); }
+#count { margin-left: auto; color: var(--text); }
+#box, #write { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 3px; }
+#box[hidden], #write[hidden] { display: none; }
+#list { flex: 1 1 48px; min-height: 30px; overflow: hidden auto; }
+.mrow { display: flex; gap: 4px; padding: 1px 2px; cursor: pointer; border-bottom: 1px solid rgba(38, 48, 66, .6); white-space: nowrap; }
+.mrow .s { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.mrow.unread .s { color: var(--text-bright); font-weight: 600; }
+.mrow.on { background: #161b22; }
+.mrow .a { color: var(--gear-light); }
+.pager { display: flex; gap: 6px; justify-content: center; align-items: center; flex: 0 0 auto; }
+#detail { flex: 1 1 60px; min-height: 40px; display: flex; flex-direction: column; border-top: 1px solid var(--border); margin-top: 2px; }
+#subject { color: var(--gold-light); flex: 0 0 auto; }
+#sender { color: var(--text-dim); flex: 0 0 auto; }
+#body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.acts { display: flex; gap: 4px; flex: 0 0 auto; }
+.acts .kit-btn, #write .kit-btn { padding: 2px 8px; font-size: 10px; margin: 2px 0 0; }
+#write label { color: var(--text); margin-top: 3px; }
+#write .kit-input { font-size: 11px; padding: 2px 4px; width: 100%; resize: none; }
+#msg { flex: 0 0 auto; color: var(--seve-light); min-height: 12px; line-height: 1.2; }

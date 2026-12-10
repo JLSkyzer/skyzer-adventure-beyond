@@ -1,0 +1,67 @@
+package fr.eriniumgroup.skyzer.client.exchange;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.client.web.WebScreen;
+import fr.eriniumgroup.skyzer.exchange.directory.DirectorySearch;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Pages {@code etals} et {@code orders} : le serveur ignore la langue du joueur, le client joint donc à la recherche les
+ * objets dont le nom affiché contient le texte. Ce n'est qu'un filtre, le serveur reste maître des résultats.
+ */
+public final class ItemSearchScreen extends WebScreen {
+
+    private static final int MAX_IDS = 128;
+    private static final Map<String, String> NAMES = new LinkedHashMap<>();
+    private static String language = "";
+
+    public ItemSearchScreen(String screenId, JsonObject init, @Nullable BlockPos pos) {
+        super(screenId, init, pos);
+    }
+
+    @Override
+    public void onPageMessage(String action, JsonObject payload) {
+        String key = action.equals("search") ? "item" : "text";
+        if (payload.has(key) && payload.get(key).isJsonPrimitive()) {
+            String text = DirectorySearch.normalize(payload.get(key).getAsString());
+            if (!text.isEmpty()) {
+                payload.add("ids", matching(text));
+            }
+        }
+        super.onPageMessage(action, payload);
+    }
+
+    private static JsonArray matching(String text) {
+        String current = Minecraft.getInstance().getLanguageManager().getSelected();
+        if (!current.equals(language) || NAMES.isEmpty()) {
+            language = current;
+            NAMES.clear();
+            ForgeRegistries.ITEMS.getEntries().forEach(e -> {
+                try {
+                    NAMES.put(e.getKey().location().toString(),
+                            DirectorySearch.normalize(new ItemStack(e.getValue()).getHoverName().getString()));
+                } catch (RuntimeException ignored) {
+                    // un objet d'un autre mod sans nom calculable reste trouvable par son identifiant
+                }
+            });
+        }
+        JsonArray out = new JsonArray();
+        for (var e : NAMES.entrySet()) {
+            if (e.getValue().contains(text)) {
+                out.add(e.getKey());
+                if (out.size() >= MAX_IDS) {
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+}

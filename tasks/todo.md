@@ -47,7 +47,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 18. M14 Faune, montures, mini-boss
 - [ ] 19. M16 Espace
 - [ ] 20. M17 Cité Figée
-- [ ] Après M8 : M6 Tâche 15 et M12bis Tâche 28 (avatar et cadre de profil) ; `/skz spawn regenerate` ou monde neuf.
+- [ ] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées (voir « Avatar et cadre de profil ») ; reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-09)
 - M3 : le mod complète `command_mapping.json` d'Erinium (nœuds `skyzer_beyond.command.<nom>`), sans toucher Erinium
@@ -240,7 +240,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] Essais en jeu : aucun (écrans à 320x240 et grande échelle, deux clients pour l'échange, Étal contre un coffre
   Create/AE2, objets des mods).
 - [ ] Visuels provisoires (textures et modèles de l'Étal et du Relais postal) : **en attente de validation** de Killian.
-- [ ] Tâche 15 (avatar et cadre de profil dans l'échange) : en attente de M8.
+- [x] Tâche 15 (avatar et cadre de profil dans l'échange) : codée, voir « Avatar et cadre de profil ».
 - Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
   conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
   exploration validée aussitôt si le joueur est déjà sur place ; une récompense d'un mod retiré est sautée (journal).
@@ -266,4 +266,13 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Film `videos/lot4.mp4` (09:18, aucun blocage) ; relu : noms du Panthéon et texte d'un courrier illisibles, corrigés, seconde prise.
 - Non essayé : deux vrais clients, plantage réel pendant un échange, FTB Teams et FTB Chunks, pack complet, mesures de performance (hors `ACTIONLOG_LOAD` et collecte des pools : 366 ms au premier calcul, 240 ms de calcul).
 - En attente de Killian : visuels de l'Étal, du Relais, du Tableau, des plaques et de la Vigie ; la Vigie posée sur le réseau AE2 d'un autre lit son stock ; minage retiré de la « récolte » des Contrats (les cultures mûres comptent).
-- À faire : M6 Tâche 15 (M8 est là), M6 Tâche 14 (note BDC).
+- M6 Tâches 14 et 15 : faites le 2026-12-10 (section « Avatar et cadre de profil »).
+
+## Avatar et cadre de profil — M6 T15 et M12bis T28 (2026-12-10)
+- [x] Échange : tête et cadre en tête de chaque colonne (`me.avatar`, `partner.avatar`). Panthéon : `avatar` sur chaque
+      entrée, tête affichée pour les trois premiers de chaque classement ; le rang affiché suit enfin la page (11, 12…).
+- [x] `javac` (main, devcontent, test) et 439 tests JUnit verts sans Gradle. Pages rendues hors jeu dans Edge avec un
+      faux état (échange à 320x240, Panthéon à 960x540 et 640x480) : ce n'est pas un essai en jeu.
+- [ ] GameTests `cadreDuPartenaireDansLEtat` et `pantheonPorteLeCadre` : compilés, jamais lancés.
+- [ ] En jeu : cadres vus des deux côtés avec deux clients, têtes au Panthéon (vraies peaux), captures.
+- [x] M6 Tâche 14 : formes générales versées dans la BDC (reprise après arrêt brutal, contenant rempli).

@@ -663,7 +663,7 @@
         },
         {
           "k": "text",
-          "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen in the “Profile” view."
+          "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen in the “Profile” view. The frame shows around your head in the trade window and, for the top three of each ranking, at the Pantheon."
         },
         {
           "k": "problems",

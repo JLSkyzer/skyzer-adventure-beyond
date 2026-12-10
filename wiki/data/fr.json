@@ -663,7 +663,7 @@
         },
         {
           "k": "text",
-          "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la vue « Profil »."
+          "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la vue « Profil ». Le cadre se voit autour de ta tête dans la fenêtre d'échange et, pour les trois premiers de chaque classement, au Panthéon."
         },
         {
           "k": "problems",

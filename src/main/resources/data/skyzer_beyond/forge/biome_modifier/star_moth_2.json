@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:fauna_spawns",
+  "biomes": "#minecraft:is_forest",
+  "spawner": {
+    "type": "skyzer_beyond:star_moth",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

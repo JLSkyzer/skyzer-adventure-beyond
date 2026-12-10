@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * Interrupteurs du contenu de monde ({@code config/skyzer_beyond-world.toml}). Configuration COMMON et non serveur :
  * les recettes conditionnelles la lisent pendant le chargement des datapacks, avant la configuration serveur.
  *
- * <p>Tout est coupé tant que Killian n'a pas validé les structures et les visuels (M13).
+ * <p>Tout est coupé tant que Killian n'a pas validé les structures, les visuels (M13) et le jeu (M14).
  */
 public final class WorldFlags {
 
@@ -15,12 +15,14 @@ public final class WorldFlags {
     public static final String SAP_GEODES = "sap_geodes";
     public static final String GUARDIANS = "guardians";
     public static final String FUSION = "fusion";
+    public static final String FAUNA = "fauna";
 
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue GENERATE_RUINS;
     public static final ForgeConfigSpec.BooleanValue GENERATE_SAP_GEODES;
     public static final ForgeConfigSpec.BooleanValue AWAKEN_GUARDIANS;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FUSION;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_FAUNA;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -33,6 +35,9 @@ public final class WorldFlags {
                 .define("guardians.enabled", false);
         ENABLE_FUSION = b.comment("Recettes d'établi du multiblock de Fusion (en attente de validation des visuels).")
                 .define("fusion.enabled", false);
+        ENABLE_FAUNA = b.comment("Faune, monture, compagnon et mini-boss : apparitions, recettes et collection de Codex (en attente de validation en jeu).",
+                        "Redémarrage nécessaire pour les apparitions naturelles.")
+                .define("fauna.enabled", false);
         SPEC = b.build();
     }
 
@@ -46,6 +51,7 @@ public final class WorldFlags {
                 case SAP_GEODES -> GENERATE_SAP_GEODES.get();
                 case GUARDIANS -> AWAKEN_GUARDIANS.get();
                 case FUSION -> ENABLE_FUSION.get();
+                case FAUNA -> ENABLE_FAUNA.get();
                 default -> false;
             };
         } catch (IllegalStateException e) {

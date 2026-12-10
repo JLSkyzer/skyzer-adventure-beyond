@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:fauna_spawns",
+  "biomes": "#minecraft:is_mountain",
+  "spawner": {
+    "type": "skyzer_beyond:cog_mite",
+    "weight": 4,
+    "minCount": 2,
+    "maxCount": 3
+  }
+}

@@ -1198,6 +1198,154 @@
       "staff": "Section [relic] du fichier serveur : enabled coupe toutes les reliques, chacune a son enabled et sa valeur, bornée par un plafond."
     },
     {
+      "id": "faune",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Faune de Skyzer",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "lead": "Six créatures, trois paisibles et trois hostiles. Le contenu est livré mais pas encore activé ni essayé en jeu.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Les créatures"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Créature",
+            "Où",
+            "À savoir"
+          ],
+          "rows": [
+            [
+              "Brouteur de sève",
+              "Forêts",
+              "Se tond aux cisailles (Mousse de sève, compostable), repousse ensuite. Se nourrit de blé pour la reproduction."
+            ],
+            [
+              "Scarabée de laiton",
+              "Plaines, savanes, badlands",
+              "Mue de temps en temps : de la Chitine de laiton. Cuivre brut pour la reproduction."
+            ],
+            [
+              "Phalène stellaire",
+              "La nuit, à ciel ouvert",
+              "Clic droit avec une fiole vide : de la Poussière astrale."
+            ],
+            [
+              "Spectre de la Rupture",
+              "La nuit",
+              "Hostile, flotte. Laisse du Résidu de la Rupture."
+            ],
+            [
+              "Rôdeur cristallin",
+              "Forêts, jungles, taïgas",
+              "Hostile, rapide."
+            ],
+            [
+              "Mite à rouages",
+              "Sous terre, montagnes et badlands",
+              "Hostile, en petits groupes."
+            ]
+          ]
+        }
+      ],
+      "staff": "Activation : config/skyzer_beyond-world.toml, fauna.enabled (false par défaut, redémarrer). Réglages : section [fauna] du fichier serveur (chaque créature se coupe à part). Recensement : /skz fauna census [rayon]."
+    },
+    {
+      "id": "monture-compagnon",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Planeur et Glaneur",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "lead": "Une monture qui plane et un petit automate qui ramasse pour toi. Pas encore activés ni essayés en jeu.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Le Planeur skyzéen"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Apprivoise-le",
+              "d": "Dans les montagnes. Donne-lui des Friandises de sève jusqu'à ce qu'il t'adopte.",
+              "you": true
+            },
+            {
+              "t": "Pose le harnais",
+              "d": "Un Harnais de planeur, puis clic droit pour monter. Toi seul peux le monter. Accroupi + clic : il s'assoit ou se relève.",
+              "you": true
+            },
+            {
+              "t": "Vole",
+              "d": "Saut chargé : un battement d'ailes (5 par défaut, ils reviennent au sol). En l'air il plane ; regarde vers le bas pour plonger. Aucun dégât de chute.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Le Glaneur"
+        },
+        {
+          "k": "text",
+          "t": "Clic droit avec un Cœur d'éveil pour l'apprivoiser. Il te suit et te rapporte les objets proches ; ce que tu jettes toi-même, il le laisse. Si ton inventaire est plein, l'objet reste au sol. Accroupi + clic : il attend."
+        }
+      ],
+      "staff": "Section [companions] du fichier serveur : chance d'apprivoisement, vitesse et descente du plané, battements, rayon et distance du Glaneur. La descente ne peut pas passer sous 0,04 bloc par tick (sinon le serveur expulse le pilote). Les battements sont comptés et sauvegardés par le serveur ; le déplacement, comme pour tout véhicule, vient du client."
+    },
+    {
+      "id": "mini-boss",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Mini-boss errants",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "lead": "Trois mini-boss qui s'éveillent dans le monde. Pas encore activés ni essayés en jeu.",
+      "blocks": [
+        {
+          "k": "table",
+          "head": [
+            "Mini-boss",
+            "Quand",
+            "Capacités"
+          ],
+          "rows": [
+            [
+              "Roncier de la Rupture",
+              "La nuit, forêts, jungles, taïgas",
+              "Ronces qui ralentissent ; à mi-vie, il attire à lui."
+            ],
+            [
+              "Automate dévoyé",
+              "Montagnes et badlands",
+              "Charge ; à mi-vie, surtension."
+            ],
+            [
+              "Héraut de la Rupture",
+              "Après la restauration d'une Ruine",
+              "Vole et tire ; à mi-vie, appelle deux Spectres."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Les règles"
+        },
+        {
+          "k": "text",
+          "t": "Une Ruine est restaurée quand sa dernière Sentinelle tombe sous les coups d'un joueur. Chaque participant reçoit son propre butin (matériaux, fragment des Échos errants, parfois une relique) : rien ne tombe au sol, et le courrier prend le relais. Les coups portés à plus de 32 blocs ne comptent pas, et un joueur hors d'atteinte est visé à distance. Jamais en zone protégée ni en Paisible ; sans joueur à proximité, il s'en va."
+        }
+      ],
+      "staff": "Section [miniboss] du fichier serveur. /skz miniboss list, spawn <type>, clear (spawn marche même si le contenu est coupé ; refusé en zone protégée). La collection codex/echos_errants.json est installée au démarrage quand fauna.enabled = true. Son titre chasseur_d_echos doit exister dans titles/titles_codex.json : un fichier déjà installé n'est jamais réécrit, ajoute l'entrée à la main sur un serveur existant."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1380,6 +1528,16 @@
             [
               "/skz contracts rebuild",
               "Relit les fichiers des Contrats et reconstruit la liste des cibles.",
+              "Staff"
+            ],
+            [
+              "/skz miniboss list|spawn <type>|clear",
+              "Liste, fait apparaître ou retire les mini-boss errants.",
+              "Staff"
+            ],
+            [
+              "/skz fauna census [16-512]",
+              "Compte les mobs par catégorie, les nôtres à part, et complète <monde>/skyzer_beyond/fauna/census.csv.",
               "Staff"
             ]
           ]
@@ -2664,6 +2822,10 @@
         {
           "k": "text",
           "t": "Vigie : aucun nœud propre. Seuls le propriétaire du bloc et le staff (skyzer_beyond.staff, OP 2 par défaut) ouvrent son écran et la démontent."
+        },
+        {
+          "k": "text",
+          "t": "M14 ajoute deux nœuds staff : skyzer_beyond.command.skz.miniboss et skyzer_beyond.command.skz.fauna."
         }
       ],
       "staff": "Sources : core.permission.Perms (command, isStaff), SkyzerPermissions, EssentialsPermissions, ShopPermissions, ZoneEvents, Leaderboards ; côté Erinium : RankCommand, CommandPermissionHandler, PermissionResolver, PermissionValueParser. Les messages exacts de /rank n'ont pas été relevés en jeu : à vérifier. Les lignes du tableau sont celles du code ; vérifier la liste à chaque jalon."
@@ -2859,6 +3021,16 @@
               "data/<namespace>/recipes/… (datapack)",
               "Recettes de Fusion, type skyzer_beyond:fusion : inputs (6 au plus), requires_hearts, mana, energy, min_rpm, time, result.",
               "/reload"
+            ],
+            [
+              "config/skyzer_beyond-world.toml : fauna.enabled",
+              "Faune, monture, compagnon, mini-boss (coupés par défaut).",
+              "Redémarrage"
+            ],
+            [
+              "config/skyzer_beyond/codex/echos_errants.json",
+              "Collection des Échos errants (installée quand la faune est activée).",
+              "Redémarrage"
             ]
           ]
         },

@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:fauna_spawns",
+  "biomes": "#minecraft:is_mountain",
+  "spawner": {
+    "type": "skyzer_beyond:sky_glider",
+    "weight": 2,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -1198,6 +1198,154 @@
       "staff": "[relic] section of the server file: enabled turns every relic off, each one has its own enabled and value, bounded by a cap."
     },
     {
+      "id": "faune",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Skyzer wildlife",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "lead": "Six creatures, three peaceful and three hostile. The content ships but is not enabled yet and has not been tried in game.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "The creatures"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Creature",
+            "Where",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "Sap Grazer",
+              "Forests",
+              "Shear it for Sap Moss (compostable), it grows back. Feed wheat to breed."
+            ],
+            [
+              "Brass Beetle",
+              "Plains, savanna, badlands",
+              "Moults now and then, dropping Brass Chitin. Raw copper to breed."
+            ],
+            [
+              "Star Moth",
+              "At night, open sky",
+              "Right-click with an empty bottle for Astral Dust."
+            ],
+            [
+              "Rupture Wraith",
+              "At night",
+              "Hostile, floats. Drops Rupture Residue."
+            ],
+            [
+              "Crystal Prowler",
+              "Forests, jungles, taigas",
+              "Hostile and fast."
+            ],
+            [
+              "Cog Mite",
+              "Underground, mountains and badlands",
+              "Hostile, in small groups."
+            ]
+          ]
+        }
+      ],
+      "staff": "Enable: config/skyzer_beyond-world.toml, fauna.enabled (false by default, restart). Settings: [fauna] section of the server file (each creature can be turned off). Census: /skz fauna census [radius]."
+    },
+    {
+      "id": "monture-compagnon",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Glider and Gleaner",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "lead": "A mount that glides and a small automaton that picks things up for you. Not enabled yet and not tried in game.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "The Skyzer Glider"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Tame it",
+              "d": "Found in mountains. Feed it Sap Treats until it takes to you.",
+              "you": true
+            },
+            {
+              "t": "Saddle it",
+              "d": "Use a Glider Harness, then right-click to mount. Only you can ride it. Sneak-click: sit or stand.",
+              "you": true
+            },
+            {
+              "t": "Fly",
+              "d": "Charged jump: one wing beat (5 by default, they come back on the ground). In the air it glides; look down to dive. No fall damage.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "The Gleaner"
+        },
+        {
+          "k": "text",
+          "t": "Right-click it with an Awakening Core to tame it. It follows you and brings nearby items; it leaves what you threw yourself. With a full inventory the item stays on the ground. Sneak-click: it waits."
+        }
+      ],
+      "staff": "[companions] section of the server file: taming chance, glide speed and sink rate, wing beats, Gleaner radius and range. Sink cannot go below 0.04 block per tick (otherwise the server kicks the rider). Wing beats are counted and saved by the server; movement, like any vehicle, comes from the client."
+    },
+    {
+      "id": "mini-boss",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Wandering mini-bosses",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "lead": "Three mini-bosses that awaken in the world. Not enabled yet and not tried in game.",
+      "blocks": [
+        {
+          "k": "table",
+          "head": [
+            "Mini-boss",
+            "When",
+            "Abilities"
+          ],
+          "rows": [
+            [
+              "Rupture Bramble",
+              "At night in forests, jungles, taigas",
+              "Slowing thorns; below half health it pulls you in."
+            ],
+            [
+              "Rogue Automaton",
+              "Mountains and badlands",
+              "Charge; below half health, a power surge."
+            ],
+            [
+              "Herald of the Rupture",
+              "After a Ruin is restored",
+              "Flies and shoots; below half health calls two Wraiths."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "The rules"
+        },
+        {
+          "k": "text",
+          "t": "A Ruin is restored when its last Sentinel falls to a player. Each participant gets their own loot (materials, a Wandering Echoes fragment, sometimes a relic): nothing drops on the ground, and the mail covers the rest. Hits from more than 32 blocks do not count, and a player out of reach is shot from afar. Never in a protected zone or in Peaceful; with nobody around, it leaves."
+        }
+      ],
+      "staff": "[miniboss] section of the server file. /skz miniboss list, spawn <type>, clear (spawn works even when the content is off; refused in protected zones). The codex/echos_errants.json collection is installed at startup when fauna.enabled = true. Its chasseur_d_echos title must exist in titles/titles_codex.json: an installed file is never rewritten, so add the entry by hand on an existing server."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1380,6 +1528,16 @@
             [
               "/skz contracts rebuild",
               "Reloads the contract files and rebuilds the target list.",
+              "Staff"
+            ],
+            [
+              "/skz miniboss list|spawn <type>|clear",
+              "Lists, spawns or removes the wandering mini-bosses.",
+              "Staff"
+            ],
+            [
+              "/skz fauna census [16-512]",
+              "Counts mobs by category, ours apart, and appends to <world>/skyzer_beyond/fauna/census.csv.",
               "Staff"
             ]
           ]
@@ -2664,6 +2822,10 @@
         {
           "k": "text",
           "t": "Watchtower: no node of its own. Only the block owner and the staff (skyzer_beyond.staff, OP 2 by default) can open its screen and dismantle it."
+        },
+        {
+          "k": "text",
+          "t": "M14 adds two staff nodes: skyzer_beyond.command.skz.miniboss and skyzer_beyond.command.skz.fauna."
         }
       ],
       "staff": "Sources: core.permission.Perms (command, isStaff), SkyzerPermissions, EssentialsPermissions, ShopPermissions, ZoneEvents, Leaderboards; on the Erinium side: RankCommand, CommandPermissionHandler, PermissionResolver, PermissionValueParser. The exact /rank messages were not recorded in game: to check. The table rows are those of the code; check the list at each milestone."
@@ -2859,6 +3021,16 @@
               "data/<namespace>/recipes/… (datapack)",
               "Fusion recipes, type skyzer_beyond:fusion: inputs (6 at most), requires_hearts, mana, energy, min_rpm, time, result.",
               "/reload"
+            ],
+            [
+              "config/skyzer_beyond-world.toml : fauna.enabled",
+              "Wildlife, mount, companion, mini-bosses (off by default).",
+              "Restart"
+            ],
+            [
+              "config/skyzer_beyond/codex/echos_errants.json",
+              "Wandering Echoes collection (installed once wildlife is enabled).",
+              "Restart"
             ]
           ]
         },

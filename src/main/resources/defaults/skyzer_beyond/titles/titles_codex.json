@@ -47,6 +47,14 @@
         "en_us": "Wandering Awakened"
       },
       "color": "#fbbf24"
+    },
+    {
+      "id": "chasseur_d_echos",
+      "text": {
+        "fr_fr": "Chasseur d'échos",
+        "en_us": "Echo Hunter"
+      },
+      "color": "#c084fc"
     }
   ]
 }

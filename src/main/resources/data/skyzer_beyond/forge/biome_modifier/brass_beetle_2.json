@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:fauna_spawns",
+  "biomes": "#minecraft:is_savanna",
+  "spawner": {
+    "type": "skyzer_beyond:brass_beetle",
+    "weight": 3,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

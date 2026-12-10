@@ -46,7 +46,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
 - [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
 - [ ] 17. M15 Gardiens, Fusion, reliques : code et GameTests faits (508/508, relecture corrigée), rien vu en jeu.
-- [ ] 18. M14 Faune, montures, mini-boss : pas commencé.
+- [ ] 18. M14 Faune, montures, mini-boss : code, modèles et GameTests écrits (non lancés), rien vu en jeu, coupé (fauna.enabled).
 - [ ] 19. M16 Espace : pas commencé.
 - [ ] 20. M17 Cité Figée : pas commencé.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
@@ -359,3 +359,13 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - 2026-12-10 : direction visuelle (scène d'accueil) validée par Killian ; déclinaisons du pack dans `art/pack/` (non installées dans l'instance : accord à demander).
 - 2026-12-10 : planches M14 (`art/planches/m14/`) **validées** par Killian (« parfait ! ») : les modèles en jeu doivent les reproduire.
 - 2026-12-10 : Killian **valide les films** M4, lot3, lot4 et lot5 (M4 à M12, M9, M10).
+
+## M14 Faune, monture, compagnon, mini-boss — avancement (2026-12-10)
+
+- [x] Modèles, textures et animations convertis des planches validées (`art/planches/m14/convertir.py --verifier`, écart de rendu simulé 0,001 %) ; icônes et œufs neufs (`icones.py`).
+- [x] Faune, Planeur, Glaneur, mini-boss, restauration de Ruine, recensement, données, wiki FR+EN.
+- [x] javac des quatre jeux de sources + JUnit direct : 549/549 (le verrou était pris, Gradle non lancé).
+- [ ] `./gradlew compileJava compileTestJava compileDevcontentJava test` quand le verrou est libre.
+- [ ] Lancer les GameTests (`FaunaGameTests`, `MountGameTests`, `MiniBossGameTests`).
+- [ ] En jeu : rendu des modèles et animations, vol du Planeur à deux, Glaneur, trois mini-boss, apparitions, critère 47 (`outils/essai-faune`).
+- [ ] Film pour validation, puis activation par Killian.

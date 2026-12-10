@@ -1,0 +1,38 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fauna"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "SDS",
+          "LCL",
+          "C C"
+        ],
+        "key": {
+          "S": {
+            "item": "minecraft:string"
+          },
+          "D": {
+            "item": "skyzer_beyond:astral_dust"
+          },
+          "L": {
+            "item": "minecraft:leather"
+          },
+          "C": {
+            "item": "skyzer_beyond:brass_chitin"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:glider_harness"
+        }
+      }
+    }
+  ]
+}

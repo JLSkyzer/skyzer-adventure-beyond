@@ -1,0 +1,34 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fauna"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "skyzer_beyond:seve_moss"
+          },
+          {
+            "item": "skyzer_beyond:seve_moss"
+          },
+          {
+            "item": "skyzer_beyond:astral_dust"
+          },
+          {
+            "tag": "forge:gems/sap_crystal"
+          }
+        ],
+        "result": {
+          "item": "skyzer_beyond:sap_treat",
+          "count": 2
+        }
+      }
+    }
+  ]
+}

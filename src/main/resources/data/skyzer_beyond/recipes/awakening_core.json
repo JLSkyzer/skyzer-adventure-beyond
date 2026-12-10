@@ -1,0 +1,41 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fauna"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "CDC",
+          "XRX",
+          "CSC"
+        ],
+        "key": {
+          "C": {
+            "item": "skyzer_beyond:brass_chitin"
+          },
+          "D": {
+            "item": "skyzer_beyond:astral_dust"
+          },
+          "X": {
+            "item": "skyzer_beyond:rupture_residue"
+          },
+          "R": {
+            "item": "minecraft:redstone_block"
+          },
+          "S": {
+            "tag": "forge:gems/sap_crystal"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:awakening_core"
+        }
+      }
+    }
+  ]
+}

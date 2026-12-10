@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:fauna_spawns",
+  "biomes": "#forge:is_plains",
+  "spawner": {
+    "type": "skyzer_beyond:star_moth",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

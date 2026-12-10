@@ -128,7 +128,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 
 ## M12 — avancement (2026-12-10)
 - ✔ T1–T7 codées (paquet `actionlog`), T8 : GameTest de charge écrit. JUnit du paquet et compilation : voir le dernier commit M12.
-- [ ] `runGameTestServer` : 12 nouveaux GameTests (`gametest/actionlog`), dont `ContainerClickMixin` (coffre partagé) à prouver.
+- [ ] `runGameTestServer` : 15 nouveaux GameTests (`gametest/actionlog`), dont `ContainerClickMixin` (coffre partagé) à prouver.
 - [ ] T8 : relever la ligne `ACTIONLOG_LOAD` du journal ; objectif < 0,5 ms/tick. **Aucun chiffre mesuré à ce jour.**
 - [ ] T9 en jeu : coffre pillé à deux clients (critère 32), arrêt brutal puis relecture, `/skz actionlog stats` et `/forge tps`.
 - [ ] Boutons de page cliquables du chat et lisibilité des lignes, à voir en jeu. Aucun visuel (pas d'écran).

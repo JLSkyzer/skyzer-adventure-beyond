@@ -45,7 +45,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 14. M11 Vigie (film lot4). Reste : AE2 en jeu, sans AE2, mesures.
 - [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
 - [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
-- [ ] 17. M15 Gardiens, Fusion, reliques : code fait, GameTests en cours de correction, rien vu en jeu.
+- [ ] 17. M15 Gardiens, Fusion, reliques : code et GameTests faits (508/508, relecture corrigée), rien vu en jeu.
 - [ ] 18. M14 Faune, montures, mini-boss : pas commencé.
 - [ ] 19. M16 Espace : pas commencé.
 - [ ] 20. M17 Cité Figée : pas commencé.
@@ -342,7 +342,7 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - **En attente de validation de Killian** : `docs/apercus/m15-gardiens.md` et `docs/apercus/m15-fusion-reliques.md`.
 - [x] `./gradlew compileJava compileTestJava compileDevcontentJava test` : BUILD SUCCESSFUL (extraction de Ponder et Flywheel
       comprise).
-- [ ] Verrou libre : `runGameTestServer`.
+- [x] `runGameTestServer` : 508/508.
 - [ ] Essais en jeu (T18), mesures (T19), film.
 - [x] Relecture M15 (2026-12-10) : riposte à travers un abri, pas d’éveil en Paisible, fusion gardée quand une entrée manque,
       contenu des ports mana/énergie gardé au démontage, port refusé à un second Noyau, participation sur les dégâts réels.

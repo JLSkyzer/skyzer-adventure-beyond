@@ -300,3 +300,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   exigées, index de fragment à partir de 0 ; textes du code commun par `codex.CodexText` ; M15 implémente
   `codex.ResonanceLocator` (l'objet Boussole appartient à M9).
 - Corrigé : `archiviste_skyzer` est dans `titles/titles_codex.json`, copié aussi sur une installation existante.
+- Film `videos/lot4.mp4` refait à 10:42 et envoyé : Panthéon et courrier lisibles, banc de film adapté à l'accueil Skyzer.
+
+## M9, M10, avatar et cadre (2026-12-10)
+- Codés, relus, dix défauts corrigés. GameTests 440 sur 440 (avant les correctifs de relecture). Aucun film propre à M9 et M10 : à faire.

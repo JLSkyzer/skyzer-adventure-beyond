@@ -344,3 +344,6 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
       comprise).
 - [ ] Verrou libre : `runGameTestServer`.
 - [ ] Essais en jeu (T18), mesures (T19), film.
+- [x] Relecture M15 (2026-12-10) : riposte à travers un abri, pas d’éveil en Paisible, fusion gardée quand une entrée manque,
+      contenu des ports mana/énergie gardé au démontage, port refusé à un second Noyau, participation sur les dégâts réels.
+      Deux échecs GameTest corrigés (Boussole, kit de départ des joueurs d’essai). **GameTests à relancer.**

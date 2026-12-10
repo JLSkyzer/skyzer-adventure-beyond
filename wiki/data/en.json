@@ -1019,7 +1019,7 @@
             },
             {
               "t": "Fight inside the arena",
-              "d": "Hits from outside do not count. A Guardian that cannot reach you strikes back at range.",
+              "d": "Hits from outside do not count. A Guardian that cannot reach you strikes back at range, and hits through your shelter if nothing else gets through. No fights on Peaceful difficulty.",
               "you": true
             },
             {
@@ -1064,7 +1064,7 @@
             },
             {
               "t": "The ports",
-              "d": "In the centre of the other faces: a mana port (Botania), an energy port (FE), a kinetic port (Create), and up to two item ports for automation.",
+              "d": "In the centre of the other faces: a mana port (Botania), an energy port (FE), a kinetic port (Create), and up to two item ports for automation. A port serves a single Core; once dismantled, a mana or energy port keeps its contents.",
               "you": true
             },
             {
@@ -1074,7 +1074,7 @@
             },
             {
               "t": "Run a recipe",
-              "d": "Put in the ingredients, and the Guardians' Hearts when the recipe requires them. The screen says what is missing: structure, mana, energy, rotation or output space.",
+              "d": "Put in the ingredients, and the Guardians' Hearts when the recipe requires them. The screen says what is missing: structure, ingredients, mana, energy, rotation or output space. A started fusion keeps its recipe and waits for its ingredients; breaking the Core abandons it.",
               "you": true
             }
           ]

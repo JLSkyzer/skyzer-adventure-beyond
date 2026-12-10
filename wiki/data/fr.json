@@ -1019,7 +1019,7 @@
             },
             {
               "t": "Combats dans l'arène",
-              "d": "Les coups donnés depuis l'extérieur ne comptent pas. Un Gardien qui ne peut pas t'atteindre riposte à distance.",
+              "d": "Les coups donnés depuis l'extérieur ne comptent pas. Un Gardien qui ne peut pas t'atteindre riposte à distance, et frappe à travers ton abri si rien d'autre ne passe. Pas de combat en difficulté Paisible.",
               "you": true
             },
             {
@@ -1064,7 +1064,7 @@
             },
             {
               "t": "Les ports",
-              "d": "Au centre des autres faces : un port de mana (Botania), un port d'énergie (FE), un port cinétique (Create), et jusqu'à deux ports d'objets pour l'automatiser.",
+              "d": "Au centre des autres faces : un port de mana (Botania), un port d'énergie (FE), un port cinétique (Create), et jusqu'à deux ports d'objets pour l'automatiser. Un port ne sert qu'à un seul Noyau ; démonté, un port de mana ou d'énergie garde son contenu.",
               "you": true
             },
             {
@@ -1074,7 +1074,7 @@
             },
             {
               "t": "Lancer une recette",
-              "d": "Dépose les ingrédients, et les Cœurs des Gardiens quand la recette les demande. L'écran dit ce qui manque : structure, mana, énergie, rotation ou place en sortie.",
+              "d": "Dépose les ingrédients, et les Cœurs des Gardiens quand la recette les demande. L'écran dit ce qui manque : structure, ingrédients, mana, énergie, rotation ou place en sortie. Une fusion commencée garde sa recette et attend ses ingrédients ; casser le Noyau l'abandonne.",
               "you": true
             }
           ]

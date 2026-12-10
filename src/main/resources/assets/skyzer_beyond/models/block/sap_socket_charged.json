@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "skyzer_beyond:block/sap_socket_top_charged",
+    "front": "skyzer_beyond:block/sap_socket_front_charged",
+    "side": "skyzer_beyond:block/sap_socket_side_charged"
+  }
+}

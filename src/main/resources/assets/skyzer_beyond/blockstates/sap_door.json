@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,open=false": {
+      "model": "skyzer_beyond:block/sap_door"
+    },
+    "axis=x,open=true": {
+      "model": "skyzer_beyond:block/sap_door_open"
+    },
+    "axis=z,open=false": {
+      "model": "skyzer_beyond:block/sap_door",
+      "y": 90
+    },
+    "axis=z,open=true": {
+      "model": "skyzer_beyond:block/sap_door_open",
+      "y": 90
+    }
+  }
+}

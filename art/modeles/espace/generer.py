@@ -196,7 +196,7 @@ def p_fusee(out):
     eg.MODELES.update(EXPORTS)
     cartes = [
         (dict(nom="Fusée de rang 5", categorie="VÉHICULE", accent=VIOLET, modele="tier_5_rocket",
-              vues=[("de face", 0, 3, 1), ("de trois quarts", -36, 14, 1)], pied=130, echelle=True,
+              vues=[("de face", 0, 3, 1), ("de trois quarts", -36, 14, 1)], pied=130, echelle=False,
               role="Coque violette de la Cité, anneaux de ciel, filets d'or, tuyère d'ambre. Quatre ailerons."),
          (28, 134, 760, 1300)),
         (dict(nom="Parachute", categorie="MODULE", accent=AUBE, modele="parachute", vole=True, pied=130,

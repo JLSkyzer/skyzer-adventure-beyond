@@ -10,6 +10,8 @@ public final class SpawnSetup {
 
     public static void init(IEventBus modBus) {
         SpawnBlocks.init();
+        fr.eriniumgroup.skyzer.spawn.tavern.TavernMusic.init();
+        MinecraftForge.EVENT_BUS.register(fr.eriniumgroup.skyzer.spawn.tavern.TavernMusic.class);
         fr.eriniumgroup.skyzer.spawn.board.PantheonScreen.declare();
         fr.eriniumgroup.skyzer.spawn.welcome.WelcomeScreen.declare();
         fr.eriniumgroup.skyzer.spawn.tavern.RumorScreen.declare();

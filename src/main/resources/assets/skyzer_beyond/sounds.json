@@ -1,0 +1,65 @@
+{
+  "music.taverne.old_tower_inn": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/old_tower_inn",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.bards_tale": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/bards_tale",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.minstrel_dance": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/minstrel_dance",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.kings_feast": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/kings_feast",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.market_day": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/market_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.rejoicing": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/rejoicing",
+        "stream": true
+      }
+    ]
+  },
+  "music.taverne.crowded_pub": {
+    "subtitle": "skyzer_beyond.subtitle.tavern_music",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:music/crowded_pub",
+        "stream": true
+      }
+    ]
+  }
+}

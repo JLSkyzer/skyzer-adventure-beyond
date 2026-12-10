@@ -1,0 +1,10 @@
+Musiques de la taverne, toutes publiées en CC0 (domaine public) sur OpenGameArt.
+Licence relevée sur chaque page le 2026-12-10. Fichiers convertis en Ogg Vorbis et ramenés au même volume.
+
+old_tower_inn   https://opengameart.org/content/medieval-the-old-tower-inn
+bards_tale      https://opengameart.org/content/medieval-the-bards-tale
+minstrel_dance  https://opengameart.org/content/medieval-minstrel-dance
+kings_feast     https://opengameart.org/content/medieval-kings-feast
+market_day      https://opengameart.org/content/medieval-market-day
+rejoicing       https://opengameart.org/content/medieval-rejoicing
+crowded_pub     https://opengameart.org/content/crowded-pub

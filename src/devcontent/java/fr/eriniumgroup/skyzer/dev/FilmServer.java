@@ -187,6 +187,15 @@ public final class FilmServer {
                 if (name.startsWith("l6_")) {
                     yield Lot6Server.step(dev, name);
                 }
+                if (name.startsWith("l7_")) {
+                    yield Lot7Server.step(dev, name);
+                }
+                if (name.startsWith("l8_")) {
+                    yield Lot8Server.step(dev, name);
+                }
+                if (name.startsWith("l9_")) {
+                    yield Lot9Server.step(dev, name);
+                }
                 throw new IllegalArgumentException("étape de film inconnue : " + name);
             }
         };

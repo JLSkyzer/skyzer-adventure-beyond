@@ -23,13 +23,32 @@ if (-not $Monde) { $Monde = $Jalon }
 $monde = "film-$Monde"
 New-Item -ItemType Directory -Force $serveur | Out-Null
 
-# Restes d'un lancement précédent de CE projet (jamais ceux d'un autre projet : critère = le dossier dans la ligne de commande).
-function Nettoyer {
-    Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'java' -and $_.CommandLine -like "*$racine*" } |
-        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+# Le script n'arrête que les processus qu'il a lui-même lancés, désignés par leur numéro : ceux qui descendent
+# de son serveur ou de son client. Un reste d'un lancement précédent fait refuser le film, sans rien arrêter.
+$restes = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'java' -and $_.CommandLine -like "*$racine*" })
+if ($restes.Count -gt 0) {
+    Write-Host "[film] ÉCHEC : des JVM de ce projet tournent déjà (pid $(($restes | ForEach-Object { $_.ProcessId }) -join ', ')) ; rien n'est arrêté"
+    exit 4
 }
-Nettoyer
-Start-Sleep -Seconds 2
+$lances = @{}
+function Add-Lances([int]$id) {
+    $tous = @(Get-CimInstance Win32_Process)
+    $file = New-Object System.Collections.Queue
+    $tous | Where-Object { $_.ProcessId -eq $id } | ForEach-Object { $file.Enqueue($_) }
+    while ($file.Count -gt 0) {
+        $parent = $file.Dequeue()
+        $lances[[int]$parent.ProcessId] = $parent.CreationDate
+        # La date de création écarte un processus étranger qui hériterait d'un numéro de parent réutilisé.
+        $tous | Where-Object { $_.ParentProcessId -eq $parent.ProcessId -and $_.CreationDate -ge $parent.CreationDate } |
+            ForEach-Object { $file.Enqueue($_) }
+    }
+}
+function Stop-Lances([int[]]$ids) {
+    foreach ($id in $ids) {
+        $p = Get-CimInstance Win32_Process -Filter "ProcessId=$id"
+        if ($p -and $p.CreationDate -eq $lances[$id]) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+    }
+}
 
 function UuidHorsLigne([string]$nom) {
     $md5 = [System.Security.Cryptography.MD5]::Create()
@@ -50,6 +69,11 @@ $props = [ordered]@{
 }
 # lot6 (M13, M15) : les Gardiens ne s'éveillent ni ne blessent en Paisible.
 if ($Jalon -eq 'lot6') { $props['difficulty'] = 'normal'; $props['allow-flight'] = 'true' }   # combat contre un Gardien volant
+# lot7 à lot9 (M14, M16, M17) : les créatures posées ne doivent pas disparaître ; lot7 se joue en monde normal.
+if ($Jalon -in 'lot7', 'lot8', 'lot9') { $props['difficulty'] = 'normal'; $props['spawn-animals'] = 'true'; $props['spawn-monsters'] = 'true' }
+$props['level-seed'] = ''
+if ($Jalon -eq 'lot9') { $props['view-distance'] = '12' }
+if ($Jalon -eq 'lot7') { $props['level-type'] = 'minecraft\:normal'; $props['level-seed'] = '20261210'; $props['view-distance'] = '10' }
 $pf = Join-Path $serveur 'server.properties'
 $lignes = @()
 if (Test-Path $pf) { $lignes = Get-Content $pf | Where-Object { $k = ($_ -split '=', 2)[0]; -not $props.Contains($k) } }
@@ -58,13 +82,16 @@ Set-Content -Encoding ASCII $pf $lignes
 $ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4,`"bypassesPlayerLimit`":false}]"
 [System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
 # Config d'accueil et de Comptoir repartie des défauts à chaque film (le scénario la modifie, et d'anciennes copies traînent).
-foreach ($d in 'accueil', 'shop', 'chronicles', 'contracts', 'codex', 'codex_loot.json', 'daily_rewards.json') { $p = Join-Path $serveur "config\skyzer_beyond\$d"; if ((Test-Path $p) -and -not $Garder) { Remove-Item -Recurse -Force $p } }
+foreach ($d in 'accueil', 'shop', 'chronicles', 'contracts', 'codex', 'codex_loot.json', 'daily_rewards.json', 'city', 'titles') { $p = Join-Path $serveur "config\skyzer_beyond\$d"; if ((Test-Path $p) -and -not $Garder) { Remove-Item -Recurse -Force $p } }
 # Contenu de monde (coupé par défaut) : activé pour le seul film lot6, retiré à chaque autre film et après lui.
 $mondeToml = Join-Path $serveur 'config\skyzer_beyond-world.toml'
 if ((Test-Path $mondeToml) -and -not $Garder) { Remove-Item -Force $mondeToml }
-if ($Jalon -eq 'lot6') {
+# Interrupteurs de contenu (config COMMON) propres à chaque film.
+$contenus = @{ lot6 = 'ruins', 'sapGeodes', 'guardians', 'fusion'; lot7 = 'ruins', 'sapGeodes', 'guardians', 'fauna'; lot8 = @('space'); lot9 = 'space', 'city' }
+if ($contenus.ContainsKey($Jalon)) {
     New-Item -ItemType Directory -Force (Split-Path $mondeToml) | Out-Null
-    Set-Content -Encoding ASCII $mondeToml "[ruins]`n`tgenerate = true`n[sapGeodes]`n`tgenerate = true`n[guardians]`n`tenabled = true`n[fusion]`n`tenabled = true"
+    $texte = ($contenus[$Jalon] | ForEach-Object { $cle = if ($_ -in 'ruins', 'sapGeodes') { 'generate' } else { 'enabled' }; "[$_]`n`t$cle = true" }) -join "`n"
+    Set-Content -Encoding ASCII $mondeToml $texte
 }
 $mondeDossier = Join-Path $serveur $monde
 if ((Test-Path $mondeDossier) -and -not $Garder) { Remove-Item -Recurse -Force $mondeDossier }
@@ -75,6 +102,9 @@ if ($Jalon -like 'm1*') {
     $toml = if ($SceauToml) { $SceauToml } elseif ($Jalon -eq 'm1b') { "[sceau]`n`tsessionHours = 0`n`tlockMinutes = [1, 5, 30]" } else { '' }
 } elseif ($Jalon -like 'm4*') { $toml = "[sceau]`n`tenabled = false`n[messenger]`n`tspeedBlocksPerSecond = 8.0`n`tmaxLegSeconds = 60`ninterDimExtraSeconds = 8" }
 else { $toml = "[sceau]`n`tenabled = false" }
+if ($Jalon -eq 'lot9') { $toml += "`n[city]`n[city.frost_storm]`n`twarning_ticks = 100`n`tduration_ticks = 500" }
+if ($Jalon -eq 'lot7') { $toml += "`n[fauna]`n`tbrass_beetle_shedTicks = 100" }
+if ($Jalon -eq 'lot8') { $toml += "`n[space]`n[space.meteor_shower]`n`twarning_ticks = 100`n`tmeteors_per_minute = 40`n`tradius = 24" }
 Set-Content -Encoding ASCII (Join-Path $cfg 'skyzer_beyond-server.toml') $toml
 $logServeur = Join-Path $racine "run-film-serveur-$Jalon.log"
 $logClient = Join-Path $racine "run-film-client-$Jalon.log"
@@ -96,11 +126,13 @@ $pret = $false
 while (((Get-Date) - $debut).TotalSeconds -lt $AttenteServeurSec) {
     Start-Sleep -Seconds 3
     if ($srv.HasExited) { break }
+    Add-Lances $srv.Id
     if ((Test-Path $logServeur) -and (Select-String -Path $logServeur -Pattern 'Done \(' -Quiet)) { $pret = $true; break }
 }
 if (-not $pret) {
     Write-Host "[film] ÉCHEC : le serveur n'est pas prêt (voir $logServeur)"
-    if (-not $srv.HasExited) { Arreter; $srv.WaitForExit(60000) | Out-Null }
+    if (-not $srv.HasExited) { Add-Lances $srv.Id; Arreter; $srv.WaitForExit(60000) | Out-Null }
+    Stop-Lances @($lances.Keys)
     exit 2
 }
 Write-Host "[film] serveur prêt"
@@ -109,18 +141,23 @@ Write-Host "[film] serveur prêt"
 # laisse assembler l'ancien film.
 $prise = Join-Path $racine "run-film\film-$Jalon"
 if (Test-Path $prise) { Remove-Item -Recurse -Force $prise }
-for ($essai = 1; $essai -le 2; $essai++) {
+for ($essai = 1; $essai -le 3; $essai++) {
     $cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$racine\gradlew.bat`" runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1`"" `
         -WorkingDirectory $racine -PassThru -WindowStyle Minimized
-    if (-not $cli.WaitForExit($AttenteClientSec * 1000)) {
+    $depart = Get-Date
+    while (-not $cli.WaitForExit(5000) -and ((Get-Date) - $depart).TotalSeconds -lt $AttenteClientSec) { Add-Lances $cli.Id }
+    if (-not $cli.HasExited) {
         Write-Host "[film] ÉCHEC : le client n'a pas fini en $AttenteClientSec s (arrêt de ce lancement-ci seulement)"
-        Stop-Process -Id $cli.Id -Force -ErrorAction SilentlyContinue
+        $garde = $lances.Clone(); $lances.Clear()
+        Add-Lances $cli.Id
+        Stop-Lances @($lances.Keys)
+        foreach ($k in $garde.Keys) { $lances[$k] = $garde[$k] }
         break
     }
-    # Blocage connu de la connexion au premier lancement (30 s sans réponse) : un second passage suffit.
+    # Blocage connu de la connexion au premier lancement (30 s sans réponse) : jusqu'à deux nouveaux passages.
     $b = Join-Path $racine ("run-film" + [char]92 + "film-$Jalon" + [char]92 + "termine.json")
-    if ($essai -eq 1 -and (Test-Path $b) -and ((Get-Content $b -Raw) -match 'Failed to connect|Connexion au monde')) {
-        Write-Host '[film] connexion bloquée au premier passage : nouveau passage du client'
+    if ($essai -lt 3 -and (Test-Path $b) -and ((Get-Content $b -Raw) -match 'Failed to connect|Connexion au monde')) {
+        Write-Host '[film] connexion bloquée : nouveau passage du client'
         Remove-Item $b -Force
         continue
     }
@@ -129,14 +166,15 @@ for ($essai = 1; $essai -le 2; $essai++) {
 
 # 4. Arrêt propre du serveur.
 if (-not $srv.HasExited) {
+    Add-Lances $srv.Id
     Arreter
     if (-not $srv.WaitForExit(120000)) { Write-Host '[film] le serveur ne s''arrête pas : voir le log'; }
 }
 
-# Plus rien de ce projet ne doit survivre au film (un serveur oublié garde le port 25565).
+# Rien de ce que ce film a lancé ne doit lui survivre (un serveur oublié garde le port 25565).
 Start-Sleep -Seconds 3
-Nettoyer
-if (($Jalon -eq 'lot6') -and (Test-Path $mondeToml)) { Remove-Item -Force $mondeToml }
+Stop-Lances @($lances.Keys)
+if ($contenus.ContainsKey($Jalon) -and (Test-Path $mondeToml)) { Remove-Item -Force $mondeToml }
 
 # 5. Bilan et montage.
 $bilan = Join-Path $racine "run-film\film-$Jalon\termine.json"

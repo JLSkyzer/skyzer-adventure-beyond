@@ -49,7 +49,7 @@ $props = [ordered]@{
     'view-distance' = '8'; 'simulation-distance' = '6'
 }
 # lot6 (M13, M15) : les Gardiens ne s'éveillent ni ne blessent en Paisible.
-if ($Jalon -eq 'lot6') { $props['difficulty'] = 'normal' }
+if ($Jalon -eq 'lot6') { $props['difficulty'] = 'normal'; $props['allow-flight'] = 'true' }   # combat contre un Gardien volant
 $pf = Join-Path $serveur 'server.properties'
 $lignes = @()
 if (Test-Path $pf) { $lignes = Get-Content $pf | Where-Object { $k = ($_ -split '=', 2)[0]; -not $props.Contains($k) } }

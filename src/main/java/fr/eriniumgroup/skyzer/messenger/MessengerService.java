@@ -70,9 +70,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class MessengerService extends SavedData {
 
-    /** Reçoit les ventes arrivées au Comptoir (M5 : statut des terminaux automatiques). */
+    /** Reçoit les ventes arrivées au Comptoir (statut des terminaux automatiques). */
     public interface ArrivalListener {
-        void onSaleArrived(UUID owner, SaleResult result, long now);
+        void onSaleArrived(UUID terminalId, UUID owner, SaleResult result, long now);
     }
 
     private static final List<ArrivalListener> LISTENERS = new CopyOnWriteArrayList<>();
@@ -721,7 +721,7 @@ public final class MessengerService extends SavedData {
             SaleResult r = ShopService.get(server).sell(f.owner, f.cargo, end, OrderChannel.TERMINAL);
             f.cargo = new ArrayList<>(r.rejected());
             for (ArrivalListener l : LISTENERS) {
-                l.onSaleArrived(f.owner, r, end);
+                l.onSaleArrived(f.terminalId, f.owner, r, end);
             }
         }
         f.phase = FlightPhase.RETURN;

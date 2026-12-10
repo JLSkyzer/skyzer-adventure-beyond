@@ -17,8 +17,10 @@ public final class MessengerClient {
     private MessengerClient() {}
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(
-                () -> MenuScreens.register(MessengerContent.TERMINAL_MENU.get(), TerminalScreen::new)));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            MenuScreens.register(MessengerContent.TERMINAL_MENU.get(), TerminalScreen::new);
+            MenuScreens.register(fr.eriniumgroup.skyzer.messenger.auto.AutoContent.MENU.get(), AutoTerminalScreen::new);
+        }));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 e.registerLayerDefinition(MessengerModel.LAYER, MessengerModel::createLayer));
         MessengerNet.setClientSink(m -> net.minecraft.client.Minecraft.getInstance().execute(() -> ClientFlights.apply(m)));

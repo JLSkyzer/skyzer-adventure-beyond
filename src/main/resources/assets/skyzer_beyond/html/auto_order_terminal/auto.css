@@ -1,0 +1,16 @@
+/* Terminaux automatiques : complète terminal.css (même panneau latéral de 340 unités). */
+.uplabel { color: var(--text); line-height: 12px; white-space: nowrap; overflow: hidden; }
+#head { margin-top: 6px; }
+#head .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+#head .state { font-size: 11px; line-height: 13px; color: #1D9E75; }
+#head .state.err { color: #ef4444; }
+#head .energy { height: 6px; background: #010409; border: 1px solid #21262d; margin-top: 4px; }
+#head .energy > i { display: block; height: 100%; background: linear-gradient(90deg, #7c4a03, #fb923c); }
+#head .k { color: var(--text); font-size: 10px; }
+.opt { margin-bottom: 8px; }
+.opt > .k { display: block; color: var(--text); font-size: 10px; margin-bottom: 3px; }
+.choices { display: flex; flex-wrap: wrap; gap: 3px; }
+.choices .kit-btn { font-size: 10px; padding: 2px 6px; min-width: 0; }
+.choices .kit-btn.on { border-color: #fbbf24; color: #fbbf24; }
+.opt .kit-input.num { width: 72px; background: #010409; border-color: #21262d; }
+.opt label { display: flex; align-items: center; gap: 5px; color: var(--text); font-size: 10.5px; }

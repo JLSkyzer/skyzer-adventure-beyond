@@ -24,6 +24,9 @@ class HybridPlacementTest {
     /** {largeur du cadre, hauteur du cadre, largeur du panneau latéral}. */
     private static final int[][] ECRANS = {
             {TerminalMenu.PANEL_WIDTH, TerminalMenu.PANEL_HEIGHT, TerminalMenu.SIDE_WIDTH},
+            {fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalMenu.PANEL_WIDTH,
+                    fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalMenu.PANEL_HEIGHT,
+                    fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalMenu.SIDE_WIDTH},
             {BorneMenu.PANEL_WIDTH, BorneMenu.PANEL_HEIGHT, BorneMenu.SIDE_WIDTH},
             {ShopEditorMenu.PANEL_WIDTH, ShopEditorMenu.PANEL_HEIGHT, 0},
             {TrashMenu.PANEL_WIDTH, TrashMenu.PANEL_HEIGHT, 0},

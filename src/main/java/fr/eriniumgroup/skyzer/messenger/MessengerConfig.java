@@ -10,6 +10,7 @@ public final class MessengerConfig {
     public static ForgeConfigSpec.DoubleValue SPEED;
     public static ForgeConfigSpec.IntValue MAX_LEG_SECONDS, INTERDIM_EXTRA_SECONDS, BASE_CARGO_STACKS, MAX_QUEUE,
             STEP_INTERVAL, TRACK_RADIUS, SWARM_MAX, DIM_JUMP_PERCENT;
+    public static ForgeConfigSpec.IntValue AUTO_CAPACITY, AUTO_MAX_RECEIVE, AUTO_PER_TRIP, AUTO_STEP_TICKS;
     public static ForgeConfigSpec.ConfigValue<List<? extends Double>> SPEED_MULTIPLIERS;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> CARGO_STACKS;
     public static ForgeConfigSpec.LongValue FEE_FIXED, FEE_PER_100, INTERDIM_FEE;
@@ -48,6 +49,14 @@ public final class MessengerConfig {
                 .defineInRange("swarmMaxMessengers", 4, 1, 16);
         DIM_JUMP_PERCENT = b.comment("Part de la penalite inter-dimension conservee avec le Saut dimensionnel, en pourcent.")
                 .defineInRange("dimJumpPercent", 50, 0, 100);
+        AUTO_CAPACITY = b.comment("Reserve d'energie d'un terminal automatique, en FE.")
+                .defineInRange("autoEnergyCapacity", 100_000, 0, 100_000_000);
+        AUTO_MAX_RECEIVE = b.comment("Energie recue au plus par tick, en FE.")
+                .defineInRange("autoEnergyMaxReceive", 1_000, 1, 100_000_000);
+        AUTO_PER_TRIP = b.comment("Energie consommee par voyage d'un terminal automatique, en FE.")
+                .defineInRange("autoEnergyPerTrip", 2_000, 0, 100_000_000);
+        AUTO_STEP_TICKS = b.comment("Intervalle de la logique des terminaux automatiques, en ticks.")
+                .defineInRange("autoStepTicks", 20, 5, 200);
         b.pop();
     }
 
@@ -187,6 +196,38 @@ public final class MessengerConfig {
             return DIM_JUMP_PERCENT.get();
         } catch (RuntimeException e) {
             return 50;
+        }
+    }
+
+    public static int autoEnergyCapacity() {
+        try {
+            return AUTO_CAPACITY.get();
+        } catch (RuntimeException e) {
+            return 100_000;
+        }
+    }
+
+    public static int autoEnergyMaxReceive() {
+        try {
+            return AUTO_MAX_RECEIVE.get();
+        } catch (RuntimeException e) {
+            return 1_000;
+        }
+    }
+
+    public static int autoEnergyPerTrip() {
+        try {
+            return AUTO_PER_TRIP.get();
+        } catch (RuntimeException e) {
+            return 2_000;
+        }
+    }
+
+    public static int autoStepTicks() {
+        try {
+            return AUTO_STEP_TICKS.get();
+        } catch (RuntimeException e) {
+            return 20;
         }
     }
 }

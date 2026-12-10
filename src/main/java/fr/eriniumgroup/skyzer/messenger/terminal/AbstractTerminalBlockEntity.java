@@ -31,7 +31,10 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
 
     private UUID terminalId;
     private boolean publicFlag;
-    private final ItemStackHandler buffer = new ItemStackHandler(BUFFER_SLOTS) {
+    private final ItemStackHandler buffer;
+
+    private ItemStackHandler newBuffer(int size) {
+        return new ItemStackHandler(size) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -41,7 +44,8 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         public boolean isItemValid(int slot, ItemStack stack) {
             return acceptsFromPlayer(stack);
         }
-    };
+        };
+    }
 
     private final ItemStackHandler upgrades = new ItemStackHandler(UPGRADE_SLOTS) {
         @Override
@@ -57,7 +61,12 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
     };
 
     protected AbstractTerminalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        this(type, pos, state, BUFFER_SLOTS);
+    }
+
+    protected AbstractTerminalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int bufferSlots) {
         super(type, pos, state);
+        this.buffer = newBuffer(bufferSlots);
     }
 
     public abstract TerminalKind kind();

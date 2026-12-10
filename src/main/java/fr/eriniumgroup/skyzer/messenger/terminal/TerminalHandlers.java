@@ -106,6 +106,9 @@ public final class TerminalHandlers {
 
     /** Le propriétaire utilise son terminal ; un terminal de commande public est ouvert à tous ; jamais un terminal d'autrui. */
     public static boolean mayUse(ServerPlayer p, AbstractTerminalBlockEntity be) {
+        if (be instanceof fr.eriniumgroup.skyzer.messenger.auto.AbstractAutoTerminalBlockEntity auto) {
+            return auto.canManage(p); // propriétaire ou staff
+        }
         if (be.owner() == null) {
             return be.kind() == fr.eriniumgroup.skyzer.messenger.TerminalKind.ORDER;
         }
@@ -115,6 +118,10 @@ public final class TerminalHandlers {
     public static void open(ServerPlayer p, BlockPos pos, AbstractTerminalBlockEntity be) {
         if (!mayUse(p, be)) {
             p.displayClientMessage(Texts.tr("messenger.terminal.not_yours"), true);
+            return;
+        }
+        if (be instanceof fr.eriniumgroup.skyzer.messenger.auto.AbstractAutoTerminalBlockEntity auto) {
+            fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalHandlers.open(p, pos, auto);
             return;
         }
         boolean shipping = be.kind() == fr.eriniumgroup.skyzer.messenger.TerminalKind.SHIPPING;

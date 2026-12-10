@@ -22,6 +22,10 @@ public final class MessengerSetup {
                 "skyzer_beyond.messenger.status.", "skyzer_beyond.messenger.phase.");
         WebScreens.declare("shipping_terminal", "skyzer_beyond.shop.ui.", "skyzer_beyond.messenger.terminal.",
                 "skyzer_beyond.messenger.status.", "skyzer_beyond.messenger.phase.");
+        WebScreens.declare("auto_order_terminal", "skyzer_beyond.shop.ui.", "skyzer_beyond.messenger.auto.",
+                "skyzer_beyond.messenger.status.", "skyzer_beyond.messenger.phase.");
+        WebScreens.declare("auto_shipping_terminal", "skyzer_beyond.messenger.auto.", "skyzer_beyond.messenger.status.",
+                "skyzer_beyond.messenger.phase.");
     }
 
     public static void init(IEventBus modBus) {
@@ -30,10 +34,13 @@ public final class MessengerSetup {
         fr.eriniumgroup.skyzer.messenger.net.MessengerNet.init();
         TerminalHandlers.register();
         fr.eriniumgroup.skyzer.messenger.upgrade.UpgradeContent.init();
+        fr.eriniumgroup.skyzer.messenger.auto.AutoContent.init();
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
                 e.accept(MessengerContent.ORDER_TERMINAL_ITEM.get());
                 e.accept(MessengerContent.SHIPPING_TERMINAL_ITEM.get());
+                e.accept(fr.eriniumgroup.skyzer.messenger.auto.AutoContent.ORDER_TERMINAL_ITEM.get());
+                e.accept(fr.eriniumgroup.skyzer.messenger.auto.AutoContent.SHIPPING_TERMINAL_ITEM.get());
                 fr.eriniumgroup.skyzer.messenger.upgrade.UpgradeContent.all().forEach(u -> e.accept(u.get()));
             }
         });
@@ -49,6 +56,7 @@ public final class MessengerSetup {
             MinecraftServer server = e.getServer();
             if (server.getTickCount() % 20 == 0) {
                 TerminalHandlers.tickStatus(server);
+                fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalHandlers.tickStatus(server);
             }
             if (server.getTickCount() % 40 == 0) {
                 fr.eriniumgroup.skyzer.messenger.net.FlightTrackSender.tick(server);

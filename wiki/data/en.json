@@ -682,6 +682,104 @@
       "staff": "Written from the code of the contracts package; not tried in game yet. Reward scales, reward pools, tiers, titles and cosmetics are example values to tune."
     },
     {
+      "id": "echanges",
+      "group": "Economy",
+      "status": "wip",
+      "title": "Trading, stalls, buy orders and mail",
+      "lead": "Trade at a distance, sell from a stall, place a buy order and receive items, money and messages at the Post Relay.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the trade screen in game"
+        },
+        {
+          "k": "h2",
+          "t": "Trade with a player"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/trade <player>",
+              "d": "Or sneak right-click them. They accept with /trade accept <you> or the button in the message (60 s)."
+            },
+            {
+              "t": "Put items and money",
+              "d": "12 slots each; the amount is typed on the right."
+            },
+            {
+              "t": "Ready, then Confirm",
+              "d": "Any change cancels both validations and locks for 3 seconds."
+            },
+            {
+              "t": "Cancelling",
+              "d": "Closing, disconnecting or changing dimension returns everything. If you die, your items go to the Post Relay."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Sell from a stall"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Place the stall against a chest",
+              "d": "Storage is behind the stall by default; another side can be chosen in settings. No placement in protected areas (spawn included)."
+            },
+            {
+              "t": "Add offers",
+              "d": "Up to 12: held item or storage item, lot size, price, selling or buying."
+            },
+            {
+              "t": "Sell while away",
+              "d": "Money reaches your account; one notice per sale at the relay and a summary at login."
+            }
+          ]
+        },
+        {
+          "k": "text",
+          "t": "/etals opens the directory: search by item, owner, price, dimension and radius. Nothing can be bought there: go to the stall."
+        },
+        {
+          "k": "h2",
+          "t": "Buy orders"
+        },
+        {
+          "k": "text",
+          "t": "/ordres (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest."
+        },
+        {
+          "k": "h2",
+          "t": "Post Relay"
+        },
+        {
+          "k": "text",
+          "t": "/mail or the Post Relay block: read your mail, take items and money, write to a player even offline (/mail send <player> <message>). Mail can only be deleted once emptied. Full box (100): no more player messages, deliveries still arrive."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Stalls cannot be placed in a protected area.",
+              "cause": "The target block is inside a zone (spawn, staff zone)."
+            },
+            {
+              "msg": "No storage is linked to this stall.",
+              "cause": "Nothing on the chosen side, storage in another chunk (F3+G shows borders) or in a protected area, or another player’s mod block."
+            }
+          ]
+        }
+      ],
+      "staff": "Written from the code of the exchange and mail.relay packages; not yet tried in game. See the Staff articles for commands, permissions and settings."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1257,6 +1355,40 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Trading and mail"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/trade <player>, /trade accept|deny <player>",
+              "Offer, accept or decline a trade.",
+              "Everyone"
+            ],
+            [
+              "/etals",
+              "Opens the stall directory.",
+              "Everyone"
+            ],
+            [
+              "/ordres",
+              "Opens buy orders.",
+              "Everyone"
+            ],
+            [
+              "/mail, /mail send <player> <message>",
+              "Opens your box; sends a message.",
+              "Everyone"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1754,6 +1886,26 @@
               "/skz contracts rebuild",
               "skyzer_beyond.command.skz.contracts.rebuild",
               "Staff (OP 2)"
+            ],
+            [
+              "/trade",
+              "skyzer_beyond.command.trade",
+              "Everyone"
+            ],
+            [
+              "/etals",
+              "skyzer_beyond.command.etals",
+              "Everyone"
+            ],
+            [
+              "/ordres",
+              "skyzer_beyond.command.ordres",
+              "Everyone"
+            ],
+            [
+              "/mail",
+              "skyzer_beyond.command.mail",
+              "Everyone"
             ]
           ]
         },
@@ -2109,6 +2261,11 @@
               "config/skyzer_beyond/cosmetics/cosmetics.json",
               "Particles and avatar frames.",
               "/skz contracts rebuild"
+            ],
+            [
+              "<world>/skyzer_beyond/skyzer_beyond_exchange_*.dat, mail.dat",
+              "Ongoing trades, orders, directory, sale notices and mail: do not edit.",
+              "None"
             ]
           ]
         },
@@ -2490,6 +2647,46 @@
               "contracts.boss_weekly_chance",
               "0.25",
               "Chance that a weekly hunt targets a boss."
+            ],
+            [
+              "exchange.enabled",
+              "true",
+              "Turns off trading, stalls and buy orders."
+            ],
+            [
+              "exchange.maxUnitPriceCents",
+              "1000000000",
+              "Maximum price of a lot or unit."
+            ],
+            [
+              "exchange.trade.maxDistance / crossDimension",
+              "-1 / true",
+              "Trade range (-1 = anywhere)."
+            ],
+            [
+              "exchange.trade.slots / requestSeconds / relockTicks",
+              "12 / 60 / 60",
+              "Slots, request lifetime, lock after a change."
+            ],
+            [
+              "exchange.stall.maxOffers / maxLotSize / maxLotsPerPurchase / nameMaxLength",
+              "12 / 576 / 64 / 32",
+              "Stall limits."
+            ],
+            [
+              "exchange.orders.expiryDays / maxPerPlayer / maxQuantity",
+              "7 / 10 / 100000",
+              "Buy orders."
+            ],
+            [
+              "exchange.directory.pageSize / maxRadius",
+              "20 / 10000",
+              "Directory."
+            ],
+            [
+              "postal.enabled / capacity / messageMaxLength / notifyIntervalTicks",
+              "true / 100 / 256 / 100",
+              "Post Relay."
             ]
           ]
         },

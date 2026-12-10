@@ -682,6 +682,104 @@
       "staff": "Écrit depuis le code du paquet contracts ; pas encore essayé en jeu. Les barèmes, pools de récompenses, paliers, titres et cosmétiques sont des valeurs d'exemple à régler."
     },
     {
+      "id": "echanges",
+      "group": "Économie",
+      "status": "wip",
+      "title": "Échanges, Étals, ordres d’achat et courrier",
+      "lead": "Échanger à distance, vendre sur un Étal, passer un ordre d’achat et recevoir objets, argent et messages au Relais postal.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "l’écran d’échange en jeu"
+        },
+        {
+          "k": "h2",
+          "t": "Échanger avec un joueur"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/trade <joueur>",
+              "d": "Ou clic droit accroupi sur lui. Il accepte par /trade accept <toi> ou le bouton du message (60 s)."
+            },
+            {
+              "t": "Poser objets et Éclats",
+              "d": "12 cases chacun ; le montant se saisit à droite."
+            },
+            {
+              "t": "Prêt, puis Confirmer",
+              "d": "Toute modification annule les deux validations et bloque 3 secondes."
+            },
+            {
+              "t": "Annulation",
+              "d": "Fermer, se déconnecter ou changer de dimension rend tout. À la mort, tes objets partent au Relais postal."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Vendre sur un Étal"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Poser l’Étal contre un coffre",
+              "d": "Le stockage est derrière l’Étal par défaut ; une autre face se choisit dans les réglages. Aucune pose dans une zone protégée (spawn compris)."
+            },
+            {
+              "t": "Ajouter des offres",
+              "d": "12 au plus : objet en main ou dans le stockage, taille du lot, prix, vente ou rachat."
+            },
+            {
+              "t": "Vendre en ton absence",
+              "d": "L’argent arrive sur ton compte ; un avis par vente au Relais et un résumé à la connexion."
+            }
+          ]
+        },
+        {
+          "k": "text",
+          "t": "/etals ouvre l’annuaire : recherche par objet, propriétaire, prix, dimension et rayon. On n’y achète pas : il faut se rendre à l’Étal."
+        },
+        {
+          "k": "h2",
+          "t": "Ordres d’achat"
+        },
+        {
+          "k": "text",
+          "t": "/ordres (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste."
+        },
+        {
+          "k": "h2",
+          "t": "Relais postal"
+        },
+        {
+          "k": "text",
+          "t": "/mail ou le bloc Relais postal : ouvrir ses courriers, reprendre objets et argent, écrire à un joueur même hors ligne (/mail send <joueur> <message>). Un courrier ne se supprime que vidé. Boîte pleine (100) : plus de messages de joueurs, les livraisons arrivent toujours."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Un Étal ne se pose pas dans une zone protégée.",
+              "cause": "Le bloc visé est dans une zone (spawn, zone staff)."
+            },
+            {
+              "msg": "Aucun stockage relié à cet Étal.",
+              "cause": "Rien sur la face choisie, stockage dans un autre chunk (F3+G montre les limites) ou en zone protégée, ou bloc d’un autre joueur du mod."
+            }
+          ]
+        }
+      ],
+      "staff": "Écrit depuis le code des paquets exchange et mail.relay ; pas encore essayé en jeu. Voir les articles Staff pour les commandes, permissions et réglages."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1257,6 +1355,40 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Échanges et courrier"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/trade <joueur>, /trade accept|deny <joueur>",
+              "Proposer, accepter ou refuser un échange.",
+              "Tous"
+            ],
+            [
+              "/etals",
+              "Ouvre l’annuaire des Étals.",
+              "Tous"
+            ],
+            [
+              "/ordres",
+              "Ouvre les ordres d’achat.",
+              "Tous"
+            ],
+            [
+              "/mail, /mail send <joueur> <message>",
+              "Ouvre sa boîte ; envoie un message.",
+              "Tous"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1754,6 +1886,26 @@
               "/skz contracts rebuild",
               "skyzer_beyond.command.skz.contracts.rebuild",
               "Staff (OP 2)"
+            ],
+            [
+              "/trade",
+              "skyzer_beyond.command.trade",
+              "Tous"
+            ],
+            [
+              "/etals",
+              "skyzer_beyond.command.etals",
+              "Tous"
+            ],
+            [
+              "/ordres",
+              "skyzer_beyond.command.ordres",
+              "Tous"
+            ],
+            [
+              "/mail",
+              "skyzer_beyond.command.mail",
+              "Tous"
             ]
           ]
         },
@@ -2109,6 +2261,11 @@
               "config/skyzer_beyond/cosmetics/cosmetics.json",
               "Particules et cadres d'avatar.",
               "/skz contracts rebuild"
+            ],
+            [
+              "<monde>/skyzer_beyond/skyzer_beyond_exchange_*.dat, mail.dat",
+              "Échanges en cours, ordres, annuaire, avis de vente et courrier : à ne pas modifier.",
+              "Aucun"
             ]
           ]
         },
@@ -2490,6 +2647,46 @@
               "contracts.boss_weekly_chance",
               "0.25",
               "Chance qu’une chasse hebdomadaire vise un boss."
+            ],
+            [
+              "exchange.enabled",
+              "true",
+              "Coupe trade, Étals et ordres d’achat."
+            ],
+            [
+              "exchange.maxUnitPriceCents",
+              "1000000000",
+              "Prix maximal d’un lot ou d’une unité."
+            ],
+            [
+              "exchange.trade.maxDistance / crossDimension",
+              "-1 / true",
+              "Portée de l’échange (-1 = partout)."
+            ],
+            [
+              "exchange.trade.slots / requestSeconds / relockTicks",
+              "12 / 60 / 60",
+              "Cases, durée d’une demande, verrou après modification."
+            ],
+            [
+              "exchange.stall.maxOffers / maxLotSize / maxLotsPerPurchase / nameMaxLength",
+              "12 / 576 / 64 / 32",
+              "Limites d’un Étal."
+            ],
+            [
+              "exchange.orders.expiryDays / maxPerPlayer / maxQuantity",
+              "7 / 10 / 100000",
+              "Ordres d’achat."
+            ],
+            [
+              "exchange.directory.pageSize / maxRadius",
+              "20 / 10000",
+              "Annuaire."
+            ],
+            [
+              "postal.enabled / capacity / messageMaxLength / notifyIntervalTicks",
+              "true / 100 / 256 / 100",
+              "Relais postal."
             ]
           ]
         },

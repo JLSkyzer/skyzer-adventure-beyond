@@ -61,6 +61,15 @@ public final class DataDir {
         }
     }
 
+    /** Copie un seul fichier d'exemple (hors index), s'il n'existe pas encore : contenu activé par un réglage. */
+    public static void installDefault(String entry) {
+        try {
+            copyMissing(root(), List.of(entry), e -> SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/" + e));
+        } catch (IOException e) {
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] installation de {} impossible", entry, e);
+        }
+    }
+
     /** Copie chaque entrée absente de {@code root} ; n'écrase jamais ; ignore les chemins douteux. Rend le nombre copié. */
     static int copyMissing(Path root, List<String> entries, Function<String, InputStream> opener) throws IOException {
         int copied = 0;

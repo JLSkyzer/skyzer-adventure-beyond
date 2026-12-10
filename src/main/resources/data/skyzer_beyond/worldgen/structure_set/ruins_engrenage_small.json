@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "skyzer_beyond:ruins/engrenage/small",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 12,
+    "salt": 13110004
+  }
+}

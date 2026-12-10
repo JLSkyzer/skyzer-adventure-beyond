@@ -1,0 +1,38 @@
+{
+  "id": "prologue_seve",
+  "title": {
+    "fr_fr": "La Sève sous la roche",
+    "en_us": "The Sap Beneath the Stone"
+  },
+  "description": {
+    "fr_fr": "Sous la terre dorment des géodes d'une Sève durcie. Rapporte quatre cristaux : les Bornes ne se taillent plus sans eux.",
+    "en_us": "Hardened Sap sleeps in geodes underground. Bring back four crystals: no Terminal can be made without them any more."
+  },
+  "icon": {
+    "item": "skyzer_beyond:sap_crystal"
+  },
+  "shape": "hexagon",
+  "color": "#1D9E75",
+  "x": 8,
+  "y": -2,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_seuil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "tag": "forge:gems/sap_crystal",
+      "count": 4,
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 1000
+    }
+  ]
+}

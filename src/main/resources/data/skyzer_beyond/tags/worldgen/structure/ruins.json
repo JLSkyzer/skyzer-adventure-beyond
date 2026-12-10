@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:ruins/seve/small",
+    "skyzer_beyond:ruins/seve/medium",
+    "skyzer_beyond:ruins/seve/complex",
+    "skyzer_beyond:ruins/engrenage/small",
+    "skyzer_beyond:ruins/engrenage/medium",
+    "skyzer_beyond:ruins/engrenage/complex",
+    "skyzer_beyond:ruins/etoiles/small",
+    "skyzer_beyond:ruins/etoiles/medium",
+    "skyzer_beyond:ruins/etoiles/complex"
+  ]
+}

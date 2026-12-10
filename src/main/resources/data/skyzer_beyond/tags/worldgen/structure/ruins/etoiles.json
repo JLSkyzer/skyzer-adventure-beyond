@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:ruins/etoiles/small",
+    "skyzer_beyond:ruins/etoiles/medium",
+    "skyzer_beyond:ruins/etoiles/complex"
+  ]
+}

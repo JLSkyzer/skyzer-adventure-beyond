@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:sentinel_warden",
+    "skyzer_beyond:sentinel_sapcaster",
+    "skyzer_beyond:sentinel_drone",
+    "skyzer_beyond:sentinel_colossus"
+  ]
+}

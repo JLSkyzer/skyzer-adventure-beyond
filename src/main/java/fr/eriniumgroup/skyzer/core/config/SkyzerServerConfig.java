@@ -27,6 +27,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.vigie.VigieConfig.define(b);
         fr.eriniumgroup.skyzer.codex.CodexConfig.define(b);
         fr.eriniumgroup.skyzer.screens.ScreensServerConfig.define(b);
+        fr.eriniumgroup.skyzer.world.WorldConfig.define(b);
         SPEC = b.build();
     }
 

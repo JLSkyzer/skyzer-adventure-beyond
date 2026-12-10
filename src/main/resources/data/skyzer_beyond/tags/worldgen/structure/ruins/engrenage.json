@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:ruins/engrenage/small",
+    "skyzer_beyond:ruins/engrenage/medium",
+    "skyzer_beyond:ruins/engrenage/complex"
+  ]
+}

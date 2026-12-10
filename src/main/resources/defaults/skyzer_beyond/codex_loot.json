@@ -2,6 +2,15 @@
   "rules": [
     {
       "tables": [
+        "skyzer_beyond:chests/ruins/*/complex"
+      ],
+      "chance": 0.5,
+      "collections": {
+        "archives_skyzer": 1
+      }
+    },
+    {
+      "tables": [
         "minecraft:chests/*",
         "minecraft:chests/**",
         "skyzer_beyond:chests/**"

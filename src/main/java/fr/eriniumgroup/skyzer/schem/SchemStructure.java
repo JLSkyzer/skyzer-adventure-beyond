@@ -56,7 +56,8 @@ public final class SchemStructure extends Structure {
             Codec.STRING.optionalFieldOf("rotation", "random").forGetter(SchemStructure::rotation),
             HeightSpec.CODEC.optionalFieldOf("height", new HeightSpec("surface", 0)).forGetter(SchemStructure::height),
             TerrainMode.CODEC.optionalFieldOf("terrain", TerrainMode.NONE).forGetter(SchemStructure::terrain),
-            AvoidSpec.CODEC.optionalFieldOf("avoid_other_structures", AvoidSpec.NONE).forGetter(SchemStructure::avoid)
+            AvoidSpec.CODEC.optionalFieldOf("avoid_other_structures", AvoidSpec.NONE).forGetter(SchemStructure::avoid),
+            Codec.STRING.optionalFieldOf("gate", "").forGetter(SchemStructure::gate)
     ).apply(i, SchemStructure::new)).codec();
 
     private final List<PieceSpec> pieces;
@@ -64,14 +65,17 @@ public final class SchemStructure extends Structure {
     private final HeightSpec height;
     private final TerrainMode terrain;
     private final AvoidSpec avoid;
+    private final String gate;
 
-    public SchemStructure(StructureSettings settings, List<PieceSpec> pieces, String rotation, HeightSpec height, TerrainMode terrain, AvoidSpec avoid) {
+    public SchemStructure(StructureSettings settings, List<PieceSpec> pieces, String rotation, HeightSpec height, TerrainMode terrain, AvoidSpec avoid,
+                          String gate) {
         super(settings);
         this.pieces = List.copyOf(pieces);
         this.rotation = rotation;
         this.height = height;
         this.terrain = terrain;
         this.avoid = avoid;
+        this.gate = gate;
     }
 
     public List<PieceSpec> pieces() { return pieces; }
@@ -79,6 +83,8 @@ public final class SchemStructure extends Structure {
     public HeightSpec height() { return height; }
     public TerrainMode terrain() { return terrain; }
     public AvoidSpec avoid() { return avoid; }
+    /** Contenu qui doit être activé pour que la structure se génère ; vide : toujours. */
+    public String gate() { return gate; }
 
     @Override
     public StructureType<?> type() {
@@ -132,7 +138,8 @@ public final class SchemStructure extends Structure {
         for (Holder<StructureSet> set : state.get().possibleStructureSets()) {
             String ns = set.unwrapKey().map(k -> k.location().getNamespace()).orElse("");
             String id = set.unwrapKey().map(k -> k.location().toString()).orElse("");
-            if (ns.equals("skyzer_beyond") || !(avoid.all() || avoid.sets().contains(id))) {
+            // « all » ne vise que les autres mods ; un ensemble du mod n'est évité que s'il est nommé (ordre de priorité)
+            if (!(avoid.sets().contains(id) || avoid.all() && !ns.equals("skyzer_beyond"))) {
                 continue;
             }
             StructurePlacement placement = set.value().placement();
@@ -149,6 +156,9 @@ public final class SchemStructure extends Structure {
 
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext ctx) {
+        if (!gate.isEmpty() && !fr.eriniumgroup.skyzer.world.WorldFlags.enabled(gate)) {
+            return Optional.empty();
+        }
         List<PieceSpec> chosen = pickPerSlot(ctx);
         if (chosen.isEmpty() || tooCloseToOthers(ctx)) {
             return Optional.empty();

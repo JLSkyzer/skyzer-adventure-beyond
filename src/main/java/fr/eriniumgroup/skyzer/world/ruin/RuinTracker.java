@@ -1,0 +1,135 @@
+package fr.eriniumgroup.skyzer.world.ruin;
+
+import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Ruines explorées et pillées. Une entrée par Ruine visitée (elles sont espacées de centaines de blocs au moins), et au
+ * plus {@link #MAX_PILLAGERS} pillards par Ruine (joueurs et équipes).
+ */
+public final class RuinTracker extends SavedData {
+
+    public static final int MAX_PILLAGERS = 256;
+    public static final long ALERT_TICKS = 600;
+
+    private static final class Entry {
+        boolean explored;
+        long alertUntil;
+        final Set<UUID> pillagers = new LinkedHashSet<>();
+    }
+
+    private final Map<RuinKey, Entry> entries = new LinkedHashMap<>();
+
+    public static RuinTracker get(MinecraftServer server) {
+        return SkyzerData.get(server, "skyzer_beyond_ruins", RuinTracker::load, RuinTracker::new);
+    }
+
+    public boolean isExplored(RuinKey key) {
+        Entry e = entries.get(key);
+        return e != null && e.explored;
+    }
+
+    public void markExplored(RuinKey key) {
+        Entry e = entry(key);
+        if (!e.explored) {
+            e.explored = true;
+            setDirty();
+        }
+    }
+
+    /** @param who joueur ou clé d'équipe */
+    public boolean isPillager(RuinKey key, UUID who) {
+        Entry e = entries.get(key);
+        return e != null && e.pillagers.contains(who);
+    }
+
+    public int pillagerCount(RuinKey key) {
+        Entry e = entries.get(key);
+        return e == null ? 0 : e.pillagers.size();
+    }
+
+    /** @return vrai si ce joueur n'avait pas encore pillé cette Ruine */
+    public boolean markPillaged(RuinKey key, UUID who, long gameTime) {
+        Entry e = entry(key);
+        boolean added = e.pillagers.size() < MAX_PILLAGERS && e.pillagers.add(who);
+        e.alertUntil = gameTime + ALERT_TICKS;
+        setDirty();
+        return added;
+    }
+
+    public long alertUntil(RuinKey key) {
+        Entry e = entries.get(key);
+        return e == null ? 0 : e.alertUntil;
+    }
+
+    public Set<RuinKey> explored() {
+        Set<RuinKey> out = new HashSet<>();
+        entries.forEach((k, e) -> {
+            if (e.explored) {
+                out.add(k);
+            }
+        });
+        return out;
+    }
+
+    /** Oublie une Ruine (commande du staff). */
+    public void reset(RuinKey key) {
+        if (entries.remove(key) != null) {
+            setDirty();
+        }
+    }
+
+    private Entry entry(RuinKey key) {
+        return entries.computeIfAbsent(key, k -> new Entry());
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        ListTag list = new ListTag();
+        entries.forEach((key, e) -> RuinKey.CODEC.encodeStart(NbtOps.INSTANCE, key).result().ifPresent(k -> {
+            CompoundTag t = new CompoundTag();
+            t.put("Key", k);
+            t.putBoolean("Explored", e.explored);
+            t.putLong("Alert", e.alertUntil);
+            ListTag who = new ListTag();
+            e.pillagers.forEach(id -> who.add(NbtUtils.createUUID(id)));
+            t.put("Pillagers", who);
+            list.add(t);
+        }));
+        tag.put("Ruins", list);
+        return tag;
+    }
+
+    static RuinTracker load(CompoundTag tag) {
+        RuinTracker out = new RuinTracker();
+        Map<RuinKey, Entry> loaded = new HashMap<>();
+        for (Tag raw : tag.getList("Ruins", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            RuinKey.CODEC.parse(NbtOps.INSTANCE, t.get("Key")).result().ifPresent(key -> {
+                Entry e = new Entry();
+                e.explored = t.getBoolean("Explored");
+                e.alertUntil = t.getLong("Alert");
+                for (Tag id : t.getList("Pillagers", Tag.TAG_INT_ARRAY)) {
+                    e.pillagers.add(NbtUtils.loadUUID(id));
+                }
+                loaded.put(key, e);
+            });
+        }
+        out.entries.putAll(loaded);
+        return out;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:sap_crystal_block",
+    "skyzer_beyond:budding_sap_crystal",
+    "skyzer_beyond:small_sap_bud",
+    "skyzer_beyond:medium_sap_bud",
+    "skyzer_beyond:large_sap_bud",
+    "skyzer_beyond:sap_crystal_cluster",
+    "skyzer_beyond:fusionite_ore",
+    "skyzer_beyond:raw_fusionite_block",
+    "skyzer_beyond:fusionite_block",
+    "skyzer_beyond:sap_door",
+    "skyzer_beyond:sap_socket"
+  ]
+}

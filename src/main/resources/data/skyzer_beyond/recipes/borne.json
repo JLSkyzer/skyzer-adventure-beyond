@@ -1,12 +1,76 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["SGS", "TCT", "SPS"],
-  "key": {
-    "S": { "tag": "forge:plates/brass" },
-    "G": { "tag": "forge:glass_panes" },
-    "T": { "item": "create:electron_tube" },
-    "C": { "item": "create:brass_casing" },
-    "P": { "item": "create:polished_rose_quartz" }
-  },
-  "result": { "item": "skyzer_beyond:borne" }
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "sap_geodes"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "SGS",
+          "TCT",
+          "SPS"
+        ],
+        "key": {
+          "S": {
+            "tag": "forge:plates/brass"
+          },
+          "G": {
+            "tag": "forge:gems/sap_crystal"
+          },
+          "T": {
+            "item": "create:electron_tube"
+          },
+          "C": {
+            "item": "create:brass_casing"
+          },
+          "P": {
+            "item": "create:polished_rose_quartz"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:borne"
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "type": "forge:true"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "SGS",
+          "TCT",
+          "SPS"
+        ],
+        "key": {
+          "S": {
+            "tag": "forge:plates/brass"
+          },
+          "G": {
+            "tag": "forge:glass_panes"
+          },
+          "T": {
+            "item": "create:electron_tube"
+          },
+          "C": {
+            "item": "create:brass_casing"
+          },
+          "P": {
+            "item": "create:polished_rose_quartz"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:borne"
+        }
+      }
+    }
+  ]
 }

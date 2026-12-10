@@ -1,0 +1,35 @@
+{
+  "type": "skyzer_beyond:schem",
+  "biomes": "#skyzer_beyond:has_structure/ruins_etoiles",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "pieces": [
+    {
+      "schem": "ruins/etoiles/medium_1",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 1,
+      "slot": "main"
+    }
+  ],
+  "rotation": "random",
+  "height": {
+    "type": "surface"
+  },
+  "avoid_other_structures": {
+    "radius_chunks": 3,
+    "all": true,
+    "sets": [
+      "skyzer_beyond:ruins_seve_complex",
+      "skyzer_beyond:ruins_engrenage_complex",
+      "skyzer_beyond:ruins_etoiles_complex",
+      "skyzer_beyond:ruins_seve_medium",
+      "skyzer_beyond:ruins_engrenage_medium"
+    ]
+  },
+  "gate": "ruins"
+}

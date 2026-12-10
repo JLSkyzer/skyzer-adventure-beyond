@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:ruins/seve/small",
+    "skyzer_beyond:ruins/seve/medium",
+    "skyzer_beyond:ruins/seve/complex"
+  ]
+}

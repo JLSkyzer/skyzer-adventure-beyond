@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "skyzer_beyond:raw_fusionite"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:raw_fusionite_block"
+  }
+}

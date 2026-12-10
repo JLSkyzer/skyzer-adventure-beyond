@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#forge:storage_blocks/sap_crystal",
+    "#forge:storage_blocks/raw_fusionite",
+    "#forge:storage_blocks/fusionite"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:fusionite_ore",
+    "skyzer_beyond:raw_fusionite_block",
+    "skyzer_beyond:fusionite_block"
+  ]
+}

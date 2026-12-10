@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.mail.MailService;
 import fr.eriniumgroup.skyzer.mail.relay.MailMenu;
 import fr.eriniumgroup.skyzer.mail.relay.MailScreens;
 import fr.eriniumgroup.skyzer.mail.relay.MailSend;
+import fr.eriniumgroup.skyzer.mail.relay.PostalConfig;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
 import net.minecraft.gametest.framework.GameTest;
@@ -20,6 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -97,6 +100,8 @@ public final class PostalGameTests {
         ServerPlayer b = TestPlayers.join(h, "MailB3");
         MailService mail = MailService.get(a.server);
         int before = mail.inbox(b.getUUID()).size();
+        int delay = PostalConfig.MESSAGE_DELAY.get();
+        PostalConfig.MESSAGE_DELAY.set(0);
         need(h, MailSend.send(a, "MailB3", "salut") == MailSend.Result.SENT, "envoi refusé");
         need(h, mail.inbox(b.getUUID()).size() == before + 1, "message absent");
         need(h, MailSend.send(a, "MailA3", "salut") == MailSend.Result.SELF, "à soi-même");
@@ -106,6 +111,7 @@ public final class PostalGameTests {
         need(h, MailSend.send(a, "MailB3", "encore") == MailSend.Result.SENT, "ignoré visible");
         need(h, mail.inbox(b.getUUID()).size() == before + 1, "message d'un ignoré livré");
         IgnoreService.get(a.server).toggle(b.getUUID(), a.getUUID());
+        PostalConfig.MESSAGE_DELAY.set(delay);
         TestPlayers.leave(a);
         TestPlayers.leave(b);
         h.succeed();
@@ -159,6 +165,49 @@ public final class PostalGameTests {
         ItemStack full = new ItemStack(Items.SHULKER_BOX);
         full.getOrCreateTagElement("BlockEntityTag").putString("Lock", "");
         need(h, !ItemMatcher.matches(new ItemStack(Items.SHULKER_BOX), false, full), "contenant rempli accepté");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m6mail6")
+    public static void delaiEtNonLusParExpediteur(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, "MailA6");
+        ServerPlayer b = TestPlayers.join(h, "MailB6");
+        MailService mail = MailService.get(a.server);
+        int delay = PostalConfig.MESSAGE_DELAY.get(), max = PostalConfig.MAX_UNREAD.get();
+        try {
+            PostalConfig.MESSAGE_DELAY.set(3600);
+            need(h, MailSend.send(a, "MailB6", "un") == MailSend.Result.SENT, "envoi refusé");
+            need(h, MailSend.send(a, "MailB6", "deux") == MailSend.Result.TOO_FAST, "délai ignoré");
+            PostalConfig.MESSAGE_DELAY.set(0);
+            PostalConfig.MAX_UNREAD.set(2);
+            need(h, MailSend.send(a, "MailB6", "deux") == MailSend.Result.SENT, "second refusé");
+            need(h, MailSend.send(a, "MailB6", "trois") == MailSend.Result.TOO_MANY_UNREAD, "limite ignorée");
+            mail.inbox(b.getUUID()).forEach(m -> mail.markRead(b.getUUID(), m.id()));
+            need(h, MailSend.send(a, "MailB6", "trois") == MailSend.Result.SENT, "refusé après lecture");
+        } finally {
+            PostalConfig.MESSAGE_DELAY.set(delay);
+            PostalConfig.MAX_UNREAD.set(max);
+        }
+        TestPlayers.leave(a);
+        TestPlayers.leave(b);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3")
+    public static void sansDonneesExactesSeulUnObjetCommeNeuf(GameTestHelper h) {
+        ItemStack water = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+        ItemStack healing = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.HEALING);
+        need(h, !ItemMatcher.matches(new ItemStack(Items.POTION), false, water), "potion sans modèle exact");
+        need(h, !ItemMatcher.matches(ItemMatcher.template(healing, true), true, water), "eau pour une potion");
+        need(h, ItemMatcher.matches(ItemMatcher.template(healing, true), true, healing), "potion exacte refusée");
+        ItemStack tagged = new ItemStack(Items.IRON_INGOT);
+        tagged.getOrCreateTag().putInt("energie", 1000);
+        need(h, !ItemMatcher.matches(new ItemStack(Items.IRON_INGOT), false, tagged), "objet chargé accepté");
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.getOrCreateTag().putInt("Damage", 0);
+        need(h, ItemMatcher.matches(new ItemStack(Items.DIAMOND_SWORD), false, sword), "Damage:0 refusé");
+        need(h, ItemMatcher.matches(new ItemStack(Items.WATER_BUCKET), false, new ItemStack(Items.WATER_BUCKET)),
+                "seau d'eau refusé");
         h.succeed();
     }
 }

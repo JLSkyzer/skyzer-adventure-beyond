@@ -181,6 +181,13 @@ public final class MailService extends SavedData {
         return n;
     }
 
+    /** Messages non lus de cet expéditeur dans cette boîte. */
+    public long unreadMessagesFrom(UUID owner, String senderName) {
+        Set<UUID> r = read.getOrDefault(owner, Set.of());
+        return boxes.getOrDefault(owner, List.of()).stream().filter(m -> m.kind() == MailKind.MESSAGE
+                && m.senderName().equals(senderName) && !r.contains(m.id())).count();
+    }
+
     public void markRead(UUID owner, UUID mailId) {
         if (boxes.getOrDefault(owner, List.of()).stream().anyMatch(m -> m.id().equals(mailId))
                 && read.computeIfAbsent(owner, k -> new HashSet<>()).add(mailId)) {

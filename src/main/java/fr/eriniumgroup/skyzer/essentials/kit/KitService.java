@@ -96,6 +96,12 @@ public final class KitService extends SavedData {
         return claims.getOrDefault(id, Map.of()).containsKey(kitId);
     }
 
+    /** Marque un kit comme déjà reçu, sans rien donner. */
+    public void markClaimed(UUID id, String kitId) {
+        claims.computeIfAbsent(id, x -> new HashMap<>()).put(kitId, System.currentTimeMillis());
+        setDirty();
+    }
+
     public ClaimResult claim(ServerPlayer p, String id) {
         return claim(p, id, false);
     }

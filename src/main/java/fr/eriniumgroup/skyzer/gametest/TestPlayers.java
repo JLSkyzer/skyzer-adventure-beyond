@@ -50,21 +50,18 @@ public final class TestPlayers {
     public static boolean starterBook = false;
 
     public static ServerPlayer join(GameTestHelper h, String name) {
-        String starter = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.get();
-        if (!starterKit) {
-            fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set("");
+        // le kit et le livre sont marqués comme déjà donnés : changer la configuration le temps de l'entrée ne tient
+        // pas, elle est enregistrée à chaque écriture puis relue par un autre fil, qui peut rétablir l'ancienne valeur
+        MinecraftServer server = h.getLevel().getServer();
+        UUID id = offlineUuid(name);
+        String kit = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.get();
+        if (!starterKit && !kit.isEmpty()) {
+            fr.eriniumgroup.skyzer.essentials.kit.KitService.get(server).markClaimed(id, kit);
         }
-        // le livre des Chroniques, donné à l'entrée, occuperait une case des inventaires de test
-        boolean book = fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.get();
         if (!starterBook) {
-            fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.set(false);
+            fr.eriniumgroup.skyzer.chronicles.ChroniclesService.get(server).data().starterBookGiven.add(id);
         }
-        try {
-            return joinInner(h, name);
-        } finally {
-            fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set(starter);
-            fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.set(book);
-        }
+        return joinInner(h, name);
     }
 
     private static ServerPlayer joinInner(GameTestHelper h, String name) {

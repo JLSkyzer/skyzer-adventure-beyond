@@ -66,6 +66,7 @@ public final class CodexGameTests {
 
     private static void with(GameTestHelper h, String name, Consumer<ServerPlayer> test) {
         CodexCollections.setForTest(Map.of(ID, CodexTestSupport.collection()));
+        ResonanceLocator locator = ResonanceCompass.locator().orElse(null);
         ServerPlayer p = TestPlayers.join(h, name);
         try {
             CodexService.get(p.server).reset(p.getUUID(), null);
@@ -74,7 +75,7 @@ public final class CodexGameTests {
         } finally {
             TestPlayers.leave(p);
             CodexLootConfig.setForTest(null);
-            ResonanceCompass.setLocatorForTest(null);
+            ResonanceCompass.setLocatorForTest(locator);
             CodexConfig.ENABLED.set(true);
             CodexCollections.reload();
         }

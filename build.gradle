@@ -219,6 +219,8 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+    // les notices LISEZMOI documentent aussi le manifeste de l'écran de chargement
+    testImplementation sourceSets.earlywindow.output
     earlywindowTestImplementation sourceSets.earlywindow.output
     earlywindowTestImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     earlywindowTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'

@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -70,7 +71,10 @@ public final class DataDir {
         }
     }
 
-    /** Copie chaque entrée absente de {@code root} ; n'écrase jamais ; ignore les chemins douteux. Rend le nombre copié. */
+    /**
+     * Copie chaque entrée absente de {@code root} ; n'écrase jamais, sauf les notices {@code LISEZMOI.*} (documentation
+     * du mod, tenue à jour) ; ignore les chemins douteux. Rend le nombre de fichiers écrits.
+     */
     static int copyMissing(Path root, List<String> entries, Function<String, InputStream> opener) throws IOException {
         int copied = 0;
         Path normRoot = root.toAbsolutePath().normalize();
@@ -81,7 +85,11 @@ public final class DataDir {
                 continue;
             }
             Path target = normRoot.resolve(entry).normalize();
-            if (!target.startsWith(normRoot) || Files.exists(target)) {
+            if (!target.startsWith(normRoot)) {
+                continue;
+            }
+            boolean notice = target.getFileName().toString().startsWith("LISEZMOI.");
+            if (!notice && Files.exists(target)) {
                 continue;
             }
             try (InputStream in = opener.apply(entry)) {
@@ -89,8 +97,12 @@ public final class DataDir {
                     SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fichier d'exemple absent du jar : '{}'", entry);
                     continue;
                 }
+                byte[] content = in.readAllBytes();
+                if (Files.exists(target) && Arrays.equals(content, Files.readAllBytes(target))) {
+                    continue;
+                }
                 Files.createDirectories(target.getParent());
-                Files.copy(in, target);
+                Files.write(target, content);
                 copied++;
             }
         }

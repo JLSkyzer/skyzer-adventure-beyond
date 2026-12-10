@@ -1,9 +1,58 @@
 Skyzer Adventure Beyond — dossier de données / data folder
+Cette notice est réécrite par le mod à chaque démarrage : n'y notez rien.
 
-FR : Ce dossier contient les fichiers de configuration versionnés du mod (un sous-dossier par système).
-Les fichiers d'exemple sont copiés une seule fois et ne sont jamais écrasés. Supprimer un fichier le fait
-recopier au prochain démarrage. Un JSON invalide est signalé dans le journal et laissé intact.
+FR : Ce dossier contient les fichiers de configuration versionnés du mod (un sous-dossier par système, chacun avec
+son LISEZMOI.md). Les fichiers d'exemple sont copiés une seule fois et ne sont jamais écrasés (seules les notices
+LISEZMOI le sont). Supprimer un fichier le fait recopier au prochain démarrage. Un fichier invalide est signalé dans
+le journal et laissé intact. JSON strict en UTF-8 : ni commentaire ni virgule finale. Les réglages généraux
+(activation des systèmes, délais...) sont dans la configuration serveur Forge, pas ici.
 
-EN: This folder holds the mod's versioned configuration files (one sub-folder per system).
-Example files are copied once and never overwritten. Deleting a file makes it be copied again at next start.
-An invalid JSON file is reported in the log and left untouched.
+SOUS-DOSSIERS (commande de rechargement, OP ou console)
+  accueil/     écran d'accueil                     (relu à chaque ouverture)
+  chronicles/  quêtes                              /skz chronicles reload
+  codex/       collections de fragments            /skz codex reload
+  contracts/   contrats des Ordres                 /skz contracts rebuild
+  cosmetics/   particules et cadres                /skz contracts rebuild
+  titles/      titres                              /skz contracts rebuild
+  kits/        kits                                /skz kit reload
+  warps/       warps                               /skz warp reload
+  shop/        Comptoir                            /skz shop reload
+  taverne/     rumeurs ; carte dans taverne.json   (relu à l'usage)
+  schem/       structures .schem                   /skz schem reload
+  loading/     écran de chargement (côté client)   (relancer le jeu)
+
+FICHIERS DE CE DOSSIER
+  taverne.json        : carte de la taverne, détaillée dans taverne/LISEZMOI.md.
+  codex_loot.json     : où tombent les fragments du Codex. Rechargé par /skz codex reload.
+  daily_rewards.json  : récompense de connexion quotidienne. Rechargé par /skz codex reload.
+
+--- codex_loot.json ---
+"rules" : 64 au plus. La PREMIÈRE règle qui correspond à la table de butin est la seule utilisée.
+  tables       liste de motifs de tables (* = sans / ni :, ** = tout, "*:..." = tout namespace)
+  structures   liste d'ids de structures, ou "#tag" (tables ou structures : au moins un des deux)
+  only_chests  true par défaut : seulement les tables chests/
+  chance       requis, 0 à 1
+  collections  requis, non vide : id de collection : poids (1 à 1000000)
+Un champ inconnu fait refuser tout le fichier (les règles précédentes restent).
+
+<!-- test: codex_loot -->
+```json
+{ "rules": [ { "tables": ["minecraft:chests/**"], "chance": 0.08, "collections": { "archives_skyzer": 1 } } ] }
+```
+
+--- daily_rewards.json ---
+  miss_policy  requis : "reset" (jour manqué : retour au jour 1) ou "step_back" (retour au début du palier précédent)
+  tier_length  requis, 1 à 28 : nombre de jours d'un palier
+  days         requis, 1 à 56 jours, chacun { "rewards": [...] } avec 16 récompenses au plus
+Types de récompenses : voir chronicles/LISEZMOI.md. Une récompense introuvable fait refuser le fichier.
+Heure de changement de jour et fuseau : configuration serveur, codex.daily (reset_time 06:00, timezone).
+
+<!-- test: daily -->
+```json
+{ "miss_policy": "step_back", "tier_length": 7, "days": [ { "rewards": [ { "type": "eclats", "cents": 100 } ] } ] }
+```
+
+EN: Versioned configuration files, one sub-folder per system, each with its own LISEZMOI.md (English summary at the
+end). Examples are copied once and never overwritten; only the LISEZMOI notices are refreshed. codex_loot.json
+(fragment loot, first matching rule wins) and daily_rewards.json are reloaded with /skz codex reload; taverne.json
+is re-read when used.

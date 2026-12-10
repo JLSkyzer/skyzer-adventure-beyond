@@ -33,6 +33,15 @@ class DataDirTest {
         assertEquals("MAIN", Files.readString(root.resolve("shop/a.json")));
     }
 
+    @Test void tientLesNoticesAJour(@TempDir Path root) throws IOException {
+        Files.createDirectories(root.resolve("shop"));
+        Files.writeString(root.resolve("LISEZMOI.txt"), "ancienne");
+        List<String> entries = List.of("LISEZMOI.txt", "shop/LISEZMOI.md");
+        assertEquals(2, DataDir.copyMissing(root, entries, e -> open("nouvelle")));
+        assertEquals("nouvelle", Files.readString(root.resolve("LISEZMOI.txt")));
+        assertEquals(0, DataDir.copyMissing(root, entries, e -> open("nouvelle")));
+    }
+
     @Test void refuseLesCheminsQuiSortent(@TempDir Path root) throws IOException {
         Path parent = root.resolve("sous");
         Files.createDirectories(parent);

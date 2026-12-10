@@ -38,3 +38,15 @@ codex/reliques_breath_pearl.json
 codex/reliques_wanderer_ring.json
 codex_loot.json
 daily_rewards.json
+accueil/LISEZMOI.md
+chronicles/LISEZMOI.md
+codex/LISEZMOI.md
+contracts/LISEZMOI.md
+cosmetics/LISEZMOI.md
+kits/LISEZMOI.md
+shop/LISEZMOI.md
+taverne/LISEZMOI.md
+titles/LISEZMOI.md
+warps/LISEZMOI.md
+schem/LISEZMOI.md
+loading/LISEZMOI.md

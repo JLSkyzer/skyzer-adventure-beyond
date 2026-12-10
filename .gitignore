@@ -40,3 +40,6 @@ run-*.log
 __pycache__/
 # Apercus des Ruines : embarquent les textures des mods du pack
 structures/ruines/apercus/
+
+# Films et planches de validation (textures d autres mods) : jamais dans le dépôt
+videos/

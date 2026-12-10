@@ -203,4 +203,14 @@ class CatalogTest {
         CatalogWriter.saveCategories(dir, List.of(new Category("magie", CatalogText.of("Magie", "Magic"), 2, "minecraft:stick")));
         assertEquals("Magic", CatalogLoader.load(dir).catalog().categories().get(0).name().resolve("en_us"));
     }
+
+    @Test void leChampMarketSeLit() {
+        Article a = load("[{\"id\":\"fer\",\"item\":\"minecraft:iron_ingot\",\"sellPrice\":200,\"category\":\"materiaux\","
+                + "\"market\":{\"referenceVolume\":4000,\"floorPercent\":40}}]").article("fer").orElseThrow();
+        ArticleMarket m = a.market().orElseThrow();
+        assertEquals(OptionalLong.of(4000), m.referenceVolume());
+        assertEquals(OptionalInt.empty(), m.recoveryPercentPerHour());
+        assertEquals(OptionalInt.of(40), m.floorPercent());
+        assertEquals(false, m.disabled());
+    }
 }

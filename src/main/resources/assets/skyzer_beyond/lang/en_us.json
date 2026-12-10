@@ -517,5 +517,16 @@
   "skyzer_beyond.messenger.phase.queued": "Waiting for a Messenger",
   "skyzer_beyond.messenger.phase.outbound": "On the way to the Counter",
   "skyzer_beyond.messenger.phase.return": "Heading back to you",
-  "skyzer_beyond.messenger.phase.awaiting_pickup": "Dropped off, waiting for room"
+  "skyzer_beyond.messenger.phase.awaiting_pickup": "Dropped off, waiting for room",
+  "skyzer_beyond.market.command.article": "%s: base price %s, current %s, target %s, window volume %s, trend %s",
+  "skyzer_beyond.market.command.hour": "Hour %s: %s (volume %s)",
+  "skyzer_beyond.market.command.none": "The Counter does not buy back %s.",
+  "skyzer_beyond.shop.ui.estimate_total": "Estimate",
+  "skyzer_beyond.shop.editor.market": "Market",
+  "skyzer_beyond.shop.editor.market_ref": "Ref. volume",
+  "skyzer_beyond.shop.editor.market_recovery": "Recovery %/h",
+  "skyzer_beyond.shop.editor.market_floor": "Floor %",
+  "skyzer_beyond.shop.editor.market_disabled": "Fixed price",
+  "skyzer_beyond.shop.editor.market_off": "Buyback market",
+  "skyzer_beyond.shop.editor.market_hint": "Empty fields use the server settings."
 }

@@ -204,7 +204,8 @@
     all.addEventListener('click', function () {
       opts.onSell(lines.map(function (l) { return { id: l.id, count: picks[l.id] || l.count }; }));
     });
-    root.appendChild(Kit.el('div', { 'class': 'foot' }, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.total') }), totalEl, all));
+    // le rachat suit le marché : le total affiché est une estimation, le serveur paie au cours moyen de la vente
+    root.appendChild(Kit.el('div', { 'class': 'foot' }, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.estimate_total') }), totalEl, all));
     return root;
   };
 

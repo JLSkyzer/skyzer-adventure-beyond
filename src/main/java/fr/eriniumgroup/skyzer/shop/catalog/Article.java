@@ -18,7 +18,17 @@ import java.util.regex.Pattern;
 public record Article(String id, ResourceLocation item, Optional<CompoundTag> nbt, ItemMatch match,
                       OptionalLong buyPrice, OptionalLong sellPrice, OptionalLong stock, OptionalInt dailyLimit,
                       Optional<RepRequirement> reputation, String category, int order, CatalogText name,
-                      CatalogText description, boolean acceptDamaged, boolean acceptEnchanted) {
+                      CatalogText description, boolean acceptDamaged, boolean acceptEnchanted,
+                      Optional<ArticleMarket> market) {
+
+    /** Article sans réglage de marché propre. */
+    public Article(String id, ResourceLocation item, Optional<CompoundTag> nbt, ItemMatch match, OptionalLong buyPrice,
+                   OptionalLong sellPrice, OptionalLong stock, OptionalInt dailyLimit, Optional<RepRequirement> reputation,
+                   String category, int order, CatalogText name, CatalogText description, boolean acceptDamaged,
+                   boolean acceptEnchanted) {
+        this(id, item, nbt, match, buyPrice, sellPrice, stock, dailyLimit, reputation, category, order, name, description,
+                acceptDamaged, acceptEnchanted, Optional.empty());
+    }
 
     private static final Pattern ID_PATTERN = Pattern.compile("[a-z0-9_.\\-]{1,48}");
 
@@ -57,7 +67,8 @@ public record Article(String id, ResourceLocation item, Optional<CompoundTag> nb
             CatalogText.CODEC.optionalFieldOf("name", CatalogText.EMPTY).forGetter(Article::name),
             CatalogText.CODEC.optionalFieldOf("description", CatalogText.EMPTY).forGetter(Article::description),
             Codec.BOOL.optionalFieldOf("acceptDamaged", false).forGetter(Article::acceptDamaged),
-            Codec.BOOL.optionalFieldOf("acceptEnchanted", false).forGetter(Article::acceptEnchanted)
+            Codec.BOOL.optionalFieldOf("acceptEnchanted", false).forGetter(Article::acceptEnchanted),
+            ArticleMarket.CODEC.optionalFieldOf("market").forGetter(Article::market)
     ).apply(i, Article::new));
 
     private static com.mojang.serialization.MapCodec<OptionalLong> optLong(String field) {

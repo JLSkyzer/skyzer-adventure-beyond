@@ -517,5 +517,16 @@
   "skyzer_beyond.messenger.phase.queued": "En attente d'un Messager",
   "skyzer_beyond.messenger.phase.outbound": "En route vers le Comptoir",
   "skyzer_beyond.messenger.phase.return": "De retour vers vous",
-  "skyzer_beyond.messenger.phase.awaiting_pickup": "Déposé, en attente de place"
+  "skyzer_beyond.messenger.phase.awaiting_pickup": "Déposé, en attente de place",
+  "skyzer_beyond.market.command.article": "%s : prix de base %s, cours %s, cible %s, volume sur la fenêtre %s, tendance %s",
+  "skyzer_beyond.market.command.hour": "Heure %s : %s (volume %s)",
+  "skyzer_beyond.market.command.none": "Le Comptoir ne rachète pas %s.",
+  "skyzer_beyond.shop.ui.estimate_total": "Estimation",
+  "skyzer_beyond.shop.editor.market": "Marché",
+  "skyzer_beyond.shop.editor.market_ref": "Vol. référence",
+  "skyzer_beyond.shop.editor.market_recovery": "Remontée %/h",
+  "skyzer_beyond.shop.editor.market_floor": "Plancher %",
+  "skyzer_beyond.shop.editor.market_disabled": "Prix fixe",
+  "skyzer_beyond.shop.editor.market_off": "Marché du rachat",
+  "skyzer_beyond.shop.editor.market_hint": "Champs vides : réglages du serveur."
 }

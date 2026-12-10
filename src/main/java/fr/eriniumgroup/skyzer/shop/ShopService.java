@@ -439,7 +439,7 @@ public final class ShopService {
         for (Map.Entry<String, Integer> e : counts.entrySet()) {
             Article a = articles.get(e.getKey());
             long cents = pricer.quote(a, e.getValue(), nowTick);
-            if (cents < 0 || credited + cents > Money.MAX_CENTS) {
+            if (cents < 0 || cents > Money.MAX_CENTS - credited) {
                 rejected.addAll(stacks.get(e.getKey()));
                 continue;
             }

@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 import fr.eriniumgroup.skyzer.shop.ShopPermissions;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.shop.catalog.Article;
+import fr.eriniumgroup.skyzer.shop.catalog.ArticleMarket;
 import fr.eriniumgroup.skyzer.shop.catalog.CatalogText;
 import fr.eriniumgroup.skyzer.shop.catalog.CatalogWriter;
 import fr.eriniumgroup.skyzer.shop.catalog.Category;
@@ -256,6 +257,12 @@ public final class ShopEditorHandlers {
         o.addProperty("descEn", a.description().byLocale().getOrDefault("en_us", ""));
         o.addProperty("acceptDamaged", a.acceptDamaged());
         o.addProperty("acceptEnchanted", a.acceptEnchanted());
+        a.market().ifPresent(m -> {
+            m.referenceVolume().ifPresent(v -> o.addProperty("marketRef", v));
+            m.recoveryPercentPerHour().ifPresent(v -> o.addProperty("marketRecovery", v));
+            m.floorPercent().ifPresent(v -> o.addProperty("marketFloor", v));
+            o.addProperty("marketDisabled", m.disabled());
+        });
         return o;
     }
 
@@ -297,6 +304,7 @@ public final class ShopEditorHandlers {
         int order;
         int tier = 0;
         Optional<RepRequirement> rep = Optional.empty();
+        ArticleMarket market;
         try {
             buy = price(payload, "buy");
             sell = price(payload, "sell");
@@ -315,6 +323,13 @@ public final class ShopEditorHandlers {
                 tier = (int) t.getAsLong();
                 rep = Optional.of(new RepRequirement(so.get(), tier));
             }
+            OptionalLong ref = optLong(payload, "marketRef", 1, ArticleMarket.MAX_REFERENCE);
+            OptionalLong recovery = optLong(payload, "marketRecovery", 1, 100);
+            OptionalLong floor = optLong(payload, "marketFloor", 0, 100);
+            market = new ArticleMarket(ref,
+                    recovery.isPresent() ? OptionalInt.of((int) recovery.getAsLong()) : OptionalInt.empty(),
+                    floor.isPresent() ? OptionalInt.of((int) floor.getAsLong()) : OptionalInt.empty(),
+                    bool(payload, "marketDisabled"));
         } catch (NumberFormatException e) {
             return Result.no(e.getMessage() != null && e.getMessage().equals("price") ? "invalid_price" : "invalid_number");
         }
@@ -329,7 +344,8 @@ public final class ShopEditorHandlers {
             return Result.no("invalid_text");
         }
         Article a = new Article(id, item, nbt, match, buy, sell, stock, limit, rep, category, order,
-                localized(nameFr, nameEn), localized(descFr, descEn), bool(payload, "acceptDamaged"), bool(payload, "acceptEnchanted"));
+                localized(nameFr, nameEn), localized(descFr, descEn), bool(payload, "acceptDamaged"), bool(payload, "acceptEnchanted"),
+                market.isDefault() ? Optional.empty() : Optional.of(market));
         try {
             CatalogWriter.saveArticle(DataDir.of("shop"), a);
         } catch (IOException e) {

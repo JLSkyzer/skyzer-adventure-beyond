@@ -34,8 +34,9 @@
 #catsform .cr .kit-input { flex: 1; }
 #catsform .tools { display: flex; gap: 4px; margin-top: 3px; flex: none; }
 
-#actions { display: flex; flex-direction: column; gap: 4px; }
-#actions .kit-btn { height: 14px; width: 100%; }
+#actions { display: flex; flex-direction: column; gap: 2px; }
+#actions .kit-btn { height: 12px; width: 100%; }
+#actions .kit-btn.on { border-color: var(--gold); }
 #msg { color: var(--seve-light); font-size: 7px; line-height: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #msg.err { color: var(--error); }
 [hidden] { display: none !important; }

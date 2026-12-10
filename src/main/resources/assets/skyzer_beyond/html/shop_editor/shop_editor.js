@@ -11,6 +11,7 @@
   var selectedId = '';
   var catRows = [];         // mode catégories
   var inCats = false;
+  var inMarket = false;
   var els = {};
   var built = false;
 
@@ -25,7 +26,8 @@
 
   function blankForm() {
     return { id: '', match: 'strict', buy: '', sell: '', stock: '', limit: '', repOrder: '', repTier: '0', category: categories.length ? categories[0].id : '',
-      order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false };
+      order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false,
+      marketRef: '', marketRecovery: '', marketFloor: '', marketDisabled: false };
   }
 
   function fromArticle(a) {
@@ -33,7 +35,10 @@
       stock: a.stock === undefined ? '' : String(a.stock), limit: a.limit === undefined ? '' : String(a.limit),
       repOrder: a.repOrder || '', repTier: a.repTier === undefined ? '0' : String(a.repTier), category: a.category,
       order: String(a.order || 0), nameFr: a.nameFr || '', nameEn: a.nameEn || '', descFr: a.descFr || '', descEn: a.descEn || '',
-      acceptDamaged: !!a.acceptDamaged, acceptEnchanted: !!a.acceptEnchanted };
+      acceptDamaged: !!a.acceptDamaged, acceptEnchanted: !!a.acceptEnchanted,
+      marketRef: a.marketRef === undefined ? '' : String(a.marketRef),
+      marketRecovery: a.marketRecovery === undefined ? '' : String(a.marketRecovery),
+      marketFloor: a.marketFloor === undefined ? '' : String(a.marketFloor), marketDisabled: !!a.marketDisabled };
   }
 
   // ---------------------------------------------------------------- éléments de formulaire
@@ -81,9 +86,21 @@
     return r;
   }
 
+  // Réglages du marché vivant pour cet article : une seconde face du formulaire (les 240 unités ne tiennent pas plus).
+  function buildMarket(root) {
+    root.appendChild(row(
+      field(Kit.t('shop.editor.market_ref'), textInput('marketRef', 10), 90),
+      field(Kit.t('shop.editor.market_recovery'), textInput('marketRecovery', 3), 60),
+      field(Kit.t('shop.editor.market_floor'), textInput('marketFloor', 3), 50),
+      field(Kit.t('shop.editor.market_off'), toggle('marketDisabled', Kit.t('shop.editor.market_disabled')), 72)));
+    root.appendChild(Kit.el('div', { 'class': 'lbl', text: Kit.t('shop.editor.market_hint') }));
+  }
+
   function buildForm() {
     var root = els.form;
     clear(root);
+    $('marketBtn').className = 'kit-btn' + (inMarket ? ' on' : '');
+    if (inMarket) { buildMarket(root); return; }
     var catOptions = function () { return categories.map(function (c) { return { v: c.id, n: c.name }; }); };
     var matchOptions = function () { return [{ v: 'strict', n: Kit.t('shop.editor.match_strict') }, { v: 'id', n: Kit.t('shop.editor.match_id') }]; };
     var repOptions = function () {
@@ -240,5 +257,10 @@
       if (selectedId) { Kit.send('delete', { id: selectedId, text: query.text, category: query.category, page: query.page }); }
     });
     $('catsBtn').addEventListener('click', function () { setCatsMode(!inCats); });
+    $('marketBtn').addEventListener('click', function () {
+      inMarket = inCats ? true : !inMarket;
+      if (inCats) { setCatsMode(false); }
+      buildForm();
+    });
   });
 })();

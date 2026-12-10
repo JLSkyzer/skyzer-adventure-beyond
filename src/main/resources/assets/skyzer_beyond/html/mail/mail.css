@@ -18,7 +18,7 @@
 .mrow.on { background: #161b22; }
 .mrow .a { color: var(--gear-light); }
 .pager { display: flex; gap: 6px; justify-content: center; align-items: center; flex: 0 0 auto; }
-#detail { flex: 1 1 70px; min-height: 56px; display: flex; flex-direction: column; border-top: 1px solid var(--border); margin-top: 2px; }
+#detail { flex: 1 1 130px; min-height: 56px; display: flex; flex-direction: column; border-top: 1px solid var(--border); margin-top: 2px; }
 #subject { color: var(--gold-light); flex: 0 0 auto; }
 #sender { color: var(--text-dim); flex: 0 0 auto; }
 #body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }

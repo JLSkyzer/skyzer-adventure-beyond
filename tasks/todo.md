@@ -51,6 +51,12 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [ ] 20. M17 Cité Figée : pas commencé.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
+## Décisions de Killian (2026-12-10)
+- Visuels et structures de M14, M16, M17 : **s'arrêter à chaque planche**, rien intégré avant son accord (la logique sans visuel peut avancer).
+- M13 et M15 restent coupés par défaut ; il décide de les activer après la vidéo.
+- Comptoir : refuser à l'enregistrement un prix de rachat supérieur au prix de vente.
+- Vigie : ne lit que le réseau AE2 de son propriétaire ou de son équipe.
+
 ## Décisions de Killian (2026-12-09)
 - M3 : le mod complète `command_mapping.json` d'Erinium (nœuds `skyzer_beyond.command.<nom>`), sans toucher Erinium
   ni une entrée existante ; `/ban`, `/kick`, `/msg`, `/tell`, `/w` vanilla remplacés ; `/ignore` = canaux privés seulement.

@@ -26,9 +26,9 @@ class SchemStructureCodecTest {
         assertEquals(h, decode(SchemStructure.HeightSpec.CODEC, SchemStructure.HeightSpec.CODEC.encodeStart(JsonOps.INSTANCE, h).getOrThrow(false, s -> fail(s)).toString()));
         assertEquals("surface", decode(SchemStructure.HeightSpec.CODEC, "{}").type());
 
-        SchemStructure.AvoidSpec a = decode(SchemStructure.AvoidSpec.CODEC, "{\"radius_chunks\":8,\"all\":true,\"sets\":[\"minecraft:villages\"]}");
+        SchemStructure.AvoidSpec a = decode(SchemStructure.AvoidSpec.CODEC, "{\"radius_chunks\":8,\"sets\":[\"#skyzer_beyond:ruins_avoid\",\"minecraft:villages\"]}");
         assertEquals(8, a.radiusChunks());
-        assertTrue(a.all());
+        assertEquals(2, a.sets().size());
         assertEquals(a, decode(SchemStructure.AvoidSpec.CODEC, SchemStructure.AvoidSpec.CODEC.encodeStart(JsonOps.INSTANCE, a).getOrThrow(false, s -> fail(s)).toString()));
     }
 

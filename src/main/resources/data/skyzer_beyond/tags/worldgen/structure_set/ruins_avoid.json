@@ -1,0 +1,43 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:villages",
+    "minecraft:pillager_outposts",
+    "minecraft:woodland_mansions",
+    "minecraft:desert_pyramids",
+    "minecraft:jungle_temples",
+    "minecraft:swamp_huts",
+    "minecraft:igloos",
+    "minecraft:ocean_monuments",
+    "minecraft:ancient_cities",
+    "minecraft:trail_ruins",
+    {
+      "id": "dungeoncrawl:dungeons",
+      "required": false
+    },
+    {
+      "id": "dungeons_arise:major_structures",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:black_citadel",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:castle",
+      "required": false
+    },
+    {
+      "id": "dungeons_enhanced:large_dungeon",
+      "required": false
+    },
+    {
+      "id": "epic:large_dungeons",
+      "required": false
+    },
+    {
+      "id": "epic:large_dungeons_obelisks",
+      "required": false
+    }
+  ]
+}

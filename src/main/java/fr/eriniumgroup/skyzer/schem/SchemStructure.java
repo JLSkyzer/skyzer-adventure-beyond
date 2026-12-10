@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -41,13 +43,15 @@ public final class SchemStructure extends Structure {
                 Codec.INT.optionalFieldOf("value", 0).forGetter(HeightSpec::value)).apply(i, HeightSpec::new));
     }
 
-    /** Distance minimale aux autres structures. */
-    public record AvoidSpec(int radiusChunks, boolean all, List<String> sets) {
+    /**
+     * Distance minimale aux autres structures. {@code sets} nomme des ensembles ({@code espace:nom}) ou des tags
+     * d'ensembles ({@code #espace:nom}) : jamais « tous », un seul ensemble très serré d'un autre mod refuserait tout.
+     */
+    public record AvoidSpec(int radiusChunks, List<String> sets) {
         public static final Codec<AvoidSpec> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("radius_chunks", 0).forGetter(AvoidSpec::radiusChunks),
-                Codec.BOOL.optionalFieldOf("all", false).forGetter(AvoidSpec::all),
                 Codec.STRING.listOf().optionalFieldOf("sets", List.of()).forGetter(AvoidSpec::sets)).apply(i, AvoidSpec::new));
-        public static final AvoidSpec NONE = new AvoidSpec(0, false, List.of());
+        public static final AvoidSpec NONE = new AvoidSpec(0, List.of());
     }
 
     public static final Codec<SchemStructure> CODEC = RecordCodecBuilder.<SchemStructure>mapCodec(i -> i.group(
@@ -136,10 +140,7 @@ public final class SchemStructure extends Structure {
         ChunkPos c = ctx.chunkPos();
         int r = avoid.radiusChunks();
         for (Holder<StructureSet> set : state.get().possibleStructureSets()) {
-            String ns = set.unwrapKey().map(k -> k.location().getNamespace()).orElse("");
-            String id = set.unwrapKey().map(k -> k.location().toString()).orElse("");
-            // « all » ne vise que les autres mods ; un ensemble du mod n'est évité que s'il est nommé (ordre de priorité)
-            if (!(avoid.sets().contains(id) || avoid.all() && !ns.equals("skyzer_beyond"))) {
+            if (!avoided(set)) {
                 continue;
             }
             StructurePlacement placement = set.value().placement();
@@ -149,6 +150,20 @@ public final class SchemStructure extends Structure {
                         return true;
                     }
                 }
+            }
+        }
+        return false;
+    }
+
+    private boolean avoided(Holder<StructureSet> set) {
+        for (String entry : avoid.sets()) {
+            if (entry.startsWith("#")) {
+                ResourceLocation tag = ResourceLocation.tryParse(entry.substring(1));
+                if (tag != null && set.is(TagKey.create(Registries.STRUCTURE_SET, tag))) {
+                    return true;
+                }
+            } else if (set.unwrapKey().map(k -> k.location().toString().equals(entry)).orElse(false)) {
+                return true;
             }
         }
         return false;

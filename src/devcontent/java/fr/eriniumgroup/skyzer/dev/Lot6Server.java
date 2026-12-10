@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.dev;
 
+import net.minecraft.util.RandomSource;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import fr.eriniumgroup.skyzer.codex.CodexContent;
@@ -187,8 +188,18 @@ final class Lot6Server {
         ConfiguredFeature<?, ?> geode = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
                 .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE,
                         new ResourceLocation("skyzer_beyond", "sap_geode")));
-        if (!geode.place(level, level.getChunkSource().getGenerator(), level.getRandom(), Lot6Plan.GEODE)) {
+        // La géode refuse de naître dans l'air : pierre autour, pose, puis la pierre restante est retirée.
+        BlockPos from = Lot6Plan.GEODE.offset(-4, -4, -4), to = Lot6Plan.GEODE.offset(14, 14, 14);
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) {
+            level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        if (!geode.place(level, level.getChunkSource().getGenerator(), RandomSource.create(42L), Lot6Plan.GEODE)) {
             throw new IllegalStateException("géode refusée : sapGeodes.generate est-il à true ?");
+        }
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) {
+            if (level.getBlockState(p).is(Blocks.STONE)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
         }
     }
 

@@ -23,6 +23,9 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import fr.eriniumgroup.skyzer.contracts.gen.HarvestSources;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraftforge.common.Tags;
@@ -57,6 +60,13 @@ public final class ContentSnapshotCollector {
         }
         Map<String, Set<String>> itemTags = tags(BuiltInRegistries.ITEM);
         Map<String, Set<String>> blockTags = tags(BuiltInRegistries.BLOCK);
+        Set<String> crops = new LinkedHashSet<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            if (block instanceof CropBlock || block instanceof NetherWartBlock) {
+                crops.add(BuiltInRegistries.BLOCK.getKey(block).toString());
+            }
+        }
+        blockTags.put(HarvestSources.CROPS, crops);
         Set<String> fluidTags = new LinkedHashSet<>();
         BuiltInRegistries.FLUID.getTagNames().forEach(t -> fluidTags.add(t.location().toString()));
         Map<String, String> blockItem = new LinkedHashMap<>();

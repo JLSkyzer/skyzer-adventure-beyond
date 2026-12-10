@@ -12,9 +12,13 @@ import java.util.Set;
 /**
  * Objets qu'un Contrat de récolte peut viser. La progression n'est comptée qu'à la création de l'objet (butin d'un
  * mob tué, pêche, atelier, four) : un objet sans l'une de ces sources, ou qu'on peut refabriquer en boucle (lingot et
- * bloc, pépites), reste en livraison.
+ * bloc, pépites), reste en livraison. Exception : les récoltes d'une culture arrivée à maturité sont comptées à la
+ * casse (le décompactage à l'atelier, lui, ne compte jamais).
  */
-final class HarvestSources {
+public final class HarvestSources {
+
+    /** Tag dérivé, posé par la collecte : les blocs dont la casse à maturité est comptée. */
+    public static final String CROPS = "skyzer_beyond:crops";
 
     /** Les recettes dont le résultat déclenche un événement compté. */
     private static final Set<String> COUNTED = Set.of("minecraft:crafting", "minecraft:smelting", "minecraft:blasting",
@@ -58,6 +62,12 @@ final class HarvestSources {
             }
         }
         out.removeAll(looping);
+        Set<String> crops = s.blockTags().getOrDefault(CROPS, Set.of());
+        for (LootSource l : s.loot()) {
+            if (l.kind() == LootKind.BLOCK && l.owner() != null && crops.contains(l.owner())) {
+                out.addAll(ObtainabilitySolver.drops(s, tables, l));
+            }
+        }
         return out;
     }
 

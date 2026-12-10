@@ -651,7 +651,7 @@
         },
         {
           "k": "text",
-          "t": "Récolter : obtenir l'objet en tuant soi-même la créature qui le laisse tomber, en pêchant, à l'atelier ou au four. Ramasser un objet ne compte pas (bloc cassé, objet jeté ou sorti d'un coffre), et les objets qu'on peut refabriquer en boucle (lingots, blocs) ne sont proposés qu'en livraison. Chasser : tuer la créature soi-même. Explorer : atteindre le biome, la structure ou la dimension. Livrer : bouton « Livrer » ; seuls les objets tels qu'ils sortent neufs du jeu sont pris (ni abîmés, ni enchantés, ni renommés, ni porteurs d'un contenu ou d'autres données), jamais l'armure portée. La récompense est versée dès que le contrat est rempli ; rien n'avance tant que le joueur est mort."
+          "t": "Récolter : obtenir l'objet en tuant soi-même la créature qui le laisse tomber, en moissonnant une culture arrivée à maturité, en pêchant, à l'atelier ou au four. Ramasser un objet ne compte pas (bloc cassé, objet jeté ou sorti d'un coffre), et les objets qu'on peut refabriquer en boucle (lingots, blocs) ne sont proposés qu'en livraison. Chasser : tuer la créature soi-même. Explorer : atteindre le biome, la structure ou la dimension. Livrer : bouton « Livrer » ; seuls les objets tels qu'ils sortent neufs du jeu sont pris (ni abîmés, ni enchantés, ni renommés, ni porteurs d'un contenu ou d'autres données), jamais l'armure portée. La récompense est versée dès que le contrat est rempli ; rien n'avance tant que le joueur est mort."
         },
         {
           "k": "text",

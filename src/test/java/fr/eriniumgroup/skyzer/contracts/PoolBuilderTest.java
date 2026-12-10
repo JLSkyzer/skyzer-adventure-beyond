@@ -142,6 +142,22 @@ class PoolBuilderTest {
     }
 
     @Test
+    void cultureMureCompteeMemeAvecUneBotte() {
+        ContentSnapshot s = FixtureLoader.snapshot();
+        Map<String, Set<String>> blockTags = new HashMap<>(s.blockTags());
+        blockTags.put(HarvestSources.CROPS, Set.of("minecraft:iron_ore"));
+        List<RecipeEntry> recipes = new ArrayList<>(s.recipes());
+        recipes.add(new RecipeEntry("minecraft:raw_iron_block", "minecraft:crafting",
+                Set.of("minecraft:raw_iron_block"), List.of(new InputSpec.Items(Set.of("minecraft:raw_iron")))));
+        recipes.add(new RecipeEntry("minecraft:raw_iron", "minecraft:crafting",
+                Set.of("minecraft:raw_iron"), List.of(new InputSpec.Items(Set.of("minecraft:raw_iron_block")))));
+        ContractPools built = PoolBuilder.build(new ContentSnapshot(s.items(), s.itemTags(), s.fluidTags(), recipes,
+                s.loot(), s.world(), s.tradeResults(), s.blockItem(), blockTags), FixtureLoader.filters(), DIFF);
+        assertTrue(built.items().stream().filter(t -> t.id().equals("minecraft:raw_iron")).findFirst().orElseThrow()
+                .harvestable());
+    }
+
+    @Test
     void acteDeLaDimension() {
         assertEquals(2, item("minecraft:soul_sand").act());
         assertEquals(2, item("minecraft:blaze_rod").act(), "un mob de spawner qui ne naît qu'au Nether");

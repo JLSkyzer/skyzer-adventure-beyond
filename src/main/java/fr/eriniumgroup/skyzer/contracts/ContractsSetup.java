@@ -81,6 +81,7 @@ public final class ContractsSetup {
 
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ContractEvents::drops);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ContractEvents::fished);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ContractEvents::broken);
         MinecraftForge.EVENT_BUS.addListener(ContractEvents::crafted);
         MinecraftForge.EVENT_BUS.addListener(ContractEvents::smelted);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ContractEvents::death);

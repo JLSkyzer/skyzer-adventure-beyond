@@ -1,7 +1,37 @@
 {
   "variants": {
-    "": {
-      "model": "skyzer_beyond:block/lunar_regolith"
-    }
+    "": [
+      {
+        "model": "skyzer_beyond:block/lunar_regolith",
+        "weight": 2
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_1",
+        "weight": 2
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_2",
+        "weight": 5
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_2",
+        "weight": 5,
+        "y": 90
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_2",
+        "weight": 5,
+        "y": 180
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_2",
+        "weight": 5,
+        "y": 270
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_regolith_3",
+        "weight": 2
+      }
+    ]
   }
 }

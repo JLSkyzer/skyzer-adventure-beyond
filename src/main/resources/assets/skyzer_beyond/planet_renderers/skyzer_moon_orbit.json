@@ -10,7 +10,7 @@
     {
       "back_light_color": -17798,
       "back_light_scale": 27,
-      "blend": false,
+      "blend": true,
       "global_rotation": [
         0,
         0,

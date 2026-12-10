@@ -81,9 +81,9 @@ public final class SpaceContent {
     public static final RegistryObject<Block> FUSIONITE_METEORITE = block("fusionite_meteorite",
             () -> new Block(stone(5f, 6f).lightLevel(s -> 3)));
     public static final RegistryObject<Block> MESSENGER_WRECK = block("messenger_wreck",
-            () -> new MessengerWreckBlock(stone(3f, 6f).sound(SoundType.COPPER).noOcclusion()));
+            () -> new MessengerWreckBlock(stone(3f, 6f).sound(SoundType.COPPER)));
     public static final RegistryObject<Block> MESSENGER_WRECK_DEBRIS = block("messenger_wreck_debris",
-            () -> new Block(stone(2f, 6f).sound(SoundType.COPPER).noOcclusion()));
+            () -> new Block(stone(2f, 6f).sound(SoundType.COPPER)));
 
     public static final RegistryObject<Item> REGOLITH_FLEECE = item("regolith_fleece", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SKIMMER_MEMBRANE = item("skimmer_membrane", () -> new Item(new Item.Properties()));

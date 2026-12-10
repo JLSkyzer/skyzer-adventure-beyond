@@ -18,14 +18,18 @@ import java.util.List;
 /** Canal {@code skyzer_beyond:space}. Le client n'envoie que des intentions. */
 public final class SpaceNetwork {
 
-    private static final SimpleChannel CHANNEL = SkyzerNetwork.channel("space", "1");
+    private static final SimpleChannel CHANNEL = SkyzerNetwork.channel("space", "2");
     public static final PacketRegistrar REGISTRAR = new PacketRegistrar(CHANNEL);
 
     /** Espace actif sur ce serveur. */
     public record S2CState(boolean active) {}
 
-    /** {@code full} : les onze cases (propriétaire) ; sinon les quatre pièces visibles. */
-    public record S2CEquipment(int entityId, boolean full, List<ItemStack> stacks, Appearance appearance, byte flags) {}
+    /**
+     * {@code full} : les onze cases (propriétaire) ; sinon les quatre pièces visibles. {@code gear} : ce qui se dessine
+     * en plus ({@code EquipmentRules.GEAR_*}), sans livrer le contenu des autres cases.
+     */
+    public record S2CEquipment(int entityId, boolean full, List<ItemStack> stacks, Appearance appearance, byte flags,
+                               byte gear) {}
 
     public record C2SOpenEquipment() {}
 
@@ -51,6 +55,7 @@ public final class SpaceNetwork {
         m.stacks().forEach(b::writeItem);
         b.writeEnum(m.appearance());
         b.writeByte(m.flags());
+        b.writeByte(m.gear());
     }
 
     private static S2CEquipment decode(FriendlyByteBuf b) {
@@ -61,7 +66,7 @@ public final class SpaceNetwork {
         for (int i = 0; i < size; i++) {
             stacks.add(b.readItem());
         }
-        return new S2CEquipment(id, full, stacks, b.readEnum(Appearance.class), b.readByte());
+        return new S2CEquipment(id, full, stacks, b.readEnum(Appearance.class), b.readByte(), b.readByte());
     }
 
     public static void sendTracking(ServerPlayer player, Object message) {

@@ -33,6 +33,18 @@ public final class EquipmentRules {
         return Math.max(0, Math.min(Math.min(reserve, capacity - amount), rate));
     }
 
+    public static final int GEAR_MASK = 1;
+    public static final int GEAR_HARNESS = 2;
+    public static final int GEAR_TANK_A = 4;
+    public static final int GEAR_TANK_B = 8;
+    public static final int GEAR_PROPULSOR = 16;
+    public static final int GEAR_THERMAL = 32;
+
+    public static int gear(boolean mask, boolean harness, boolean tankA, boolean tankB, boolean propulsor, boolean thermal) {
+        return (mask ? GEAR_MASK : 0) | (harness ? GEAR_HARNESS : 0) | (tankA ? GEAR_TANK_A : 0)
+                | (tankB ? GEAR_TANK_B : 0) | (propulsor ? GEAR_PROPULSOR : 0) | (thermal ? GEAR_THERMAL : 0);
+    }
+
     public static int coldLevel(boolean fullFreezeSuit, boolean thermalPadding, boolean fullFusionSuit) {
         return fullFusionSuit ? 3 : !fullFreezeSuit ? 0 : thermalPadding ? 2 : 1;
     }

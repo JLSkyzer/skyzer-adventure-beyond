@@ -23,6 +23,12 @@ Section `[space]` du fichier serveur `skyzer_beyond-server.toml` :
 Lancer une pluie à la main : `/skz event start skyzer_beyond:meteor_shower` (au moins un joueur sur la Lune).
 Les cratères n'entament ni les claims ni les zones protégées.
 
+## Structures lunaires
+Avant-postes abandonnés (deux tailles) et épaves de Messagers (deux formes) : coffres, Sentinelles (si les ruines
+les autorisent) et plans du Codex. Ils ne se génèrent que `space.enabled = true`, dans les chunks neufs de la Lune
+Skyzer ; `/locate structure skyzer_beyond:moon_outpost` ou `moon_messenger_wreck`. Écartement : ensembles
+`moon_outposts` et `moon_wrecks` (datapack).
+
 ## Recettes
 Les tenues de Fusion se font au réacteur de Fusion et la fusée de rang 5 demande des pièces de Fusion : sans
 `fusion.enabled = true`, elles ne sont pas fabricables.

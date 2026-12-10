@@ -1,0 +1,34 @@
+{
+  "type": "skyzer_beyond:schem",
+  "biomes": "#skyzer_beyond:has_structure/moon",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "pieces": [
+    {
+      "schem": "moon/outpost_small",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 3,
+      "slot": "main"
+    },
+    {
+      "schem": "moon/outpost_large",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 2,
+      "slot": "main"
+    }
+  ],
+  "rotation": "random",
+  "height": {
+    "type": "surface"
+  },
+  "max_slope": 5,
+  "gate": "space"
+}

@@ -174,6 +174,7 @@ FLAMME_COEUR = Mat((255, 214, 150), 10, 0, emissive=True, alpha=215)
 
 def meteore():
     m = Rig("fusionite_meteor")
+    m.bone("trail", (0, 8, 0))
     m.b("root", -6, 2, -6, 12, 12, 12, ROCHE_METEORE, rot=(18, 28, 8))
     m.b("root", -8, 5, -3, 5, 6, 7, ROCHE_METEORE, rot=(-12, 10, 20))
     m.b("root", 3, 3, -5, 6, 7, 6, ROCHE_METEORE, rot=(25, -20, -14))
@@ -183,9 +184,9 @@ def meteore():
     # traînée continue, qui s'amincit : derrière et au-dessus de la chute
     for i, (c, mat) in enumerate(((11, FLAMME), (9.5, FLAMME), (8, FLAMME), (6.5, FLAMME), (5, FLAMME),
                                    (3.5, FLAMME), (2.2, FLAMME), (1.2, FLAMME))):
-        m.b("root", -c / 2, 12 + i * 4.2 - c / 2, -7 - i * 4.2 - c / 2, c, c, c, mat, rot=(45, 0, 0))
+        m.b("trail", -c / 2, 12 + i * 4.2 - c / 2, -7 - i * 4.2 - c / 2, c, c, c, mat, rot=(45, 0, 0))
     for i, c in enumerate((7, 5.5, 4, 2.6)):
-        m.b("root", -c / 2, 11 + i * 4.4 - c / 2, -7 - i * 4.4 - c / 2, c, c, c, FLAMME_COEUR, rot=(45, 0, 0))
+        m.b("trail", -c / 2, 11 + i * 4.4 - c / 2, -7 - i * 4.4 - c / 2, c, c, c, FLAMME_COEUR, rot=(45, 0, 0))
     return m
 
 

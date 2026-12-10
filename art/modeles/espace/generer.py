@@ -71,7 +71,7 @@ def exporter():
     for sub in ("geo/entity", "textures/entity", "animations/entity", "textures/item", "textures/block",
                 "textures/environment", "textures/models/armor", "textures/gui", "schem"):
         (HERE / sub).mkdir(parents=True, exist_ok=True)
-    for name, fabrique in EXPORTS.items():
+    for name, fabrique in {**EXPORTS, "space_gear": lambda: tenue.equipement(False)}.items():
         model = fabrique()
         parts = {}
         for bone, (parent, pivot) in model.bones.items():
@@ -112,8 +112,14 @@ def exporter():
     pixels.soleil().save(HERE / "textures/environment/skyzer_sun.png", optimize=True)
     pixels.cite().save(HERE / "textures/environment/frozen_city.png", optimize=True)
     pixels.lune().save(HERE / "textures/environment/skyzer_moon.png", optimize=True)
-    for n, (sheet, _) in ((1, tenue.layer1()), (2, tenue.layer2())):
+    for n, (sheet, glow) in ((1, tenue.layer1()), (2, tenue.layer2())):
         Image.fromarray(sheet, "RGBA").save(HERE / f"textures/models/armor/fusion_suit_layer_{n}.png")
+        lit = sheet.copy()
+        lit[~glow] = 0
+        Image.fromarray(lit, "RGBA").save(HERE / f"textures/models/armor/fusion_suit_layer_{n}_glowmask.png")
+    for name, variantes in pixels.VARIANTES.items():
+        for v in range(1, variantes):
+            pixels.bloc(name, variante=v).save(HERE / f"textures/block/{name}_{v}.png")
 
 
 # ------------------------------------------------------------------ planches
@@ -364,6 +370,7 @@ def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else SORTIE
     out.mkdir(parents=True, exist_ok=True)
     exporter()
+    structures.exporter(HERE)
     p_creatures(out)
     p_fusee(out)
     p_tenue(out)

@@ -1,0 +1,40 @@
+{
+  "type": "skyzer_beyond:schem",
+  "biomes": "#skyzer_beyond:has_structure/moon",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "pieces": [
+    {
+      "schem": "moon/messenger_wreck_a",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 1,
+      "slot": "main"
+    },
+    {
+      "schem": "moon/messenger_wreck_b",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 1,
+      "slot": "main"
+    }
+  ],
+  "rotation": "random",
+  "height": {
+    "type": "surface"
+  },
+  "max_slope": 5,
+  "avoid_other_structures": {
+    "radius_chunks": 2,
+    "sets": [
+      "skyzer_beyond:moon_outposts"
+    ]
+  },
+  "gate": "space"
+}

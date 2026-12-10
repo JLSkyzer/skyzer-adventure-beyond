@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "skyzer_beyond:block/lunar_deepstone"
-    }
+    "": [
+      {
+        "model": "skyzer_beyond:block/lunar_deepstone",
+        "weight": 1
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_deepstone_1",
+        "weight": 1
+      },
+      {
+        "model": "skyzer_beyond:block/lunar_deepstone_2",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -142,10 +142,16 @@ def combinaison(casque=True, plastron=True, jambes=True, bottes=True):
     return m
 
 
-def equipement():
-    """Ce que montrent les modules : masque, harnais à deux réservoirs, propulseur et doublure, sur le mannequin."""
+def equipement(mannequin=True):
+    """Ce que montrent les modules : masque, harnais à deux réservoirs, propulseur et doublure.
+
+    Un os par pièce : le jeu n'affiche que celles qui sont équipées.
+    """
     m = Rig("space_gear")
-    _corps(m)
+    if mannequin:
+        _corps(m)
+    for os_ in ("mask", "harness", "hose", "tank_a", "tank_b", "propulsor", "collar", "cuff_left", "cuff_right"):
+        m.bone(os_, (0, 0, 0))
     verre = Mat((130, 220, 240), 4, -20, alpha=150)
     noir = Mat((40, 44, 62), 6, -14)
     cuir = Mat((128, 96, 70), 8, -18, stripes((100, 74, 56), 3))
@@ -153,28 +159,28 @@ def equipement():
     metal = Mat((160, 170, 196), 7, -30)
     feu = Mat(AUBE, 12, 0, emissive=True)
     # masque
-    m.b("root", -3.5, 24.5, 3.9, 7, 4, 1.2, noir)
-    m.b("root", -2.5, 25.5, 5, 5, 2, 1, verre)
-    m.b("root", -4.4, 26, -2, .6, 1.5, 6, cuir)
-    m.b("root", 3.8, 26, -2, .6, 1.5, 6, cuir)
-    m.b("root", -1, 22.5, 3.5, 2, 3, 1.5, metal)
+    m.b("mask", -3.5, 24.5, 3.9, 7, 4, 1.2, noir)
+    m.b("mask", -2.5, 25.5, 5, 5, 2, 1, verre)
+    m.b("mask", -4.4, 26, -2, .6, 1.5, 6, cuir)
+    m.b("mask", 3.8, 26, -2, .6, 1.5, 6, cuir)
+    m.b("mask", -1, 22.5, 3.5, 2, 3, 1.5, metal)
     # harnais
     for x in (-3.5, 1.8):
-        m.b("root", x, 13, 1.9, 1.7, 11.3, .6, cuir)
-    m.b("root", -4.3, 15, 1.9, 8.6, 1.6, .7, cuir)
-    m.b("root", -1.2, 14.6, 2.5, 2.4, 2.4, .6, metal)
+        m.b("harness", x, 13, 1.9, 1.7, 11.3, .6, cuir)
+    m.b("harness", -4.3, 15, 1.9, 8.6, 1.6, .7, cuir)
+    m.b("harness", -1.2, 14.6, 2.5, 2.4, 2.4, .6, metal)
     # deux réservoirs dans le dos
-    for x in (-4, .6):
-        m.b("root", x, 13, -5.6, 3.4, 10, 3.4, cuve)
-        m.b("root", x + .7, 23, -4.9, 2, 1.5, 2, metal)
-    m.b("root", -3, 24, -4.4, 6, .8, .8, noir)
+    for os_, x in (("tank_a", -4), ("tank_b", .6)):
+        m.b(os_, x, 13, -5.6, 3.4, 10, 3.4, cuve)
+        m.b(os_, x + .7, 23, -4.9, 2, 1.5, 2, metal)
+    m.b("hose", -3, 24, -4.4, 6, .8, .8, noir)
     # propulseurs sous les réservoirs
     for x in (-3.6, 1):
-        m.b("root", x, 10.5, -5.2, 2.6, 2.5, 2.6, noir)
-        m.b("root", x + .4, 7.5, -4.8, 1.8, 3, 1.8, feu)
+        m.b("propulsor", x, 10.5, -5.2, 2.6, 2.5, 2.6, noir)
+        m.b("propulsor", x + .4, 7.5, -4.8, 1.8, 3, 1.8, feu)
     # doublure thermique : cols et manchettes ambre
     laine = Mat((201, 162, 74), 12, -16, speckles((232, 202, 130), .18))
-    m.b("root", -4.5, 22.6, -2.5, 9, 1.8, 5, laine)
+    m.b("collar", -4.5, 22.6, -2.5, 9, 1.8, 5, laine)
     for s in (1, -1):
-        m.side(s, "root", 3.9, 14, -2.3, 4.3, 2, 4.6, laine)
+        m.side(s, "cuff_left" if s > 0 else "cuff_right", 3.9, 14, -2.3, 4.3, 2, 4.6, laine)
     return m

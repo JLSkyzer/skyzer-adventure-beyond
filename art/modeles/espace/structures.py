@@ -25,9 +25,10 @@ WRECK, DEBRIS = "skyzer_beyond:messenger_wreck", "skyzer_beyond:messenger_wreck_
 FER, DALLE, LISSE = "minecraft:iron_block", "minecraft:smooth_stone_slab", "minecraft:smooth_stone"
 VITRE, SOLAIRE = "minecraft:light_gray_stained_glass", "minecraft:blue_stained_glass"
 BARREAU, LAMPE, LANTERNE = "minecraft:iron_bars", "minecraft:sea_lantern", "minecraft:soul_lantern"
-SOMBRE, CUIVRE = "minecraft:polished_deepslate", "minecraft:exposed_cut_copper"
-CUIVRE_VERT, LAINE = "minecraft:weathered_cut_copper", "minecraft:orange_concrete"
-CUIVRE_DALLE, VERT_DALLE = "minecraft:exposed_cut_copper_slab", "minecraft:weathered_cut_copper_slab"
+# cuivre ciré : l'oxydation ne change pas l'épave avec le temps
+SOMBRE, CUIVRE = "minecraft:polished_deepslate", "minecraft:waxed_exposed_copper"
+CUIVRE_VERT, LAINE = "minecraft:waxed_weathered_cut_copper", "minecraft:orange_concrete"
+CUIVRE_DALLE, VERT_DALLE = "minecraft:waxed_exposed_cut_copper_slab", "minecraft:waxed_weathered_cut_copper_slab"
 SOMBRE_DALLE = "minecraft:polished_deepslate_slab"
 
 
@@ -76,6 +77,16 @@ class Chantier:
             if k[1] >= hauteur and st in (FER, VITRE, DALLE) and self.rng.random() < part:
                 self.blocks[k] = AIR
 
+    def degager(self, rx, rz, haut, fond):
+        """Air au-dessus de la dalle (le relief ne remplit pas les salles) et assise de roche dessous (pas de vide)."""
+        for x in range(-rx, rx + 1):
+            for z in range(-rz, rz + 1):
+                if (x, 0, z) in self.blocks:
+                    for y in range(-fond, -1):
+                        self.blocks.setdefault((x, y, z), STONE)
+                    for y in range(1, haut + 1):
+                        self.blocks.setdefault((x, y, z), AIR)
+
     def ensabler(self, n, rayon):
         for _ in range(n):
             x, z = (int(v) for v in self.rng.integers(-rayon, rayon + 1, 2))
@@ -121,6 +132,7 @@ def petit_avant_poste():
     c.sentinelle(0, 1, 6)
     c.delabrer(.09, 3)
     c.ensabler(55, 6)
+    c.degager(7, 7, 10, 3)
     return c
 
 
@@ -166,7 +178,6 @@ def grand_avant_poste():
     c.box(-1, 1, 7, 1, 3, 7, AIR)
     c.box(-2, 4, 8, 2, 4, 8, DALLE)
     c.set(0, 1, -5, "minecraft:lectern[facing=south]")
-    c.markers.append(dict(type="plan", pos=(0, 1, -5), data={}))
     c.coffre(3, -4, "south")
     for x in (-2, 2):
         c.set(x, 1, -5, SOMBRE)
@@ -195,63 +206,75 @@ def grand_avant_poste():
                 c.set(x, 1 + max(0, int(round((x - 10) * .6 + d * .5))), z, LISSE if d > 1 else SOMBRE)
     c.delabrer(.07, 4)
     c.ensabler(260, 14)
+    c.degager(15, 15, 13, 4)
     return c
 
 
-def _rotor(c, x, y, z):
-    """Un moteur en bout d'aile : moyeu et croix de pales."""
+def _rotor(c, x, y, z, debout=True):
+    """Un moteur en bout d'aile : mât et pales en croix de deux blocs ; tombé, la croix est à plat au sol."""
+    if debout:
+        c.set(x, y, z, SOMBRE)
+        c.set(x, y + 1, z, BARREAU)
+        y += 2
     c.set(x, y, z, SOMBRE)
-    c.set(x, y + 1, z, BARREAU)
-    for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        c.set(x + dx, y + 2, z + dz, SOMBRE_DALLE)
+    for d in (1, 2):
+        for dx, dz in ((d, 0), (-d, 0), (0, d), (0, -d)):
+            c.set(x + dx, y, z + dz, SOMBRE_DALLE)
+
+
+def _nez(c, x, y, z):
+    """La proue : lentille de laiton entre deux joues de cuivre, mâchoire sombre dessous."""
+    c.set(x, y, z, WRECK)
+    c.set(x - 1, y, z, CUIVRE_DALLE)
+    c.set(x + 1, y, z, CUIVRE_DALLE)
+    c.set(x, y - 1, z, SOMBRE)
+
+
+def _derive(c, x, y, z):
+    """La queue : une dérive en gradin, ses empennages et sa balise, ce qu'on voit de loin."""
+    c.box(x, y, z, x, y + 2, z, CUIVRE_VERT)
+    c.box(x, y, z + 1, x, y + 1, z + 1, CUIVRE_VERT)
+    c.set(x, y + 3, z, LANTERNE)
+    for dx in (-2, -1, 1, 2):
+        c.set(x + dx, y, z, VERT_DALLE)
 
 
 def epave(variante):
     c = Chantier(7 if variante == "a" else 13)
-    c.sol(5, 7)
-    for z in range(-7, 0):                                    # sillon de la chute
-        c.set(0, 0, z, DEEP)
-        if z > -4:
-            c.set(-1, 0, z, DEEP)
-            c.set(1, 0, z, DEEP)
+    c.sol(8, 9, bruit=False)
+    for z in range(-9, -3):                                   # sillon de la chute
+        for x in (-1, 0, 1):
+            c.set(x, 0, z, DEEP)
     if variante == "a":
-        c.box(-1, 1, 0, 1, 2, 2, CUIVRE)                      # coque
-        c.box(-1, 3, 0, 1, 3, 2, CUIVRE_DALLE)
-        c.set(0, 3, 1, CUIVRE_VERT)
-        c.set(0, 2, 3, WRECK)                                 # nez à lentille
-        c.set(-1, 1, 3, CUIVRE_DALLE)
-        c.set(1, 1, 3, CUIVRE_DALLE)
-        c.set(0, 1, 3, SOMBRE)
-        c.box(-4, 2, 1, -2, 2, 1, VERT_DALLE)                 # aile droite tendue
-        _rotor(c, -4, 2, 1)
-        c.set(2, 1, 1, CUIVRE_VERT)                           # aile gauche pliée au sol
-        c.box(3, 1, 0, 4, 1, 0, VERT_DALLE)
-        c.set(4, 1, -1, SOMBRE_DALLE)
-        c.box(0, 1, -1, 0, 2, -1, CUIVRE_VERT)                # queue
-        c.set(0, 3, -2, CUIVRE_DALLE)
-        c.set(0, 2, -2, CUIVRE)
-        c.set(1, 1, -4, DEBRIS)
-        c.set(-2, 1, -3, SOMBRE_DALLE)
-        c.set(-2, 1, 4, VERT_DALLE)
+        c.box(-1, 1, -1, 1, 2, 2, CUIVRE)                     # coque
+        c.box(0, 3, -1, 0, 3, 1, CUIVRE)
+        _nez(c, 0, 2, 3)
+        c.box(0, 1, -4, 0, 1, -2, CUIVRE)                     # poutre de queue
+        _derive(c, 0, 2, -4)
+        c.box(-4, 2, 0, -2, 2, 1, VERT_DALLE)                 # aile tendue, moteur debout
+        _rotor(c, -5, 1, 0)
+        c.box(2, 1, 0, 3, 1, 1, VERT_DALLE)                   # aile rompue, moteur à plat
+        _rotor(c, 6, 1, 2, debout=False)
+        c.set(2, 1, -5, DEBRIS)
+        c.set(-2, 1, -7, DEBRIS)
+        c.set(3, 1, -2, SOMBRE_DALLE)
     else:
-        c.box(-1, 1, 3, 1, 2, 4, CUIVRE)                      # avant, séparé
-        c.set(0, 3, 3, CUIVRE_DALLE)
-        c.set(0, 2, 5, WRECK)
-        c.set(0, 1, 5, SOMBRE)
-        c.box(2, 2, 3, 3, 2, 3, VERT_DALLE)
-        _rotor(c, 4, 2, 3)
-        c.set(1, 1, 2, DEBRIS)
-        c.box(-2, 1, -3, -1, 2, -2, CUIVRE_VERT)              # arrière
-        c.set(-2, 3, -3, CUIVRE_DALLE)
-        c.set(-1, 3, -3, BARREAU)
-        c.set(-1, 4, -3, BARREAU)
-        c.box(-4, 1, -2, -3, 1, -2, VERT_DALLE)
-        c.set(-2, 1, -4, CUIVRE)
+        c.box(-1, 1, 3, 1, 2, 5, CUIVRE)                      # moitié avant
+        c.box(0, 3, 3, 0, 3, 4, CUIVRE)
+        _nez(c, 0, 2, 6)
+        c.box(2, 2, 3, 3, 2, 4, VERT_DALLE)
+        _rotor(c, 5, 1, 3)
+        c.box(-1, 1, -5, 1, 2, -3, CUIVRE)                    # moitié arrière, déportée
+        _derive(c, 0, 3, -5)
+        c.box(-3, 1, -4, -2, 1, -3, VERT_DALLE)
+        _rotor(c, -5, 1, -2, debout=False)
         c.set(0, 1, 0, DEBRIS)
+        c.set(-1, 1, 1, DEBRIS)
         c.set(1, 1, -1, SOMBRE_DALLE)
-        c.set(-1, 1, 1, CUIVRE_DALLE)
-        c.set(2, 1, 0, VERT_DALLE)
-    c.ensabler(9, 5)
+        for z in range(-2, 3):                                # la déchirure
+            c.set(0, 0, z, DEEP)
+    c.ensabler(6, 3)
+    c.degager(8, 9, 7, 2)
     return c
 
 
@@ -362,8 +385,8 @@ def vue(faces, yaw, pitch, w, h):
     return img.convert("RGBa").resize((w, h), Image.LANCZOS).convert("RGBA"), glow.resize((w, h), Image.LANCZOS)
 
 
-def planche(out, art, toile, cadre, paragraphe, sauver):
-    tex = textures()
+def exporter(art):
+    """Écrit les .schem et rend {nom: (chantier, résumé)}."""
     construits = {}
     for nom, fabrique in STRUCTURES.items():
         c = fabrique()
@@ -371,6 +394,12 @@ def planche(out, art, toile, cadre, paragraphe, sauver):
                                      markers=c.markers)
         print(nom, info)
         construits[nom] = (c, info)
+    return construits
+
+
+def planche(out, art, toile, cadre, paragraphe, sauver):
+    tex = textures()
+    construits = exporter(art)
 
     def fiche(canvas, glowmap, nom, titre, role, box, vh):
         c, info = construits[nom]

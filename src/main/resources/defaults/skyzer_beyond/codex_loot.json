@@ -15,6 +15,15 @@
     },
     {
       "tables": [
+        "skyzer_beyond:chests/moon_outpost"
+      ],
+      "chance": 0.35,
+      "collections": {
+        "rupture": 1
+      }
+    },
+    {
+      "tables": [
         "minecraft:chests/*",
         "minecraft:chests/**",
         "skyzer_beyond:chests/**"

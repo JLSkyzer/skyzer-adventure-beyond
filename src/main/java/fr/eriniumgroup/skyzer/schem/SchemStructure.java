@@ -61,7 +61,8 @@ public final class SchemStructure extends Structure {
             HeightSpec.CODEC.optionalFieldOf("height", new HeightSpec("surface", 0)).forGetter(SchemStructure::height),
             TerrainMode.CODEC.optionalFieldOf("terrain", TerrainMode.NONE).forGetter(SchemStructure::terrain),
             AvoidSpec.CODEC.optionalFieldOf("avoid_other_structures", AvoidSpec.NONE).forGetter(SchemStructure::avoid),
-            Codec.STRING.optionalFieldOf("gate", "").forGetter(SchemStructure::gate)
+            Codec.STRING.optionalFieldOf("gate", "").forGetter(SchemStructure::gate),
+            Codec.INT.optionalFieldOf("max_slope", 0).forGetter(SchemStructure::maxSlope)
     ).apply(i, SchemStructure::new)).codec();
 
     private final List<PieceSpec> pieces;
@@ -70,9 +71,10 @@ public final class SchemStructure extends Structure {
     private final TerrainMode terrain;
     private final AvoidSpec avoid;
     private final String gate;
+    private final int maxSlope;
 
     public SchemStructure(StructureSettings settings, List<PieceSpec> pieces, String rotation, HeightSpec height, TerrainMode terrain, AvoidSpec avoid,
-                          String gate) {
+                          String gate, int maxSlope) {
         super(settings);
         this.pieces = List.copyOf(pieces);
         this.rotation = rotation;
@@ -80,6 +82,7 @@ public final class SchemStructure extends Structure {
         this.terrain = terrain;
         this.avoid = avoid;
         this.gate = gate;
+        this.maxSlope = maxSlope;
     }
 
     public List<PieceSpec> pieces() { return pieces; }
@@ -89,6 +92,9 @@ public final class SchemStructure extends Structure {
     public AvoidSpec avoid() { return avoid; }
     /** Contenu qui doit être activé pour que la structure se génère ; vide : toujours. */
     public String gate() { return gate; }
+
+    /** Dénivelé toléré sous l'emprise de la pièce principale, en blocs ; 0 : pas de limite. */
+    public int maxSlope() { return maxSlope; }
 
     @Override
     public StructureType<?> type() {
@@ -190,6 +196,12 @@ public final class SchemStructure extends Structure {
             case "below_surface" -> surfaceY(ctx, main, cx, cz, rot, mir) - height.value();
             default -> surfaceY(ctx, main, cx, cz, rot, mir);
         };
+        if (maxSlope > 0) {
+            int[] hs = footprintHeights(ctx, main, cx, cz, rot, mir);
+            if (hs[hs.length - 1] - hs[0] > maxSlope) {
+                return Optional.empty();
+            }
+        }
         BlockPos base = new BlockPos(cx, groundY, cz);
         return Optional.of(new GenerationStub(base, builder -> {
             for (PieceSpec spec : chosen) {
@@ -201,6 +213,12 @@ public final class SchemStructure extends Structure {
 
     /** Médiane de la hauteur de surface sur les quatre coins et le centre de l'emprise de la pièce principale. */
     private static int surfaceY(GenerationContext ctx, SchemFile f, int cx, int cz, Rotation rot, Mirror mir) {
+        int[] hs = footprintHeights(ctx, f, cx, cz, rot, mir);
+        return hs[hs.length / 2] - 1;
+    }
+
+    /** Hauteurs de surface des quatre coins et du centre, triées. */
+    private static int[] footprintHeights(GenerationContext ctx, SchemFile f, int cx, int cz, Rotation rot, Mirror mir) {
         var box = SchemTransform.bounds(f, new BlockPos(cx, 0, cz), rot, mir);
         int[][] pts = {{box.minX(), box.minZ()}, {box.maxX(), box.minZ()}, {box.minX(), box.maxZ()}, {box.maxX(), box.maxZ()}, {cx, cz}};
         int[] hs = new int[pts.length];
@@ -208,6 +226,6 @@ public final class SchemStructure extends Structure {
             hs[k] = ctx.chunkGenerator().getBaseHeight(pts[k][0], pts[k][1], Heightmap.Types.WORLD_SURFACE_WG, ctx.heightAccessor(), ctx.randomState());
         }
         Arrays.sort(hs);
-        return hs[hs.length / 2] - 1;
+        return hs;
     }
 }

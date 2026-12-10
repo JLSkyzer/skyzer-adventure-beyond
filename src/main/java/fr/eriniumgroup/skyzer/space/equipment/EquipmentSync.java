@@ -18,7 +18,8 @@ public final class EquipmentSync {
         for (int i = 0; i < size; i++) {
             stacks.add(eq.items().getStackInSlot(i).copy());
         }
-        return new SpaceNetwork.S2CEquipment(owner.getId(), full, stacks, eq.appearance(), (byte) MobilityServer.flags(eq));
+        return new SpaceNetwork.S2CEquipment(owner.getId(), full, stacks, eq.appearance(), (byte) MobilityServer.flags(eq),
+                (byte) eq.gear());
     }
 
     public static void sendFull(ServerPlayer owner) {

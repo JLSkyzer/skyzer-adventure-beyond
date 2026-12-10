@@ -47,7 +47,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
 - [ ] 17. M15 Gardiens, Fusion, reliques : code et GameTests faits (508/508, relecture corrigée), rien vu en jeu.
 - [ ] 18. M14 Faune, montures, mini-boss : code, modèles et GameTests écrits (non lancés), rien vu en jeu, coupé (fauna.enabled).
-- [ ] 19. M16 Espace : code, données, JUnit et GameTests (non lancés) écrits, coupé (space.enabled) ; visuels et 4 structures proposés (art/modeles/espace, videos/planches_m16), à valider ; rien vu en jeu.
+- [ ] 19. M16 Espace : code, données, visuels validés et 4 structures intégrés, JUnit et GameTests écrits, coupé (space.enabled) ; GameTests non lancés, rien vu en jeu.
 - [ ] 20. M17 Cité Figée : pas commencé.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
@@ -384,7 +384,8 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [ ] En jeu : chaque bloc posé contre des voisins (trous, ombres dans les creux), orientation des quatre côtés, écrans (Vigie, Panthéon, Présentoir), Autel, Messager en vol, icônes des blocs hauts (Pylône, Vigie) qui peuvent déborder de leur case.
 
 ## M16 Espace — reste à faire (2026-12-10)
-- [ ] Validation des 8 planches `videos/planches_m16/` ; puis intégrer `art/modeles/espace/` dans `src` (textures, geo, animations, armure, ciels ; modèles Java de la fusée et du parachute à écrire d’après `formes.py`).
-- [ ] Après accord sur les structures : `schem` sous `defaults` ou `data`, `worldgen/structure` (type schem, `gate: "space"`), `structure_set` (avant-postes 40/16/716253, épaves 24/8/716254), biome tag, règle de butin du Codex pour `chests/moon_outpost`.
+- [x] 2026-12-10 : les 8 planches `videos/planches_m16/` validées par Killian ; intégrées dans `src` (`py art/modeles/espace/integrer.py` régénère modèles, textures, armure, ciels et `.schem`). Sols lunaires en variantes aléatoires ; épaves retouchées (cuivre ciré, proue, dérive à balise, ailes), même style.
+- [x] Structures posées : `schem/moon/`, `moon_outpost` et `moon_messenger_wreck` (`gate: space`, `max_slope`), ensembles 40/16/716253 et 24/8/716254, plans du Codex dans le butin. Le grand avant-poste garde son pupitre vide (repère `plan` retiré : aucun effet en jeu).
 - [ ] Lancer les GameTests (m16*), puis les vérifications en jeu des tâches 21 et 22 du plan : écran Équipement, jauge d’oxygène d’Ad Astra, apparence, parachute, propulseur, Fusion, fusée, voyage aller-retour, Lune, météores, faune ; serveur dédié.
-- [ ] Équipement porté (masque, harnais, réservoirs) non dessiné sur le joueur.
+- [x] Masque, harnais, réservoirs, propulseur et doublure dessinés sur le joueur (apparence « combinaison »), liserés lumineux de la Fusion.
+- [ ] En jeu, à regarder : placement de l'équipement sur le joueur (nu et en armure, accroupi), fusée (monde, main, icône), météore, couronne du soleil, avant-postes et épaves dans le relief, épaves lisibles.

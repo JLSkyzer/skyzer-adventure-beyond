@@ -126,6 +126,13 @@ public final class SpaceEquipment {
                 EquipmentItems.oxygen(b), EquipmentItems.capacity(a), EquipmentItems.capacity(b));
     }
 
+    /** Ce que les modules et le matériel d'oxygène ajoutent sur le joueur ({@code EquipmentRules.GEAR_*}). */
+    public int gear() {
+        return EquipmentRules.gear(!get(EquipmentSlotKind.MASK).isEmpty(), !get(EquipmentSlotKind.HARNESS).isEmpty(),
+                !get(EquipmentSlotKind.TANK_A).isEmpty(), !get(EquipmentSlotKind.TANK_B).isEmpty(),
+                hasModule(ModuleKind.PROPULSOR), hasModule(ModuleKind.THERMAL));
+    }
+
     public Appearance appearance() {
         return appearance;
     }

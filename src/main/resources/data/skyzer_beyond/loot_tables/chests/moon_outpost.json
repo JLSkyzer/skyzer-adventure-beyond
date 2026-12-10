@@ -54,6 +54,50 @@
           "weight": 2
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.3
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:codex_plan",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Result:{id:\"skyzer_beyond:messenger_cargo_upgrade_1\",Count:1b}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:codex_plan",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Result:{id:\"skyzer_beyond:messenger_speed_upgrade_1\",Count:1b}}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:codex_plan",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Result:{id:\"skyzer_beyond:messenger_swarm_upgrade\",Count:1b}}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

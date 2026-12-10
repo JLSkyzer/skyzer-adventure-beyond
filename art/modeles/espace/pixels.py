@@ -127,13 +127,19 @@ def _cristal(a, x, y, big):
         _px(a, x + i, y + len(shape), COULEURS["K"])
 
 
-def bloc(nom, seed=7):
-    rng = np.random.default_rng(seed + sum(map(ord, nom)))
+# nombre de textures de chaque sol (la première est celle de la planche validée)
+VARIANTES = {"lunar_regolith": 4, "lunar_stone": 3, "lunar_deepstone": 3}
+CRATERES = (((4, 4, 2), (12, 11, 2), (11, 2, 1), (3, 13, 1)), ((9, 6, 2), (2, 12, 1)), (),
+            ((6, 10, 1), (13, 3, 1), (1, 2, 1)))
+
+
+def bloc(nom, seed=7, variante=0):
+    rng = np.random.default_rng(seed + sum(map(ord, nom)) + 101 * variante)
     if nom == "lunar_regolith":
         a = _grain(rng, (142, 152, 168), 9)
         for _ in range(16):
             _px(a, int(rng.integers(16)), int(rng.integers(16)), (172, 182, 198) if rng.random() < .5 else (112, 120, 138))
-        for x, y, r in ((4, 4, 2), (12, 11, 2), (11, 2, 1), (3, 13, 1)):
+        for x, y, r in CRATERES[variante]:
             _creux(a, x, y, r, (112, 120, 138), (180, 190, 206))
     elif nom in ("lunar_stone", "lunar_fusionite_ore"):
         a = _grain(rng, (95, 104, 120), 5)

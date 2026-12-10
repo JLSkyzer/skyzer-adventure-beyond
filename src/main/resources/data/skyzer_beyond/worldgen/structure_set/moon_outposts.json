@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "skyzer_beyond:moon_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 716253
+  }
+}

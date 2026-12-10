@@ -682,6 +682,99 @@
       "staff": "Written from the code of the contracts package; not tried in game yet. Reward scales, reward pools, tiers, titles and cosmetics are example values to tune."
     },
     {
+      "id": "codex-connexion",
+      "group": "Adventure",
+      "status": "wip",
+      "title": "The Skyzer Codex and the login reward",
+      "lead": "Fragments to find in chests and read to complete collections, and a reward to claim every day.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the Codex tab of the book in game"
+        },
+        {
+          "k": "h2",
+          "t": "Finding and reading fragments"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Open chests",
+              "d": "Structure chests may hold a Codex Fragment (8% by default). Broken blocks never drop one.",
+              "you": true
+            },
+            {
+              "t": "Right-click the fragment",
+              "d": "It is recorded in your Codex and the page opens. The item is not used up: you can give it to another player.",
+              "you": true
+            },
+            {
+              "t": "The \"Codex\" tab of the book",
+              "d": "Your collections and the fragments you have read; the missing ones stay hidden."
+            }
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Completing a collection grants, once only: lore pages, a title or a cosmetic, a blueprint (right-click: it gives the item) and Shards or experience. Full inventory: the rest goes to your mail. The sample collection, \"The Skyzer Archives\", has five fragments."
+        },
+        {
+          "k": "h2",
+          "t": "The Resonance Compass"
+        },
+        {
+          "k": "text",
+          "t": "Right-click: searches for a resonance and points the needle at it; the distance is only given to the nearest hundred blocks, never coordinates. Sneak + right-click: changes what is searched for. Until the arenas exist, it stays silent."
+        },
+        {
+          "k": "h2",
+          "t": "The login reward"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Claim it",
+              "d": "The \"Login\" tab of the book, the Altar of Rewards at spawn, or /daily claim.",
+              "you": true
+            },
+            {
+              "t": "Come back the next day",
+              "d": "The day changes at 6 a.m. The streak runs on a 28-day cycle, with a milestone every 7 days."
+            },
+            {
+              "t": "A missed day",
+              "d": "You fall back to the start of the previous milestone (configurable: back to the beginning)."
+            }
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Unknown fragment: the Codex cannot decipher it.",
+              "cause": "The collection or the fragment index does not exist (any more) on this server."
+            },
+            {
+              "msg": "Your collection is complete; its reward will be given later.",
+              "cause": "A title, cosmetic or item of the reward is not defined. Once fixed, opening the Codex tab grants it."
+            },
+            {
+              "msg": "Today's reward is unavailable",
+              "cause": "A reward in daily_rewards.json points to something that does not exist; nothing is used up."
+            }
+          ]
+        }
+      ],
+      "staff": "Written from the code of the codex package; not tried in game yet. Lore texts, drop rates, rewards and visuals are placeholders. Existing installation: add the archiviste_skyzer title to config/skyzer_beyond/titles/titles.json (the file is never rewritten), otherwise the sample collection reward stays pending. Altar: placed by staff, listed in the spawn markers (an already generated spawn does not get it by itself). Codex disabled: a codex_fragment reward from a quest or contract gives nothing."
+    },
+    {
       "id": "echanges",
       "group": "Economy",
       "status": "wip",
@@ -1389,6 +1482,50 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Codex and login"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/daily",
+              "Opens the login reward.",
+              "Everyone"
+            ],
+            [
+              "/daily claim",
+              "Claims today's reward.",
+              "Everyone"
+            ],
+            [
+              "/skz codex give <player> <collection> [index]",
+              "Gives a fragment (index starts at 0; without it, an unread fragment).",
+              "Staff"
+            ],
+            [
+              "/skz codex reset <player> [collection]",
+              "Forgets what was read and the reward received: it can be earned again.",
+              "Staff"
+            ],
+            [
+              "/skz codex reload",
+              "Reloads collections, codex_loot.json and daily_rewards.json.",
+              "Staff"
+            ],
+            [
+              "/skz daily setlast <player> <days>",
+              "Sets the last claim <days> days ago (testing).",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1910,6 +2047,31 @@
               "/mail",
               "skyzer_beyond.command.mail",
               "Everyone"
+            ],
+            [
+              "/daily, /daily claim",
+              "skyzer_beyond.command.daily",
+              "Everyone"
+            ],
+            [
+              "/skz codex give",
+              "skyzer_beyond.command.skz.codex.give",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz codex reset",
+              "skyzer_beyond.command.skz.codex.reset",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz codex reload",
+              "skyzer_beyond.command.skz.codex.reload",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz daily setlast",
+              "skyzer_beyond.command.skz.daily.setlast",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -2284,6 +2446,21 @@
               "config/fml.toml",
               "earlyWindowProvider = \"skyzer_beyond\" enables the loading screen (file without BOM).",
               "Client restart"
+            ],
+            [
+              "config/skyzer_beyond/codex/<id>.json",
+              "One Codex collection: title, theme (seve, engrenage, etoiles, neutre), fragments (64 at most), rewards (lore_pages, title or cosmetic, plan, eclats or xp, extra). An unknown field rejects the file.",
+              "/skz codex reload"
+            ],
+            [
+              "config/skyzer_beyond/codex_loot.json",
+              "Where fragments drop: rules [tables, structures, only_chests, chance, collections {id: weight}]. The first matching rule applies.",
+              "/skz codex reload"
+            ],
+            [
+              "config/skyzer_beyond/daily_rewards.json",
+              "Login reward: miss_policy (step_back or reset), tier_length, days (1 to 56 days).",
+              "/skz codex reload"
             ]
           ]
         },
@@ -2725,6 +2902,36 @@
               "vigie.idlePowerAE",
               "1.0",
               "Idle power draw, in AE per tick."
+            ],
+            [
+              "codex.enabled",
+              "true",
+              "Codex: fragments in chests and reading. When false, nothing is erased."
+            ],
+            [
+              "codex.consume_on_read",
+              "false",
+              "The first reading uses up the fragment."
+            ],
+            [
+              "codex.compass_cooldown_ticks",
+              "100",
+              "Delay between two compass searches."
+            ],
+            [
+              "codex.daily.enabled",
+              "true",
+              "Login reward."
+            ],
+            [
+              "codex.daily.reset_time / timezone",
+              "06:00 / (server)",
+              "Change of day."
+            ],
+            [
+              "codex.daily.reminder_on_login",
+              "true",
+              "Reminder on login."
             ]
           ]
         },

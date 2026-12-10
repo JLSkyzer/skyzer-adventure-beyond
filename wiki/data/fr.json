@@ -682,6 +682,99 @@
       "staff": "Écrit depuis le code du paquet contracts ; pas encore essayé en jeu. Les barèmes, pools de récompenses, paliers, titres et cosmétiques sont des valeurs d'exemple à régler."
     },
     {
+      "id": "codex-connexion",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Le Codex des Skyzer et la récompense de connexion",
+      "lead": "Des fragments à trouver dans les coffres et à lire pour compléter des collections, et une récompense à réclamer chaque jour.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "l'onglet Codex du livre en jeu"
+        },
+        {
+          "k": "h2",
+          "t": "Trouver et lire des fragments"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Ouvre des coffres",
+              "d": "Les coffres de structures peuvent contenir un Fragment du Codex (8 % par défaut). Les blocs cassés n’en donnent pas.",
+              "you": true
+            },
+            {
+              "t": "Clic droit sur le fragment",
+              "d": "Il est inscrit à ton Codex et la page s’ouvre. L’objet n’est pas consommé : tu peux le donner à un autre joueur.",
+              "you": true
+            },
+            {
+              "t": "L'onglet « Codex » du livre",
+              "d": "Tes collections, les fragments lus ; ceux qui te manquent restent masqués."
+            }
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Compléter une collection donne, une seule fois : des pages de lore, un titre ou un cosmétique, un plan (clic droit : il donne l’objet) et des Éclats ou de l’expérience. Inventaire plein : le reste part au courrier. La collection d’exemple, « Les archives des Skyzer », compte cinq fragments."
+        },
+        {
+          "k": "h2",
+          "t": "La Boussole de résonance"
+        },
+        {
+          "k": "text",
+          "t": "Clic droit : cherche une résonance et fait pointer l’aiguille ; la distance n’est annoncée qu’à la centaine de blocs, jamais les coordonnées. Accroupi + clic droit : change ce qui est cherché. Tant que les arènes n’existent pas, elle reste muette."
+        },
+        {
+          "k": "h2",
+          "t": "La récompense de connexion"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Réclame-la",
+              "d": "Onglet « Connexion » du livre, Autel des récompenses du spawn, ou /daily claim.",
+              "you": true
+            },
+            {
+              "t": "Reviens le lendemain",
+              "d": "Le jour change à 6 h. La série avance sur un cycle de 28 jours, avec un palier tous les 7 jours."
+            },
+            {
+              "t": "Un jour manqué",
+              "d": "Tu recules au début du palier précédent (réglable : retour au début)."
+            }
+          ]
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Fragment inconnu : le Codex ne sait pas le déchiffrer.",
+              "cause": "La collection ou l’index du fragment n’existe pas (ou plus) sur ce serveur."
+            },
+            {
+              "msg": "Votre collection est complète ; sa récompense vous sera remise plus tard.",
+              "cause": "Un titre, un cosmétique ou un objet de la récompense n’est pas défini. Une fois corrigé, ouvrir l’onglet Codex la remet."
+            },
+            {
+              "msg": "La récompense du jour est indisponible",
+              "cause": "Une récompense de daily_rewards.json vise un élément inexistant ; rien n’est consommé."
+            }
+          ]
+        }
+      ],
+      "staff": "Écrit depuis le code du paquet codex ; pas encore essayé en jeu. Textes de lore, taux, récompenses et visuels sont des valeurs provisoires. Installation existante : ajouter le titre archiviste_skyzer à config/skyzer_beyond/titles/titles.json (le fichier n’est jamais réécrit), sinon la récompense de la collection d’exemple reste en attente. Autel : posé par le staff, présent dans les repères du spawn (un spawn déjà généré ne le reçoit pas tout seul). Codex désactivé : une récompense codex_fragment d’une quête ou d’un contrat ne donne rien."
+    },
+    {
       "id": "echanges",
       "group": "Économie",
       "status": "wip",
@@ -1389,6 +1482,50 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Codex et connexion"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/daily",
+              "Ouvre la récompense de connexion.",
+              "Tous"
+            ],
+            [
+              "/daily claim",
+              "Réclame la récompense du jour.",
+              "Tous"
+            ],
+            [
+              "/skz codex give <joueur> <collection> [index]",
+              "Donne un fragment (index à partir de 0 ; sans index, un fragment non lu).",
+              "Staff"
+            ],
+            [
+              "/skz codex reset <joueur> [collection]",
+              "Oublie les lectures et la récompense reçue : elle pourra être regagnée.",
+              "Staff"
+            ],
+            [
+              "/skz codex reload",
+              "Relit les collections, codex_loot.json et daily_rewards.json.",
+              "Staff"
+            ],
+            [
+              "/skz daily setlast <joueur> <jours>",
+              "Place la dernière réclamation il y a <jours> jours (essais).",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1910,6 +2047,31 @@
               "/mail",
               "skyzer_beyond.command.mail",
               "Tous"
+            ],
+            [
+              "/daily, /daily claim",
+              "skyzer_beyond.command.daily",
+              "Tous"
+            ],
+            [
+              "/skz codex give",
+              "skyzer_beyond.command.skz.codex.give",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz codex reset",
+              "skyzer_beyond.command.skz.codex.reset",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz codex reload",
+              "skyzer_beyond.command.skz.codex.reload",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz daily setlast",
+              "skyzer_beyond.command.skz.daily.setlast",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -2284,6 +2446,21 @@
               "config/fml.toml",
               "earlyWindowProvider = \"skyzer_beyond\" active l’écran de chargement (fichier sans BOM).",
               "Redémarrage du client"
+            ],
+            [
+              "config/skyzer_beyond/codex/<id>.json",
+              "Une collection du Codex : title, theme (seve, engrenage, etoiles, neutre), fragments (64 au plus), rewards (lore_pages, title ou cosmetic, plan, eclats ou xp, extra). Un champ inconnu refuse le fichier.",
+              "/skz codex reload"
+            ],
+            [
+              "config/skyzer_beyond/codex_loot.json",
+              "Où tombent les fragments : rules [tables, structures, only_chests, chance, collections {id: poids}]. La première règle qui correspond s’applique.",
+              "/skz codex reload"
+            ],
+            [
+              "config/skyzer_beyond/daily_rewards.json",
+              "Récompense de connexion : miss_policy (step_back ou reset), tier_length, days (1 à 56 jours).",
+              "/skz codex reload"
             ]
           ]
         },
@@ -2725,6 +2902,36 @@
               "vigie.idlePowerAE",
               "1.0",
               "Consommation au repos, en AE par tick."
+            ],
+            [
+              "codex.enabled",
+              "true",
+              "Codex : fragments dans les coffres et lecture. À false, rien n’est effacé."
+            ],
+            [
+              "codex.consume_on_read",
+              "false",
+              "La première lecture consomme le fragment."
+            ],
+            [
+              "codex.compass_cooldown_ticks",
+              "100",
+              "Délai entre deux recherches de la Boussole."
+            ],
+            [
+              "codex.daily.enabled",
+              "true",
+              "Récompense de connexion."
+            ],
+            [
+              "codex.daily.reset_time / timezone",
+              "06:00 / (serveur)",
+              "Changement de jour."
+            ],
+            [
+              "codex.daily.reminder_on_login",
+              "true",
+              "Rappel à la connexion."
             ]
           ]
         },

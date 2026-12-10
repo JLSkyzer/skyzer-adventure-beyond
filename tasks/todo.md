@@ -222,9 +222,12 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   concordaient pas) ; pools non construits sur le serveur de GameTests ; `contractsProgressIsPatched` remplacé par
   `progressNotifiesTouchedContracts` (écouteur, pas de lecture des paquets) ; `titleStripsSectionSign` vérifie le
   texte, pas un fichier de titres.
-- Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
-  conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
-  exploration validée aussitôt si le joueur est déjà sur place ; une récompense d'un mod retiré est sautée (journal).
+- Limites connues : boss compté au seul tueur ; une récompense d'un mod retiré est sautée (journal).
+- ✔ Correctifs de relecture (2026-12-10) : récolte comptée à la création seulement (butin de mob, pêche, atelier,
+  four), livraison des seuls objets neufs sans données, Acte lié à la dimension, mort ignorée, structures sans biome
+  écartées, exploration jamais tirée sur place, cosmétique de genre changé, `reroll_prices = ","`.
+- Restes : l'Acte des butins de coffre et du troc se devine au nom de la table ; les cultures et le minage ne sont
+  plus proposés en récolte ; un objet de mod qui porte toujours des données ne peut pas être livré (liste noire).
 
 ## M6 Échanges — avancement
 - [x] Tâches 1 à 12 : réglages, correspondance et remise d'objets, échange à distance, Étals, annuaire, ordres d'achat,

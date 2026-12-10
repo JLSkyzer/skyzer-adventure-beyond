@@ -651,7 +651,7 @@
         },
         {
           "k": "text",
-          "t": "Gather: pick up, craft or smelt the item (an item thrown by a player or dropped on death does not count). Hunt: kill the creature yourself. Explore: reach the biome, structure or dimension. Deliver: the “Deliver” button; only intact, unenchanted, unrenamed and empty items are taken, never worn armour. The reward is paid as soon as the contract is fulfilled."
+          "t": "Gather: obtain the item by killing the creature that drops it yourself, by fishing, at a crafting table or in a furnace. Picking an item up does not count (broken block, thrown item, emptied chest), and items that can be re-crafted in a loop (ingots, blocks) are only offered as deliveries. Hunt: kill the creature yourself. Explore: reach the biome, structure or dimension. Deliver: the “Deliver” button; only items exactly as the game creates them are taken (not damaged, enchanted, renamed, filled or carrying other data), never worn armour. The reward is paid as soon as the contract is fulfilled; nothing progresses while you are dead."
         },
         {
           "k": "text",

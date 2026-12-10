@@ -22,6 +22,7 @@ import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
 import fr.eriniumgroup.skyzer.web.WebJsonMergePatch;
 import fr.eriniumgroup.skyzer.web.WebSessions;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -154,6 +155,17 @@ public final class CodexGameTests {
             hold(p, CodexItems.plan(new ItemStack(Items.DIAMOND, 3)));
             use(p);
             check(count(p, Items.DIAMOND) == 3, "résultat du plan");
+            check(count(p, CodexContent.PLAN.get()) == 0, "plan consommé");
+        });
+    }
+
+    /** Par le vrai clic droit : le jeu vide la case du dernier plan après use(), le résultat doit survivre. */
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void lastPlanThroughRightClickKeepsResult(GameTestHelper h) {
+        with(h, "m9_clic", p -> {
+            hold(p, CodexItems.plan(new ItemStack(Items.DIAMOND, 3)));
+            p.gameMode.useItem(p, p.serverLevel(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            check(count(p, Items.DIAMOND) == 3, "résultat du plan après clic droit");
             check(count(p, CodexContent.PLAN.get()) == 0, "plan consommé");
         });
     }

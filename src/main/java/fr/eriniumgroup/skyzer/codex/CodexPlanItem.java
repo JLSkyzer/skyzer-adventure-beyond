@@ -60,9 +60,10 @@ public final class CodexPlanItem extends Item {
                 sp.sendSystemMessage(Texts.tr("codex.plan.empty"));
                 return InteractionResultHolder.fail(stack);
             }
-            stack.shrink(1);
+            // livrer avant de consommer : sinon le résultat prend la case libérée, que le jeu vide après use()
             ItemDelivery.giveOrMail(sp, List.of(result), MailKind.REWARD, Texts.tr("economy.reward.mail_subject"),
                     "codex:plan");
+            stack.shrink(1);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

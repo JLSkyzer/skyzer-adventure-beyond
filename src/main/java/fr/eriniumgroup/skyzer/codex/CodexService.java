@@ -68,12 +68,13 @@ public final class CodexService {
         if (added) {
             data().setDirty();
             CodexNetwork.toast(p, CodexText.of(c.fragments().get(ref.index()).title()), icon);
-            if (CodexConfig.get(CodexConfig.CONSUME_ON_READ, false)) {
-                fragment.shrink(1);
-            }
         }
         // aussi à la relecture : une récompense restée en attente est retentée
         checkCollection(p, c.id());
+        // après la récompense : un objet livré dans la case libérée serait détruit par le jeu au retour de use()
+        if (added && CodexConfig.get(CodexConfig.CONSUME_ON_READ, false)) {
+            fragment.shrink(1);
+        }
         CodexScreen.show(p, key);
         return added ? ReadResult.NEW : ReadResult.ALREADY_READ;
     }

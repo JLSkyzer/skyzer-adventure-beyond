@@ -369,3 +369,4 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [ ] Lancer les GameTests (`FaunaGameTests`, `MountGameTests`, `MiniBossGameTests`).
 - [ ] En jeu : rendu des modèles et animations, vol du Planeur à deux, Glaneur, trois mini-boss, apparitions, critère 47 (`outils/essai-faune`).
 - [ ] Film pour validation, puis activation par Killian.
+- 2026-12-10 : planches des visuels provisoires (`videos/planches_a_valider/`) validées sur le principe ; **validation définitive seulement sur les vrais modèles 3D et textures** (Killian).

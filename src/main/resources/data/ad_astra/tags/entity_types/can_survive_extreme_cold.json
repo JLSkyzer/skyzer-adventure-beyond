@@ -5,6 +5,12 @@
     "skyzer_beyond:gleaner",
     "skyzer_beyond:regolith_grazer",
     "skyzer_beyond:crater_skimmer",
-    "skyzer_beyond:umbral_stalker"
+    "skyzer_beyond:umbral_stalker",
+    "skyzer_beyond:elite_sentinel",
+    "skyzer_beyond:echo",
+    "skyzer_beyond:void_ray",
+    "skyzer_beyond:crystal_grazer",
+    "skyzer_beyond:frost_warden",
+    "skyzer_beyond:echo_of_rupture"
   ]
 }

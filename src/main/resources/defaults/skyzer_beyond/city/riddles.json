@@ -1,0 +1,134 @@
+{
+  "riddles": [
+    {
+      "id": "marche_ombre",
+      "quarter": "market",
+      "question": {
+        "fr_fr": "Je te suis tout le jour et je disparais dans la nuit. Qui suis-je ?",
+        "en_us": "I follow you all day and vanish in the night. What am I?"
+      },
+      "answers": [
+        "ombre",
+        "l'ombre",
+        "mon ombre",
+        "une ombre",
+        "shadow",
+        "a shadow",
+        "my shadow",
+        "the shadow"
+      ]
+    },
+    {
+      "id": "marche_echo",
+      "quarter": "market",
+      "question": {
+        "fr_fr": "Je réponds sans avoir de bouche et je répète sans avoir appris. Qui suis-je ?",
+        "en_us": "I answer without a mouth and repeat without having learned. What am I?"
+      },
+      "answers": [
+        "echo",
+        "l'echo",
+        "un echo",
+        "an echo",
+        "the echo"
+      ]
+    },
+    {
+      "id": "marche_givre",
+      "quarter": "market",
+      "question": {
+        "fr_fr": "Plus je grandis la nuit, plus le matin me menace. Je couvre tes vitres sans les toucher. Qui suis-je ?",
+        "en_us": "The more I grow at night, the more morning threatens me. I cover your windows without touching them. What am I?"
+      },
+      "answers": [
+        "givre",
+        "le givre",
+        "du givre",
+        "gel",
+        "le gel",
+        "frost",
+        "the frost"
+      ]
+    },
+    {
+      "id": "obs_voyageur",
+      "quarter": "observatory",
+      "question": {
+        "fr_fr": "Rallume la constellation du Voyageur : la Veilleuse d'abord, puis l'Ancre, la Couronne, et enfin le Phare.",
+        "en_us": "Relight the Wanderer's constellation: the Watcher first, then the Anchor, the Crown, and the Beacon last."
+      },
+      "choices": [
+        {
+          "fr_fr": "Ancre",
+          "en_us": "Anchor"
+        },
+        {
+          "fr_fr": "Phare",
+          "en_us": "Beacon"
+        },
+        {
+          "fr_fr": "Couronne",
+          "en_us": "Crown"
+        },
+        {
+          "fr_fr": "Lyre",
+          "en_us": "Lyre"
+        },
+        {
+          "fr_fr": "Veilleuse",
+          "en_us": "Watcher"
+        },
+        {
+          "fr_fr": "Faux",
+          "en_us": "Scythe"
+        }
+      ],
+      "sequence": [
+        4,
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "obs_rupture",
+      "quarter": "observatory",
+      "question": {
+        "fr_fr": "La Rupture a éteint le ciel dans cet ordre : celle qui coupe, celle qui chante, celle qui règne, celle qui retient.",
+        "en_us": "The Rupture darkened the sky in this order: the one that cuts, the one that sings, the one that reigns, the one that holds."
+      },
+      "choices": [
+        {
+          "fr_fr": "Ancre",
+          "en_us": "Anchor"
+        },
+        {
+          "fr_fr": "Phare",
+          "en_us": "Beacon"
+        },
+        {
+          "fr_fr": "Couronne",
+          "en_us": "Crown"
+        },
+        {
+          "fr_fr": "Lyre",
+          "en_us": "Lyre"
+        },
+        {
+          "fr_fr": "Veilleuse",
+          "en_us": "Watcher"
+        },
+        {
+          "fr_fr": "Faux",
+          "en_us": "Scythe"
+        }
+      ],
+      "sequence": [
+        5,
+        3,
+        2,
+        0
+      ]
+    }
+  ]
+}

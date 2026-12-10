@@ -47,6 +47,14 @@
         "en_us": "Guardian of the Stars"
       },
       "color": "#38bdf8"
+    },
+    {
+      "id": "memoire_de_la_cite",
+      "text": {
+        "fr_fr": "Mémoire de la Cité",
+        "en_us": "Memory of the City"
+      },
+      "color": "#7F77DD"
     }
   ]
 }

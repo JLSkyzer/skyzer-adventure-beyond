@@ -17,6 +17,7 @@ public final class WorldFlags {
     public static final String FUSION = "fusion";
     public static final String FAUNA = "fauna";
     public static final String SPACE = "space";
+    public static final String CITY = "city";
 
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue GENERATE_RUINS;
@@ -25,6 +26,7 @@ public final class WorldFlags {
     public static final ForgeConfigSpec.BooleanValue ENABLE_FUSION;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FAUNA;
     public static final ForgeConfigSpec.BooleanValue ENABLE_SPACE;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_CITY;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -43,6 +45,9 @@ public final class WorldFlags {
         ENABLE_SPACE = b.comment("Espace (M16) : onglet Équipement spatial, combinaisons lues hors de l'armure, recettes, système Skyzer,",
                         "faune lunaire et météores (en attente de validation des visuels et du jeu). Redémarrage nécessaire.")
                 .define("space.enabled", false);
+        ENABLE_CITY = b.comment("Cité Figée (M17) : quartiers, ponts, défis, boss final, Contrats, mobs, tempête et Résonance",
+                        "(en attente de validation des visuels, des structures et du jeu). Demande aussi space.enabled.")
+                .define("city.enabled", false);
         SPEC = b.build();
     }
 
@@ -58,6 +63,7 @@ public final class WorldFlags {
                 case FUSION -> ENABLE_FUSION.get();
                 case FAUNA -> ENABLE_FAUNA.get();
                 case SPACE -> ENABLE_SPACE.get();
+                case CITY -> ENABLE_CITY.get() && ENABLE_SPACE.get();
                 default -> false;
             };
         } catch (IllegalStateException e) {

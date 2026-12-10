@@ -1,0 +1,33 @@
+{
+  "id": "cite_gardens",
+  "title": {
+    "fr_fr": "Les Jardins pris",
+    "en_us": "The taken Gardens"
+  },
+  "description": {
+    "fr_fr": "Apaise la Gardienne du givre.",
+    "en_us": "Soothe the Frost Warden."
+  },
+  "icon": {
+    "item": "skyzer_beyond:frozen_bloom"
+  },
+  "x": 2,
+  "y": 3,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "cite_arrivee"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "command"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    }
+  ]
+}

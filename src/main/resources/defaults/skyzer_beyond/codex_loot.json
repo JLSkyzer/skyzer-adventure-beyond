@@ -24,6 +24,15 @@
     },
     {
       "tables": [
+        "skyzer_beyond:chests/city_ruin"
+      ],
+      "chance": 0.4,
+      "collections": {
+        "cite_figee": 1
+      }
+    },
+    {
+      "tables": [
         "minecraft:chests/*",
         "minecraft:chests/**",
         "skyzer_beyond:chests/**"

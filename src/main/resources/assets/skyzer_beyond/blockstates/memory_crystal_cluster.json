@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster"
+    },
+    "facing=down": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "skyzer_beyond:block/memory_crystal_cluster",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

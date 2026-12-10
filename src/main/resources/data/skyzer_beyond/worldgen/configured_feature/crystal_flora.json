@@ -1,0 +1,67 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 12,
+    "xz_spread": 6,
+    "y_spread": 2,
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              {
+                "data": {
+                  "Name": "skyzer_beyond:crystal_grass"
+                },
+                "weight": 8
+              },
+              {
+                "data": {
+                  "Name": "skyzer_beyond:crystal_fern"
+                },
+                "weight": 4
+              },
+              {
+                "data": {
+                  "Name": "skyzer_beyond:frozen_bloom"
+                },
+                "weight": 1
+              }
+            ]
+          }
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "minecraft:air"
+                ]
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ],
+                "blocks": [
+                  "minecraft:snow_block",
+                  "skyzer_beyond:skyzer_stone",
+                  "skyzer_beyond:cracked_skyzer_bricks"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

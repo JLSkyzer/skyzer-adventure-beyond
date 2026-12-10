@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "skyzer_beyond:block/city_lamp"
+    },
+    "lit=true": {
+      "model": "skyzer_beyond:block/city_lamp_lit"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "skyzer_beyond:block/light_bridge_segment"
+    },
+    "lit=false": {
+      "model": "skyzer_beyond:block/light_bridge_segment_off"
+    }
+  }
+}

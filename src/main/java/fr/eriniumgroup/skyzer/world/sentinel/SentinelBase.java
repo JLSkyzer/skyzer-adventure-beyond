@@ -187,12 +187,18 @@ public abstract class SentinelBase extends SkyzerGeoEntity {
         for (ServerPlayer p : server.players()) {
             double d = distanceToSqr(p);
             double range = SentinelHostility.range(alert, provokers.contains(p.getUUID()));
-            if (d <= range * range && d < best && p.isAlive() && targets(tracker, alert, p)) {
+            if (d <= range * range && d < best && p.isAlive()
+                    && (targets(tracker, alert, p) || hostileTo(p) && !p.isCreative() && !p.isSpectator())) {
                 best = d;
                 chosen = p;
             }
         }
         setTarget(chosen);
+    }
+
+    /** Hostilité propre à une variante (M17 : Sentinelle d'élite), en plus des règles des Ruines. */
+    protected boolean hostileTo(ServerPlayer p) {
+        return false;
     }
 
     private boolean targets(@Nullable RuinTracker tracker, boolean alert, ServerPlayer p) {

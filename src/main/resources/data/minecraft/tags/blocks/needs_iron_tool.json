@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "skyzer_beyond:sap_crystal_block"
+    "skyzer_beyond:sap_crystal_block",
+    "skyzer_beyond:memory_crystal_cluster"
   ]
 }

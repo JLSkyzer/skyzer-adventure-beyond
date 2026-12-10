@@ -1,0 +1,33 @@
+{
+  "id": "cite_workshop",
+  "title": {
+    "fr_fr": "L'Atelier silencieux",
+    "en_us": "The silent Workshop"
+  },
+  "description": {
+    "fr_fr": "Tiens face aux trois vagues de Sentinelles.",
+    "en_us": "Hold against the three waves of Sentinels."
+  },
+  "icon": {
+    "item": "skyzer_beyond:chiseled_skyzer_stone"
+  },
+  "x": 2,
+  "y": -1,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "cite_arrivee"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "command"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    }
+  ]
+}

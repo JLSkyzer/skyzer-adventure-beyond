@@ -1,0 +1,12 @@
+body { display: flex; align-items: center; justify-content: center; }
+#panel { width: 520px; max-width: 94vw; text-align: center; }
+#panel .kit-title { font-size: 18px; color: var(--stars-light); border-bottom-color: var(--stars-mid); }
+#question { color: var(--text-bright); font-size: 15px; margin: 6px 0 14px; white-space: pre-line; }
+#answer { width: 100%; text-align: center; }
+#stars { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+#stars .star:hover { border-color: var(--stars-light); box-shadow: 0 0 8px rgba(56, 189, 248, .5); }
+#picked { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+#picked .slot { min-width: 70px; border-bottom: 1px solid var(--border); padding: 2px 6px; }
+#picked .slot.on { color: var(--stars-light); border-bottom-color: var(--stars-mid); }
+#actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+#attempts { margin-top: 8px; font-size: 12px; }

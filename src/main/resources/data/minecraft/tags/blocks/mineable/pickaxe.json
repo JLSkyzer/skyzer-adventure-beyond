@@ -24,6 +24,17 @@
     "skyzer_beyond:lunar_fusionite_ore",
     "skyzer_beyond:fusionite_meteorite",
     "skyzer_beyond:messenger_wreck",
-    "skyzer_beyond:messenger_wreck_debris"
+    "skyzer_beyond:messenger_wreck_debris",
+    "skyzer_beyond:skyzer_stone",
+    "skyzer_beyond:polished_skyzer_stone",
+    "skyzer_beyond:skyzer_bricks",
+    "skyzer_beyond:cracked_skyzer_bricks",
+    "skyzer_beyond:chiseled_skyzer_stone",
+    "skyzer_beyond:skyzer_brick_stairs",
+    "skyzer_beyond:skyzer_brick_slab",
+    "skyzer_beyond:skyzer_brick_wall",
+    "skyzer_beyond:eternal_frost",
+    "skyzer_beyond:memory_crystal_cluster",
+    "skyzer_beyond:city_lamp"
   ]
 }

@@ -29,17 +29,21 @@ class CodexLootRuleTest {
     @Test
     void reglesParDefautValides() {
         List<CodexLootRule> rules = CodexLootConfig.shipped();
-        assertEquals(3, rules.size());
-        // les grands complexes d'abord : la première règle qui reconnaît la table décide
+        assertEquals(4, rules.size());
+        // les tables précises d'abord : la première règle qui reconnaît la table décide
         assertEquals(0.5, rules.get(0).chance());
         assertEquals(0.35, rules.get(1).chance());
-        assertEquals(0.08, rules.get(2).chance());
+        assertEquals(0.4, rules.get(2).chance());
+        assertEquals(0.08, rules.get(3).chance());
         assertTrue(rules.get(1).matchesTable(new ResourceLocation("skyzer_beyond:chests/moon_outpost")));
         ResourceLocation small = new ResourceLocation("skyzer_beyond:chests/ruins/seve/small");
         ResourceLocation complex = new ResourceLocation("skyzer_beyond:chests/ruins/seve/complex");
+        ResourceLocation city = new ResourceLocation("skyzer_beyond:chests/city_ruin");
         assertTrue(rules.get(0).matchesTable(complex));
         assertFalse(rules.get(0).matchesTable(small));
-        assertTrue(rules.get(2).matchesTable(small));
+        assertTrue(rules.get(2).matchesTable(city));
+        assertFalse(rules.get(2).matchesTable(small));
+        assertTrue(rules.get(3).matchesTable(small));
     }
 
     @Test

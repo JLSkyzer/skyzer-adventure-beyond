@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/city_riddle/city_riddle.css">
+</head>
+<body>
+<div class="kit-frame" id="panel">
+  <h1 class="kit-title" id="title"></h1>
+  <div id="question"></div>
+  <div id="text">
+    <input class="kit-input" id="answer" type="text" maxlength="64" autocomplete="off">
+  </div>
+  <div id="stars"></div>
+  <div id="picked"></div>
+  <div id="actions">
+    <button class="kit-btn" id="clear" data-i18n="city.riddle.clear"></button>
+    <button class="kit-btn" id="send" data-i18n="city.riddle.answer"></button>
+  </div>
+  <div id="attempts"></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/city_riddle/city_riddle.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "city"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "skyzer_beyond:polished_skyzer_stone"
+  },
+  "result": "skyzer_beyond:skyzer_brick_wall",
+  "count": 1
+}

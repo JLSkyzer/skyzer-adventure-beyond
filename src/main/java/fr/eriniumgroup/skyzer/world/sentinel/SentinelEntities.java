@@ -70,6 +70,7 @@ public final class SentinelEntities {
         });
         MinecraftForge.EVENT_BUS.addListener((MobSpawnEvent.FinalizeSpawn e) -> {
             if (e.getEntity() instanceof SentinelBase
+                    && !(e.getEntity() instanceof fr.eriniumgroup.skyzer.space.city.mob.EliteSentinel)
                     && (e.getSpawnType() == MobSpawnType.NATURAL || e.getSpawnType() == MobSpawnType.CHUNK_GENERATION)) {
                 e.setSpawnCancelled(true);
             }

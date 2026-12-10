@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "skyzer_beyond:block/skyzer_bricks"
+  }
+}

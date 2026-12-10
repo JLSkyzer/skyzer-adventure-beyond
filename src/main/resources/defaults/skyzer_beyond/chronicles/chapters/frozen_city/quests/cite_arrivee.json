@@ -1,0 +1,28 @@
+{
+  "id": "cite_arrivee",
+  "title": {
+    "fr_fr": "La ville arrêtée",
+    "en_us": "The stopped city"
+  },
+  "description": {
+    "fr_fr": "Pose le pied dans la Cité Figée.",
+    "en_us": "Set foot in the Frozen City."
+  },
+  "icon": {
+    "item": "skyzer_beyond:skyzer_brick_stairs"
+  },
+  "x": 0,
+  "y": 0,
+  "objectives": [
+    {
+      "type": "visit_dimension",
+      "dimension": "skyzer_beyond:frozen_city"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 200
+    }
+  ]
+}

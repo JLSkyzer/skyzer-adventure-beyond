@@ -51,3 +51,14 @@ warps/LISEZMOI.md
 schem/LISEZMOI.md
 loading/LISEZMOI.md
 space/LISEZMOI.md
+city/quarters.json
+city/riddles.json
+city/LISEZMOI.txt
+chronicles/chapters/frozen_city/chapter.json
+chronicles/chapters/frozen_city/quests/cite_arrivee.json
+chronicles/chapters/frozen_city/quests/cite_market.json
+chronicles/chapters/frozen_city/quests/cite_workshop.json
+chronicles/chapters/frozen_city/quests/cite_observatory.json
+chronicles/chapters/frozen_city/quests/cite_gardens.json
+chronicles/chapters/frozen_city/quests/cite_echo.json
+codex/cite_figee.json

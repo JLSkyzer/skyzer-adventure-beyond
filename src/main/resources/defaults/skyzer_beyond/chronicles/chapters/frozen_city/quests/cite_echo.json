@@ -1,0 +1,39 @@
+{
+  "id": "cite_echo",
+  "title": {
+    "fr_fr": "L'Écho de la Rupture",
+    "en_us": "The Echo of the Rupture"
+  },
+  "description": {
+    "fr_fr": "Les quatre quartiers rallumés, appelle ce qui résonne au Palais.",
+    "en_us": "With the four quarters relit, call what echoes in the Palace."
+  },
+  "icon": {
+    "item": "skyzer_beyond:sanctum_door"
+  },
+  "x": 5,
+  "y": 0,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "cite_market",
+      "cite_workshop",
+      "cite_observatory",
+      "cite_gardens"
+    ]
+  },
+  "shape": "hexagon",
+  "size": 2,
+  "sets_act": 3,
+  "objectives": [
+    {
+      "type": "command"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 1000
+    }
+  ]
+}

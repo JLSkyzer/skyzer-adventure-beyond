@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "skyzer_beyond:block/skyzer_bricks",
+    "top": "skyzer_beyond:block/skyzer_bricks",
+    "side": "skyzer_beyond:block/skyzer_bricks"
+  }
+}

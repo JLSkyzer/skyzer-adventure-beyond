@@ -1,0 +1,44 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "city"
+    }
+  ],
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:eternal_frost_shard"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:memory_crystal"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "tag": "forge:ingots/fusionite"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:heart_of_the_sea"
+      },
+      "count": 1
+    }
+  ],
+  "requires_hearts": false,
+  "mana": 50000,
+  "energy": 100000,
+  "min_rpm": 64,
+  "time": 400,
+  "result": {
+    "item": "skyzer_beyond:breath_pearl",
+    "count": 1
+  }
+}

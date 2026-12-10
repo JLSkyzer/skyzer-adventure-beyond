@@ -1,0 +1,33 @@
+{
+  "id": "cite_market",
+  "title": {
+    "fr_fr": "Le Marché suspendu",
+    "en_us": "The suspended Market"
+  },
+  "description": {
+    "fr_fr": "Réponds à l'énigme des étals gelés.",
+    "en_us": "Answer the riddle of the frozen stalls."
+  },
+  "icon": {
+    "item": "skyzer_beyond:eternal_frost_shard"
+  },
+  "x": 2,
+  "y": -3,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "cite_arrivee"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "command"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 300
+    }
+  ]
+}

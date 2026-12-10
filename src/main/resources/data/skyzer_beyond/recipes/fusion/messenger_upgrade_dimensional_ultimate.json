@@ -1,4 +1,13 @@
 {
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "skyzer_beyond:world_content",
+        "content": "city"
+      }
+    }
+  ],
   "type": "skyzer_beyond:fusion",
   "inputs": [
     {

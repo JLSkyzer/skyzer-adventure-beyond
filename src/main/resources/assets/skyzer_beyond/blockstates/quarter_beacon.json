@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "quarter=palace": {
+      "model": "skyzer_beyond:block/quarter_beacon"
+    },
+    "quarter=market": {
+      "model": "skyzer_beyond:block/quarter_beacon"
+    },
+    "quarter=workshop": {
+      "model": "skyzer_beyond:block/quarter_beacon"
+    },
+    "quarter=observatory": {
+      "model": "skyzer_beyond:block/quarter_beacon"
+    },
+    "quarter=gardens": {
+      "model": "skyzer_beyond:block/quarter_beacon"
+    }
+  }
+}

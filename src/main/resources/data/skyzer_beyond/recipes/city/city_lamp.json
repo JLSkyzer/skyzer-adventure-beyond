@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "city"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    "BMB",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "skyzer_beyond:skyzer_bricks"
+    },
+    "M": {
+      "item": "skyzer_beyond:memory_crystal"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:city_lamp",
+    "count": 2
+  }
+}

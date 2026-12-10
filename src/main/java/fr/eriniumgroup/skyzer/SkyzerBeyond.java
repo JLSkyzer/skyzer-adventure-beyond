@@ -54,6 +54,7 @@ public final class SkyzerBeyond {
         fr.eriniumgroup.skyzer.fusion.FusionSetup.init(modBus);
         fr.eriniumgroup.skyzer.world.fauna.FaunaSetup.init(modBus);
         fr.eriniumgroup.skyzer.space.SpaceSetup.init(modBus);
+        fr.eriniumgroup.skyzer.space.city.CitySetup.init(modBus);
         LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
     }
 

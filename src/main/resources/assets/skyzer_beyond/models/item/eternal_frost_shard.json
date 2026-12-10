@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "skyzer_beyond:item/eternal_frost_shard"
+  }
+}

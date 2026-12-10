@@ -1,0 +1,18 @@
+{
+  "id": "frozen_city",
+  "title": {
+    "fr_fr": "La Cité Figée",
+    "en_us": "The Frozen City"
+  },
+  "description": {
+    "fr_fr": "Une ville entière arrêtée à l'instant de la Rupture. Rallume ses quartiers, puis affronte ce qui y résonne encore.",
+    "en_us": "A whole city stopped at the instant of the Rupture. Relight its quarters, then face what still echoes there."
+  },
+  "icon": {
+    "item": "skyzer_beyond:city_lamp"
+  },
+  "group": "acte_3",
+  "act": 3,
+  "order": 5,
+  "hidden": true
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/fusion/fusion.css">
+</head>
+<body>
+<div class="kit-frame" id="panel">
+  <h1 class="kit-title" data-i18n="fusion.screen.title"></h1>
+  <div id="arrow" data-at="66,26,62,6"><div id="fill"></div></div>
+  <div id="result" data-at="89,35,16,16"></div>
+  <div id="status" data-at="66,60,104,18" data-font="8"></div>
+</div>
+<div class="kit-frame" id="side" data-kit="side">
+  <div id="gauges">
+    <div class="gauge"><div class="head"><span data-i18n="fusion.screen.mana"></span><span id="manaNum"></span></div><div class="bar mana"><div id="manaBar"></div></div></div>
+    <div class="gauge"><div class="head"><span data-i18n="fusion.screen.energy"></span><span id="energyNum"></span></div><div class="bar energy"><div id="energyBar"></div></div></div>
+    <div class="gauge"><div class="head"><span data-i18n="fusion.screen.rotation"></span><span id="rpmNum"></span></div></div>
+  </div>
+  <div id="problems"></div>
+  <button class="kit-btn engrenage" id="pause"></button>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/fusion/fusion.js"></script>
+</body>
+</html>

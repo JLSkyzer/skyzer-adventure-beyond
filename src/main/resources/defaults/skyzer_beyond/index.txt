@@ -31,5 +31,10 @@ titles/titles.json
 titles/titles_codex.json
 cosmetics/cosmetics.json
 codex/archives_skyzer.json
+codex/resonance.json
+codex/rupture.json
+codex/reliques_seve_lens.json
+codex/reliques_breath_pearl.json
+codex/reliques_wanderer_ring.json
 codex_loot.json
 daily_rewards.json

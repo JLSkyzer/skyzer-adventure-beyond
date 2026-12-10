@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,formed=false": {
+      "model": "skyzer_beyond:block/fusion_core"
+    },
+    "facing=north,formed=true": {
+      "model": "skyzer_beyond:block/fusion_core_formed"
+    },
+    "facing=east,formed=false": {
+      "model": "skyzer_beyond:block/fusion_core",
+      "y": 90
+    },
+    "facing=east,formed=true": {
+      "model": "skyzer_beyond:block/fusion_core_formed",
+      "y": 90
+    },
+    "facing=south,formed=false": {
+      "model": "skyzer_beyond:block/fusion_core",
+      "y": 180
+    },
+    "facing=south,formed=true": {
+      "model": "skyzer_beyond:block/fusion_core_formed",
+      "y": 180
+    },
+    "facing=west,formed=false": {
+      "model": "skyzer_beyond:block/fusion_core",
+      "y": 270
+    },
+    "facing=west,formed=true": {
+      "model": "skyzer_beyond:block/fusion_core_formed",
+      "y": 270
+    }
+  }
+}

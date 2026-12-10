@@ -1,0 +1,28 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fusion"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "skyzer_beyond:fusion_casing"
+          },
+          {
+            "item": "botania:mana_spreader"
+          }
+        ],
+        "result": {
+          "item": "skyzer_beyond:fusion_mana_port",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

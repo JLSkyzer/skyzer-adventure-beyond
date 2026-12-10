@@ -1,0 +1,32 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:stellar_alloy_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "ad_astra:ostrum_engine"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:precision_mechanism"
+      },
+      "count": 2
+    }
+  ],
+  "requires_hearts": true,
+  "mana": 250000,
+  "energy": 500000,
+  "min_rpm": 128,
+  "time": 600,
+  "result": {
+    "item": "skyzer_beyond:fusion_engine",
+    "count": 1
+  }
+}

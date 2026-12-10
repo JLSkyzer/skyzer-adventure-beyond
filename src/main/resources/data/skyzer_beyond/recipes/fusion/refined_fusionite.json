@@ -1,0 +1,20 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:raw_fusionite"
+      },
+      "count": 1
+    }
+  ],
+  "requires_hearts": false,
+  "mana": 5000,
+  "energy": 10000,
+  "min_rpm": 16,
+  "time": 100,
+  "result": {
+    "item": "skyzer_beyond:refined_fusionite",
+    "count": 1
+  }
+}

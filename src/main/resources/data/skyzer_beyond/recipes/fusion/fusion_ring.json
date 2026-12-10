@@ -1,0 +1,26 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:stellar_alloy_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "botania:mana_diamond"
+      },
+      "count": 1
+    }
+  ],
+  "requires_hearts": true,
+  "mana": 300000,
+  "energy": 600000,
+  "min_rpm": 128,
+  "time": 600,
+  "result": {
+    "item": "skyzer_beyond:fusion_ring",
+    "count": 1
+  }
+}

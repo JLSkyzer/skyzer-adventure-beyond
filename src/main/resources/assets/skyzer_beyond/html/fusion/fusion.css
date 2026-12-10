@@ -1,0 +1,20 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 16px; padding: 3px 8px 0; line-height: 11px; font-size: 9px; letter-spacing: .08em; white-space: nowrap; }
+#arrow { position: absolute; box-sizing: border-box; border: 1px solid var(--border); background: #0d1117; }
+#fill { height: 100%; width: 0; background: var(--gold); }
+#result { position: absolute; }
+#result .kit-icon { width: 100%; height: 100%; }
+#status { position: absolute; color: var(--text); text-align: center; line-height: 1.1; overflow: hidden; }
+#status.ok { color: var(--seve-light); }
+#status.err { color: var(--error); }
+#side { position: absolute; width: 150px; background: #0d1117; border: 1px solid #2c3850; padding: 8px 10px 10px; font-size: 10px; }
+.gauge { margin-bottom: 6px; }
+.gauge .head { display: flex; justify-content: space-between; gap: 4px; color: var(--text); white-space: nowrap; }
+.bar { height: 5px; border: 1px solid var(--border); margin-top: 2px; }
+.bar div { height: 100%; width: 0; }
+.bar.mana div { background: #38bdf8; }
+.bar.energy div { background: var(--gear-light); }
+#problems { height: 96px; overflow: hidden auto; border-top: 1px solid var(--border); padding-top: 4px; }
+#problems .h { color: var(--gold-light); text-transform: uppercase; letter-spacing: .08em; font-size: 9px; }
+#problems .row { color: var(--error); line-height: 1.25; }
+#side .kit-btn { padding: 4px 8px; font-size: 10px; margin-top: 6px; width: 100%; }

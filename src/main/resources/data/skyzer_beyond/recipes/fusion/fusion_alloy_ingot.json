@@ -1,0 +1,32 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:refined_fusionite"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "botania:manasteel_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "create:brass_ingot"
+      },
+      "count": 1
+    }
+  ],
+  "requires_hearts": false,
+  "mana": 20000,
+  "energy": 40000,
+  "min_rpm": 32,
+  "time": 200,
+  "result": {
+    "item": "skyzer_beyond:fusion_alloy_ingot",
+    "count": 1
+  }
+}

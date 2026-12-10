@@ -1,0 +1,26 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:stellar_alloy_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:fusion_alloy_ingot"
+      },
+      "count": 4
+    }
+  ],
+  "requires_hearts": true,
+  "mana": 100000,
+  "energy": 200000,
+  "min_rpm": 96,
+  "time": 300,
+  "result": {
+    "item": "skyzer_beyond:fusion_plating",
+    "count": 2
+  }
+}

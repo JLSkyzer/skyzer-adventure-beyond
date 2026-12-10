@@ -11,6 +11,13 @@
     "skyzer_beyond:raw_fusionite_block",
     "skyzer_beyond:fusionite_block",
     "skyzer_beyond:sap_door",
-    "skyzer_beyond:sap_socket"
+    "skyzer_beyond:sap_socket",
+    "skyzer_beyond:fusion_core",
+    "skyzer_beyond:fusion_casing",
+    "skyzer_beyond:fusion_frame",
+    "skyzer_beyond:fusion_mana_port",
+    "skyzer_beyond:fusion_energy_port",
+    "skyzer_beyond:fusion_item_port",
+    "skyzer_beyond:fusion_kinetic_port"
   ]
 }

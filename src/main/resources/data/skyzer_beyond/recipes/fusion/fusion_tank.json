@@ -1,0 +1,26 @@
+{
+  "type": "skyzer_beyond:fusion",
+  "inputs": [
+    {
+      "ingredient": {
+        "item": "skyzer_beyond:stellar_alloy_ingot"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "ad_astra:calorite_tank"
+      },
+      "count": 1
+    }
+  ],
+  "requires_hearts": true,
+  "mana": 150000,
+  "energy": 300000,
+  "min_rpm": 96,
+  "time": 400,
+  "result": {
+    "item": "skyzer_beyond:fusion_tank",
+    "count": 1
+  }
+}

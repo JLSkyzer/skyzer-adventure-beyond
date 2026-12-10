@@ -1,0 +1,33 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fusion"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "CGC",
+          "G G",
+          "CGC"
+        ],
+        "key": {
+          "C": {
+            "item": "skyzer_beyond:fusion_casing"
+          },
+          "G": {
+            "tag": "forge:glass"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:fusion_frame",
+          "count": 8
+        }
+      }
+    }
+  ]
+}

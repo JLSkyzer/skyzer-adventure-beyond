@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "family=seve": {
+      "model": "skyzer_beyond:block/arena_core_seve"
+    },
+    "family=engrenage": {
+      "model": "skyzer_beyond:block/arena_core_engrenage"
+    },
+    "family=etoiles": {
+      "model": "skyzer_beyond:block/arena_core_etoiles"
+    }
+  }
+}

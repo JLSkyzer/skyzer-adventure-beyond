@@ -1,0 +1,71 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fusion"
+        },
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "sap_geodes"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "BDB",
+          "DGD",
+          "BDB"
+        ],
+        "key": {
+          "B": {
+            "item": "create:brass_ingot"
+          },
+          "D": {
+            "item": "minecraft:polished_deepslate"
+          },
+          "G": {
+            "item": "skyzer_beyond:sap_crystal"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:fusion_casing",
+          "count": 4
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fusion"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "BDB",
+          "DGD",
+          "BDB"
+        ],
+        "key": {
+          "B": {
+            "item": "create:brass_ingot"
+          },
+          "D": {
+            "item": "minecraft:polished_deepslate"
+          },
+          "G": {
+            "item": "minecraft:emerald"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:fusion_casing",
+          "count": 4
+        }
+      }
+    }
+  ]
+}

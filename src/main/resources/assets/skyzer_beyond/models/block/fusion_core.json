@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "skyzer_beyond:block/fusion_core_front",
+    "side": "skyzer_beyond:block/fusion_casing",
+    "top": "skyzer_beyond:block/fusion_casing"
+  }
+}

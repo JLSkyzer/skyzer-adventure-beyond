@@ -6,7 +6,11 @@
       ],
       "chance": 0.5,
       "collections": {
-        "archives_skyzer": 1
+        "archives_skyzer": 1,
+        "resonance": 1,
+        "reliques_seve_lens": 1,
+        "reliques_breath_pearl": 1,
+        "reliques_wanderer_ring": 1
       }
     },
     {

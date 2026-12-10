@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "skyzer_beyond:block/fusion_kinetic_port"
+    },
+    "axis=z": {
+      "model": "skyzer_beyond:block/fusion_kinetic_port",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "skyzer_beyond:block/fusion_kinetic_port",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

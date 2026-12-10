@@ -1,0 +1,28 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "fusion"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "ingredients": [
+          {
+            "item": "skyzer_beyond:fusion_casing"
+          },
+          {
+            "item": "create:shaft"
+          }
+        ],
+        "result": {
+          "item": "skyzer_beyond:fusion_kinetic_port",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "size": 3,
+  "order": 300,
+  "icon": "skyzer_beyond:slot/empty_relic_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

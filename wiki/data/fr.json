@@ -1434,12 +1434,120 @@
             ],
             [
               "Cité Figée",
-              "Dimension provisoire : son contenu viendra avec un jalon suivant."
+              "Voir l’article La Cité Figée (pas encore activée)."
             ]
           ]
         }
       ],
       "staff": "Activation : config/skyzer_beyond-world.toml, space.enabled (false par défaut, redémarrer). Réglages : section [space] du fichier serveur ; notice dans config/skyzer_beyond/space/LISEZMOI.md. Pluie : /skz event start skyzer_beyond:meteor_shower. Les recettes de Fusion et de la fusée demandent aussi fusion.enabled. Les structures lunaires ne sont pas encore posées ; les visuels en jeu sont provisoires."
+    },
+    {
+      "id": "cite-figee",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "La Cité Figée",
+      "chips": [
+        "Pas encore activée"
+      ],
+      "lead": "La destination de fin de partie : des îles flottantes autour du Palais, quatre quartiers à rallumer et l’Écho de la Rupture. Le code est livré, coupé par défaut, et n’a pas été essayé en jeu ; les structures et les visuels sont en attente de validation.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "S’y rendre"
+        },
+        {
+          "k": "table",
+          "head": [
+            "À savoir",
+            "Détail"
+          ],
+          "rows": [
+            [
+              "Fusée de rang 5",
+              "La Cité est une planète du système Skyzer (voir l’article Espace). Pas d’air : combinaison, masque, harnais et réservoir."
+            ],
+            [
+              "Chute",
+              "Tomber des îles tue ; le corps et ses affaires sont replacés sur le dernier sol sûr."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Ponts et quartiers"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Lieu",
+            "Défi"
+          ],
+          "rows": [
+            [
+              "Ponts de lumière",
+              "Clic droit sur une ancre avec une Fusionite raffinée ou une Sève cristallisée. Le pont reste allumé pour tout le monde."
+            ],
+            [
+              "Marché",
+              "Répondre à une énigme au phare du quartier."
+            ],
+            [
+              "Observatoire",
+              "Remettre des symboles dans l’ordre."
+            ],
+            [
+              "Atelier",
+              "Tenir trois vagues de Sentinelles d’élite."
+            ],
+            [
+              "Jardins",
+              "Vaincre la Gardienne des jardins gelés ; tous ceux qui ont vraiment combattu sont récompensés."
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Chaque joueur a sa propre progression et ses récompenses ; un quartier réussi se repose avant de redonner (récompenses réduites ensuite)."
+        },
+        {
+          "k": "h2",
+          "t": "Le Palais"
+        },
+        {
+          "k": "text",
+          "t": "Les quatre quartiers réussis, l’autel du Palais appelle l’Écho de la Rupture. La première victoire donne la Couronne de l’Écho et ouvre le sanctuaire ; elle clôt les Chroniques."
+        },
+        {
+          "k": "h2",
+          "t": "Sur les îles"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Quoi",
+            "À savoir"
+          ],
+          "rows": [
+            [
+              "Givre éternel, Cristal de mémoire",
+              "Ressources de la Cité, pour les améliorations ultimes des Messagers, la Perle d’apnée et les blocs skyzéens."
+            ],
+            [
+              "Tempête de givre",
+              "Brouillard, froid et Échos. La combinaison protège selon sa doublure."
+            ],
+            [
+              "Résonance",
+              "Un quartier redonne sa récompense une fois, avec un supplément."
+            ],
+            [
+              "Contrats de la Cité",
+              "Une catégorie s’ouvre après la première arrivée sur la Lune ou la Cité."
+            ]
+          ]
+        }
+      ],
+      "staff": "Activation : config/skyzer_beyond-world.toml, space.enabled et city.enabled (false par défaut, redémarrer). Commandes /skz city … (nœud skyzer_beyond.command.skz.city). Récompenses et énigmes : config/skyzer_beyond/city/ (notice LISEZMOI.txt). Réglages : section [city] du fichier serveur. Les structures ne sont pas encore dans le jar : sans elles les quartiers ne sont pas posés et le journal le dit ; ils le seront au démarrage suivant leur ajout (ou en copiant les .schem dans config/skyzer_beyond/schem/city/). Une fois posé, un quartier n’est jamais reposé."
     },
     {
       "id": "journal-actions",
@@ -2178,6 +2286,40 @@
         {
           "k": "text",
           "t": "La Vigie n'ajoute aucune commande."
+        },
+        {
+          "k": "h2",
+          "t": "Cité Figée"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz city bridge light|reset <pont>",
+              "Allume ou éteint un pont de lumière de la Cité.",
+              "Staff"
+            ],
+            [
+              "/skz city quarter reset <joueur> <quartier>",
+              "Remet à zéro le délai et la réussite d’un quartier pour un joueur.",
+              "Staff"
+            ],
+            [
+              "/skz city boss reset <joueur>",
+              "Remet à zéro la victoire sur l’Écho pour un joueur.",
+              "Staff"
+            ],
+            [
+              "/skz city progress <joueur>",
+              "Affiche les quartiers réussis et les victoires d’un joueur.",
+              "Staff"
+            ]
+          ]
         }
       ],
       "staff": "Source : les classes *Commands du paquet fr.eriniumgroup.skyzer (essentials, economy, sceau, shop, spawn, schem, web) et core.command.SkzRoot. /skz est une racine partagée : chaque jalon y ajoute sa sous-commande. Rien n'est affiché ici qui ne soit dans le code ; les captures d'écran manquent."
@@ -2719,6 +2861,11 @@
               "/skz guardian",
               "skyzer_beyond.command.skz.guardian",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz city",
+              "skyzer_beyond.command.skz.city",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -3127,6 +3274,16 @@
               "config/skyzer_beyond/codex/echos_errants.json",
               "Collection des Échos errants (installée quand la faune est activée).",
               "Redémarrage"
+            ],
+            [
+              "config/skyzer_beyond/city/quarters.json",
+              "Récompenses des quartiers et supplément de Résonance.",
+              "Au démarrage"
+            ],
+            [
+              "config/skyzer_beyond/city/riddles.json",
+              "Énigmes du Marché et de l’Observatoire.",
+              "Au démarrage"
             ]
           ]
         },

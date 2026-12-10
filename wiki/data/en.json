@@ -1434,12 +1434,120 @@
             ],
             [
               "Frozen City",
-              "Placeholder dimension: its content comes with a later milestone."
+              "See the Frozen City article (not enabled yet)."
             ]
           ]
         }
       ],
       "staff": "Enable: config/skyzer_beyond-world.toml, space.enabled (false by default, restart). Settings: [space] section of the server file; notice in config/skyzer_beyond/space/LISEZMOI.md. Shower: /skz event start skyzer_beyond:meteor_shower. Fusion and rocket recipes also need fusion.enabled. Moon structures are not placed yet; in-game visuals are placeholders."
+    },
+    {
+      "id": "cite-figee",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "The Frozen City",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "lead": "The end-game destination: floating islands around the Palace, four quarters to relight and the Echo of the Rupture. The code ships, off by default, and has not been tried in game; structures and visuals are awaiting approval.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Getting there"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Good to know",
+            "Detail"
+          ],
+          "rows": [
+            [
+              "Tier 5 rocket",
+              "The City is a planet of the Skyzer system (see the Space article). No air: suit, mask, harness and tank."
+            ],
+            [
+              "Falling",
+              "Falling off the islands kills; the body and its belongings are put back on the last safe ground."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Bridges and quarters"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Place",
+            "Challenge"
+          ],
+          "rows": [
+            [
+              "Light bridges",
+              "Right-click an anchor with Refined Fusionite or Crystallized Sap. The bridge stays lit for everyone."
+            ],
+            [
+              "Market",
+              "Answer a riddle at the quarter beacon."
+            ],
+            [
+              "Observatory",
+              "Put symbols back in order."
+            ],
+            [
+              "Workshop",
+              "Hold out against three waves of elite Sentinels."
+            ],
+            [
+              "Gardens",
+              "Defeat the Warden of the frozen gardens; everyone who really fought is rewarded."
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Each player has their own progress and rewards; a completed quarter rests before giving again (smaller rewards afterwards)."
+        },
+        {
+          "k": "h2",
+          "t": "The Palace"
+        },
+        {
+          "k": "text",
+          "t": "With the four quarters done, the Palace altar calls the Echo of the Rupture. The first victory grants the Echo Crown and opens the sanctum; it closes the Chronicles."
+        },
+        {
+          "k": "h2",
+          "t": "On the islands"
+        },
+        {
+          "k": "table",
+          "head": [
+            "What",
+            "Good to know"
+          ],
+          "rows": [
+            [
+              "Eternal frost, Memory crystal",
+              "City resources, for the ultimate Messenger upgrades, the Breath Pearl and Skyzer blocks."
+            ],
+            [
+              "Frost storm",
+              "Fog, cold and Echoes. The suit protects according to its padding."
+            ],
+            [
+              "Resonance",
+              "One quarter gives its reward once more, with a bonus."
+            ],
+            [
+              "City contracts",
+              "A category opens after your first arrival on the Moon or in the City."
+            ]
+          ]
+        }
+      ],
+      "staff": "Enable in config/skyzer_beyond-world.toml: space.enabled and city.enabled (false by default, restart). Commands /skz city … (node skyzer_beyond.command.skz.city). Rewards and riddles: config/skyzer_beyond/city/ (see LISEZMOI.txt). Settings: [city] section of the server file. Structures are not in the jar yet: without them the quarters are not placed and the log says so; they will be on the first start after they are added (or after copying the .schem files into config/skyzer_beyond/schem/city/). A placed quarter is never placed again."
     },
     {
       "id": "journal-actions",
@@ -2178,6 +2286,40 @@
         {
           "k": "text",
           "t": "The Watchtower adds no command."
+        },
+        {
+          "k": "h2",
+          "t": "Frozen City"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/skz city bridge light|reset <bridge>",
+              "Lights or switches off a City light bridge.",
+              "Staff"
+            ],
+            [
+              "/skz city quarter reset <player> <quarter>",
+              "Resets a quarter's delay and completion for a player.",
+              "Staff"
+            ],
+            [
+              "/skz city boss reset <player>",
+              "Resets a player's victory over the Echo.",
+              "Staff"
+            ],
+            [
+              "/skz city progress <player>",
+              "Shows the quarters a player has completed and their victories.",
+              "Staff"
+            ]
+          ]
         }
       ],
       "staff": "Source: the *Commands classes of the fr.eriniumgroup.skyzer package (essentials, economy, sceau, shop, spawn, schem, web) and core.command.SkzRoot. /skz is a shared root: each milestone adds its sub-command. Nothing is listed here that is not in the code; screenshots are missing."
@@ -2719,6 +2861,11 @@
               "/skz guardian",
               "skyzer_beyond.command.skz.guardian",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz city",
+              "skyzer_beyond.command.skz.city",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -3127,6 +3274,16 @@
               "config/skyzer_beyond/codex/echos_errants.json",
               "Wandering Echoes collection (installed once wildlife is enabled).",
               "Restart"
+            ],
+            [
+              "config/skyzer_beyond/city/quarters.json",
+              "Quarter rewards and Resonance bonus.",
+              "On start"
+            ],
+            [
+              "config/skyzer_beyond/city/riddles.json",
+              "Market and Observatory riddles.",
+              "On start"
             ]
           ]
         },

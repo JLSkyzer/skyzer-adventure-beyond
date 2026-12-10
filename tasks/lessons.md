@@ -106,3 +106,5 @@ stop
 [2026-12-10] | script d’art : `modeles.VIOLET` introuvable | `commun.py` met le dossier m14 en tête de `sys.path`, son `modeles.py` masque un module local du même nom | donner aux modules d’art un nom propre au lot (`formes.py`).
 
 - 2026-12-10 | Mod impossible à compiler après M16 | agent vérifié au javac seul : pas de processeur Mixin, donc `remap = false` manquant non vu | après tout mixin ajouté ou touché, la preuve de compilation est `gradlew compileJava`, jamais javac direct.
+- [2026-12-10] | Message d'ancre de pont « cristal de mémoire » alors que le code attend Fusionite ou Sève | texte écrit de mémoire, sans relire la condition | relire la condition du code en écrivant chaque message qui nomme un objet.
+- [2026-12-10] | Planches de structures illisibles (neige tirée case par case, pierre trop sombre sur fond noir) | bruit uniforme et textures trop proches | neige en nappes (bruit basse fréquence, jamais sous un toit), pierre de taille nettement plus claire que le gros œuvre, fond dégradé derrière chaque vue.

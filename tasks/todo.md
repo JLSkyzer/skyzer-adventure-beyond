@@ -389,3 +389,14 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [ ] Lancer les GameTests (m16*), puis les vérifications en jeu des tâches 21 et 22 du plan : écran Équipement, jauge d’oxygène d’Ad Astra, apparence, parachute, propulseur, Fusion, fusée, voyage aller-retour, Lune, météores, faune ; serveur dédié.
 - [x] Masque, harnais, réservoirs, propulseur et doublure dessinés sur le joueur (apparence « combinaison »), liserés lumineux de la Fusion.
 - [ ] En jeu, à regarder : placement de l'équipement sur le joueur (nu et en armure, accroupi), fusée (monde, main, icône), météore, couronne du soleil, avant-postes et épaves dans le relief, épaves lisibles.
+
+## M17 Cité Figée — avancement (2026-12-10)
+
+- [x] Générateur d'îles, ponts, quartiers, défis, boss final, Contrats, événements, mobs, données, écran d'énigme ; coupé par défaut (`city.enabled` et `space.enabled`).
+- [x] Modèles, textures, ciels et huit structures (`art/modeles/cite/`, notice `LISEZMOI.md`) ; sept planches dans `videos/planches_m17/`.
+- [x] GameTests écrits (`City*GameTests`), JUnit des structures ; javac des cinq jeux de sources + JUnit direct : 615/615 (le conteneur `LisezMoiTest` ne démarre pas hors Gradle).
+- [x] Wiki FR et EN (article `cite-figee`, section Staff).
+- [ ] **Validation de Killian sur les planches**, puis intégrer (voir la notice) : tant que les `.schem` ne sont pas dans le jar, les quartiers ne sont pas posés.
+- [ ] `./gradlew compileJava compileTestJava compileDevcontentJava test` quand le verrou est libre.
+- [ ] Lancer les GameTests (`m17*`), avec et sans Lootr ; puis les vérifications en jeu des tâches 23 et 24 du plan.
+- Écarts au plan : interrupteur dans `WorldFlags` ; structures préparées sous `art/modeles/cite/` ; protection de l'arrivée au-dessus du vide ajoutée ; recettes ultimes des Messagers doublées (`forge:not` Cité) pour qu'aucune recette ne soit sans source.

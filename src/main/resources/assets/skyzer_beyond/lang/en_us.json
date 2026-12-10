@@ -1508,7 +1508,7 @@
   "skyzer_beyond.city.bridge.palace_observatory": "Observatory bridge",
   "skyzer_beyond.city.bridge.palace_gardens": "Gardens bridge",
   "skyzer_beyond.city.bridge.already": "This bridge is already lit.",
-  "skyzer_beyond.city.bridge.needs": "You need a memory crystal in hand to light this bridge.",
+  "skyzer_beyond.city.bridge.needs": "You need Refined Fusionite or Crystallized Sap in hand to light this bridge.",
   "skyzer_beyond.city.bridge.lit": "The %s lights up thanks to %s.",
   "skyzer_beyond.city.quarter.palace": "Palace",
   "skyzer_beyond.city.quarter.market": "Market",

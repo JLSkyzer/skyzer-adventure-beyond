@@ -1508,7 +1508,7 @@
   "skyzer_beyond.city.bridge.palace_observatory": "pont de l'Observatoire",
   "skyzer_beyond.city.bridge.palace_gardens": "pont des Jardins",
   "skyzer_beyond.city.bridge.already": "Ce pont est déjà allumé.",
-  "skyzer_beyond.city.bridge.needs": "Il faut un cristal de mémoire en main pour allumer ce pont.",
+  "skyzer_beyond.city.bridge.needs": "Il faut une Fusionite raffinée ou de la Sève cristallisée en main pour allumer ce pont.",
   "skyzer_beyond.city.bridge.lit": "Le %s s’illumine grâce à %s.",
   "skyzer_beyond.city.quarter.palace": "Palais",
   "skyzer_beyond.city.quarter.market": "Marché",

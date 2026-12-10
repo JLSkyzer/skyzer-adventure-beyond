@@ -375,6 +375,94 @@
       ]
     },
     {
+      "id": "automatisation-marche",
+      "group": "Économie",
+      "status": "wip",
+      "title": "Terminaux automatiques et marché vivant",
+      "lead": "Des terminaux qui commandent et expédient tout seuls contre de l'énergie, des améliorations pour les Messagers, et des prix de rachat qui baissent quand tout le serveur vend la même chose.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "l'écran d'un terminal d'achat automatique"
+        },
+        {
+          "k": "h2",
+          "t": "Terminaux automatiques"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Alimente le terminal",
+              "d": "Il lui faut de l'énergie (FE) : sans elle rien ne part. Les terminaux manuels n'en consomment pas.",
+              "you": true
+            },
+            {
+              "t": "Achat : liste d'articles et déclencheur",
+              "d": "Jusqu'à 9 lignes. Déclencheur : redstone (front montant ou niveau), seuil de stock du coffre voisin, ou ordinateur. La commande arrive dans le stockage de la face choisie.",
+              "you": true
+            },
+            {
+              "t": "Expédition : tirer et vendre",
+              "d": "Il tire le stockage collé et envoie dès que possible, ou quand un objet ou le total atteint le seuil (256 par défaut). Le prix est fixé à l'arrivée au Comptoir. Les objets non rachetables restent dans le coffre.",
+              "you": true
+            },
+            {
+              "t": "Messager occupé",
+              "d": "Les achats déclenchés pendant un vol sont mis en file (bornée par messenger.maxQueuePerTerminal) et partent au retour.",
+              "you": false
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Améliorations des Messagers"
+        },
+        {
+          "k": "text",
+          "t": "Quatre cases sur chaque terminal (pas sur les terminaux publics). Vitesse I à III : x1,5, x2, x3. Soute I à III : 18, 27, 36 piles par voyage. Essaim : un Messager de plus par amélioration, 4 au total au plus. Saut dimensionnel : la pénalité entre dimensions tombe à 50 %. Vitesse et Soute ne se cumulent pas : seul le palier le plus haut compte. Recettes en fabrication mécanique Create ; avec Mekanism, les paliers II et III passent par l'infuseur métallurgique. Toutes ces valeurs sont réglables par le serveur."
+        },
+        {
+          "k": "h2",
+          "t": "Ordinateurs (OC2R, optionnel)"
+        },
+        {
+          "k": "text",
+          "t": "Avec OpenComputers II Reimagined, un ordinateur relié à un terminal dispose de getCatalog, getBalance, buy, sell, getDroneStatus et getQueue (périphérique skyzer_terminal). Le propriétaire doit d'abord cocher l'autorisation sur le terminal : les achats sont payés sur son compte."
+        },
+        {
+          "k": "h2",
+          "t": "Marché vivant"
+        },
+        {
+          "k": "text",
+          "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. Le catalogue affiche la tendance (▼ en baisse, ▲ en remontée). Une grosse vente est payée à la moyenne du prix avant et après."
+        },
+        {
+          "k": "h2",
+          "t": "Pour le staff"
+        },
+        {
+          "k": "text",
+          "t": "/skz market <objet> affiche le multiplicateur, le volume et l'historique par heure. L'éditeur du Comptoir a un bouton Marché pour régler ou couper le marché article par article."
+        },
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "Modèles, textures et vérification en jeu",
+              "d": "Les visuels sont provisoires, et ces fonctions n'ont pas encore été essayées en jeu."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "commandes-essentials",
       "group": "Bases",
       "status": "live",
@@ -680,6 +768,11 @@
             [
               "/skz terminal public",
               "Donne un terminal de commande « public » : sans propriétaire ni tampon, la commande est livrée au Relais postal du joueur.",
+              "Staff"
+            ],
+            [
+              "/skz market <objet>",
+              "Multiplicateur de rachat, volume et historique horaire des articles de cet objet.",
               "Staff"
             ]
           ]
@@ -1555,6 +1648,11 @@
               "/skz chronicles editor, reload, complete, force, reset, setact",
               "skyzer_beyond.command.skz.chronicles.<sous-commande>",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz market",
+              "skyzer_beyond.command.skz.market",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1870,6 +1968,11 @@
               "<monde>/data/skyzer_beyond_chronicles.dat",
               "Progression, réclamations, livres donnés. Ne pas modifier.",
               "—"
+            ],
+            [
+              "<monde>/skyzer_beyond/market.dat",
+              "Multiplicateurs et historique du marché. Ne pas modifier.",
+              "—"
             ]
           ]
         },
@@ -1946,6 +2049,11 @@
               "acceptDamaged, acceptEnchanted",
               "booléens, false par défaut",
               "Rachat d'objets abîmés ou enchantés."
+            ],
+            [
+              "market",
+              "{referenceVolume, recoveryPercentPerHour, floorPercent, disabled}",
+              "Marché vivant de cet article ; champ absent = réglage du serveur."
             ]
           ]
         },
@@ -2181,6 +2289,41 @@
               "chronicles.book_page_size",
               "200",
               "Quêtes maximum affichées par chapitre (10 à 500)."
+            ],
+            [
+              "market.enabled / windowHours / referenceVolume",
+              "true / 12 / 1000",
+              "Marché vivant, fenêtre glissante, volume qui divise le rachat par deux."
+            ],
+            [
+              "market.recoveryPercentPerHour / floorPercent",
+              "10 / 30",
+              "Remontée par heure et plancher, en pour cent du prix de base."
+            ],
+            [
+              "market.marketHourTicks / snapshotIntervalTicks",
+              "72000 / 1200",
+              "Durée d'une heure du marché et intervalle des relevés."
+            ],
+            [
+              "messenger.speedMultipliers / cargoStacks",
+              "[1.5, 2.0, 3.0] / [18, 27, 36]",
+              "Paliers I à III des améliorations Vitesse et Soute."
+            ],
+            [
+              "messenger.swarmMaxMessengers / dimJumpPercent",
+              "4 / 50",
+              "Plafond de l’Essaim ; part de la pénalité entre dimensions conservée."
+            ],
+            [
+              "messenger.autoEnergyCapacity / autoEnergyMaxReceive",
+              "100000 / 1000",
+              "Réserve et réception par tick des terminaux automatiques, en FE."
+            ],
+            [
+              "messenger.autoEnergyPerTrip / autoStepTicks",
+              "2000 / 20",
+              "FE par voyage ; intervalle de leur logique, en ticks."
             ]
           ]
         },

@@ -34,7 +34,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 5. M3 Commandes
 - [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
 - [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
-- [ ] 8. M5 Automatisation + marché vivant
+- [ ] 8. M5 Automatisation + marché vivant (code, tests JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M5 — avancement »)
 - [ ] 9. M7 Chroniques (code et tests écrits ; GameTests et essais en jeu à faire, voir « M7 Chroniques — avancement »)
 - [ ] 10. M6 Échanges (Tâche 15 : en attente de M8)
 - [ ] 11. M8 Contrats + Ordres
@@ -150,3 +150,22 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
       (dessiné en rectangles) ; Blockbench était injoignable.
 - Reste pour Killian / contenu : les chapitres des Actes I à III (seul le prologue de démonstration existe).
 - Écarts au plan : voir `DECISIONS_AUTONOMES.md` (lignes M7).
+
+## M5 — avancement (2026-12-10)
+- ✔ Tâches 1 à 7 et 9 codées ; compilation et `./gradlew test` verts (361 tests JUnit, 0 échec). Rien n'a été lancé en jeu.
+- [ ] `runGameTestServer` : 33 nouveaux GameTests (`MarketGameTests` 5, `UpgradeGameTests` 4, `AutoTerminalGameTests` 16,
+      `TerminalApiGameTests` 6, `AutoPerfGameTests` 2). `UpgradeGameTests` et `TerminalGameTests` (compte les cases
+      d'amélioration) touchent M4 : relancer toute la passe.
+- [ ] Démarrages `runServer`, `runServer -PwithOc2r`, `runServer -PsansOptionnels` (critère 36, jamais fait pour M5).
+- [ ] Critère 17 : redstone vers une interface AE2, FE vide, puis coffre Sophisticated Storage sur une copie du pack.
+- [ ] Critère 18 : expédition auto, 255 ne part pas, 256 part, pas de second Messager avant le retour.
+- [ ] Critère 19 : `marketHourTicks = 1200` le temps de l'essai (remettre 72000), 1 000 fer, ▼ puis ▲, `/skz market`.
+- [ ] Écrans à voir en jeu : terminaux automatiques (les deux), bouton « Marché » de l'éditeur du Comptoir, cases
+      d'amélioration, case « Autoriser le pilotage par ordinateur » (onglet Statut des terminaux manuels).
+- [ ] OC2R : ordinateur relié, `getBalance()` puis `buy("minecraft:iron_ingot", 4)`, refus si la case est décochée.
+- [ ] Mesures §17 : lire les lignes `auto.step` et `market.snapshotPass` du journal, puis `/forge tps` avec 20 terminaux.
+      **Aucun chiffre mesuré à ce jour.**
+- [ ] Visuels **provisoires** (8 améliorations, 2 terminaux automatiques) : validation de Killian, puis Blockbench.
+- Recettes Mekanism : format relevé dans le jar du pack, jamais chargé (Mekanism absent du dev) ; à vérifier sur la copie du pack.
+- Serveur Linux : `oc2rnet.dll` (réseau d'OC2R) est natif Windows ; le périphérique des terminaux utilise le bus local et
+  n'en dépend pas (non vérifié sur Linux).

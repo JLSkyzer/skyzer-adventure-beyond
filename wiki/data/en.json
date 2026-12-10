@@ -375,6 +375,94 @@
       ]
     },
     {
+      "id": "automatisation-marche",
+      "group": "Economy",
+      "status": "wip",
+      "title": "Automatic terminals and living market",
+      "lead": "Terminals that order and ship on their own for energy, upgrades for the Messengers, and buyback prices that drop when the whole server sells the same thing.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the screen of an automatic order terminal"
+        },
+        {
+          "k": "h2",
+          "t": "Automatic terminals"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Power the terminal",
+              "d": "It needs energy (FE): without it nothing leaves. Manual terminals use none.",
+              "you": true
+            },
+            {
+              "t": "Ordering: item list and trigger",
+              "d": "Up to 9 lines. Trigger: redstone (rising edge or level), stock threshold of the neighbouring chest, or computer. The delivery goes into the storage on the chosen face.",
+              "you": true
+            },
+            {
+              "t": "Shipping: pull and sell",
+              "d": "It pulls from the adjacent storage and sends as soon as possible, or once one item or the total reaches the threshold (256 by default). The price is set on arrival at the Counter. Items that cannot be sold back stay in the chest.",
+              "you": true
+            },
+            {
+              "t": "Messenger busy",
+              "d": "Purchases triggered during a flight are queued (bounded by messenger.maxQueuePerTerminal) and leave when it returns.",
+              "you": false
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Messenger upgrades"
+        },
+        {
+          "k": "text",
+          "t": "Four slots on each terminal (not on public ones). Speed I to III: x1.5, x2, x3. Cargo I to III: 18, 27, 36 stacks per trip. Swarm: one more Messenger per upgrade, 4 at most in total. Dimensional jump: the cross-dimension penalty drops to 50%. Speed and Cargo do not stack: only the highest tier counts. Recipes use Create mechanical crafting; with Mekanism, tiers II and III use the metallurgic infuser. All values are server settings."
+        },
+        {
+          "k": "h2",
+          "t": "Computers (OC2R, optional)"
+        },
+        {
+          "k": "text",
+          "t": "With OpenComputers II Reimagined, a computer wired to a terminal gets getCatalog, getBalance, buy, sell, getDroneStatus and getQueue (device skyzer_terminal). The owner must first tick the permission on the terminal: purchases are paid from their account."
+        },
+        {
+          "k": "h2",
+          "t": "Living market"
+        },
+        {
+          "k": "text",
+          "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The catalogue shows the trend (▼ falling, ▲ recovering). A large sale is paid at the average of the price before and after."
+        },
+        {
+          "k": "h2",
+          "t": "For staff"
+        },
+        {
+          "k": "text",
+          "t": "/skz market <item> shows the multiplier, volume and hourly history. The Counter editor has a Market button to tune or disable the market per item."
+        },
+        {
+          "k": "planned",
+          "items": [
+            {
+              "t": "Models, textures and in-game check",
+              "d": "Visuals are placeholders, and these features have not been tried in game yet."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "commandes-essentials",
       "group": "Basics",
       "status": "live",
@@ -680,6 +768,11 @@
             [
               "/skz terminal public",
               "Gives a \"public\" order terminal: no owner, no buffer, the order is delivered to the player's postal Relay.",
+              "Staff"
+            ],
+            [
+              "/skz market <item>",
+              "Buyback multiplier, volume and hourly history of the articles for that item.",
               "Staff"
             ]
           ]
@@ -1555,6 +1648,11 @@
               "/skz chronicles editor, reload, complete, force, reset, setact",
               "skyzer_beyond.command.skz.chronicles.<subcommand>",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz market",
+              "skyzer_beyond.command.skz.market",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1870,6 +1968,11 @@
               "<world>/data/skyzer_beyond_chronicles.dat",
               "Progress, claims, books given. Do not edit.",
               "—"
+            ],
+            [
+              "<world>/skyzer_beyond/market.dat",
+              "Market multipliers and history. Do not edit.",
+              "—"
             ]
           ]
         },
@@ -1946,6 +2049,11 @@
               "acceptDamaged, acceptEnchanted",
               "booleans, false by default",
               "Buying back damaged or enchanted items."
+            ],
+            [
+              "market",
+              "{referenceVolume, recoveryPercentPerHour, floorPercent, disabled}",
+              "Living market of this article; missing field = server setting."
             ]
           ]
         },
@@ -2181,6 +2289,41 @@
               "chronicles.book_page_size",
               "200",
               "Maximum quests shown per chapter (10 to 500)."
+            ],
+            [
+              "market.enabled / windowHours / referenceVolume",
+              "true / 12 / 1000",
+              "Living market, sliding window, volume that halves the buyback."
+            ],
+            [
+              "market.recoveryPercentPerHour / floorPercent",
+              "10 / 30",
+              "Recovery per hour and floor, in percent of the base price."
+            ],
+            [
+              "market.marketHourTicks / snapshotIntervalTicks",
+              "72000 / 1200",
+              "Length of a market hour and snapshot interval."
+            ],
+            [
+              "messenger.speedMultipliers / cargoStacks",
+              "[1.5, 2.0, 3.0] / [18, 27, 36]",
+              "Tiers I to III of the Speed and Cargo upgrades."
+            ],
+            [
+              "messenger.swarmMaxMessengers / dimJumpPercent",
+              "4 / 50",
+              "Swarm cap; share of the cross-dimension penalty kept."
+            ],
+            [
+              "messenger.autoEnergyCapacity / autoEnergyMaxReceive",
+              "100000 / 1000",
+              "Buffer and per-tick intake of automatic terminals, in FE."
+            ],
+            [
+              "messenger.autoEnergyPerTrip / autoStepTicks",
+              "2000 / 20",
+              "FE per trip; interval of their logic, in ticks."
             ]
           ]
         },

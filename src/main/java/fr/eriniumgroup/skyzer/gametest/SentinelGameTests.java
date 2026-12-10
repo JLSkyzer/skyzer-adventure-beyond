@@ -69,6 +69,22 @@ public final class SentinelGameTests {
         });
     }
 
+    @GameTest(template = "empty3x3x3", batch = "m13Provocateur", timeoutTicks = 200)
+    public static void provocateurCibleAuLoin(GameTestHelper h) {
+        ServerPlayer p = survivor(h, "m13Archer");
+        SentinelBase warden = spawn(h, SentinelEntities.WARDEN.get(), new BlockPos(1, 2, 1));
+        // au-delà de la portée ordinaire (16), en deçà de celle d'un provocateur (32)
+        BlockPos far = h.absolutePos(new BlockPos(1, 2, 25));
+        p.teleportTo(h.getLevel(), far.getX() + 0.5, far.getY(), far.getZ() + 0.5, 0, 0);
+        warden.hurt(h.getLevel().damageSources().playerAttack(p), 1);
+        h.runAfterDelay(25, () -> {
+            boolean chased = warden.getTarget() == p;
+            warden.discard();
+            h.assertTrue(chased, "le provocateur à 24 blocs n'est pas pris pour cible");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty3x3x3", batch = "m13Sommeil", timeoutTicks = 200)
     public static void dortSansJoueur(GameTestHelper h) {
         SentinelBase warden = spawn(h, SentinelEntities.WARDEN.get(), new BlockPos(1, 2, 1));

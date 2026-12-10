@@ -12,6 +12,7 @@ import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.ruin.RuinContent;
 import fr.eriniumgroup.skyzer.world.ruin.RuinEvents;
 import fr.eriniumgroup.skyzer.world.ruin.RuinKey;
+import fr.eriniumgroup.skyzer.world.ruin.RuinLocator;
 import fr.eriniumgroup.skyzer.world.ruin.RuinRumorSource;
 import fr.eriniumgroup.skyzer.world.ruin.RuinTracker;
 import fr.eriniumgroup.skyzer.world.ruin.SapDoorBlock;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -56,6 +58,8 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 /** Matériaux, énigmes et Ruines (M13). */
 @GameTestHolder(SkyzerBeyond.MOD_ID)
@@ -111,6 +115,12 @@ public final class RuinGameTests {
         h.assertTrue(natural.getBlock().getExplosionResistance() >= 3_600_000F, "porte soufflable");
         BlockState placed = natural.setValue(SapDoorBlock.NATURAL, false);
         h.assertTrue(placed.getDestroyProgress(p, h.getLevel(), at) > 0, "porte posée par un joueur incassable");
+        h.assertTrue(Block.getDrops(natural, h.getLevel(), at, null).isEmpty(), "porte naturelle rendue");
+        h.assertTrue(Block.getDrops(placed, h.getLevel(), at, null).size() == 1, "porte de joueur perdue");
+        BlockState socket = RuinContent.SAP_SOCKET.get().defaultBlockState();
+        h.assertTrue(Block.getDrops(socket, h.getLevel(), at, null).isEmpty(), "socle naturel rendu");
+        h.assertTrue(Block.getDrops(socket.setValue(SapSocketBlock.NATURAL, false), h.getLevel(), at, null).size() == 1,
+                "socle de joueur perdu");
         h.succeed();
     }
 
@@ -203,6 +213,36 @@ public final class RuinGameTests {
     public static void rumeurCoupeeAvecLesRuines(GameTestHelper h) {
         h.assertTrue(new RuinRumorSource().rumors(h.getLevel(), h.absolutePos(BlockPos.ZERO), h.getLevel().getRandom()).isEmpty(),
                 "rumeur de Ruine alors qu'elles sont coupées");
+        h.succeed();
+    }
+
+    /** Le monde plat n'a aucun biome de Ruine : biome et présence sont forcés, le reste de la recherche est le vrai. */
+    @GameTest(template = "empty3x3x3", batch = "m13Rumeur")
+    public static void rumeurNommeUneRuine(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos board = h.absolutePos(BlockPos.ZERO);
+        Supplier<Optional<RuinLocator.Found>> search =
+                () -> RuinLocator.nearestUnexplored(level, board, (s, c) -> true, (s, c) -> true);
+        RuinRumorSource source = new RuinRumorSource((l, b) -> search.get());
+        RuinTracker tracker = RuinTracker.get(level.getServer());
+        RuinLocator.Found first = null;
+        WorldFlags.GENERATE_RUINS.set(true);
+        try {
+            first = search.get().orElse(null);
+            h.assertTrue(first != null, "aucune Ruine candidate");
+            var rumors = source.rumors(level, board, level.getRandom());
+            h.assertTrue(rumors.size() == 1, "rumeurs : " + rumors.size());
+            String text = rumors.get(0).vague().toString();
+            h.assertTrue(text.contains("rumor.ruin.family." + first.family()), "famille absente : " + text);
+            tracker.markExplored(first.key());
+            RuinLocator.Found next = search.get().orElse(null);
+            h.assertTrue(next != null && !next.key().equals(first.key()), "Ruine explorée encore proposée");
+        } finally {
+            WorldFlags.GENERATE_RUINS.set(false);
+            if (first != null) {
+                tracker.reset(first.key());
+            }
+        }
         h.succeed();
     }
 

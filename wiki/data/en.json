@@ -2182,7 +2182,7 @@
             ],
             [
               "config/skyzer_beyond-client.toml",
-              "Client settings of the web screens (enabled, scale).",
+              "Client settings: web screens, title screen, server, links, F3.",
               "Client restart"
             ],
             [
@@ -2274,6 +2274,16 @@
               "<world>/skyzer_beyond/skyzer_beyond_exchange_*.dat, mail.dat",
               "Ongoing trades, orders, directory, sale notices and mail: do not edit.",
               "None"
+            ],
+            [
+              "config/skyzer_beyond/loading/",
+              "Replacement layers for the loading screen (manifest.json, layers/).",
+              "Client restart"
+            ],
+            [
+              "config/fml.toml",
+              "earlyWindowProvider = \"skyzer_beyond\" enables the loading screen (file without BOM).",
+              "Client restart"
             ]
           ]
         },
@@ -2877,6 +2887,97 @@
         {
           "k": "text",
           "t": "Several items at once, five operators, AND / OR, analog output between two bounds, quantity shown in the world. \"Any variant\" adds up every item with the same id (NBT and wear included); \"Exact variant\" only counts the chosen NBT."
+        }
+      ]
+    },
+    {
+      "id": "ecrans-hors-jeu",
+      "group": "Basics",
+      "status": "wip",
+      "title": "Out-of-game screens: loading, title, F3",
+      "lead": "A Skyzer scene as soon as the window opens, a title screen with the same picture, and an F3 sorted into cards. Not yet verified in game.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the loading screen, the title screen and the F3 cards"
+        },
+        {
+          "k": "h2",
+          "t": "What the player sees"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Loading",
+              "d": "The scene (sky, ringed planet, ruins, glows) shows with a progress bar, the current step and a lore quote. It needs the second jar, skyzer_beyond-earlywindow, and its name in config/fml.toml.",
+              "you": true
+            },
+            {
+              "t": "Title screen",
+              "d": "The same scene, with Singleplayer, Multiplayer, the server button, Options, Mods and Quit. The Mods menu keeps the mod list and the buttons added by other mods. Links at the bottom ask before opening the browser.",
+              "you": true
+            },
+            {
+              "t": "F3",
+              "d": "Lines from Minecraft and mods are sorted into cards. The Skyzer card shows your balance, active contracts, Messengers in flight and reputation. With reducedDebugInfo, coordinates stay hidden.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "When something is missing"
+        },
+        {
+          "k": "text",
+          "t": "Without the loading jar, or if its window fails, Minecraft shows the Forge screen or its own. Without a ready MCEF browser, or if the page does not appear within 10 seconds, the Minecraft title screen is used until the next launch."
+        },
+        {
+          "k": "h2",
+          "t": "Settings (staff)"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Setting",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "screens.enabled (client)",
+              "False: Minecraft title screen and F3."
+            ],
+            [
+              "screens.titleEnabled",
+              "False: Minecraft title screen."
+            ],
+            [
+              "screens.serverButton, serverName, serverAddress",
+              "Direct button to the server; empty address: button hidden."
+            ],
+            [
+              "screens.links",
+              "Title screen links, as \"text|https://…\" (6 at most)."
+            ],
+            [
+              "screens.loadingAnimations, f3Cards",
+              "Also in the mod settings screen (mod list, Config)."
+            ],
+            [
+              "screens.enabled, debugSummary (server)",
+              "False: the server gives nothing to the Skyzer F3 card."
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Loading scene layers can be replaced in config/skyzer_beyond/loading/ (manifest.json and layers/, PNG up to 4096 px). The title page keeps the mod layers. Log: logs/skyzer-earlywindow.log."
         }
       ]
     }

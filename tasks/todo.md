@@ -276,3 +276,12 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] GameTests `cadreDuPartenaireDansLEtat` et `pantheonPorteLeCadre` : compilés, jamais lancés.
 - [ ] En jeu : cadres vus des deux côtés avec deux clients, têtes au Panthéon (vraies peaux), captures.
 - [x] M6 Tâche 14 : formes générales versées dans la BDC (reprise après arrêt brutal, contenant rempli).
+- À faire : M6 Tâche 15 (M8 est là), M6 Tâche 14 (note BDC).
+
+## M10 Écrans hors jeu — avancement (2026-12-10)
+- [x] Tâches 1-11 : code, ressources, tests. `javac` direct + JUnit (verrou pris, pas de Gradle) : 470/470 verts, dont le jar de service ; `node --test tools/branding/test_derive_layers.mjs` vert (RMSE 0,029 avec background_4k.png). Page d’accueil rendue hors jeu avec Edge à 320x240 et 427x240.
+- [ ] À faire dès que le verrou est libre : `./gradlew build` (build.gradle modifié, jamais exécuté), `runGameTestServer` (ScreensGameTests jamais lancés).
+- [ ] Tâches 12-14 : serveur dédié, vérification en jeu (critères 33, 34), mesures. Rien n’est lancé, aucun chiffre.
+- [ ] Tâche 16 : non commencée (accord de Killian par action ; aucun fichier de l’instance modifié, `branding/` seulement lu).
+- Visuels en attente de validation : calques `art/loading/` (aperçu `art/loading/apercu.html`), citations, palette. La scène vient du branding du pack (comme le veut le plan), que `docs/IDENTITE.md` dit périmé pour le mod : à trancher par Killian. Les cartes F3 suivent la palette d’IDENTITE.
+- Écarts au plan : calques en node (pas de Python) ; logo en Cinzel dans le calque `logo.png` (title.png n’est pas en Cinzel), pas de second logo HTML ; repli de l’overlay sur celui de vanilla (pas Forge) ; accueil en échec -> `TitleScreen` vanilla (l’écran « navigateur indisponible » n’a ni Solo ni Multi) ; la page reçoit le manifeste par son état initial (`connect-src 'none'`) et ne voit pas les calques remplacés du dossier config ; identifiants de réglages `screens.loading_animations` / `screens.f3_cards` (majuscules refusées par ClientSettings).

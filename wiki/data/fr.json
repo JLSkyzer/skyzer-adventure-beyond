@@ -2182,7 +2182,7 @@
             ],
             [
               "config/skyzer_beyond-client.toml",
-              "Réglages client des écrans web (enabled, scale).",
+              "Réglages client : écrans web, accueil, serveur, liens, F3.",
               "Redémarrage du client"
             ],
             [
@@ -2274,6 +2274,16 @@
               "<monde>/skyzer_beyond/skyzer_beyond_exchange_*.dat, mail.dat",
               "Échanges en cours, ordres, annuaire, avis de vente et courrier : à ne pas modifier.",
               "Aucun"
+            ],
+            [
+              "config/skyzer_beyond/loading/",
+              "Remplacement des calques de l’écran de chargement (manifest.json, layers/).",
+              "Redémarrage du client"
+            ],
+            [
+              "config/fml.toml",
+              "earlyWindowProvider = \"skyzer_beyond\" active l’écran de chargement (fichier sans BOM).",
+              "Redémarrage du client"
             ]
           ]
         },
@@ -2877,6 +2887,97 @@
         {
           "k": "text",
           "t": "Plusieurs objets à la fois, cinq opérateurs, combinaison ET / OU, sortie analogique entre deux bornes, quantité affichée dans le monde. « Toutes variantes » additionne les objets au même identifiant (NBT et usure compris) ; « Variante exacte » ne compte que le NBT choisi."
+        }
+      ]
+    },
+    {
+      "id": "ecrans-hors-jeu",
+      "group": "Bases",
+      "status": "wip",
+      "title": "Écrans hors jeu : chargement, accueil, F3",
+      "lead": "Une scène Skyzer dès l’ouverture de la fenêtre, un écran d’accueil à la même image, et un F3 rangé en cartes. Pas encore vérifié en jeu.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "l’écran de chargement, l’accueil et le F3 en cartes"
+        },
+        {
+          "k": "h2",
+          "t": "Ce que le joueur voit"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Le chargement",
+              "d": "La scène (ciel, planète annelée, ruines, lueurs) s’affiche avec une barre de progression, l’étape en cours et une citation du lore. Il faut le second jar, skyzer_beyond-earlywindow, et son nom dans config/fml.toml.",
+              "you": true
+            },
+            {
+              "t": "L’accueil",
+              "d": "La même scène, avec Solo, Multijoueur, le bouton du serveur, Options, Mods et Quitter. Le menu Mods garde la liste des mods et les boutons ajoutés par les autres mods. Les liens du bas demandent confirmation avant d’ouvrir le navigateur.",
+              "you": true
+            },
+            {
+              "t": "Le F3",
+              "d": "Les lignes de Minecraft et des mods sont rangées en cartes. La carte Skyzer montre ton solde, tes contrats en cours, tes Messagers en vol et ta réputation. Avec reducedDebugInfo, les coordonnées restent cachées.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Quand quelque chose manque"
+        },
+        {
+          "k": "text",
+          "t": "Sans le jar de chargement, ou si sa fenêtre échoue, Minecraft affiche l’écran de Forge ou le sien. Sans navigateur MCEF prêt, ou si la page ne s’affiche pas en 10 secondes, l’écran titre de Minecraft revient jusqu’au prochain lancement."
+        },
+        {
+          "k": "h2",
+          "t": "Régler (staff)"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Réglage",
+            "Effet"
+          ],
+          "rows": [
+            [
+              "screens.enabled (client)",
+              "Faux : écran titre et F3 de Minecraft."
+            ],
+            [
+              "screens.titleEnabled",
+              "Faux : écran titre de Minecraft."
+            ],
+            [
+              "screens.serverButton, serverName, serverAddress",
+              "Bouton direct vers le serveur ; adresse vide : bouton caché."
+            ],
+            [
+              "screens.links",
+              "Liens de l’accueil, au format \"texte|https://…\" (6 au plus)."
+            ],
+            [
+              "screens.loadingAnimations, f3Cards",
+              "Aussi dans l’écran des réglages du mod (Liste des mods, Config)."
+            ],
+            [
+              "screens.enabled, debugSummary (serveur)",
+              "Faux : le serveur ne donne rien à la carte Skyzer du F3."
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Les calques de la scène de chargement se remplacent dans config/skyzer_beyond/loading/ (manifest.json et layers/, PNG de 4096 px au plus). La page d’accueil garde les calques du mod. Journal : logs/skyzer-earlywindow.log."
         }
       ]
     }

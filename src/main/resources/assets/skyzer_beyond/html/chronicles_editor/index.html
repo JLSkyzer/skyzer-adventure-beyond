@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/chronicles/canvas.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/chronicles_editor/editor.css">
+</head>
+<body>
+<div class="kit-frame kit-page" id="root">
+  <div id="head">
+    <h1 class="kit-title" data-i18n="chronicles.editor.title"></h1>
+    <span id="message"></span>
+    <button class="kit-btn" id="back" data-i18n="chronicles.editor.back"></button>
+  </div>
+  <div id="main">
+    <div class="scroll" id="side"></div>
+    <div id="board">
+      <svg class="cv" id="canvas"></svg>
+      <div id="hint" data-i18n="chronicles.editor.link_hint"></div>
+      <button class="kit-btn" id="recenter" data-i18n="chronicles.ui.recenter"></button>
+      <div id="menu" hidden></div>
+    </div>
+    <div class="scroll" id="form"></div>
+  </div>
+  <div id="picker" hidden>
+    <div class="box kit-frame">
+      <div class="line">
+        <input class="kit-input" id="query" data-i18n-placeholder="chronicles.editor.search">
+        <button class="kit-btn" id="hand" data-i18n="chronicles.editor.from_hand"></button>
+        <button class="kit-btn danger" id="closePicker" data-i18n="chronicles.editor.cancel"></button>
+      </div>
+      <div class="scroll" id="results"></div>
+      <div class="line">
+        <button class="kit-btn" id="prev" data-i18n="chronicles.editor.previous"></button>
+        <span id="page"></span>
+        <button class="kit-btn" id="next" data-i18n="chronicles.editor.next"></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/chronicles/canvas.js"></script>
+<script src="mod://skyzer_beyond/chronicles_editor/forms.js"></script>
+<script src="mod://skyzer_beyond/chronicles_editor/editor.js"></script>
+</body>
+</html>

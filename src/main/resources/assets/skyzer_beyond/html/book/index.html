@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/chronicles/canvas.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/book/book.css">
+</head>
+<body>
+<div class="kit-frame kit-page" id="root">
+  <div id="tabs"></div>
+  <div id="head">
+    <h1 class="kit-title" data-i18n="chronicles.ui.title"></h1>
+    <span id="act"></span>
+    <button class="kit-btn engrenage" id="claimAll" hidden></button>
+    <button class="kit-btn" id="edit" data-i18n="chronicles.ui.edit" hidden></button>
+  </div>
+  <div id="main">
+    <div class="scroll" id="chapters"></div>
+    <div id="board">
+      <svg class="cv" id="canvas"></svg>
+      <button class="kit-btn" id="recenter" data-i18n="chronicles.ui.recenter"></button>
+    </div>
+    <div class="scroll" id="sheet"></div>
+  </div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/booktabs.js"></script>
+<script src="mod://skyzer_beyond/chronicles/canvas.js"></script>
+<script src="mod://skyzer_beyond/book/book.js"></script>
+</body>
+</html>

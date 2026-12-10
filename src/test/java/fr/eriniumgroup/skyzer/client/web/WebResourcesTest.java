@@ -192,6 +192,9 @@ class WebResourcesTest {
                     // composant partagé par le Comptoir et les terminaux : pas un écran, ses clés sont sous le kit ou shop.ui
                     // (contrôlé par CatalogPageKeysTest, qui vérifie aussi que chaque écran qui le charge déclare ce préfixe)
                     prefixes = List.of("skyzer_beyond.web.kit.", "skyzer_beyond.shop.ui.");
+                } else if (screen.equals("chronicles")) {
+                    // canevas partagé du livre et de l'éditeur : pas un écran
+                    prefixes = List.of("skyzer_beyond.web.kit.", "skyzer_beyond.chronicles.ui.", "skyzer_beyond.book.");
                 } else {
                     assertTrue(declared.containsKey(screen), "écran sans WebScreens.declare littéral : " + screen);
                     prefixes = WebScreens.prefixesFor(screen, declared.get(screen));

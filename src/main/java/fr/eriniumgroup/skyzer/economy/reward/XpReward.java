@@ -35,6 +35,12 @@ public record XpReward(int points, int levels) implements Reward {
 
     @Override
     public Component describe(Locale locale) {
+        if (levels == 0) {
+            return Component.translatable("skyzer_beyond.economy.reward.xp_points", points);
+        }
+        if (points == 0) {
+            return Component.translatable("skyzer_beyond.economy.reward.xp_levels", levels);
+        }
         return Component.translatable("skyzer_beyond.economy.reward.xp", points, levels);
     }
 

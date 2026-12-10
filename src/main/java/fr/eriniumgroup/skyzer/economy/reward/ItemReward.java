@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -59,6 +60,21 @@ public record ItemReward(ResourceLocation item, int count, Optional<String> nbt)
             ctx.giveItem(one(n));
             left -= n;
         }
+    }
+
+    @Override
+    public boolean available(MinecraftServer server) {
+        if (!ForgeRegistries.ITEMS.containsKey(item) || one(1).isEmpty()) {
+            return false;
+        }
+        try {
+            if (nbt.isPresent()) {
+                TagParser.parseTag(nbt.get());
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return true;
     }
 
     @Override

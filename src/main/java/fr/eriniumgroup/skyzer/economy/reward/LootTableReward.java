@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -41,6 +42,11 @@ public record LootTableReward(ResourceLocation table, int rolls) implements Rewa
         for (int i = 0; i < rolls; i++) {
             t.getRandomItems(params).forEach(ctx::giveItem);
         }
+    }
+
+    @Override
+    public boolean available(MinecraftServer server) {
+        return server.getLootData().getLootTable(table) != LootTable.EMPTY;
     }
 
     @Override

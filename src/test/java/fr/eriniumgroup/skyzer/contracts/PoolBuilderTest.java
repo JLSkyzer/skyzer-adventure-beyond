@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.contracts;
 
+import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.contracts.draw.ContractDrawer;
 import fr.eriniumgroup.skyzer.contracts.draw.DifficultyScale;
 import fr.eriniumgroup.skyzer.contracts.draw.DrawRequest;
@@ -105,6 +106,60 @@ class PoolBuilderTest {
             assertTrue(exclude.add(d.get().target()), d.get().target());
         }
         assertFalse(exclude.isEmpty());
+    }
+
+    @Test
+    void recolteSeulementPourLesSourcesComptees() {
+        for (String id : List.of("minecraft:rotten_flesh", "minecraft:blaze_rod", "minecraft:iron_ingot")) {
+            assertTrue(item(id).harvestable(), id);
+        }
+        // bloc cassé, coffre, machine : jamais comptés
+        for (String id : List.of("minecraft:oak_log", "minecraft:raw_iron", "minecraft:heart_of_the_sea",
+                "create:andesite_alloy")) {
+            assertFalse(item(id).harvestable(), id);
+        }
+        for (long seed = 0; seed < 300; seed++) {
+            ContractDraft d = draw(pools, ContractPeriod.DAILY, 3, Set.of(), 0, seed).orElseThrow();
+            if (d.type() == ContractType.HARVEST) {
+                assertTrue(item(d.target()).harvestable(), d.target());
+            }
+        }
+    }
+
+    @Test
+    void recettesReversiblesRestentEnLivraison() {
+        ContentSnapshot s = FixtureLoader.snapshot();
+        List<RecipeEntry> recipes = new ArrayList<>(s.recipes());
+        recipes.add(new RecipeEntry("minecraft:iron_ingot_from_block", "minecraft:crafting",
+                Set.of("minecraft:iron_ingot"), List.of(new InputSpec.Items(Set.of("minecraft:iron_block")))));
+        ContractPools built = PoolBuilder.build(new ContentSnapshot(s.items(), s.itemTags(), s.fluidTags(), recipes,
+                s.loot(), s.world(), s.tradeResults(), s.blockItem(), s.blockTags()), FixtureLoader.filters(), DIFF);
+        for (PoolTarget t : built.items()) {
+            if (t.id().equals("minecraft:iron_ingot") || t.id().equals("minecraft:iron_block")) {
+                assertFalse(t.harvestable(), t.id());
+            }
+        }
+    }
+
+    @Test
+    void acteDeLaDimension() {
+        assertEquals(2, item("minecraft:soul_sand").act());
+        assertEquals(2, item("minecraft:blaze_rod").act(), "un mob de spawner qui ne naît qu'au Nether");
+        assertEquals(1, item("minecraft:rotten_flesh").act());
+        assertEquals(2, mob("minecraft:blaze").act());
+        assertEquals(1, mob("minecraft:zombie").act());
+        assertEquals(2, mob("minecraft:wither").act(), "ses ingrédients viennent du Nether");
+
+        JsonObject json = FixtureLoader.raw("filters.json").getAsJsonObject();
+        json.getAsJsonArray("allowed_dimensions").add("minecraft:the_end");
+        ContractPools withEnd = PoolBuilder.build(FixtureLoader.snapshot(), FilterConfig.parse(json), DIFF);
+        assertEquals(3, withEnd.bosses().stream().filter(t -> t.id().equals("minecraft:ender_dragon")).findFirst()
+                .orElseThrow().act(), "boss_dimensions");
+    }
+
+    private PoolTarget mob(String id) {
+        return java.util.stream.Stream.concat(pools.entities().stream(), pools.bosses().stream())
+                .filter(t -> t.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError(id));
     }
 
     @Test

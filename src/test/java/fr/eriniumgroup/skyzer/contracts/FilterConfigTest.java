@@ -83,6 +83,7 @@ class FilterConfigTest {
     void prixIllisiblesRetombentSurLesDefauts() {
         assertArrayEquals(new long[]{500, 1000, 2000, 4000}, ContractsConfig.parsePrices("gratuit"));
         assertArrayEquals(new long[]{500, 1000, 2000, 4000}, ContractsConfig.parsePrices("5,-1"));
+        assertArrayEquals(new long[]{500, 1000, 2000, 4000}, ContractsConfig.parsePrices(","));
         assertArrayEquals(new long[]{7, 9}, ContractsConfig.parsePrices("7, 9"));
     }
 }

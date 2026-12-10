@@ -26,6 +26,8 @@ public final class PoolBuilder {
         ContractFilter filter = new ContractFilter(cfg);
         ObtainabilitySolver.Obtainability obtain = ObtainabilitySolver.solve(s, cfg);
         FindabilitySolver.Findability find = FindabilitySolver.solve(s, cfg, obtain.depth()::containsKey);
+        WorldActs.Acts worldActs = WorldActs.solve(s, cfg);
+        Set<String> harvest = HarvestSources.solve(s, obtain.depth().keySet(), find.entities());
         List<Exclusion> exclusions = new ArrayList<>();
         List<String> boosted = new ArrayList<>();
 
@@ -47,8 +49,8 @@ public final class PoolBuilder {
             if (depth != raw) {
                 boosted.add(id + " depth=" + raw + "+" + (depth - raw));
             }
-            items.add(new PoolTarget(TargetKind.ITEM, id, modAct(cfg, id), DifficultyScale.ofDepth(depth), depth, false,
-                    namespace(id)));
+            items.add(new PoolTarget(TargetKind.ITEM, id, Math.max(modAct(cfg, id), worldActs.item(id)),
+                    DifficultyScale.ofDepth(depth), depth, false, namespace(id), harvest.contains(id)));
         }
 
         List<PoolTarget> entities = new ArrayList<>();
@@ -64,7 +66,8 @@ public final class PoolBuilder {
                 exclusions.add(excluded.get());
                 continue;
             }
-            (boss ? bosses : entities).add(new PoolTarget(TargetKind.ENTITY, id, modAct(cfg, id),
+            (boss ? bosses : entities).add(new PoolTarget(TargetKind.ENTITY, id,
+                    Math.max(modAct(cfg, id), worldActs.entity(id)),
                     boss ? Difficulty.HARD : Difficulty.EASY, 0, boss, namespace(id)));
         }
 
@@ -122,6 +125,7 @@ public final class PoolBuilder {
 
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("items", items.size());
+        counts.put("harvestable", (int) items.stream().filter(PoolTarget::harvestable).count());
         counts.put("entities", entities.size());
         counts.put("bosses", bosses.size());
         counts.put("biomes", biomes.size());

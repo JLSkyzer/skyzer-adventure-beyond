@@ -20,7 +20,13 @@ public final class ObtainabilitySolver {
     private ObtainabilitySolver() {}
 
     public static Obtainability solve(ContentSnapshot s, FilterConfig cfg) {
+        return solve(s, cfg, Set.of());
+    }
+
+    /** {@code lockedBlocks} : blocs qui ne sont pas naturels pour ce calcul, même s'ils portent un tag naturel. */
+    static Obtainability solve(ContentSnapshot s, FilterConfig cfg, Set<String> lockedBlocks) {
         Set<String> natural = naturalBlocks(s, cfg);
+        natural.removeAll(lockedBlocks);
         Map<String, Integer> depth = new HashMap<>();
         Set<String> notOnlyLoot = new HashSet<>();
 
@@ -157,7 +163,7 @@ public final class ObtainabilitySolver {
     }
 
     /** Objets d'une table, tags développés et tables référencées suivies. */
-    private static Set<String> drops(ContentSnapshot s, Map<String, LootSource> tables, LootSource first) {
+    static Set<String> drops(ContentSnapshot s, Map<String, LootSource> tables, LootSource first) {
         Set<String> out = new LinkedHashSet<>();
         Set<String> seen = new HashSet<>();
         List<LootSource> todo = new ArrayList<>();

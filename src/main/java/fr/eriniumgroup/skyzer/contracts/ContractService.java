@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.contracts.draw.ResetClock;
 import fr.eriniumgroup.skyzer.contracts.draw.RewardScale;
 import fr.eriniumgroup.skyzer.contracts.gen.ContractPools;
 import fr.eriniumgroup.skyzer.contracts.model.*;
+import fr.eriniumgroup.skyzer.contracts.tracking.ExploreTicker;
 import fr.eriniumgroup.skyzer.contracts.reward.ReputationReward;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.progress.ActProvider;
@@ -22,6 +23,7 @@ import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import fr.eriniumgroup.skyzer.economy.reward.XpReward;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -212,7 +214,9 @@ public final class ContractService {
     private Optional<Contract> draw(ServerPlayer p, ContractCategory category, ContractPeriod period, int slot,
                                     SkyzerOrder order, int act, Set<String> exclude, long periodKey) {
         Random random = new Random();
-        return category.draw(new DrawContext(p.getUUID(), act, period, order, exclude, random, ContractPoolCache.pools()))
+        Set<String> excluded = new HashSet<>(exclude);
+        excluded.addAll(ExploreTicker.here(p));
+        return category.draw(new DrawContext(p.getUUID(), act, period, order, excluded, random, ContractPoolCache.pools()))
                 .map(d -> new Contract(UUID.randomUUID(), category.id(), slot, d, periodKey,
                         rewards(category.id(), d, random)));
     }
@@ -238,7 +242,8 @@ public final class ContractService {
 
     /** Avance les Contrats du joueur qui visent exactement cette cible. */
     public void addProgress(ServerPlayer p, ContractType type, TargetKind kind, String target, long delta) {
-        if (delta <= 0 || !ContractsConfig.enabled() || !Guard.realPlayer(p)) {
+        // un mort (flèche encore en vol) ne progresse pas : la récompense tomberait dans un inventaire déjà vidé
+        if (delta <= 0 || !ContractsConfig.enabled() || !Guard.realPlayer(p) || !p.isAlive()) {
             return;
         }
         ContractsData.Entry e = current(p);
@@ -303,7 +308,14 @@ public final class ContractService {
         return (int) taken;
     }
 
-    /** Ni abîmé, ni enchanté, ni renommé, ni rempli : on ne détruit jamais un objet qui porte autre chose. */
+    /** Clés sans valeur : leur présence ne change pas l'objet ({@code Damage} n'est ici jamais que 0). */
+    private static final Set<String> HARMLESS_TAGS = Set.of("Damage", "RepairCost");
+
+    /**
+     * Seul un objet tel qu'il sort neuf du jeu est pris : ni abîmé, ni enchanté, ni renommé, sans autre donnée
+     * (livre enchanté, potion, cellule ou réservoir rempli…). Un Contrat ne vise que l'identifiant : on ne détruit
+     * jamais un objet qui porte autre chose.
+     */
     static boolean deliverable(ItemStack s, String itemId) {
         if (s.isEmpty() || !BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(itemId)) {
             return false;
@@ -311,8 +323,12 @@ public final class ContractService {
         if (s.isDamaged() || s.isEnchanted() || s.hasCustomHoverName()) {
             return false;
         }
-        var tag = s.getTag();
-        if (tag != null && (tag.contains("BlockEntityTag") || tag.contains("Items") || tag.contains("Inventory"))) {
+        ItemStack fresh = s.getItem().getDefaultInstance();
+        CompoundTag data = meaningful(s.getTag());
+        if (!data.isEmpty() && !data.equals(meaningful(fresh.getTag()))) {
+            return false;
+        }
+        if (!s.areCapsCompatible(fresh)) {
             return false;
         }
         return s.getCapability(ForgeCapabilities.ITEM_HANDLER).map(h -> {
@@ -323,6 +339,12 @@ public final class ContractService {
             }
             return true;
         }).orElse(true);
+    }
+
+    private static CompoundTag meaningful(CompoundTag tag) {
+        CompoundTag out = tag == null ? new CompoundTag() : tag.copy();
+        HARMLESS_TAGS.forEach(out::remove);
+        return out;
     }
 
     private void complete(ServerPlayer p, ContractsData.Entry e, Contract c) {

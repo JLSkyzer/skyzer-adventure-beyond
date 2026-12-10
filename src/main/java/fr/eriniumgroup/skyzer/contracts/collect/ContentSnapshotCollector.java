@@ -257,12 +257,15 @@ public final class ContentSnapshotCollector {
         WorldgenBlockScanner scanner = new WorldgenBlockScanner(server.overworld());
         for (ServerLevel level : server.getAllLevels()) {
             Set<String> dimBiomes = new LinkedHashSet<>();
-            level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes()
-                    .forEach(h -> id(h).ifPresent(dimBiomes::add));
+            Set<Holder<Biome>> possible = level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes();
+            possible.forEach(h -> id(h).ifPresent(dimBiomes::add));
             Map<String, Set<String>> sets = new LinkedHashMap<>();
             for (Holder<StructureSet> set : level.getChunkSource().getGeneratorState().possibleStructureSets()) {
                 Set<String> in = new LinkedHashSet<>();
-                set.value().structures().forEach(entry -> id(entry.structure()).ifPresent(in::add));
+                // un ensemble peut mêler des structures dont aucun biome n'existe ici : elles n'y naîtront jamais
+                set.value().structures().stream()
+                        .filter(entry -> entry.structure().value().biomes().stream().anyMatch(possible::contains))
+                        .forEach(entry -> id(entry.structure()).ifPresent(in::add));
                 id(set).ifPresent(setId -> sets.put(setId, in));
             }
             dimensions.put(level.dimension().location().toString(),

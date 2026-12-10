@@ -98,6 +98,9 @@ public final class ContractsConfig {
     static long[] parsePrices(String text) {
         try {
             String[] parts = text.split(",");
+            if (parts.length == 0) {
+                return DEFAULT_PRICES.clone(); // « , » : sans prix, chaque reroll serait gratuit
+            }
             long[] out = new long[parts.length];
             for (int i = 0; i < parts.length; i++) {
                 out[i] = Long.parseLong(parts[i].strip());

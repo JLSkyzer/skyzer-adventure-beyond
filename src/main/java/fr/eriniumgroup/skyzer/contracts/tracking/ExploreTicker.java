@@ -12,7 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Contrats d'exploration : contrôle espacé, sans jamais charger de chunk. */
 public final class ExploreTicker {
@@ -50,6 +52,28 @@ public final class ExploreTicker {
                 service.addProgress(p, ContractType.EXPLORE, c.kind, c.target, 1);
             }
         }
+    }
+
+    /** Dimension, biome et structures où le joueur se trouve : une exploration y serait remplie d'avance. */
+    public static Set<String> here(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        BlockPos pos = p.blockPosition();
+        Set<String> out = new HashSet<>();
+        out.add(level.dimension().location().toString());
+        if (!level.hasChunkAt(pos)) {
+            return out;
+        }
+        level.getBiome(pos).unwrapKey().ifPresent(k -> out.add(k.location().toString()));
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        level.structureManager().getAllStructuresAt(pos).keySet().forEach(structure -> {
+            if (level.structureManager().getStructureWithPieceAt(pos, structure).isValid()) {
+                ResourceLocation id = registry.getKey(structure);
+                if (id != null) {
+                    out.add(id.toString());
+                }
+            }
+        });
+        return out;
     }
 
     private static boolean reached(ServerLevel level, BlockPos pos, Contract c) {

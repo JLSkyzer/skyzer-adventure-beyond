@@ -10,42 +10,39 @@ import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
 import java.util.List;
 
 /**
- * Ce qui fait avancer les Contrats. Un objet jeté par un joueur ou tombé à sa mort est marqué : le ramasser ne
- * compte jamais comme une récolte.
+ * Ce qui fait avancer les Contrats. La récolte n'est comptée qu'à la création de l'objet (butin d'un mob tué, pêche,
+ * atelier, four) : ramasser ne compte jamais, un objet reposé, jeté ou sorti d'un conteneur ne vaut donc rien.
  */
 public final class ContractEvents {
 
-    static final String NO_HARVEST = "skyzer_beyond:no_harvest";
-
     private ContractEvents() {}
 
-    public static void toss(ItemTossEvent event) {
-        event.getEntity().getPersistentData().putBoolean(NO_HARVEST, true);
-    }
-
+    /** Butins d'un mob tué par le joueur lui-même. */
     public static void drops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof Player) {
-            event.getDrops().forEach(item -> item.getPersistentData().putBoolean(NO_HARVEST, true));
-        }
-    }
-
-    public static void pickup(PlayerEvent.ItemPickupEvent event) {
-        ItemEntity from = event.getOriginalEntity();
-        if (from.getPersistentData().getBoolean(NO_HARVEST) || from.getOwner() instanceof Player) {
+        LivingEntity victim = event.getEntity();
+        // joueur, monture à coffre, mob qui a ramassé ou reçu un objet : leurs butins peuvent venir d'un joueur
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || victim instanceof Player
+                || victim instanceof AbstractHorse || victim instanceof Mob mob && mob.isPersistenceRequired()) {
             return;
         }
-        harvest(event.getEntity(), event.getStack());
+        event.getDrops().forEach(item -> harvest(p, item.getItem()));
+    }
+
+    public static void fished(ItemFishedEvent event) {
+        event.getDrops().forEach(stack -> harvest(event.getEntity(), stack));
     }
 
     public static void crafted(PlayerEvent.ItemCraftedEvent event) {

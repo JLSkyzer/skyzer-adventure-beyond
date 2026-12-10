@@ -22,6 +22,7 @@ public final class ContractDrawer {
     public static Optional<ContractDraft> draw(ContractPools pools, DifficultyConfig diff, DrawRequest req,
                                                RandomGenerator rng) {
         List<PoolTarget> items = allowed(pools.itemsByOrder().getOrDefault(req.order(), List.of()), req);
+        List<PoolTarget> harvest = items.stream().filter(PoolTarget::harvestable).toList();
         List<PoolTarget> mobs = allowed(pools.entities(), req);
         List<PoolTarget> bosses = req.period() == ContractPeriod.WEEKLY ? allowed(pools.bosses(), req) : List.of();
         List<List<PoolTarget>> places = new ArrayList<>();
@@ -35,7 +36,8 @@ public final class ContractDrawer {
         Map<ContractType, Integer> weights = new EnumMap<>(ContractType.class);
         for (ContractType t : ContractType.values()) {
             boolean empty = switch (t) {
-                case HARVEST, DELIVERY -> items.isEmpty();
+                case HARVEST -> harvest.isEmpty();
+                case DELIVERY -> items.isEmpty();
                 case HUNT -> mobs.isEmpty() && bosses.isEmpty();
                 case EXPLORE -> places.isEmpty();
             };
@@ -58,7 +60,8 @@ public final class ContractDrawer {
             }
         }
         PoolTarget target = switch (type) {
-            case HARVEST, DELIVERY -> any(items, rng);
+            case HARVEST -> any(harvest, rng);
+            case DELIVERY -> any(items, rng);
             case HUNT -> {
                 boolean boss = !bosses.isEmpty() && (mobs.isEmpty() || rng.nextDouble() < req.bossChance());
                 yield any(boss ? bosses : mobs, rng);

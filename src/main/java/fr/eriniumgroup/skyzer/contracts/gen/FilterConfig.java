@@ -24,6 +24,14 @@ public record FilterConfig(Set<String> blacklistItems, Set<String> blacklistBloc
                            Map<String, List<String>> bossSummons, Set<String> bossExtra,
                            Map<String, String> bossDimensions, Set<String> extraFindableEntities) {
 
+    /** La même configuration limitée à certaines dimensions (calcul des Actes). */
+    FilterConfig restricted(Set<String> dimensions, Set<String> spawners, Set<String> extraFindable) {
+        return new FilterConfig(blacklistItems, blacklistBlocks, blacklistEntities, blacklistBiomes,
+                blacklistStructures, blacklistMods, blacklistTags, blacklistRegex, forbiddenWords, dimensions, modActs,
+                defaultAct, dimensionActs, orderMods, naturalBlocks, naturalBlockTags, spawners, bossSummons, bossExtra,
+                bossDimensions, extraFindable);
+    }
+
     public static FilterConfig parse(JsonElement root) {
         JsonObject o = JsonRead.object(root, "filters.json");
         List<Pattern> regex = new ArrayList<>();

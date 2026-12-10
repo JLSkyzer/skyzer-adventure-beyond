@@ -59,8 +59,12 @@ public final class CosmeticService {
 
     public Optional<CosmeticDefinition> activeParticle(UUID player) {
         ProfileData.Profile p = data.players.get(player);
-        return p == null || p.particle == null ? Optional.empty()
-                : Optional.ofNullable(ContractsFiles.get().cosmetics().get(p.particle));
+        if (p == null || p.particle == null) {
+            return Optional.empty();
+        }
+        // le staff peut avoir changé le genre de ce cosmétique depuis qu'il a été choisi
+        return Optional.ofNullable(ContractsFiles.get().cosmetics().get(p.particle))
+                .filter(d -> d.kind() == CosmeticDefinition.Kind.PARTICLE);
     }
 
     public Optional<String> activeFrameId(UUID player) {
@@ -71,6 +75,6 @@ public final class CosmeticService {
     /** La classe CSS du cadre actif, s'il existe encore. */
     public Optional<String> frameOf(UUID player) {
         return activeFrameId(player).map(id -> ContractsFiles.get().cosmetics().get(id))
-                .map(CosmeticDefinition::css);
+                .filter(d -> d.kind() == CosmeticDefinition.Kind.FRAME).map(CosmeticDefinition::css);
     }
 }

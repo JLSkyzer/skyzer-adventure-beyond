@@ -1,5 +1,16 @@
 {
-  "blacklist_items": [],
+  "blacklist_items": [
+    "minecraft:enchanted_book",
+    "minecraft:written_book",
+    "minecraft:filled_map",
+    "minecraft:suspicious_stew",
+    "minecraft:firework_rocket",
+    "minecraft:firework_star",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "minecraft:tipped_arrow",
+    "minecraft:goat_horn"
+  ],
   "blacklist_blocks": [],
   "blacklist_entities": [],
   "blacklist_biomes": [],

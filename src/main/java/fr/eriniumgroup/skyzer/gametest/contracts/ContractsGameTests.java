@@ -20,7 +20,6 @@ import fr.eriniumgroup.skyzer.contracts.model.*;
 import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
 import fr.eriniumgroup.skyzer.contracts.profile.CosmeticService;
 import fr.eriniumgroup.skyzer.contracts.profile.TitleService;
-import fr.eriniumgroup.skyzer.contracts.tracking.ContractEvents;
 import fr.eriniumgroup.skyzer.contracts.web.ContractsViews;
 import fr.eriniumgroup.skyzer.core.progress.ReputationService;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
@@ -39,6 +38,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
@@ -50,7 +56,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.player.ItemFishedEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -192,39 +199,94 @@ public final class ContractsGameTests {
         });
     }
 
+    /** Un mob tué par {@code killer} laisse tomber {@code stack}. */
+    private static void kill(ServerPlayer killer, LivingEntity victim, ItemStack stack) {
+        MinecraftForge.EVENT_BUS.post(new LivingDropsEvent(victim, killer.damageSources().playerAttack(killer),
+                new ArrayList<>(List.of(entity(killer, stack))), 0, true));
+    }
+
+    private static Zombie zombie(ServerPlayer p) {
+        return EntityType.ZOMBIE.create(p.serverLevel());
+    }
+
     @GameTest(template = EMPTY, batch = "ctr_harvest")
-    public static void harvestCountsPickupCraftSmelt(GameTestHelper h) {
+    public static void harvestCountsDropsFishingCraftSmelt(GameTestHelper h) {
         with(h, "CtrHarv", ContractPools.EMPTY, p -> {
             ContractService s = ContractService.get(p.server);
             Contract c = s.addForTest(p, draft(SkyzerOrder.SEVE, ContractType.HARVEST, TargetKind.ITEM,
                     "minecraft:iron_ingot", 10), 100);
-            pickup(p, entity(p, new ItemStack(Items.IRON_INGOT, 3)));
+            kill(p, zombie(p), new ItemStack(Items.IRON_INGOT, 3));
+            FishingHook hook = new FishingHook(p, p.serverLevel(), 0, 0);
+            MinecraftForge.EVENT_BUS.post(new ItemFishedEvent(List.of(new ItemStack(Items.IRON_INGOT, 2)), 1, hook));
+            hook.discard();
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(p, new ItemStack(Items.IRON_INGOT, 2),
                     p.getInventory()));
             MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemSmeltedEvent(p, new ItemStack(Items.IRON_INGOT, 1)));
-            check(c.progress == 6 && !c.completed, "progression 6, lue " + c.progress);
+            check(c.progress == 8 && !c.completed, "progression 8, lue " + c.progress);
             long before = EconomyService.get(p.server).balance(p.getUUID());
-            pickup(p, entity(p, new ItemStack(Items.IRON_INGOT, 64)));
+            kill(p, zombie(p), new ItemStack(Items.IRON_INGOT, 64));
             long paid = EconomyService.get(p.server).balance(p.getUUID()) - before;
             check(c.completed && c.progress == 10 && paid > 0, "rempli et payé");
-            pickup(p, entity(p, new ItemStack(Items.IRON_INGOT, 64)));
+            kill(p, zombie(p), new ItemStack(Items.IRON_INGOT, 64));
             check(EconomyService.get(p.server).balance(p.getUUID()) - before == paid, "jamais payé deux fois");
         });
     }
 
     @GameTest(template = EMPTY, batch = "ctr_toss")
-    public static void tossedOrDeathDropsDoNotCountAsHarvest(GameTestHelper h) {
+    public static void recoveredItemsDoNotCountAsHarvest(GameTestHelper h) {
         with(h, "CtrToss", ContractPools.EMPTY, p -> {
             Contract c = ContractService.get(p.server).addForTest(p, draft(SkyzerOrder.SEVE, ContractType.HARVEST,
                     TargetKind.ITEM, "minecraft:iron_ingot", 10), 100);
-            ItemEntity tossed = entity(p, new ItemStack(Items.IRON_INGOT, 5));
-            MinecraftForge.EVENT_BUS.post(new ItemTossEvent(tossed, p));
-            pickup(p, tossed);
-            ItemEntity dropped = entity(p, new ItemStack(Items.IRON_INGOT, 5));
-            ContractEvents.drops(new net.minecraftforge.event.entity.living.LivingDropsEvent(p,
-                    p.damageSources().generic(), new ArrayList<>(List.of(dropped)), 0, false));
-            pickup(p, dropped);
-            check(c.progress == 0, "ni jet ni butin de mort, lu " + c.progress);
+            // bloc cassé, conteneur, distributeur, pile fusionnée : tout cela ne fait qu'un ramassage
+            pickup(p, entity(p, new ItemStack(Items.IRON_INGOT, 5)));
+            Zombie holder = zombie(p);
+            holder.setPersistenceRequired();
+            kill(p, holder, new ItemStack(Items.IRON_INGOT, 5));
+            kill(p, p, new ItemStack(Items.IRON_INGOT, 5));
+            check(c.progress == 0, "rien de compté, lu " + c.progress);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "ctr_dead")
+    public static void deadPlayerDoesNotProgress(GameTestHelper h) {
+        with(h, "CtrDead", ContractPools.EMPTY, p -> {
+            ContractService s = ContractService.get(p.server);
+            Contract c = s.addForTest(p, draft(SkyzerOrder.ETOILES, ContractType.HUNT, TargetKind.ENTITY,
+                    "minecraft:zombie", 1), 100);
+            float health = p.getHealth();
+            p.setHealth(0);
+            s.addProgress(p, ContractType.HUNT, TargetKind.ENTITY, "minecraft:zombie", 1);
+            p.setHealth(health);
+            check(c.progress == 0 && !c.completed, "un mort ne remplit rien");
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "ctr_data")
+    public static void deliverNeverTakesStacksWithData(GameTestHelper h) {
+        with(h, "CtrData", ContractPools.EMPTY, p -> {
+            ContractService s = ContractService.get(p.server);
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, EnchantedBookItem.createForEnchantment(
+                    new EnchantmentInstance(Enchantments.MENDING, 1)));
+            p.getInventory().setItem(1, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.STRENGTH));
+            ItemStack cell = new ItemStack(Items.IRON_INGOT);
+            cell.getOrCreateTag().putInt("Energy", 1000);
+            p.getInventory().setItem(2, cell);
+            for (String id : List.of("minecraft:enchanted_book", "minecraft:potion", "minecraft:iron_ingot")) {
+                Contract c = s.addForTest(p, draft(SkyzerOrder.ENGRENAGE, ContractType.DELIVERY, TargetKind.ITEM,
+                        id, 5), 100);
+                check(s.deliver(p, c.id) == 0, "objet porteur de données pris : " + id);
+            }
+            // la fiole d'eau telle qu'elle sort du jeu, et un simple coût de réparation, ne valent rien de plus
+            p.getInventory().setItem(3, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER));
+            ItemStack repaired = new ItemStack(Items.IRON_PICKAXE);
+            repaired.setRepairCost(1);
+            p.getInventory().setItem(4, repaired);
+            for (String id : List.of("minecraft:potion", "minecraft:iron_pickaxe")) {
+                Contract c = s.addForTest(p, draft(SkyzerOrder.SEVE, ContractType.DELIVERY, TargetKind.ITEM,
+                        id, 1), 101);
+                check(s.deliver(p, c.id) == 1, "objet neuf refusé : " + id);
+            }
         });
     }
 

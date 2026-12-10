@@ -76,7 +76,7 @@ function Arreter { $b = [System.Text.Encoding]::ASCII.GetBytes("`nstop`n"); $srv
 # 2. Serveur dédié, entrée standard ouverte pour le « stop » final.
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = "cmd.exe"
-$psi.Arguments = "/c `"`"$racine\gradlew.bat`" runServer $($ArgsGradle -join ' ') > `"$logServeur`" 2>&1`""
+$psi.Arguments = "/c `"`"$racine\gradlew.bat`" runServer -Pfilm=$Jalon $($ArgsGradle -join ' ') > `"$logServeur`" 2>&1`""
 $psi.WorkingDirectory = $racine
 $psi.RedirectStandardInput = $true
 $psi.UseShellExecute = $false

@@ -6,7 +6,7 @@ import java.util.List;
 public final class FilmScenarios {
 
     private static final List<FilmScenario> ALL = List.of(new M0aScenario(), new M0bScenario(), new M1Scenario(false), new M1Scenario(true), new M2Scenario(), new M3Scenario(),
-            new M4Scenario("m4"), new M4Scenario("m4r1"), new M4Scenario("m4r2"), new Lot3Scenario());
+            new M4Scenario("m4"), new M4Scenario("m4r1"), new M4Scenario("m4r2"), new Lot3Scenario(), new Lot4Scenario());
 
     private FilmScenarios() {}
 

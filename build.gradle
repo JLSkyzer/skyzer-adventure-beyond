@@ -31,6 +31,8 @@ sourceSets {
 
 configurations {
     devcontentImplementation.extendsFrom implementation
+    // FilmServer prépare le réseau AE2 du film.
+    devcontentCompileOnly.extendsFrom compileOnly
     // fmlloader, fmlearlydisplay, LWJGL et Gson, déjà résolus pour le mod.
     earlywindowCompileClasspath.extendsFrom compileClasspath
     earlywindowTestImplementation.extendsFrom earlywindowImplementation
@@ -97,6 +99,15 @@ minecraft {
             workingDirectory project.file('run-server')
             property 'forge.enabledGameTestNamespaces', mod_id
             args '--nogui'
+            // `-Pfilm=<jalon>` : le serveur d'un film charge aussi src/devcontent (/skzfilm : décor et seconds joueurs).
+            if (project.hasProperty('film')) {
+                property 'skyzer.film', project.findProperty('film')
+                mods {
+                    "${mod_id}" {
+                        source sourceSets.devcontent
+                    }
+                }
+            }
         }
 
         // GameTests : serveur qui lance les tests du mod puis s'arrête (code de sortie = échecs).
@@ -208,6 +219,13 @@ if (!project.hasProperty('sansOptionnels')) {
         runtimeOnly fg.deobf(curse('guideme', guideme_file))
         runtimeOnly fg.deobf(curse('jei', jei_file))
         runtimeOnly fg.deobf(curse('mezz-config', mezzconfig_file))
+    }
+}
+// `-PsansOptionnels -PavecAe2` : AE2 seul (Vigie), sans JEI ni FTB qui chargent les écrans (films).
+if (project.hasProperty('sansOptionnels') && project.hasProperty('avecAe2')) {
+    dependencies {
+        runtimeOnly fg.deobf(curse('ae2', ae2_file))
+        runtimeOnly fg.deobf(curse('guideme', guideme_file))
     }
 }
 if (project.hasProperty('withOc2r')) {

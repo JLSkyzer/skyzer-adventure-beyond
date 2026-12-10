@@ -56,7 +56,7 @@ Set-Content -Encoding ASCII $pf $lignes
 $ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4,`"bypassesPlayerLimit`":false}]"
 [System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
 # Config d'accueil et de Comptoir repartie des défauts à chaque film (le scénario la modifie, et d'anciennes copies traînent).
-foreach ($d in 'accueil', 'shop', 'chronicles') { $p = Join-Path $serveur "config\skyzer_beyond\$d"; if ((Test-Path $p) -and -not $Garder) { Remove-Item -Recurse -Force $p } }
+foreach ($d in 'accueil', 'shop', 'chronicles', 'contracts') { $p = Join-Path $serveur "config\skyzer_beyond\$d"; if ((Test-Path $p) -and -not $Garder) { Remove-Item -Recurse -Force $p } }
 $mondeDossier = Join-Path $serveur $monde
 if ((Test-Path $mondeDossier) -and -not $Garder) { Remove-Item -Recurse -Force $mondeDossier }
 # Le Sceau demande un mot de passe à tout client : les films des autres jalons le coupent, ceux du Sceau le règlent.

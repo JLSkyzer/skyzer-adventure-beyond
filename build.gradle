@@ -160,8 +160,25 @@ def curse = { String slug, String fichier ->
     "curse.maven:${slug}-${projet}:${id}"
 }
 
+// Ponder/Catnip et Flywheel sont embarqués dans le jar de Create (jar-in-jar) : le port cinétique hérite de classes qui
+// les référencent. Extraits du jar déjà résolu, pour la compilation seulement (à l'exécution, Forge les charge de Create).
+configurations {
+    createJar { transitive = false }
+}
+def createLibsDir = layout.buildDirectory.dir('create-jarjar')
+def extractCreateLibs = tasks.register('extractCreateLibs', Sync) {
+    from({ zipTree(configurations.createJar.singleFile) }) {
+        include 'META-INF/jarjar/Ponder-*.jar', 'META-INF/jarjar/flywheel-*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into createLibsDir
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    createJar curse('create', create_file)
+    compileOnly files(createLibsDir.map { it.asFileTree.matching { include '*.jar' } }).builtBy(extractCreateLibs)
 
     // --- Obligatoires (mods.toml : mandatory=true) ---
     // Rangs et permissions : toutes les permissions du mod passent par RankAPI (§2.1, §6).

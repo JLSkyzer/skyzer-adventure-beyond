@@ -962,6 +962,242 @@
       "staff": "Enabling: config/skyzer_beyond-world.toml, ruins.generate and sapGeodes.generate (false by default), then restart; only new chunks are affected. Commands /skz ruins info, reset and overlap <radius> (node skyzer_beyond.command.skz.ruins). Structures and visuals are placeholders awaiting approval. Not tried in game yet."
     },
     {
+      "id": "gardiens",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Guardians and arenas",
+      "lead": "Three Guardians, one per family, at the heart of the great complexes. The content ships but is not enabled or tested in game yet.",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "The three Guardians"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Guardian",
+            "Family",
+            "Style"
+          ],
+          "rows": [
+            [
+              "Vélarbre",
+              "Sap",
+              "Melee, roots, poison pollen"
+            ],
+            [
+              "Forgeaxe",
+              "Gear",
+              "Charge, shockwave, overheat"
+            ],
+            [
+              "Astréon",
+              "Stars",
+              "Flight, star bolts, star rain, inverted gravity"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "A fight"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Find the arena",
+              "d": "Inside a great complex of the family. The Resonance Compass and the rumour board help you find it.",
+              "you": true
+            },
+            {
+              "t": "Walk in",
+              "d": "The Guardian wakes near its core. The more players, the tougher it gets and the harder it hits.",
+              "you": true
+            },
+            {
+              "t": "Fight inside the arena",
+              "d": "Hits from outside do not count. A Guardian that cannot reach you strikes back at range.",
+              "you": true
+            },
+            {
+              "t": "Get your share",
+              "d": "Every player who dealt at least 2% of its health gets their own loot: the Guardian's Heart, a Codex fragment and sometimes a relic. Nothing drops on the ground. Full inventory, death or disconnection: the loot goes to your mail.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Afterwards"
+        },
+        {
+          "k": "text",
+          "t": "With no player around, the Guardian falls asleep, then leaves and starts at full health next time. After a victory the arena waits before rearming (30 minutes by default)."
+        }
+      ],
+      "staff": "Enabling: config/skyzer_beyond-world.toml, guardians.enabled (false by default). Arenas are in the great complexes of the Ruins (ruins.generate). Commands /skz guardian list, reset and rearm. Settings: [guardian] section of the server file. Placeholder visuals, awaiting approval."
+    },
+    {
+      "id": "fusion",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Fusion",
+      "lead": "A multiblock that consumes mana, energy and rotation at once. The content ships but is not enabled or tested in game yet.",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Building the multiblock"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "The cube",
+              "d": "3 x 3 x 3 with an empty centre. The Fusion Core sits in the middle of a vertical face, facing outwards.",
+              "you": true
+            },
+            {
+              "t": "The ports",
+              "d": "In the centre of the other faces: a mana port (Botania), an energy port (FE), a kinetic port (Create), and up to two item ports for automation.",
+              "you": true
+            },
+            {
+              "t": "The shell",
+              "d": "Everything else is Fusion Casing or Fusion Frame.",
+              "you": true
+            },
+            {
+              "t": "Run a recipe",
+              "d": "Put in the ingredients, and the Guardians' Hearts when the recipe requires them. The screen says what is missing: structure, mana, energy, rotation or output space.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "What it makes"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Result",
+            "Hearts"
+          ],
+          "rows": [
+            [
+              "Refined Fusionite, fusion alloy",
+              "No"
+            ],
+            [
+              "Stellar alloy, engine, tank, plating",
+              "All three"
+            ],
+            [
+              "Ultimate Courier upgrades, Fusion Ring",
+              "All three"
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Recipes are shown in JEI. Raw Fusionite comes from the Ruins and the planets: without them the chain cannot start."
+        }
+      ],
+      "staff": "Enabling the crafting recipes: config/skyzer_beyond-world.toml, fusion.enabled (false by default). Fusion recipes can be changed by datapack (type skyzer_beyond:fusion). Settings: [fusion] section of the server file. Placeholder visuals, awaiting approval."
+    },
+    {
+      "id": "reliques",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Relics",
+      "lead": "Items worn in three Curios slots, each with a small capped effect. Not tested in game yet.",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Wearing them"
+        },
+        {
+          "k": "text",
+          "t": "Three \"relic\" slots in the Curios inventory. Only one copy of each relic at a time."
+        },
+        {
+          "k": "table",
+          "head": [
+            "Relic",
+            "Default effect",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Sap Talisman",
+              "Heals 1 HP every 5 s after 8 s without damage",
+              "Vélarbre"
+            ],
+            [
+              "Gear Bracer",
+              "Mining speed +20%",
+              "Forgeaxe"
+            ],
+            [
+              "Broken Astrolabe",
+              "Fall damage halved",
+              "Astréon"
+            ],
+            [
+              "Sap Lens",
+              "Night vision",
+              "Codex collection"
+            ],
+            [
+              "Breath Pearl",
+              "Air consumption halved",
+              "Codex collection"
+            ],
+            [
+              "Wanderer's Ring",
+              "Experience picked up +15%",
+              "Codex collection"
+            ],
+            [
+              "Fusion Ring",
+              "+2 armour, +1 toughness",
+              "Fusion"
+            ],
+            [
+              "Echo Crown",
+              "+4 HP, immune to Wither",
+              "Final boss (coming)"
+            ],
+            [
+              "Bramble Thorn",
+              "Returns 15% of melee hits, 3 at most",
+              "Mini-boss (coming)"
+            ],
+            [
+              "Rogue Core",
+              "Knockback resistance +30%",
+              "Mini-boss (coming)"
+            ],
+            [
+              "Herald Plume",
+              "Speed +10%",
+              "Mini-boss (coming)"
+            ]
+          ]
+        }
+      ],
+      "staff": "[relic] section of the server file: enabled turns every relic off, each one has its own enabled and value, bounded by a cap."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1644,6 +1880,35 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Guardians"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/skz guardian list",
+              "Known arenas: family, dimension, position, state and remaining delay.",
+              "Staff"
+            ],
+            [
+              "/skz guardian reset <pos>",
+              "Removes the fighting Guardian without loot and rearms the arena (core position, in your dimension).",
+              "Staff"
+            ],
+            [
+              "/skz guardian rearm <pos>",
+              "Ends the rearm delay.",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -2195,6 +2460,11 @@
               "/skz ruins",
               "skyzer_beyond.command.skz.ruins",
               "Staff (op 2)"
+            ],
+            [
+              "/skz guardian",
+              "skyzer_beyond.command.skz.guardian",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -2584,6 +2854,11 @@
               "config/skyzer_beyond/daily_rewards.json",
               "Login reward: miss_policy (step_back or reset), tier_length, days (1 to 56 days).",
               "/skz codex reload"
+            ],
+            [
+              "data/<namespace>/recipes/… (datapack)",
+              "Fusion recipes, type skyzer_beyond:fusion: inputs (6 at most), requires_hearts, mana, energy, min_rpm, time, result.",
+              "/reload"
             ]
           ]
         },
@@ -3055,6 +3330,41 @@
               "codex.daily.reminder_on_login",
               "true",
               "Reminder on login."
+            ],
+            [
+              "guardian.enabled, minDamageShare",
+              "true / 0.02",
+              "Waking the Guardians; share of health needed for loot."
+            ],
+            [
+              "guardian.hpPerExtraPlayer, damagePerExtraPlayer, maxScalePlayers",
+              "0.6 / 0.2 / 8",
+              "Boost per extra player."
+            ],
+            [
+              "guardian.arenaRadius, resetAfterEmptyTicks, rearmDelayTicks",
+              "24 / 1200 / 36000",
+              "Arena, leaving when empty, delay after victory."
+            ],
+            [
+              "guardian.relicChance, compassSearchRadiusChunks",
+              "0.25 / 100",
+              "Relic chance per participant; Compass radius."
+            ],
+            [
+              "guardian.<seve|engrenage|etoiles>.*",
+              "see the file",
+              "maxHealth, attackDamage, armor, speed."
+            ],
+            [
+              "fusion.manaCapacity, energyCapacity, energyInput, kineticStressImpact",
+              "1000000 / 2000000 / 20000 / 16",
+              "Port buffers and Create stress."
+            ],
+            [
+              "relic.enabled, relic.<id>.*",
+              "true",
+              "Disables or tunes the relics."
             ]
           ]
         },
@@ -3079,6 +3389,16 @@
               "sapGeodes.generate",
               "false",
               "Generates Sap geodes, puts Sap in the Terminal and order/shipping terminal recipes, and installs the quest."
+            ],
+            [
+              "guardians.enabled",
+              "false",
+              "Arena cores wake the Guardians; \"undefeated Guardian\" rumour."
+            ],
+            [
+              "fusion.enabled",
+              "false",
+              "Crafting recipes of the Fusion multiblock."
             ]
           ]
         },

@@ -962,6 +962,242 @@
       "staff": "Activation : config/skyzer_beyond-world.toml, ruins.generate et sapGeodes.generate (false par défaut), puis redémarrage ; seuls les chunks neufs sont concernés. Commandes /skz ruins info, reset et overlap <rayon> (nœud skyzer_beyond.command.skz.ruins). Structures et visuels provisoires, à valider. Non essayé en jeu."
     },
     {
+      "id": "gardiens",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Gardiens et arènes",
+      "lead": "Trois Gardiens, un par famille, au cœur des grands complexes. Le contenu est livré mais pas encore activé ni essayé en jeu.",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Les trois Gardiens"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Gardien",
+            "Famille",
+            "Style"
+          ],
+          "rows": [
+            [
+              "Vélarbre",
+              "Sève",
+              "Mêlée, racines, pollen empoisonné"
+            ],
+            [
+              "Forgeaxe",
+              "Engrenage",
+              "Charge, onde de choc, surchauffe"
+            ],
+            [
+              "Astréon",
+              "Étoiles",
+              "Vol, traits stellaires, pluie d'étoiles, gravité inversée"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Un combat"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Trouve l'arène",
+              "d": "Dans un grand complexe de la famille. La Boussole de résonance et le Tableau des rumeurs aident à la trouver.",
+              "you": true
+            },
+            {
+              "t": "Entre",
+              "d": "Le Gardien se réveille près de son cœur. Plus vous êtes nombreux, plus il résiste et frappe fort.",
+              "you": true
+            },
+            {
+              "t": "Combats dans l'arène",
+              "d": "Les coups donnés depuis l'extérieur ne comptent pas. Un Gardien qui ne peut pas t'atteindre riposte à distance.",
+              "you": true
+            },
+            {
+              "t": "Reçois ta part",
+              "d": "Chaque joueur qui a infligé au moins 2 % de la vie reçoit son propre butin : le Cœur du Gardien, un fragment du Codex et parfois une relique. Rien ne tombe au sol. Inventaire plein, mort ou déconnexion : le butin part au courrier.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Après"
+        },
+        {
+          "k": "text",
+          "t": "Sans joueur, le Gardien s'endort puis se retire et repart à pleine vie la fois suivante. Après une victoire, l'arène attend avant de se réarmer (30 minutes par défaut)."
+        }
+      ],
+      "staff": "Activation : config/skyzer_beyond-world.toml, guardians.enabled (false par défaut). Les arènes sont dans les grands complexes des Ruines (ruins.generate). Commandes /skz guardian list, reset et rearm. Réglages : section [guardian] du fichier serveur. Visuels provisoires, à valider."
+    },
+    {
+      "id": "fusion",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "La Fusion",
+      "lead": "Un multiblock qui consomme à la fois de la mana, de l'énergie et de la rotation. Le contenu est livré mais pas encore activé ni essayé en jeu.",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Monter le multiblock"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Le cube",
+              "d": "3 x 3 x 3, centre vide. Le Noyau de Fusion au milieu d'une face verticale, tourné vers l'extérieur.",
+              "you": true
+            },
+            {
+              "t": "Les ports",
+              "d": "Au centre des autres faces : un port de mana (Botania), un port d'énergie (FE), un port cinétique (Create), et jusqu'à deux ports d'objets pour l'automatiser.",
+              "you": true
+            },
+            {
+              "t": "La coque",
+              "d": "Tout le reste en Carcasse ou Cadre de Fusion.",
+              "you": true
+            },
+            {
+              "t": "Lancer une recette",
+              "d": "Dépose les ingrédients, et les Cœurs des Gardiens quand la recette les demande. L'écran dit ce qui manque : structure, mana, énergie, rotation ou place en sortie.",
+              "you": true
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Ce qu'on y fabrique"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Résultat",
+            "Cœurs"
+          ],
+          "rows": [
+            [
+              "Fusionite raffinée, alliage de fusion",
+              "Non"
+            ],
+            [
+              "Alliage stellaire, moteur, réservoir, blindage",
+              "Les trois"
+            ],
+            [
+              "Améliorations ultimes de Messager, Anneau de Fusion",
+              "Les trois"
+            ]
+          ]
+        },
+        {
+          "k": "text",
+          "t": "Les recettes sont visibles dans JEI. La Fusionite brute vient des Ruines et des planètes : sans elles, la chaîne ne démarre pas."
+        }
+      ],
+      "staff": "Activation des recettes d'établi : config/skyzer_beyond-world.toml, fusion.enabled (false par défaut). Les recettes de Fusion se modifient par datapack (type skyzer_beyond:fusion). Réglages : section [fusion] du fichier serveur. Visuels provisoires, à valider."
+    },
+    {
+      "id": "reliques",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Les reliques",
+      "lead": "Des objets qui se portent dans trois emplacements Curios et donnent un petit effet plafonné. Pas encore essayé en jeu.",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Les porter"
+        },
+        {
+          "k": "text",
+          "t": "Trois emplacements « relique » dans l'inventaire Curios. Un seul exemplaire de chaque relique à la fois."
+        },
+        {
+          "k": "table",
+          "head": [
+            "Relique",
+            "Effet par défaut",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Talisman de la Sève",
+              "Rend 1 PV toutes les 5 s après 8 s sans dégâts",
+              "Vélarbre"
+            ],
+            [
+              "Brassard de l'Engrenage",
+              "Minage +20 %",
+              "Forgeaxe"
+            ],
+            [
+              "Astrolabe brisé",
+              "Dégâts de chute divisés par deux",
+              "Astréon"
+            ],
+            [
+              "Lentille de Sève",
+              "Vision nocturne",
+              "Collection du Codex"
+            ],
+            [
+              "Perle d'apnée",
+              "Air consommé divisé par deux",
+              "Collection du Codex"
+            ],
+            [
+              "Anneau de l'Éveillé",
+              "Expérience ramassée +15 %",
+              "Collection du Codex"
+            ],
+            [
+              "Anneau de Fusion",
+              "+2 armure, +1 robustesse",
+              "Fusion"
+            ],
+            [
+              "Couronne de l'Écho",
+              "+4 PV, insensible au Wither",
+              "Boss final (à venir)"
+            ],
+            [
+              "Épine du Roncier",
+              "Renvoie 15 % des coups de mêlée, 3 au plus",
+              "Mini-boss (à venir)"
+            ],
+            [
+              "Noyau dévoyé",
+              "Résistance au recul +30 %",
+              "Mini-boss (à venir)"
+            ],
+            [
+              "Plume du Héraut",
+              "Vitesse +10 %",
+              "Mini-boss (à venir)"
+            ]
+          ]
+        }
+      ],
+      "staff": "Section [relic] du fichier serveur : enabled coupe toutes les reliques, chacune a son enabled et sa valeur, bornée par un plafond."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -1644,6 +1880,35 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Gardiens"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz guardian list",
+              "Les arènes connues : famille, dimension, position, état et délai restant.",
+              "Staff"
+            ],
+            [
+              "/skz guardian reset <pos>",
+              "Retire le Gardien en combat sans butin et réarme l'arène (position du cœur, dans ta dimension).",
+              "Staff"
+            ],
+            [
+              "/skz guardian rearm <pos>",
+              "Met fin au délai de réarmement.",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -2195,6 +2460,11 @@
               "/skz ruins",
               "skyzer_beyond.command.skz.ruins",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz guardian",
+              "skyzer_beyond.command.skz.guardian",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -2584,6 +2854,11 @@
               "config/skyzer_beyond/daily_rewards.json",
               "Récompense de connexion : miss_policy (step_back ou reset), tier_length, days (1 à 56 jours).",
               "/skz codex reload"
+            ],
+            [
+              "data/<namespace>/recipes/… (datapack)",
+              "Recettes de Fusion, type skyzer_beyond:fusion : inputs (6 au plus), requires_hearts, mana, energy, min_rpm, time, result.",
+              "/reload"
             ]
           ]
         },
@@ -3055,6 +3330,41 @@
               "codex.daily.reminder_on_login",
               "true",
               "Rappel à la connexion."
+            ],
+            [
+              "guardian.enabled, minDamageShare",
+              "true / 0.02",
+              "Réveil des Gardiens ; part de vie à infliger pour le butin."
+            ],
+            [
+              "guardian.hpPerExtraPlayer, damagePerExtraPlayer, maxScalePlayers",
+              "0.6 / 0.2 / 8",
+              "Renfort par joueur supplémentaire."
+            ],
+            [
+              "guardian.arenaRadius, resetAfterEmptyTicks, rearmDelayTicks",
+              "24 / 1200 / 36000",
+              "Arène, retrait sans joueur, délai après victoire."
+            ],
+            [
+              "guardian.relicChance, compassSearchRadiusChunks",
+              "0.25 / 100",
+              "Chance de relique par participant ; rayon de la Boussole."
+            ],
+            [
+              "guardian.<seve|engrenage|etoiles>.*",
+              "voir le fichier",
+              "maxHealth, attackDamage, armor, speed."
+            ],
+            [
+              "fusion.manaCapacity, energyCapacity, energyInput, kineticStressImpact",
+              "1000000 / 2000000 / 20000 / 16",
+              "Réserves des ports et contrainte Create."
+            ],
+            [
+              "relic.enabled, relic.<id>.*",
+              "true",
+              "Coupe ou règle les reliques."
             ]
           ]
         },
@@ -3079,6 +3389,16 @@
               "sapGeodes.generate",
               "false",
               "Génère les géodes de Sève, met la Sève dans les recettes de la Borne et des terminaux, et installe la quête."
+            ],
+            [
+              "guardians.enabled",
+              "false",
+              "Les cœurs d'arène réveillent les Gardiens ; rumeur « Gardien invaincu »."
+            ],
+            [
+              "fusion.enabled",
+              "false",
+              "Recettes d'établi du multiblock de Fusion."
             ]
           ]
         },

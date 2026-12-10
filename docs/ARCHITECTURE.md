@@ -352,7 +352,7 @@ Client :
 - Boussole de Résonance : objet `resonance_compass` et `codex.ResonanceLocator { Optional<GlobalPos> locate(ServerPlayer,
   ItemStack, String filter); default List<String> filters(); }` + `ResonanceCompass.setLocator(ResonanceLocator)` (M9) ;
   seul localisateur : `GuardianResonanceLocator` (M15, filtres `all`, `seve`, `engrenage`, `etoiles`).
-- `fusion.FusionRecipe` (M15), type de recette `skyzer_beyond:fusion`, catégorie JEI dans `compat.jei`.
+- `fusion.FusionRecipe` (M15), type de recette `skyzer_beyond:fusion`, catégorie JEI dans `client.compat.jei`.
 - Améliorations de Messager (M5) : `messenger.upgrade.MessengerUpgrades.register(Supplier<? extends Item>, UpgradeEffect)`,
   `record UpgradeEffect(UpgradeKind kind, int level, ToDoubleFunction<UpgradeSettings> amount)`,
   `enum UpgradeKind { SPEED, CARGO, SWARM, DIM_JUMP }`, `record UpgradeSettings(...)` ; M15 y ajoute les ultimes

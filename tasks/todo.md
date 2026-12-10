@@ -43,7 +43,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 14. M11 Vigie
 - [ ] 15. M12 Journal des actions (code et tests écrits ; GameTests et essais en jeu à faire, voir « M12 — avancement »)
 - [ ] 16. M13 Ressources, Ruines, Sentinelles (code livré, génération coupée : voir la section M13)
-- [ ] 17. M15 Gardiens, Fusion, reliques
+- [ ] 17. M15 Gardiens, Fusion, reliques (code livré, coupé par défaut : voir la section M15)
 - [ ] 18. M14 Faune, montures, mini-boss
 - [ ] 19. M16 Espace
 - [ ] 20. M17 Cité Figée
@@ -328,3 +328,16 @@ Rien d'essayé en jeu** (ni serveur, ni client).
 - M13 : codé, relu (BLOCK), cinq défauts corrigés. Génération des Ruines et géodes coupée : attend la validation des aperçus 3D et des visuels (aperçus à régénérer, `structures/ruines/apercus` absent).
 - M13 non fait : essai Lootr, vérification en jeu, mesures, aucun film.
 - À signaler à Killian : une Sentinelle ignore désormais les dégâts d'un joueur à plus de 32 blocs de son poste.
+
+## M15 Gardiens, Fusion, reliques — avancement (2026-12-10)
+
+Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis. **GameTests écrits
+(`GuardianGameTests`, `FusionGameTests`, `RelicGameTests`), jamais lancés. Rien d'essayé en jeu.**
+
+- Fait : trois Gardiens, arènes et butin par participant, Boussole, Panthéon, rumeur, `/skz guardian` ; multiblock de
+  Fusion, ports, recettes, écran, JEI, améliorations ultimes ; onze reliques ; textes FR/EN ; wiki.
+- Coupé par défaut : `guardians.enabled` et `fusion.enabled` (`skyzer_beyond-world.toml`).
+- **En attente de validation de Killian** : `docs/apercus/m15-gardiens.md` et `docs/apercus/m15-fusion-reliques.md`.
+- [ ] Verrou libre : `./gradlew build` (vérifie aussi l'extraction de Ponder et Flywheel dans `build.gradle`) puis
+      `runGameTestServer`.
+- [ ] Essais en jeu (T18), mesures (T19), film.

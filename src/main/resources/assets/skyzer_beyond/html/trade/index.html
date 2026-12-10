@@ -5,13 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frames.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/trade/trade.css">
 </head>
 <body>
 <div class="kit-frame" id="panel">
   <h1 class="kit-title" data-i18n="exchange.trade.title"></h1>
-  <div class="lbl" data-at="8,19,72,10" data-font="8" data-i18n="exchange.trade.mine"></div>
-  <div class="lbl" id="partner" data-at="96,19,72,10" data-font="8"></div>
+  <div class="hd" data-at="8,17,72,12" data-font="8"><span id="myHead"></span><span class="lbl" data-i18n="exchange.trade.mine"></span></div>
+  <div class="hd" data-at="96,17,72,12" data-font="8"><span id="partnerHead"></span><span class="lbl" id="partner"></span></div>
   <div class="st" id="myStatus" data-at="8,88,72,16" data-font="8"></div>
   <div class="st" id="partnerStatus" data-at="96,88,72,16" data-font="8"></div>
 </div>
@@ -30,6 +31,7 @@
   </div>
 </div>
 <script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/avatar.js"></script>
 <script src="mod://skyzer_beyond/trade/trade.js"></script>
 </body>
 </html>

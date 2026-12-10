@@ -84,6 +84,11 @@ public final class TradeSession {
         return patchCount;
     }
 
+    /** Dernier état complet envoyé à la page de ce joueur (essais). */
+    public JsonObject lastSent(UUID player) {
+        return sent[index(player)];
+    }
+
     public JsonObject lastPatch(UUID player) {
         return lastPatch[index(player)];
     }

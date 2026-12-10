@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.gametest.exchange;
 
+import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.contracts.profile.CosmeticService;
 import fr.eriniumgroup.skyzer.exchange.trade.TradeEscrowData;
 import fr.eriniumgroup.skyzer.exchange.trade.TradeService;
 import fr.eriniumgroup.skyzer.exchange.trade.TradeSession;
@@ -52,6 +54,27 @@ public final class TradeGameTests {
     private static String why(ServerPlayer a, ServerPlayer b, TradeSession s) {
         return "[close=" + s.closed() + " rev=" + s.revision() + " A=" + s.status(a.getUUID()) + " B="
                 + s.status(b.getUUID()) + "]";
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m6trade_cadre")
+    public static void cadreDuPartenaireDansLEtat(GameTestHelper h) {
+        ServerPlayer a = TestPlayers.join(h, "TrdAF");
+        ServerPlayer b = TestPlayers.join(h, "TrdBF");
+        CosmeticService cosmetics = CosmeticService.get(a.server);
+        cosmetics.setActiveFrame(a.getUUID(), null);
+        cosmetics.unlock(b.getUUID(), "frame_etoiles");
+        need(h, cosmetics.setActiveFrame(b.getUUID(), "frame_etoiles"), "cadre refusé");
+        TradeSession s = open(h, a, b);
+        JsonObject partner = s.lastSent(a.getUUID()).getAsJsonObject("partner").getAsJsonObject("avatar");
+        JsonObject me = s.lastSent(a.getUUID()).getAsJsonObject("me").getAsJsonObject("avatar");
+        need(h, "etoiles".equals(partner.get("frame").getAsString()), "cadre du partenaire : " + partner);
+        need(h, partner.get("uuid").getAsString().equals(b.getUUID().toString().replace("-", "")), "uuid : " + partner);
+        need(h, "none".equals(me.get("frame").getAsString()), "sans cadre : " + me);
+        TradeService.get(a.server).cancelFor(a, TradeService.CancelReason.MANUAL);
+        cosmetics.setActiveFrame(b.getUUID(), null);
+        TestPlayers.leave(a);
+        TestPlayers.leave(b);
+        h.succeed();
     }
 
     @GameTest(template = "empty3x3x3", batch = "m6trade1")

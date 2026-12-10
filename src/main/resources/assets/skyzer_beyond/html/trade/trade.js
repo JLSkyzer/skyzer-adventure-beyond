@@ -9,6 +9,17 @@
     el.className = 'st ' + st;
   }
 
+  var heads = {};
+  function head(id, avatar) {
+    var key = avatar ? avatar.uuid + '/' + avatar.frame : '';
+    if (heads[id] === key) { return; }              // l'image n'est pas rechargée à chaque différence
+    heads[id] = key;
+    var host = $(id);
+    while (host.firstChild) { host.removeChild(host.firstChild); }
+    var drawn = Kit.renderAvatar(avatar, 16);
+    if (drawn) { host.appendChild(drawn); }
+  }
+
   function button() {
     if (!last) { return; }
     var go = $('go'), me = last.me.status, other = last.partner.status;
@@ -29,6 +40,8 @@
     last = s;
     if (s.rev !== rev) { rev = s.rev; lockedUntil = Date.now() + (s.lockMillis || 0); }
     $('partner').textContent = s.partnerName || '';
+    head('myHead', s.me.avatar);
+    head('partnerHead', s.partner.avatar);
     $('myMoney').textContent = s.me.moneyText;
     $('theirMoney').textContent = s.partner.moneyText;
     status($('myStatus'), s.me.status);

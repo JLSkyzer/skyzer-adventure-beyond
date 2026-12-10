@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.exchange.trade;
 
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
@@ -192,6 +193,7 @@ public final class TradeService {
         o.addProperty("money", s.money(who));
         o.addProperty("moneyText", Money.format(s.money(who), Money.locale(viewer)));
         o.addProperty("status", s.status(who).name().toLowerCase(Locale.ROOT));
+        o.add("avatar", AvatarJson.of(server, who));
         return o;
     }
 

@@ -396,7 +396,8 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [x] Modèles, textures, ciels et huit structures (`art/modeles/cite/`, notice `LISEZMOI.md`) ; sept planches dans `videos/planches_m17/`.
 - [x] GameTests écrits (`City*GameTests`), JUnit des structures ; javac des cinq jeux de sources + JUnit direct : 615/615 (le conteneur `LisezMoiTest` ne démarre pas hors Gradle).
 - [x] Wiki FR et EN (article `cite-figee`, section Staff).
-- [ ] **Validation de Killian sur les planches**, puis intégrer (voir la notice) : tant que les `.schem` ne sont pas dans le jar, les quartiers ne sont pas posés.
+- [x] 2026-12-10 : les sept planches **validées par Killian** et intégrées dans `src` (`py art/modeles/cite/integrer.py` régénère et recopie). Retouches à l'intégration : accents de matière sur les ruines et maisons, relief et grands arbres aux Jardins Gelés. Ruines de monde refusées au-dessus du vide, sur les quartiers et sur les ponts.
+- [ ] En jeu, à regarder : ruines posées sur les îles (aucune au bas du monde), jardins (marches des buttes, combat de la Gardienne), lueurs des six créatures, ciel (anneaux, aurores), Sentinelle d'élite (modèle de 3,6 blocs pour une boîte de 2,8).
 - [ ] `./gradlew compileJava compileTestJava compileDevcontentJava test` quand le verrou est libre.
 - [ ] Lancer les GameTests (`m17*`), avec et sans Lootr ; puis les vérifications en jeu des tâches 23 et 24 du plan.
 - Écarts au plan : interrupteur dans `WorldFlags` ; structures préparées sous `art/modeles/cite/` ; protection de l'arrivée au-dessus du vide ajoutée ; recettes ultimes des Messagers doublées (`forge:not` Cité) pour qu'aucune recette ne soit sans source.

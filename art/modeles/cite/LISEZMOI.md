@@ -1,8 +1,13 @@
 # Cité Figée (M17) : modèles, textures et structures proposés
 
-Statut : **proposition à valider**. Rien de ce dossier n'est dans le jar ; le jeu n'a que des aplats
-provisoires et la Cité est coupée par défaut (`city.enabled`, qui demande aussi `space.enabled`).
+Statut : **validé par Killian le 2026-12-10** (sept planches) et intégré dans `src`. La Cité reste coupée par
+défaut (`city.enabled`, qui demande aussi `space.enabled`). Rien n'a été essayé en jeu.
 Tout est généré par code : aucune image de Minecraft, d'un mod ou de l'ancien pack n'est lue.
+
+Retouches faites à l'intégration, dans le même style : maisons du marché et ruines avec chaînages en calcite,
+charpente en épicéa écorcé et toits en cuivre oxydé ciré ; jardins avec buttes de neige (une marche au plus entre
+deux cases, arène et allées plates) et arbres de verre de 12 à 17 blocs de fût. Les planches validées sont d'avant
+ces retouches.
 
 ## Générer
 
@@ -19,7 +24,7 @@ et jardins), 7 ruines.
 | `structures.py` | les huit structures et leurs repères |
 | `geo/`, `animations/`, `textures/` | sorties GeckoLib et PNG |
 | `schem/city/` | les huit `.schem` |
-| `a_integrer/` | structure de monde des ruines et ciel de la Cité, à copier dans `src` après validation |
+| `a_integrer/` | structure de monde des ruines et ciel de la Cité |
 
 ## Conception des structures
 
@@ -38,13 +43,14 @@ Demi-largeur 48 au plus (le palais s'arrête à 47, l'aire d'arrivée est à x =
 
 Aucun coffre des `.schem` n'est prérempli : le butin vient de la table au premier pillage (Lootr si présent).
 Blocs de Minecraft employés (aucun fichier copié, seuls les identifiants) : neige, glaces, laines, cuivre ciré,
-épicéa, coffres, tonneaux, pupitres, bibliothèques, enclumes, chaînes, lanternes.
+épicéa, calcite, cuivre oxydé ciré, coffres, tonneaux, pupitres, bibliothèques, enclumes, chaînes, lanternes.
 
-## Intégrer après validation
+## Intégrer
 
-1. `geo/`, `animations/`, `textures/` -> `src/main/resources/assets/skyzer_beyond/` (écrase les aplats).
-2. `schem/city/*.schem` -> `src/main/resources/assets/skyzer_beyond/schem/city/`.
-3. `a_integrer/` -> `src/main/resources/`.
+    py art/modeles/cite/integrer.py
 
-Essai sans intégrer : copier `schem/city/` dans `config/skyzer_beyond/schem/city/` ; les quartiers manquants
-sont posés au démarrage suivant.
+Régénère puis copie `geo/`, `animations/`, `textures/` et `schem/` dans `src/main/resources/assets/skyzer_beyond/`,
+et `a_integrer/` dans `src/main/resources/`. Ne pas retoucher ces copies à la main : elles seraient écrasées.
+
+Ruines de monde : refusées au-dessus du vide, sur les îles des quartiers et en travers des ponts
+(`SchemStructure`, porte `city`), et là où le dénivelé sous l'emprise dépasse 6 blocs.

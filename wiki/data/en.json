@@ -1449,7 +1449,7 @@
       "chips": [
         "Not enabled yet"
       ],
-      "lead": "The end-game destination: floating islands around the Palace, four quarters to relight and the Echo of the Rupture. The code ships, off by default, and has not been tried in game; structures and visuals are awaiting approval.",
+      "lead": "The end-game destination: floating islands around the Palace, four quarters to relight and the Echo of the Rupture. The code ships, off by default, and has not been tried in game; the approved visuals and structures are in the mod.",
       "blocks": [
         {
           "k": "h2",
@@ -1547,7 +1547,7 @@
           ]
         }
       ],
-      "staff": "Enable in config/skyzer_beyond-world.toml: space.enabled and city.enabled (false by default, restart). Commands /skz city … (node skyzer_beyond.command.skz.city). Rewards and riddles: config/skyzer_beyond/city/ (see LISEZMOI.txt). Settings: [city] section of the server file. Structures are not in the jar yet: without them the quarters are not placed and the log says so; they will be on the first start after they are added (or after copying the .schem files into config/skyzer_beyond/schem/city/). A placed quarter is never placed again."
+      "staff": "Enable in config/skyzer_beyond-world.toml: space.enabled and city.enabled (false by default, restart). Commands /skz city … (node skyzer_beyond.command.skz.city). Rewards and riddles: config/skyzer_beyond/city/ (see LISEZMOI.md). Settings: [city] section of the server file. Structures ship in the jar; a .schem with the same name in config/skyzer_beyond/schem/city/ replaces it. A placed quarter is never placed again."
     },
     {
       "id": "journal-actions",

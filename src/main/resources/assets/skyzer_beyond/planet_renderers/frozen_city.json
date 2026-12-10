@@ -42,6 +42,42 @@
       "movement_type": "STATIC",
       "scale": 30,
       "texture": "skyzer_beyond:textures/environment/skyzer_moon.png"
+    },
+    {
+      "back_light_color": -1,
+      "back_light_scale": 0,
+      "blend": true,
+      "global_rotation": [
+        -55,
+        20,
+        0
+      ],
+      "local_rotation": [
+        0,
+        0,
+        0
+      ],
+      "movement_type": "STATIC",
+      "scale": 55,
+      "texture": "skyzer_beyond:textures/environment/city_rings.png"
+    },
+    {
+      "back_light_color": -1,
+      "back_light_scale": 0,
+      "blend": true,
+      "global_rotation": [
+        0,
+        0,
+        62
+      ],
+      "local_rotation": [
+        0,
+        0,
+        0
+      ],
+      "movement_type": "STATIC",
+      "scale": 80,
+      "texture": "skyzer_beyond:textures/environment/city_aurora.png"
     }
   ],
   "star_brightness": 0.6,

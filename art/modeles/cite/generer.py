@@ -93,7 +93,7 @@ def exporter_donnees():
     data = HERE / "a_integrer/data/skyzer_beyond"
     ecrire_json(data / "worldgen/structure/city_ruins.json", {
         "type": "skyzer_beyond:schem", "biomes": "#skyzer_beyond:has_structure/city_ruins",
-        "step": "surface_structures", "terrain_adaptation": "none", "spawn_overrides": {},
+        "step": "surface_structures", "terrain_adaptation": "none", "spawn_overrides": {}, "max_slope": 6,
         "pieces": [{"schem": f"city/{n}", "offset": [0, 0, 0], "weight": w, "slot": "main"}
                    for n, w in (("ruin_small_a", 3), ("ruin_small_b", 2), ("frozen_house", 3))],
         "rotation": "random", "height": {"type": "surface"}, "gate": "city"})
@@ -154,6 +154,10 @@ def textures():
         "bookshelf": _plat((150, 112, 76), 5, "livres"), "smithing_table": _plat((88, 70, 68), 8, "bords"),
         "blast_furnace": _plat((96, 100, 114), 8, "bords"), "soul_lantern": _plat((110, 220, 236), 14, "bords"),
         "barrel": _plat((128, 96, 62), 6, "planches"), "chest": _plat((158, 110, 54), 6, "bords"),
+        "calcite": _plat((222, 224, 220), 8), "stripped_spruce_log": _plat((142, 108, 70), 7, "planches"),
+        "waxed_oxidized_cut_copper": _plat((82, 160, 132), 11, "bords"),
+        "waxed_oxidized_cut_copper_stairs": _plat((82, 160, 132), 11, "bords"),
+        "waxed_oxidized_cut_copper_slab": _plat((82, 160, 132), 11, "bords"),
     }
     tex.update({"minecraft:" + k: v for k, v in mc.items()})
     return tex

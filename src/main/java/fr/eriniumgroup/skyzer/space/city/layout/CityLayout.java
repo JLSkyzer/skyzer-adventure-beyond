@@ -42,6 +42,16 @@ public final class CityLayout {
         return false;
     }
 
+    /** Une colonne à moins de {@code margin} blocs d'une île fixe ou d'un pont : aucune structure de monde ici. */
+    public static boolean reserved(int x, int z, int margin) {
+        for (CityAnchors a : CityAnchors.values()) {
+            if (Math.hypot(x - a.x(), z - a.z()) < a.radius() + margin) {
+                return true;
+            }
+        }
+        return nearBridge(x, z, margin);
+    }
+
     public static List<BridgeSpan> bridgesInChunk(int chunkX, int chunkZ) {
         int minX = chunkX << 4;
         int minZ = chunkZ << 4;

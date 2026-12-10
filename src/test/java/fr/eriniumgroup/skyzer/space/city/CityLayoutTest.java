@@ -24,6 +24,14 @@ class CityLayoutTest {
     }
 
     @Test
+    void ilesFixesEtPontsReserves() {
+        assertTrue(CityLayout.reserved(0, 0, 16));
+        assertTrue(CityLayout.reserved(-384, 60, 16));
+        assertTrue(CityLayout.reserved(5, -200, 16));
+        assertFalse(CityLayout.reserved(300, 300, 16));
+    }
+
+    @Test
     void biomes() {
         assertEquals(CityBiomes.CITY_HEART, CityLayout.biomeAt(0, 0, 0));
         assertEquals(CityBiomes.FROZEN_GARDENS, CityLayout.biomeAt(400, 0, 0.5));

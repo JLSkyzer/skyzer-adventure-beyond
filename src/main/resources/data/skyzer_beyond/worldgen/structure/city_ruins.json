@@ -1,0 +1,45 @@
+{
+  "type": "skyzer_beyond:schem",
+  "biomes": "#skyzer_beyond:has_structure/city_ruins",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "max_slope": 6,
+  "pieces": [
+    {
+      "schem": "city/ruin_small_a",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 3,
+      "slot": "main"
+    },
+    {
+      "schem": "city/ruin_small_b",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 2,
+      "slot": "main"
+    },
+    {
+      "schem": "city/frozen_house",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "weight": 3,
+      "slot": "main"
+    }
+  ],
+  "rotation": "random",
+  "height": {
+    "type": "surface"
+  },
+  "gate": "city"
+}

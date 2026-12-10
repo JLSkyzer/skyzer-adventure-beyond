@@ -4,6 +4,7 @@
   "step": "surface_structures",
   "terrain_adaptation": "none",
   "spawn_overrides": {},
+  "max_slope": 6,
   "pieces": [
     {
       "schem": "city/ruin_small_a",

@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.schem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import fr.eriniumgroup.skyzer.space.city.layout.CityLayout;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -180,6 +181,11 @@ public final class SchemStructure extends Structure {
         if (!gate.isEmpty() && !fr.eriniumgroup.skyzer.world.WorldFlags.enabled(gate)) {
             return Optional.empty();
         }
+        // les ruines de la Cité ne se posent ni sur les îles des quartiers ni en travers des ponts
+        if (fr.eriniumgroup.skyzer.world.WorldFlags.CITY.equals(gate) && CityLayout.reserved(
+                ctx.chunkPos().getMiddleBlockX(), ctx.chunkPos().getMiddleBlockZ(), 16)) {
+            return Optional.empty();
+        }
         List<PieceSpec> chosen = pickPerSlot(ctx);
         if (chosen.isEmpty() || tooCloseToOthers(ctx)) {
             return Optional.empty();
@@ -189,6 +195,11 @@ public final class SchemStructure extends Structure {
         int cx = ctx.chunkPos().getMiddleBlockX(), cz = ctx.chunkPos().getMiddleBlockZ();
         SchemFile main = SchemLibrary.get(chosen.get(0).schem()).orElse(null);
         if (main == null) {
+            return Optional.empty();
+        }
+        // au-dessus du vide il n'y a pas de surface : sans ce refus la pièce tomberait au bas du monde
+        if (!"fixed".equals(height.type()) && footprintHeights(ctx, main, cx, cz, rot, mir)[0]
+                <= ctx.heightAccessor().getMinBuildHeight()) {
             return Optional.empty();
         }
         int groundY = switch (height.type()) {

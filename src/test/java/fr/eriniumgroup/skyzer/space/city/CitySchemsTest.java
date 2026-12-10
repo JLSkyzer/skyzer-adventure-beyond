@@ -14,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Les huit structures de la Cité, lues dans {@code art/modeles/cite} tant qu'elles ne sont pas validées. */
+/** Les huit structures de la Cité livrées dans le jar. */
 class CitySchemsTest {
 
     private static final List<String> QUARTERS = List.of("palace", "market", "workshop", "observatory", "gardens");
@@ -22,8 +22,7 @@ class CitySchemsTest {
 
     private static SchemFile read(String name) throws IOException {
         Path file = Path.of(System.getProperty("skyzer.mainResources", "src/main/resources"))
-                .toAbsolutePath().getParent().getParent().getParent()
-                .resolve("art/modeles/cite/schem/city/" + name + ".schem");
+                .resolve("assets/skyzer_beyond/schem/city/" + name + ".schem");
         try (InputStream in = Files.newInputStream(file)) {
             return SchemReader.read(in);
         }
@@ -67,6 +66,31 @@ class CitySchemsTest {
         assertTrue(palace.markers().stream().anyMatch(m -> m.data().getString("kind").equals("sanctum")));
         assertTrue(read("workshop").markers().stream().filter(m -> m.data().getString("kind").equals("wave")).count() >= 6);
         assertTrue(read("gardens").markers().stream().anyMatch(m -> m.data().getString("kind").equals("warden")));
+    }
+
+    @Test
+    void lesJardinsOntDuReliefMaisUneAreneEtDesAlleesPlates() throws IOException {
+        SchemFile f = read("gardens");
+        int ox = -f.offset().getX();
+        int oy = -f.offset().getY();
+        int oz = -f.offset().getZ();
+        // arène de la Gardienne et allées d'arrivée : rien de plein à hauteur de pas, hors décor
+        for (int x = -34; x <= 34; x++) {
+            for (int z = -34; z <= 34; z++) {
+                if (Math.hypot(x, z) <= 13 || Math.abs(x) <= 2 && Math.abs(z) <= 20) {
+                    String at = f.stateStringAt(x + ox, 1 + oy, z + oz);
+                    assertTrue(!at.equals("minecraft:snow_block"), "relief en " + x + " " + z);
+                }
+            }
+        }
+        long buttes = 0;
+        for (int x = 0; x < f.width(); x++) {
+            for (int z = 0; z < f.length(); z++) {
+                buttes += f.stateStringAt(x, 2 + oy, z).equals("minecraft:snow_block") ? 1 : 0;
+            }
+        }
+        assertTrue(buttes > 200, "buttes de deux blocs et plus : " + buttes);
+        assertTrue(f.height() >= 22, "grands arbres : " + f.height());
     }
 
     @Test

@@ -1449,7 +1449,7 @@
       "chips": [
         "Pas encore activée"
       ],
-      "lead": "La destination de fin de partie : des îles flottantes autour du Palais, quatre quartiers à rallumer et l’Écho de la Rupture. Le code est livré, coupé par défaut, et n’a pas été essayé en jeu ; les structures et les visuels sont en attente de validation.",
+      "lead": "La destination de fin de partie : des îles flottantes autour du Palais, quatre quartiers à rallumer et l’Écho de la Rupture. Le code est livré, coupé par défaut, et n’a pas été essayé en jeu ; les visuels et les structures validés sont dans le mod.",
       "blocks": [
         {
           "k": "h2",
@@ -1547,7 +1547,7 @@
           ]
         }
       ],
-      "staff": "Activation : config/skyzer_beyond-world.toml, space.enabled et city.enabled (false par défaut, redémarrer). Commandes /skz city … (nœud skyzer_beyond.command.skz.city). Récompenses et énigmes : config/skyzer_beyond/city/ (notice LISEZMOI.txt). Réglages : section [city] du fichier serveur. Les structures ne sont pas encore dans le jar : sans elles les quartiers ne sont pas posés et le journal le dit ; ils le seront au démarrage suivant leur ajout (ou en copiant les .schem dans config/skyzer_beyond/schem/city/). Une fois posé, un quartier n’est jamais reposé."
+      "staff": "Activation : config/skyzer_beyond-world.toml, space.enabled et city.enabled (false par défaut, redémarrer). Commandes /skz city … (nœud skyzer_beyond.command.skz.city). Récompenses et énigmes : config/skyzer_beyond/city/ (notice LISEZMOI.md). Réglages : section [city] du fichier serveur. Les structures sont dans le jar ; un .schem de même nom dans config/skyzer_beyond/schem/city/ les remplace. Une fois posé, un quartier n’est jamais reposé."
     },
     {
       "id": "journal-actions",

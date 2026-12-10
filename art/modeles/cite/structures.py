@@ -38,6 +38,21 @@ TONNEAU = V + "barrel[facing=up,open=false]"
 LAINE_AUBE, LAINE_BLANCHE = V + "orange_wool", V + "white_wool"
 LAINE_CIEL, LAINE_VIOLETTE = V + "cyan_wool", V + "purple_wool"
 CUIVRE, CUIVRE_LISSE = V + "waxed_cut_copper", V + "waxed_copper_block"
+# accents des maisons et des ruines : pierre claire (chaînages), bois brun (charpente), cuivre bleu-vert (toits)
+CALCITE = V + "calcite"
+TOIT = V + "waxed_oxidized_cut_copper"
+
+
+def poutre(axe):
+    return f"{V}stripped_spruce_log[axis={axe}]"
+
+
+def toit_escalier(facing, half="bottom"):
+    return f"{TOIT}_stairs[facing={facing},half={half},shape=straight,waterlogged=false]"
+
+
+def toit_dalle(haut=False):
+    return f"{TOIT}_slab[type={'top' if haut else 'bottom'},waterlogged=false]"
 
 
 def bois_dalle(haut=False):
@@ -186,7 +201,8 @@ class Chantier:
     def raccorder(self):
         """Raccords des murets, des vitres et des barreaux (le lecteur de schéma pose les états tels quels)."""
         lies = {MUR, VITRE, BARREAUX}
-        pleins = {STONE, POLI, BRIQUE, FENDUE, SCULPTE, GIVRE, VERRE, NEIGE, GLACE, GLACE_BLEUE, LAMPE.split("[")[0]}
+        pleins = {STONE, POLI, BRIQUE, FENDUE, SCULPTE, GIVRE, VERRE, NEIGE, GLACE, GLACE_BLEUE, LAMPE.split("[")[0],
+                  CALCITE, TOIT, base(poutre("x"))}
         for (x, y, z), s in list(self.blocks.items()):
             bid = base(s)
             if bid not in lies:
@@ -489,6 +505,7 @@ def _facade(c, cote, longueur, recul, h):
                 "west": (-recul + v, -u), "east": (recul - v, u)}[cote]
         c.set(x, y, z, s)
 
+    axe = "x" if cote in ("north", "south") else "z"
     for u in range(-longueur, longueur + 1):
         if abs(u) <= 4:
             continue
@@ -498,10 +515,16 @@ def _facade(c, cote, longueur, recul, h):
             s = POLI if pilier else BRIQUE
             if y > 5 and abs(u) % 5 in (2, 3) and 7 <= y <= 8:
                 s = VITRE
+            elif y == haut:
+                s = poutre(axe)
+            elif y == 6 and abs(u) % 5 in (2, 3):
+                s = CALCITE
             p(u, 0, y, s)
         if pilier:
-            for y in range(1, 5):
+            p(u, 2, 1, CALCITE)
+            for y in range(2, 4):
                 p(u, 2, y, MUR)
+            p(u, 2, 4, CALCITE)
             p(u, 2, 5, SCULPTE)
         else:
             if abs(u) % 5 in (1, 4):
@@ -512,8 +535,7 @@ def _facade(c, cote, longueur, recul, h):
             p(u, v, 5, dalle(True) if v == 1 else BRIQUE)
         # toit à une pente derrière la façade, et mur du fond
         for v in range(0, 5):
-            p(u, 1 - v, haut + 1 + min(v, 4 - v), dalle(v % 2 == 0) if v else escalier(
-                {"north": "north", "south": "south", "west": "west", "east": "east"}[cote]))
+            p(u, 1 - v, haut + 1 + min(v, 4 - v), toit_dalle(v % 2 == 0) if v else toit_escalier(cote))
         if abs(u) % 7 == 3:
             p(u, -2, haut + 4, MUR)
             p(u, -2, haut + 3, BRIQUE)
@@ -774,40 +796,97 @@ def observatoire():
 
 # ------------------------------------------------------------------ Jardins
 
-def _arbre(c, x, z, h):
-    """Arbre figé : tronc noueux, trois branches, couronne de givre et de verre."""
-    c.box(x, 1, z, x, h, z, BRIQUE)
+def _arbre(c, x, z, h, y0=0):
+    """Grand arbre de verre figé : fût à contreforts, deux étages de branches, couronne de givre et de verre."""
+    c.box(x, y0 + 1, z, x, y0 + h, z, BRIQUE)
     for f, (dx, dz) in DIRS.items():
-        c.set(x + dx, 1, z + dz, escalier(_oppose(f)))
-    bouts = [(x, h, z)]
-    for k in range(4):
-        a = k / 4 * math.tau + c.rng.random()
-        y = h - 3 + int(c.rng.integers(0, 3))
-        for j in range(1, 4):
-            px, pz = x + int(round(math.cos(a) * j)), z + int(round(math.sin(a) * j))
-            c.set(px, y + j // 2, pz, MUR)
-        bouts.append((px, y + 2, pz))
+        c.set(x + dx, y0 + 1, z + dz, BRIQUE)
+        c.set(x + dx, y0 + 2, z + dz, MUR)
+        c.set(x + 2 * dx, y0 + 1, z + 2 * dz, escalier(_oppose(f)))
+    bouts = [(x, y0 + h + 1, z)]
+    for nombre, hauteur, portee in ((4, h - 7, 4), (5, h - 3, 3)):
+        depart = c.rng.random() * math.tau
+        for k in range(nombre):
+            a = depart + k / nombre * math.tau
+            y = y0 + hauteur + int(c.rng.integers(0, 2))
+            px, py, pz = x, y, z
+            for j in range(1, portee + 1):
+                px, py, pz = x + int(round(math.cos(a) * j)), y + j // 2, z + int(round(math.sin(a) * j))
+                c.set(px, py, pz, MUR)
+            bouts.append((px, py + 1, pz))
+            c.set(px, py - 1, pz, VITRE)                 # larme de verre sous la branche
     for bx, by, bz in bouts:
         for dx in range(-2, 3):
-            for dy in range(-1, 3):
+            for dy in range(-1, 4):
                 for dz in range(-2, 3):
-                    d = math.sqrt(dx * dx + dy * dy * 1.8 + dz * dz)
-                    if d <= 2.3 and c.libre(bx + dx, by + dy, bz + dz) and c.rng.random() < (.75 if d < 1.6 else .4):
+                    d = math.sqrt(dx * dx + dy * dy * 1.4 + dz * dz)
+                    if d <= 2.4 and c.libre(bx + dx, by + dy, bz + dz) and c.rng.random() < (.7 if d < 1.6 else .38):
                         c.set(bx + dx, by + dy, bz + dz, c.pave((VERRE, 5), (GIVRE, 2), (NEIGE, 1)))
+    c.set(x, y0 + h + 4, z, CRISTAL)
+    c.set(x, y0 + h + 3, z, VERRE)
+
+
+ARBRES = tuple((sx * 25, sz * 11, 14 + (sx + sz) % 3) for sx in (-1, 1) for sz in (-1, 1)) \
+    + tuple((sx * 23, sz * 23, 12 + (sx * sz) % 3) for sx in (-1, 1) for sz in (-1, 1))
+BASSINS = tuple((sx * 11, sz * 25) for sx in (-1, 1) for sz in (-1, 1))
+
+
+def _relief(c, R):
+    """Hauteur de neige par case : buttes sous les arbres et vallonnement, plat sur l'arène, les allées droites,
+    les bassins et la gloriette ; jamais plus d'une marche entre deux cases voisines."""
+    pas = 8
+    n = R + 1
+    grille = c.rng.random((2 * n // pas + 3, 2 * n // pas + 3))
+    h = {}
+    for x in range(-n, n + 1):
+        for z in range(-n, n + 1):
+            d = math.hypot(x, z)
+            plat = min([d - 15.5, abs(x) - 3, abs(z) - 3, R - d, math.hypot(x - 14, z + 14) - 6]
+                       + [math.hypot(x - bx, z - bz) - 5.5 for bx, bz in BASSINS])
+            if plat <= 0:
+                h[(x, z)] = 0
+                continue
+            u, v = (x + n) / pas, (z + n) / pas
+            i, k = int(u), int(v)
+            a, b = u - i, v - k
+            bruit = (grille[i, k] * (1 - a) + grille[i + 1, k] * a) * (1 - b) \
+                + (grille[i, k + 1] * (1 - a) + grille[i + 1, k + 1] * a) * b
+            butte = max(4.6 - math.hypot(x - tx, z - tz) * .55 for tx, tz, _ in ARBRES)
+            haut = max(bruit * 7 - 1.5, butte)
+            h[(x, z)] = max(0, min(5, int(round(haut)), int(plat + .5)))
+    change = True
+    while change:
+        change = False
+        for (x, z), v in h.items():
+            plafond = min(h.get((x + dx, z + dz), 0) for dx, dz in DIRS.values()) + 1
+            if v > plafond:
+                h[(x, z)] = plafond
+                change = True
+    return h
 
 
 def jardins():
     c = Chantier(505)
     R = 35
+    c.degager(R, 24)
+    sol = _relief(c, R)
+    allee = set()
     for x in range(-R - 1, R + 2):
         for z in range(-R - 1, R + 2):
             d = math.hypot(x, z)
             if d > R + .35:
                 continue
             chemin = (abs(x) <= 2 or abs(z) <= 2) or abs(d - 17) < 1.6 or abs(d - 28) < 1.1
-            c.set(x, 0, z, (POLI if c.rng.random() > .12 else FENDUE) if chemin else NEIGE)
+            h = sol[(x, z)]
+            haut = (POLI if c.rng.random() > .12 else FENDUE) if chemin else NEIGE
+            if chemin:
+                allee.add((x, z))
+            elif h >= 3 and c.rng.random() < .12:
+                haut = c.pave((STONE, 2), (GLACE, 3))        # affleurements au sommet des buttes
+            c.set(x, h, z, haut)
+            for y in range(0, h):
+                c.set(x, y, z, NEIGE if y else STONE)
             c.set(x, -1, z, STONE)
-    c.degager(R, 14)
     # cercle d'épreuve (rayon 14)
     c.disque(0, 14, lambda: c.pave((NEIGE, 8), (POLI, 1)))
     c.disque(0, 14, SCULPTE, r0=13)
@@ -827,20 +906,22 @@ def jardins():
             x, z = int(round(math.cos(a) * r)), int(round(math.sin(a) * r))
             if abs(x) <= 3 or abs(z) <= 3:
                 continue
-            h = 1 + int(c.rng.random() * 2) + (r == 21)
-            c.box(x, 1, z, x, h, z, c.pave((GIVRE, 3), (VERRE, 1)))
-    # quatre bassins gelés et leurs fontaines
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            cx, cz = sx * 11, sz * 25
-            c.disque(0, 4, GIVRE, cx=cx, cz=cz)
-            c.disque(1, 5, dalle(), r0=4, cx=cx, cz=cz)
-            c.box(cx, 1, cz, cx, 3, cz, MUR)
-            c.set(cx, 4, cz, GIVRE)
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                c.set(cx + dx, 4, cz + dz, VITRE)
-            _arbre(c, sx * 25, sz * 11, 9 + (sx + sz) % 3)
-            _arbre(c, sx * 23, sz * 23, 7 + (sx * sz) % 3)
+            haut = 1 + int(c.rng.random() * 2) + (r == 21)
+            h = sol[(x, z)]
+            c.box(x, h + 1, z, x, h + haut, z, c.pave((GIVRE, 3), (VERRE, 1)))
+    # quatre bassins gelés, leurs fontaines à deux vasques, et les arbres de verre
+    for cx, cz in BASSINS:
+        c.disque(0, 4, GIVRE, cx=cx, cz=cz)
+        c.disque(1, 5, dalle(), r0=4, cx=cx, cz=cz)
+        c.box(cx, 1, cz, cx, 5, cz, MUR)
+        for y, bras in ((4, 2), (6, 1)):
+            c.set(cx, y, cz, GIVRE)
+            for dx, dz in DIRS.values():
+                for j in range(1, bras + 1):
+                    c.set(cx + dx * j, y, cz + dz * j, VITRE)
+        c.set(cx, 7, cz, CRISTAL)
+    for x, z, h in ARBRES:
+        _arbre(c, x, z, h, sol[(x, z)])
     # pergolas sur les quatre allées
     for f, (dx, dz) in DIRS.items():
         lx, lz = abs(dz), abs(dx)
@@ -870,25 +951,41 @@ def jardins():
     c.set(gx, 1, gz, LUTRIN)
     c.set(gx + 2, 1, gz, escalier("west"))
     c.set(gx - 2, 1, gz, TONNEAU)
-    # parterres
-    for _ in range(1100):
+    # parterres, puis amas de mémoire, posés sur le relief
+    for _ in range(1300):
         a, d = c.rng.random() * math.tau, c.rng.random() * R
         x, z = int(round(math.cos(a) * d)), int(round(math.sin(a) * d))
-        if base(c.get(x, 0, z) or AIR) == NEIGE and c.libre(x, 1, z) and (d > 9 or c.rng.random() < .15):
-            c.set(x, 1, z, c.pave((HERBE, 9), (FOUGERE, 4), (FLEUR, 2)))
-    c.cristaux(18, 33, r0=15)
+        h = sol[(x, z)]
+        if base(c.get(x, h, z) or AIR) == NEIGE and c.libre(x, h + 1, z) and (d > 9 or c.rng.random() < .15):
+            c.set(x, h + 1, z, c.pave((HERBE, 9), (FOUGERE, 4), (FLEUR, 2)))
+    poses = 0
+    while poses < 26:
+        a, d = c.rng.random() * math.tau, 15 + c.rng.random() * 18
+        x, z = int(round(math.cos(a) * d)), int(round(math.sin(a) * d))
+        h = sol[(x, z)]
+        if (x, z) not in allee and c.libre(x, h + 1, z) and base(c.get(x, h, z) or AIR) in (NEIGE, STONE, GLACE):
+            c.set(x, h + 1, z, CRISTAL)
+            poses += 1
     c.raccorder()
     return c
 
 
 # ------------------------------------------------------------------ ruines
 
+def _chainage(c, x, z, h):
+    """Chaînage d'angle : une assise claire sur deux."""
+    for y in range(1, h + 1, 2):
+        if not c.libre(x, y, z):
+            c.set(x, y, z, CALCITE)
+
+
 def _debris(c, rx, rz, n):
     for _ in range(n):
         x, z = int(c.rng.integers(-rx, rx + 1)), int(c.rng.integers(-rz, rz + 1))
         for y in range(1, 3):
             if c.libre(x, y, z) and not c.libre(x, y - 1, z):
-                c.set(x, y, z, c.pave((BRIQUE, 3), (FENDUE, 3), (dalle(), 3), (escalier("east"), 1), (neige(2), 4)))
+                c.set(x, y, z, c.pave((BRIQUE, 3), (FENDUE, 3), (dalle(), 2), (toit_dalle(), 2), (toit_escalier("east"), 1),
+                                      (CALCITE, 1), (neige(2), 4)))
                 break
 
 
@@ -917,20 +1014,29 @@ def petite_ruine_a():
             for y in range(1, h + 1):
                 s = POLI if abs(x) == 5 and abs(z) == 4 else FENDUE if c.rng.random() < .2 else BRIQUE
                 c.set(x, y, z, s)
+    for x in (-5, 5):
+        for z in (-4, 4):
+            _chainage(c, x, z, 7)
     c.vide(-1, 1, 4, 0, 3, 4)
     c.set(-1, 3, 4, escalier("west", "top"))
+    for x in (-2, 1):                              # montants et linteau de la porte
+        c.box(x, 1, 4, x, 3, 4, poutre("y"))
+    c.box(-2, 4, 4, 1, 4, 4, poutre("x"))
+    c.box(-4, 4, -2, 0, 4, -2, poutre("x"))        # poutres restées en l'air
+    c.box(-4, 3, 1, -2, 3, 1, poutre("x"))
     c.vide(-5, 2, -2, -5, 3, 0)
     c.set(-5, 2, -1, VITRE)
     # cheminée
     c.box(-4, 1, -3, -2, 3, -3, STONE)
     c.set(-3, 1, -3, GIVRE)
     c.box(-3, 4, -3, -3, 8, -3, BRIQUE)
+    c.set(-3, 8, -3, CALCITE)
     c.set(-3, 9, -3, MUR)
     # toit en pente tombé à l'est
     for i in range(6):
         for z in range(-2, 3):
             if c.rng.random() < .8:
-                c.set(4 - i, max(1, 4 - i), z, dalle(i % 2 == 0))
+                c.set(4 - i, max(1, 4 - i), z, toit_dalle(i % 2 == 0))
     c.set(-3, 1, 2, TONNEAU)
     c.set(-2, 1, 2, BIBLIO)
     c.set(0, 1, -2, CRISTAL)
@@ -957,10 +1063,16 @@ def petite_ruine_b():
                 a = math.atan2(z, x)
                 limite = 12 - max(0, math.cos(a - .7)) * 10 + c.rng.random() * 1.5
                 if y <= limite:
-                    c.set(x, y, z, SCULPTE if y == 6 else FENDUE if c.rng.random() < .15 else BRIQUE)
+                    angle = abs(abs(x) - abs(z)) <= 1 and min(abs(x), abs(z)) >= 3
+                    c.set(x, y, z, SCULPTE if y == 6 else CALCITE if angle and y % 2 else
+                          FENDUE if c.rng.random() < .15 else BRIQUE)
+                    if y == 11:
+                        c.set(x, y, z, TOIT)       # reste de la couronne de cuivre
     c.vide(-1, 1, 4, 1, 3, 5)
     for x in (-1, 0, 1):
         c.set(x, 4, 5, SCULPTE)
+    for x in (-2, 2):
+        c.box(x, 1, 5, x, 3, 5, poutre("y"))
     for x, z in ((-5, 0), (0, -5)):
         for y in (3, 4, 8, 9):
             c.set(x, y, z, VITRE)
@@ -972,7 +1084,8 @@ def petite_ruine_b():
     for x in range(-4, 1):
         for z in range(-4, 2):
             if math.hypot(x, z) <= 4 and (x, z) != (0, 0) and x + z < -1 and c.rng.random() < .85:
-                c.set(x, 8, z, dalle(True))
+                c.set(x, 8, z, bois_dalle(True))
+    c.box(-4, 7, -1, -1, 7, -1, poutre("x"))
     c.set(-3, 9, -2, LAMPE)
     c.set(-2, 9, -3, BIBLIO)
     c.coffre(-3, 0, "east")
@@ -1002,6 +1115,22 @@ def maison_figee():
     for z in (-2, -1, 1, 2):
         for x in (-6, 6):
             c.box(x, 2, z, x, 3, z, VITRE)
+    # chaînages clairs, sablière, linteaux et appuis de fenêtres
+    for x in (-6, 6):
+        for z in (-5, 5):
+            _chainage(c, x, z, 5)
+    for z in (-5, 5):
+        c.box(-5, 5, z, 5, 5, z, poutre("x"))
+        for x in (-4, -3, 3, 4):
+            c.set(x, 4, z, poutre("x"))
+            c.set(x, 1, z, CALCITE)
+        for x in (-1, 2):
+            c.box(x, 1, z, x, 4, z, poutre("y"))
+    for x in (-6, 6):
+        c.box(x, 5, -4, x, 5, 4, poutre("z"))
+        for z in (-2, -1, 1, 2):
+            c.set(x, 4, z, poutre("z"))
+            c.set(x, 1, z, CALCITE)
     c.vide(0, 1, 5, 1, 3, 5)
     for x in (0, 1):
         c.set(x, 4, 5, SCULPTE)
@@ -1011,19 +1140,23 @@ def maison_figee():
     # toit à deux pentes et pignons
     for k in range(6):
         for x in range(-7, 8):
-            c.set(x, 6 + k, -6 + k, escalier("south"))
-            c.set(x, 6 + k, 6 - k, escalier("north"))
+            c.set(x, 6 + k, -6 + k, toit_escalier("south"))
+            c.set(x, 6 + k, 6 - k, toit_escalier("north"))
         for z in range(-5 + k, 6 - k):
             for x in (-6, 6):
                 c.set(x, 6 + k, z, VERRE if (z, k) in ((0, 1), (0, 2)) else BRIQUE)
             for x in range(-5, 6):
                 c.set(x, 6 + k, z, AIR) if abs(z) < 5 - k else None
     for x in range(-7, 8):
-        c.set(x, 12, 0, dalle())
-        c.set(x, 11, 0, dalle(True))
+        c.set(x, 12, 0, toit_dalle())
+        c.set(x, 11, 0, toit_dalle(True))
+    for x in (-6, 6):                             # colombage des pignons
+        c.box(x, 6, 0, x, 10, 0, poutre("y"))
+        c.box(x, 8, -2, x, 8, 2, poutre("z"))
     c.box(-4, 1, -4, -2, 1, -4, STONE)
     c.set(-3, 1, -4, GIVRE)
     c.box(-3, 2, -4, -3, 13, -4, BRIQUE)
+    c.set(-3, 13, -4, CALCITE)
     c.set(-3, 14, -4, MUR)
     # la table et les deux chaises
     for x in range(-3, 3):

@@ -10,6 +10,8 @@ import fr.eriniumgroup.skyzer.world.WorldFlags;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -62,5 +64,19 @@ public final class SpaceEquipmentGameTests {
         h.assertTrue(refused, "de la terre acceptée dans la case du masque");
         h.assertTrue(inEquipment == 1 && inInventory == 0, "masque : " + inEquipment + " équipé, " + inInventory + " en sac");
         h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m16Texture")
+    public static void laFusionGardeSaTextureDArmure(GameTestHelper h) {
+        // Ad Astra impose sa texture à sa classe de combinaison : la nôtre doit passer avant
+        String body = texture(SpaceContent.FUSION_CHEST.get(), EquipmentSlot.CHEST);
+        String legs = texture(SpaceContent.FUSION_LEGS.get(), EquipmentSlot.LEGS);
+        h.assertTrue("skyzer_beyond:textures/models/armor/fusion_suit_layer_1.png".equals(body), "plastron : " + body);
+        h.assertTrue("skyzer_beyond:textures/models/armor/fusion_suit_layer_2.png".equals(legs), "jambières : " + legs);
+        h.succeed();
+    }
+
+    private static String texture(Item item, EquipmentSlot slot) {
+        return item.getArmorTexture(new ItemStack(item), null, slot, null);
     }
 }

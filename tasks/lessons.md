@@ -104,3 +104,5 @@ stop
 [2026-12-10] | relancer un générateur de visuels provisoires a réécrit des modèles de blocs retouchés à la main depuis | un générateur écrasait sans regarder ce qui existait | un générateur de remplacement temporaire n'écrit que les fichiers absents ; après tout lancement, lire `git status`.
 [2026-12-10] | M16 : sous-classer `Rocket` d’Ad Astra ne compile pas | `Vehicle.getParts()` heurte `IForgeEntity.getParts()` sous `javac` | une fabrique qui rend une `Rocket` d’Ad Astra (`SkyzerRocket.create`), le propre se fait par type d’entité et mixins.
 [2026-12-10] | script d’art : `modeles.VIOLET` introuvable | `commun.py` met le dossier m14 en tête de `sys.path`, son `modeles.py` masque un module local du même nom | donner aux modules d’art un nom propre au lot (`formes.py`).
+
+- 2026-12-10 | Mod impossible à compiler après M16 | agent vérifié au javac seul : pas de processeur Mixin, donc `remap = false` manquant non vu | après tout mixin ajouté ou touché, la preuve de compilation est `gradlew compileJava`, jamais javac direct.

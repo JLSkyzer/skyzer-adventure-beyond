@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Avec un parachute, on peut quitter l'atterrisseur en plein vol. */
-@Mixin(Lander.class)
+@Mixin(value = Lander.class, remap = false)   // méthode propre à Ad Astra, sans correspondance Minecraft
 public abstract class LanderMixin {
 
     @ModifyReturnValue(method = "isSafeToDismount", at = @At("RETURN"))

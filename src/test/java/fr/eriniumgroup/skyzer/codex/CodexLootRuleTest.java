@@ -1,0 +1,44 @@
+package fr.eriniumgroup.skyzer.codex;
+
+import fr.eriniumgroup.skyzer.codex.loot.CodexLootConfig;
+import fr.eriniumgroup.skyzer.codex.loot.CodexLootRule;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class CodexLootRuleTest {
+
+    private static CodexLootRule rule(String table, boolean onlyChests) {
+        return new CodexLootRule(List.of(table), List.of(), onlyChests, 1.0, Map.of("a", 1));
+    }
+
+    @Test
+    void blocExcluParOnlyChests() {
+        assertFalse(rule("minecraft:**", true).matchesTable(new ResourceLocation("minecraft:blocks/stone")));
+        assertTrue(rule("minecraft:**", false).matchesTable(new ResourceLocation("minecraft:blocks/stone")));
+        assertTrue(rule("minecraft:**", true).matchesTable(new ResourceLocation("minecraft:chests/igloo_chest")));
+    }
+
+    @Test
+    void reglesParDefautValides() {
+        List<CodexLootRule> rules = CodexLootConfig.shipped();
+        assertEquals(1, rules.size());
+        assertEquals(0.08, rules.get(0).chance());
+        assertTrue(rules.get(0).matchesTable(new ResourceLocation("skyzer_beyond:chests/ruins/seve/small")));
+    }
+
+    @Test
+    void fichierFautifRefuse() {
+        assertThrows(RuntimeException.class, () -> CodexLootConfig.parse("{\"rules\":[{\"tables\":[\"a:b\"],"
+                + "\"chance\":2,\"collections\":{\"a\":1}}]}"));
+        assertThrows(RuntimeException.class, () -> CodexLootConfig.parse("{\"rules\":[{\"chance\":1,"
+                + "\"collections\":{\"a\":1}}]}"));
+    }
+}

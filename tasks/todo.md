@@ -322,3 +322,9 @@ Rien d'essayé en jeu** (ni serveur, ni client).
   `ironwood_gour_plateau`, spacing 4, rendait toujours vrai), repli à la vitre des deux terminaux, rumeur qui écarte les
   Ruines absentes des chunks générés, provocateur ciblable à 32 blocs, porte et socle de joueur rendus. GameTests du
   plan écrits (`WorldGameTests`, `rumeurNommeUneRuine`), toujours jamais lancés.
+
+## Fin de lot M9, M10, M13 (2026-12-10, midi)
+- Film `videos/lot5.mp4` envoyé (M9, M10, avatar et cadre) : relu. Corrigés en route : le dernier plan du Codex détruisait ce qu'il donnait ; notification coupée ; « 1 jours ».
+- M13 : codé, relu (BLOCK), cinq défauts corrigés. Génération des Ruines et géodes coupée : attend la validation des aperçus 3D et des visuels (aperçus à régénérer, `structures/ruines/apercus` absent).
+- M13 non fait : essai Lootr, vérification en jeu, mesures, aucun film.
+- À signaler à Killian : une Sentinelle ignore désormais les dégâts d'un joueur à plus de 32 blocs de son poste.

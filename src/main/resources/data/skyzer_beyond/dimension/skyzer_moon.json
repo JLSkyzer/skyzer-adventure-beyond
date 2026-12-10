@@ -1,0 +1,10 @@
+{
+  "type": "skyzer_beyond:skyzer_moon",
+  "generator": {
+    "type": "skyzer_beyond:lunar",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "skyzer_beyond:skyzer_moon"
+    }
+  }
+}

@@ -37,6 +37,9 @@ class HybridPlacementTest {
             {fr.eriniumgroup.skyzer.mail.relay.MailMenu.PANEL_WIDTH,
                     fr.eriniumgroup.skyzer.mail.relay.MailMenu.PANEL_HEIGHT,
                     fr.eriniumgroup.skyzer.mail.relay.MailMenu.SIDE_WIDTH},
+            {fr.eriniumgroup.skyzer.space.equipment.SpaceEquipmentMenu.PANEL_WIDTH,
+                    fr.eriniumgroup.skyzer.space.equipment.SpaceEquipmentMenu.PANEL_HEIGHT,
+                    fr.eriniumgroup.skyzer.space.equipment.SpaceEquipmentMenu.SIDE_WIDTH},
             {fr.eriniumgroup.skyzer.fusion.FusionMenu.PANEL_WIDTH, fr.eriniumgroup.skyzer.fusion.FusionMenu.PANEL_HEIGHT,
                     fr.eriniumgroup.skyzer.fusion.FusionMenu.SIDE_WIDTH},
     };

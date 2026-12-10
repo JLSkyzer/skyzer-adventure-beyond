@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/space_equipment/space_equipment.css">
+</head>
+<body>
+<div class="kit-frame" id="panel">
+  <h1 class="kit-title" data-i18n="space.equipment.title"></h1>
+  <div class="cap" data-at="119,24,52,10" data-font="8" data-i18n="space.equipment.tanks"></div>
+  <div class="cap" data-at="79,63,90,9" data-font="8" data-i18n="space.equipment.modules"></div>
+  <div id="air" data-at="64,40,106,20" data-font="8"></div>
+  <div class="cap" data-at="8,97,90,9" data-font="8" data-i18n="space.equipment.inventory"></div>
+</div>
+<div class="kit-frame" id="side" data-kit="side">
+  <div id="missing"></div>
+  <div class="gauge"><div class="head"><span data-i18n="space.equipment.tank_a"></span><span id="numA"></span></div><div class="bar"><div id="barA"></div></div></div>
+  <div class="gauge"><div class="head"><span data-i18n="space.equipment.tank_b"></span><span id="numB"></span></div><div class="bar"><div id="barB"></div></div></div>
+  <div id="info"></div>
+  <button class="kit-btn" id="look"></button>
+  <div id="help"><p data-i18n="space.equipment.help.suit"></p><p data-i18n="space.equipment.help.fill"></p><p data-i18n="space.equipment.help.move"></p></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/space_equipment/space_equipment.js"></script>
+</body>
+</html>

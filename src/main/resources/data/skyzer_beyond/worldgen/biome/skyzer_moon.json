@@ -1,0 +1,60 @@
+{
+  "has_precipitation": false,
+  "temperature": -1.5,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 263183,
+    "fog_color": 526378,
+    "water_color": 3820154,
+    "water_fog_color": 526378,
+    "grass_color": 7107720,
+    "foliage_color": 7107720
+  },
+  "spawners": {
+    "creature": [
+      {
+        "type": "skyzer_beyond:regolith_grazer",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "skyzer_beyond:crater_skimmer",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "monster": [
+      {
+        "type": "skyzer_beyond:umbral_stalker",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "ambient": [],
+    "axolotls": [],
+    "misc": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "skyzer_beyond:ore_lunar_fusionite"
+    ],
+    [],
+    [],
+    [],
+    []
+  ]
+}

@@ -34,6 +34,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.world.fauna.FaunaConfig.define(b);
         fr.eriniumgroup.skyzer.world.mount.MountConfig.define(b);
         fr.eriniumgroup.skyzer.world.miniboss.MiniBossConfig.define(b);
+        fr.eriniumgroup.skyzer.space.SpaceConfig.define(b);
         SPEC = b.build();
     }
 

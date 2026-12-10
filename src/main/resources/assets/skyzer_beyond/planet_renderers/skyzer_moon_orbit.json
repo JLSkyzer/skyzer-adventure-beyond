@@ -1,0 +1,65 @@
+{
+  "custom_clouds": true,
+  "custom_sky": true,
+  "custom_weather": false,
+  "dimension": "skyzer_beyond:skyzer_moon_orbit",
+  "has_fog": true,
+  "has_thick_fog": false,
+  "render_in_rain": true,
+  "sky_renderables": [
+    {
+      "back_light_color": -17798,
+      "back_light_scale": 27,
+      "blend": false,
+      "global_rotation": [
+        0,
+        0,
+        0
+      ],
+      "local_rotation": [
+        0,
+        0,
+        0
+      ],
+      "movement_type": "TIME_OF_DAY",
+      "scale": 9,
+      "texture": "skyzer_beyond:textures/environment/skyzer_sun.png"
+    },
+    {
+      "back_light_color": -1,
+      "back_light_scale": 160,
+      "blend": false,
+      "global_rotation": [
+        180,
+        0,
+        0
+      ],
+      "local_rotation": [
+        0,
+        0,
+        0
+      ],
+      "movement_type": "STATIC",
+      "scale": 80,
+      "texture": "skyzer_beyond:textures/environment/skyzer_moon.png"
+    }
+  ],
+  "star_brightness": 0.6,
+  "star_colors": [
+    {
+      "data": -1,
+      "weight": 10
+    },
+    {
+      "data": -4268801,
+      "weight": 3
+    },
+    {
+      "data": -18534,
+      "weight": 2
+    }
+  ],
+  "stars": 13000,
+  "sunrise_angle": 0,
+  "sunrise_color": -14090270
+}

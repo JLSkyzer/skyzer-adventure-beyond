@@ -1,0 +1,17 @@
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { position: absolute; left: 0; top: 0; right: 0; margin: 0; box-sizing: border-box; height: 16px; padding: 3px 8px 0; line-height: 11px; font-size: 9px; letter-spacing: .08em; white-space: nowrap; }
+.cap { position: absolute; color: var(--text); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; }
+#air { position: absolute; text-align: center; line-height: 1.15; overflow: hidden; }
+#air.ok { color: var(--seve-light); }
+#air.err { color: var(--error); }
+#side { position: absolute; width: 140px; background: #0d1117; border: 1px solid #2c3850; padding: 7px 9px 8px; font-size: 9px; line-height: 1.25; }
+#missing .h { color: var(--gold-light); text-transform: uppercase; letter-spacing: .08em; }
+#missing .row { color: var(--error); }
+.gauge { margin-top: 4px; }
+.gauge .head { display: flex; justify-content: space-between; gap: 4px; color: var(--text); white-space: nowrap; }
+.bar { height: 5px; border: 1px solid var(--border); margin-top: 1px; }
+.bar div { height: 100%; width: 0; background: #3ee6c4; }
+#info { margin-top: 5px; color: var(--text); }
+#side .kit-btn { padding: 3px 6px; font-size: 9px; margin-top: 5px; width: 100%; }
+#help { border-top: 1px solid var(--border); margin-top: 5px; max-height: 56px; overflow: hidden auto; color: var(--text); }
+#help p { margin: 4px 0 0; }

@@ -1,0 +1,29 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "space"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "SOS",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "ad_astra:steel_plate"
+    },
+    "O": {
+      "item": "ad_astra:oxygen_gear"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:oxygen_harness",
+    "count": 1
+  }
+}

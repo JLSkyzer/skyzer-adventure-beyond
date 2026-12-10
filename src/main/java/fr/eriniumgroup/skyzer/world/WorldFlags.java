@@ -16,6 +16,7 @@ public final class WorldFlags {
     public static final String GUARDIANS = "guardians";
     public static final String FUSION = "fusion";
     public static final String FAUNA = "fauna";
+    public static final String SPACE = "space";
 
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.BooleanValue GENERATE_RUINS;
@@ -23,6 +24,7 @@ public final class WorldFlags {
     public static final ForgeConfigSpec.BooleanValue AWAKEN_GUARDIANS;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FUSION;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FAUNA;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_SPACE;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -38,6 +40,9 @@ public final class WorldFlags {
         ENABLE_FAUNA = b.comment("Faune, monture, compagnon et mini-boss : apparitions, recettes et collection de Codex (en attente de validation en jeu).",
                         "Redémarrage nécessaire pour les apparitions naturelles.")
                 .define("fauna.enabled", false);
+        ENABLE_SPACE = b.comment("Espace (M16) : onglet Équipement spatial, combinaisons lues hors de l'armure, recettes, système Skyzer,",
+                        "faune lunaire et météores (en attente de validation des visuels et du jeu). Redémarrage nécessaire.")
+                .define("space.enabled", false);
         SPEC = b.build();
     }
 
@@ -52,6 +57,7 @@ public final class WorldFlags {
                 case GUARDIANS -> AWAKEN_GUARDIANS.get();
                 case FUSION -> ENABLE_FUSION.get();
                 case FAUNA -> ENABLE_FAUNA.get();
+                case SPACE -> ENABLE_SPACE.get();
                 default -> false;
             };
         } catch (IllegalStateException e) {

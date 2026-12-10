@@ -18,6 +18,12 @@
     "skyzer_beyond:fusion_mana_port",
     "skyzer_beyond:fusion_energy_port",
     "skyzer_beyond:fusion_item_port",
-    "skyzer_beyond:fusion_kinetic_port"
+    "skyzer_beyond:fusion_kinetic_port",
+    "skyzer_beyond:lunar_stone",
+    "skyzer_beyond:lunar_deepstone",
+    "skyzer_beyond:lunar_fusionite_ore",
+    "skyzer_beyond:fusionite_meteorite",
+    "skyzer_beyond:messenger_wreck",
+    "skyzer_beyond:messenger_wreck_debris"
   ]
 }

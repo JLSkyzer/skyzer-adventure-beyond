@@ -1,0 +1,26 @@
+{
+  "type": "skyzer_beyond:frozen_city",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:frozen_peaks",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:packed_ice",
+          "height": 60
+        },
+        {
+          "block": "minecraft:snow_block",
+          "height": 3
+        }
+      ]
+    }
+  }
+}

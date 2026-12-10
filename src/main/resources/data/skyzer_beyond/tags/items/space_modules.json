@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:parachute_module",
+    "skyzer_beyond:propulsor_module",
+    "skyzer_beyond:thermal_padding_module"
+  ]
+}

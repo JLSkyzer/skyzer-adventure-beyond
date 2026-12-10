@@ -1,0 +1,10 @@
+{
+  "dimension": "skyzer_beyond:skyzer_moon_orbit",
+  "gravity": 0,
+  "orbit": "skyzer_beyond:skyzer_moon_orbit",
+  "oxygen": false,
+  "solar_power": 36,
+  "solar_system": "skyzer_beyond:skyzer_system",
+  "temperature": -270,
+  "tier": 5
+}

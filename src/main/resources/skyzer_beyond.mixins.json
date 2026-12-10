@@ -12,10 +12,16 @@
     "RecipePlaceMixin",
     "ServerLoginPacketListenerImplMixin",
     "VanishTrackingMixin",
+    "FloatingAccessor",
+    "adastra.SpaceSuitItemMixin",
+    "adastra.LanderMixin",
+    "adastra.ModUtilsMixin",
     "zone.FireBlockMixin",
     "zone.FlowingFluidMixin"
   ],
   "client": [
+    "client.HumanoidArmorLayerMixin",
+    "client.OverlayScreenMixin"
   ],
   "server": [
   ],

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:messenger_cargo_upgrade_1",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:messenger_speed_upgrade_1",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:messenger_swarm_upgrade",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "skyzer_beyond:messenger_dimensional_jump_upgrade",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "space"
+    }
+  ],
+  "type": "ad_astra:space_station_recipe",
+  "dimension": "skyzer_beyond:frozen_city_orbit",
+  "ingredients": [
+    {
+      "count": 32,
+      "ingredient": {
+        "item": "skyzer_beyond:fusion_plating"
+      }
+    },
+    {
+      "count": 32,
+      "ingredient": {
+        "tag": "ad_astra:calorite_plates"
+      }
+    },
+    {
+      "count": 16,
+      "ingredient": {
+        "item": "skyzer_beyond:refined_fusionite"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "skyzer_beyond:stellar_alloy_ingot"
+      }
+    }
+  ],
+  "structure": "ad_astra:space_station"
+}

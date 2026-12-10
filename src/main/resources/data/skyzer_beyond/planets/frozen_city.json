@@ -1,0 +1,10 @@
+{
+  "dimension": "skyzer_beyond:frozen_city",
+  "gravity": 3.2,
+  "orbit": "skyzer_beyond:frozen_city_orbit",
+  "oxygen": false,
+  "solar_power": 6,
+  "solar_system": "skyzer_beyond:skyzer_system",
+  "temperature": -120,
+  "tier": 5
+}

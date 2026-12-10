@@ -3,6 +3,8 @@
   "values": [
     "skyzer_beyond:fusionite_ore",
     "skyzer_beyond:raw_fusionite_block",
-    "skyzer_beyond:fusionite_block"
+    "skyzer_beyond:fusionite_block",
+    "skyzer_beyond:lunar_fusionite_ore",
+    "skyzer_beyond:fusionite_meteorite"
   ]
 }

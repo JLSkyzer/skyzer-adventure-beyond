@@ -1,0 +1,32 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "space"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WIW",
+    "MDM",
+    "WIW"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "I": {
+      "item": "ad_astra:ice_shard"
+    },
+    "M": {
+      "item": "minecraft:magma_cream"
+    },
+    "D": {
+      "item": "ad_astra:desh_plate"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:thermal_padding_module",
+    "count": 1
+  }
+}

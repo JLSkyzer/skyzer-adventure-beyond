@@ -1,0 +1,57 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "space"
+    }
+  ],
+  "type": "ad_astra:nasa_workbench",
+  "ingredients": [
+    {
+      "item": "ad_astra:rocket_nose_cone"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "skyzer_beyond:fusion_plating"
+    },
+    {
+      "item": "ad_astra:rocket_fin"
+    },
+    {
+      "item": "skyzer_beyond:fusion_tank"
+    },
+    {
+      "item": "skyzer_beyond:fusion_tank"
+    },
+    {
+      "item": "ad_astra:rocket_fin"
+    },
+    {
+      "item": "ad_astra:rocket_fin"
+    },
+    {
+      "item": "skyzer_beyond:fusion_engine"
+    },
+    {
+      "item": "ad_astra:rocket_fin"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "skyzer_beyond:tier_5_rocket"
+  }
+}

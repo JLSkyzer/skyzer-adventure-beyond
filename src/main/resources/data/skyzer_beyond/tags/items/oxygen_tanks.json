@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:oxygen_tank",
+    "ad_astra:gas_tank",
+    "ad_astra:large_gas_tank"
+  ]
+}

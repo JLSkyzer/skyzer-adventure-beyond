@@ -36,3 +36,7 @@ captures/
 run-gametest-out.log
 
 run-*.log
+
+__pycache__/
+# Apercus des Ruines : embarquent les textures des mods du pack
+structures/ruines/apercus/

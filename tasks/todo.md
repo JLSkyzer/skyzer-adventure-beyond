@@ -44,11 +44,11 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 13. M10 Écrans hors jeu (film lot5). Reste : écran de chargement de démarrage en vrai, mesures, Tâche 16 (accord de Killian).
 - [x] 14. M11 Vigie (film lot4). Reste : AE2 en jeu, sans AE2, mesures.
 - [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
-- [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
-- [ ] 17. M15 Gardiens, Fusion, reliques : code et GameTests faits (508/508, relecture corrigée), rien vu en jeu.
+- [x] 16. M13 Ressources, Ruines, Sentinelles (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : génération en vrai relief.
+- [x] 17. M15 Gardiens, Fusion, reliques (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : difficulté réelle des combats.
 - [ ] 18. M14 Faune, montures, mini-boss : code, modèles et GameTests écrits (non lancés), rien vu en jeu, coupé (fauna.enabled).
 - [ ] 19. M16 Espace : code, données, visuels validés et 4 structures intégrés, JUnit et GameTests écrits, coupé (space.enabled) ; GameTests non lancés, rien vu en jeu.
-- [ ] 20. M17 Cité Figée : pas commencé.
+- [ ] 20. M17 Cité Figée : code et planches faits, planches validées (intégration en cours), rien vu en jeu, coupé (city.enabled).
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-10)

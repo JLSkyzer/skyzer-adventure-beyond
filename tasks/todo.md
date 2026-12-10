@@ -209,7 +209,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   écrans « contracts » et « plaque_ordre », blocs, commandes `/skz contracts report|rebuild`, wiki FR+EN).
 - ✔ `javac` de main, test et devcontent, et les 404 tests JUnit, passés sans Gradle (verrou tenu par un autre projet).
 - ✔ Pages rendues hors jeu à 320x240 avec un faux état (navigateur, pas MCEF) : boutons atteignables, liste défilante.
-- [ ] Gradle `compileJava compileTestJava compileDevcontentJava test` : à lancer dès que le verrou est libre.
+- ✔ Gradle `compileJava compileTestJava compileDevcontentJava test` : BUILD SUCCESSFUL, 404 tests, 0 échec.
 - [ ] `runGameTestServer` : `ContractsGameTests` et `GeneratorGameTests`, écrits et compilés, jamais lancés.
 - [ ] Tâches 19 et 20 (essais en jeu, mesures §17) : rien n'est fait, aucun chiffre mesuré. Relever la durée de la
       ligne `[Contrats] pools : … collecte … ms` (la collecte se fait sur le thread serveur).

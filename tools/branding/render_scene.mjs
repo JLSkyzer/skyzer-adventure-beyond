@@ -53,7 +53,7 @@ const manifest = {
   size: [2560, 1440],
   layers: layers.map(([id, anim], z) => ({ id, file: `${id}.png`, z, anim })),
   bar: { y: 0.86, width: 0.46, height: 0.006 },
-  quotes: { y: 0.92, intervalMillis: 7000 },
+  quotes: { y: 0.945, intervalMillis: 7000 },
 };
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 fs.writeFileSync(path.join(outDir, 'apercu.html'), `<!DOCTYPE html><meta charset="utf-8"><title>Aperçu de la scène</title>

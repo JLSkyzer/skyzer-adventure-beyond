@@ -308,7 +308,8 @@ final class Lot8Scenario implements FilmScenario {
         // l'atterrisseur laissé seul s'écrase et explose sur le joueur. La touche est rendue à chaque tick (un écran
         // qui se ferme la relâche).
         souple(s, "Descente en atterrisseur : espace maintenu pour freiner", mc -> {}, mc -> {
-            mc.options.keyJump.setDown(mc.player.getY() < 300);
+            // à -1,1 bloc/tick il faut ~60 blocs pour freiner, ensuite il descend à 1 bloc/s : freiner tard
+            mc.options.keyJump.setDown(mc.player.getY() < 140);
             var v = mc.player.getVehicle();
             return mc.player.getY() < 250 && (v == null ? mc.player.onGround() : v.onGround());
         }, 85_000, 3000, Lot8Scenario::vie);

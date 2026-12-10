@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.dev;
 
+import earth.terrarium.adastra.common.entities.vehicles.Lander;
 import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import earth.terrarium.adastra.common.registry.ModFluids;
 import earth.terrarium.botarium.common.fluid.base.FluidHolder;
@@ -178,6 +179,15 @@ final class Lot8Server {
     /** Secours si la fusée n'a pas mené le joueur sur la Lune. */
     private static void lune(ServerPlayer dev) {
         if (dev.level().dimension() == SkyzerDimensions.SKYZER_MOON) {
+            // un atterrisseur resté en l'air finirait par s'écraser et exploser sur le joueur
+            dev.serverLevel().getEntitiesOfClass(Lander.class, dev.getBoundingBox().inflate(700))
+                    .forEach(Entity::discard);
+            if (dev.getY() > 150) {
+                LOG.warn("[film] CONSTAT atterrisseur pas posé : joueur ramené au sol par le film");
+                int sol = dev.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, dev.getBlockX(), dev.getBlockZ());
+                dev.teleportTo(dev.getX(), sol, dev.getZ());
+                dev.fallDistance = 0;
+            }
             return;
         }
         LOG.warn("[film] CONSTAT la fusée n'a pas mené sur la Lune : téléportation du film");

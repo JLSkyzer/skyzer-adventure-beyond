@@ -1,0 +1,120 @@
+package fr.eriniumgroup.skyzer.contracts;
+
+import fr.eriniumgroup.skyzer.contracts.draw.ContractDrawer;
+import fr.eriniumgroup.skyzer.contracts.draw.DifficultyScale;
+import fr.eriniumgroup.skyzer.contracts.draw.DrawRequest;
+import fr.eriniumgroup.skyzer.contracts.gen.*;
+import fr.eriniumgroup.skyzer.contracts.model.*;
+import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
+import org.junit.jupiter.api.Test;
+
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class PoolBuilderTest {
+
+    private static final DifficultyConfig DIFF = difficulty("{\"rarity_depth_bonus\":{\"uncommon\":1,\"rare\":2,\"epic\":4},"
+            + "\"item_overrides\":{\"minecraft:diamond\":4}}");
+
+    private final ContractPools pools = PoolBuilder.build(FixtureLoader.snapshot(), FixtureLoader.filters(), DIFF);
+
+    private static DifficultyConfig difficulty(String json) {
+        return DifficultyConfig.parse(com.google.gson.JsonParser.parseString(json));
+    }
+
+    private PoolTarget item(String id) {
+        return pools.items().stream().filter(t -> t.id().equals(id)).findFirst()
+                .orElseThrow(() -> new AssertionError(id));
+    }
+
+    @Test
+    void rareteEtButinRendentDifficile() {
+        assertEquals(Difficulty.HARD, item("minecraft:heart_of_the_sea").difficulty());
+        assertEquals(2, DifficultyScale.quantity(DIFF, item("minecraft:heart_of_the_sea"), ContractType.DELIVERY,
+                ContractPeriod.DAILY));
+        assertEquals(4, item("skyzer_test:rare_gem").depth());
+        assertEquals(Difficulty.EASY, item("minecraft:iron_ingot").difficulty());
+    }
+
+    @Test
+    void quantites() {
+        PoolTarget ingot = item("minecraft:iron_ingot");
+        assertEquals(16, DifficultyScale.quantity(DIFF, ingot, ContractType.HARVEST, ContractPeriod.DAILY));
+        assertEquals(64, DifficultyScale.quantity(DIFF, ingot, ContractType.HARVEST, ContractPeriod.WEEKLY));
+        PoolTarget diamond = new PoolTarget(TargetKind.ITEM, "minecraft:diamond", 1, Difficulty.HARD, 5, false, "minecraft");
+        assertEquals(4, DifficultyScale.quantity(DIFF, diamond, ContractType.DELIVERY, ContractPeriod.DAILY));
+        assertEquals(1, DifficultyScale.quantity(DIFF, pools.bosses().get(0), ContractType.HUNT, ContractPeriod.WEEKLY));
+    }
+
+    @Test
+    void bonusDeRarete() {
+        DifficultyConfig c = difficulty("{\"rarity_depth_bonus\":{\"rare\":1}}");
+        assertEquals(3, DifficultyScale.effectiveDepth(c, 2, "rare", false));
+        assertEquals(2, DifficultyScale.effectiveDepth(c, 2, "inconnue", false));
+    }
+
+    @Test
+    void rapportEtExclusions() {
+        assertTrue(pools.report().lines().stream().anyMatch(l -> l.startsWith("minecraft:command_block FORBIDDEN_WORD")));
+        assertTrue(pools.items().stream().noneMatch(t -> t.id().contains("creative") || t.id().contains("orphan")
+                || t.id().equals("minecraft:knowledge_book")));
+    }
+
+    @Test
+    void actes() {
+        assertEquals(2, item("create:andesite_alloy").act());
+        assertEquals(1, item("minecraft:iron_ingot").act());
+        assertEquals(2, pools.dimensions().stream().filter(t -> t.id().equals("minecraft:the_nether")).findFirst()
+                .orElseThrow().act());
+    }
+
+    private static final Map<ContractType, Integer> ALL = Map.of(ContractType.HARVEST, 1, ContractType.DELIVERY, 1,
+            ContractType.HUNT, 1, ContractType.EXPLORE, 1);
+
+    private Optional<ContractDraft> draw(ContractPools from, ContractPeriod period, int act, Set<String> exclude,
+                                         double boss, long seed) {
+        return ContractDrawer.draw(from, DIFF, new DrawRequest(SkyzerOrder.ENGRENAGE, period, act, exclude, boss, ALL),
+                new Random(seed));
+    }
+
+    @Test
+    void respecteActeEtJamaisDeBossEnQuotidien() {
+        for (long seed = 0; seed < 300; seed++) {
+            ContractDraft d = draw(pools, ContractPeriod.DAILY, 1, Set.of(), 1.0, seed).orElseThrow();
+            assertTrue(d.act() <= 1, d.target());
+            assertFalse(d.boss());
+        }
+    }
+
+    @Test
+    void bossPossibleEnHebdo() {
+        boolean seen = false;
+        for (long seed = 0; seed < 300 && !seen; seed++) {
+            seen = draw(pools, ContractPeriod.WEEKLY, 3, Set.of(), 1.0, seed).orElseThrow().boss();
+        }
+        assertTrue(seen);
+    }
+
+    @Test
+    void exclutCiblesDejaTirees() {
+        Set<String> exclude = new HashSet<>();
+        Optional<ContractDraft> d;
+        int n = 0;
+        while ((d = draw(pools, ContractPeriod.DAILY, 3, exclude, 0, n)).isPresent() && n++ < 500) {
+            assertTrue(exclude.add(d.get().target()), d.get().target());
+        }
+        assertFalse(exclude.isEmpty());
+    }
+
+    @Test
+    void poolVideDonneRien() {
+        assertTrue(draw(ContractPools.EMPTY, ContractPeriod.DAILY, 3, Set.of(), 1.0, 1).isEmpty());
+    }
+
+    @Test
+    void deterministeAGraineEgale() {
+        assertEquals(draw(pools, ContractPeriod.WEEKLY, 3, Set.of(), 0.25, 42),
+                draw(pools, ContractPeriod.WEEKLY, 3, Set.of(), 0.25, 42));
+    }
+}

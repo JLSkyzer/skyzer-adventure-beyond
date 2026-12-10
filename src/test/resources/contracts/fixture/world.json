@@ -1,0 +1,95 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:forest"
+      ],
+      "structure_sets": {
+        "minecraft:villages": [
+          "minecraft:village_plains"
+        ]
+      },
+      "natural_blocks": [
+        "minecraft:iron_ore",
+        "minecraft:oak_log",
+        "minecraft:andesite"
+      ]
+    },
+    "minecraft:the_nether": {
+      "biomes": [
+        "minecraft:nether_wastes"
+      ],
+      "structure_sets": {
+        "minecraft:nether_complexes": [
+          "minecraft:fortress"
+        ]
+      },
+      "natural_blocks": [
+        "minecraft:soul_sand"
+      ]
+    },
+    "minecraft:the_end": {
+      "biomes": [
+        "minecraft:the_end"
+      ],
+      "structure_sets": {
+        "minecraft:end_cities": [
+          "minecraft:end_city"
+        ]
+      },
+      "natural_blocks": []
+    }
+  },
+  "biome_spawns": {
+    "minecraft:plains": [
+      "minecraft:zombie"
+    ]
+  },
+  "structure_spawns": {
+    "minecraft:fortress": [
+      "minecraft:blaze",
+      "minecraft:wither_skeleton"
+    ]
+  },
+  "entities": {
+    "minecraft:zombie": {
+      "category": "MONSTER",
+      "boss": false
+    },
+    "minecraft:blaze": {
+      "category": "MONSTER",
+      "boss": false
+    },
+    "minecraft:wither_skeleton": {
+      "category": "MONSTER",
+      "boss": false
+    },
+    "minecraft:wither": {
+      "category": "MONSTER",
+      "boss": true
+    },
+    "minecraft:ender_dragon": {
+      "category": "MONSTER",
+      "boss": true
+    },
+    "twilightforest:naga": {
+      "category": "MONSTER",
+      "boss": true
+    }
+  },
+  "trades": [],
+  "registered_biomes": [
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:nether_wastes",
+    "minecraft:the_end",
+    "biomesoplenty:unused_biome"
+  ],
+  "registered_structures": [
+    "minecraft:village_plains",
+    "minecraft:fortress",
+    "minecraft:end_city",
+    "skyzer_test:lost_tower"
+  ]
+}

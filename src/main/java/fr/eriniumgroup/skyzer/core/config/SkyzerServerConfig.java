@@ -21,6 +21,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.spawn.SpawnConfig.define(b);
         fr.eriniumgroup.skyzer.spawn.tavern.TavernConfig.define(b);
         fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.define(b);
+        fr.eriniumgroup.skyzer.contracts.ContractsConfig.define(b);
         SPEC = b.build();
     }
 

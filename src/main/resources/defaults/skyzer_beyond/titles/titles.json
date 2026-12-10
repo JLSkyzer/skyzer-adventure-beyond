@@ -1,0 +1,52 @@
+{
+  "titles": [
+    {
+      "id": "allie_seve",
+      "text": {
+        "fr_fr": "Allié de la Sève",
+        "en_us": "Ally of the Sap"
+      },
+      "color": "#34d399"
+    },
+    {
+      "id": "gardien_seve",
+      "text": {
+        "fr_fr": "Gardien de la Sève",
+        "en_us": "Guardian of the Sap"
+      },
+      "color": "#34d399"
+    },
+    {
+      "id": "allie_engrenage",
+      "text": {
+        "fr_fr": "Allié de l'Engrenage",
+        "en_us": "Ally of the Gear"
+      },
+      "color": "#fbbf24"
+    },
+    {
+      "id": "gardien_engrenage",
+      "text": {
+        "fr_fr": "Gardien de l'Engrenage",
+        "en_us": "Guardian of the Gear"
+      },
+      "color": "#fbbf24"
+    },
+    {
+      "id": "allie_etoiles",
+      "text": {
+        "fr_fr": "Allié des Étoiles",
+        "en_us": "Ally of the Stars"
+      },
+      "color": "#38bdf8"
+    },
+    {
+      "id": "gardien_etoiles",
+      "text": {
+        "fr_fr": "Gardien des Étoiles",
+        "en_us": "Guardian of the Stars"
+      },
+      "color": "#38bdf8"
+    }
+  ]
+}

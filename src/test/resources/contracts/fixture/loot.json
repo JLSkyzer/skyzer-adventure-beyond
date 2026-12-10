@@ -1,0 +1,102 @@
+[
+  {
+    "table": "minecraft:blocks/iron_ore",
+    "kind": "BLOCK",
+    "owner": "minecraft:iron_ore",
+    "items": [
+      "minecraft:raw_iron"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:blocks/oak_log",
+    "kind": "BLOCK",
+    "owner": "minecraft:oak_log",
+    "items": [
+      "minecraft:oak_log"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "create:blocks/creative_motor",
+    "kind": "BLOCK",
+    "owner": "create:creative_motor",
+    "items": [
+      "create:creative_motor"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "skyzer_test:blocks/mystery_block",
+    "kind": "BLOCK",
+    "owner": "skyzer_test:mystery_block",
+    "items": [
+      "skyzer_test:mystery_block"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:blocks/andesite",
+    "kind": "BLOCK",
+    "owner": "minecraft:andesite",
+    "items": [
+      "minecraft:andesite"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:blocks/soul_sand",
+    "kind": "BLOCK",
+    "owner": "minecraft:soul_sand",
+    "items": [
+      "minecraft:soul_sand"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:entities/zombie",
+    "kind": "ENTITY",
+    "owner": "minecraft:zombie",
+    "items": [
+      "minecraft:rotten_flesh"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:entities/wither_skeleton",
+    "kind": "ENTITY",
+    "owner": "minecraft:wither_skeleton",
+    "items": [
+      "minecraft:wither_skeleton_skull"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:entities/blaze",
+    "kind": "ENTITY",
+    "owner": "minecraft:blaze",
+    "items": [
+      "minecraft:blaze_rod"
+    ],
+    "tags": [],
+    "tables": []
+  },
+  {
+    "table": "minecraft:chests/buried_treasure",
+    "kind": "CHEST",
+    "owner": null,
+    "items": [
+      "minecraft:heart_of_the_sea"
+    ],
+    "tags": [],
+    "tables": []
+  }
+]

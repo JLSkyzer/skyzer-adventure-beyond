@@ -1,0 +1,110 @@
+{
+  "seve": [
+    {
+      "id": "inconnu",
+      "name": {
+        "fr_fr": "Inconnu",
+        "en_us": "Unknown"
+      },
+      "min": 0
+    },
+    {
+      "id": "allie",
+      "name": {
+        "fr_fr": "Allié",
+        "en_us": "Ally"
+      },
+      "min": 500,
+      "titles": [
+        "allie_seve"
+      ]
+    },
+    {
+      "id": "gardien",
+      "name": {
+        "fr_fr": "Gardien",
+        "en_us": "Guardian"
+      },
+      "min": 2000,
+      "titles": [
+        "gardien_seve"
+      ],
+      "cosmetics": [
+        "particles_seve",
+        "frame_seve"
+      ]
+    }
+  ],
+  "engrenage": [
+    {
+      "id": "inconnu",
+      "name": {
+        "fr_fr": "Inconnu",
+        "en_us": "Unknown"
+      },
+      "min": 0
+    },
+    {
+      "id": "allie",
+      "name": {
+        "fr_fr": "Allié",
+        "en_us": "Ally"
+      },
+      "min": 500,
+      "titles": [
+        "allie_engrenage"
+      ]
+    },
+    {
+      "id": "gardien",
+      "name": {
+        "fr_fr": "Gardien",
+        "en_us": "Guardian"
+      },
+      "min": 2000,
+      "titles": [
+        "gardien_engrenage"
+      ],
+      "cosmetics": [
+        "particles_engrenage",
+        "frame_engrenage"
+      ]
+    }
+  ],
+  "etoiles": [
+    {
+      "id": "inconnu",
+      "name": {
+        "fr_fr": "Inconnu",
+        "en_us": "Unknown"
+      },
+      "min": 0
+    },
+    {
+      "id": "allie",
+      "name": {
+        "fr_fr": "Allié",
+        "en_us": "Ally"
+      },
+      "min": 500,
+      "titles": [
+        "allie_etoiles"
+      ]
+    },
+    {
+      "id": "gardien",
+      "name": {
+        "fr_fr": "Gardien",
+        "en_us": "Guardian"
+      },
+      "min": 2000,
+      "titles": [
+        "gardien_etoiles"
+      ],
+      "cosmetics": [
+        "particles_etoiles",
+        "frame_etoiles"
+      ]
+    }
+  ]
+}

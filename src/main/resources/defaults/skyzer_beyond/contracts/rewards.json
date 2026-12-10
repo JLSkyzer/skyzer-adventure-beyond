@@ -1,0 +1,217 @@
+{
+  "seve": {
+    "harvest": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "delivery": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "hunt": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "explore": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    }
+  },
+  "engrenage": {
+    "harvest": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "delivery": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "hunt": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "explore": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    }
+  },
+  "etoiles": {
+    "harvest": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "delivery": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "hunt": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    },
+    "explore": {
+      "easy": {
+        "eclats": 1000,
+        "xp": 20,
+        "reputation": 10
+      },
+      "medium": {
+        "eclats": 2000,
+        "xp": 40,
+        "reputation": 20
+      },
+      "hard": {
+        "eclats": 4000,
+        "xp": 80,
+        "reputation": 40
+      }
+    }
+  },
+  "weekly_multiplier": 3,
+  "pool_rolls": {
+    "daily": 0,
+    "weekly": 1
+  }
+}

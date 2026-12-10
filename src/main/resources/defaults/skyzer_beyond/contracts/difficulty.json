@@ -1,0 +1,21 @@
+{
+  "daily_by_depth": {
+    "0": 32,
+    "1": 16,
+    "2": 8,
+    "3": 4,
+    "4": 2
+  },
+  "weekly_multiplier": 4,
+  "hunt_daily": 10,
+  "hunt_weekly": 30,
+  "item_overrides": {},
+  "mod_multipliers": {},
+  "rarity_depth_bonus": {
+    "common": 0,
+    "uncommon": 1,
+    "rare": 2,
+    "epic": 4
+  },
+  "loot_only_depth_bonus": 4
+}

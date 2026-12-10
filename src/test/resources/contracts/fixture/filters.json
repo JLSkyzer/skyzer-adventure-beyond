@@ -1,0 +1,91 @@
+{
+  "blacklist_items": [],
+  "blacklist_blocks": [],
+  "blacklist_entities": [],
+  "blacklist_biomes": [],
+  "blacklist_structures": [],
+  "blacklist_mods": [
+    "securitycraft"
+  ],
+  "blacklist_tags": [],
+  "blacklist_regex": [
+    "^skyzer_test:acid.*"
+  ],
+  "forbidden_words": [
+    "creative",
+    "debug",
+    "admin",
+    "command",
+    "barrier",
+    "structure_void",
+    "spawn_egg",
+    "infinite",
+    "dummy"
+  ],
+  "allowed_dimensions": [
+    "minecraft:overworld",
+    "minecraft:the_nether"
+  ],
+  "mod_acts": {
+    "minecraft": 1,
+    "botania": 1,
+    "mysticalagriculture": 1,
+    "create": 2,
+    "mekanism": 2,
+    "immersiveengineering": 2,
+    "ae2": 2,
+    "ad_astra": 3,
+    "skyzer_beyond": 3
+  },
+  "default_act": 1,
+  "dimension_acts": {
+    "minecraft:the_nether": 2,
+    "minecraft:the_end": 3
+  },
+  "order_mods": {
+    "seve": [
+      "botania",
+      "mysticalagriculture",
+      "apotheosis",
+      "ars_nouveau"
+    ],
+    "engrenage": [
+      "create",
+      "mekanism",
+      "immersiveengineering",
+      "ae2"
+    ],
+    "etoiles": [
+      "ad_astra"
+    ]
+  },
+  "natural_blocks": [],
+  "natural_block_tags": [
+    "minecraft:base_stone_overworld",
+    "minecraft:base_stone_nether",
+    "minecraft:dirt",
+    "minecraft:sand",
+    "minecraft:logs",
+    "minecraft:leaves",
+    "minecraft:flowers",
+    "forge:ores"
+  ],
+  "spawner_entities": [
+    "minecraft:cave_spider",
+    "minecraft:silverfish",
+    "minecraft:blaze"
+  ],
+  "boss_summons": {
+    "minecraft:wither": [
+      "minecraft:wither_skeleton_skull",
+      "minecraft:soul_sand"
+    ]
+  },
+  "boss_extra": [
+    "minecraft:ender_dragon"
+  ],
+  "boss_dimensions": {
+    "minecraft:ender_dragon": "minecraft:the_end"
+  },
+  "extra_findable_entities": []
+}

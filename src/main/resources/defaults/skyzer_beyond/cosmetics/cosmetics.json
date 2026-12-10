@@ -1,0 +1,61 @@
+{
+  "cosmetics": [
+    {
+      "id": "particles_seve",
+      "type": "particle",
+      "particle": "minecraft:happy_villager",
+      "count": 2,
+      "name": {
+        "fr_fr": "Aura de la Sève",
+        "en_us": "Aura of the Sap"
+      }
+    },
+    {
+      "id": "frame_seve",
+      "type": "frame",
+      "css": "frame-seve",
+      "name": {
+        "fr_fr": "Cadre de la Sève",
+        "en_us": "Frame of the Sap"
+      }
+    },
+    {
+      "id": "particles_engrenage",
+      "type": "particle",
+      "particle": "minecraft:small_flame",
+      "count": 2,
+      "name": {
+        "fr_fr": "Aura de l'Engrenage",
+        "en_us": "Aura of the Gear"
+      }
+    },
+    {
+      "id": "frame_engrenage",
+      "type": "frame",
+      "css": "frame-engrenage",
+      "name": {
+        "fr_fr": "Cadre de l'Engrenage",
+        "en_us": "Frame of the Gear"
+      }
+    },
+    {
+      "id": "particles_etoiles",
+      "type": "particle",
+      "particle": "minecraft:end_rod",
+      "count": 2,
+      "name": {
+        "fr_fr": "Aura des Étoiles",
+        "en_us": "Aura of the Stars"
+      }
+    },
+    {
+      "id": "frame_etoiles",
+      "type": "frame",
+      "css": "frame-etoiles",
+      "name": {
+        "fr_fr": "Cadre des Étoiles",
+        "en_us": "Frame of the Stars"
+      }
+    }
+  ]
+}

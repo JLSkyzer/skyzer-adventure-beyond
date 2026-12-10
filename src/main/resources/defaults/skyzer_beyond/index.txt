@@ -20,3 +20,12 @@ chronicles/chapters/prologue/quests/prologue_offrande.json
 chronicles/chapters/prologue/quests/prologue_signal.json
 chronicles/chapters/prologue/quests/prologue_ronde.json
 chronicles/reward_tables/prologue_cache.json
+contracts/filters.json
+contracts/difficulty.json
+contracts/rewards.json
+contracts/reputation.json
+contracts/reward_pools/seve.json
+contracts/reward_pools/engrenage.json
+contracts/reward_pools/etoiles.json
+titles/titles.json
+cosmetics/cosmetics.json

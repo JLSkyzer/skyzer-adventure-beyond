@@ -1,0 +1,126 @@
+{
+  "minecraft:iron_ore": {
+    "name": "item.minecraft.iron_ore",
+    "tags": []
+  },
+  "minecraft:raw_iron": {
+    "name": "item.minecraft.raw_iron",
+    "tags": []
+  },
+  "minecraft:iron_ingot": {
+    "name": "item.minecraft.iron_ingot",
+    "tags": [
+      "forge:ingots/iron"
+    ]
+  },
+  "minecraft:iron_block": {
+    "name": "item.minecraft.iron_block",
+    "tags": []
+  },
+  "minecraft:iron_nugget": {
+    "name": "item.minecraft.iron_nugget",
+    "tags": []
+  },
+  "minecraft:oak_log": {
+    "name": "item.minecraft.oak_log",
+    "tags": [
+      "minecraft:logs"
+    ]
+  },
+  "minecraft:oak_planks": {
+    "name": "item.minecraft.oak_planks",
+    "tags": []
+  },
+  "minecraft:crafting_table": {
+    "name": "item.minecraft.crafting_table",
+    "tags": []
+  },
+  "minecraft:command_block": {
+    "name": "item.minecraft.command_block",
+    "tags": [],
+    "rarity": "epic"
+  },
+  "minecraft:debug_stick": {
+    "name": "item.minecraft.debug_stick",
+    "tags": [],
+    "rarity": "epic"
+  },
+  "minecraft:zombie_spawn_egg": {
+    "name": "item.minecraft.zombie_spawn_egg",
+    "tags": []
+  },
+  "minecraft:barrier": {
+    "name": "item.minecraft.barrier",
+    "tags": [],
+    "rarity": "epic"
+  },
+  "minecraft:structure_void": {
+    "name": "item.minecraft.structure_void",
+    "tags": [],
+    "rarity": "epic"
+  },
+  "minecraft:knowledge_book": {
+    "name": "item.minecraft.knowledge_book",
+    "tags": [],
+    "rarity": "epic"
+  },
+  "minecraft:wither_skeleton_skull": {
+    "name": "item.minecraft.wither_skeleton_skull",
+    "tags": [],
+    "rarity": "uncommon"
+  },
+  "minecraft:soul_sand": {
+    "name": "item.minecraft.soul_sand",
+    "tags": []
+  },
+  "minecraft:rotten_flesh": {
+    "name": "item.minecraft.rotten_flesh",
+    "tags": []
+  },
+  "minecraft:blaze_rod": {
+    "name": "item.minecraft.blaze_rod",
+    "tags": []
+  },
+  "create:creative_motor": {
+    "name": "item.create.creative_motor",
+    "tags": []
+  },
+  "create:andesite_alloy": {
+    "name": "item.create.andesite_alloy",
+    "tags": []
+  },
+  "minecraft:andesite": {
+    "name": "item.minecraft.andesite",
+    "tags": []
+  },
+  "mekanism:enriched_iron": {
+    "name": "item.mekanism.enriched_iron",
+    "tags": []
+  },
+  "securitycraft:reinforced_stone": {
+    "name": "item.securitycraft.reinforced_stone",
+    "tags": []
+  },
+  "skyzer_test:orphan_gear": {
+    "name": "item.skyzer_test.orphan_gear",
+    "tags": []
+  },
+  "skyzer_test:acid_gadget": {
+    "name": "item.skyzer_test.acid_gadget",
+    "tags": []
+  },
+  "skyzer_test:mystery_block": {
+    "name": "item.skyzer_test.mystery_block",
+    "tags": []
+  },
+  "minecraft:heart_of_the_sea": {
+    "name": "item.minecraft.heart_of_the_sea",
+    "tags": [],
+    "rarity": "uncommon"
+  },
+  "skyzer_test:rare_gem": {
+    "name": "item.skyzer_test.rare_gem",
+    "tags": [],
+    "rarity": "rare"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "forge:ingots/iron": [
+    "minecraft:iron_ingot"
+  ],
+  "minecraft:logs": [
+    "minecraft:oak_log"
+  ],
+  "forge:plates/zinc": []
+}

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "minecraft:iron_ingot",
+    "type": "minecraft:smelting",
+    "outputs": [
+      "minecraft:iron_ingot"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:raw_iron"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minecraft:iron_block",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "minecraft:iron_block"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minecraft:oak_planks",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "minecraft:oak_planks"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:oak_log"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minecraft:crafting_table",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "minecraft:crafting_table"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:oak_planks"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:oak_planks"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:oak_planks"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:oak_planks"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "create:mixing/andesite_alloy",
+    "type": "create:mixing",
+    "outputs": [
+      "create:andesite_alloy"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:andesite"
+        ]
+      },
+      {
+        "items": [
+          "minecraft:iron_nugget"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minecraft:iron_nugget",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "minecraft:iron_nugget"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skyzer_test:rare_gem",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "skyzer_test:rare_gem"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skyzer_test:orphan_gear",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "skyzer_test:orphan_gear"
+    ],
+    "inputs": [
+      {
+        "tag": "forge:plates/zinc"
+      }
+    ]
+  },
+  {
+    "id": "skyzer_test:acid_gadget",
+    "type": "minecraft:crafting",
+    "outputs": [
+      "skyzer_test:acid_gadget"
+    ],
+    "inputs": [
+      {
+        "items": [
+          "minecraft:iron_ingot"
+        ]
+      },
+      {
+        "fluid_tag": "forge:redstone_acid"
+      }
+    ]
+  },
+  {
+    "id": "mekanism:metallurgic_infusing/enriched_iron",
+    "type": "mekanism:metallurgic_infusing",
+    "outputs": [],
+    "inputs": [],
+    "raw": true
+  }
+]

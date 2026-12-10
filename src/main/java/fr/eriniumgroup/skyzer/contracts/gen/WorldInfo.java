@@ -1,0 +1,14 @@
+package fr.eriniumgroup.skyzer.contracts.gen;
+
+import java.util.Map;
+import java.util.Set;
+
+/** Ce que le monde peut générer, par dimension. */
+public record WorldInfo(Map<String, DimensionInfo> dimensions, Map<String, Set<String>> biomeSpawns,
+                        Map<String, Set<String>> structureSpawns, Map<String, EntityInfo> entities,
+                        Set<String> registeredBiomes, Set<String> registeredStructures) {
+
+    public record DimensionInfo(Set<String> biomes, Map<String, Set<String>> structureSets, Set<String> naturalBlocks) {}
+
+    public record EntityInfo(String category, boolean boss) {}
+}

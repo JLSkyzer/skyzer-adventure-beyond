@@ -1,0 +1,149 @@
+package fr.eriniumgroup.skyzer.contracts.gen;
+
+import fr.eriniumgroup.skyzer.contracts.draw.DifficultyScale;
+import fr.eriniumgroup.skyzer.contracts.model.Difficulty;
+import fr.eriniumgroup.skyzer.contracts.model.TargetKind;
+import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/** Construit les pools à partir de la photographie du contenu : filtre, solveurs, Acte et difficulté. */
+public final class PoolBuilder {
+
+    private static final String OVERWORLD = "minecraft:overworld";
+
+    private PoolBuilder() {}
+
+    public static ContractPools build(ContentSnapshot s, FilterConfig cfg, DifficultyConfig diff) {
+        long start = System.nanoTime();
+        ContractFilter filter = new ContractFilter(cfg);
+        ObtainabilitySolver.Obtainability obtain = ObtainabilitySolver.solve(s, cfg);
+        FindabilitySolver.Findability find = FindabilitySolver.solve(s, cfg, obtain.depth()::containsKey);
+        List<Exclusion> exclusions = new ArrayList<>();
+        List<String> boosted = new ArrayList<>();
+
+        List<PoolTarget> items = new ArrayList<>();
+        for (var e : new TreeMap<>(s.items()).entrySet()) {
+            String id = e.getKey();
+            var excluded = filter.checkItem(id, e.getValue());
+            if (excluded.isPresent()) {
+                exclusions.add(excluded.get());
+                continue;
+            }
+            Integer raw = obtain.depth().get(id);
+            if (raw == null) {
+                exclusions.add(new Exclusion(id, obtain.brokenOnly().contains(id) ? ExclusionReason.BROKEN_RECIPE_ONLY
+                        : ExclusionReason.NOT_OBTAINABLE, ""));
+                continue;
+            }
+            int depth = DifficultyScale.effectiveDepth(diff, raw, e.getValue().rarity(), obtain.lootOnly().contains(id));
+            if (depth != raw) {
+                boosted.add(id + " depth=" + raw + "+" + (depth - raw));
+            }
+            items.add(new PoolTarget(TargetKind.ITEM, id, modAct(cfg, id), DifficultyScale.ofDepth(depth), depth, false,
+                    namespace(id)));
+        }
+
+        List<PoolTarget> entities = new ArrayList<>();
+        List<PoolTarget> bosses = new ArrayList<>();
+        for (String id : sorted(find.entities())) {
+            WorldInfo.EntityInfo info = s.world().entities().get(id);
+            boolean boss = find.bosses().contains(id);
+            if (!boss && !"MONSTER".equals(info.category())) {
+                continue;
+            }
+            var excluded = filter.checkEntity(id, Set.of());
+            if (excluded.isPresent()) {
+                exclusions.add(excluded.get());
+                continue;
+            }
+            (boss ? bosses : entities).add(new PoolTarget(TargetKind.ENTITY, id, modAct(cfg, id),
+                    boss ? Difficulty.HARD : Difficulty.EASY, 0, boss, namespace(id)));
+        }
+
+        // l'Acte d'un biome ou d'une structure suit aussi sa dimension : la plus basse l'emporte
+        Map<String, Integer> biomeDimAct = new LinkedHashMap<>();
+        Map<String, Integer> structureDimAct = new LinkedHashMap<>();
+        Map<String, Boolean> biomeOverworld = new LinkedHashMap<>();
+        for (String dim : find.dimensions()) {
+            int act = cfg.dimensionActs().getOrDefault(dim, 1);
+            WorldInfo.DimensionInfo info = s.world().dimensions().get(dim);
+            for (String b : info.biomes()) {
+                biomeDimAct.merge(b, act, Math::min);
+                biomeOverworld.merge(b, OVERWORLD.equals(dim), Boolean::logicalOr);
+            }
+            info.structureSets().values().forEach(set -> set.forEach(st -> structureDimAct.merge(st, act, Math::min)));
+        }
+
+        List<PoolTarget> biomes = new ArrayList<>();
+        for (String id : sorted(find.biomes())) {
+            var excluded = filter.checkBiome(id);
+            if (excluded.isPresent()) {
+                exclusions.add(excluded.get());
+                continue;
+            }
+            biomes.add(new PoolTarget(TargetKind.BIOME, id, Math.max(modAct(cfg, id), biomeDimAct.getOrDefault(id, 1)),
+                    biomeOverworld.getOrDefault(id, false) ? Difficulty.EASY : Difficulty.MEDIUM, 0, false, namespace(id)));
+        }
+        List<PoolTarget> structures = new ArrayList<>();
+        for (String id : sorted(find.structures())) {
+            var excluded = filter.checkStructure(id);
+            if (excluded.isPresent()) {
+                exclusions.add(excluded.get());
+                continue;
+            }
+            structures.add(new PoolTarget(TargetKind.STRUCTURE, id,
+                    Math.max(modAct(cfg, id), structureDimAct.getOrDefault(id, 1)), Difficulty.MEDIUM, 0, false,
+                    namespace(id)));
+        }
+        List<PoolTarget> dimensions = new ArrayList<>();
+        for (String id : sorted(find.dimensions())) {
+            // « aller dans l'Overworld » serait rempli d'avance : jamais proposé
+            if (!OVERWORLD.equals(id)) {
+                dimensions.add(new PoolTarget(TargetKind.DIMENSION, id, cfg.dimensionActs().getOrDefault(id, 1),
+                        Difficulty.MEDIUM, 0, false, namespace(id)));
+            }
+        }
+        find.excluded().forEach((id, reason) -> exclusions.add(new Exclusion(id, reason, "")));
+
+        Map<SkyzerOrder, List<PoolTarget>> byOrder = new EnumMap<>(SkyzerOrder.class);
+        for (SkyzerOrder order : SkyzerOrder.values()) {
+            Set<String> mods = cfg.orderMods().getOrDefault(order, Set.of());
+            byOrder.put(order, mods.isEmpty() ? List.copyOf(items) : items.stream()
+                    .filter(t -> mods.contains(t.namespace()) || "minecraft".equals(t.namespace())).toList());
+        }
+
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("items", items.size());
+        counts.put("entities", entities.size());
+        counts.put("bosses", bosses.size());
+        counts.put("biomes", biomes.size());
+        counts.put("structures", structures.size());
+        counts.put("dimensions", dimensions.size());
+        exclusions.sort(Comparator.comparing(Exclusion::id).thenComparing(x -> x.reason().name()));
+        return new ContractPools(List.copyOf(items), List.copyOf(entities), List.copyOf(bosses), List.copyOf(biomes),
+                List.copyOf(dimensions), List.copyOf(structures), byOrder,
+                new PoolReport(counts, List.copyOf(exclusions), List.copyOf(boosted)), System.currentTimeMillis(),
+                (System.nanoTime() - start) / 1_000_000);
+    }
+
+    private static List<String> sorted(Set<String> ids) {
+        return ids.stream().sorted().toList();
+    }
+
+    private static String namespace(String id) {
+        int colon = id.indexOf(':');
+        return colon < 0 ? "minecraft" : id.substring(0, colon);
+    }
+
+    private static int modAct(FilterConfig cfg, String id) {
+        return cfg.modActs().getOrDefault(namespace(id), cfg.defaultAct());
+    }
+}

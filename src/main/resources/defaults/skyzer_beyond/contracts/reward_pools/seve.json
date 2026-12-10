@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "weight": 1,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:experience_bottle",
+          "count": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+ "pivots": {
+  "body": [
+   0,
+   4,
+   0
+  ],
+  "rotor_left": [
+   6,
+   11,
+   0
+  ],
+  "rotor_right": [
+   -6,
+   11,
+   0
+  ]
+ },
+ "cubes": [
+  {
+   "name": "coque",
+   "group": "body",
+   "from": [
+    -3,
+    4,
+    -3
+   ],
+   "to": [
+    3,
+    10,
+    3
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "glow": false
+  },
+  {
+   "name": "colis",
+   "group": "body",
+   "from": [
+    -2,
+    -1,
+    -2
+   ],
+   "to": [
+    3,
+    4,
+    3
+   ],
+   "uv": [
+    24,
+    0
+   ],
+   "glow": false
+  },
+  {
+   "name": "arceau_flanc_d",
+   "group": "body",
+   "from": [
+    10.5,
+    10,
+    -4
+   ],
+   "to": [
+    11.5,
+    11,
+    4
+   ],
+   "uv": [
+    44,
+    0
+   ],
+   "glow": false
+  },
+  {
+   "name": "arceau_flanc_g",
+   "group": "body",
+   "from": [
+    -11.5,
+    10,
+    -4
+   ],
+   "to": [
+    -10.5,
+    11,
+    4
+   ],
+   "uv": [
+    44,
+    0
+   ],
+   "glow": false
+  },
+  {
+   "name": "rotor_left_pale_b",
+   "group": "rotor_left",
+   "from": [
+    5.5,
+    11,
+    -4
+   ],
+   "to": [
+    6.5,
+    12,
+    4
+   ],
+   "uv": [
+    0,
+    12
+   ],
+   "glow": true
+  },
+  {
+   "name": "rotor_right_pale_b",
+   "group": "rotor_right",
+   "from": [
+    -6.5,
+    11,
+    -4
+   ],
+   "to": [
+    -5.5,
+    12,
+    4
+   ],
+   "uv": [
+    0,
+    12
+   ],
+   "glow": true
+  },
+  {
+   "name": "derive",
+   "group": "body",
+   "from": [
+    0,
+    6,
+    3
+   ],
+   "to": [
+    1,
+    10,
+    5
+   ],
+   "uv": [
+    18,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "tuyere_d",
+   "group": "body",
+   "from": [
+    3,
+    5,
+    -1
+   ],
+   "to": [
+    4,
+    8,
+    2
+   ],
+   "uv": [
+    24,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "tuyere_g",
+   "group": "body",
+   "from": [
+    -4,
+    5,
+    -1
+   ],
+   "to": [
+    -3,
+    8,
+    2
+   ],
+   "uv": [
+    24,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "calotte",
+   "group": "body",
+   "from": [
+    -1,
+    10,
+    -2
+   ],
+   "to": [
+    1,
+    11,
+    2
+   ],
+   "uv": [
+    32,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "pince_d",
+   "group": "body",
+   "from": [
+    3,
+    1,
+    0
+   ],
+   "to": [
+    4,
+    5,
+    1
+   ],
+   "uv": [
+    44,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "pince_g",
+   "group": "body",
+   "from": [
+    -4,
+    1,
+    0
+   ],
+   "to": [
+    -3,
+    5,
+    1
+   ],
+   "uv": [
+    44,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "visiere",
+   "group": "body",
+   "from": [
+    -2,
+    5,
+    -4
+   ],
+   "to": [
+    2,
+    9,
+    -3
+   ],
+   "uv": [
+    48,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "antenne",
+   "group": "body",
+   "from": [
+    0,
+    11,
+    1
+   ],
+   "to": [
+    1,
+    14,
+    2
+   ],
+   "uv": [
+    58,
+    12
+   ],
+   "glow": false
+  },
+  {
+   "name": "balise",
+   "group": "body",
+   "from": [
+    -0.5,
+    14,
+    0.5
+   ],
+   "to": [
+    1.5,
+    16,
+    2.5
+   ],
+   "uv": [
+    0,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "feu_d",
+   "group": "body",
+   "from": [
+    4,
+    6,
+    -1
+   ],
+   "to": [
+    5,
+    7,
+    2
+   ],
+   "uv": [
+    8,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "feu_g",
+   "group": "body",
+   "from": [
+    -5,
+    6,
+    -1
+   ],
+   "to": [
+    -4,
+    7,
+    2
+   ],
+   "uv": [
+    8,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "moyeu_d",
+   "group": "body",
+   "from": [
+    5,
+    8,
+    -1
+   ],
+   "to": [
+    7,
+    10,
+    1
+   ],
+   "uv": [
+    16,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "moyeu_g",
+   "group": "body",
+   "from": [
+    -7,
+    8,
+    -1
+   ],
+   "to": [
+    -5,
+    10,
+    1
+   ],
+   "uv": [
+    16,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "oeil",
+   "group": "body",
+   "from": [
+    -1,
+    6,
+    -5
+   ],
+   "to": [
+    1,
+    8,
+    -4
+   ],
+   "uv": [
+    24,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "rotor_left_moyeu",
+   "group": "rotor_left",
+   "from": [
+    5,
+    11.5,
+    -1
+   ],
+   "to": [
+    7,
+    12.5,
+    1
+   ],
+   "uv": [
+    30,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "rotor_right_moyeu",
+   "group": "rotor_right",
+   "from": [
+    -7,
+    11.5,
+    -1
+   ],
+   "to": [
+    -5,
+    12.5,
+    1
+   ],
+   "uv": [
+    30,
+    21
+   ],
+   "glow": true
+  },
+  {
+   "name": "arceau_arriere_d",
+   "group": "body",
+   "from": [
+    1.5,
+    10,
+    4
+   ],
+   "to": [
+    10.5,
+    11,
+    5
+   ],
+   "uv": [
+    38,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "arceau_arriere_g",
+   "group": "body",
+   "from": [
+    -10.5,
+    10,
+    4
+   ],
+   "to": [
+    -1.5,
+    11,
+    5
+   ],
+   "uv": [
+    38,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "arceau_avant_d",
+   "group": "body",
+   "from": [
+    1.5,
+    10,
+    -5
+   ],
+   "to": [
+    10.5,
+    11,
+    -4
+   ],
+   "uv": [
+    38,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "arceau_avant_g",
+   "group": "body",
+   "from": [
+    -10.5,
+    10,
+    -5
+   ],
+   "to": [
+    -1.5,
+    11,
+    -4
+   ],
+   "uv": [
+    38,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "bras_d",
+   "group": "body",
+   "from": [
+    3,
+    9,
+    0
+   ],
+   "to": [
+    5,
+    10,
+    1
+   ],
+   "uv": [
+    58,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "bras_g",
+   "group": "body",
+   "from": [
+    -5,
+    9,
+    0
+   ],
+   "to": [
+    -3,
+    10,
+    1
+   ],
+   "uv": [
+    58,
+    21
+   ],
+   "glow": false
+  },
+  {
+   "name": "reflet",
+   "group": "body",
+   "from": [
+    0,
+    7,
+    -6
+   ],
+   "to": [
+    1,
+    8,
+    -5
+   ],
+   "uv": [
+    0,
+    25
+   ],
+   "glow": true
+  },
+  {
+   "name": "rotor_left_mat",
+   "group": "rotor_left",
+   "from": [
+    5.5,
+    10,
+    -0.5
+   ],
+   "to": [
+    6.5,
+    11,
+    0.5
+   ],
+   "uv": [
+    4,
+    25
+   ],
+   "glow": false
+  },
+  {
+   "name": "rotor_left_pale_a",
+   "group": "rotor_left",
+   "from": [
+    2,
+    11,
+    -0.5
+   ],
+   "to": [
+    10,
+    12,
+    0.5
+   ],
+   "uv": [
+    8,
+    25
+   ],
+   "glow": true
+  },
+  {
+   "name": "rotor_right_mat",
+   "group": "rotor_right",
+   "from": [
+    -6.5,
+    10,
+    -0.5
+   ],
+   "to": [
+    -5.5,
+    11,
+    0.5
+   ],
+   "uv": [
+    4,
+    25
+   ],
+   "glow": false
+  },
+  {
+   "name": "rotor_right_pale_a",
+   "group": "rotor_right",
+   "from": [
+    -10,
+    11,
+    -0.5
+   ],
+   "to": [
+    -2,
+    12,
+    0.5
+   ],
+   "uv": [
+    8,
+    25
+   ],
+   "glow": true
+  }
+ ]
+}

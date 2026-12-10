@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "core=true": {
+      "model": "skyzer_beyond:block/arche_voyage_coeur"
+    },
+    "core=false": {
+      "model": "skyzer_beyond:block/arche_voyage"
+    }
+  }
+}

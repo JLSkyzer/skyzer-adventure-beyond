@@ -8,12 +8,16 @@ import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.shop.catalog.Article;
+import fr.eriniumgroup.skyzer.shop.web.CatalogJson;
+import fr.eriniumgroup.skyzer.shop.web.ComptoirHandlers;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Locale;
@@ -34,20 +38,27 @@ public final class MarketCommands {
         return (bp % 100 == 0 ? Integer.toString(bp / 100) : String.format(Locale.ROOT, "%.2f", bp / 100.0)) + " %";
     }
 
+    /** Nom du catalogue dans la langue du demandeur, sinon celui de l'objet. */
+    private static Component displayName(CommandSourceStack src, Article a) {
+        String name = a.name().resolve(src.getEntity() instanceof ServerPlayer p ? ComptoirHandlers.locale(p) : "en_us");
+        return name.isEmpty() ? CatalogJson.stack(a).getHoverName() : Component.literal(name);
+    }
+
     private static int show(CommandContext<CommandSourceStack> c) {
         CommandSourceStack src = c.getSource();
         ResourceLocation item = BuiltInRegistries.ITEM.getKey(ItemArgument.getItem(c, "item").getItem());
         List<Article> articles = ShopService.get(src.getServer()).catalog().articles().stream()
                 .filter(a -> a.sellable() && a.item().equals(item)).toList();
         if (articles.isEmpty()) {
-            src.sendFailure(Texts.tr("market.command.none", item.toString()));
+            src.sendFailure(Texts.tr("market.command.none", BuiltInRegistries.ITEM.get(item).getDescription()));
             return 0;
         }
         long now = src.getServer().overworld().getGameTime();
         LivingMarket m = LivingMarket.get(src.getServer());
         for (Article a : articles) {
             String base = Money.format(a.sellPrice().getAsLong(), Locale.ENGLISH);
-            src.sendSuccess(() -> Texts.tr("market.command.article", a.id(), base, percent(m.multiplierBp(a, now)),
+            Component name = displayName(src, a);
+            src.sendSuccess(() -> Texts.tr("market.command.article", name, base, percent(m.multiplierBp(a, now)),
                     percent(m.targetBp(a, now)), m.windowVolume(a, now),
                     Texts.tr("shop.ui.trend." + m.trend(a, now).name().toLowerCase(Locale.ROOT))), false);
             List<LivingMarket.Snapshot> h = m.history(a.id());

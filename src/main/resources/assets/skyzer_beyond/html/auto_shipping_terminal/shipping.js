@@ -22,12 +22,15 @@
     }
     root.appendChild(AutoPage.option('messenger.auto.face_in', AutoPage.faces(draft.inputFace,
       function (v) { draft.inputFace = v; render(); })));
-    root.appendChild(Kit.el('div', { 'class': 'opt' }, AutoPage.check(draft.allowComputer, info.isOwner,
-      function (v) { draft.allowComputer = v; })));
+    return root;
+  }
+
+  // Toujours visible, quelle que soit la hauteur des réglages.
+  function footer() {
     var ok = Kit.el('button', { 'class': 'kit-btn seve', text: Kit.t('messenger.auto.save') });
     ok.addEventListener('click', save);
-    root.appendChild(ok);
-    return root;
+    AutoPage.foot(tab === 'settings' && draft ? [AutoPage.check(draft.allowComputer, info.isOwner,
+      function (v) { draft.allowComputer = v; }), ok] : []);
   }
 
   function render() {
@@ -35,6 +38,7 @@
     if (live.status) { AutoPage.head(live, info.balance); }
     var main = document.getElementById('main');
     while (main.firstChild) { main.removeChild(main.firstChild); }
+    footer();
     main.appendChild(tab === 'settings' ? settings() : window.TermStatus.render(live));
   }
 

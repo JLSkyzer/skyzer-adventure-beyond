@@ -49,12 +49,15 @@
     }
     root.appendChild(AutoPage.option('messenger.auto.face_out', AutoPage.faces(draft.outputFace,
       function (v) { draft.outputFace = v; render(); })));
-    root.appendChild(Kit.el('div', { 'class': 'opt' }, AutoPage.check(draft.allowComputer, info.isOwner,
-      function (v) { draft.allowComputer = v; })));
+    return root;
+  }
+
+  // Toujours visible, quelle que soit la hauteur des réglages.
+  function footer() {
     var ok = Kit.el('button', { 'class': 'kit-btn engrenage', text: Kit.t('messenger.auto.save') });
     ok.addEventListener('click', save);
-    root.appendChild(ok);
-    return root;
+    AutoPage.foot(tab === 'settings' && draft ? [AutoPage.check(draft.allowComputer, info.isOwner,
+      function (v) { draft.allowComputer = v; }), ok] : []);
   }
 
   function render() {
@@ -63,6 +66,7 @@
     if (live.status) { AutoPage.head(live, info.balance); }
     var main = $('main');
     Catalog.clear(main);
+    footer();
     if (tab === 'settings') { main.appendChild(settings()); }
     else if (tab === 'status') { main.appendChild(window.TermStatus.render(live)); }
     else if (list) {

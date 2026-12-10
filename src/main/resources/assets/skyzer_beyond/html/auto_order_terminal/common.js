@@ -3,7 +3,7 @@
   'use strict';
   var STATUS_PREFIX = 'messenger.auto.status.';
   var FACE_PREFIX = 'messenger.auto.face.';
-  var ERRORS = { no_energy: 1, insufficient_funds: 1, no_comptoir: 1, output_blocked: 1, order_refused: 1, queue_full: 1, computer_disabled: 1 };
+  var ERRORS = { no_energy: 1, insufficient_funds: 1, no_comptoir: 1, output_blocked: 1, order_refused: 1, queue_full: 1, computer_disabled: 1, too_large: 1, unreadable_output: 1, suspended: 1 };
   var FACES = ['down', 'up', 'north', 'south', 'west', 'east'];
   var A = {};
 
@@ -64,6 +64,12 @@
     box.disabled = !enabled;
     box.addEventListener('change', function () { onChange(box.checked); });
     return Kit.el('label', {}, box, Kit.el('span', { text: Kit.t('messenger.auto.computer') }));
+  };
+
+  A.foot = function (nodes) {
+    var f = document.getElementById('foot');
+    while (f.firstChild) { f.removeChild(f.firstChild); }
+    nodes.forEach(function (n) { f.appendChild(n); });
   };
 
   A.selectTab = function (t) {

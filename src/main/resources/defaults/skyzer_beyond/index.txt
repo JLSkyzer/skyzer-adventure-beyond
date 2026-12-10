@@ -53,7 +53,7 @@ loading/LISEZMOI.md
 space/LISEZMOI.md
 city/quarters.json
 city/riddles.json
-city/LISEZMOI.txt
+city/LISEZMOI.md
 chronicles/chapters/frozen_city/chapter.json
 chronicles/chapters/frozen_city/quests/cite_arrivee.json
 chronicles/chapters/frozen_city/quests/cite_market.json

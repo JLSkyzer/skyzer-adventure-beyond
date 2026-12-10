@@ -1,9 +1,9 @@
 package fr.eriniumgroup.skyzer.earlywindow.scene;
 
-/** Dégradé signature de la barre : {@code #a855f7 → #38bdf8 → #fb923c} (mêmes arrêts dans {@code bar.frag}). */
+/** Dégradé signature de la barre : aube → aurore, {@code #ff7a45 → #9eb085 → #3ee6c4} (mêmes arrêts dans {@code bar.frag}). */
 public final class GradientBar {
 
-    private static final int[] STOPS = {0xA855F7, 0x38BDF8, 0xFB923C};
+    private static final int[] STOPS = {0xFF7A45, 0x9EB085, 0x3EE6C4};
 
     private GradientBar() {}
 

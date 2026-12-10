@@ -265,7 +265,10 @@ if (lancementClient) {
         runtimeOnly fg.deobf("maven.modrinth:mcef:${mcef_version}")
     }
     def instancePack = 'C:/Users/killi/curseforge/minecraft/Instances/Skyzer Adventure V2'
-    def mcefSource = project.file(project.findProperty('mcefSource') ?: instancePack)
+    // Selon la version de MCEF, l'instance range Chromium à sa racine ou sous mods/mcef-libraries.
+    def mcefParDefaut = ["${instancePack}/mods/mcef-libraries", instancePack]
+            .find { new File(it, 'windows_amd64/libcef.dll').isFile() } ?: instancePack
+    def mcefSource = project.file(project.findProperty('mcefSource') ?: mcefParDefaut)
     def ensureMcefSkipDownload = tasks.register('ensureMcefSkipDownload') {
         group = 'build'
         description = 'Pose skip-download=true dans config/mcef/mcef.properties de run et run-client2.'

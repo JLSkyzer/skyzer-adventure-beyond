@@ -68,10 +68,10 @@ class SceneLogicTest {
 
     @Test
     void degrade() {
-        assertEquals(0xFFA855F7, GradientBar.argbAt(0));
-        assertEquals(0xFF7089F8, GradientBar.argbAt(0.25));
-        assertEquals(0xFF38BDF8, GradientBar.argbAt(0.5));
-        assertEquals(0xFFFB923C, GradientBar.argbAt(2));
+        assertEquals(0xFFFF7A45, GradientBar.argbAt(0));
+        assertEquals(0xFFCF9565, GradientBar.argbAt(0.25));
+        assertEquals(0xFF9EB085, GradientBar.argbAt(0.5));
+        assertEquals(0xFF3EE6C4, GradientBar.argbAt(2));
     }
 
     @Test

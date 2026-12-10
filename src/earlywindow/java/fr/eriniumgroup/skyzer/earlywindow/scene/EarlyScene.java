@@ -317,7 +317,7 @@ public final class EarlyScene implements SharedScene {
         glUniform1i(layers.uniform("uMode"), 1);
         glUniform2f(layers.uniform("uPivot"), 0, 0);
         glUniform1f(layers.uniform("uAngle"), 0);
-        float small = Math.max(10, height * 0.020f);
+        float small = Math.max(13, height * 0.028f);
         float barY = (float) (height * manifest.bar().y());
 
         String phase = texts.get("skyzer_beyond.loading.phase." + progress.phase().name().toLowerCase(java.util.Locale.ROOT));
@@ -333,7 +333,7 @@ public final class EarlyScene implements SharedScene {
         long interval = manifest.quotes().intervalMillis();
         String quote = quotes.get(QuoteRotator.index(now, interval, quotes.size()));
         color(0xE8EEFC, alpha * (float) QuoteRotator.alpha(now, interval));
-        float px = Math.max(10, height * 0.022f);
+        float px = Math.max(14, height * 0.030f);
         float y = (float) (height * manifest.quotes().y()) + px * 0.35f;
         for (String line : wrap(quote, px, width * 0.9f)) {
             font.draw(line, width / 2f, y, px, layers, quad);

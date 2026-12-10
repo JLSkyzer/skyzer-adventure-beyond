@@ -73,7 +73,10 @@ public final class ManaPortBlockEntity extends FusionPortBlockEntity implements 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Mana", mana);
+        // port vide : pas de données, pour que l'objet démonté s'empile avec un neuf
+        if (mana > 0) {
+            tag.putInt("Mana", mana);
+        }
     }
 
     @Override

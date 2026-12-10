@@ -1307,6 +1307,7 @@
   "skyzer_beyond.fusion.screen.status.idle": "En attente d’une recette",
   "skyzer_beyond.fusion.screen.status.running": "Fusion en cours",
   "skyzer_beyond.fusion.screen.status.paused": "En pause",
+  "skyzer_beyond.fusion.screen.status.inputs": "Ingrédients manquants",
   "skyzer_beyond.fusion.screen.status.mana": "Mana insuffisant",
   "skyzer_beyond.fusion.screen.status.energy": "Énergie insuffisante",
   "skyzer_beyond.fusion.screen.status.rotation": "Rotation trop lente",

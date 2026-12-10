@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 
-/** Port d'une structure de Fusion ; le noyau formé s'y rattache (non enregistré, il revalide après chargement). */
-public abstract class FusionPortBlockEntity extends BlockEntity {
+/** Port de mana, d'énergie ou d'objets. */
+public abstract class FusionPortBlockEntity extends BlockEntity implements FusionPort {
 
     @Nullable
     private BlockPos core;
@@ -18,14 +18,14 @@ public abstract class FusionPortBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
+    @Override
     public void setCore(@Nullable BlockPos core) {
         this.core = core;
     }
 
-    /** Le noyau formé qui compte ce port, sans jamais charger de chunk. */
+    @Override
     @Nullable
     public FusionCoreBlockEntity core() {
-        return core != null && level != null && level.hasChunkAt(core)
-                && level.getBlockEntity(core) instanceof FusionCoreBlockEntity c && c.uses(worldPosition) ? c : null;
+        return FusionPort.holder(level, core, worldPosition);
     }
 }

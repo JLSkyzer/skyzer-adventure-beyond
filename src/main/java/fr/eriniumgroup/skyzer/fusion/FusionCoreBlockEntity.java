@@ -1,7 +1,7 @@
 package fr.eriniumgroup.skyzer.fusion;
 
 import fr.eriniumgroup.skyzer.fusion.port.EnergyPortBlockEntity;
-import fr.eriniumgroup.skyzer.fusion.port.FusionPortBlockEntity;
+import fr.eriniumgroup.skyzer.fusion.port.FusionPort;
 import fr.eriniumgroup.skyzer.fusion.port.KineticPortBlockEntity;
 import fr.eriniumgroup.skyzer.fusion.port.ManaPortBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -19,7 +19,8 @@ import java.util.Set;
 
 /**
  * Noyau de Fusion : valide la structure, choisit la recette, puise mana et énergie dans les ports au fil des ticks.
- * Une entrée qui manque met en pause ; les Cœurs ne sont jamais consommés.
+ * Une entrée qui manque met en pause ; les Cœurs ne sont jamais consommés. Une fusion entamée garde sa recette
+ * jusqu'au bout, même si une autre, plus exigeante, devient possible.
  */
 public final class FusionCoreBlockEntity extends BlockEntity {
 
@@ -41,6 +42,8 @@ public final class FusionCoreBlockEntity extends BlockEntity {
     private int sinceCheck = REVALIDATE;
     private boolean recipeStale = true;
     private int sinceRecipe;
+    /** Les entrées de la recette en cours sont là. */
+    private boolean supplied;
     @Nullable
     private FusionRecipe recipe;
     @Nullable
@@ -65,7 +68,7 @@ public final class FusionCoreBlockEntity extends BlockEntity {
         return structure;
     }
 
-    /** idle, running, paused, unformed, mana, energy, rotation ou output. */
+    /** idle, running, paused, unformed, inputs, mana, energy, rotation ou output. */
     public String status() {
         return status;
     }
@@ -94,7 +97,17 @@ public final class FusionCoreBlockEntity extends BlockEntity {
 
     private PartKind kindAt(BlockPos pos) {
         // un chunk non chargé n'est jamais chargé pour la validation
-        return level == null || !level.hasChunkAt(pos) ? PartKind.OTHER : FusionContent.kindOf(level.getBlockState(pos));
+        if (level == null || !level.hasChunkAt(pos)) {
+            return PartKind.OTHER;
+        }
+        // un port tenu par un autre Noyau formé ne compte pas
+        if (level.getBlockEntity(pos) instanceof FusionPort port) {
+            FusionCoreBlockEntity holder = port.core();
+            if (holder != null && holder != this) {
+                return PartKind.OTHER;
+            }
+        }
+        return FusionContent.kindOf(level.getBlockState(pos));
     }
 
     /** Revérifie la structure tout de suite et rattache les ports. */
@@ -107,7 +120,7 @@ public final class FusionCoreBlockEntity extends BlockEntity {
         structure = FusionStructure.validate(this::kindAt, worldPosition, state.getValue(FusionCoreBlock.FACING));
         if (structure.formed()) {
             for (BlockPos p : structure.ports()) {
-                if (level.getBlockEntity(p) instanceof FusionPortBlockEntity port) {
+                if (level.getBlockEntity(p) instanceof FusionPort port) {
                     port.setCore(worldPosition);
                 }
             }
@@ -173,7 +186,23 @@ public final class FusionCoreBlockEntity extends BlockEntity {
         }
         recipeStale = false;
         sinceRecipe = 0;
+        resume();
+        if (process != null && process.progress() > 0) {
+            FusionRecipe held = byId(recipe.getId());
+            if (held != null) {
+                if (!process.requirement().equals(held.requirement())) {
+                    process = restored(held, process.progress());
+                }
+                recipe = held;
+                supplied = held.matches(inventory.view(), level);
+                return;
+            }
+            // recette retirée par un datapack : la fusion est abandonnée
+            recipe = null;
+            process = null;
+        }
         FusionRecipe found = select();
+        supplied = found != null;
         if (found == null) {
             recipe = null;
             process = null;
@@ -182,12 +211,32 @@ public final class FusionCoreBlockEntity extends BlockEntity {
         if (process == null || recipe == null || !recipe.getId().equals(found.getId())
                 || !process.requirement().equals(found.requirement())) {
             process = new FusionProcess(found.requirement());
-            if (found.getId().equals(savedRecipe)) {
-                process.restore(savedProgress);
-            }
-            savedRecipe = null;
         }
         recipe = found;
+    }
+
+    /** Reprend, une fois, la fusion enregistrée avec le bloc. */
+    private void resume() {
+        if (savedRecipe == null) {
+            return;
+        }
+        FusionRecipe saved = byId(savedRecipe);
+        if (saved != null) {
+            recipe = saved;
+            process = restored(saved, savedProgress);
+        }
+        savedRecipe = null;
+    }
+
+    @Nullable
+    private FusionRecipe byId(ResourceLocation id) {
+        return level != null && level.getRecipeManager().byKey(id).orElse(null) instanceof FusionRecipe r ? r : null;
+    }
+
+    private static FusionProcess restored(FusionRecipe recipe, int progress) {
+        FusionProcess p = new FusionProcess(recipe.requirement());
+        p.restore(progress);
+        return p;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FusionCoreBlockEntity be) {
@@ -211,13 +260,17 @@ public final class FusionCoreBlockEntity extends BlockEntity {
             status = "paused";
             return;
         }
+        if (!supplied) {
+            status = "inputs";
+            return;
+        }
         // avant de consommer les entrées : la structure et la recette doivent être vraies à cet instant
         if (process.progress() + 1 >= process.requirement().time()) {
             revalidate();
             recipeStale = true;
             updateRecipe();
-            if (!structure.formed() || recipe == null || process == null) {
-                status = structure.formed() ? "idle" : "unformed";
+            if (!structure.formed() || recipe == null || process == null || !supplied) {
+                status = !structure.formed() ? "unformed" : recipe == null ? "idle" : "inputs";
                 return;
             }
         }

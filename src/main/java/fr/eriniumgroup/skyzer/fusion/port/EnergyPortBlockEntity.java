@@ -73,7 +73,10 @@ public final class EnergyPortBlockEntity extends FusionPortBlockEntity implement
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Energy", energy);
+        // port vide : pas de données, pour que l'objet démonté s'empile avec un neuf
+        if (energy > 0) {
+            tag.putInt("Energy", energy);
+        }
     }
 
     @Override

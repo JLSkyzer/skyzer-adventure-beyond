@@ -205,6 +205,65 @@ public final class FusionGameTests {
         });
     }
 
+    @GameTest(template = "empty3x3x3", batch = "m15Retrait", timeoutTicks = 600)
+    public static void entreeRetireeNeFaitRienPerdre(GameTestHelper h) {
+        build(h);
+        motor(h);
+        h.runAfterDelay(10, () -> {
+            fill(h);
+            h.runAfterDelay(40, () -> {
+                core(h).inventory().setStackInSlot(0, ItemStack.EMPTY);
+                int progress = core(h).progress();
+                long mana = core(h).mana(), energy = core(h).energy();
+                h.runAfterDelay(40, () -> {
+                    boolean kept = progress > 0 && core(h).progress() == progress && core(h).mana() == mana
+                            && core(h).energy() == energy;
+                    String status = core(h).status();
+                    demolish(h);
+                    h.assertTrue(kept && "inputs".equals(status), "fusion perdue : " + status + ", " + progress);
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m15Partage")
+    public static void portTenuParUnAutreNoyauRefuse(GameTestHelper h) {
+        build(h);
+        core(h).revalidate();
+        // second cube à l'est, qui partage le port d'énergie (centre de sa face ouest)
+        BlockPos second = new BlockPos(3, 2, 0);
+        for (BlockPos p : BlockPos.betweenClosed(3, 1, 0, 4, 3, 2)) {
+            h.setBlock(p.immutable(), FusionContent.CASING.get());
+        }
+        h.setBlock(new BlockPos(3, 2, 1), Blocks.AIR);
+        h.setBlock(second, FusionContent.CORE.get());
+        h.setBlock(new BlockPos(4, 2, 1), FusionContent.MANA_PORT.get());
+        h.setBlock(new BlockPos(3, 3, 1), FusionContent.KINETIC_PORT.get().defaultBlockState()
+                .setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        var other = (FusionCoreBlockEntity) h.getBlockEntity(second);
+        other.revalidate();
+        boolean first = core(h).structure().formed(), formed = other.structure().formed();
+        for (BlockPos p : BlockPos.betweenClosed(3, 1, 0, 4, 3, 2)) {
+            h.setBlock(p.immutable(), Blocks.AIR);
+        }
+        demolish(h);
+        h.assertTrue(first && !formed, "port partagé : " + first + " / " + formed);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m15Demontage")
+    public static void portDemonteGardeSonContenu(GameTestHelper h) {
+        h.setBlock(MANA, FusionContent.MANA_PORT.get());
+        ((ManaPortBlockEntity) h.getBlockEntity(MANA)).receiveMana(1234);
+        var drops = Block.getDrops(h.getBlockState(MANA), h.getLevel(), h.absolutePos(MANA), h.getBlockEntity(MANA));
+        h.setBlock(MANA, Blocks.AIR);
+        int kept = drops.isEmpty() || drops.get(0).getTag() == null ? -1
+                : drops.get(0).getTag().getCompound("BlockEntityTag").getInt("Mana");
+        h.assertTrue(kept == 1234, "mana gardé : " + kept);
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3", batch = "m15Distance")
     public static void actionLointaineRefusee(GameTestHelper h) {
         h.setBlock(CORE, FusionContent.CORE.get());

@@ -318,3 +318,7 @@ Rien d'essayé en jeu** (ni serveur, ni client).
   la quête et des rumeurs. Rien ne se génère tant que `ruins.generate` et `sapGeodes.generate` sont à `false`.
 - Non fait : essais en jeu (T15), mesures (T16), essai avec Lootr, visuel du rayon (particules vanilla à la place).
 - Serveurs déjà installés : `codex_loot.json` n'est pas réécrit, la règle des grands complexes est à ajouter à la main.
+- Défauts corrigés après relecture (2026-12-10) : évitement par tag `ruins_avoid` (plus de « all », que
+  `ironwood_gour_plateau`, spacing 4, rendait toujours vrai), repli à la vitre des deux terminaux, rumeur qui écarte les
+  Ruines absentes des chunks générés, provocateur ciblable à 32 blocs, porte et socle de joueur rendus. GameTests du
+  plan écrits (`WorldGameTests`, `rumeurNommeUneRuine`), toujours jamais lancés.

@@ -944,7 +944,7 @@
         },
         {
           "k": "text",
-          "t": "They leave you alone until you hit them or plunder. Opening a chest or breaking a block in a ruin marks you, and your team, as plunderers: the Sentinels of that ruin stay hostile for good. Other ruins do not know about it."
+          "t": "They leave you alone until you hit them or plunder. Opening a chest or breaking a block in a ruin marks you, and your team, as plunderers: the Sentinels of that ruin stay hostile for good. Other ruins do not know about it. A Sentinel you hit chases you up to 32 blocks from its post; beyond that, out of its reach, your hits and shots no longer hurt it."
         },
         {
           "k": "h2",
@@ -952,7 +952,7 @@
         },
         {
           "k": "text",
-          "t": "Crystallized Sap grows in underground geodes, like amethyst. Fusionite is an ore that needs a diamond pickaxe. Once geodes are enabled, the Terminal asks for Sap instead of glass and the quest \"The Sap Beneath the Stone\" appears."
+          "t": "Crystallized Sap grows in underground geodes, like amethyst. Fusionite is an ore that needs a diamond pickaxe. Once geodes are enabled, the Terminal, the order terminal and the shipping terminal ask for Sap instead of glass and the quest \"The Sap Beneath the Stone\" appears."
         },
         {
           "k": "text",
@@ -3078,13 +3078,13 @@
             [
               "sapGeodes.generate",
               "false",
-              "Generates Sap geodes, puts Sap in the Terminal recipe and installs the quest."
+              "Generates Sap geodes, puts Sap in the Terminal and order/shipping terminal recipes, and installs the quest."
             ]
           ]
         },
         {
           "k": "text",
-          "t": "In skyzer_beyond-server.toml, sentinels.healthMultiplier and sentinels.damageMultiplier (1.0) tune the Sentinels created afterwards. On an existing server codex_loot.json is not rewritten: add by hand, before the general rule, a 0.5 chance rule for skyzer_beyond:chests/ruins/*/complex."
+          "t": "In skyzer_beyond-server.toml, sentinels.healthMultiplier and sentinels.damageMultiplier (1.0) tune the Sentinels created afterwards. On an existing server codex_loot.json is not rewritten: add by hand, before the general rule, a 0.5 chance rule for skyzer_beyond:chests/ruins/*/complex. Ruins stay 3 chunks away from the structures of the structure set tag skyzer_beyond:ruins_avoid (data/skyzer_beyond/tags/worldgen/structure_set/ruins_avoid.json), which a datapack can change; do not add a very dense set, it would reject every Ruin."
         },
         {
           "k": "h2",

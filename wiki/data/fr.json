@@ -944,7 +944,7 @@
         },
         {
           "k": "text",
-          "t": "Elles ne t'attaquent pas tant que tu ne les frappes pas et que tu ne pilles pas. Ouvrir un coffre ou casser un bloc d'une ruine fait de toi, et de ton équipe, un pillard : les Sentinelles de cette ruine-là te seront hostiles pour de bon. Les autres ruines ne le savent pas."
+          "t": "Elles ne t'attaquent pas tant que tu ne les frappes pas et que tu ne pilles pas. Ouvrir un coffre ou casser un bloc d'une ruine fait de toi, et de ton équipe, un pillard : les Sentinelles de cette ruine-là te seront hostiles pour de bon. Les autres ruines ne le savent pas. Une Sentinelle que tu frappes te poursuit jusqu'à 32 blocs de son poste ; au-delà, hors de sa portée, tes coups et tes tirs ne la blessent plus."
         },
         {
           "k": "h2",
@@ -952,7 +952,7 @@
         },
         {
           "k": "text",
-          "t": "La Sève cristallisée pousse dans des géodes souterraines, comme l'améthyste. La Fusionite est un minerai qui demande une pioche en diamant. Quand les géodes sont activées, la Borne demande une Sève à la place de la vitre et la quête « La Sève sous la roche » apparaît."
+          "t": "La Sève cristallisée pousse dans des géodes souterraines, comme l'améthyste. La Fusionite est un minerai qui demande une pioche en diamant. Quand les géodes sont activées, la Borne, le Terminal de commande et le Terminal d'expédition demandent de la Sève à la place de la vitre et la quête « La Sève sous la roche » apparaît."
         },
         {
           "k": "text",
@@ -3078,13 +3078,13 @@
             [
               "sapGeodes.generate",
               "false",
-              "Génère les géodes de Sève, met la Sève dans la recette de la Borne et installe la quête."
+              "Génère les géodes de Sève, met la Sève dans les recettes de la Borne et des terminaux, et installe la quête."
             ]
           ]
         },
         {
           "k": "text",
-          "t": "Dans skyzer_beyond-server.toml, sentinels.healthMultiplier et sentinels.damageMultiplier (1.0) règlent les Sentinelles créées ensuite. Sur un serveur déjà installé, codex_loot.json n'est pas réécrit : ajoute à la main, avant la règle générale, une règle de chance 0.5 pour skyzer_beyond:chests/ruins/*/complex."
+          "t": "Dans skyzer_beyond-server.toml, sentinels.healthMultiplier et sentinels.damageMultiplier (1.0) règlent les Sentinelles créées ensuite. Sur un serveur déjà installé, codex_loot.json n'est pas réécrit : ajoute à la main, avant la règle générale, une règle de chance 0.5 pour skyzer_beyond:chests/ruins/*/complex. Les Ruines évitent, à 3 chunks, les structures du tag d'ensembles skyzer_beyond:ruins_avoid (data/skyzer_beyond/tags/worldgen/structure_set/ruins_avoid.json), modifiable par datapack ; n'y mets pas d'ensemble très serré, il refuserait toutes les Ruines."
         },
         {
           "k": "h2",

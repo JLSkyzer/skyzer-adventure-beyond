@@ -250,12 +250,13 @@ final class Lot6Scenario implements FilmScenario {
             return true;
         }
         long now = System.currentTimeMillis();
-        if (mc.player.distanceTo(g) > 4.5) {
+        // la portée du jeu se mesure de l'œil à la boîte de la cible (3 blocs) : au-delà, le serveur ignore le coup
+        if (g.getBoundingBox().distanceToSqr(mc.player.getEyePosition()) > 2.5 * 2.5) {
             if (now - dernierSaut >= 500) {
                 dernierSaut = now;
                 Vec3 vers = centre(coeur).subtract(g.position()).multiply(1, 0, 1);
                 Vec3 cote = vers.lengthSqr() < 1 ? new Vec3(0, 0, 1) : vers.normalize();
-                Vec3 at = g.position().add(cote.scale(3));
+                Vec3 at = g.position().add(cote.scale(g.getBbWidth() / 2 + 1.5));
                 tpLook(mc, at.x, Math.max(-60, g.getY()), at.z, mc.player.getYRot(), mc.player.getXRot());
             }
         } else if (now - dernierCoup >= 700) {

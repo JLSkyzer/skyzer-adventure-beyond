@@ -64,7 +64,10 @@ public final class CodexScreen {
         return CodexConfig.enabled() && Guard.realPlayer(p);
     }
 
-    /** Un menu de coffre, d'échange… est ouvert : un écran poussé le fermerait. */
+    /**
+     * Un menu de coffre ou d'inventaire est ouvert : l'écran le fermerait. Un écran hybride du mod est admis ici, le
+     * joueur y a cliqué un onglet du livre (Courrier).
+     */
     private static boolean busy(ServerPlayer p) {
         return p.containerMenu != p.inventoryMenu && !(p.containerMenu instanceof HybridMenu);
     }

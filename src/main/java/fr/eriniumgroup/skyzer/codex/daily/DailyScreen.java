@@ -50,7 +50,7 @@ public final class DailyScreen {
             p.sendSystemMessage(Texts.tr("daily.disabled"));
             return;
         }
-        // jamais par-dessus un menu (coffre, échange) : il serait fermé
+        // jamais par-dessus un coffre ; un écran hybride est admis ici (onglet cliqué depuis le Courrier)
         if (p.containerMenu == p.inventoryMenu || p.containerMenu instanceof HybridMenu) {
             WebNet.open(p, SCREEN, state(p), altar);
         }

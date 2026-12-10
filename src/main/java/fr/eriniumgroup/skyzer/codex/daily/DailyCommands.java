@@ -20,16 +20,23 @@ public final class DailyCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("daily").requires(Perms.command("daily", true))
-                .executes(c -> {
-                    DailyScreen.open(c.getSource().getPlayerOrException(), null);
-                    return 1;
-                })
+                .executes(DailyCommands::open)
                 .then(Commands.literal("claim").executes(DailyCommands::claim)));
         d.register(SkzRoot.literal().then(Commands.literal("daily")
                 .then(Commands.literal("setlast").requires(Perms.command("skz.daily.setlast", false))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("days", IntegerArgumentType.integer(0, 3650))
                                         .executes(DailyCommands::setLast))))));
+    }
+
+    private static int open(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        // une commande n'ouvre rien par-dessus un menu ouvert (un échange serait annulé)
+        if (p.containerMenu != p.inventoryMenu) {
+            return 0;
+        }
+        DailyScreen.open(p, null);
+        return 1;
     }
 
     private static int claim(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

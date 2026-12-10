@@ -73,7 +73,7 @@
   });
   Kit.onState(render);
   Kit.onInit(function (a) {
-    if (a.init) { renderBookTabs(document.getElementById('tabs'), a.init); render(a.init); }
+    if (a.init) { renderBookTabs(document.getElementById('tabs'), a.init); }
     Kit.send('init', {});
   });
   setInterval(function () { if (Kit.state && Kit.state.days) { wait(Kit.state); } }, 30000);

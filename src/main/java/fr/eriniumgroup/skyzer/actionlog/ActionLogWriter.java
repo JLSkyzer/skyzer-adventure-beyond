@@ -32,6 +32,9 @@ public final class ActionLogWriter {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Au-delà (disque plein, dossier interdit), les nouvelles actions sont perdues et le journal le dit. */
     private static final int MAX_PENDING = 1_000_000;
+    /** À l'arrêt : essais d'un groupe en échec et attente entre deux (le join de 30 s reste loin). */
+    private static final int CLOSE_ATTEMPTS = 5;
+    private static final long CLOSE_RETRY_NANOS = TimeUnit.SECONDS.toNanos(1);
 
     /** Une entrée de file : un enregistrement, ou un jalon de vidage. */
     private record Pending(String dimId, ActionRecord record, CountDownLatch marker) {}
@@ -131,9 +134,10 @@ public final class ActionLogWriter {
                 LockSupport.parkNanos(Math.max(1, deadline - System.nanoTime()));
             }
             closing |= closed;
-            // Un lot en échec reste en tête : il repasse avant tout le reste.
+            // Ce qui a échoué reste en tête, sans prendre la place des nouvelles actions : un fichier verrouillé ne
+            // doit pas bloquer les autres.
             CountDownLatch marker = null;
-            while (batch.size() < maxBatch) {
+            for (int taken = 0; taken < maxBatch; taken++) {
                 Pending next = queue.poll();
                 if (next == null) {
                     break;
@@ -144,24 +148,30 @@ public final class ActionLogWriter {
                 }
                 batch.add(next);
             }
-            if (!write(batch)) {
-                if (marker != null) {
-                    // Le jalon attend que ce qui le précède soit écrit.
+            boolean ok = write(batch);
+            if (marker != null) {
+                if (ok) {
+                    waiting.decrementAndGet();
+                    marker.countDown();
+                } else {
+                    // Le jalon attend que ce qui le précède soit écrit (ou abandonne après trois essais).
                     retryThenRelease(batch, marker);
+                    ok = batch.isEmpty();
                 }
-                if (closing && ++failuresWhileClosing >= 3) {
+            }
+            if (closing && queue.isEmpty()) {
+                if (ok) {
+                    return;
+                }
+                if (++failuresWhileClosing >= CLOSE_ATTEMPTS) {
                     LOGGER.error("[skyzer_beyond] journal des actions : {} actions non écrites à l'arrêt", pending.get());
                     return;
                 }
+            }
+            // À l'arrêt, tant que la file n'est pas vide, on écrit d'abord le reste sans attendre.
+            if (!ok && !(closing && !queue.isEmpty())) {
                 pause();
                 continue;
-            }
-            if (marker != null) {
-                waiting.decrementAndGet();
-                marker.countDown();
-            }
-            if (closing && queue.isEmpty()) {
-                return;
             }
             if (pending.get() < maxBatch) {
                 deadline = System.nanoTime() + intervalNanos;
@@ -181,13 +191,15 @@ public final class ActionLogWriter {
     }
 
     private void pause() {
-        long until = System.nanoTime() + intervalNanos;
-        while (!closed && System.nanoTime() < until) {
+        boolean closing = closed;
+        long until = System.nanoTime() + (closing ? CLOSE_RETRY_NANOS : intervalNanos);
+        // La fermeture écourte une attente ordinaire, mais pas celle des essais de fermeture.
+        while (closing == closed && System.nanoTime() < until) {
             LockSupport.parkNanos(Math.max(1, until - System.nanoTime()));
         }
     }
 
-    /** Écrit le lot, groupé par dimension, jour et région ; n'y laisse que ce qui a échoué. */
+    /** Écrit le lot, groupé par dimension, jour et région, chaque groupe tenté à part ; n'y laisse que les échecs. */
     private boolean write(List<Pending> batch) {
         if (batch.isEmpty()) {
             return true;
@@ -201,20 +213,17 @@ public final class ActionLogWriter {
         batch.clear();
         boolean failed = false;
         for (Map.Entry<Key, List<Pending>> group : groups.entrySet()) {
-            if (!failed) {
-                try {
-                    Key key = group.getKey();
-                    store.append(key.dimId(), key.day(), key.region(),
-                            group.getValue().stream().map(Pending::record).toList());
-                    written.addAndGet(group.getValue().size());
-                    pending.addAndGet(-group.getValue().size());
-                    continue;
-                } catch (IOException | RuntimeException e) {
-                    failed = true;
-                    LOGGER.error("[skyzer_beyond] écriture du journal des actions impossible, nouvel essai plus tard", e);
-                }
+            try {
+                Key key = group.getKey();
+                store.append(key.dimId(), key.day(), key.region(),
+                        group.getValue().stream().map(Pending::record).toList());
+                written.addAndGet(group.getValue().size());
+                pending.addAndGet(-group.getValue().size());
+            } catch (IOException | RuntimeException e) {
+                failed = true;
+                batch.addAll(group.getValue());
+                LOGGER.error("[skyzer_beyond] écriture du journal des actions impossible, nouvel essai plus tard", e);
             }
-            batch.addAll(group.getValue());
         }
         return !failed;
     }

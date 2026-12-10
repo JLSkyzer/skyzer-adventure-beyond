@@ -31,9 +31,12 @@ public final class RuinContent {
     /** Force le chargement de la classe (enregistrement). */
     public static void init() {}
 
-    /** Dureté -1 et résistance énorme : les outils d'autres mods les voient comme la bedrock. */
+    /**
+     * Dureté -1 et résistance énorme : les outils d'autres mods les voient comme la bedrock. Les tables de butin ne
+     * rendent le bloc que s'il a été posé par un joueur ({@code natural=false}).
+     */
     private static BlockBehaviour.Properties stone() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).sound(SoundType.STONE)
-                .strength(-1.0F, 3_600_000.0F).pushReaction(PushReaction.BLOCK).noLootTable();
+                .strength(-1.0F, 3_600_000.0F).pushReaction(PushReaction.BLOCK);
     }
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frames.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/contracts/contracts.css">
+</head>
+<body>
+<div class="kit-frame" id="root">
+  <div id="tabs"></div>
+  <div id="head">
+    <h1 class="kit-title" data-i18n="contracts.ui.title"></h1>
+    <span id="price"></span>
+    <span id="resets"></span>
+  </div>
+  <div id="views">
+    <button class="kit-btn on" data-view="daily" data-i18n="contracts.ui.daily"></button>
+    <button class="kit-btn" data-view="weekly" data-i18n="contracts.ui.weekly"></button>
+    <button class="kit-btn" data-view="orders" data-i18n="contracts.ui.orders"></button>
+    <button class="kit-btn" data-view="profile" data-i18n="contracts.ui.profile"></button>
+  </div>
+  <div id="notice"></div>
+  <div id="body"></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/booktabs.js"></script>
+<script src="mod://skyzer_beyond/kit/avatar.js"></script>
+<script src="mod://skyzer_beyond/contracts/cards.js"></script>
+<script src="mod://skyzer_beyond/contracts/contracts.js"></script>
+</body>
+</html>

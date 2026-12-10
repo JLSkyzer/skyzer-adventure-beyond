@@ -4,7 +4,7 @@
   'use strict';
   var UUID_RE = /^[0-9a-f]{32}$/;
   // Liste blanche des cadres (chacun a sa règle .frame-<id> dans frames.css) ; M8 y ajoute ses cadres.
-  Kit.AVATAR_FRAMES = ['none'];
+  Kit.AVATAR_FRAMES = ['none', 'seve', 'engrenage', 'etoiles'];
 
   Kit.renderAvatar = function (avatar, size) {
     if (!avatar || typeof avatar.uuid !== 'string') { return null; }

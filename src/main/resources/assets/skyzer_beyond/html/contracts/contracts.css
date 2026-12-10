@@ -1,0 +1,60 @@
+/* Contrats : onglets du livre, vues, cartes ; la liste défile, les boutons restent sur la ligne du titre. */
+#root { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; display: flex; flex-direction: column; padding: 10px 14px; }
+#head { display: flex; align-items: center; gap: 12px; flex: none; }
+#head h1 { flex: 1; min-width: 0; overflow: hidden; border: 0; margin: 0 0 6px; padding: 0; }
+#resets { text-align: right; font-size: 12px; color: var(--text); white-space: pre-line; }
+#price { color: var(--gear-light); font-size: 12px; white-space: nowrap; }
+#views { display: flex; gap: 6px; margin-bottom: 8px; flex: none; }
+#views button, .small { padding: 3px 10px; font-size: 12px; }
+#views button.on { border-color: var(--gold); color: var(--gold-light); }
+#notice { min-height: 16px; font-size: 12px; color: var(--error); flex: none; }
+#body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
+.card { background: rgba(22, 27, 34, .8); border: 1px solid var(--border); border-left: 3px solid var(--order, var(--gold)); padding: 8px 10px; min-width: 0; }
+.card.done { opacity: .65; }
+.line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.line .name { flex: 1; min-width: 120px; color: var(--text-bright); }
+.line img { width: 24px; height: 24px; image-rendering: pixelated; }
+.tags { font-size: 11px; color: var(--text); margin: 2px 0 4px; }
+.bar { height: 6px; background: #161b22; border: 1px solid var(--border); }
+.bar span { display: block; height: 100%; background: var(--order, var(--gold)); }
+.foot { display: flex; gap: 8px; font-size: 12px; margin-top: 4px; }
+.foot .rewards { flex: 1; color: var(--text); }
+.foot .num { font-variant-numeric: tabular-nums; color: var(--gear-light); white-space: nowrap; }
+.section { font-family: var(--title-font); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; margin: 10px 0 6px; color: var(--gold-light); border-bottom: 1px solid var(--border); }
+.hint { color: var(--text-dim); padding: 8px 0; }
+.order { border: 1px solid var(--border); border-left: 3px solid var(--order); padding: 8px 10px; margin-bottom: 8px; }
+.order h2 { font-family: var(--title-font); font-size: 14px; margin: 0 0 4px; color: var(--order); }
+.pick { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.pick button { padding: 3px 10px; font-size: 12px; }
+.pick button.on { border-color: var(--gold); box-shadow: 0 0 6px rgba(255, 122, 69, .45); }
+.who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.who .name { color: var(--text-bright); }
+.tier { display: flex; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #21262d; }
+.tier .name { width: 110px; color: var(--text-bright); }
+.tier.locked { color: var(--text-dim); }
+.tier.locked .name { color: var(--text-dim); }
+.articles { display: flex; flex-wrap: wrap; gap: 8px; }
+.article { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.article img { width: 20px; height: 20px; image-rendering: pixelated; }
+/* Petites fenêtres (jusqu'à 320 x 240) : une colonne, textes resserrés. */
+@media (max-width: 760px) {
+  #root { padding: 6px 8px; font-size: 11px; }
+  #head { gap: 6px; }
+  #head h1 { font-size: 12px; letter-spacing: .08em; }
+  #resets, #price { font-size: 10px; }
+  .cards { grid-template-columns: 1fr; }
+  .card { padding: 5px 7px; }
+  .line .name { min-width: 80px; }
+  #views { gap: 4px; margin-bottom: 4px; }
+  #views button, .small, .pick button { padding: 2px 6px; font-size: 11px; }
+}
+/* Fenêtres basses : le titre de page disparaît (l'onglet le dit déjà) pour laisser la place à la liste. */
+@media (max-height: 300px) {
+  #tabs .tab { padding-top: 2px; padding-bottom: 2px; margin-bottom: 0; }
+  #tabs { margin-bottom: 4px; }
+  #head h1.kit-title[data-i18n] { display: none; }
+  #head { justify-content: space-between; }
+  #notice { min-height: 0; }
+  .line img { width: 16px; height: 16px; }
+}

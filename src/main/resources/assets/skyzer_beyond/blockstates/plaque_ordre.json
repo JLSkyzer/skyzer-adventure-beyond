@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,order=seve": {
+      "model": "skyzer_beyond:block/plaque_ordre_seve"
+    },
+    "facing=north,order=engrenage": {
+      "model": "skyzer_beyond:block/plaque_ordre_engrenage"
+    },
+    "facing=north,order=etoiles": {
+      "model": "skyzer_beyond:block/plaque_ordre_etoiles"
+    },
+    "facing=east,order=seve": {
+      "model": "skyzer_beyond:block/plaque_ordre_seve",
+      "y": 90
+    },
+    "facing=east,order=engrenage": {
+      "model": "skyzer_beyond:block/plaque_ordre_engrenage",
+      "y": 90
+    },
+    "facing=east,order=etoiles": {
+      "model": "skyzer_beyond:block/plaque_ordre_etoiles",
+      "y": 90
+    },
+    "facing=south,order=seve": {
+      "model": "skyzer_beyond:block/plaque_ordre_seve",
+      "y": 180
+    },
+    "facing=south,order=engrenage": {
+      "model": "skyzer_beyond:block/plaque_ordre_engrenage",
+      "y": 180
+    },
+    "facing=south,order=etoiles": {
+      "model": "skyzer_beyond:block/plaque_ordre_etoiles",
+      "y": 180
+    },
+    "facing=west,order=seve": {
+      "model": "skyzer_beyond:block/plaque_ordre_seve",
+      "y": 270
+    },
+    "facing=west,order=engrenage": {
+      "model": "skyzer_beyond:block/plaque_ordre_engrenage",
+      "y": 270
+    },
+    "facing=west,order=etoiles": {
+      "model": "skyzer_beyond:block/plaque_ordre_etoiles",
+      "y": 270
+    }
+  }
+}

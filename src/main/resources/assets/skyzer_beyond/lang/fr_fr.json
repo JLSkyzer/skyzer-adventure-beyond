@@ -827,7 +827,7 @@
   "skyzer_beyond.contracts.ui.reroll.no_alternative": "Aucun autre contrat possible pour cet emplacement.",
   "block.skyzer_beyond.stall": "Étal",
   "block.skyzer_beyond.relais_postal": "Relais postal",
-  "skyzer_beyond.book.tab.orders": "Ordres",
+  "skyzer_beyond.book.tab.orders": "Achats",
   "skyzer_beyond.book.tab.etals": "Étals",
   "skyzer_beyond.book.tab.mail": "Courrier",
   "skyzer_beyond.economy.borne.open_orders": "Ordres d'achat",

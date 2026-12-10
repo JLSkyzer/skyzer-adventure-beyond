@@ -827,7 +827,7 @@
   "skyzer_beyond.contracts.ui.reroll.no_alternative": "No other contract is possible for this slot.",
   "block.skyzer_beyond.stall": "Stall",
   "block.skyzer_beyond.relais_postal": "Post Relay",
-  "skyzer_beyond.book.tab.orders": "Orders",
+  "skyzer_beyond.book.tab.orders": "Buying",
   "skyzer_beyond.book.tab.etals": "Stalls",
   "skyzer_beyond.book.tab.mail": "Mail",
   "skyzer_beyond.economy.borne.open_orders": "Buy orders",

@@ -38,7 +38,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 9. M7 Chroniques (code et tests écrits ; GameTests et essais en jeu à faire, voir « M7 Chroniques — avancement »)
 - [ ] 10. M6 Échanges (code, JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M6 Échanges — avancement » ; Tâche 15 : en attente de M8)
 - [ ] 11. M8 Contrats + Ordres
-- [ ] 12. M9 Codex + connexion
+- [ ] 12. M9 Codex + connexion (code, JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M9 — avancement »)
 - [ ] 13. M10 Écrans hors jeu (Tâche 16 « Intégration au pack » : chaque action sur l'accord de Killian)
 - [ ] 14. M11 Vigie
 - [ ] 15. M12 Journal des actions (code et tests écrits ; GameTests et essais en jeu à faire, voir « M12 — avancement »)
@@ -285,3 +285,18 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] Tâche 16 : non commencée (accord de Killian par action ; aucun fichier de l’instance modifié, `branding/` seulement lu).
 - Visuels en attente de validation : calques `art/loading/` (aperçu `art/loading/apercu.html`), citations, palette. La scène vient du branding du pack (comme le veut le plan), que `docs/IDENTITE.md` dit périmé pour le mod : à trancher par Killian. Les cartes F3 suivent la palette d’IDENTITE.
 - Écarts au plan : calques en node (pas de Python) ; logo en Cinzel dans le calque `logo.png` (title.png n’est pas en Cinzel), pas de second logo HTML ; repli de l’overlay sur celui de vanilla (pas Forge) ; accueil en échec -> `TitleScreen` vanilla (l’écran « navigateur indisponible » n’a ni Solo ni Multi) ; la page reçoit le manifeste par son état initial (`connect-src 'none'`) et ne voit pas les calques remplacés du dossier config ; identifiants de réglages `screens.loading_animations` / `screens.f3_cards` (majuscules refusées par ClientSettings).
+
+## M9 Codex + connexion — avancement (2026-12-10)
+- [x] Tâches 2 à 10 : code, ressources, pages `codex` et `daily`, wiki FR+EN avec la partie Staff.
+- [x] `javac` (main + jar de service, devcontent, test) et 481 tests JUnit verts, sans Gradle (verrou pris). Pages
+      rendues hors jeu dans Edge à 320x240 et 427x240 avec un faux état : ce n'est pas un essai en jeu.
+- [ ] Verrou libre : `./gradlew build` puis `runGameTestServer` (GameTests `gametest/codex/*` compilés, jamais lancés).
+- [ ] Lootr : ajouté **à la demande** (`-PavecLootr`), jamais lancé. Vérifier qu'un coffre Lootr reçoit des
+      fragments par joueur, puis décider s'il rejoint les lancements de développement par défaut (écart au plan).
+- [ ] Tâches 1 (visuels définitifs, validation de Killian), 11 (en jeu), 12 (mesures), 13 étape 0 (spawn revérifié
+      avec l'Autel).
+- Contenu à écrire par Killian : textes des collections, taux de chute, récompenses des 28 jours.
+- Pour M14, M15, M17 : collection = `defaults/skyzer_beyond/codex/<id>.json` + ligne dans `index.txt`, quatre familles
+  exigées, index de fragment à partir de 0 ; textes du code commun par `codex.CodexText` ; M15 implémente
+  `codex.ResonanceLocator` (l'objet Boussole appartient à M9).
+- Limite : un `titles.json` déjà installé ne reçoit pas `archiviste_skyzer` ; la récompense reste en attente.

@@ -63,9 +63,16 @@ public final class MiniBossGameTests {
         MiniBossDirector.resetForTests();
         MiniBossEntity boss = spawn(h);
         long now = h.getLevel().getServer().overworld().getGameTime();
+        // les joueurs factices des essais précédents restent à portée : spectateurs le temps de l'essai
+        java.util.Map<net.minecraft.server.level.ServerPlayer, GameType> modes = new java.util.HashMap<>();
+        for (net.minecraft.server.level.ServerPlayer p : java.util.List.copyOf(h.getLevel().players())) {
+            modes.put(p, p.gameMode.getGameModeForPlayer());
+            p.setGameMode(GameType.SPECTATOR);
+        }
         MiniBossDirector.housekeeping(h.getLevel().getServer(), now);
         MiniBossDirector.housekeeping(h.getLevel().getServer(), now + 10_000);
         boolean removed = boss.isRemoved();
+        modes.forEach(net.minecraft.server.level.ServerPlayer::setGameMode);
         boss.discard();
         MiniBossDirector.resetForTests();
         h.assertTrue(removed, "mini-boss sans spectateur conservé");

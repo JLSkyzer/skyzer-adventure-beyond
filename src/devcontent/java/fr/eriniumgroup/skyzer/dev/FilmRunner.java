@@ -89,6 +89,18 @@ public final class FilmRunner {
         mc.getToasts().clear();
     }
 
+    /** Piles de tous les fils dans le journal : de quoi savoir sur quoi le client est bloqué. */
+    private static void pilesDesFils() {
+        var texte = new StringBuilder("[film] piles des fils");
+        Thread.getAllStackTraces().forEach((fil, pile) -> {
+            texte.append("\n\"").append(fil.getName()).append("\" ").append(fil.getState());
+            for (StackTraceElement e : pile) {
+                texte.append("\n    at ").append(e);
+            }
+        });
+        org.apache.logging.log4j.LogManager.getLogger("skyzer-film").warn(texte.toString());
+    }
+
     private static void echec(String raison) {
         if (echec == null) {
             echec = raison;
@@ -174,6 +186,7 @@ public final class FilmRunner {
             if (s.ready().test(mc)) {
                 prêtDepuis = now;
             } else if (now - debutEtape > LIMITE_ETAPE_MS) {
+                pilesDesFils();
                 echec("étape non prête au bout de 90 s : " + s.legend());
             }
         }

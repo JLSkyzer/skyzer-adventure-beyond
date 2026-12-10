@@ -87,7 +87,7 @@ public final class CodexCommands {
         CodexCollections.Report report = CodexCollections.reload();
         List<String> errors = new ArrayList<>(report.errors());
         errors.addAll(CodexLootConfig.reload());
-        errors.addAll(DailyConfig.reload());
+        errors.addAll(DailyConfig.reload(c.getSource().getServer()));
         CodexNetwork.catalogAll(c.getSource().getServer());
         int count = errors.size();
         c.getSource().sendSuccess(() -> Texts.tr("codex.command.reloaded", report.loaded(), count), true);

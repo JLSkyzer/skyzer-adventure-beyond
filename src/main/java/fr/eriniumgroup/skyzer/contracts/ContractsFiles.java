@@ -99,8 +99,10 @@ public final class ContractsFiles {
         }
         Map<SkyzerOrder, List<ReputationTier>> reputation = read(root, "contracts/reputation.json",
                 ContractsFiles::parseReputation, previous == null ? null : previous.reputation(), errors);
-        Map<String, TitleDefinition> titles = read(root, "titles/titles.json", ContractsFiles::parseTitles,
-                previous == null ? null : previous.titles(), errors);
+        Map<String, TitleDefinition> titles = new LinkedHashMap<>(read(root, "titles/titles.json",
+                ContractsFiles::parseTitles, previous == null ? null : previous.titles(), errors));
+        // titres du Codex : fichier à part, donc installé aussi là où titles.json existait déjà ; titles.json prime
+        read(root, "titles/titles_codex.json", ContractsFiles::parseTitles, null, errors).forEach(titles::putIfAbsent);
         Map<String, CosmeticDefinition> cosmetics = read(root, "cosmetics/cosmetics.json",
                 ContractsFiles::parseCosmetics, previous == null ? null : previous.cosmetics(), errors);
         return new Loaded(filters, difficulty, rewards, new RewardPools(pools), reputation, titles, cosmetics);

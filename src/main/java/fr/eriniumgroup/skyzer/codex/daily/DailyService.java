@@ -48,19 +48,25 @@ public final class DailyService {
         return DailyPeriod.dayKey(now, DailyConfig.zone(), DailyConfig.resetTime());
     }
 
-    private static long millisToReset(Instant now) {
-        return Math.max(1_000, DailyPeriod.nextReset(now, DailyConfig.zone(), DailyConfig.resetTime()).toEpochMilli()
-                - now.toEpochMilli());
+    private static long nextReset(Instant now) {
+        return DailyPeriod.nextReset(now, DailyConfig.zone(), DailyConfig.resetTime()).toEpochMilli();
     }
 
-    private ClaimPlan plan(UUID player, long today) {
+    /** Le prochain changement de jour, ou la fin du verrou de la dernière réclamation si elle est plus tardive. */
+    private long millisToReset(UUID player, Instant now) {
+        long next = Math.max(nextReset(now), DailyData.get(server).entry(player).nextReset());
+        return Math.max(1_000, next - now.toEpochMilli());
+    }
+
+    private ClaimPlan plan(UUID player, Instant now) {
         DailyRewards r = DailyConfig.rewards();
-        return DailyStreak.plan(DailyData.get(server).entry(player).state(), today, r.cycle(), r.missPolicy(),
-                r.tierLength());
+        DailyData.Entry entry = DailyData.get(server).entry(player);
+        ClaimPlan plan = DailyStreak.plan(entry.state(), today(now), r.cycle(), r.missPolicy(), r.tierLength());
+        return DailyStreak.locked(plan, entry.state(), r.cycle(), now.toEpochMilli(), entry.nextReset());
     }
 
     public boolean claimable(UUID player) {
-        return CodexConfig.dailyEnabled() && plan(player, today(clock.instant())).outcome() == ClaimOutcome.OK;
+        return CodexConfig.dailyEnabled() && plan(player, clock.instant()).outcome() == ClaimOutcome.OK;
     }
 
     /** État enregistré puis récompenses remises, dans le même appel : jamais deux fois le même jour. */
@@ -68,10 +74,11 @@ public final class DailyService {
         if (!CodexConfig.dailyEnabled() || !Guard.realPlayer(p) || !p.isAlive()) {
             return DailyResult.DISABLED;
         }
-        long today = today(clock.instant());
+        Instant now = clock.instant();
+        long today = today(now);
         DailyData data = DailyData.get(server);
         DailyData.Entry entry = data.entry(p.getUUID());
-        ClaimPlan plan = plan(p.getUUID(), today);
+        ClaimPlan plan = plan(p.getUUID(), now);
         if (plan.outcome() != ClaimOutcome.OK) {
             return plan.outcome() == ClaimOutcome.CLOCK_BACK ? DailyResult.CLOCK_BACK : DailyResult.ALREADY_CLAIMED;
         }
@@ -85,7 +92,7 @@ public final class DailyService {
         }
         int streak = entry.state().equals(StreakState.NONE) || plan.streakBroken() ? 1 : entry.streak() + 1;
         data.put(p.getUUID(), new DailyData.Entry(new StreakState(today, plan.index()), streak,
-                Math.max(streak, entry.best())));
+                Math.max(streak, entry.best()), nextReset(now)));
         RewardGranter.grant(p, rewards, "daily:" + today);
         sendStatus(p, false);
         return DailyResult.OK;
@@ -106,7 +113,8 @@ public final class DailyService {
             return;
         }
         boolean enabled = CodexConfig.dailyEnabled();
-        CodexNetwork.dailyStatus(p, claimable(p.getUUID()), enabled ? millisToReset(clock.instant()) : 0, toast);
+        CodexNetwork.dailyStatus(p, claimable(p.getUUID()), enabled ? millisToReset(p.getUUID(), clock.instant()) : 0,
+                toast);
     }
 
     /** Ce qui change après une réclamation (aussi dans la vue complète). */
@@ -114,8 +122,9 @@ public final class DailyService {
         Instant now = clock.instant();
         long today = today(now);
         DailyData.Entry entry = DailyData.get(server).entry(player);
-        ClaimPlan plan = plan(player, today);
-        boolean current = !entry.state().equals(StreakState.NONE) && entry.state().lastClaimDay() >= today - 1;
+        ClaimPlan plan = plan(player, now);
+        boolean current = !entry.state().equals(StreakState.NONE)
+                && (entry.state().lastClaimDay() >= today - 1 || now.toEpochMilli() < entry.nextReset());
         JsonObject o = new JsonObject();
         o.addProperty("claimable", CodexConfig.dailyEnabled() && plan.outcome() == ClaimOutcome.OK);
         o.addProperty("claimedToday", plan.outcome() != ClaimOutcome.OK);
@@ -123,7 +132,7 @@ public final class DailyService {
         o.addProperty("best", entry.best());
         o.addProperty("today", plan.index());
         o.addProperty("broken", plan.streakBroken());
-        o.addProperty("millisToReset", millisToReset(now));
+        o.addProperty("millisToReset", millisToReset(player, now));
         return o;
     }
 

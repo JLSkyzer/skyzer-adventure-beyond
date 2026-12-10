@@ -299,4 +299,4 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Pour M14, M15, M17 : collection = `defaults/skyzer_beyond/codex/<id>.json` + ligne dans `index.txt`, quatre familles
   exigées, index de fragment à partir de 0 ; textes du code commun par `codex.CodexText` ; M15 implémente
   `codex.ResonanceLocator` (l'objet Boussole appartient à M9).
-- Limite : un `titles.json` déjà installé ne reçoit pas `archiviste_skyzer` ; la récompense reste en attente.
+- Corrigé : `archiviste_skyzer` est dans `titles/titles_codex.json`, copié aussi sur une installation existante.

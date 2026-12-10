@@ -23,11 +23,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Lecture des fragments et récompenses de collection. Tout est décidé ici, sur le thread serveur. */
 public final class CodexService {
 
     public enum ReadResult { NEW, ALREADY_READ, UNKNOWN }
+
+    /** Attentes déjà signalées (joueur/collection) : la récompense est retentée souvent, annoncée une seule fois. */
+    private static final Set<String> PENDING = ConcurrentHashMap.newKeySet();
 
     private final MinecraftServer server;
 
@@ -101,6 +105,7 @@ public final class CodexService {
     /**
      * Donne la récompense d'une collection complète, une seule fois : marquée puis remise dans le même appel. Si l'une
      * des récompenses ne peut pas être donnée (titre pas encore défini…), rien n'est marqué : elle sera retentée.
+     * L'attente est journalisée et annoncée une fois par joueur et collection, jusqu'à l'arrêt du serveur.
      */
     public boolean checkCollection(ServerPlayer p, String collection) {
         if (!CodexConfig.enabled() || !Guard.realPlayer(p) || !p.isAlive() || !isComplete(p.getUUID(), collection)
@@ -111,9 +116,11 @@ public final class CodexService {
         List<Reward> rewards = rewardsOf(c);
         for (Reward r : rewards) {
             if (!r.available(server)) {
-                SkyzerBeyond.LOGGER.error("[Codex] {} : récompense « {} » indisponible, {} la recevra plus tard",
-                        collection, r.type(), p.getGameProfile().getName());
-                p.sendSystemMessage(Texts.tr("codex.reward.pending"));
+                if (PENDING.add(p.getUUID() + "/" + collection)) {
+                    SkyzerBeyond.LOGGER.error("[Codex] {} : récompense « {} » indisponible, {} la recevra plus tard",
+                            collection, r.type(), p.getGameProfile().getName());
+                    p.sendSystemMessage(Texts.tr("codex.reward.pending"));
+                }
                 return false;
             }
         }
@@ -122,6 +129,10 @@ public final class CodexService {
         RewardGranter.grant(p, rewards, "codex:" + collection);
         p.sendSystemMessage(Texts.tr("codex.collection.complete", CodexText.of(c.title())));
         return true;
+    }
+
+    static void forgetPending() {
+        PENDING.clear();
     }
 
     private static List<Reward> rewardsOf(CodexCollection c) {

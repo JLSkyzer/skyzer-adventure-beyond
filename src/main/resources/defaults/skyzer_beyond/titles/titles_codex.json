@@ -1,0 +1,12 @@
+{
+  "titles": [
+    {
+      "id": "archiviste_skyzer",
+      "text": {
+        "fr_fr": "Archiviste des Skyzer",
+        "en_us": "Archivist of the Skyzer"
+      },
+      "color": "#a855f7"
+    }
+  ]
+}

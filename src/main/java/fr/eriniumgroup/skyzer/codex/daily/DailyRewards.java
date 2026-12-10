@@ -10,6 +10,7 @@ import fr.eriniumgroup.skyzer.economy.reward.Reward;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 /** {@code daily_rewards.json} : une liste de récompenses par jour du cycle. */
 public record DailyRewards(MissPolicy missPolicy, int tierLength, List<List<Reward>> days) {
@@ -51,6 +52,17 @@ public record DailyRewards(MissPolicy missPolicy, int tierLength, List<List<Rewa
             throw new IllegalArgumentException("« rewards » : " + MAX_REWARDS_PER_DAY + " récompenses au plus par jour");
         }
         return rewards;
+    }
+
+    /** Refuse (en nommant le jour) la première récompense que {@code available} dit impossible à donner. */
+    public void requireAvailable(Predicate<Reward> available) {
+        for (int i = 0; i < days.size(); i++) {
+            for (Reward r : days.get(i)) {
+                if (!available.test(r)) {
+                    throw new IllegalArgumentException("jour " + (i + 1) + " : récompense indisponible : " + r);
+                }
+            }
+        }
     }
 
     public int cycle() {

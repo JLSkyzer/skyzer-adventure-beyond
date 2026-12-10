@@ -14,6 +14,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DailyRewardsCodecTest {
 
@@ -44,6 +45,16 @@ class DailyRewardsCodecTest {
             assertEquals(7, r.tierLength());
             assertEquals(2, r.days().get(6).size());
         }
+    }
+
+    @Test
+    void recompenseIndisponibleRefuseeEnNommantLeJour() {
+        DailyRewards r = DailyRewards.parse("{\"miss_policy\":\"reset\",\"tier_length\":7,\"days\":[{\"rewards\":[]},"
+                + "{\"rewards\":[{\"type\":\"codex_fragment\",\"collection\":\"absente\"}]}]}");
+        r.requireAvailable(reward -> true);
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> r.requireAvailable(reward -> false));
+        assertTrue(e.getMessage().startsWith("jour 2 :") && e.getMessage().contains("absente"), e.getMessage());
     }
 
     @Test

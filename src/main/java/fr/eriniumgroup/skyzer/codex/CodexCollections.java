@@ -89,7 +89,7 @@ public final class CodexCollections {
      */
     private static void warnUnknownRewards(CodexCollection c) {
         c.titleReward().filter(t -> !ContractsFiles.get().titles().containsKey(t)).ifPresent(t -> SkyzerBeyond.LOGGER
-                .error("[Codex] {} : titre « {} » absent de titles/titles.json ; la récompense attendra qu'il y soit",
+                .error("[Codex] {} : titre « {} » absent des fichiers de titles/ ; la récompense attendra qu'il y soit",
                         c.id(), t));
         c.cosmeticReward().filter(x -> !ContractsFiles.get().cosmetics().containsKey(x)).ifPresent(x -> SkyzerBeyond.LOGGER
                 .error("[Codex] {} : cosmétique « {} » absent de cosmetics/cosmetics.json ; la récompense attendra",

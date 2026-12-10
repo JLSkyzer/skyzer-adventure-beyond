@@ -123,6 +123,19 @@ public final class DailyGameTests {
     }
 
     @GameTest(template = EMPTY, batch = BATCH)
+    public static void changingResetTimeDoesNotReopenClaim(GameTestHelper h) {
+        with(h, "m9_reglage", p -> {
+            at("2026-12-09T05:00");
+            check(claim(p) == DailyResult.OK, "première réclamation");
+            CodexConfig.DAILY_RESET_TIME.set("04:00");
+            check(claim(p) == DailyResult.ALREADY_CLAIMED, "le changement d'heure ne rouvre pas");
+            at("2026-12-09T06:00");
+            check(claim(p) == DailyResult.OK, "au changement de jour prévu");
+            CodexConfig.DAILY_RESET_TIME.set("06:00");
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH)
     public static void missedDayStepBack(GameTestHelper h) {
         with(h, "m9_manque", p -> {
             claimedAgo(p, 3, 16);

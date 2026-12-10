@@ -19,6 +19,7 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 
@@ -50,8 +51,9 @@ public final class CodexSetup {
         MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent e) -> {
             CodexCollections.reload();
             CodexLootConfig.reload();
-            DailyConfig.reload();
+            DailyConfig.reload(e.getServer());
         });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> CodexService.forgetPending());
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> {
             CodexCommands.register(e.getDispatcher());
             DailyCommands.register(e.getDispatcher());

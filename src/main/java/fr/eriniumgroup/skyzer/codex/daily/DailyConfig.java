@@ -3,9 +3,8 @@ package fr.eriniumgroup.skyzer.codex.daily;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.codex.CodexConfig;
 import fr.eriniumgroup.skyzer.core.config.DataDir;
-import fr.eriniumgroup.skyzer.economy.reward.ItemReward;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.server.MinecraftServer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -35,20 +34,18 @@ public final class DailyConfig {
         return r;
     }
 
-    /** @return les erreurs, vide si tout va bien ; un fichier refusé laisse les récompenses précédentes */
-    public static synchronized List<String> reload() {
+    /**
+     * À appeler après les Chroniques, les Contrats et les collections du Codex, dont les récompenses dépendent.
+     *
+     * @return les erreurs, vide si tout va bien ; un fichier refusé laisse les récompenses précédentes
+     */
+    public static synchronized List<String> reload(MinecraftServer server) {
         checkTimes();
         try {
             DailyRewards read = DailyRewards.parse(
                     Files.readString(DataDir.root().resolve(FILE), StandardCharsets.UTF_8));
-            // un objet inconnu serait « donné » sans rien donner : le fichier est refusé
-            for (List<Reward> day : read.days()) {
-                for (Reward r : day) {
-                    if (r instanceof ItemReward item && !ForgeRegistries.ITEMS.containsKey(item.item())) {
-                        throw new IllegalArgumentException("objet inconnu : " + item.item());
-                    }
-                }
-            }
+            // une récompense qui ne donnerait rien bloquerait son jour : le fichier est refusé
+            read.requireAvailable(r -> r.available(server));
             rewards = read;
             return List.of();
         } catch (IOException | RuntimeException e) {

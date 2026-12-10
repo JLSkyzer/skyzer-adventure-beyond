@@ -59,6 +59,21 @@ class DailyStreakTest {
     }
 
     @Test
+    void jourManqueApresLeDernierJourRevientAuDebut() {
+        assertEquals(0, plan(new StreakState(97, 27), 100).index());
+    }
+
+    @Test
+    void verrouJusquAuChangementDeJourPrevu() {
+        StreakState s = new StreakState(99, 4);
+        ClaimPlan ok = plan(s, 100);
+        assertEquals(ClaimOutcome.ALREADY_CLAIMED, DailyStreak.locked(ok, s, 28, 999, 1_000).outcome());
+        assertEquals(ClaimOutcome.OK, DailyStreak.locked(ok, s, 28, 1_000, 1_000).outcome());
+        ClaimPlan back = plan(new StreakState(101, 4), 100);
+        assertEquals(ClaimOutcome.CLOCK_BACK, DailyStreak.locked(back, s, 28, 999, 1_000).outcome());
+    }
+
+    @Test
     void cycleDeSept() {
         assertEquals(0, DailyStreak.plan(new StreakState(99, 6), 100, 7, MissPolicy.RESET, 7).index());
     }

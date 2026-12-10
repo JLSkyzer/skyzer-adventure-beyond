@@ -1,6 +1,6 @@
 /* Cadres d'avatar (F12). M8 ajoute une règle .avatar-frame.frame-<id> par cadre de CosmeticService. */
 .avatar-frame { display: inline-block; position: relative; padding: 2px; border: 1px solid var(--border, #21262d); background: rgba(13, 17, 23, .8); }
-.avatar-frame::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; background: var(--gold, #c9850a); transform: rotate(45deg); }
+.avatar-frame::after { content: ''; position: absolute; right: -3px; bottom: -3px; width: 6px; height: 6px; background: var(--gold, #ff7a45); transform: rotate(45deg); }
 img.avatar { display: block; aspect-ratio: 1 / 1; object-fit: contain; image-rendering: pixelated; }
 .avatar-frame.frame-none { }
 .avatar-frame.frame-seve { border-color: var(--seve, #14b8a6); box-shadow: 0 0 6px var(--seve, #14b8a6); }

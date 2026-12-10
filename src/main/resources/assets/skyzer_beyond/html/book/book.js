@@ -18,7 +18,7 @@
     return v[Kit.lang] || v.en_us || v.fr_fr || '';
   }
 
-  function colorOf(v) { return /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : '#c9850a'; }
+  function colorOf(v) { return /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : '#ff7a45'; }
 
   function actColor(act) { return act === 3 ? '#a855f7' : act === 2 ? '#fb923c' : '#1D9E75'; }
 

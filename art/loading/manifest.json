@@ -14,21 +14,9 @@
       }
     },
     {
-      "id": "seve_glow",
-      "file": "seve_glow.png",
-      "z": 1,
-      "anim": {
-        "type": "pulse",
-        "period": 6,
-        "phase": 0,
-        "min": 0.6,
-        "max": 1
-      }
-    },
-    {
       "id": "stars_a",
       "file": "stars_a.png",
-      "z": 2,
+      "z": 1,
       "anim": {
         "type": "twinkle",
         "period": 3.1,
@@ -40,7 +28,7 @@
     {
       "id": "stars_b",
       "file": "stars_b.png",
-      "z": 3,
+      "z": 2,
       "anim": {
         "type": "twinkle",
         "period": 4.3,
@@ -52,7 +40,7 @@
     {
       "id": "stars_c",
       "file": "stars_c.png",
-      "z": 4,
+      "z": 3,
       "anim": {
         "type": "twinkle",
         "period": 5.7,
@@ -62,82 +50,93 @@
       }
     },
     {
-      "id": "planet_ring",
-      "file": "planet_ring.png",
+      "id": "orbit",
+      "file": "orbit.png",
+      "z": 4,
+      "anim": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "spark",
+      "file": "spark.png",
       "z": 5,
       "anim": {
-        "type": "none"
-      }
-    },
-    {
-      "id": "planet",
-      "file": "planet.png",
-      "z": 6,
-      "anim": {
-        "type": "rotate",
-        "period": 600,
-        "from": [
-          0.8357,
-          0.1832
-        ]
-      }
-    },
-    {
-      "id": "ridge_far",
-      "file": "ridge_far.png",
-      "z": 7,
-      "anim": {
-        "type": "drift",
-        "amplitude": 6,
-        "period": 90
-      }
-    },
-    {
-      "id": "ridge_mid",
-      "file": "ridge_mid.png",
-      "z": 8,
-      "anim": {
-        "type": "drift",
-        "amplitude": 10,
-        "period": 70
-      }
-    },
-    {
-      "id": "ruins",
-      "file": "ruins.png",
-      "z": 9,
-      "anim": {
-        "type": "none"
-      }
-    },
-    {
-      "id": "ridge_near",
-      "file": "ridge_near.png",
-      "z": 10,
-      "anim": {
-        "type": "drift",
-        "amplitude": 16,
-        "period": 50
-      }
-    },
-    {
-      "id": "seve_light",
-      "file": "seve_light.png",
-      "z": 11,
-      "anim": {
         "type": "pulse",
-        "period": 6,
+        "period": 5,
         "phase": 0,
-        "min": 0.6,
+        "min": 0.7,
         "max": 1
       }
     },
     {
-      "id": "ground",
-      "file": "ground.png",
-      "z": 12,
+      "id": "limb_glow",
+      "file": "limb_glow.png",
+      "z": 6,
+      "anim": {
+        "type": "pulse",
+        "period": 9,
+        "phase": 0,
+        "min": 0.75,
+        "max": 1
+      }
+    },
+    {
+      "id": "world",
+      "file": "world.png",
+      "z": 7,
       "anim": {
         "type": "none"
+      }
+    },
+    {
+      "id": "isles_far",
+      "file": "isles_far.png",
+      "z": 8,
+      "anim": {
+        "type": "drift",
+        "amplitude": 5,
+        "period": 100
+      }
+    },
+    {
+      "id": "arch_light",
+      "file": "arch_light.png",
+      "z": 9,
+      "anim": {
+        "type": "pulse",
+        "period": 6,
+        "phase": 0,
+        "min": 0.55,
+        "max": 1
+      }
+    },
+    {
+      "id": "arch",
+      "file": "arch.png",
+      "z": 10,
+      "anim": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "debris",
+      "file": "debris.png",
+      "z": 11,
+      "anim": {
+        "type": "drift",
+        "amplitude": 9,
+        "period": 64
+      }
+    },
+    {
+      "id": "isle_left",
+      "file": "isle_left.png",
+      "z": 12,
+      "anim": {
+        "type": "drift",
+        "amplitude": 8,
+        "period": 80
       }
     },
     {

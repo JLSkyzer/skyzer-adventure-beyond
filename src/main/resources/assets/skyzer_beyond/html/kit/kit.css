@@ -30,7 +30,7 @@ body { width: 100vw; height: 100vh; position: relative; }
 .kit-hex { display: inline-block; width: 22px; height: 22px; background: url('mod://skyzer_beyond/kit/img/hex.svg') center/contain no-repeat; }
 
 .kit-btn { font: inherit; color: var(--text-bright); background: #161b22; border: 1px solid var(--border); padding: 6px 16px; cursor: pointer; letter-spacing: .04em; }
-.kit-btn:hover { border-color: var(--gold); box-shadow: 0 0 8px rgba(201, 133, 10, .45); }
+.kit-btn:hover { border-color: var(--gold); box-shadow: 0 0 8px rgba(255, 122, 69, .45); }
 .kit-btn.seve { border-color: var(--seve); } .kit-btn.seve:hover { box-shadow: 0 0 8px var(--seve-light); border-color: var(--seve-light); }
 .kit-btn.engrenage { border-color: var(--gear-dark); } .kit-btn.engrenage:hover { box-shadow: 0 0 8px var(--gear); border-color: var(--gear); }
 .kit-btn.danger { border-color: var(--error); } .kit-btn.danger:hover { box-shadow: 0 0 8px var(--error); }

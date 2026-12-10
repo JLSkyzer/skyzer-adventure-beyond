@@ -3,7 +3,7 @@
   height: min(480px, calc(100vh - 12px)); padding: 14px 18px; background: #0d1117; border-color: #21262d; }
 .view { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
 [hidden] { display: none !important; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 8px; border-bottom: 1px solid #c9850a; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 8px; border-bottom: 1px solid #ff7a45; }
 .head h1 { font-family: var(--title-font); text-transform: uppercase; letter-spacing: .2em; color: var(--gold-light); font-size: 18px; margin: 0; }
 .head.tools { justify-content: flex-start; }
 .head.tools .kit-input { flex: 1; min-width: 0; }
@@ -16,7 +16,7 @@
 .foot #msg.err { color: #ef4444; }
 .foot #count { color: var(--text); }
 #root .kit-btn { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
-#root .kit-btn.on { border-color: #c9850a; color: var(--gold-light); }
+#root .kit-btn.on { border-color: #ff7a45; color: var(--gold-light); }
 #root .kit-input { font-size: 12px; padding: 4px 6px; }
 
 .cond, .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 6px; border: 1px solid #21262d; background: rgba(22, 27, 34, .8); }

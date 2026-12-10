@@ -17,7 +17,7 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
                     int setsAct, List<Objective> objectives, List<Reward> rewards, int revision) {
 
     public static final String DEFAULT_COLOR = "#1D9E75";
-    public static final String DEFAULT_BORDER = "#c9850a";
+    public static final String DEFAULT_BORDER = "#ff7a45";
     public static final long MAX_COOLDOWN = 31_536_000L;
     /** Délai appliqué au minimum à une quête répétable : sans lui, ses récompenses seraient sans fin. */
     public static final long MIN_REPEAT_COOLDOWN = 60L;

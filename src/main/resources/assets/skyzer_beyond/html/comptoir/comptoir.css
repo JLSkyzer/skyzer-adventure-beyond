@@ -1,6 +1,6 @@
-/* Comptoir skyzéen : panneaux #0d1117, bordure #21262d, coins losange #c9850a, prix en or #fbbf24, Sève = confirmer, Engrenage = acheter. */
+/* Comptoir skyzéen : panneaux #0d1117, bordure #21262d, coins losange #ff7a45, prix en or #fbbf24, Sève = confirmer, Engrenage = acheter. */
 #root { width: min(900px, 95vw); height: min(560px, 94vh); max-height: none; padding: 16px 20px 12px; background: #0d1117; border-color: #21262d; }
-#root::before, #root::after { background: #c9850a; }
+#root::before, #root::after { background: #ff7a45; }
 .k { color: var(--text); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
 .price { color: #fbbf24; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
 .price.big { font-size: 16px; }
@@ -15,15 +15,15 @@
 .searchbox { flex: 1; }
 .searchbox .kit-input { width: 100%; background: #010409; border-color: #21262d; }
 .bal { display: flex; align-items: center; gap: 8px; }
-.rule { height: 1px; background: #c9850a; margin: 10px 0 10px; opacity: .8; flex: none; }
+.rule { height: 1px; background: #ff7a45; margin: 10px 0 10px; opacity: .8; flex: none; }
 
 .body { flex: 1; min-height: 0; display: flex; gap: 14px; }
 .side { width: 168px; flex: none; display: flex; flex-direction: column; gap: 3px; overflow-y: auto; padding-right: 4px; }
 .side .k { margin: 2px 0 4px; }
 .side .sortlbl { margin-top: 14px; }
 .cat { display: flex; align-items: center; gap: 8px; padding: 5px 8px; cursor: pointer; border-left: 2px solid transparent; color: var(--text); font-size: 13px; }
-.cat:hover { background: rgba(201, 133, 10, .12); color: var(--text-bright); }
-.cat.on { border-left-color: #c9850a; color: #ffc9a8; background: rgba(201, 133, 10, .1); }
+.cat:hover { background: rgba(255, 122, 69, .12); color: var(--text-bright); }
+.cat.on { border-left-color: #ff7a45; color: #ffc9a8; background: rgba(255, 122, 69, .1); }
 .cat .kit-icon { width: 20px; height: 20px; }
 .cat.sortopt { font-size: 12px; padding: 3px 8px; }
 
@@ -34,7 +34,7 @@
 
 .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .card { background: rgba(22, 27, 34, .85); border: 1px solid #21262d; padding: 10px 10px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-height: 132px; }
-.card:hover, .card:focus { border-color: #c9850a; outline: none; box-shadow: 0 0 8px rgba(201, 133, 10, .35); }
+.card:hover, .card:focus { border-color: #ff7a45; outline: none; box-shadow: 0 0 8px rgba(255, 122, 69, .35); }
 .card .kit-icon { width: 40px; height: 40px; }
 .card .nm { font-size: 12.5px; color: var(--text-bright); line-height: 1.2; max-height: 30px; overflow: hidden; }
 .card .meta { display: flex; align-items: center; justify-content: center; font-size: 13px; }
@@ -42,7 +42,7 @@
 .empty { text-align: center; color: var(--text); padding: 40px 0; }
 
 .kit-btn.small { padding: 2px 8px; font-size: 12px; }
-.kit-btn.on { border-color: #c9850a; color: #ffc9a8; }
+.kit-btn.on { border-color: #ff7a45; color: #ffc9a8; }
 .kit-btn[disabled] { opacity: .4; cursor: default; box-shadow: none; }
 .kit-btn.seve { border-color: #1D9E75; } .kit-btn.seve:hover { box-shadow: 0 0 8px #1D9E75; border-color: #1D9E75; }
 .kit-tabs { flex: none; margin: 10px 0 0; border-bottom: none; border-top: 1px solid #21262d; padding-top: 4px; }
@@ -71,4 +71,4 @@
 .order .oh .price { margin-left: auto; }
 .order .ol { color: var(--text); font-size: 12px; margin-top: 3px; }
 .tag { font-size: 10.5px; padding: 1px 6px; border: 1px solid #21262d; color: var(--text); text-transform: uppercase; letter-spacing: .06em; }
-.tag.st { border-color: #c9850a; color: #ffc9a8; }
+.tag.st { border-color: #ff7a45; color: #ffc9a8; }

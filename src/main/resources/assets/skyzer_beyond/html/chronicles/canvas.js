@@ -3,7 +3,7 @@
  * L'espace de noms SVG est lu sur l'élément <svg> de la page. */
 (function () {
   'use strict';
-  var CELL = 56, RADIUS = 20, GOLD = '#c9850a', GREY = '#484f58';
+  var CELL = 56, RADIUS = 20, DAWN = '#ff7a45', GREY = '#484f58';
 
   window.createCanvas = function (svg, options) {
     var opt = options || {};
@@ -85,7 +85,7 @@
       var body = shape(q.shape, r, g);
       body.setAttribute('class', 'cv-body');
       body.setAttribute('fill', colorOf(q.color, '#1D9E75'));
-      body.setAttribute('stroke', colorOf(q.border || q.border_color, GOLD));
+      body.setAttribute('stroke', colorOf(q.border || q.border_color, DAWN));
       var icon = (q.icon && q.icon.icon) || (q.iconStack && q.iconStack.icon);
       if (typeof icon === 'string' && /^(mod:|data:)/.test(icon)) {
         el('image', { href: icon, x: -r * 0.6, y: -r * 0.6, width: r * 1.2, height: r * 1.2 }, g);
@@ -113,7 +113,7 @@
         var a = data.quests[l.from], b = data.quests[l.to];
         if (!a || !b) { return; }
         var line = el('line', { 'class': 'cv-link' + (l.any ? ' any' : ''), x1: a.x * CELL, y1: a.y * CELL, x2: b.x * CELL,
-          y2: b.y * CELL, stroke: l.done ? GOLD : GREY }, linkLayer);
+          y2: b.y * CELL, stroke: l.done ? DAWN : GREY }, linkLayer);
         if (opt.editable) {
           var hit = el('line', { 'class': 'cv-hit', x1: a.x * CELL, y1: a.y * CELL, x2: b.x * CELL, y2: b.y * CELL }, linkLayer);
           hit.addEventListener('contextmenu', function (e) {

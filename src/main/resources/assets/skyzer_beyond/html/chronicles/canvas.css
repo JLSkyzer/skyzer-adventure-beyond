@@ -15,4 +15,4 @@
 .cv-lock path { stroke: #e8eefc; stroke-width: 2; }
 .cv-halo { stroke-width: 2; opacity: 0.75; }
 .cv-node.claimable .cv-body { stroke: #fac775; animation: cv-pulse 1.4s ease-in-out infinite; }
-@keyframes cv-pulse { 0%, 100% { filter: drop-shadow(0 0 2px #c9850a); } 50% { filter: drop-shadow(0 0 11px #fac775); } }
+@keyframes cv-pulse { 0%, 100% { filter: drop-shadow(0 0 2px #ff7a45); } 50% { filter: drop-shadow(0 0 11px #fac775); } }

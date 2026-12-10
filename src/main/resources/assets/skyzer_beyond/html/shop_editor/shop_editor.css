@@ -13,7 +13,7 @@
 #listcol #catBtn { width: 100%; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #rows { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1px; }
 .row { display: flex; align-items: center; gap: 3px; height: 13px; padding: 0 3px; border: 1px solid transparent; background: rgba(22, 27, 34, .8); cursor: pointer; flex: none; }
-.row:hover { border-color: rgba(201, 133, 10, .6); }
+.row:hover { border-color: rgba(255, 122, 69, .6); }
 .row.sel { border-color: var(--gold); }
 .row .kit-icon { width: 11px; height: 11px; flex: none; }
 .row .nm { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 6.5px; color: var(--text-bright); }

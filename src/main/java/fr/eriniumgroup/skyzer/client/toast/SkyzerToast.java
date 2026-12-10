@@ -30,7 +30,7 @@ public final class SkyzerToast implements Toast {
     private static final int LINE = 11;
     private static final int BACKGROUND = 0xEB0D1117;
     private static final int BORDER = 0xFF21262D;
-    private static final int GOLD = 0xFFC9850A;
+    private static final int DAWN = 0xFFFF7A45;
     private static final int SUBTITLE = 0xFF8B949E;
 
     private final Kind kind;
@@ -92,8 +92,8 @@ public final class SkyzerToast implements Toast {
     }
 
     private static void diamond(GuiGraphics g, int x, int y) {
-        g.fill(x, y - 2, x + 1, y + 3, GOLD);
-        g.fill(x - 1, y - 1, x + 2, y + 2, GOLD);
-        g.fill(x - 2, y, x + 3, y + 1, GOLD);
+        g.fill(x, y - 2, x + 1, y + 3, DAWN);
+        g.fill(x - 1, y - 1, x + 2, y + 2, DAWN);
+        g.fill(x - 2, y, x + 3, y + 1, DAWN);
     }
 }

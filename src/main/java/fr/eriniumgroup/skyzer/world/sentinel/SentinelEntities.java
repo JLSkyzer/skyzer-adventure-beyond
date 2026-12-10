@@ -30,7 +30,7 @@ public final class SentinelEntities {
     static {
         egg("sentinel_warden", WARDEN, 0x5F6A6A);
         egg("sentinel_sapcaster", SAPCASTER, 0x1D9E75);
-        egg("sentinel_drone", DRONE, 0xC9850A);
+        egg("sentinel_drone", DRONE, 0xFF7A45);
         egg("sentinel_colossus", COLOSSUS, 0x3A3F44);
     }
 

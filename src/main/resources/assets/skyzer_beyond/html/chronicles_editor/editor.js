@@ -9,7 +9,7 @@
   var results = document.getElementById('results');
   var message = document.getElementById('message');
 
-  var PALETTE = ['#1D9E75', '#fb923c', '#a855f7', '#38bdf8', '#c9850a', '#fac775', '#ef4444', '#8b949e'];
+  var PALETTE = ['#1D9E75', '#fb923c', '#a855f7', '#38bdf8', '#ff7a45', '#fac775', '#ef4444', '#8b949e'];
 
   var state = null;
   var sel = { kind: 'chapter', id: '' };

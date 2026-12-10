@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<!-- Scène d'accueil et de chargement, dessinée de zéro (palette de docs/IDENTITE.md) : aucune image reprise du pack.
+     Un canvas par calque, rendu en data:URL dans le DOM ; lancé par render_scene.mjs. -->
+<style>
+@font-face { font-family: Cinzel; font-weight: 400 900;
+  src: url('../../src/main/resources/assets/skyzer_beyond/html/kit/fonts/cinzel-wght.ttf'); }
+</style>
+<pre id="out"></pre>
+<script>
+'use strict';
+const W = 2560, H = 1440;
+const NIGHT = '#0b0f1a', ICE = '#e8eefc', DAWN = '#ff7a45', AURORA = '#3ee6c4';
+const out = {};
+
+function rng(seed) { return () => (seed = (seed * 48271) % 2147483647) / 2147483647; }
+function layer(name, paint, w = W, h = H) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  paint(c.getContext('2d'), w, h);
+  out[name] = c.toDataURL('image/png');
+}
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function glow(g, x, y, r, color, a, sx = 1, sy = 1) {
+  g.save(); g.translate(x, y); g.scale(sx, sy);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+  gr.addColorStop(0, rgba(color, a)); gr.addColorStop(0.45, rgba(color, a * 0.35)); gr.addColorStop(1, rgba(color, 0));
+  g.fillStyle = gr; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore();
+}
+function poly(g, pts, fill) {
+  g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fillStyle = fill; g.fill();
+}
+
+/* ---------- ciel, planète vue de haut ---------- */
+const WORLD = { x: 1280, y: 5250, r: 4200 };            // horizon courbe : sommet à y = 1050
+
+layer('sky', g => {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#060912'); gr.addColorStop(0.5, NIGHT); gr.addColorStop(0.74, '#14223e'); gr.addColorStop(1, '#0f1830');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  glow(g, 2180, 1090, 900, DAWN, 0.20, 1.4, 0.55);
+  glow(g, 260, 760, 760, AURORA, 0.07, 1.2, 0.7);
+});
+
+layer('limb_glow', g => {
+  g.globalCompositeOperation = 'lighter';
+  const air = g.createLinearGradient(0, 0, W, 0);
+  air.addColorStop(0, rgba(AURORA, 0.55)); air.addColorStop(0.55, rgba(AURORA, 0.25)); air.addColorStop(1, rgba(DAWN, 0.8));
+  for (const [width, blur] of [[90, 70], [26, 24], [6, 3]]) {
+    g.save(); g.filter = `blur(${blur}px)`; g.strokeStyle = air; g.lineWidth = width;
+    g.beginPath(); g.arc(WORLD.x, WORLD.y, WORLD.r + width / 4, Math.PI * 1.35, Math.PI * 1.65); g.stroke(); g.restore();
+  }
+  glow(g, 2080, 1100, 380, DAWN, 0.55, 1.8, 0.4);
+});
+
+layer('world', g => {
+  const r = rng(77);
+  g.save(); g.beginPath(); g.arc(WORLD.x, WORLD.y, WORLD.r, 0, 7); g.clip();
+  const gr = g.createLinearGradient(0, 1050, 0, H);
+  gr.addColorStop(0, '#101c34'); gr.addColorStop(0.35, '#080d1a'); gr.addColorStop(1, '#04060d');
+  g.fillStyle = gr; g.fillRect(0, 900, W, H - 900);
+  // mers de nuages : bandes fines et floues qui suivent la courbure
+  g.filter = 'blur(5px)';
+  for (let i = 0; i < 46; i++) {
+    const rr = WORLD.r - 8 - Math.pow(r(), 1.6) * 330, a = Math.PI * (1.36 + r() * 0.28), len = 0.004 + r() * 0.022;
+    g.strokeStyle = rgba(r() < 0.25 ? DAWN : '#6d86b8', 0.05 + r() * 0.09); g.lineWidth = 2 + r() * 9;
+    g.beginPath(); g.arc(WORLD.x, WORLD.y, rr, a, a + len * 2); g.stroke();
+  }
+  g.filter = 'none';
+  // dernières lumières des cités éteintes
+  for (let i = 0; i < 90; i++) {
+    const x = r() * W, top = WORLD.y - Math.sqrt(WORLD.r ** 2 - (x - WORLD.x) ** 2), y = top + 40 + r() * 190;
+    g.fillStyle = rgba(r() < 0.7 ? DAWN : AURORA, 0.12 + r() * 0.3); g.fillRect(x, y, 2 + r() * 2, 2);
+  }
+  g.restore();
+});
+
+/* ---------- étoiles ---------- */
+[['stars_a', 11, 260, 1.6], ['stars_b', 23, 120, 2.4], ['stars_c', 41, 34, 3.4]].forEach(([name, seed, count, size]) => {
+  layer(name, g => {
+    const r = rng(seed);
+    for (let i = 0; i < count; i++) {
+      const x = r() * W, y = Math.pow(r(), 1.25) * 980, s = size * (0.45 + r() * 0.75);
+      const col = r() < 0.12 ? AURORA : r() < 0.2 ? '#ffc9ad' : ICE;
+      g.fillStyle = rgba(col, 0.35 + r() * 0.65);
+      g.beginPath(); g.arc(x, y, s * 0.7, 0, 7); g.fill();
+      if (name === 'stars_c') {
+        g.fillRect(x - s * 3, y - 0.6, s * 6, 1.2); g.fillRect(x - 0.6, y - s * 3, 1.2, s * 6);
+        glow(g, x, y, s * 7, col, 0.18);
+      }
+    }
+  });
+});
+
+/* ---------- l'orbite : la grande diagonale du logo, étendue au ciel ---------- */
+const ORBIT = { x: 1280, y: 500, rx: 1560, ry: 400, tilt: -19 * Math.PI / 180 };
+function orbitPoint(t) {
+  const x = Math.cos(t) * ORBIT.rx, y = Math.sin(t) * ORBIT.ry, c = Math.cos(ORBIT.tilt), s = Math.sin(ORBIT.tilt);
+  return [ORBIT.x + x * c - y * s, ORBIT.y + x * s + y * c];
+}
+const SPARK = orbitPoint(0.74);
+
+layer('orbit', g => {
+  // la planète annelée de la Cité Figée, lointaine
+  glow(g, 330, 250, 150, AURORA, 0.14);
+  const ball = g.createLinearGradient(380, 200, 270, 300);
+  ball.addColorStop(0, '#5d79a8'); ball.addColorStop(0.55, '#1a2744'); ball.addColorStop(1, '#0c1324');
+  const ring = front => {
+    g.save(); g.translate(330, 250); g.rotate(0.32); g.strokeStyle = rgba(ICE, 0.5);
+    for (const [rx, w] of [[96, 5], [112, 2]]) {
+      g.lineWidth = w; g.beginPath(); g.ellipse(0, 0, rx, rx * 0.22, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); g.stroke();
+    }
+    g.restore();
+  };
+  ring(false); g.fillStyle = ball; g.beginPath(); g.arc(330, 250, 54, 0, 7); g.fill(); ring(true);
+
+  const along = g.createLinearGradient(0, 900, W, 100);
+  along.addColorStop(0, DAWN); along.addColorStop(1, AURORA);
+  for (let i = 0; i < 900; i++) {
+    const t = i / 900 * Math.PI * 2, p = orbitPoint(t), q = orbitPoint(t + Math.PI * 2 / 900 + 0.001);
+    const near = Math.sin(t);                          // devant (bas) plus épais et lumineux que derrière
+    const dist = Math.hypot(p[0] - SPARK[0], p[1] - SPARK[1]);
+    g.globalAlpha = 0.14 + 0.2 * Math.max(0, near) + 0.65 * Math.exp(-dist * dist / 160000);
+    g.strokeStyle = along; g.lineWidth = 2 + 3 * Math.max(0, near) + 5 * Math.exp(-dist * dist / 90000);
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
+  }
+  g.globalAlpha = 1;
+});
+
+function star4(g, x, y, R, k) {
+  g.beginPath(); g.moveTo(x, y - R);
+  g.lineTo(x + k, y - k); g.lineTo(x + R, y); g.lineTo(x + k, y + k); g.lineTo(x, y + R);
+  g.lineTo(x - k, y + k); g.lineTo(x - R, y); g.lineTo(x - k, y - k); g.closePath(); g.fill();
+}
+layer('spark', g => {
+  const [x, y] = SPARK;
+  glow(g, x, y, 230, DAWN, 0.5); glow(g, x, y, 90, ICE, 0.55);
+  g.fillStyle = rgba(ICE, 0.35); g.fillRect(x - 190, y - 1, 380, 2); g.fillRect(x - 1, y - 130, 2, 260);
+  g.fillStyle = ICE; star4(g, x, y, 62, 9);
+});
+
+/* ---------- îles suspendues ---------- */
+/** Île : plateau irrégulier, quille de roche facettée, liseré de lumière côté aube (droite) ou aurore. */
+function isle(g, r, cx, top, half, depth, tone, rim, rimAlpha) {
+  const upper = [], n = 11;
+  for (let i = 0; i <= n; i++) upper.push([cx - half + 2 * half * i / n, top + (r() - 0.5) * half * 0.09 + Math.abs(i / n - 0.5) * half * 0.06]);
+  const keel = [];
+  for (let i = n - 1; i > 0; i--) {
+    const u = i / n, bulge = Math.pow(1 - Math.abs(u - 0.5) * 2, 0.75);
+    keel.push([cx - half + 2 * half * u + (r() - 0.5) * half * 0.13, top + depth * bulge * (0.55 + r() * 0.55) + half * 0.08]);
+  }
+  const edge = upper.concat(keel);
+  poly(g, edge, tone[0]);
+  // facettes : des coins sombres du plateau vers la quille
+  for (let i = 0; i < keel.length - 1; i++) {
+    const a = keel[i], b = keel[i + 1], anchor = upper[Math.max(0, Math.min(n, Math.round((a[0] - cx + half) / (2 * half) * n)))];
+    poly(g, [[anchor[0], anchor[1] + half * 0.06], a, b], tone[1 + (i % 2)]);
+  }
+  g.save(); g.strokeStyle = rgba(rim, rimAlpha); g.lineWidth = Math.max(2, half * 0.008); g.lineJoin = 'round';
+  g.beginPath(); upper.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.restore();
+}
+function shard(g, x, y, s, tilt, fill, rim) {
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  poly(g, [[-s, 0], [-s * 0.2, -s * 0.55], [s, -s * 0.15], [s * 0.35, s * 0.7], [-s * 0.5, s * 0.5]], fill);
+  g.strokeStyle = rgba(rim, 0.45); g.lineWidth = 2; g.beginPath(); g.moveTo(-s, 0); g.lineTo(-s * 0.2, -s * 0.55); g.lineTo(s, -s * 0.15); g.stroke();
+  g.restore();
+}
+
+const FAR = ['#16223d', '#131d35', '#1a2845'], MID = ['#0e1730', '#0a1226', '#121d38'], NEAR = ['#080d1c', '#050914', '#0c1327'];
+
+layer('isles_far', g => {
+  const r = rng(5);
+  isle(g, r, 600, 905, 120, 150, FAR, AURORA, 0.35);
+  isle(g, r, 1770, 960, 90, 110, FAR, DAWN, 0.45);
+  g.fillStyle = FAR[2]; g.fillRect(585, 840, 14, 62); g.fillRect(612, 868, 10, 36);
+});
+
+layer('debris', g => {
+  const r = rng(19);
+  for (let i = 0; i < 70; i++) {
+    const p = orbitPoint(0.5 + r() * 2.4);
+    const x = p[0] + (r() - 0.5) * 90, y = p[1] + (r() - 0.5) * 70;
+    if (x > 760 && x < 1800 && y > 420 && y < 1000) continue;   // le menu reste dégagé
+    shard(g, x, y, 4 + Math.pow(r(), 3) * 22, r() * 6, '#18233f', r() < 0.5 ? AURORA : DAWN);
+  }
+});
+
+/* ---------- l'Arche brisée, figée à l'instant de la Rupture ---------- */
+const ARCH = { x: 2090, y: 800, r: 250, in: 188 };
+function voussoir(g, a0, a1, off, tilt) {
+  const am = (a0 + a1) / 2, rm = (ARCH.r + ARCH.in) / 2;
+  const cx = ARCH.x + Math.cos(am) * rm, cy = ARCH.y + Math.sin(am) * rm;
+  const pts = [[a0, ARCH.r], [a1, ARCH.r], [a1, ARCH.in], [a0, ARCH.in]]
+    .map(([a, rr]) => [ARCH.x + Math.cos(a) * rr - cx, ARCH.y + Math.sin(a) * rr - cy]);
+  g.save(); g.translate(cx + Math.cos(am) * off, cy + Math.sin(am) * off); g.rotate(tilt);
+  poly(g, pts, '#16213c');
+  poly(g, [pts[0], pts[1], [pts[1][0] * 0.62, pts[1][1] * 0.62], [pts[0][0] * 0.62, pts[0][1] * 0.62]], '#22304f');
+  g.strokeStyle = rgba(DAWN, 0.7); g.lineWidth = 3; g.beginPath(); g.moveTo(...pts[0]); g.lineTo(...pts[1]); g.stroke();
+  g.strokeStyle = rgba(AURORA, 0.75); g.beginPath(); g.moveTo(...pts[3]); g.lineTo(...pts[2]); g.stroke();
+  g.restore();
+}
+layer('arch_light', g => {
+  glow(g, ARCH.x, ARCH.y - 30, 330, AURORA, 0.38, 0.8, 1);
+  g.strokeStyle = rgba(AURORA, 0.8); g.lineWidth = 3;
+  for (let i = 0; i < 3; i++) {
+    g.globalAlpha = 0.55 - i * 0.15; g.beginPath();
+    g.arc(ARCH.x, ARCH.y, ARCH.in - 26 - i * 34, Math.PI * (0.92 + i * 0.1), Math.PI * (1.72 - i * 0.04)); g.stroke();
+  }
+});
+layer('arch', g => {
+  const r = rng(8);
+  const step = Math.PI / 9;
+  for (let i = 0; i < 12; i++) {                     // de la base gauche vers la droite, avec la brèche
+    const a = Math.PI * 0.86 + i * step * 0.94;
+    if (i === 6) continue;
+    const loose = i === 7 || i === 8;
+    voussoir(g, a, a + step * 0.86, loose ? 22 + (i - 7) * 20 : 0, loose ? 0.14 * (i - 6) : 0);
+  }
+  for (let i = 0; i < 14; i++) {                      // éclats projetés hors de la brèche
+    const a = Math.PI * 1.80 + r() * 0.38, d = ARCH.r - 30 + r() * 170;
+    shard(g, ARCH.x + Math.cos(a) * d, ARCH.y + Math.sin(a) * d, 6 + r() * 20, r() * 6, '#1b2744', DAWN);
+  }
+  isle(g, r, 2110, 1020, 380, 300, MID, DAWN, 0.75);
+  [[1860, 40, 120], [1920, 22, 54], [2370, 30, 92]].forEach(([x, w, h]) => {
+    poly(g, [[x, 1024], [x, 1024 - h], [x + w * 0.6, 1024 - h - w * 0.5], [x + w, 1024 - h * 0.86], [x + w, 1024]], '#111b34');
+  });
+});
+
+layer('isle_left', g => {
+  const r = rng(31);
+  isle(g, r, 300, 1000, 300, 260, NEAR, AURORA, 0.6);
+  // l'obélisque Skyzer, tête détachée
+  poly(g, [[238, 1002], [258, 770], [300, 750], [322, 786], [332, 1002]], '#0d152a');
+  poly(g, [[260, 726], [276, 650], [312, 690], [300, 724]], '#141f3a');
+  g.strokeStyle = rgba(AURORA, 0.85); g.lineWidth = 3;
+  g.beginPath(); g.moveTo(286, 790); g.lineTo(286, 868); g.moveTo(272, 884); g.lineTo(286, 868); g.lineTo(300, 884); g.stroke();
+  glow(g, 286, 850, 110, AURORA, 0.22);
+  isle(g, r, 650, 1110, 90, 90, NEAR, AURORA, 0.45);
+});
+
+/* ---------- étoile filante et logo ---------- */
+layer('shooting_star', g => {
+  const gr = g.createLinearGradient(0, 8, 256, 8);
+  gr.addColorStop(0, rgba(AURORA, 0)); gr.addColorStop(0.7, rgba(AURORA, 0.55)); gr.addColorStop(1, ICE);
+  poly(g, [[0, 8], [244, 5], [256, 8], [244, 11]], gr);
+}, 256, 16);
+
+function emblem(g, x, y, size) {                      // le logo de branding/logo.svg, à l'échelle
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(size / 128, size / 128);
+  const sig = g.createLinearGradient(12, 116, 116, 12); sig.addColorStop(0, DAWN); sig.addColorStop(1, AURORA);
+  g.fillStyle = NIGHT; g.strokeStyle = sig; g.lineWidth = 5; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.stroke();
+  g.strokeStyle = rgba(ICE, 0.55); g.lineWidth = 2; g.beginPath(); g.ellipse(64, 64, 52, 16, -28 * Math.PI / 180, 0, 7); g.stroke();
+  g.fillStyle = sig; g.fill(new Path2D('M64 26 L72 58 L104 64 L72 70 L64 102 L56 70 L24 64 L56 58 Z'));
+  g.fillStyle = ICE; g.beginPath(); g.arc(64, 64, 5, 0, 7); g.fill(); g.restore();
+}
+function wordmark(g, cx, cy) {
+  emblem(g, cx, cy - 150, 128);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.save(); g.shadowColor = rgba('#04060d', 0.9); g.shadowBlur = 36;
+  g.font = '700 176px Cinzel'; g.letterSpacing = '26px'; g.fillStyle = ICE; g.fillText('SKYZER', cx + 13, cy + 12);
+  g.font = '500 46px Cinzel'; g.letterSpacing = '20px'; g.fillText('ADVENTURE BEYOND', cx + 10, cy + 134);
+  g.restore();
+  const sig = g.createLinearGradient(cx - 400, 0, cx + 400, 0);
+  sig.addColorStop(0, rgba(DAWN, 0)); sig.addColorStop(0.2, DAWN); sig.addColorStop(0.8, AURORA); sig.addColorStop(1, rgba(AURORA, 0));
+  g.fillStyle = sig; g.fillRect(cx - 400, cy + 98, 800, 3);
+}
+
+document.fonts.load('700 100px Cinzel').then(() => document.fonts.load('500 40px Cinzel')).then(() => {
+  layer('logo', g => wordmark(g, 1280, 380));
+  out.cinzel = document.fonts.check('700 100px Cinzel') ? 'ok' : 'absente';
+  document.getElementById('out').textContent = JSON.stringify(out);
+});
+</script>

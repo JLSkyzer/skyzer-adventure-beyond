@@ -10,8 +10,8 @@
 #sheet { width: 280px; max-width: 34%; flex: none; overflow-y: auto; padding-right: 4px; }
 .group { font-family: var(--title-font); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; margin: 8px 0 4px; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 .chapter { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; border: 1px solid transparent; }
-.chapter:hover { border-color: #c9850a; }
-.chapter.on { background: #161b22; border-color: #c9850a; color: var(--text-bright); }
+.chapter:hover { border-color: #ff7a45; }
+.chapter.on { background: #161b22; border-color: #ff7a45; color: var(--text-bright); }
 .chapter .name { flex: 1; font-size: 13px; }
 .chapter .count { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .chapter img, .reward img { width: 20px; height: 20px; image-rendering: pixelated; }

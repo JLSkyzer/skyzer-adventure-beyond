@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.join(here, '..', '..');
+export const root = path.join(here, '..', '..');
 const outDir = path.join(root, 'art', 'loading');
 const edge = process.env.SKYZER_EDGE ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 
@@ -25,16 +25,22 @@ const layers = [
   ['logo', still],
 ];
 
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'skyzer-scene-'));
-const dom = execFileSync(edge, [
-  '--headless=new', '--disable-gpu', '--allow-file-access-from-files', `--user-data-dir=${profile}`,
-  '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(path.join(here, 'scene.html')).href,
-], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 120000 });
-const json = /<pre id="out">(\{[\s\S]*\})<\/pre>/.exec(dom);
-if (!json) throw new Error('la page n’a rien rendu');
-const images = JSON.parse(json[1]);
-if (images.cinzel !== 'ok') throw new Error('police Cinzel absente');
+/** Rend tous les calques de scene.html à l'échelle voulue ; rend { id: data:URL }. */
+export function renderLayers(scale = 1) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'skyzer-scene-'));
+  const dom = execFileSync(edge, [
+    '--headless=new', '--disable-gpu', '--allow-file-access-from-files', `--user-data-dir=${profile}`,
+    '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(path.join(here, 'scene.html')).href + '#' + scale,
+  ], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, timeout: 180000, stdio: ['ignore', 'pipe', 'ignore'] });
+  const json = /<pre id="out">(\{[\s\S]*\})<\/pre>/.exec(dom);
+  if (!json) throw new Error('la page n’a rien rendu');
+  const images = JSON.parse(json[1]);
+  if (images.cinzel !== 'ok') throw new Error('police Cinzel absente');
+  return images;
+}
 
+function main() {
+const images = renderLayers();
 const layerDir = path.join(outDir, 'layers');
 fs.rmSync(layerDir, { recursive: true, force: true });
 fs.mkdirSync(layerDir, { recursive: true });
@@ -58,3 +64,6 @@ fs.writeFileSync(path.join(outDir, 'apercu.html'), `<!DOCTYPE html><meta charset
 `);
 const bytes = fs.readdirSync(layerDir).reduce((n, f) => n + fs.statSync(path.join(layerDir, f)).size, 0);
 console.log(`${layers.length} calques, ${(bytes / 1048576).toFixed(2)} Mio`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

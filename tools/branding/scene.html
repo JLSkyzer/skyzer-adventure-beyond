@@ -12,11 +12,13 @@
 const W = 2560, H = 1440;
 const NIGHT = '#0b0f1a', ICE = '#e8eefc', DAWN = '#ff7a45', AURORA = '#3ee6c4';
 const out = {};
+const SCALE = Number(location.hash.slice(1)) || 1;     // 1.5 pour les images 4K du pack
 
 function rng(seed) { return () => (seed = (seed * 48271) % 2147483647) / 2147483647; }
 function layer(name, paint, w = W, h = H) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  paint(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'); c.width = w * SCALE; c.height = h * SCALE;
+  const g = c.getContext('2d'); g.scale(SCALE, SCALE);
+  paint(g, w, h);
   out[name] = c.toDataURL('image/png');
 }
 function rgba(hex, a) {

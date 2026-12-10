@@ -223,6 +223,12 @@ final class Lot8Scenario implements FilmScenario {
                     throw new IllegalStateException(e);
                 }
             }
+            // les boutons de système solaire ne sont pas dans ces listes
+            for (var enfant : screen.children()) {
+                if (enfant instanceof Button b && b.visible && !out.contains(b)) {
+                    out.add(b);
+                }
+            }
         }
         return out;
     }
@@ -289,18 +295,23 @@ final class Lot8Scenario implements FilmScenario {
         souple(s, "Décollage, puis écran des planètes d'Ad Astra", mc -> {},
                 mc -> mc.screen instanceof PlanetsScreen, 80_000, 3000, Lot8Scenario::vie);
         faire(s, "L'écran des planètes : le système Skyzer s'ajoute aux autres", mc -> {}, 3500);
-        s.add(etape("Bouton « Skyzer System »", mc -> presser(mc, "skyzer system", null))
+        s.add(etape("Bouton « Skyzer System »", mc -> presser(mc, "système skyzer", null))
                 .show(Lot8Scenario::libelles).hold(4000));
-        s.add(etape("La Lune de Skyzer", mc -> presser(mc, "skyzer moon", "orbit")).show(Lot8Scenario::libelles)
+        s.add(etape("La Lune de Skyzer", mc -> presser(mc, "lune skyz", "orbit")).show(Lot8Scenario::libelles)
                 .hold(4000));
         souple(s, "Atterrir", mc -> {
             if (mc.screen instanceof PlanetsScreen screen) {
                 screen.land(SkyzerDimensions.SKYZER_MOON);
             }
         }, mc -> inDimension(mc, "skyzer_moon") && mc.screen == null, 30_000, 500);
-        souple(s, "Descente en atterrisseur : espace maintenu pour freiner", mc -> mc.options.keyJump.setDown(true),
-                mc -> mc.player.getVehicle() == null || mc.player.getVehicle().onGround(), 80_000, 3000,
-                Lot8Scenario::vie);
+        // le joueur arrive vers 600 blocs, l'atterrisseur pas encore monté : ne conclure qu'une fois au sol, sinon
+        // l'atterrisseur laissé seul s'écrase et explose sur le joueur. La touche est rendue à chaque tick (un écran
+        // qui se ferme la relâche).
+        souple(s, "Descente en atterrisseur : espace maintenu pour freiner", mc -> {}, mc -> {
+            mc.options.keyJump.setDown(mc.player.getY() < 300);
+            var v = mc.player.getVehicle();
+            return mc.player.getY() < 250 && (v == null ? mc.player.onGround() : v.onGround());
+        }, 85_000, 3000, Lot8Scenario::vie);
         faire(s, "Posé sur la Lune de Skyzer", mc -> mc.options.keyJump.setDown(false), 2000);
     }
 

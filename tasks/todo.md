@@ -191,3 +191,11 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 
 - Vu en jeu (1280x720) : bas du panneau latéral des terminaux automatiques coupé. Rangée fixe `#foot` (case ordinateur, Enregistrer) ; rendu vérifié hors jeu dans Edge (427x240 et 320x240, FR et EN), pas encore en jeu.
 - `/skz market` affiche le nom de l’article, plus son identifiant.
+
+## M7 — correctifs de relecture (2026-12-10)
+
+- ✔ Ids de quête jamais réutilisés ; droits « command » ; délai minimum des répétables ; réclamation non marquée si une
+  récompense manque ; compteurs par clé d'objectif et réévaluation après rechargement ; réclamations par équipe ;
+  `reset` limité à sa progression ; taille d'état bornée ; brouillon de l'éditeur fusionné ; petites fenêtres ; texte d'XP.
+- [ ] `runGameTestServer` : 9 nouveaux GameTests (`ChronicleGameTests` 6, `ChroniclesEditorGameTests` 3), jamais lancés.
+- [ ] En jeu : éditeur (ET/OU ou déplacement pendant une saisie non enregistrée), livre et éditeur en petite fenêtre.

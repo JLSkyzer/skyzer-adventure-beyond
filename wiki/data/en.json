@@ -590,7 +590,7 @@
         },
         {
           "k": "text",
-          "t": "A hidden quest only appears once unlocked. A repeatable quest starts again after its cooldown. Some quests move you to Act II or III. With FTB Teams the team progresses together and each member claims the reward once; switching teams does not give it again."
+          "t": "A hidden quest only appears once unlocked. A repeatable quest starts again after its cooldown (at least 60 seconds); a gathered item, a level, an advancement or a place already used must first stop being true (put it away, drop below, leave) before it counts again. Some quests move you to Act II or III. With FTB Teams the team progresses together and each member claims the reward once; switching teams does not give it again. For a repeatable quest, rewards are counted per team, never more than one claim per cooldown. If a reward no longer exists, nothing is claimed: tell the staff."
         },
         {
           "k": "problems",
@@ -1163,7 +1163,7 @@
             ],
             [
               "/skz chronicles reset <player> [quest]",
-              "Resets the team's progress and its members' claims (one quest or everything).",
+              "Resets the team's progress and the claims its members made on it (one quest or everything); claims from another team stay.",
               "Staff"
             ],
             [
@@ -1811,7 +1811,7 @@
               "skyzer_beyond.chronicles.edit",
               "boolean",
               "false",
-              "Open the Chronicle editor and write quests, chapters, groups and tables (staff have it by default). Adding or changing a \"command\" reward also requires being an operator."
+              "Open the Chronicle editor and write quests, chapters, groups and tables (staff have it by default). Anything touching a quest or table that holds a \"command\" reward (directly or through a table), even without changing the command, also requires being an operator."
             ]
           ]
         },
@@ -2346,7 +2346,7 @@
         },
         {
           "k": "text",
-          "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency is only a warning. The demo prologue files are copied again on start if deleted. Rewards: item, eclats (cents), xp, loot_table, command, reward_table (table, rolls)."
+          "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency is only a warning. The demo prologue files are copied again on start if deleted. Rewards: item, eclats (cents), xp, loot_table, command, reward_table (table, rolls). A repeatable quest has a cooldown of at least 60 s (a shorter one in a file is raised, with a warning). Objective progress follows its id; without one, its type and target: reordering keeps it, changing the target resets it (the editor assigns an id on save). After a reload, a quest whose objectives are already met completes. A table in use cannot be deleted; a chapter too big to display is refused by the editor."
         },
         {
           "k": "problems",

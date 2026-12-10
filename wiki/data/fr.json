@@ -590,7 +590,7 @@
         },
         {
           "k": "text",
-          "t": "Une quête cachée n'apparaît qu'une fois débloquée. Une quête répétable repart après son délai. Certaines quêtes font passer à l'Acte II ou III. Avec FTB Teams, l'équipe avance ensemble et chaque membre réclame sa récompense une fois ; changer d'équipe ne la redonne pas."
+          "t": "Une quête cachée n'apparaît qu'une fois débloquée. Une quête répétable repart après son délai (60 secondes au moins) ; un objet à réunir, un niveau, un progrès ou un lieu déjà utilisé doit d'abord ne plus être vrai (le poser, redescendre, partir) avant de recompter. Certaines quêtes font passer à l'Acte II ou III. Avec FTB Teams, l'équipe avance ensemble et chaque membre réclame sa récompense une fois ; changer d'équipe ne la redonne pas. Pour une quête répétable, les récompenses se comptent par équipe, sans jamais en réclamer plus d'une par délai. Si une récompense n'existe plus, rien n'est réclamé : prévenir le staff."
         },
         {
           "k": "problems",
@@ -1163,7 +1163,7 @@
             ],
             [
               "/skz chronicles reset <joueur> [quête]",
-              "Remet à zéro la progression de l'équipe et les réclamations de ses membres (une quête ou tout).",
+              "Remet à zéro la progression de l'équipe et les réclamations que ses membres ont faites sur elle (une quête ou tout) ; celles d'une autre équipe restent.",
               "Staff"
             ],
             [
@@ -1811,7 +1811,7 @@
               "skyzer_beyond.chronicles.edit",
               "boolean",
               "false",
-              "Ouvrir l'éditeur des Chroniques et écrire quêtes, chapitres, groupes et tables (le staff l'a d'office). Ajouter ou modifier une récompense « command » exige en plus d'être opérateur."
+              "Ouvrir l'éditeur des Chroniques et écrire quêtes, chapitres, groupes et tables (le staff l'a d'office). Tout ce qui touche une quête ou une table contenant une récompense « command » (directement ou par une table), même sans changer la commande, exige en plus d'être opérateur."
             ]
           ]
         },
@@ -2346,7 +2346,7 @@
         },
         {
           "k": "text",
-          "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle n'est qu'un avertissement. Les fichiers du prologue de démonstration sont recopiés au démarrage s'ils sont supprimés. Récompenses : item, eclats (cents), xp, loot_table, command, reward_table (table, rolls)."
+          "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle n'est qu'un avertissement. Les fichiers du prologue de démonstration sont recopiés au démarrage s'ils sont supprimés. Récompenses : item, eclats (cents), xp, loot_table, command, reward_table (table, rolls). Une quête répétable a un délai d'au moins 60 s (plus court dans un fichier : relevé, avec un avertissement). L'avancement d'un objectif suit son id ; sans id, son type et sa cible : le réordonner ne le perd pas, changer sa cible le remet à zéro (l'éditeur donne un id à l'enregistrement). Après un rechargement, une quête dont les objectifs sont déjà atteints se termine. Une table utilisée ne se supprime pas ; un chapitre trop gros pour être affiché est refusé par l'éditeur."
         },
         {
           "k": "problems",

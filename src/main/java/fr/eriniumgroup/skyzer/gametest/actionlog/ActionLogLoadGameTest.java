@@ -51,6 +51,10 @@ public final class ActionLogLoadGameTest {
         for (int x = 0; x < 48; x++) {
             for (int z = 0; z < 48; z++) {
                 h.setBlock(new BlockPos(x, FLOOR, z), Blocks.OBSIDIAN);
+                // La structure peut être générée dans la roche : sans ce vidage, la première pose échoue.
+                for (int y = 1; y <= 3; y++) {
+                    h.setBlock(new BlockPos(x, FLOOR + y, z), Blocks.AIR);
+                }
             }
         }
         List<ServerPlayer> players = new ArrayList<>();

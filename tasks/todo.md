@@ -169,3 +169,9 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Recettes Mekanism : format relevé dans le jar du pack, jamais chargé (Mekanism absent du dev) ; à vérifier sur la copie du pack.
 - Serveur Linux : `oc2rnet.dll` (réseau d'OC2R) est natif Windows ; le périphérique des terminaux utilise le bus local et
   n'en dépend pas (non vérifié sur Linux).
+
+## Passe de fin de lot M5 + M7 + M12 (2026-12-10)
+
+- GameTests : 305 sur 305 verts (monde et config effacés, 05:11). Seul correctif : le test de charge M12 vide son volume.
+- `ACTIONLOG_LOAD` : 0,007 ms/tick en moyenne, 0,11 au maximum, 20 joueurs fictifs (cible < 0,5).
+- Reste : relecture du code des trois lots, essais en jeu, build `-PsansOptionnels`.

@@ -199,6 +199,35 @@ public final class SpawnBlocksGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty3x3x3", batch = "spaw_pantheoncadre")
+    public static void pantheonPorteLeCadre(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = java.util.UUID.randomUUID();
+        var b = java.util.UUID.randomUUID();
+        var cosmetics = fr.eriniumgroup.skyzer.contracts.profile.CosmeticService.get(server);
+        cosmetics.unlock(a, "frame_seve");
+        boolean actif = cosmetics.setActiveFrame(a, "frame_seve");
+        String id = "test_cadre_" + Integer.toString(new java.util.Random().nextInt(100000), 36);
+        fr.eriniumgroup.skyzer.spawn.board.Leaderboards.register(id, (s, n) -> java.util.List.of(
+                new fr.eriniumgroup.skyzer.spawn.board.LeaderboardEntry(a, "CadreA", 2),
+                new fr.eriniumgroup.skyzer.spawn.board.LeaderboardEntry(b, "CadreB", 1)));
+        var etat = fr.eriniumgroup.skyzer.spawn.board.PantheonScreen.state(server);
+        fr.eriniumgroup.skyzer.spawn.board.Leaderboards.unregister(id);
+        cosmetics.setActiveFrame(a, null);
+        java.util.List<String> cadres = new java.util.ArrayList<>();
+        for (var board : etat.getAsJsonArray("boards")) {
+            if (id.equals(board.getAsJsonObject().get("id").getAsString())) {
+                board.getAsJsonObject().getAsJsonArray("entries").forEach(e -> cadres.add(
+                        e.getAsJsonObject().getAsJsonObject("avatar").get("frame").getAsString()));
+            }
+        }
+        if (!actif || !cadres.equals(java.util.List.of("seve", "none"))) {
+            h.fail("cadres du Panthéon : " + cadres + ", activation " + actif);
+            return;
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3", batch = "spaw_pantheonrafraichit")
     public static void pantheonRafraichit(GameTestHelper h) {
         var server = h.getLevel().getServer();

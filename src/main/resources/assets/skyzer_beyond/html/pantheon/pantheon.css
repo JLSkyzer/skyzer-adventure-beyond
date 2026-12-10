@@ -4,6 +4,7 @@
 #list { list-style: none; margin: 0; padding: 0; counter-reset: rang; }
 #list li { display: flex; align-items: baseline; gap: 12px; padding: 7px 10px; border-bottom: 1px solid var(--border); counter-increment: rang; }
 #list li::before { content: counter(rang); width: 28px; text-align: right; color: var(--gear-light); font-family: var(--title-font); }
+#list li.podium { align-items: center; }
 #list li .nm { flex: 1; color: var(--text-bright); }
 #list li .vl { color: #fbbf24; letter-spacing: .04em; }
 #pager { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }

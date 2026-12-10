@@ -59,7 +59,8 @@ public final class PossessionTicker {
                 }
                 Objective o = q.objectives().get(i);
                 QuestProgress p = service.progress(members.get(0).getUUID(), q.id());
-                long current = p == null ? 0 : p.counter(i);
+                // une quête répétable prête à recommencer repart de zéro : l'ancien compteur ne vaut plus
+                long current = p == null || p.complete ? 0 : p.counter(i);
                 if (o instanceof ItemObjective item && !item.consume()) {
                     long best = members.stream().mapToLong(m -> ItemMatch.count(m.getInventory(), item)).max().orElse(0);
                     service.setProgress(team, q.id(), i, best);

@@ -1,0 +1,232 @@
+package fr.eriniumgroup.skyzer.client.screens.title;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.systems.RenderSystem;
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.client.screens.loading.EarlyBridge;
+import fr.eriniumgroup.skyzer.client.web.WebAvailability;
+import fr.eriniumgroup.skyzer.client.web.WebFailure;
+import fr.eriniumgroup.skyzer.client.web.WebScreen;
+import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.OptionsScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.client.gui.ModListScreen;
+
+import java.io.Reader;
+import java.util.List;
+
+/**
+ * L'accueil : une page locale qui rejoue la scène du chargement, sans serveur. La page ne reçoit ni adresse ni
+ * lien : elle renvoie des indices, résolus ici dans la configuration locale. Sans image de la page, la scène
+ * native reste, puis l'écran titre vanilla reprend la main.
+ */
+public final class SkyzerTitleScreen extends WebScreen {
+
+    private final List<AbstractButton> modButtons;
+    private final List<TitleLinks.Link> links;
+    private final TitleTransition transition = new TitleTransition(Util.getMillis());
+    private boolean leaving;
+
+    private SkyzerTitleScreen(JsonObject init, List<AbstractButton> modButtons, List<TitleLinks.Link> links) {
+        super("title", init, null);
+        this.modButtons = modButtons;
+        this.links = links;
+        host().local(true);
+    }
+
+    static SkyzerTitleScreen create(TitleScreen vanilla) {
+        Minecraft mc = Minecraft.getInstance();
+        List<AbstractButton> buttons = ModButtonHarvester.harvest(vanilla, mc.getWindow().getGuiScaledWidth(),
+                mc.getWindow().getGuiScaledHeight());
+        List<TitleLinks.Link> links = TitleLinks.parse(ScreensClientConfig.LINKS.get());
+
+        JsonObject init = new JsonObject();
+        init.addProperty("sceneStartEpochMillis", System.currentTimeMillis() - EarlyBridge.elapsedMillis());
+        init.addProperty("animations",
+                EarlyBridge.animations(ScreensClientConfig.get(ScreensClientConfig.LOADING_ANIMATIONS)));
+        init.add("manifest", manifest(mc));
+        init.addProperty("serverVisible", ScreensClientConfig.get(ScreensClientConfig.SERVER_BUTTON)
+                && !ScreensClientConfig.SERVER_ADDRESS.get().isBlank());
+        init.addProperty("serverName", ScreensClientConfig.SERVER_NAME.get());
+        JsonArray linkLabels = new JsonArray();
+        links.forEach(l -> linkLabels.add(Component.translatable(l.labelKey()).getString()));
+        init.add("links", linkLabels);
+        JsonArray modLabels = new JsonArray();
+        buttons.forEach(b -> modLabels.add(b.getMessage().getString()));
+        init.add("modButtons", modLabels);
+        return new SkyzerTitleScreen(init, buttons, links);
+    }
+
+    /** La page ne peut rien charger elle-même ({@code connect-src 'none'}) : le manifeste lui est donné. */
+    private static JsonObject manifest(Minecraft mc) {
+        try (Reader reader = mc.getResourceManager()
+                .openAsReader(SkyzerBeyond.id("html/title/manifest.json"))) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (Exception e) {
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] manifeste de l'accueil illisible", e);
+            return new JsonObject();
+        }
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        long now = Util.getMillis();
+        switch (transition.stage(now, pagePainted(), WebAvailability.isReady())) {
+            case NATIVE -> drawScene(g);
+            case CROSSFADE -> {
+                drawScene(g);
+                // la page est en alpha prémultiplié : les quatre composantes suivent le fondu
+                float a = transition.pageAlpha(now);
+                RenderSystem.setShaderColor(a, a, a, a);
+                super.render(g, mouseX, mouseY, partialTick);
+                g.flush();
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+            }
+            case PAGE -> {
+                EarlyBridge.release();
+                super.render(g, mouseX, mouseY, partialTick);
+            }
+            case UNAVAILABLE -> {
+                drawScene(g);
+                abandon("aucune image de la page");
+            }
+        }
+    }
+
+    /** Tant que la page n'a pas peint, le fond est la scène (déjà dessinée par {@link #render}). */
+    @Override
+    protected void drawUnpaintedBackground(GuiGraphics g) {
+        if (!EarlyBridge.isPresent()) {
+            g.fill(0, 0, width, height, 0xFF04040F);
+        }
+    }
+
+    private void drawScene(GuiGraphics g) {
+        g.flush();
+        minecraft.getMainRenderTarget().bindWrite(true);
+        boolean drawn = false;
+        try {
+            drawn = EarlyBridge.render(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), -1, 0);
+            RenderSystem.defaultBlendFunc();
+        } catch (RuntimeException | LinkageError e) {
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] scène native abandonnée", e);
+            EarlyBridge.release();
+        }
+        if (!drawn) {
+            g.fill(0, 0, width, height, 0xFF04040F);
+        }
+    }
+
+    private void abandon(String reason) {
+        if (leaving) {
+            return;
+        }
+        leaving = true;
+        TitleEvents.fail(reason);
+        Minecraft mc = Minecraft.getInstance();
+        mc.tell(() -> {
+            if (mc.screen == this) {
+                mc.setScreen(new TitleScreen());
+            }
+        });
+    }
+
+    @Override
+    public void onFailure(WebFailure failure) {
+        abandon(failure.name());
+    }
+
+    /** L'accueil ne se ferme pas. */
+    @Override
+    public void onClose() {
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void onPageMessage(String action, JsonObject payload) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.tell(() -> {
+            if (mc.screen == this) {
+                try {
+                    act(mc, action, payload);
+                } catch (RuntimeException e) {
+                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] action {} de l'accueil impossible", action, e);
+                }
+            }
+        });
+    }
+
+    /** Chaque écran ouvert d'ici a pour parent un écran titre neuf, que {@link TitleEvents} remplacera. */
+    private void act(Minecraft mc, String action, JsonObject payload) {
+        switch (action) {
+            case "title.singleplayer" -> mc.setScreen(new SelectWorldScreen(new TitleScreen()));
+            case "title.multiplayer" -> {
+                if (mc.allowsMultiplayer()) {
+                    mc.setScreen(mc.options.skipMultiplayerWarning
+                            ? new JoinMultiplayerScreen(new TitleScreen()) : new SafetyScreen(new TitleScreen()));
+                }
+            }
+            case "title.server" -> {
+                String address = ScreensClientConfig.SERVER_ADDRESS.get().trim();
+                if (mc.allowsMultiplayer() && !address.isEmpty()) {
+                    ServerData data = new ServerData(ScreensClientConfig.SERVER_NAME.get(), address, false);
+                    ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address), data, false);
+                }
+            }
+            case "title.options" -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options));
+            case "title.mods" -> mc.setScreen(new ModListScreen(new TitleScreen()));
+            case "title.modButton" -> {
+                int i = index(payload, modButtons.size());
+                if (i >= 0) {
+                    modButtons.get(i).onPress();
+                }
+            }
+            case "title.link" -> {
+                int i = index(payload, links.size());
+                if (i >= 0) {
+                    String url = links.get(i).url();
+                    mc.setScreen(new ConfirmLinkScreen(ok -> {
+                        if (ok) {
+                            Util.getPlatform().openUri(url);
+                        }
+                        mc.setScreen(new TitleScreen());
+                    }, url, true));
+                }
+            }
+            case "title.quit" -> mc.stop();
+            default -> SkyzerBeyond.LOGGER.debug("[skyzer_beyond] action d'accueil inconnue : {}", action);
+        }
+    }
+
+    private static int index(JsonObject payload, int size) {
+        try {
+            int i = payload.get("index").getAsInt();
+            return i >= 0 && i < size ? i : -1;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+}

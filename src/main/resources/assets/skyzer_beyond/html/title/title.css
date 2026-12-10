@@ -1,0 +1,19 @@
+/* Accueil : tient dans 320x240 (unités d'interface) ; le logo est dans la scène, vers 27 % de la hauteur. */
+#scene { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; }
+#menu, #mods { position: fixed; left: 50%; transform: translateX(-50%); top: 42vh; width: min(220px, 90vw); }
+#menu { display: flex; flex-direction: column; gap: 4px; }
+#menu .kit-btn, #mods .kit-btn { width: 100%; padding: 1px 8px; height: 20px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pair { display: flex; gap: 4px; }
+#mods { top: 38vh; max-height: calc(62vh - 26px); display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+#mods .list { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+#modButtons { display: flex; flex-direction: column; gap: 4px; }
+#mods .kit-btn { flex: 0 0 auto; }
+#links { position: fixed; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; gap: 6px; flex-wrap: nowrap; padding: 0 4px; }
+#links .kit-btn { font-size: 11px; padding: 0 8px; height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+[hidden] { display: none !important; }
+@media (min-height: 420px) {
+  #menu, #mods { width: min(280px, 90vw); top: 46vh; }
+  #menu { gap: 7px; }
+  #menu .kit-btn, #mods .kit-btn { height: 28px; font-size: 14px; }
+  #mods { top: 42vh; max-height: calc(58vh - 36px); }
+}

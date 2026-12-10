@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/title/title.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="menu">
+  <button class="kit-btn" data-action="title.singleplayer" data-i18n="screens.title.singleplayer"></button>
+  <button class="kit-btn" data-action="title.multiplayer" data-i18n="screens.title.multiplayer"></button>
+  <button class="kit-btn seve" id="server" data-action="title.server" hidden></button>
+  <div class="pair">
+    <button class="kit-btn" data-action="title.options" data-i18n="screens.title.options"></button>
+    <button class="kit-btn" id="modsOpen" data-i18n="screens.title.mods"></button>
+  </div>
+  <button class="kit-btn danger" data-action="title.quit" data-i18n="screens.title.quit"></button>
+</div>
+<div id="mods" class="kit-frame" hidden>
+  <div class="list">
+    <button class="kit-btn" data-action="title.mods" data-i18n="screens.title.mods_list"></button>
+    <div id="modButtons"></div>
+  </div>
+  <button class="kit-btn" id="modsBack" data-i18n="screens.title.back"></button>
+</div>
+<div id="links"></div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/title/scene.js"></script>
+<script src="mod://skyzer_beyond/title/title.js"></script>
+</body>
+</html>

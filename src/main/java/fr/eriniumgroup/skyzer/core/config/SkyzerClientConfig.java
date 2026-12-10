@@ -13,6 +13,7 @@ public final class SkyzerClientConfig {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         fr.eriniumgroup.skyzer.web.WebClientConfig.define(b);
+        fr.eriniumgroup.skyzer.screens.ScreensClientConfig.define(b);
         SPEC = b.build();
     }
 

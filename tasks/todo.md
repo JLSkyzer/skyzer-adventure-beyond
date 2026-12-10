@@ -36,7 +36,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
 - [ ] 8. M5 Automatisation + marché vivant (code, tests JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M5 — avancement »)
 - [ ] 9. M7 Chroniques (code et tests écrits ; GameTests et essais en jeu à faire, voir « M7 Chroniques — avancement »)
-- [ ] 10. M6 Échanges (Tâche 15 : en attente de M8)
+- [ ] 10. M6 Échanges (code, JUnit et GameTests écrits ; GameTests et essais en jeu à faire, voir « M6 Échanges — avancement » ; Tâche 15 : en attente de M8)
 - [ ] 11. M8 Contrats + Ordres
 - [ ] 12. M9 Codex + connexion
 - [ ] 13. M10 Écrans hors jeu (Tâche 16 « Intégration au pack » : chaque action sur l'accord de Killian)
@@ -225,3 +225,14 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
   conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
   exploration validée aussitôt si le joueur est déjà sur place ; une récompense d'un mod retiré est sautée (journal).
+
+## M6 Échanges — avancement
+- [x] Tâches 1 à 12 : réglages, correspondance et remise d'objets, échange à distance, Étals, annuaire, ordres d'achat,
+  Relais postal, pages web, recettes, wiki FR/EN (Staff compris).
+- [x] `compileJava compileTestJava compileDevcontentJava test` sur l'arbre fusionné avec M8 : 415 tests JUnit verts.
+  Recherche d'annuaire mesurée en JUnit (hors jeu, 1 000 Étals de 12 offres) : 1,3 ms sans texte, 2,3 ms avec.
+- [ ] GameTests `gametest/exchange/` écrits, **jamais lancés** (dont `DIRECTORY_SEARCH`, tâche 13).
+- [ ] Essais en jeu : aucun (écrans à 320x240 et grande échelle, deux clients pour l'échange, Étal contre un coffre
+  Create/AE2, objets des mods).
+- [ ] Visuels provisoires (textures et modèles de l'Étal et du Relais postal) : **en attente de validation** de Killian.
+- [ ] Tâche 15 (avatar et cadre de profil dans l'échange) : en attente de M8.

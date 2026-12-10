@@ -27,6 +27,7 @@ public final class SkyzerToast implements Toast {
     }
 
     private static final long DURATION_MS = 5_000;
+    private static final int LINE = 11;
     private static final int BACKGROUND = 0xEB0D1117;
     private static final int BORDER = 0xFF21262D;
     private static final int GOLD = 0xFFC9850A;
@@ -57,7 +58,7 @@ public final class SkyzerToast implements Toast {
                     .play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.0f));
         }
         int w = width();
-        int h = height();
+        int h = height();   // grandit avec le texte
         g.fill(0, 0, w, h, BACKGROUND);
         g.renderOutline(0, 0, w, h, BORDER);
         diamond(g, 3, 3);
@@ -66,16 +67,28 @@ public final class SkyzerToast implements Toast {
         diamond(g, w - 4, h - 4);
         g.renderFakeItem(icon, 8, (h - 16) / 2);
         Font font = toasts.getMinecraft().font;
-        line(g, font, title, 7, kind.accent);
-        line(g, font, subtitle, 18, SUBTITLE);
+        int y = 7;
+        for (FormattedCharSequence line : lines(font, title)) {
+            g.drawString(font, line, 28, y, kind.accent, false);
+            y += LINE;
+        }
+        for (FormattedCharSequence line : lines(font, subtitle)) {
+            g.drawString(font, line, 28, y, SUBTITLE, false);
+            y += LINE;
+        }
         return time >= DURATION_MS * toasts.getNotificationDisplayTimeMultiplier() ? Visibility.HIDE : Visibility.SHOW;
     }
 
-    private void line(GuiGraphics g, Font font, Component text, int y, int color) {
+    /** Deux lignes au plus par texte : une traduction longue passe à la ligne au lieu d'être coupée. */
+    private List<FormattedCharSequence> lines(Font font, Component text) {
         List<FormattedCharSequence> lines = font.split(text, width() - 34);
-        if (!lines.isEmpty()) {
-            g.drawString(font, lines.get(0), 28, y, color, false);
-        }
+        return lines.size() > 2 ? lines.subList(0, 2) : lines;
+    }
+
+    @Override
+    public int height() {
+        Font font = Minecraft.getInstance().font;
+        return Math.max(32, 10 + LINE * (lines(font, title).size() + lines(font, subtitle).size()));
     }
 
     private static void diamond(GuiGraphics g, int x, int y) {

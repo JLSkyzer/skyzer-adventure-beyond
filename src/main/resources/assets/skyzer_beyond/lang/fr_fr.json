@@ -1121,7 +1121,7 @@
   "skyzer_beyond.daily.too_far": "Rapprochez-vous de l'Autel.",
   "skyzer_beyond.daily.command.setlast": "Dernière réclamation de %s placée il y a %s jours.",
   "skyzer_beyond.daily.ui.title": "Récompense de connexion",
-  "skyzer_beyond.daily.ui.streak": "Série : %s jours",
+  "skyzer_beyond.daily.ui.streak": "Jours d'affilée : %s",
   "skyzer_beyond.daily.ui.best": "Record : %s",
   "skyzer_beyond.daily.ui.day": "Jour %s",
   "skyzer_beyond.daily.ui.claim": "Réclamer",

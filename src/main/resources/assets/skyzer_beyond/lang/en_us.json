@@ -1121,7 +1121,7 @@
   "skyzer_beyond.daily.too_far": "Move closer to the Altar.",
   "skyzer_beyond.daily.command.setlast": "Last claim of %s set to %s days ago.",
   "skyzer_beyond.daily.ui.title": "Login reward",
-  "skyzer_beyond.daily.ui.streak": "Streak: %s days",
+  "skyzer_beyond.daily.ui.streak": "Days in a row: %s",
   "skyzer_beyond.daily.ui.best": "Best: %s",
   "skyzer_beyond.daily.ui.day": "Day %s",
   "skyzer_beyond.daily.ui.claim": "Claim",

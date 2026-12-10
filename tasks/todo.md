@@ -259,3 +259,11 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   langue du joueur) ; l'onglet « Réseau » filtre aussi les noms traduits sur les 300 premiers objets par quantité.
 - Article de BDC à écrire après la preuve en jeu : nœud AE2 par la capability `IN_WORLD_GRID_NODE_HOST`, et cache
   d'inventaire d'AE2 recalculé au plus une fois par tick et par réseau.
+
+## Fin de lot M6, M8, M11 (2026-12-10)
+- Trois relectures indépendantes, défauts corrigés ; GameTests 411 sur 411 (08:52, monde plat, sans le pack complet).
+- Trouvé par les essais : l'accueil du spawn fermait un échange en cours (corrigé).
+- Film `videos/lot4.mp4` (09:18, aucun blocage) ; relu : noms du Panthéon et texte d'un courrier illisibles, corrigés, seconde prise.
+- Non essayé : deux vrais clients, plantage réel pendant un échange, FTB Teams et FTB Chunks, pack complet, mesures de performance (hors `ACTIONLOG_LOAD` et collecte des pools : 366 ms au premier calcul, 240 ms de calcul).
+- En attente de Killian : visuels de l'Étal, du Relais, du Tableau, des plaques et de la Vigie ; la Vigie posée sur le réseau AE2 d'un autre lit son stock ; minage retiré de la « récolte » des Contrats (les cultures mûres comptent).
+- À faire : M6 Tâche 15 (M8 est là), M6 Tâche 14 (note BDC).

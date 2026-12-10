@@ -1,12 +1,76 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["GEG", "BCB", "BPB"],
-  "key": {
-    "G": { "tag": "forge:gems/sap_crystal" },
-    "E": { "item": "create:electron_tube" },
-    "B": { "tag": "forge:plates/brass" },
-    "C": { "item": "create:brass_casing" },
-    "P": { "item": "create:chute" }
-  },
-  "result": { "item": "skyzer_beyond:shipping_terminal" }
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "skyzer_beyond:world_content",
+          "content": "sap_geodes"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "GEG",
+          "BCB",
+          "BPB"
+        ],
+        "key": {
+          "G": {
+            "tag": "forge:gems/sap_crystal"
+          },
+          "E": {
+            "item": "create:electron_tube"
+          },
+          "B": {
+            "tag": "forge:plates/brass"
+          },
+          "C": {
+            "item": "create:brass_casing"
+          },
+          "P": {
+            "item": "create:chute"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:shipping_terminal"
+        }
+      }
+    },
+    {
+      "conditions": [
+        {
+          "type": "forge:true"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "pattern": [
+          "GEG",
+          "BCB",
+          "BPB"
+        ],
+        "key": {
+          "G": {
+            "tag": "forge:glass_panes"
+          },
+          "E": {
+            "item": "create:electron_tube"
+          },
+          "B": {
+            "tag": "forge:plates/brass"
+          },
+          "C": {
+            "item": "create:brass_casing"
+          },
+          "P": {
+            "item": "create:chute"
+          }
+        },
+        "result": {
+          "item": "skyzer_beyond:shipping_terminal"
+        }
+      }
+    }
+  ]
 }

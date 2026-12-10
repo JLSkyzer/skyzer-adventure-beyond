@@ -772,7 +772,7 @@
           ]
         }
       ],
-      "staff": "Written from the code of the codex package; not tried in game yet. Lore texts, drop rates, rewards and visuals are placeholders. Existing installation: add the archiviste_skyzer title to config/skyzer_beyond/titles/titles.json (the file is never rewritten), otherwise the sample collection reward stays pending. Altar: placed by staff, listed in the spawn markers (an already generated spawn does not get it by itself). Codex disabled: a codex_fragment reward from a quest or contract gives nothing."
+      "staff": "Written from the code of the codex package; not tried in game yet. Lore texts, drop rates, rewards and visuals are placeholders. The archiviste_skyzer title comes from config/skyzer_beyond/titles/titles_codex.json, also copied to an existing installation; titles.json wins if it defines the same id. daily_rewards.json is rejected (naming the day) if a reward cannot be granted; changing reset_time or timezone does not reopen a claim before the day change that was due. Altar: placed by staff, listed in the spawn markers (an already generated spawn does not get it by itself). Codex disabled: a codex_fragment reward from a quest or contract gives nothing."
     },
     {
       "id": "echanges",
@@ -3143,7 +3143,7 @@
         },
         {
           "k": "text",
-          "t": "Without the loading jar, or if its window fails, Minecraft shows the Forge screen or its own. Without a ready MCEF browser, or if the page does not appear within 10 seconds, the Minecraft title screen is used until the next launch."
+          "t": "Without the loading jar, or if its window fails, Minecraft shows the Forge screen or its own. Without a ready MCEF browser, or if the page does not appear within 10 seconds, the Minecraft title screen is used until the next launch. If the title screen stops responding, Shift + Esc also goes back to it."
         },
         {
           "k": "h2",

@@ -772,7 +772,7 @@
           ]
         }
       ],
-      "staff": "Écrit depuis le code du paquet codex ; pas encore essayé en jeu. Textes de lore, taux, récompenses et visuels sont des valeurs provisoires. Installation existante : ajouter le titre archiviste_skyzer à config/skyzer_beyond/titles/titles.json (le fichier n’est jamais réécrit), sinon la récompense de la collection d’exemple reste en attente. Autel : posé par le staff, présent dans les repères du spawn (un spawn déjà généré ne le reçoit pas tout seul). Codex désactivé : une récompense codex_fragment d’une quête ou d’un contrat ne donne rien."
+      "staff": "Écrit depuis le code du paquet codex ; pas encore essayé en jeu. Textes de lore, taux, récompenses et visuels sont des valeurs provisoires. Le titre archiviste_skyzer vient de config/skyzer_beyond/titles/titles_codex.json, copié aussi sur une installation existante ; titles.json prime s’il définit le même identifiant. daily_rewards.json est refusé (jour nommé) si une récompense ne peut pas être donnée ; changer reset_time ou timezone ne rouvre pas une réclamation avant le changement de jour prévu. Autel : posé par le staff, présent dans les repères du spawn (un spawn déjà généré ne le reçoit pas tout seul). Codex désactivé : une récompense codex_fragment d’une quête ou d’un contrat ne donne rien."
     },
     {
       "id": "echanges",
@@ -3143,7 +3143,7 @@
         },
         {
           "k": "text",
-          "t": "Sans le jar de chargement, ou si sa fenêtre échoue, Minecraft affiche l’écran de Forge ou le sien. Sans navigateur MCEF prêt, ou si la page ne s’affiche pas en 10 secondes, l’écran titre de Minecraft revient jusqu’au prochain lancement."
+          "t": "Sans le jar de chargement, ou si sa fenêtre échoue, Minecraft affiche l’écran de Forge ou le sien. Sans navigateur MCEF prêt, ou si la page ne s’affiche pas en 10 secondes, l’écran titre de Minecraft revient jusqu’au prochain lancement. Si l’accueil ne répond plus, Maj + Échap y revient aussi."
         },
         {
           "k": "h2",

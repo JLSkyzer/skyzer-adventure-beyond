@@ -20,6 +20,11 @@ public final class TitleEvents {
     private TitleEvents() {}
 
     public static void onOpening(ScreenEvent.Opening e) {
+        // un mod qui revient à son écran parent peut redonner un accueil déjà retiré, resté vide
+        if (e.getNewScreen() instanceof SkyzerTitleScreen old && old.retired()) {
+            e.setNewScreen(wanted() ? old.fresh() : new TitleScreen());
+            return;
+        }
         if (e.getNewScreen() == null || e.getNewScreen().getClass() != TitleScreen.class || !wanted()) {
             return;
         }

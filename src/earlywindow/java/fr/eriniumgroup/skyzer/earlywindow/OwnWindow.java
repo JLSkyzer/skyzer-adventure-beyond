@@ -46,6 +46,8 @@ final class OwnWindow implements Backend {
     private volatile int winX;
     private volatile int winY;
     private boolean handedOff;
+    /** Le fil qui a reçu la fenêtre : seul à pouvoir y toucher ensuite (contexte OpenGL et GLFW). */
+    private volatile Thread gameThread;
     private boolean drawFailed;
     private long nextFrame;
 
@@ -238,6 +240,7 @@ final class OwnWindow implements Backend {
         free(glfwSetWindowSizeCallback(window, null));
         refreshGeometry();
         handedOff = true;
+        gameThread = Thread.currentThread();
         log.accept("fenêtre et contexte passés à Minecraft");
         return window;
     }
@@ -265,6 +268,10 @@ final class OwnWindow implements Backend {
 
     @Override
     public void tick(boolean afterHandOff) {
+        // le chargeur de mods peut tiquer depuis un autre fil, qui n'a ni le contexte ni le droit de lire GLFW
+        if (gameThread != null && Thread.currentThread() != gameThread) {
+            return;
+        }
         glfwPollEvents();
         if (!afterHandOff || drawFailed || scene == null || scene.closed()
                 || System.nanoTime() < nextFrame) {

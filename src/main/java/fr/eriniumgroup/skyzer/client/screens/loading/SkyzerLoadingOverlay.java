@@ -90,6 +90,12 @@ public final class SkyzerLoadingOverlay extends LoadingOverlay {
 
     private void fallBack(Throwable cause) {
         SkyzerBeyond.LOGGER.warn("[skyzer_beyond] overlay de chargement abandonné, overlay vanilla", cause);
+        try {
+            // la scène ne servira plus : ses textures sont rendues
+            EarlyBridge.release();
+        } catch (RuntimeException | LinkageError e) {
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] scène de chargement mal libérée", e);
+        }
         // le rappel de fin ne doit jamais partir deux fois
         minecraft.setOverlay(fadeStart >= 0 ? null : new LoadingOverlay(minecraft, reload, onFinish, false));
     }

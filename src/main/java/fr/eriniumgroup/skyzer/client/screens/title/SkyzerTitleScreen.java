@@ -25,6 +25,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.gui.ModListScreen;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.Reader;
 import java.util.List;
@@ -32,17 +33,20 @@ import java.util.List;
 /**
  * L'accueil : une page locale qui rejoue la scène du chargement, sans serveur. La page ne reçoit ni adresse ni
  * lien : elle renvoie des indices, résolus ici dans la configuration locale. Sans image de la page, la scène
- * native reste, puis l'écran titre vanilla reprend la main.
+ * native reste, puis l'écran titre vanilla reprend la main. Maj + Échap y revient aussi, si la page ne répond plus.
  */
 public final class SkyzerTitleScreen extends WebScreen {
 
+    private final JsonObject init;
     private final List<AbstractButton> modButtons;
     private final List<TitleLinks.Link> links;
     private final TitleTransition transition = new TitleTransition(Util.getMillis());
     private boolean leaving;
+    private boolean retired;
 
     private SkyzerTitleScreen(JsonObject init, List<AbstractButton> modButtons, List<TitleLinks.Link> links) {
         super("title", init, null);
+        this.init = init;
         this.modButtons = modButtons;
         this.links = links;
         host().local(true);
@@ -69,6 +73,32 @@ public final class SkyzerTitleScreen extends WebScreen {
         buttons.forEach(b -> modLabels.add(b.getMessage().getString()));
         init.add("modButtons", modLabels);
         return new SkyzerTitleScreen(init, buttons, links);
+    }
+
+    /** Retiré de l'affichage : sa vue est fermée pour de bon, il ne peut pas resservir. */
+    boolean retired() {
+        return retired;
+    }
+
+    /** Le même accueil avec une vue neuve. */
+    SkyzerTitleScreen fresh() {
+        return new SkyzerTitleScreen(init, modButtons, links);
+    }
+
+    @Override
+    public void removed() {
+        retired = true;
+        super.removed();
+    }
+
+    /** Sortie de secours : navigateur mort, la page ne peint plus et Échap seul ne ferme pas l'accueil. */
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == GLFW.GLFW_KEY_ESCAPE && (mods & GLFW.GLFW_MOD_SHIFT) != 0) {
+            abandon("sortie demandée (Maj + Échap)");
+            return true;
+        }
+        return super.keyPressed(key, scan, mods);
     }
 
     /** La page ne peut rien charger elle-même ({@code connect-src 'none'}) : le manifeste lui est donné. */

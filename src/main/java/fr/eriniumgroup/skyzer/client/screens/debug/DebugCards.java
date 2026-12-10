@@ -53,12 +53,15 @@ final class DebugCards {
         float scale = Math.max(0.5f, Math.min(1, (g.guiHeight() - 2f * MARGIN) / Math.max(1, tallest)));
         int width = (int) (g.guiWidth() / scale);
         g.pose().pushPose();
-        g.pose().scale(scale, scale, 1);
-        g.drawManaged(() -> {
-            column(g, left, MARGIN, width, false);
-            column(g, right, width - MARGIN, width, true);
-        });
-        g.pose().popPose();
+        try {
+            g.pose().scale(scale, scale, 1);
+            g.drawManaged(() -> {
+                column(g, left, MARGIN, width, false);
+                column(g, right, width - MARGIN, width, true);
+            });
+        } finally {
+            g.pose().popPose();
+        }
     }
 
     private static void add(List<Box> boxes, String key, DebugLines.Classified classified, DebugLines.Card card) {

@@ -3398,6 +3398,10 @@
         },
         {
           "k": "text",
+          "t": "Musique : sept morceaux s'enchaînent dans la salle de la taverne et s'arrêtent à la sortie. Chaque joueur règle le volume avec le curseur « Blocs musicaux/Jukebox ». Le réglage taverne.tavernMusic de skyzer_beyond-server.toml (activé par défaut) la coupe. Tous les morceaux sont en CC0."
+        },
+        {
+          "k": "text",
           "t": "accueil/accueil.<langue>.json : {title, sections [{id, title, body}], links [{label, url}]}. Limites : 12 sections, 8 liens (adresses en https:// obligatoires), 4 000 caractères par texte, 32 Ko le fichier. Langue absente : repli sur en_us. Le staff peut aussi modifier la page depuis l'écran lui-même ; le fichier est alors réécrit."
         },
         {

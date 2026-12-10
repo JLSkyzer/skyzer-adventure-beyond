@@ -3398,6 +3398,10 @@
         },
         {
           "k": "text",
+          "t": "Music: seven tracks play one after another inside the tavern hall and stop when you leave. Each player sets the volume with the \"Jukebox/Note Blocks\" slider. The taverne.tavernMusic setting in skyzer_beyond-server.toml (on by default) turns it off. All tracks are CC0."
+        },
+        {
+          "k": "text",
           "t": "accueil/accueil.<language>.json: {title, sections [{id, title, body}], links [{label, url}]}. Limits: 12 sections, 8 links (https:// addresses only), 4,000 characters per text, 32 KB per file. Missing language: falls back to en_us. Staff can also edit the page from the screen itself; the file is then rewritten."
         },
         {

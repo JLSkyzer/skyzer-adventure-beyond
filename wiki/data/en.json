@@ -609,6 +609,79 @@
       "staff": "Written from the code of the chronicles package; not tried in game yet (screenshots to take). Editor: /skz chronicles editor or the Edit button of the book. See the Staff articles for commands, permissions and files."
     },
     {
+      "id": "contrats",
+      "group": "Adventure",
+      "status": "wip",
+      "title": "Contracts and the three Orders",
+      "lead": "Three contracts a day and three a week, one per Order. Each pays Shards, experience and reputation, which unlocks titles and cosmetics.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the Contracts page in game"
+        },
+        {
+          "k": "h2",
+          "t": "Where to see them"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "The “Contracts” tab of the book",
+              "d": "Next to the Chronicles."
+            },
+            {
+              "t": "The Contract Board",
+              "d": "A block placed by staff; right-click it."
+            },
+            {
+              "t": "The Order Plaque",
+              "d": "One per Order: reputation, tiers, that Order’s contracts and the Counter articles reserved for it."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Fulfilling a contract"
+        },
+        {
+          "k": "text",
+          "t": "Gather: pick up, craft or smelt the item (an item thrown by a player or dropped on death does not count). Hunt: kill the creature yourself. Explore: reach the biome, structure or dimension. Deliver: the “Deliver” button; only intact, unenchanted, unrenamed and empty items are taken, never worn armour. The reward is paid as soon as the contract is fulfilled."
+        },
+        {
+          "k": "text",
+          "t": "Daily contracts change at 6 am, weekly ones on Monday at 6 am. One reroll is free each day, the next ones cost 5, 10, 20 then 40 ⟡. A delivery already started can no longer be changed, and its progress is lost when the period ends."
+        },
+        {
+          "k": "h2",
+          "t": "Reputation, titles and cosmetics"
+        },
+        {
+          "k": "text",
+          "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen in the “Profile” view."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "No contract available for this Order",
+              "cause": "No target allowed at your Act, or the target list is not built yet (a few seconds after startup)."
+            },
+            {
+              "msg": "Contracts are disabled on this server.",
+              "cause": "contracts.enabled is false. Nothing is erased."
+            }
+          ]
+        }
+      ],
+      "staff": "Written from the code of the contracts package; not tried in game yet. Reward scales, reward pools, tiers, titles and cosmetics are example values to tune."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -781,6 +854,16 @@
             [
               "/skz market <item>",
               "Buyback multiplier, volume and hourly history of the articles for that item.",
+              "Staff"
+            ],
+            [
+              "/skz contracts report",
+              "Writes the generator report (excluded targets and why) to <world>/skyzer_beyond/contracts/ and shows the counts.",
+              "Staff"
+            ],
+            [
+              "/skz contracts rebuild",
+              "Reloads the contract files and rebuilds the target list.",
               "Staff"
             ]
           ]
@@ -1661,6 +1744,16 @@
               "/skz market",
               "skyzer_beyond.command.skz.market",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz contracts report",
+              "skyzer_beyond.command.skz.contracts.report",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz contracts rebuild",
+              "skyzer_beyond.command.skz.contracts.rebuild",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1981,6 +2074,41 @@
               "<world>/skyzer_beyond/market.dat",
               "Market multipliers and history. Do not edit.",
               "—"
+            ],
+            [
+              "config/skyzer_beyond/contracts/filters.json",
+              "Excluded targets: blacklists, forbidden words, allowed dimensions.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/difficulty.json",
+              "Difficulty, quantities and Act required per mod.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/rewards.json",
+              "Reward scale: Shards (cents), experience, reputation, type weights per Order.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/reward_pools/<order>.json",
+              "Rewards drawn on top of the scale.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/reputation.json",
+              "Tiers of each Order and what they unlock.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/titles/titles.json",
+              "Titles: text and colour.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/cosmetics/cosmetics.json",
+              "Particles and avatar frames.",
+              "/skz contracts rebuild"
             ]
           ]
         },
@@ -2337,6 +2465,31 @@
               "messenger.autoEnergyPerTrip / autoStepTicks",
               "2000 / 20",
               "FE per trip; interval of their logic, in ticks."
+            ],
+            [
+              "contracts.enabled",
+              "true",
+              "Switch for the whole system."
+            ],
+            [
+              "contracts.reset_time / weekly_reset_day / timezone",
+              "06:00 / MONDAY / (server)",
+              "When contracts renew."
+            ],
+            [
+              "contracts.free_rerolls_per_day / reroll_prices",
+              "1 / 500,1000,2000,4000",
+              "Free then paid rerolls (cents)."
+            ],
+            [
+              "contracts.daily_per_order / weekly_per_order",
+              "1 / 1",
+              "Contracts per Order (0 to 3)."
+            ],
+            [
+              "contracts.boss_weekly_chance",
+              "0.25",
+              "Chance that a weekly hunt targets a boss."
             ]
           ]
         },
@@ -2384,6 +2537,18 @@
               "cause": "The mod adds its commands to Erinium's file at startup and never changes an existing entry; invalid JSON: file left untouched (error in the log). After any hand edit, restart."
             }
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Contracts: good practice"
+        },
+        {
+          "k": "text",
+          "t": "An invalid file is reported in the log and left untouched; the previous value stays in use. A contract’s rewards are fixed when it is drawn. Do not reuse the id of a removed title or cosmetic: players who had the old one would get it. A frame must be named frame-seve, frame-engrenage or frame-etoiles (the only ones the pages draw)."
+        },
+        {
+          "k": "text",
+          "t": "The Contract Board and the Order Plaque are placed by staff. A hand-placed plaque is the Sap one; for the others: /setblock <x y z> skyzer_beyond:plaque_ordre[facing=north,order=engrenage] (or order=etoiles)."
         }
       ],
       "staff": "Sources: DataDir (config/skyzer_beyond folder and sample files), CatalogLoader/Article, KitService/Kit, WarpService/Warp, TavernCatalog/TavernEntry, LoreRumors, WelcomeContent/WelcomePage, SchemLibrary, the *Config classes and EriniumCommandMapping. To check: whether /skz spawn setradius persists to the TOML, TOML hot reload, how the welcome \\n render, the exact serverconfig location on a dedicated server (taken from the repository docs, not tested in game)."

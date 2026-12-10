@@ -202,3 +202,26 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - 2026-12-10 06:06 : relecture des trois lots (défauts bloquants dans les trois, corrigés), puis GameTests 330 sur 330 sur monde plat.
 - Essai en jeu `lot3` (06:23) : livre, éditeur, terminaux automatiques, marché et journal vus à l'écran, un seul client, sans les mods optionnels. Non essayés : redstone et énergie des terminaux, OC2R, deux joueurs, FTB Teams, saisie à la souris dans l'éditeur.
 - À regarder : à la première arrivée, le joueur peut apparaître collé à un mur du spawn (supposé : rayon d'apparition vanilla).
+
+## M8 — contrats et Ordres (2026-12-10)
+
+- ✔ Tâches 2 à 18 codées (générateur, contrats, rerolls, réputation, titres, cosmétiques, classements, catégories,
+  écrans « contracts » et « plaque_ordre », blocs, commandes `/skz contracts report|rebuild`, wiki FR+EN).
+- ✔ `javac` de main, test et devcontent, et les 404 tests JUnit, passés sans Gradle (verrou tenu par un autre projet).
+- ✔ Pages rendues hors jeu à 320x240 avec un faux état (navigateur, pas MCEF) : boutons atteignables, liste défilante.
+- [ ] Gradle `compileJava compileTestJava compileDevcontentJava test` : à lancer dès que le verrou est libre.
+- [ ] `runGameTestServer` : `ContractsGameTests` et `GeneratorGameTests`, écrits et compilés, jamais lancés.
+- [ ] Tâches 19 et 20 (essais en jeu, mesures §17) : rien n'est fait, aucun chiffre mesuré. Relever la durée de la
+      ligne `[Contrats] pools : … collecte … ms` (la collecte se fait sur le thread serveur).
+- [ ] Tâche 1 : visuels **provisoires** (tableau en pierre taillée, plaques en mousse, cuivre, améthyste), en
+      attente de validation de Killian.
+- **Chantier de Killian** : barèmes (`rewards.json`), pools de récompenses (un seul lot d'exemple : 4 fioles
+  d'expérience), paliers (500 / 2 000), titres et cosmétiques, mots interdits et listes noires.
+- Écarts au plan : reroll refusé sur une livraison commencée (`STARTED`) ; objets renommés non livrables ;
+  Overworld hors des cibles d'exploration ; cadres d'avatar ajoutés à `Kit.AVATAR_FRAMES` (le plan et M0b ne
+  concordaient pas) ; pools non construits sur le serveur de GameTests ; `contractsProgressIsPatched` remplacé par
+  `progressNotifiesTouchedContracts` (écouteur, pas de lecture des paquets) ; `titleStripsSectionSign` vérifie le
+  texte, pas un fichier de titres.
+- Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
+  conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
+  exploration validée aussitôt si le joueur est déjà sur place ; une récompense d'un mod retiré est sautée (journal).

@@ -609,6 +609,79 @@
       "staff": "Écrit depuis le code du paquet chronicles ; pas encore essayé en jeu (captures à prendre). Éditeur : /skz chronicles editor ou le bouton Éditer du livre. Voir les articles Staff pour les commandes, permissions et fichiers."
     },
     {
+      "id": "contrats",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Les Contrats et les trois Ordres",
+      "lead": "Trois contrats par jour et trois par semaine, un par Ordre. Chacun paie des Éclats, de l'expérience et de la réputation, qui débloque des titres et des cosmétiques.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "la page des Contrats en jeu"
+        },
+        {
+          "k": "h2",
+          "t": "Où les voir"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "L'onglet « Contrats » du livre",
+              "d": "À côté des Chroniques."
+            },
+            {
+              "t": "Le Tableau des Contrats",
+              "d": "Un bloc posé par le staff ; clic droit."
+            },
+            {
+              "t": "La Plaque d'Ordre",
+              "d": "Une par Ordre : réputation, paliers, contrats de cet Ordre et articles du Comptoir qui lui sont réservés."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Remplir un contrat"
+        },
+        {
+          "k": "text",
+          "t": "Récolter : ramasser, fabriquer ou cuire l'objet (un objet jeté par un joueur ou tombé à sa mort ne compte pas). Chasser : tuer la créature soi-même. Explorer : atteindre le biome, la structure ou la dimension. Livrer : bouton « Livrer » ; seuls les objets intacts, sans enchantement, sans nom personnalisé et vides sont pris, jamais l'armure portée. La récompense est versée dès que le contrat est rempli."
+        },
+        {
+          "k": "text",
+          "t": "Les contrats quotidiens changent à 6 h, les hebdomadaires le lundi à 6 h. Un reroll est gratuit chaque jour, les suivants coûtent 5, 10, 20 puis 40 ⟡. Une livraison commencée ne peut plus être changée, et sa progression est perdue à la fin de la période."
+        },
+        {
+          "k": "h2",
+          "t": "Réputation, titres et cosmétiques"
+        },
+        {
+          "k": "text",
+          "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la vue « Profil »."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Aucun contrat disponible pour cet Ordre",
+              "cause": "Aucune cible permise à ton Acte, ou la liste des cibles n'est pas encore construite (quelques secondes après le démarrage)."
+            },
+            {
+              "msg": "Les Contrats sont désactivés sur ce serveur.",
+              "cause": "contracts.enabled vaut false. Rien n’est effacé."
+            }
+          ]
+        }
+      ],
+      "staff": "Écrit depuis le code du paquet contracts ; pas encore essayé en jeu. Les barèmes, pools de récompenses, paliers, titres et cosmétiques sont des valeurs d'exemple à régler."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -781,6 +854,16 @@
             [
               "/skz market <objet>",
               "Multiplicateur de rachat, volume et historique horaire des articles de cet objet.",
+              "Staff"
+            ],
+            [
+              "/skz contracts report",
+              "Écrit le rapport du générateur (cibles exclues et pourquoi) dans <monde>/skyzer_beyond/contracts/ et affiche les compteurs.",
+              "Staff"
+            ],
+            [
+              "/skz contracts rebuild",
+              "Relit les fichiers des Contrats et reconstruit la liste des cibles.",
               "Staff"
             ]
           ]
@@ -1661,6 +1744,16 @@
               "/skz market",
               "skyzer_beyond.command.skz.market",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz contracts report",
+              "skyzer_beyond.command.skz.contracts.report",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz contracts rebuild",
+              "skyzer_beyond.command.skz.contracts.rebuild",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1981,6 +2074,41 @@
               "<monde>/skyzer_beyond/market.dat",
               "Multiplicateurs et historique du marché. Ne pas modifier.",
               "—"
+            ],
+            [
+              "config/skyzer_beyond/contracts/filters.json",
+              "Cibles exclues : listes noires, mots interdits, dimensions permises.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/difficulty.json",
+              "Difficulté, quantités et Acte demandé par mod.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/rewards.json",
+              "Barème : Éclats (centimes), expérience, réputation, poids des types par Ordre.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/reward_pools/<ordre>.json",
+              "Récompenses tirées en plus du barème.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/contracts/reputation.json",
+              "Paliers de chaque Ordre et ce qu’ils débloquent.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/titles/titles.json",
+              "Titres : texte et couleur.",
+              "/skz contracts rebuild"
+            ],
+            [
+              "config/skyzer_beyond/cosmetics/cosmetics.json",
+              "Particules et cadres d'avatar.",
+              "/skz contracts rebuild"
             ]
           ]
         },
@@ -2337,6 +2465,31 @@
               "messenger.autoEnergyPerTrip / autoStepTicks",
               "2000 / 20",
               "FE par voyage ; intervalle de leur logique, en ticks."
+            ],
+            [
+              "contracts.enabled",
+              "true",
+              "Interrupteur de tout le système."
+            ],
+            [
+              "contracts.reset_time / weekly_reset_day / timezone",
+              "06:00 / MONDAY / (serveur)",
+              "Moment du renouvellement."
+            ],
+            [
+              "contracts.free_rerolls_per_day / reroll_prices",
+              "1 / 500,1000,2000,4000",
+              "Rerolls gratuits puis payants (centimes)."
+            ],
+            [
+              "contracts.daily_per_order / weekly_per_order",
+              "1 / 1",
+              "Contrats par Ordre (0 à 3)."
+            ],
+            [
+              "contracts.boss_weekly_chance",
+              "0.25",
+              "Chance qu’une chasse hebdomadaire vise un boss."
             ]
           ]
         },
@@ -2384,6 +2537,18 @@
               "cause": "Le mod ajoute ses commandes au fichier d'Erinium au démarrage et ne modifie jamais une entrée existante ; JSON invalide : fichier laissé intact (message d'erreur au journal). Après toute modification à la main, redémarrer."
             }
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Contrats : bons usages"
+        },
+        {
+          "k": "text",
+          "t": "Un fichier invalide est signalé au journal et laissé tel quel ; la valeur précédente reste en service. Les récompenses d'un contrat sont figées à son tirage. Ne pas réutiliser l'identifiant d'un titre ou d'un cosmétique retiré : les joueurs qui avaient l'ancien l'obtiendraient. Un cadre doit s'appeler frame-seve, frame-engrenage ou frame-etoiles (seuls dessinés par les pages)."
+        },
+        {
+          "k": "text",
+          "t": "Le Tableau des Contrats et la Plaque d'Ordre se posent par le staff. La plaque posée à la main est celle de la Sève ; pour les autres : /setblock <x y z> skyzer_beyond:plaque_ordre[facing=north,order=engrenage] (ou order=etoiles)."
         }
       ],
       "staff": "Sources : DataDir (dossier config/skyzer_beyond et fichiers d'exemple), CatalogLoader/Article, KitService/Kit, WarpService/Warp, TavernCatalog/TavernEntry, LoreRumors, WelcomeContent/WelcomePage, SchemLibrary, les classes *Config et EriniumCommandMapping. À vérifier : persistance dans le TOML de /skz spawn setradius, rechargement à chaud du TOML, rendu des \\n de l'accueil, emplacement exact de serverconfig sur un serveur dédié (relevé dans la documentation du dépôt, pas en jeu)."

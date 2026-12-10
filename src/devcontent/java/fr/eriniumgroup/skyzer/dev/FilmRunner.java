@@ -112,7 +112,8 @@ public final class FilmRunner {
     private static void avancer(Minecraft mc) {
         switch (phase) {
             case TITRE -> {
-                if (mc.getOverlay() == null && mc.level == null && mc.screen instanceof TitleScreen) {
+                if (mc.getOverlay() == null && mc.level == null
+                        && (mc.screen instanceof TitleScreen || mc.screen instanceof fr.eriniumgroup.skyzer.client.screens.title.SkyzerTitleScreen)) {
                     mc.options.pauseOnLostFocus = false;
                     mc.options.tutorialStep = TutorialSteps.NONE;
                     mc.options.onboardAccessibility = false;

@@ -96,7 +96,10 @@ if (-not $pret) {
 }
 Write-Host "[film] serveur prêt"
 
-# 3. Client automate.
+# 3. Client automate. Les images et le bilan de la prise précédente partent d'abord : sinon un client bloqué
+# laisse assembler l'ancien film.
+$prise = Join-Path $racine "run-film\film-$Jalon"
+if (Test-Path $prise) { Remove-Item -Recurse -Force $prise }
 for ($essai = 1; $essai -le 2; $essai++) {
     $cli = Start-Process -FilePath 'cmd.exe' -ArgumentList "/c `"`"$racine\gradlew.bat`" runClientFilm -Pfilm=$Jalon -Ppseudo=$Pseudo $($ArgsGradle -join ' ') > `"$logClient`" 2>&1`"" `
         -WorkingDirectory $racine -PassThru -WindowStyle Minimized

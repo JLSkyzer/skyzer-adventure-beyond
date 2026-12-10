@@ -124,6 +124,10 @@ public final class StallWebActions {
             return;
         }
         boolean matchNbt = in.get("matchNbt") instanceof JsonPrimitive b && b.isBoolean() && b.getAsBoolean();
+        if (!matchNbt && ItemMatcher.needsExact(source.getItem())) {
+            push(p, be, "needs_exact");
+            return;
+        }
         ItemStack template = ItemMatcher.template(source, matchNbt);
         if (template.hasTag() && template.getTag().toString().length() > MAX_TAG_CHARS) {
             push(p, be, "too_complex");

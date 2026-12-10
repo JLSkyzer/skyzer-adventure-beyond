@@ -24,7 +24,9 @@ import java.util.UUID;
 /** Ordres d'achat (§9.3) : argent bloqué à la création, livraisons partielles, remboursement du reste. */
 public final class OrderService {
 
-    public enum Result { OK, DISABLED, BAD_REQUEST, TOO_MANY, NO_FUNDS, NOT_FOUND, OWN_ORDER, EXPIRED, NO_ITEMS, OVERFLOW }
+    public enum Result {
+        OK, DISABLED, BAD_REQUEST, NEEDS_EXACT, TOO_MANY, NO_FUNDS, NOT_FOUND, OWN_ORDER, EXPIRED, NO_ITEMS, OVERFLOW
+    }
 
     private static final long DAY = 86_400_000L;
 
@@ -41,6 +43,9 @@ public final class OrderService {
         if (!Guard.realPlayer(p) || source.isEmpty() || !Guard.between(quantity, 1, ExchangeConfig.orderMaxQuantity())
                 || !Guard.between(unitPriceCents, 1, ExchangeConfig.maxUnitPrice())) {
             return Result.BAD_REQUEST;
+        }
+        if (!matchNbt && ItemMatcher.needsExact(source.getItem())) {
+            return Result.NEEDS_EXACT;
         }
         ItemStack template = ItemMatcher.template(source, matchNbt);
         if (template.hasTag() && template.getTag().toString().length() > 4096) {

@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -269,6 +270,26 @@ public final class StallGameTests {
         need(h, h.getBlockState(AT).isAir(), "propriétaire refusé");
         TestPlayers.leave(o);
         TestPlayers.leave(other);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m6stall13")
+    public static void spectateurEtMortNAchetentPas(GameTestHelper h) {
+        ServerPlayer o = TestPlayers.join(h, "StlO13");
+        ServerPlayer v = TestPlayers.join(h, "StlV13");
+        fund(h, v, 1_000);
+        Shop s = shop(h, o, OfferMode.SELL, 12);
+        long buyer = money(h, v);
+        v.setGameMode(GameType.SPECTATOR);
+        need(h, StallTrading.buy(v, s.stall(), 0, 1, s.stall().revision()) == StallTrading.Result.BAD_REQUEST,
+                "spectateur accepté");
+        v.setGameMode(GameType.SURVIVAL);
+        v.setHealth(0);
+        need(h, StallTrading.buy(v, s.stall(), 0, 1, s.stall().revision()) == StallTrading.Result.BAD_REQUEST,
+                "mort accepté");
+        need(h, money(h, v) == buyer && s.chest().getItem(0).getCount() == 12, "argent ou stock touché");
+        TestPlayers.leave(o);
+        TestPlayers.leave(v);
         h.succeed();
     }
 }

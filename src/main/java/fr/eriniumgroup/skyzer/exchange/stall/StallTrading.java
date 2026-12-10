@@ -41,6 +41,7 @@ public final class StallTrading {
 
     private static Result check(ServerPlayer p, StallBlockEntity be, int index, int lots, long revision, OfferMode mode) {
         if (!ExchangeConfig.enabled() || be.isRemoved() || be.owner() == null || !Guard.realPlayer(p)
+                || !p.isAlive() || p.isSpectator()
                 || !Guard.near(p, be.getLevel().dimension(), be.getBlockPos(), 8.0)
                 || !Guard.between(lots, 1, ExchangeConfig.stallMaxLots())) {
             return Result.BAD_REQUEST;

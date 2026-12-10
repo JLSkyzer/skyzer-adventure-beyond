@@ -124,4 +124,17 @@ public final class OrderGameTests {
         TestPlayers.leave(p);
         h.succeed();
     }
+
+    @GameTest(template = "empty3x3x3", batch = "m6order6")
+    public static void potionExigeLeModeleExact(GameTestHelper h) {
+        ServerPlayer buyer = TestPlayers.join(h, "OrdB6");
+        long start = money(h, buyer);
+        need(h, OrderService.create(buyer, new ItemStack(Items.POTION), false, 1, 5)
+                == OrderService.Result.NEEDS_EXACT, "ordre de potion par identifiant");
+        need(h, OrderService.create(buyer, new ItemStack(Items.ENCHANTED_BOOK), false, 1, 5)
+                == OrderService.Result.NEEDS_EXACT, "ordre de livre sans modèle exact");
+        need(h, money(h, buyer) == start, "argent bloqué");
+        TestPlayers.leave(buyer);
+        h.succeed();
+    }
 }

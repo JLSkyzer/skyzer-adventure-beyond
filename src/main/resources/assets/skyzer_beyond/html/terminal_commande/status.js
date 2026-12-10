@@ -25,7 +25,17 @@
     return el;
   }
 
+  // case « ordinateur » : visible du seul propriétaire, le serveur revérifie
+  function computer(s) {
+    if (!s || !s.isOwner) { return null; }
+    var box = Kit.el('input', { type: 'checkbox' });
+    box.checked = !!s.computer;
+    box.addEventListener('change', function () { Kit.send('computer', { allow: box.checked }); });
+    return Kit.el('label', { 'class': 'computer' }, box, Kit.el('span', { text: Kit.t('messenger.terminal.computer') }));
+  }
+
   window.TermStatus = {
+    computer: computer,
     render: function (status) {
       var root = Kit.el('div', { 'class': 'status' });
       if (!status) { return root; }

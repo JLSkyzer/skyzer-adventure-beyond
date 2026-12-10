@@ -79,6 +79,8 @@ public final class TerminalHandlers {
         });
         reg(ORDER, "checkout", c -> push(c, checkout(c)));
         reg(ORDER, "status", c -> push(c, withStatus(c, base(c, "status"))));
+        reg(ORDER, "computer", c -> push(c, withStatus(c, computer(c))));
+        reg(SHIPPING, "computer", c -> push(c, withStatus(c, computer(c))));
         reg(SHIPPING, "state", c -> push(c, shipState(c, null, false)));
         reg(SHIPPING, "status", c -> push(c, withStatus(c, base(c, "status"))));
         reg(SHIPPING, "ship", c -> push(c, ship(c)));
@@ -153,7 +155,17 @@ public final class TerminalHandlers {
         JsonObject o = ComptoirHandlers.base(p, view);
         o.addProperty("fee", MessengerService.get(p.server).quoteFee(be.terminalId()));
         o.addProperty("hasBuffer", !be.isPublic());
+        o.addProperty("isOwner", p.getUUID().equals(be.owner()));
+        o.addProperty("computer", be.allowComputer());
         return o;
+    }
+
+    private static JsonObject computer(Ctx c) {
+        if (c.p().getUUID().equals(c.be().owner()) && c.in().has("allow") && c.in().get("allow").isJsonPrimitive()
+                && c.in().get("allow").getAsJsonPrimitive().isBoolean()) {
+            c.be().setAllowComputer(c.in().get("allow").getAsBoolean());
+        }
+        return base(c, "status");
     }
 
     private static JsonObject withStatus(Ctx c, JsonObject o) {
@@ -309,24 +321,11 @@ public final class TerminalHandlers {
         return o;
     }
 
-    /** Vide le tampon vers un voyage ; en cas de refus (frais, file pleine), tout est remis dans le tampon. */
     private static JsonObject ship(Ctx c) {
-        ServerPlayer p = c.p();
-        ItemStackHandler buf = c.be().buffer();
-        List<ItemStack> taken = new ArrayList<>();
-        for (int i = 0; i < buf.getSlots(); i++) {
-            ItemStack st = buf.getStackInSlot(i);
-            if (!st.isEmpty()) {
-                taken.add(st.copy());
-                buf.setStackInSlot(i, ItemStack.EMPTY);
-            }
+        if (!(c.be() instanceof ShippingTerminalBlockEntity be)) {
+            return shipState(c, null, false);
         }
-        ShipResult r = MessengerService.get(p.server).ship(c.be().terminalId(), p.getUUID(), taken);
-        if (!r.ok()) {
-            for (ItemStack st : taken) {
-                c.be().insertDelivery(st);
-            }
-        }
+        ShipResult r = be.shipBuffer();
         return shipState(c, r.message(), r.ok());
     }
 

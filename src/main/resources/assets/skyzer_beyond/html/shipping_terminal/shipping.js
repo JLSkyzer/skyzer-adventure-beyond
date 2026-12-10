@@ -15,7 +15,12 @@
     if (s.message) { m.textContent = s.message.text; m.className = s.message.ok ? 'ok' : 'err'; } else { m.textContent = ''; m.className = ''; }
     var main = $('main');
     Catalog.clear(main);
-    if (s.view === 'status') { main.appendChild(window.TermStatus.render(s.status)); return; }
+    if (s.view === 'status') {
+      main.appendChild(window.TermStatus.render(s.status));
+      var allow = window.TermStatus.computer(s);
+      if (allow) { main.appendChild(allow); }
+      return;
+    }
     var root = Kit.el('div', { 'class': 'sell' });
     var lines = s.lines || [];
     if (!lines.length) { root.appendChild(Catalog.empty('messenger.terminal.ship_empty')); }

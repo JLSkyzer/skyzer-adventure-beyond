@@ -752,5 +752,6 @@
   "skyzer_beyond.chronicles.editor.command_needs_op": "Only an operator can add or change a command",
   "skyzer_beyond.chronicles.editor.empty_hand": "Your hand is empty",
   "skyzer_beyond.chronicles.editor.write_failed": "Write refused (unreadable file?)",
-  "skyzer_beyond.chronicles.editor.bad_json": "Invalid JSON"
+  "skyzer_beyond.chronicles.editor.bad_json": "Invalid JSON",
+  "skyzer_beyond.messenger.terminal.computer": "Allow computer control"
 }

@@ -59,8 +59,6 @@ public abstract class AbstractAutoTerminalBlockEntity extends AbstractTerminalBl
         return Ownership.canManage(p, this);
     }
 
-    public abstract boolean allowComputer();
-
     /** Ce que les câbles de transport voient du tampon. */
     protected abstract IItemHandler exposedBuffer();
 

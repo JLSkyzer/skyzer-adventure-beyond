@@ -35,6 +35,9 @@ public final class MessengerSetup {
         TerminalHandlers.register();
         fr.eriniumgroup.skyzer.messenger.upgrade.UpgradeContent.init();
         fr.eriniumgroup.skyzer.messenger.auto.AutoContent.init();
+        if (net.minecraftforge.fml.ModList.get().isLoaded("oc2r")) {
+            fr.eriniumgroup.skyzer.compat.oc2r.Oc2rCompat.init(modBus);
+        }
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {
                 e.accept(MessengerContent.ORDER_TERMINAL_ITEM.get());

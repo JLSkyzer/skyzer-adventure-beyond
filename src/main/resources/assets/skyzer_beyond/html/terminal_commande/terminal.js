@@ -52,6 +52,8 @@
       main.appendChild(window.TermStatus.render(s.status));
     } else if (s.view === 'status') {
       main.appendChild(window.TermStatus.render(s.status));
+      var allow = window.TermStatus.computer(s);
+      if (allow) { main.appendChild(allow); }
     }
   }
 

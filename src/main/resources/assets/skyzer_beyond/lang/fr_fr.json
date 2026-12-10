@@ -752,5 +752,6 @@
   "skyzer_beyond.chronicles.editor.command_needs_op": "Seul un opérateur peut ajouter ou modifier une commande",
   "skyzer_beyond.chronicles.editor.empty_hand": "Votre main est vide",
   "skyzer_beyond.chronicles.editor.write_failed": "Écriture refusée (fichier illisible ?)",
-  "skyzer_beyond.chronicles.editor.bad_json": "JSON invalide"
+  "skyzer_beyond.chronicles.editor.bad_json": "JSON invalide",
+  "skyzer_beyond.messenger.terminal.computer": "Autoriser le pilotage par ordinateur"
 }

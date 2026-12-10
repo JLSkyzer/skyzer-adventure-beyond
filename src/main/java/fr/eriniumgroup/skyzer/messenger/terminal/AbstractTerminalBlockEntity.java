@@ -31,6 +31,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
 
     private UUID terminalId;
     private boolean publicFlag;
+    private boolean allowComputer;
     private final ItemStackHandler buffer;
 
     private ItemStackHandler newBuffer(int size) {
@@ -85,6 +86,18 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
 
     public ItemStackHandler buffer() {
         return buffer;
+    }
+
+    /** Le propriétaire a-t-il ouvert ce terminal aux ordinateurs (OC2R) ? Non par défaut. */
+    public boolean allowComputer() {
+        return allowComputer;
+    }
+
+    public void setAllowComputer(boolean allow) {
+        if (allowComputer != allow) {
+            allowComputer = allow;
+            setChanged();
+        }
     }
 
     public ItemStackHandler upgrades() {
@@ -183,6 +196,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             tag.putBoolean("Public", true);
         }
         tag.put("Buffer", buffer.serializeNBT());
+        tag.putBoolean("AllowComputer", allowComputer);
         tag.put("Upgrades", upgrades.serializeNBT());
     }
 
@@ -194,6 +208,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             terminalId = tag.getUUID("TerminalId");
         }
         publicFlag = tag.getBoolean("Public");
+        allowComputer = tag.getBoolean("AllowComputer");
         if (tag.contains("Buffer")) {
             buffer.deserializeNBT(tag.getCompound("Buffer"));
         }

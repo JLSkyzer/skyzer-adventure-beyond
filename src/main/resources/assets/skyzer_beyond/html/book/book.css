@@ -26,3 +26,5 @@
 .objective button { padding: 2px 8px; font-size: 12px; }
 #claim { width: 100%; margin-top: 10px; }
 .hint { color: var(--text-dim); padding: 8px 0; }
+#chapters, #sheet, #head h1 { min-height: 0; }
+.scroll { overflow-x: hidden; }

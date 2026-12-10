@@ -34,3 +34,4 @@ textarea.kit-input { resize: vertical; min-height: 54px; }
 #results div { width: 38px; height: 38px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 #results div:hover { border-color: var(--gold); }
 #results img { width: 32px; height: 32px; image-rendering: pixelated; }
+.scroll { overflow-x: hidden; }

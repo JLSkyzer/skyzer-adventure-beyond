@@ -210,6 +210,16 @@ public final class VigieHandlers {
         if (patch && s.analogItem().isEmpty()) {
             json.add("analogItem", JsonNull.INSTANCE);
         }
+        if (patch && json.get("analogItem") instanceof JsonObject item) {
+            // le codec omet les valeurs par défaut et un merge patch fusionne : sans cela la page garderait
+            // le NBT et le mode strict de l'objet précédent, puis les enregistrerait sur le nouveau
+            if (!item.has("nbt")) {
+                item.add("nbt", JsonNull.INSTANCE);
+            }
+            if (!item.has("strict")) {
+                item.addProperty("strict", false);
+            }
+        }
         out.add("settings", json);
         JsonArray icons = new JsonArray();
         for (Condition c : s.conditions()) {
@@ -245,7 +255,8 @@ public final class VigieHandlers {
         return level.players().stream()
                 .filter(p -> WebSessions.current(p).filter(SCREEN::equals).isPresent()
                         && WebSessions.pos(p).filter(be.getBlockPos()::equals).isPresent()
-                        && Ownership.canManage(p, be))
+                        && Ownership.canManage(p, be)
+                        && Guard.near(p, be.getBlockPos(), REACH))
                 .toList();
     }
 

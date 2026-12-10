@@ -74,11 +74,13 @@
 
   function matchButton(item) {
     var strict = !!item.strict;
-    return button(strict ? Kit.t('vigie.ui.match.strict') : Kit.t('vigie.ui.match.id'), strict ? 'on' : '', function () {
+    var b = button(strict ? Kit.t('vigie.ui.match.strict') : Kit.t('vigie.ui.match.id'), strict ? 'on' : '', function () {
       item.strict = !strict;
       changed();
       renderEditor();
     });
+    b.disabled = !!item.tooBig;
+    return b;
   }
 
   function conditionRow(c, i) {
@@ -258,7 +260,7 @@
       draft.conditions.push({ item: item, op: 'gt', threshold: '0', icon: e.icon });
     }
     // un objet au NBT trop gros ne peut être suivi qu'en « toutes variantes »
-    if (e.tooBig) { item.strict = false; }
+    if (e.tooBig) { item.strict = false; item.tooBig = true; }
     dirty = true;
     closePicker();
   }

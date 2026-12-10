@@ -8,9 +8,11 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 /**
  * Recherche d'objets côté serveur, sur l'identifiant et le nom connu du serveur (anglais). La page filtre en plus sur
@@ -42,13 +44,27 @@ public final class ItemNames {
         return text;
     }
 
-    /** Page du registre des objets, triée par identifiant. */
+    /** Page du registre des objets : les noms les plus proches d'abord, Minecraft avant les mods. */
     public static List<ResourceLocation> search(String query, int page, int pageSize) {
         String needle = SearchText.normalize(query);
-        return all().stream().filter(id -> matches(id, needle))
+        Stream<ResourceLocation> found = all().stream().filter(id -> matches(id, needle));
+        if (!needle.isEmpty()) {
+            found = found.sorted(relevance(needle));
+        }
+        return found
                 .skip((long) Math.max(0, page) * pageSize)
                 .limit(pageSize)
                 .toList();
+    }
+
+    /** Chemin exact, puis chemin commençant par la recherche, puis le reste ; le tri d'origine départage. */
+    private static Comparator<ResourceLocation> relevance(String needle) {
+        return Comparator.<ResourceLocation>comparingInt(id -> {
+                    String path = SearchText.normalize(id.getPath().replace('_', ' '));
+                    String wanted = needle.replace('_', ' ');
+                    return path.equals(wanted) ? 0 : path.startsWith(wanted) ? 1 : 2;
+                })
+                .thenComparingInt(id -> id.getNamespace().equals("minecraft") ? 0 : 1);
     }
 
     private static synchronized List<ResourceLocation> all() {

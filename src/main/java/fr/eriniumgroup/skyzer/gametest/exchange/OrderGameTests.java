@@ -105,7 +105,7 @@ public final class OrderGameTests {
         var fake = FakePlayerFactory.getMinecraft(h.getLevel());
         need(h, OrderService.create(fake, new ItemStack(Items.IRON_INGOT), false, 1, 1)
                 == OrderService.Result.BAD_REQUEST, "faux joueur");
-        need(h, OrderService.create(buyer, new ItemStack(Items.IRON_INGOT), false, 100_000, 1_000_000_000L)
+        need(h, OrderService.create(buyer, new ItemStack(Items.IRON_INGOT), false, 1_000, 1_000_000L)
                 == OrderService.Result.NO_FUNDS, "ordre sans argent");
         need(h, OrderService.create(buyer, new ItemStack(Items.IRON_INGOT), false, -1, 5)
                 == OrderService.Result.BAD_REQUEST, "quantité négative");

@@ -137,8 +137,8 @@ public final class VigieGameTests {
         FakeStock stock = new FakeStock();
         place(h, new BlockPos(1, 1, 1), stock, ironAndGold(40));
         h.runAfterDelay(200, () -> {
-            // 5 lectures d'intervalle, plus la lecture immédiate qui suit un réglage
-            check(h, stock.reads >= 4 && stock.reads <= 6, "lectures : " + stock.reads);
+            // 5 lectures d'intervalle, plus les relectures immédiates qui suivent un réglage et la mise en réseau
+            check(h, stock.reads >= 4 && stock.reads <= 7, "lectures : " + stock.reads);
             h.succeed();
         });
     }
@@ -228,7 +228,8 @@ public final class VigieGameTests {
                 BlockPos abs = h.absolutePos(at);
                 h.getBlockState(at).use(h.getLevel(), owner, InteractionHand.MAIN_HAND,
                         new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
-                check(h, WebSessions.current(owner).isEmpty(), "écran ouvert sur une Vigie désactivée");
+                check(h, WebSessions.current(owner).filter("vigie"::equals).isEmpty(),
+                        "écran ouvert sur une Vigie désactivée : " + WebSessions.current(owner));
             } finally {
                 VigieConfig.ENABLED.set(true);
             }

@@ -36,13 +36,17 @@ public final class WelcomeEvents {
         List<ServerPlayer> due = new ArrayList<>();
         synchronized (PENDING) {
             PENDING.removeIf(p -> {
-                if (p.due() <= now) {
+                // jamais par-dessus un menu ouvert (échange, coffre) : l'accueil le fermerait, il attend
+                if (p.player().hasDisconnected()) {
+                    return true;
+                }
+                if (p.due() <= now && p.player().containerMenu == p.player().inventoryMenu) {
                     due.add(p.player());
                     return true;
                 }
                 return false;
             });
         }
-        due.stream().filter(p -> !p.hasDisconnected()).forEach(p -> WelcomeScreen.open(p, null));
+        due.forEach(p -> WelcomeScreen.open(p, null));
     }
 }

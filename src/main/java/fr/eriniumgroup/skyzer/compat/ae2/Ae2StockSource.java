@@ -27,7 +27,13 @@ import java.util.Optional;
  */
 final class Ae2StockSource implements StockSource {
 
+    /** Durée de vie de la liste du réseau : une recherche paginée ne le reparcourt pas à chaque page. */
+    private static final long LIST_TTL_MS = 2_000;
+
     private final Ae2GridLink link;
+    private List<StockEntry> listed = List.of();
+    private IGrid listedGrid;
+    private long listedAt;
 
     Ae2StockSource(Ae2GridLink link) {
         this.link = link;
@@ -82,6 +88,16 @@ final class Ae2StockSource implements StockSource {
         if (grid == null) {
             return List.of();
         }
+        long now = System.currentTimeMillis();
+        if (grid != listedGrid || now - listedAt > LIST_TTL_MS) {
+            listed = list(grid);
+            listedGrid = grid;
+            listedAt = now;
+        }
+        return StockPaging.page(listed.stream(), filter, page, pageSize);
+    }
+
+    private static List<StockEntry> list(IGrid grid) {
         List<StockEntry> all = new ArrayList<>();
         for (Object2LongMap.Entry<AEKey> e : grid.getStorageService().getCachedInventory()) {
             if (e.getKey() instanceof AEItemKey key && e.getLongValue() > 0) {
@@ -91,6 +107,6 @@ final class Ae2StockSource implements StockSource {
                 }
             }
         }
-        return StockPaging.page(all.stream(), filter, page, pageSize);
+        return all;
     }
 }

@@ -49,6 +49,11 @@ public final class TradeGameTests {
         return TradeService.get(p.server).validate(p, s.revision());
     }
 
+    private static String why(ServerPlayer a, ServerPlayer b, TradeSession s) {
+        return "[close=" + s.closed() + " rev=" + s.revision() + " A=" + s.status(a.getUUID()) + " B="
+                + s.status(b.getUUID()) + "]";
+    }
+
     @GameTest(template = "empty3x3x3", batch = "m6trade1")
     public static void echangeComplet(GameTestHelper h) {
         ServerPlayer a = TestPlayers.join(h, "TrdA1");
@@ -60,7 +65,7 @@ public final class TradeGameTests {
         offer(b, 0, new ItemStack(Items.IRON_INGOT, 5));
         need(h, TradeService.get(a.server).setMoney(a, "10"), "montant refusé");
         h.runAfterDelay(AFTER_LOCK, () -> {
-            need(h, validate(a, s) && validate(b, s) && validate(a, s) && validate(b, s), "validation refusée");
+            need(h, validate(a, s) && validate(b, s) && validate(a, s) && validate(b, s), "validation refusée " + why(a, b, s));
             need(h, count(a, Items.IRON_INGOT) == 5 && count(a, Items.DIAMOND) == 0, "A n'a pas reçu le fer");
             need(h, count(b, Items.DIAMOND) == 3 && count(b, Items.IRON_INGOT) == 0, "B n'a pas reçu les diamants");
             need(h, money(h, a) == balA - 1_000 && money(h, b) == balB + 1_000, "argent mal déplacé");
@@ -79,7 +84,7 @@ public final class TradeGameTests {
         TradeSession s = open(h, a, b);
         offer(a, 0, new ItemStack(Items.DIAMOND, 3));
         h.runAfterDelay(AFTER_LOCK, () -> {
-            need(h, validate(a, s) && validate(b, s), "validation refusée");
+            need(h, validate(a, s) && validate(b, s), "validation refusée " + why(a, b, s));
             int seen = s.revision();
             // Maj-clic : la pile quitte la garde sans passer par setItem.
             b.containerMenu.clicked(24, 0, ClickType.PICKUP, b);
@@ -214,7 +219,7 @@ public final class TradeGameTests {
         offer(a, 0, new ItemStack(Items.DIAMOND, 3));
         offer(b, 0, new ItemStack(Items.IRON_INGOT, 5));
         h.runAfterDelay(AFTER_LOCK, () -> {
-            need(h, validate(a, s) && validate(b, s) && validate(a, s) && validate(b, s), "validation refusée");
+            need(h, validate(a, s) && validate(b, s) && validate(a, s) && validate(b, s), "validation refusée " + why(a, b, s));
             TestPlayers.leave(a); // le fichier de A porte « conclu », pas celui de B
             TradeEscrowData data = TradeEscrowData.get(b.server);
             data.items(s.id(), a.getUUID()).set(0, new ItemStack(Items.DIAMOND, 3));

@@ -412,6 +412,7 @@ public final class TradeService {
         if (s.closed) {
             return;
         }
+        SkyzerBeyond.LOGGER.debug("[Échange] séance {} close : {}", s.id(), reason);
         Map<UUID, ServerPlayer> players = new LinkedHashMap<>();
         Map<UUID, List<ItemStack>> carried = new LinkedHashMap<>();
         for (UUID id : List.of(s.playerA(), s.playerB())) {

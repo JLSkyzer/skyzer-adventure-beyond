@@ -448,6 +448,71 @@
       ]
     },
     {
+      "id": "chroniques",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Les Chroniques (quêtes principales)",
+      "lead": "Un livre, des chapitres rangés par Acte, des quêtes liées entre elles. La progression est partagée par ton équipe FTB Teams ; les récompenses se réclament joueur par joueur.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "le livre des Chroniques en jeu"
+        },
+        {
+          "k": "h2",
+          "t": "Ouvrir le livre"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "La touche K",
+              "d": "Réglable dans Options > Commandes (« Ouvrir les Chroniques »)."
+            },
+            {
+              "t": "Le livre « Chroniques »",
+              "d": "Donné une fois à la première entrée ; clic droit pour l'ouvrir."
+            },
+            {
+              "t": "/skz chronicles book",
+              "d": "Ouvert à tous."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Avancer"
+        },
+        {
+          "k": "text",
+          "t": "Les objectifs suivis : réunir ou livrer un objet, fabriquer (et cuire), vaincre une créature, atteindre un biome, une dimension ou une structure, poser ou briser un bloc, obtenir un progrès, atteindre un niveau d'expérience, cocher une case, ou une validation envoyée par une commande. Un objet à « livrer » est retiré de l'inventaire par le bouton Livrer ; un objet à « réunir » reste à toi."
+        },
+        {
+          "k": "text",
+          "t": "Une quête cachée n'apparaît qu'une fois débloquée. Une quête répétable repart après son délai. Certaines quêtes font passer à l'Acte II ou III. Avec FTB Teams, l'équipe avance ensemble et chaque membre réclame sa récompense une fois ; changer d'équipe ne la redonne pas."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "Les Chroniques sont désactivées sur ce serveur.",
+              "cause": "chronicles.enabled vaut false dans la configuration serveur. Rien n'est effacé."
+            },
+            {
+              "msg": "Mon objet n'est pas retiré",
+              "cause": "Seuls les objectifs « Livrer » consomment ; l'armure portée n'est jamais prise."
+            }
+          ]
+        }
+      ],
+      "staff": "Écrit depuis le code du paquet chronicles ; pas encore essayé en jeu (captures à prendre). Éditeur : /skz chronicles editor ou le bouton Éditer du livre. Voir les articles Staff pour les commandes, permissions et fichiers."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -959,6 +1024,55 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Chroniques"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz chronicles book",
+              "Ouvre le livre.",
+              "Tous"
+            ],
+            [
+              "/skz chronicles editor",
+              "Ouvre l'éditeur : groupes, chapitres, quêtes (liens tracés à la souris), objectifs, récompenses, tables. Il faut aussi skyzer_beyond.chronicles.edit ou être staff.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles reload",
+              "Relit config/skyzer_beyond/chronicles/ ; affiche le compte, les erreurs et les avertissements.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles complete <joueurs> <quête> [objectif]",
+              "Valide les objectifs de type command d'une quête active (KubeJS, CustomNPCs, blocs de commande). L'objectif se désigne par son identifiant ou son rang à partir de 0.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles force <joueur> <quête>",
+              "Termine toute la quête pour l'équipe du joueur.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles reset <joueur> [quête]",
+              "Remet à zéro la progression de l'équipe et les réclamations de ses membres (une quête ou tout).",
+              "Staff"
+            ],
+            [
+              "/skz chronicles setact <joueur> <0-3>",
+              "Impose l'Acte de l'équipe ; 0 revient au calcul par les quêtes.",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1431,6 +1545,16 @@
               "/skz actionlog",
               "skyzer_beyond.command.skz.actionlog",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz chronicles book",
+              "skyzer_beyond.command.skz.chronicles.book",
+              "Tous"
+            ],
+            [
+              "/skz chronicles editor, reload, complete, force, reset, setact",
+              "skyzer_beyond.command.skz.chronicles.<sous-commande>",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1576,6 +1700,12 @@
               "boolean",
               "isPublic du warp",
               "Droit d'utiliser le warp <nom>. Un warp privé (isPublic false) exige ce nœud."
+            ],
+            [
+              "skyzer_beyond.chronicles.edit",
+              "boolean",
+              "false",
+              "Ouvrir l'éditeur des Chroniques et écrire quêtes, chapitres, groupes et tables (le staff l'a d'office). Ajouter ou modifier une récompense « command » exige en plus d'être opérateur."
             ]
           ]
         },
@@ -1710,6 +1840,36 @@
               "<monde>/skyzer_beyond/actionlog/<namespace>/<dimension>/<jour>.dat et .idx",
               "Journal des actions : format binaire compressé, à ne pas modifier. Se lit avec /skz inspect et /skz lookup ; purgé au démarrage et une fois par jour.",
               "Aucun"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/groups.json",
+              "Groupes de chapitres (liste : id, title, order, color).",
+              "/skz chronicles reload ou l'éditeur"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/chapters/<id>/chapter.json",
+              "Un chapitre (id, title, description, icon, group, act 0 à 3, order, hidden).",
+              "idem"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/chapters/<id>/quests/<quête>.json",
+              "Une quête (objectifs, récompenses, position, forme, dépendances, répétition, sets_act).",
+              "idem"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/reward_tables/<id>.json",
+              "Table de récompenses à tirage pondéré.",
+              "idem"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/.trash/",
+              "Ce que l'éditeur supprime y est déplacé, jamais effacé.",
+              "—"
+            ],
+            [
+              "<monde>/data/skyzer_beyond_chronicles.dat",
+              "Progression, réclamations, livres donnés. Ne pas modifier.",
+              "—"
             ]
           ]
         },
@@ -1996,8 +2156,41 @@
               "actionlog.logAllCommandsOfStaff",
               "true",
               "Journalise aussi toutes les autres commandes tapées par le staff."
+            ],
+            [
+              "chronicles.enabled",
+              "true",
+              "false : système inerte, rien n'est effacé."
+            ],
+            [
+              "chronicles.visit_check_interval_ticks",
+              "20",
+              "Contrôle des visites (5 à 200)."
+            ],
+            [
+              "chronicles.possession_check_interval_ticks",
+              "20",
+              "Contrôle des objets possédés, niveaux et progrès (5 à 200)."
+            ],
+            [
+              "chronicles.give_starter_book",
+              "true",
+              "Donner le livre à la première entrée."
+            ],
+            [
+              "chronicles.book_page_size",
+              "200",
+              "Quêtes maximum affichées par chapitre (10 à 500)."
             ]
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Chroniques : écrire les quêtes"
+        },
+        {
+          "k": "text",
+          "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle n'est qu'un avertissement. Les fichiers du prologue de démonstration sont recopiés au démarrage s'ils sont supprimés. Récompenses : item, eclats (cents), xp, loot_table, command, reward_table (table, rolls)."
         },
         {
           "k": "problems",

@@ -448,6 +448,71 @@
       ]
     },
     {
+      "id": "chroniques",
+      "group": "Adventure",
+      "status": "wip",
+      "title": "The Chronicles (main quests)",
+      "lead": "A book, chapters sorted by Act, quests linked to one another. Progress is shared by your FTB Teams team; rewards are claimed player by player.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the Chronicles book in game"
+        },
+        {
+          "k": "h2",
+          "t": "Opening the book"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "The K key",
+              "d": "Can be changed in Options > Controls (\"Open the Chronicles\")."
+            },
+            {
+              "t": "The \"Chronicles\" book",
+              "d": "Given once on first join; right-click to open it."
+            },
+            {
+              "t": "/skz chronicles book",
+              "d": "Open to everyone."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Making progress"
+        },
+        {
+          "k": "text",
+          "t": "Tracked objectives: gather or deliver an item, craft (and smelt), defeat a creature, reach a biome, dimension or structure, place or break a block, earn an advancement, reach an experience level, tick a box, or a completion sent by a command. A \"deliver\" item is taken from your inventory by the Deliver button; a \"gather\" item stays yours."
+        },
+        {
+          "k": "text",
+          "t": "A hidden quest only appears once unlocked. A repeatable quest starts again after its cooldown. Some quests move you to Act II or III. With FTB Teams the team progresses together and each member claims the reward once; switching teams does not give it again."
+        },
+        {
+          "k": "problems",
+          "items": [
+            {
+              "msg": "The Chronicles are disabled on this server.",
+              "cause": "chronicles.enabled is false in the server configuration. Nothing is erased."
+            },
+            {
+              "msg": "My item is not taken",
+              "cause": "Only \"Deliver\" objectives consume items; worn armour is never taken."
+            }
+          ]
+        }
+      ],
+      "staff": "Written from the code of the chronicles package; not tried in game yet (screenshots to take). Editor: /skz chronicles editor or the Edit button of the book. See the Staff articles for commands, permissions and files."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",
@@ -959,6 +1024,55 @@
           ]
         },
         {
+          "k": "h2",
+          "t": "Chronicles"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/skz chronicles book",
+              "Opens the book.",
+              "Everyone"
+            ],
+            [
+              "/skz chronicles editor",
+              "Opens the editor: groups, chapters, quests (links drawn with the mouse), objectives, rewards, tables. Also needs skyzer_beyond.chronicles.edit or staff.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles reload",
+              "Reloads config/skyzer_beyond/chronicles/ and reports counts, errors and warnings.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles complete <players> <quest> [objective]",
+              "Completes the command-type objectives of an active quest (KubeJS, CustomNPCs, command blocks). The objective is named by its id or its index from 0.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles force <player> <quest>",
+              "Completes the whole quest for the player's team.",
+              "Staff"
+            ],
+            [
+              "/skz chronicles reset <player> [quest]",
+              "Resets the team's progress and its members' claims (one quest or everything).",
+              "Staff"
+            ],
+            [
+              "/skz chronicles setact <player> <0-3>",
+              "Forces the team's Act; 0 goes back to computing it from quests.",
+              "Staff"
+            ]
+          ]
+        },
+        {
           "k": "problems",
           "items": [
             {
@@ -1431,6 +1545,16 @@
               "/skz actionlog",
               "skyzer_beyond.command.skz.actionlog",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz chronicles book",
+              "skyzer_beyond.command.skz.chronicles.book",
+              "Everyone"
+            ],
+            [
+              "/skz chronicles editor, reload, complete, force, reset, setact",
+              "skyzer_beyond.command.skz.chronicles.<subcommand>",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1576,6 +1700,12 @@
               "boolean",
               "warp's isPublic",
               "Right to use warp <name>. A private warp (isPublic false) needs this node."
+            ],
+            [
+              "skyzer_beyond.chronicles.edit",
+              "boolean",
+              "false",
+              "Open the Chronicle editor and write quests, chapters, groups and tables (staff have it by default). Adding or changing a \"command\" reward also requires being an operator."
             ]
           ]
         },
@@ -1710,6 +1840,36 @@
               "<world>/skyzer_beyond/actionlog/<namespace>/<dimension>/<day>.dat and .idx",
               "Action log: compressed binary format, do not edit. Read it with /skz inspect and /skz lookup; purged at startup and once a day.",
               "None"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/groups.json",
+              "Chapter groups (list: id, title, order, color).",
+              "/skz chronicles reload or the editor"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/chapters/<id>/chapter.json",
+              "One chapter (id, title, description, icon, group, act 0 to 3, order, hidden).",
+              "same"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/chapters/<id>/quests/<quest>.json",
+              "One quest (objectives, rewards, position, shape, dependencies, repetition, sets_act).",
+              "same"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/reward_tables/<id>.json",
+              "Weighted reward table.",
+              "same"
+            ],
+            [
+              "config/skyzer_beyond/chronicles/.trash/",
+              "What the editor deletes is moved there, never erased.",
+              "—"
+            ],
+            [
+              "<world>/data/skyzer_beyond_chronicles.dat",
+              "Progress, claims, books given. Do not edit.",
+              "—"
             ]
           ]
         },
@@ -1996,8 +2156,41 @@
               "actionlog.logAllCommandsOfStaff",
               "true",
               "Also logs every other command typed by staff."
+            ],
+            [
+              "chronicles.enabled",
+              "true",
+              "false: the system is inert, nothing is erased."
+            ],
+            [
+              "chronicles.visit_check_interval_ticks",
+              "20",
+              "Visit checks (5 to 200)."
+            ],
+            [
+              "chronicles.possession_check_interval_ticks",
+              "20",
+              "Held items, levels and advancements checks (5 to 200)."
+            ],
+            [
+              "chronicles.give_starter_book",
+              "true",
+              "Give the book on first join."
+            ],
+            [
+              "chronicles.book_page_size",
+              "200",
+              "Maximum quests shown per chapter (10 to 500)."
             ]
           ]
+        },
+        {
+          "k": "h2",
+          "t": "Chronicles: writing quests"
+        },
+        {
+          "k": "text",
+          "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency is only a warning. The demo prologue files are copied again on start if deleted. Rewards: item, eclats (cents), xp, loot_table, command, reward_table (table, rolls)."
         },
         {
           "k": "problems",

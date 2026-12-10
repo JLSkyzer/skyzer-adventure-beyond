@@ -354,3 +354,4 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
       contenu des ports mana/énergie gardé au démontage, port refusé à un second Noyau, participation sur les dégâts réels.
       Deux échecs GameTest corrigés (Boussole, kit de départ des joueurs d’essai). **GameTests à relancer.**
 - 2026-12-10 : direction visuelle (scène d'accueil) validée par Killian ; déclinaisons du pack dans `art/pack/` (non installées dans l'instance : accord à demander).
+- 2026-12-10 : planches M14 (`art/planches/m14/`) **validées** par Killian (« parfait ! ») : les modèles en jeu doivent les reproduire.

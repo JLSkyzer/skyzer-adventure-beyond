@@ -1,0 +1,35 @@
+{
+  "id": "prologue_signal",
+  "title": {
+    "fr_fr": "Le signal des Archives",
+    "en_us": "The Archives' Signal"
+  },
+  "description": {
+    "fr_fr": "Une voix ancienne répond au Réseau. Quelqu'un, quelque part, devra confirmer que tu l'as entendue.",
+    "en_us": "An ancient voice answers the Network. Someone, somewhere, must confirm that you heard it."
+  },
+  "icon": {
+    "item": "minecraft:echo_shard"
+  },
+  "x": 10,
+  "y": 0,
+  "shape": "star",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_offrande"
+    ]
+  },
+  "hidden_until_unlocked": true,
+  "objectives": [
+    {
+      "type": "command"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 50
+    }
+  ]
+}

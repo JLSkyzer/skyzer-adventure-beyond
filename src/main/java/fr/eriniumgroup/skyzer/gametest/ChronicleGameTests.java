@@ -387,6 +387,34 @@ public final class ChronicleGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "empty3x3x3", batch = "chron_demo")
+    public static void demoDefinitionsLoadWithoutError(GameTestHelper h) {
+        try {
+            Path dir = Files.createTempDirectory("skz-demo");
+            String index;
+            try (var in = SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/index.txt")) {
+                index = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            }
+            for (String line : index.lines().map(String::strip).filter(l -> l.startsWith("chronicles/")).toList()) {
+                Path target = dir.resolve(line.substring("chronicles/".length()));
+                Files.createDirectories(target.getParent());
+                try (var in = SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/" + line)) {
+                    Files.write(target, in.readAllBytes());
+                }
+            }
+            ChronicleRepository repo = new ChronicleRepository(dir);
+            LoadReport report = repo.reload();
+            h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
+                    "démonstration invalide : " + report.errors() + report.warnings());
+            h.assertTrue(report.groups() == 3 && report.chapters() == 1 && report.quests() == 8 && report.rewardTables() == 1,
+                    "contenu inattendu : " + report);
+            h.assertTrue(repo.definitions().quests().get("prologue_signal").hiddenUntilUnlocked(), "signal non caché");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        h.succeed();
+    }
+
     private static JsonObject quests(JsonObject book) {
         return book.getAsJsonObject("chapter").getAsJsonObject("quests");
     }

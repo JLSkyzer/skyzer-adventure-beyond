@@ -1,0 +1,36 @@
+{
+  "id": "prologue_etabli",
+  "title": {
+    "fr_fr": "Premier ouvrage",
+    "en_us": "First Work"
+  },
+  "description": {
+    "fr_fr": "Tout Éveillé commence par un établi : c'est là que la matière apprend sa forme.",
+    "en_us": "Every Awakened starts with a crafting table: that is where matter learns its shape."
+  },
+  "icon": {
+    "item": "minecraft:crafting_table"
+  },
+  "x": 4,
+  "y": -1,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_bois"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "craft",
+      "item": "minecraft:crafting_table",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "item",
+      "item": "minecraft:bread",
+      "count": 4
+    }
+  ]
+}

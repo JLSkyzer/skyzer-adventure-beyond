@@ -1,0 +1,38 @@
+{
+  "id": "prologue_seuil",
+  "title": {
+    "fr_fr": "Les deux voies",
+    "en_us": "The Two Paths"
+  },
+  "description": {
+    "fr_fr": "L'établi ou la lame : l'une des deux voies suffit. Atteins ensuite le niveau 5.",
+    "en_us": "Craft or blade: either path will do. Then reach level 5."
+  },
+  "icon": {
+    "item": "minecraft:experience_bottle"
+  },
+  "x": 6,
+  "y": 0,
+  "shape": "gear",
+  "size": 1.25,
+  "dependencies": {
+    "mode": "any",
+    "quests": [
+      "prologue_etabli",
+      "prologue_sentinelle"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "xp_level",
+      "level": 5
+    }
+  ],
+  "rewards": [
+    {
+      "type": "reward_table",
+      "table": "prologue_cache",
+      "rolls": 1
+    }
+  ]
+}

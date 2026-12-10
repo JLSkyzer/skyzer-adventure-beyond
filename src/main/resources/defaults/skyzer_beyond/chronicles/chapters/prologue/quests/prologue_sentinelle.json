@@ -1,0 +1,36 @@
+{
+  "id": "prologue_sentinelle",
+  "title": {
+    "fr_fr": "Ce qui rôde la nuit",
+    "en_us": "What Prowls at Night"
+  },
+  "description": {
+    "fr_fr": "Les corps sans Sève marchent à la nuit tombée. Abats trois zombies.",
+    "en_us": "Bodies without Sap walk after nightfall. Defeat three zombies."
+  },
+  "icon": {
+    "item": "minecraft:iron_sword"
+  },
+  "x": 2,
+  "y": 1,
+  "shape": "diamond",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_eveil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "entity": "minecraft:zombie",
+      "count": 3
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 30
+    }
+  ]
+}

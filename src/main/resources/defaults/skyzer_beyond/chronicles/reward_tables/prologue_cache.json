@@ -1,0 +1,39 @@
+{
+  "id": "prologue_cache",
+  "title": {
+    "fr_fr": "Cache des Éveillés",
+    "en_us": "The Awakened's Cache"
+  },
+  "entries": [
+    {
+      "weight": 60,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:iron_ingot",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "weight": 30,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:gold_ingot",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "weight": 10,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:diamond",
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

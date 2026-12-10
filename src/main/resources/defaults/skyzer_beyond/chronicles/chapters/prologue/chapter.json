@@ -1,0 +1,17 @@
+{
+  "id": "prologue",
+  "title": {
+    "fr_fr": "Prologue — Le Réveil",
+    "en_us": "Prologue — The Awakening"
+  },
+  "description": {
+    "fr_fr": "Le Sceau t'a reconnu. La Sève s'éveille, et le Réseau des Comptoirs attend les premiers gestes d'un Éveillé.",
+    "en_us": "The Seal has recognised you. The Sap is waking, and the Network of Counters awaits an Awakened's first deeds."
+  },
+  "icon": {
+    "item": "skyzer_beyond:chronicles_book"
+  },
+  "group": "acte_1",
+  "act": 1,
+  "order": 1
+}

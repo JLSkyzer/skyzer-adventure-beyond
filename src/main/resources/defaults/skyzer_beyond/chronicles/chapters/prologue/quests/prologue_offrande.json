@@ -1,0 +1,36 @@
+{
+  "id": "prologue_offrande",
+  "title": {
+    "fr_fr": "L'offrande au Réseau",
+    "en_us": "An Offering to the Network"
+  },
+  "description": {
+    "fr_fr": "Le Réseau des Comptoirs se nourrit de ce qu'on lui confie. Livre-lui huit lingots de fer.",
+    "en_us": "The Network of Counters lives on what it is given. Deliver eight iron ingots to it."
+  },
+  "icon": {
+    "item": "minecraft:iron_ingot"
+  },
+  "x": 8,
+  "y": 0,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_seuil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "item": "minecraft:iron_ingot",
+      "count": 8,
+      "consume": true
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 2000
+    }
+  ]
+}

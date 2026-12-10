@@ -1,0 +1,29 @@
+{
+  "id": "prologue_eveil",
+  "title": {
+    "fr_fr": "Le Sceau reconnu",
+    "en_us": "The Seal Recognised"
+  },
+  "description": {
+    "fr_fr": "Les Éveillés ne naissent pas : ils sont reconnus. Confirme que tu as entendu l'appel.",
+    "en_us": "The Awakened are not born: they are recognised. Confirm that you heard the call."
+  },
+  "icon": {
+    "item": "minecraft:amethyst_shard"
+  },
+  "x": 0,
+  "y": 0,
+  "shape": "hexagon",
+  "size": 1.5,
+  "objectives": [
+    {
+      "type": "checkbox"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "xp",
+      "points": 10
+    }
+  ]
+}

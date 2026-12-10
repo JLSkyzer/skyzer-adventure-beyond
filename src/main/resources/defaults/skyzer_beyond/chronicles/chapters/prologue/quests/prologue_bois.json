@@ -1,0 +1,36 @@
+{
+  "id": "prologue_bois",
+  "title": {
+    "fr_fr": "La forêt se souvient",
+    "en_us": "The Forest Remembers"
+  },
+  "description": {
+    "fr_fr": "La Sève coule encore dans les troncs. Réunis seize bûches, de l'essence que tu veux.",
+    "en_us": "The Sap still runs through the trunks. Gather sixteen logs of any kind."
+  },
+  "icon": {
+    "item": "minecraft:oak_log"
+  },
+  "x": 2,
+  "y": -1,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_eveil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "tag": "minecraft:logs",
+      "count": 16,
+      "consume": false
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 500
+    }
+  ]
+}

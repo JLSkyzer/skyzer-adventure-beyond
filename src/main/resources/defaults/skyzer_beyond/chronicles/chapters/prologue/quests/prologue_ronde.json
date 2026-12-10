@@ -1,0 +1,38 @@
+{
+  "id": "prologue_ronde",
+  "title": {
+    "fr_fr": "La ronde des Éveillés",
+    "en_us": "The Awakened's Round"
+  },
+  "description": {
+    "fr_fr": "Les squelettes reviennent chaque nuit. Les Éveillés aussi : une ronde par jour.",
+    "en_us": "Skeletons return every night. So do the Awakened: one round a day."
+  },
+  "icon": {
+    "item": "minecraft:bone"
+  },
+  "x": 8,
+  "y": 2,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "prologue_seuil"
+    ]
+  },
+  "repeatable": true,
+  "repeat_cooldown_seconds": 86400,
+  "optional": true,
+  "objectives": [
+    {
+      "type": "kill",
+      "entity_tag": "minecraft:skeletons",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 200
+    }
+  ]
+}

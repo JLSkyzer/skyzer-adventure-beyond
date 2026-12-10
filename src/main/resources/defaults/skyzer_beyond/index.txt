@@ -9,3 +9,14 @@ shop/articles/materiaux.json
 shop/articles/magie.json
 shop/articles/tech.json
 shop/articles/espace.json
+chronicles/groups.json
+chronicles/chapters/prologue/chapter.json
+chronicles/chapters/prologue/quests/prologue_eveil.json
+chronicles/chapters/prologue/quests/prologue_bois.json
+chronicles/chapters/prologue/quests/prologue_etabli.json
+chronicles/chapters/prologue/quests/prologue_sentinelle.json
+chronicles/chapters/prologue/quests/prologue_seuil.json
+chronicles/chapters/prologue/quests/prologue_offrande.json
+chronicles/chapters/prologue/quests/prologue_signal.json
+chronicles/chapters/prologue/quests/prologue_ronde.json
+chronicles/reward_tables/prologue_cache.json

@@ -35,7 +35,8 @@ def out_json(path, data):
 
 
 def save(img, path):
-    if path.exists():
+    # les textures de blocs sont définitives (art/modeles/blocs/) : ne jamais en recréer
+    if path.exists() or path.parent.name == "block":
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)

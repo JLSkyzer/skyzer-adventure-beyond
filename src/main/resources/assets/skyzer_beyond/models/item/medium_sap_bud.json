@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "skyzer_beyond:block/medium_sap_bud"
+    "layer0": "skyzer_beyond:item/medium_sap_bud"
   }
 }

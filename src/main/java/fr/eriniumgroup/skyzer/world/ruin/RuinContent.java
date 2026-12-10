@@ -17,7 +17,7 @@ public final class RuinContent {
     public static final RegistryObject<Block> SAP_DOOR = ModRegistries.BLOCKS.register("sap_door",
             () -> new SapDoorBlock(stone().noOcclusion().isViewBlocking((s, l, p) -> false)));
     public static final RegistryObject<Block> SAP_SOCKET = ModRegistries.BLOCKS.register("sap_socket",
-            () -> new SapSocketBlock(stone().lightLevel(s -> s.getValue(SapSocketBlock.CHARGED) ? 10 : 3)));
+            () -> new SapSocketBlock(stone().noOcclusion().lightLevel(s -> s.getValue(SapSocketBlock.CHARGED) ? 10 : 3)));
     public static final RegistryObject<Item> SAP_DOOR_ITEM = ModRegistries.ITEMS.register("sap_door",
             () -> new BlockItem(SAP_DOOR.get(), new Item.Properties()));
     public static final RegistryObject<Item> SAP_SOCKET_ITEM = ModRegistries.ITEMS.register("sap_socket",

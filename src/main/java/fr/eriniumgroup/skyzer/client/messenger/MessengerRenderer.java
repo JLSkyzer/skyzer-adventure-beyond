@@ -25,8 +25,9 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 public final class MessengerRenderer {
 
     private static final ResourceLocation TEXTURE = SkyzerBeyond.id("textures/entity/messenger.png");
+    private static final ResourceLocation GLOW = SkyzerBeyond.id("textures/entity/messenger_glowmask.png");
 
-    /** Le modèle provisoire fait un bloc de large : doublé, on le lit à vingt blocs. */
+    /** Le modèle fait un bloc et demi d'envergure : doublé, on le lit à vingt blocs. */
     private static final float SCALE = 2F;
 
     private static MessengerModel model;
@@ -61,9 +62,16 @@ public final class MessengerRenderer {
         MessengerModel m = model(mc);
         PoseStack pose = e.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        RenderType type = RenderType.entityCutoutNoCull(TEXTURE);
-        VertexConsumer vc = null;
         float spin = level.getGameTime() + pt;
+        // la coque, puis les parties lumineuses en pleine lumière par-dessus
+        for (RenderType type : new RenderType[] {RenderType.entityCutoutNoCull(TEXTURE), RenderType.eyes(GLOW)}) {
+            draw(level, m, pose, buffers.getBuffer(type), cam, dim, now, spin);
+            buffers.endBatch(type);
+        }
+    }
+
+    private static void draw(ClientLevel level, MessengerModel m, PoseStack pose, VertexConsumer vc, Vec3 cam, String dim,
+                             double now, float spin) {
         for (Leg leg : ClientFlights.legs().values()) {
             if (now < leg.startTick() || now > leg.endTick()) {
                 continue;
@@ -83,9 +91,6 @@ public final class MessengerRenderer {
                     yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
                 }
             }
-            if (vc == null) {
-                vc = buffers.getBuffer(type);
-            }
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(w.x(), y, w.z()));
             pose.pushPose();
             pose.translate(w.x() - cam.x, y - cam.y, w.z() - cam.z);
@@ -95,9 +100,6 @@ public final class MessengerRenderer {
             m.setupAnim(spin + (float) (leg.startTick() % 360));
             m.render(pose, vc, light, OverlayTexture.NO_OVERLAY);
             pose.popPose();
-        }
-        if (vc != null) {
-            buffers.endBatch(type);
         }
     }
 }

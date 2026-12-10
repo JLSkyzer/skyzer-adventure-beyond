@@ -57,10 +57,10 @@ public final class RumorBoardBlock extends ProtectedBlock {
     @Override
     public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
         return switch (s.getValue(FACING)) {
-            case NORTH -> Block.box(0, 0, 13, 16, 16, 16);
-            case SOUTH -> Block.box(0, 0, 0, 16, 16, 3);
-            case WEST -> Block.box(13, 0, 0, 16, 16, 16);
-            default -> Block.box(0, 0, 0, 3, 16, 16);
+            case NORTH -> Block.box(0, 0, 12, 16, 16, 16);
+            case SOUTH -> Block.box(0, 0, 0, 16, 16, 4);
+            case WEST -> Block.box(12, 0, 0, 16, 16, 16);
+            default -> Block.box(0, 0, 0, 4, 16, 16);
         };
     }
 

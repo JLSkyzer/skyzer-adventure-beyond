@@ -120,7 +120,7 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - Mesures (GameTest `mesureDuPasAvecMilleVols`, 1 000 vols, 20 pas) : moyenne 110 puis 118 µs, max 319 puis 684 µs (deux passes). `/forge tps`, taille du JSON des pages et temps d'ouverture : non mesurés.
 - GameTests : 231, monde neuf : 230 verts, 1 rouge `rtparrivesurunsolsec` (instable connu, délai 1800 ticks). Sur un `run-gametest/world` non effacé, `checkoututilise…` et `etatposeapresdemarrage` échouent aussi (état persistant) : effacer le monde avant la suite.
 - Non vérifié : éclat violet inter-dimension (jamais visible à l'image), décollage du Messager (à peine visible), deux clients (non-staff simulé par `/deop`), shaders Embeddium + Oculus, pack complet.
-- Provisoire : modèles et textures du Comptoir, des terminaux et du Messager (Blockbench reporté).
+- Visuels du Comptoir, des terminaux et du Messager : validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`).
 - Icônes des améliorations de Messager : validé par Killian le 2026-12-10, intégrées.
 - A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Corrigé (décision du 2026-12-10, ci-dessus).
 
@@ -182,7 +182,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] Mesures §17 : lire les lignes `auto.step` et `market.snapshotPass` du journal, puis `/forge tps` avec 20 terminaux.
       **Aucun chiffre mesuré à ce jour.**
 - [x] Icônes des 8 améliorations : validé par Killian le 2026-12-10, intégrées.
-- [ ] Visuels **provisoires** (2 terminaux automatiques) : validation de Killian, puis Blockbench.
+- [x] Visuels des 2 terminaux automatiques : validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`).
 - Recettes Mekanism : format relevé dans le jar du pack, jamais chargé (Mekanism absent du dev) ; à vérifier sur la copie du pack.
 - Serveur Linux : `oc2rnet.dll` (réseau d'OC2R) est natif Windows ; le périphérique des terminaux utilise le bus local et
   n'en dépend pas (non vérifié sur Linux).
@@ -226,8 +226,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] `runGameTestServer` : `ContractsGameTests` et `GeneratorGameTests`, écrits et compilés, jamais lancés.
 - [ ] Tâches 19 et 20 (essais en jeu, mesures §17) : rien n'est fait, aucun chiffre mesuré. Relever la durée de la
       ligne `[Contrats] pools : … collecte … ms` (la collecte se fait sur le thread serveur).
-- [ ] Tâche 1 : visuels **provisoires** (tableau en pierre taillée, plaques en mousse, cuivre, améthyste), en
-      attente de validation de Killian.
+- [x] Tâche 1 : visuels du Tableau et des plaques validés par Killian le 2026-12-10, modèles définitifs intégrés.
 - **Chantier de Killian** : barèmes (`rewards.json`), pools de récompenses (un seul lot d'exemple : 4 fioles
   d'expérience), paliers (500 / 2 000), titres et cosmétiques, mots interdits et listes noires.
 - Écarts au plan : reroll refusé sur une livraison commencée (`STARTED`) ; objets renommés non livrables ;
@@ -252,7 +251,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   spectateur, délai et limite de non lus des messages (JUnit ; GameTests ajoutés, à lancer).
 - [ ] Essais en jeu : aucun (écrans à 320x240 et grande échelle, deux clients pour l'échange, Étal contre un coffre
   Create/AE2, objets des mods).
-- [ ] Visuels provisoires (textures et modèles de l'Étal et du Relais postal) : **en attente de validation** de Killian.
+- [x] Visuels de l'Étal et du Relais postal : validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`).
 - [x] Tâche 15 (avatar et cadre de profil dans l'échange) : codée, voir « Avatar et cadre de profil ».
 - Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
   conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
@@ -261,7 +260,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 ## M11 Vigie — avancement (2026-12-10)
 - [x] T1 logique pure et JUnit ; T3 bloc, redstone ; T4 nœud AE2 (1 canal), stock, recette conditionnelle ; T5 écran MCEF
       et écran de face ; T7 GameTest de charge écrit. Page rendue hors jeu dans Edge à 320x240 et 640x480 (faux état).
-- [ ] T2 modèle 3D : **en attente de validation** (provisoire : observateur).
+- [x] T2 modèle 3D de la Vigie : validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`).
 - [ ] `runGameTestServer` : `VigieGameTests` (11), `VigiePerfGameTests` (1, ligne `vigie.step` à relever),
       `Ae2VigieGameTests` (3) : écrits, jamais lancés. `findFuzzy` : retenu sur lecture du bytecode d'AE2 15.4.12
       (variantes d'un objet non endommageable toutes rendues), à confirmer par `variantesNbtCompteesSelonLaCorrespondance`.
@@ -306,7 +305,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] Verrou libre : `./gradlew build` puis `runGameTestServer` (GameTests `gametest/codex/*` compilés, jamais lancés).
 - [ ] Lootr : ajouté **à la demande** (`-PavecLootr`), jamais lancé. Vérifier qu'un coffre Lootr reçoit des
       fragments par joueur, puis décider s'il rejoint les lancements de développement par défaut (écart au plan).
-- [ ] Tâches 1 (visuels des blocs, validation de Killian ; Fragments, Plans et Boussole : validé par Killian le 2026-12-10), 11 (en jeu), 12 (mesures), 13 étape 0 (spawn revérifié
+- [ ] Tâches 1 (visuels des blocs et des Fragments, Plans et Boussole : validé par Killian le 2026-12-10, intégrés), 11 (en jeu), 12 (mesures), 13 étape 0 (spawn revérifié
       avec l'Autel).
 - Contenu à écrire par Killian : textes des collections, taux de chute, récompenses des 28 jours.
 - Pour M14, M15, M17 : collection = `defaults/skyzer_beyond/codex/<id>.json` + ligne dans `index.txt`, quatre familles
@@ -377,3 +376,9 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [ ] Film pour validation, puis activation par Killian.
 - 2026-12-10 : planches des visuels provisoires (`videos/planches_a_valider/`) validées sur le principe ; **validation définitive seulement sur les vrais modèles 3D et textures** (Killian).
 - 2026-12-10 : Killian **valide les douze Ruines retouchées** (`f76b71c`), les créatures, icônes et blocs. Génération toujours coupée jusqu’à la vidéo M13/M15 ; terrain autour des ruines Engrenage à voir en jeu.
+
+## Modèles de blocs et drone Messager (2026-12-10)
+
+- [x] Validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`) : modèles, textures, blockstates, icônes des cristaux, Autel (64 x 64 + glowmask), Messager.
+- [x] Occlusion, formes de sélection, voile de l'Arche, écran de la Vigie, hauteur des icônes du Présentoir ; générateurs provisoires des blocs retirés.
+- [ ] En jeu : chaque bloc posé contre des voisins (trous, ombres dans les creux), orientation des quatre côtés, écrans (Vigie, Panthéon, Présentoir), Autel, Messager en vol, icônes des blocs hauts (Pylône, Vigie) qui peuvent déborder de leur case.

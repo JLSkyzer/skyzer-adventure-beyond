@@ -18,10 +18,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /** L'Autel des récompenses : bloc du spawn réservé au staff ; un clic ouvre la récompense de connexion. */
 public final class AutelRecompensesBlock extends ProtectedBlock {
+
+    /** Dalle du socle, puis le fût et ses éclats. */
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 2, 16), Block.box(1, 2, 1, 15, 16, 15));
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
@@ -54,6 +61,11 @@ public final class AutelRecompensesBlock extends ProtectedBlock {
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockState state = super.getStateForPlacement(ctx);
         return state == null ? null : state.setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return SHAPE;
     }
 
     @Nullable

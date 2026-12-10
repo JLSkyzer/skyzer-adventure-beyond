@@ -26,7 +26,7 @@ public final class PresentoirKitsRenderer implements BlockEntityRenderer<Present
         for (int i = 0; i < icons.size(); i++) {
             pose.pushPose();
             double a = Math.toRadians(i * 360.0 / icons.size() + t);
-            pose.translate(0.5 + Math.cos(a) * 0.28, 1.15 + Math.sin(t / 15.0 + i) * 0.04, 0.5 + Math.sin(a) * 0.28);
+            pose.translate(0.5 + Math.cos(a) * 0.28, 1.25 + Math.sin(t / 15.0 + i) * 0.04, 0.5 + Math.sin(a) * 0.28);
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t * 2));
             pose.scale(0.45f, 0.45f, 0.45f);
             Minecraft.getInstance().getItemRenderer().renderStatic(icons.get(i), ItemDisplayContext.FIXED, light, overlay, pose, buffers, be.getLevel(), 0);

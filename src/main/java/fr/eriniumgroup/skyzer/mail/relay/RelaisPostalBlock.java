@@ -1,5 +1,9 @@
 package fr.eriniumgroup.skyzer.mail.relay;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.BlockGetter;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import net.minecraft.core.BlockPos;
@@ -18,6 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 /** Relais postal : chacun y ouvre sa propre boîte, quel que soit le poseur. Bloc protégé ; modèle provisoire. */
 public final class RelaisPostalBlock extends ProtectedBlock {
 
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
+
     private RelaisPostalBlock(BlockBehaviour.Properties p) {
         super(p);
     }
@@ -25,6 +31,11 @@ public final class RelaisPostalBlock extends ProtectedBlock {
     public static RelaisPostalBlock create() {
         return new RelaisPostalBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL)
                 .noOcclusion());
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return SHAPE;
     }
 
     @Override

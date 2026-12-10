@@ -59,10 +59,10 @@ public abstract class WallPanelBlock extends ProtectedBlock {
         int a = margin();
         int b = 16 - a;
         return switch (s.getValue(FACING)) {
-            case NORTH -> Block.box(a, a, 14, b, b, 16);
-            case SOUTH -> Block.box(a, a, 0, b, b, 2);
-            case WEST -> Block.box(14, a, a, 16, b, b);
-            default -> Block.box(0, a, a, 2, b, b);
+            case NORTH -> Block.box(a, a, 13, b, b, 16);
+            case SOUTH -> Block.box(a, a, 0, b, b, 3);
+            case WEST -> Block.box(13, a, a, 16, b, b);
+            default -> Block.box(0, a, a, 3, b, b);
         };
     }
 

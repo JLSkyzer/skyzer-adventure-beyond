@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 public abstract class AbstractTerminalBlock extends ProtectedBlock {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
+    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
 
     protected AbstractTerminalBlock(BlockBehaviour.Properties p) {
         super(p);

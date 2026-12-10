@@ -6,6 +6,7 @@ import fr.eriniumgroup.skyzer.essentials.warp.WarpScreen;
 import fr.eriniumgroup.skyzer.essentials.warp.WarpService;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +58,11 @@ public final class ArcheVoyageBlock extends ProtectedBlock {
     @Override
     protected boolean staffOnly() {
         return true;
+    }
+
+    @Override
+    public boolean skipRendering(BlockState state, BlockState adjacent, Direction side) {
+        return adjacent.is(this) || super.skipRendering(state, adjacent, side);
     }
 
     @Override

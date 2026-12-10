@@ -1,13 +1,13 @@
 {
- "variants": {
-  "mood=calm": {
-   "model": "skyzer_beyond:block/pylone"
-  },
-  "mood=imminent": {
-   "model": "skyzer_beyond:block/pylone"
-  },
-  "mood=running": {
-   "model": "skyzer_beyond:block/pylone"
+  "variants": {
+    "mood=calm": {
+      "model": "skyzer_beyond:block/pylone"
+    },
+    "mood=imminent": {
+      "model": "skyzer_beyond:block/pylone_imminent"
+    },
+    "mood=running": {
+      "model": "skyzer_beyond:block/pylone_running"
+    }
   }
- }
 }

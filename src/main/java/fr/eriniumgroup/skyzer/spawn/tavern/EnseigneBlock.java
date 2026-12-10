@@ -51,10 +51,10 @@ public final class EnseigneBlock extends ProtectedBlock {
     @Override
     public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
         return switch (s.getValue(FACING)) {
-            case NORTH -> Block.box(0, 4, 13, 16, 12, 16);
-            case SOUTH -> Block.box(0, 4, 0, 16, 12, 3);
-            case WEST -> Block.box(13, 4, 0, 16, 12, 16);
-            default -> Block.box(0, 4, 0, 3, 12, 16);
+            case NORTH -> Block.box(0, 0, 12, 16, 16, 16);
+            case SOUTH -> Block.box(0, 0, 0, 16, 16, 4);
+            case WEST -> Block.box(12, 0, 0, 16, 16, 16);
+            default -> Block.box(0, 0, 0, 4, 16, 16);
         };
     }
 

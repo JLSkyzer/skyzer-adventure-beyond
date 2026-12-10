@@ -18,10 +18,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** Cœur du Pylône : lumière et particules selon l'état global des événements ; un clic liste les événements. */
 public final class PylonBlock extends ProtectedBlock {
+
+    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 16, 13);
 
     public enum Mood implements StringRepresentable {
         CALM("calm"), IMMINENT("imminent"), RUNNING("running");
@@ -55,6 +60,11 @@ public final class PylonBlock extends ProtectedBlock {
     @Override
     protected boolean staffOnly() {
         return true;
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return SHAPE;
     }
 
     @Nullable

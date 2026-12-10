@@ -35,7 +35,7 @@ public final class GuardianContent {
     public static final RegistryObject<Item> STELLAR_HEART = heart("stellar_heart", SkyzerOrder.ETOILES);
 
     public static final RegistryObject<Block> ARENA_CORE = ModRegistries.BLOCKS.register("arena_core",
-            () -> new ArenaCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
+            () -> new ArenaCoreBlock(BlockBehaviour.Properties.of().noOcclusion().mapColor(MapColor.COLOR_GRAY).sound(SoundType.DEEPSLATE)
                     .lightLevel(s -> 8)));
     public static final RegistryObject<Item> ARENA_CORE_ITEM = ModRegistries.ITEMS.register("arena_core",
             () -> new BlockItem(ARENA_CORE.get(), new Item.Properties()));

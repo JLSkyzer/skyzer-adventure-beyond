@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
 /**
  * Écran sur la face : objet, quantité et seuil, liseré vert quand la Vigie émet. Rendu natif en pleine lumière.
  *
- * <p>Zone provisoire (en attente de validation du modèle 3D) : 12 x 10 pixels centrés sur la face avant. Le repère de
+ * <p>Zone : l'ouverture 12 x 10 du cadre du modèle, centrée sur la face avant et en retrait d'un demi-pixel. Le repère de
  * dessin est en pixels du modèle, origine au centre de la face, x vers la droite du spectateur, y vers le bas.
  */
 public final class VigieRenderer implements BlockEntityRenderer<VigieBlockEntity> {
@@ -61,7 +61,7 @@ public final class VigieRenderer implements BlockEntityRenderer<VigieBlockEntity
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - be.getBlockState().getValue(VigieBlock.FACING).toYRot()));
-        pose.translate(0, 0, -0.501);
+        pose.translate(0, 0, -0.5 + 0.49 / 16); // juste devant la dalle d'écran, au fond du cadre
         pose.scale(-1 / 16f, -1 / 16f, 1 / 16f);
 
         VertexConsumer quads = buffers.getBuffer(RenderType.textBackground());

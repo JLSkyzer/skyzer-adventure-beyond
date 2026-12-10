@@ -25,10 +25,16 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** Étal : vente et rachat sur place (§9.2). Bloc protégé ; modèle provisoire. */
 public final class StallBlock extends ProtectedBlock {
+
+    private static final VoxelShape ALONG_X = Block.box(0, 0, 1, 16, 16, 15);
+    private static final VoxelShape ALONG_Z = Block.box(1, 0, 0, 15, 16, 16);
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
@@ -51,6 +57,11 @@ public final class StallBlock extends ProtectedBlock {
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockState s = super.getStateForPlacement(ctx);
         return s == null ? null : s.setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return s.getValue(FACING).getAxis() == Direction.Axis.Z ? ALONG_X : ALONG_Z;
     }
 
     @Override

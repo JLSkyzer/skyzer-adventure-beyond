@@ -30,15 +30,15 @@ public final class SkyzerMaterials {
     public static final RegistryObject<Block> BUDDING_SAP_CRYSTAL = block("budding_sap_crystal",
             () -> new BuddingSapCrystalBlock(crystal().randomTicks().strength(1.5F).requiresCorrectToolForDrops()
                     .pushReaction(PushReaction.DESTROY)));
-    public static final RegistryObject<Block> SMALL_SAP_BUD = block("small_sap_bud", () -> cluster(3, 4, 1));
-    public static final RegistryObject<Block> MEDIUM_SAP_BUD = block("medium_sap_bud", () -> cluster(4, 3, 2));
-    public static final RegistryObject<Block> LARGE_SAP_BUD = block("large_sap_bud", () -> cluster(5, 3, 4));
-    public static final RegistryObject<Block> SAP_CRYSTAL_CLUSTER = block("sap_crystal_cluster", () -> cluster(7, 3, 5));
+    public static final RegistryObject<Block> SMALL_SAP_BUD = block("small_sap_bud", () -> cluster(6, 4, 1));
+    public static final RegistryObject<Block> MEDIUM_SAP_BUD = block("medium_sap_bud", () -> cluster(9, 3, 2));
+    public static final RegistryObject<Block> LARGE_SAP_BUD = block("large_sap_bud", () -> cluster(12, 3, 4));
+    public static final RegistryObject<Block> SAP_CRYSTAL_CLUSTER = block("sap_crystal_cluster", () -> cluster(16, 2, 5));
     public static final RegistryObject<Block> FUSIONITE_ORE = block("fusionite_ore",
             () -> new DropExperienceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 6.0F)
                     .sound(SoundType.DEEPSLATE).lightLevel(s -> 3).requiresCorrectToolForDrops(), UniformInt.of(2, 5)));
     public static final RegistryObject<Block> RAW_FUSIONITE_BLOCK = block("raw_fusionite_block",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 6.0F)
+            () -> new Block(BlockBehaviour.Properties.of().noOcclusion().mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 6.0F)
                     .requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> FUSIONITE_BLOCK = block("fusionite_block",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(5.0F, 6.0F)

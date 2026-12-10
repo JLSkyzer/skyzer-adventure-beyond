@@ -33,7 +33,8 @@ class Image {
   rect(x, y, w, h, c, a) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, c, a); }
   shape(test, c) { for (let y = 0; y < this.size; y++) for (let x = 0; x < this.size; x++) if (test(x + 0.5, y + 0.5)) this.set(x, y, c); }
   save(file) {
-    if (fs.existsSync(file)) return;
+    // les textures de blocs sont définitives (art/modeles/blocs/) : ne jamais en recréer
+    if (fs.existsSync(file) || path.basename(path.dirname(file)) === 'block') return;
     const head = Buffer.alloc(13);
     head.writeUInt32BE(this.size, 0);
     head.writeUInt32BE(this.size, 4);

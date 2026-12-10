@@ -1346,6 +1346,102 @@
       "staff": "Section [miniboss] du fichier serveur. /skz miniboss list, spawn <type>, clear (spawn marche même si le contenu est coupé ; refusé en zone protégée). La collection codex/echos_errants.json est installée au démarrage quand fauna.enabled = true. Son titre chasseur_d_echos doit exister dans titles/titles_codex.json : un fichier déjà installé n'est jamais réécrit, ajoute l'entrée à la main sur un serveur existant."
     },
     {
+      "id": "espace",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "L’espace et le système Skyzer",
+      "chips": [
+        "Pas encore activé"
+      ],
+      "lead": "Un onglet Équipement pour respirer hors de l’armure, la Lune skyzéenne et sa faune, une fusée de rang 5. Livré, mais pas encore activé ni essayé en jeu.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Respirer"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Il faut",
+            "À savoir"
+          ],
+          "rows": [
+            [
+              "Une combinaison spatiale complète",
+              "Dans l’onglet Équipement de l’inventaire : l’armure ordinaire reste portée par-dessus."
+            ],
+            [
+              "Un masque et un harnais",
+              "Sans eux, les réservoirs ne servent à rien."
+            ],
+            [
+              "Un réservoir rempli",
+              "Deux emplacements ; on remplit au chargeur d’oxygène d’Ad Astra. L’oxygène interne des combinaisons ne sert plus."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Modules et Fusion"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Objet",
+            "Effet"
+          ],
+          "rows": [
+            [
+              "Parachute",
+              "S’ouvre tout seul après quatre blocs de chute."
+            ],
+            [
+              "Propulseur",
+              "Maintenir Saut en l’air ; consomme de l’énergie."
+            ],
+            [
+              "Doublure thermique",
+              "Protège mieux du froid, et de la chaleur avec une combinaison."
+            ],
+            [
+              "Combinaison de Fusion",
+              "Planer, saut propulsé (bloqués après un combat entre joueurs), réserve d’oxygène dans le plastron."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Aller sur place"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Lieu",
+            "À savoir"
+          ],
+          "rows": [
+            [
+              "Système Skyzer",
+              "Dans l’écran des planètes d’Ad Astra. Il faut la fusée de rang 5, au Cryo-carburant."
+            ],
+            [
+              "Lune skyzéenne",
+              "Fusionite au fond de certains cratères, épaves de Messagers, brouteurs, rasecratères, rôdeurs de nuit."
+            ],
+            [
+              "Pluie de météores",
+              "Annoncée à l’avance ; laisse des météorites de fusionite. Les claims et zones protégées ne sont pas abîmés."
+            ],
+            [
+              "Cité Figée",
+              "Dimension provisoire : son contenu viendra avec un jalon suivant."
+            ]
+          ]
+        }
+      ],
+      "staff": "Activation : config/skyzer_beyond-world.toml, space.enabled (false par défaut, redémarrer). Réglages : section [space] du fichier serveur ; notice dans config/skyzer_beyond/space/LISEZMOI.md. Pluie : /skz event start skyzer_beyond:meteor_shower. Les recettes de Fusion et de la fusée demandent aussi fusion.enabled. Les structures lunaires ne sont pas encore posées ; les visuels en jeu sont provisoires."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",

@@ -47,7 +47,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [ ] 16. M13 Ressources, Ruines, Sentinelles : code et GameTests faits, rien vu en jeu, génération coupée.
 - [ ] 17. M15 Gardiens, Fusion, reliques : code et GameTests faits (508/508, relecture corrigée), rien vu en jeu.
 - [ ] 18. M14 Faune, montures, mini-boss : code, modèles et GameTests écrits (non lancés), rien vu en jeu, coupé (fauna.enabled).
-- [ ] 19. M16 Espace : pas commencé.
+- [ ] 19. M16 Espace : code, données, JUnit et GameTests (non lancés) écrits, coupé (space.enabled) ; visuels et 4 structures proposés (art/modeles/espace, videos/planches_m16), à valider ; rien vu en jeu.
 - [ ] 20. M17 Cité Figée : pas commencé.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
@@ -382,3 +382,9 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [x] Validé par Killian le 2026-12-10, modèles définitifs intégrés (`art/modeles/blocs/`) : modèles, textures, blockstates, icônes des cristaux, Autel (64 x 64 + glowmask), Messager.
 - [x] Occlusion, formes de sélection, voile de l'Arche, écran de la Vigie, hauteur des icônes du Présentoir ; générateurs provisoires des blocs retirés.
 - [ ] En jeu : chaque bloc posé contre des voisins (trous, ombres dans les creux), orientation des quatre côtés, écrans (Vigie, Panthéon, Présentoir), Autel, Messager en vol, icônes des blocs hauts (Pylône, Vigie) qui peuvent déborder de leur case.
+
+## M16 Espace — reste à faire (2026-12-10)
+- [ ] Validation des 8 planches `videos/planches_m16/` ; puis intégrer `art/modeles/espace/` dans `src` (textures, geo, animations, armure, ciels ; modèles Java de la fusée et du parachute à écrire d’après `formes.py`).
+- [ ] Après accord sur les structures : `schem` sous `defaults` ou `data`, `worldgen/structure` (type schem, `gate: "space"`), `structure_set` (avant-postes 40/16/716253, épaves 24/8/716254), biome tag, règle de butin du Codex pour `chests/moon_outpost`.
+- [ ] Lancer les GameTests (m16*), puis les vérifications en jeu des tâches 21 et 22 du plan : écran Équipement, jauge d’oxygène d’Ad Astra, apparence, parachute, propulseur, Fusion, fusée, voyage aller-retour, Lune, météores, faune ; serveur dédié.
+- [ ] Équipement porté (masque, harnais, réservoirs) non dessiné sur le joueur.

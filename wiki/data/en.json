@@ -1346,6 +1346,102 @@
       "staff": "[miniboss] section of the server file. /skz miniboss list, spawn <type>, clear (spawn works even when the content is off; refused in protected zones). The codex/echos_errants.json collection is installed at startup when fauna.enabled = true. Its chasseur_d_echos title must exist in titles/titles_codex.json: an installed file is never rewritten, so add the entry by hand on an existing server."
     },
     {
+      "id": "espace",
+      "group": "Aventure",
+      "status": "wip",
+      "title": "Space and the Skyzer system",
+      "chips": [
+        "Not enabled yet"
+      ],
+      "lead": "An Equipment tab to breathe without giving up your armour, the Skyzer Moon and its wildlife, a tier 5 rocket. It ships, but is not enabled yet and has not been tried in game.",
+      "blocks": [
+        {
+          "k": "h2",
+          "t": "Breathing"
+        },
+        {
+          "k": "table",
+          "head": [
+            "You need",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "A full space suit",
+              "In the Equipment tab of your inventory: your ordinary armour stays on top."
+            ],
+            [
+              "A mask and a harness",
+              "Without them the tanks are useless."
+            ],
+            [
+              "A filled tank",
+              "Two slots; fill them at the Ad Astra oxygen loader. The internal tank of the suits is no longer used."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Modules and Fusion"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Item",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "Parachute",
+              "Opens by itself after a four-block fall."
+            ],
+            [
+              "Thruster",
+              "Hold Jump in mid-air; uses energy."
+            ],
+            [
+              "Thermal padding",
+              "Better against cold, and against heat with a suit."
+            ],
+            [
+              "Fusion suit",
+              "Glide and boost jump (locked after player combat), oxygen reserve in the chestplate."
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Getting there"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Place",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "Skyzer system",
+              "In the Ad Astra planet screen. Needs the tier 5 rocket, fuelled with cryo fuel."
+            ],
+            [
+              "Skyzer Moon",
+              "Fusionite at the bottom of some craters, Messenger wrecks, grazers, skimmers, night stalkers."
+            ],
+            [
+              "Meteor shower",
+              "Announced ahead; leaves fusionite meteorites. Claims and protected zones are not damaged."
+            ],
+            [
+              "Frozen City",
+              "Placeholder dimension: its content comes with a later milestone."
+            ]
+          ]
+        }
+      ],
+      "staff": "Enable: config/skyzer_beyond-world.toml, space.enabled (false by default, restart). Settings: [space] section of the server file; notice in config/skyzer_beyond/space/LISEZMOI.md. Shower: /skz event start skyzer_beyond:meteor_shower. Fusion and rocket recipes also need fusion.enabled. Moon structures are not placed yet; in-game visuals are placeholders."
+    },
+    {
       "id": "journal-actions",
       "group": "Staff",
       "status": "live",

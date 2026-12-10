@@ -50,3 +50,4 @@ titles/LISEZMOI.md
 warps/LISEZMOI.md
 schem/LISEZMOI.md
 loading/LISEZMOI.md
+space/LISEZMOI.md

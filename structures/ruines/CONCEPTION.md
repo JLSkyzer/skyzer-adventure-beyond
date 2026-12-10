@@ -16,11 +16,28 @@ l'atlas ne les contient pas. Repères de chaque structure : `reperes_ruines.json
 
 ## Les douze structures
 
-| Famille | Biomes | Petite (2 variantes) | Moyenne | Grand complexe |
-|---|---|---|---|---|
-| Sève | forêts, jungles | 11 × 9 × 11 | nef en ruine, 23 × 13 × 23 | temple hexagonal, arène, colonnade, jardins, 61 × 30 × 61 |
-| Engrenage | montagnes, collines (enterrée) | 13 × 8 × 13, 6 blocs sous le sol | atelier, 25 × 19 × 25, 12 blocs | 57 × 34 × 57, 28 blocs |
-| Étoiles | badlands, désert, montagnes | observatoires, 9 × 13 × 10 | 21 × 26 × 21 | dôme et tours, 55 × 42 × 55 |
+| Structure | Dimensions (X × Y × Z) | Ce qu'on y voit |
+|---|---|---|
+| Sève, petite 1 | 11 × 11 × 14 | l'autel au vieil arbre : autel à degrés, deux arches, arbre qui reprend la place |
+| Sève, petite 2 | 11 × 12 × 11 | la chapelle effondrée : pignon à porte et oculus, charpente tombée, bassin |
+| Sève, moyenne | 24 × 19 × 24 | nef avec rosace, clocher éventré, arcades, abside à énigme |
+| Sève, complexe | 61 × 27 × 62 | arène incrustée, colonnade, enceinte, porte monumentale, Arbre-Mère |
+| Engrenage, petite 1 | 13 × 19 × 13 | le puits à poulie : chevalement, grande roue, cheminée au-dessus du sol |
+| Engrenage, petite 2 | 13 × 18 × 13 | la fonderie : dôme de cuivre, deux cheminées, fosse de coulée |
+| Engrenage, moyenne | 26 × 28 × 25 | atelier à toit en dents de scie, presses, pont roulant, loge d'accès |
+| Engrenage, complexe | 57 × 43 × 57 | halle à arène, Colosses inachevés, roue géante à demi enterrée, donjon d'accès |
+| Étoiles, petite 1 | 11 × 17 × 12 | la lunette : tourelle blanche, demi-dôme à fente, lunette pointée |
+| Étoiles, petite 2 | 13 × 10 × 13 | la coupole tombée : tour brisée, dôme couché à côté, cratère |
+| Étoiles, moyenne | 23 × 25 × 23 | tambour à fenêtres, dôme crevé, grande lunette, planétaire |
+| Étoiles, complexe | 55 × 42 × 55 | grand dôme éventré, planétaire suspendu, quatre tours différentes |
+
+Biomes : Sève en forêts et jungles ; Engrenage en montagnes et collines, enterré (6, 12 et 28 blocs sous le sol, la
+partie haute dépasse) ; Étoiles en badlands, désert et montagnes. Palettes : pierre moussue et livingrock (Sève) ;
+pierre, brique, cuivre et pièces Create (Engrenage) ; calcite, ardoise et cuivre oxydé (Étoiles).
+
+Les générateurs sont dans `outils/` : `ruines_base.py` (outils communs et contrôles de jeu), un fichier par famille.
+`ruines_gen.py` refuse d'écrire si un coffre, un socle ou un cœur d'arène est inaccessible, si une Sentinelle est
+enfermée ou si l'arène est encombrée.
 
 ## Jeu
 
@@ -32,5 +49,7 @@ l'atlas ne les contient pas. Repères de chaque structure : `reperes_ruines.json
 
 ## Écarts au plan, à valider
 
+- Les Ruines de l'Engrenage dépassent maintenant du sol (cheminées, roues, toits). L'adaptation du terrain
+  (`bury`) avec ces parties hautes n'a pas été vue en jeu.
 - La moyenne Ruine de Sève utilise la porte à Sève au lieu d'une porte à pistons.
 - Les copies `.schem` sont déjà dans les ressources : la génération reste coupée par le réglage.

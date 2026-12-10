@@ -1400,6 +1400,10 @@
               "cause": "Si la table config/erinium_rank_renewed/command_mapping.json est invalide, le mod la laisse intacte et ses commandes restent sous minecraft.command.* : les nœuds skyzer_beyond.command.* n'ont alors plus d'effet sur les racines."
             }
           ]
+        },
+        {
+          "k": "text",
+          "t": "La Vigie n'ajoute aucune commande."
         }
       ],
       "staff": "Source : les classes *Commands du paquet fr.eriniumgroup.skyzer (essentials, economy, sceau, shop, spawn, schem, web) et core.command.SkzRoot. /skz est une racine partagée : chaque jalon y ajoute sa sous-commande. Rien n'est affiché ici qui ne soit dans le code ; les captures d'écran manquent."
@@ -2101,6 +2105,10 @@
               "cause": "/rank demande le niveau OP 4 (console comprise). Un joueur sans ce niveau ne la voit pas ; Erinium lit aussi un nœud erinium_rank_renewed.command.rank pour la rouvrir. À vérifier en jeu."
             }
           ]
+        },
+        {
+          "k": "text",
+          "t": "Vigie : aucun nœud propre. Seuls le propriétaire du bloc et le staff (skyzer_beyond.staff, OP 2 par défaut) ouvrent son écran et la démontent."
         }
       ],
       "staff": "Sources : core.permission.Perms (command, isStaff), SkyzerPermissions, EssentialsPermissions, ShopPermissions, ZoneEvents, Leaderboards ; côté Erinium : RankCommand, CommandPermissionHandler, PermissionResolver, PermissionValueParser. Les messages exacts de /rank n'ont pas été relevés en jeu : à vérifier. Les lignes du tableau sont celles du code ; vérifier la liste à chaque jalon."
@@ -2687,6 +2695,26 @@
               "postal.enabled / capacity / messageMaxLength / messageDelaySeconds / maxUnreadPerSender / notifyIntervalTicks",
               "true / 100 / 256 / 10 / 5 / 100",
               "Relais postal."
+            ],
+            [
+              "vigie.enabled",
+              "true",
+              "A false : les Vigies restent posées, sans lecture du stock ni signal."
+            ],
+            [
+              "vigie.defaultIntervalTicks / minIntervalTicks",
+              "20 / 5",
+              "Intervalle de lecture d'une Vigie neuve ; plancher imposé à toutes."
+            ],
+            [
+              "vigie.maxConditions",
+              "8",
+              "Conditions par Vigie (1 à 16)."
+            ],
+            [
+              "vigie.idlePowerAE",
+              "1.0",
+              "Consommation au repos, en AE par tick."
             ]
           ]
         },
@@ -2789,6 +2817,66 @@
               "d": "Missions et réputation des trois Ordres."
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "vigie",
+      "group": "Bases",
+      "status": "wip",
+      "title": "La Vigie : de la redstone selon le stock AE2",
+      "lead": "Un bloc relié à un réseau Applied Energistics 2 qui allume la redstone quand le stock remplit tes conditions, et qui affiche l'objet et sa quantité sur sa face.",
+      "chips": [
+        "Joueur",
+        "Staff",
+        "Visuels provisoires"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "la Vigie reliée à un réseau, son écran de face et son écran de réglage"
+        },
+        {
+          "k": "h2",
+          "t": "Mettre une Vigie en service"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Fabrique et pose la Vigie",
+              "d": "Recette : quartz translucide, processeur d'ingénierie, Level Emitter, processeur logique et câble de verre fluix. Elle n'existe que si Applied Energistics 2 est installé. L'écran se tourne vers toi à la pose.",
+              "you": true
+            },
+            {
+              "t": "Relie-la au réseau",
+              "d": "Câble sur une face sans écran. Elle prend 1 canal et un peu d'énergie. Sans canal ou sans énergie : écran « HORS LIGNE » et aucun signal.",
+              "you": true
+            },
+            {
+              "t": "Règle les conditions",
+              "d": "Clic droit (propriétaire ou staff). Jusqu'à 8 conditions « objet, opérateur (<, ≤, =, ≥, >), quantité », combinées en « toutes » (ET) ou « au moins une » (OU). L'objet se choisit dans le contenu du réseau ou parmi tous les objets.",
+              "you": true
+            },
+            {
+              "t": "Choisis la sortie",
+              "d": "Tout ou rien : 15 quand les conditions sont remplies, 0 sinon. Analogique : 0 à 15 selon la quantité d'un objet entre deux bornes ; les conditions éventuelles servent alors de verrou.",
+              "you": true
+            },
+            {
+              "t": "Le serveur vérifie tout",
+              "d": "Le stock est relu à intervalle réglable (20 ticks par défaut), pas à chaque tick. Un réglage hors limites est refusé en entier.",
+              "you": false
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Ce que le Level Emitter ne fait pas"
+        },
+        {
+          "k": "text",
+          "t": "Plusieurs objets à la fois, cinq opérateurs, combinaison ET / OU, sortie analogique entre deux bornes, quantité affichée dans le monde. « Toutes variantes » additionne les objets au même identifiant (NBT et usure compris) ; « Variante exacte » ne compte que le NBT choisi."
         }
       ]
     }

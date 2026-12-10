@@ -1,0 +1,50 @@
+/* Écran de la Vigie : tient dans 320 x 240, en-tête et pied fixes (les boutons restent toujours visibles), corps défilant. */
+#root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100vw - 12px));
+  height: min(480px, calc(100vh - 12px)); padding: 14px 18px; background: #0d1117; border-color: #21262d; }
+.view { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+[hidden] { display: none !important; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 8px; border-bottom: 1px solid #c9850a; }
+.head h1 { font-family: var(--title-font); text-transform: uppercase; letter-spacing: .2em; color: var(--gold-light); font-size: 18px; margin: 0; }
+.head.tools { justify-content: flex-start; }
+.head.tools .kit-input { flex: 1; min-width: 0; }
+.live { display: flex; gap: 10px; font-size: 12px; white-space: nowrap; }
+.live .on { color: #34d399; }
+.live .off { color: #ef4444; }
+.body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.foot { display: flex; align-items: center; gap: 8px; flex: none; }
+.foot #msg, .foot #count { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; color: #34d399; }
+.foot #msg.err { color: #ef4444; }
+.foot #count { color: var(--text); }
+#root .kit-btn { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+#root .kit-btn.on { border-color: #c9850a; color: var(--gold-light); }
+#root .kit-input { font-size: 12px; padding: 4px 6px; }
+
+.cond, .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 6px; border: 1px solid #21262d; background: rgba(22, 27, 34, .8); }
+.line { justify-content: flex-start; }
+.line > .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text); }
+#root .pick { display: flex; align-items: center; gap: 6px; flex: 1 1 130px; min-width: 0; text-align: left; }
+.pick .nm { overflow: hidden; text-overflow: ellipsis; }
+.pick .kit-icon { width: 18px; height: 18px; flex: none; }
+#root .op { width: 34px; font-size: 14px; }
+#root .num { width: 92px; text-align: right; }
+#root .num.small { width: 56px; }
+.stock { flex-basis: 100%; font-size: 11px; color: #38bdf8; }
+.stock:empty { display: none; }
+.hint { font-size: 12px; color: var(--text); margin: 0 0 8px; }
+
+#results { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+#root .res { display: flex; align-items: center; gap: 6px; text-align: left; overflow: hidden; }
+.res .kit-icon { width: 18px; height: 18px; flex: none; }
+.res .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.res .ct { color: #38bdf8; font-variant-numeric: tabular-nums; }
+.empty { grid-column: 1 / -1; text-align: center; color: var(--text); padding: 20px 0; }
+
+@media (max-height: 360px) {
+  #root { padding: 8px 10px; }
+  .view { gap: 6px; }
+  .head { padding-bottom: 4px; }
+  .head h1 { font-size: 13px; }
+  #root .kit-btn { padding: 2px 7px; font-size: 11px; }
+  #root .kit-input { padding: 2px 5px; font-size: 11px; }
+  .cond, .line { padding: 3px 5px; margin-bottom: 4px; }
+}

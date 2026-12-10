@@ -241,3 +241,21 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   Create/AE2, objets des mods).
 - [ ] Visuels provisoires (textures et modèles de l'Étal et du Relais postal) : **en attente de validation** de Killian.
 - [ ] Tâche 15 (avatar et cadre de profil dans l'échange) : en attente de M8.
+- Limites connues : récolte gonflable en posant et recassant un bloc, par des recettes réversibles ou en cassant un
+  conteneur ; un objet jeté qui fusionne avec une pile naturelle perd sa marque ; boss compté au seul tueur ;
+  exploration validée aussitôt si le joueur est déjà sur place ; une récompense d'un mod retiré est sautée (journal).
+
+## M11 Vigie — avancement (2026-12-10)
+- [x] T1 logique pure et JUnit ; T3 bloc, redstone ; T4 nœud AE2 (1 canal), stock, recette conditionnelle ; T5 écran MCEF
+      et écran de face ; T7 GameTest de charge écrit. Page rendue hors jeu dans Edge à 320x240 et 640x480 (faux état).
+- [ ] T2 modèle 3D : **en attente de validation** (provisoire : observateur).
+- [ ] `runGameTestServer` : `VigieGameTests` (11), `VigiePerfGameTests` (1, ligne `vigie.step` à relever),
+      `Ae2VigieGameTests` (3) : écrits, jamais lancés. `findFuzzy` : retenu sur lecture du bytecode d'AE2 15.4.12
+      (variantes d'un objet non endommageable toutes rendues), à confirmer par `variantesNbtCompteesSelonLaCorrespondance`.
+- [ ] `runServer -PsansOptionnels` (critère 36) et chargement d'un monde avec une Vigie sans AE2.
+- [ ] T6 en jeu (critère 35, shaders, échelles 1 à 4, saisie pavé et accents), `/forge tps` avec 20 Vigies, 10 ouvertures
+      d'écran chronométrées. **Aucun chiffre mesuré.**
+- Limites connues : l'onglet « Tous les objets » cherche sur l'identifiant et le nom anglais (le serveur ne connaît pas la
+  langue du joueur) ; l'onglet « Réseau » filtre aussi les noms traduits sur les 300 premiers objets par quantité.
+- Article de BDC à écrire après la preuve en jeu : nœud AE2 par la capability `IN_WORLD_GRID_NODE_HOST`, et cache
+  d'inventaire d'AE2 recalculé au plus une fois par tick et par réseau.

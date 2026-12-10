@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "ae2" }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "QEQ",
+    "LPL",
+    "QCQ"
+  ],
+  "key": {
+    "Q": { "item": "ae2:quartz_glass" },
+    "E": { "item": "ae2:engineering_processor" },
+    "L": { "item": "ae2:level_emitter" },
+    "P": { "item": "ae2:logic_processor" },
+    "C": { "item": "ae2:fluix_glass_cable" }
+  },
+  "result": { "item": "skyzer_beyond:stock_watcher" }
+}

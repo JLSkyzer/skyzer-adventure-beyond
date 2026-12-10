@@ -1400,6 +1400,10 @@
               "cause": "If config/erinium_rank_renewed/command_mapping.json is invalid, the mod leaves it untouched and its commands stay under minecraft.command.*: the skyzer_beyond.command.* nodes then no longer affect the root commands."
             }
           ]
+        },
+        {
+          "k": "text",
+          "t": "The Watchtower adds no command."
         }
       ],
       "staff": "Source: the *Commands classes of the fr.eriniumgroup.skyzer package (essentials, economy, sceau, shop, spawn, schem, web) and core.command.SkzRoot. /skz is a shared root: each milestone adds its sub-command. Nothing is listed here that is not in the code; screenshots are missing."
@@ -2101,6 +2105,10 @@
               "cause": "/rank needs op level 4 (console included). A player without it does not see it; Erinium also reads an erinium_rank_renewed.command.rank node to reopen it. To check in game."
             }
           ]
+        },
+        {
+          "k": "text",
+          "t": "Watchtower: no node of its own. Only the block owner and the staff (skyzer_beyond.staff, OP 2 by default) can open its screen and dismantle it."
         }
       ],
       "staff": "Sources: core.permission.Perms (command, isStaff), SkyzerPermissions, EssentialsPermissions, ShopPermissions, ZoneEvents, Leaderboards; on the Erinium side: RankCommand, CommandPermissionHandler, PermissionResolver, PermissionValueParser. The exact /rank messages were not recorded in game: to check. The table rows are those of the code; check the list at each milestone."
@@ -2687,6 +2695,26 @@
               "postal.enabled / capacity / messageMaxLength / messageDelaySeconds / maxUnreadPerSender / notifyIntervalTicks",
               "true / 100 / 256 / 10 / 5 / 100",
               "Post Relay."
+            ],
+            [
+              "vigie.enabled",
+              "true",
+              "When false, placed Watchtowers stay but read nothing and emit nothing."
+            ],
+            [
+              "vigie.defaultIntervalTicks / minIntervalTicks",
+              "20 / 5",
+              "Read interval of a new Watchtower; floor applied to all of them."
+            ],
+            [
+              "vigie.maxConditions",
+              "8",
+              "Conditions per Watchtower (1 to 16)."
+            ],
+            [
+              "vigie.idlePowerAE",
+              "1.0",
+              "Idle power draw, in AE per tick."
             ]
           ]
         },
@@ -2789,6 +2817,66 @@
               "d": "Missions and reputation with the three Orders."
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "vigie",
+      "group": "Basics",
+      "status": "wip",
+      "title": "The Watchtower: redstone from your AE2 stock",
+      "lead": "A block connected to an Applied Energistics 2 network that powers redstone when the stock meets your conditions, and shows the item and its quantity on its face.",
+      "chips": [
+        "Player",
+        "Staff",
+        "Placeholder visuals"
+      ],
+      "blocks": [
+        {
+          "k": "hero",
+          "todo": "the Watchtower on a network, its face screen and its settings screen"
+        },
+        {
+          "k": "h2",
+          "t": "Setting up a Watchtower"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "Craft and place it",
+              "d": "Recipe: quartz glass, engineering processor, level emitter, logic processor and fluix glass cable. It only exists when Applied Energistics 2 is installed. The screen faces you when placed.",
+              "you": true
+            },
+            {
+              "t": "Connect it to the network",
+              "d": "Run a cable to a face without the screen. It takes 1 channel and a little power. No channel or no power: the screen reads \"OFFLINE\" and there is no signal.",
+              "you": true
+            },
+            {
+              "t": "Set the conditions",
+              "d": "Right click (owner or staff). Up to 8 conditions \"item, operator (<, ≤, =, ≥, >), quantity\", combined as \"all\" (AND) or \"any\" (OR). Pick the item from the network contents or from all items.",
+              "you": true
+            },
+            {
+              "t": "Choose the output",
+              "d": "On / off: 15 when the conditions hold, 0 otherwise. Analog: 0 to 15 following one item quantity between two bounds; conditions then act as a gate.",
+              "you": true
+            },
+            {
+              "t": "The server checks everything",
+              "d": "The stock is read at a configurable interval (20 ticks by default), not every tick. Out of range settings are rejected as a whole.",
+              "you": false
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "What the Level Emitter cannot do"
+        },
+        {
+          "k": "text",
+          "t": "Several items at once, five operators, AND / OR, analog output between two bounds, quantity shown in the world. \"Any variant\" adds up every item with the same id (NBT and wear included); \"Exact variant\" only counts the chosen NBT."
         }
       ]
     }

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "skyzer_beyond:block/stock_watcher" },
+    "facing=east": { "model": "skyzer_beyond:block/stock_watcher", "y": 90 },
+    "facing=south": { "model": "skyzer_beyond:block/stock_watcher", "y": 180 },
+    "facing=west": { "model": "skyzer_beyond:block/stock_watcher", "y": 270 }
+  }
+}

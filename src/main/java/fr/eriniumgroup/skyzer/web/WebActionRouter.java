@@ -48,6 +48,25 @@ public final class WebActionRouter {
         }
     }
 
+    /** Ouvre un écran par son ouvreur, depuis le serveur ; faux s'il n'en a pas. */
+    public static boolean open(ServerPlayer p, String screen, JsonObject payload) {
+        BiConsumer<ServerPlayer, JsonObject> opener = OPENERS.get(screen);
+        if (opener == null) {
+            return false;
+        }
+        opener.accept(p, payload);
+        return true;
+    }
+
+    /** {@code kit:open} vise l'écran nommé par la charge utile (bouton d'un autre écran), sinon l'écran émetteur. */
+    private static String openTarget(String sender, JsonObject payload) {
+        if (payload.get("screen") instanceof com.google.gson.JsonPrimitive s && s.isString()
+                && WebProtocol.validScreen(s.getAsString())) {
+            return s.getAsString();
+        }
+        return sender;
+    }
+
     public static void dispatch(ServerPlayer p, C2SWebAction m) {
         if (!WebProtocol.validScreen(m.screen()) || !WebProtocol.validAction(m.action()) || !WebScreens.isDeclared(m.screen())) {
             refuse(p, m, "écran ou action invalide");
@@ -64,7 +83,7 @@ public final class WebActionRouter {
         }
         String action = m.action();
         if (action.equals(KIT_OPEN)) {
-            BiConsumer<ServerPlayer, JsonObject> opener = OPENERS.get(m.screen());
+            BiConsumer<ServerPlayer, JsonObject> opener = OPENERS.get(openTarget(m.screen(), payload.get()));
             if (opener == null) {
                 refuse(p, m, "aucun ouvreur");
                 return;

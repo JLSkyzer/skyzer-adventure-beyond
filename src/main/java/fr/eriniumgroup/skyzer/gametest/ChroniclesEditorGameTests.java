@@ -1,0 +1,159 @@
+package fr.eriniumgroup.skyzer.gametest;
+
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.ChronicleRepository;
+import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
+import fr.eriniumgroup.skyzer.chronicles.editor.ItemSearch;
+import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
+import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.web.WebActionRouter;
+import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+
+/** Éditeur des Chroniques (M7), par les actions de la page. Écrit de vrais fichiers {@code gt_*}, retirés à la fin. */
+@GameTestHolder(SkyzerBeyond.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class ChroniclesEditorGameTests {
+
+    private ChroniclesEditorGameTests() {}
+
+    private static void act(ServerPlayer p, String action, String json) {
+        WebActionRouter.dispatch(p, new C2SWebAction(EditorActions.SCREEN, action, json.replace('\'', '"')));
+    }
+
+    private static ServerPlayer staff(GameTestHelper h, String name) {
+        ServerPlayer p = TestPlayers.join(h, name);
+        TestPlayers.op(p);
+        h.assertTrue(EditorActions.open(p), "éditeur refusé au staff");
+        return p;
+    }
+
+    private static ChronicleRepository repo() {
+        return ChronicleRepository.get();
+    }
+
+    private static void delete(Path path) {
+        if (!Files.exists(path)) {
+            return;
+        }
+        try (Stream<Path> s = Files.walk(path)) {
+            s.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Crée le chapitre {@code id} (et son groupe) avec deux quêtes ; rend leurs identifiants. */
+    private static List<String> twoQuests(ServerPlayer p, String id) {
+        act(p, "group.save", "{'group':{'id':'" + id + "_g','title':'g'}}");
+        act(p, "chapter.create", "{'id':'" + id + "','group':'" + id + "_g'}");
+        act(p, "quest.create", "{'chapter':'" + id + "','x':0,'y':0}");
+        act(p, "quest.create", "{'chapter':'" + id + "','x':2,'y':0}");
+        return repo().definitions().questsOfChapter(id).stream().map(Quest::id).toList();
+    }
+
+    private static void cleanup(ServerPlayer p, String id) {
+        act(p, "chapter.delete", "{'id':'" + id + "'}");
+        act(p, "group.delete", "{'id':'" + id + "_g'}");
+        TestPlayers.leave(p);
+        delete(repo().root().resolve("chapters").resolve(id));
+        repo().reload();
+    }
+
+    private static String save(String chapter, Quest q, String title) {
+        JsonObject json = Quest.CODEC.encodeStart(JsonOps.INSTANCE, q).result().orElseThrow().getAsJsonObject();
+        json.add("title", LocalizedText.literal(title, title).toJson());
+        JsonObject out = new JsonObject();
+        out.addProperty("chapter", chapter);
+        out.add("quest", json);
+        return out.toString();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_create")
+    public static void editorCreatesChapterAndLinkedQuestsThenReload(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdCreate");
+        try {
+            List<String> ids = twoQuests(p, "gt_editor");
+            h.assertTrue(ids.size() == 2, "quêtes créées : " + ids);
+            act(p, "link.add", "{'from':'" + ids.get(0) + "','to':'" + ids.get(1) + "'}");
+            ChronicleRepository fresh = new ChronicleRepository(repo().root());
+            fresh.reload();
+            h.assertTrue(fresh.definitions().chapters().containsKey("gt_editor"), "chapitre absent après relecture");
+            h.assertTrue(fresh.definitions().quests().get(ids.get(0)).dependencies().quests().equals(List.of(ids.get(1))),
+                    "dépendance absente après relecture");
+            h.assertTrue(Files.isRegularFile(repo().root().resolve("chapters/gt_editor/chapter.json")), "fichier absent");
+        } finally {
+            cleanup(p, "gt_editor");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_denied")
+    public static void nonStaffCannotEdit(GameTestHelper h) {
+        ServerPlayer p = TestPlayers.join(h, "EdDenied");
+        try {
+            h.assertFalse(EditorActions.open(p), "éditeur ouvert sans droit");
+            fr.eriniumgroup.skyzer.web.WebSessions.open(p, EditorActions.SCREEN, null);
+            act(p, "group.save", "{'group':{'id':'gt_intrus','title':'g'}}");
+            h.assertFalse(repo().definitions().groups().containsKey("gt_intrus"), "groupe écrit sans droit");
+        } finally {
+            TestPlayers.leave(p);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_stale")
+    public static void staleRevisionIsRejected(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdStale");
+        try {
+            String id = twoQuests(p, "gt_stale").get(0);
+            Quest base = repo().definitions().quests().get(id);
+            act(p, "quest.save", save("gt_stale", base, "premier"));
+            act(p, "quest.save", save("gt_stale", base, "second"));
+            Quest stored = repo().definitions().quests().get(id);
+            h.assertTrue(stored.title().resolve("fr_fr").equals("premier"), "sauvegarde périmée acceptée");
+            h.assertTrue(stored.revision() == base.revision() + 1, "révision non incrémentée");
+        } finally {
+            cleanup(p, "gt_stale");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_cycle")
+    public static void linkCreatingCycleIsRefused(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdCycle");
+        try {
+            List<String> ids = twoQuests(p, "gt_cycle");
+            act(p, "link.add", "{'from':'" + ids.get(0) + "','to':'" + ids.get(1) + "'}");
+            act(p, "link.add", "{'from':'" + ids.get(1) + "','to':'" + ids.get(0) + "'}");
+            h.assertTrue(repo().definitions().quests().get(ids.get(1)).dependencies().quests().isEmpty(), "cycle écrit");
+        } finally {
+            cleanup(p, "gt_cycle");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_search")
+    public static void searchPagesBy48(GameTestHelper h) {
+        ItemSearch.Page first = ItemSearch.search("@minecraft", 0);
+        h.assertTrue(first.ids().size() == 48 && first.pages() > 1, "page de 48 attendue");
+        h.assertTrue(first.ids().stream().allMatch(i -> i.getNamespace().equals("minecraft")), "filtre de mod");
+        h.assertTrue(ItemSearch.search("iron_ingot", 0).ids().stream().anyMatch(i -> i.getPath().equals("iron_ingot")),
+                "recherche par identifiant");
+        h.succeed();
+    }
+}

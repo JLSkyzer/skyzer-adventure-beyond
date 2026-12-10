@@ -1,0 +1,78 @@
+package fr.eriniumgroup.skyzer.chronicles;
+
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.book.BookActions;
+import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
+import fr.eriniumgroup.skyzer.chronicles.book.StarterBook;
+import fr.eriniumgroup.skyzer.chronicles.command.ChroniclesCommands;
+import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
+import fr.eriniumgroup.skyzer.chronicles.network.ChroniclesNetwork;
+import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
+import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
+import fr.eriniumgroup.skyzer.core.progress.ActProvider;
+import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
+import fr.eriniumgroup.skyzer.economy.reward.RewardTypes;
+import fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent;
+import fr.eriniumgroup.skyzer.web.WebScreens;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModList;
+
+/** Branchement des Chroniques (M7). */
+public final class ChroniclesSetup {
+
+    private ChroniclesSetup() {}
+
+    public static void init(IEventBus modBus) {
+        ChroniclesContent.init();
+        ChroniclesPermissions.init();
+        RewardTypes.register(RewardTableReward.TYPE, RewardTableReward.CODEC);
+        ChroniclesNetwork.init();
+        declareScreens();
+        BookTabs.register("chronicles", BookActions.SCREEN, 0);
+        BookActions.register();
+        EditorActions.register();
+        ActProvider.setSource((server, player) -> ChroniclesService.get(server).currentAct(player));
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == ModRegistries.MAIN_TAB.getKey()) {
+                e.accept(ChroniclesContent.CHRONICLES_BOOK.get());
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent e) -> ChronicleRepository.get().reload());
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> started());
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> ChroniclesService.clear());
+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ChroniclesCommands.register(e.getDispatcher()));
+        MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> StarterBook.grantIfFirst(e.getPlayer()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) ->
+                BookActions.forget(e.getEntity().getUUID()));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> fr.eriniumgroup.skyzer.client.chronicles.ChroniclesKeys.init(modBus));
+    }
+
+    /** Écrans web des Chroniques (arguments littéraux, lus par un test des sources). */
+    public static void declareScreens() {
+        WebScreens.declare("book", "skyzer_beyond.book.", "skyzer_beyond.chronicles.ui.");
+        WebScreens.declare("chronicles_editor", "skyzer_beyond.book.", "skyzer_beyond.chronicles.ui.",
+                "skyzer_beyond.chronicles.editor.");
+    }
+
+    private static void started() {
+        TeamResolvers.select();
+        if (ModList.get().isLoaded("ftbteams")) {
+            try {
+                fr.eriniumgroup.skyzer.compat.ftbteams.FtbTeamEvents.register();
+            } catch (RuntimeException | LinkageError e) {
+                SkyzerBeyond.LOGGER.error("[Chroniques] événements FTB Teams indisponibles", e);
+            }
+        }
+        BookTabs.verify();
+    }
+}

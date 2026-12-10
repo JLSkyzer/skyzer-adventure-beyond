@@ -38,6 +38,11 @@ public final class RewardTypes {
         return Codec.of(Encoder.error(msg), Decoder.error(msg));
     }
 
+    /** Les types connus (listés par les éditeurs). */
+    public static java.util.Set<String> ids() {
+        return java.util.Set.copyOf(CODECS.keySet());
+    }
+
     /** Idempotent. */
     public static synchronized void registerBuiltins() {
         if (!CODECS.containsKey("item")) {

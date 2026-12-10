@@ -46,16 +46,24 @@ public final class TestPlayers {
 
     /** Le kit de départ (donné à l'entrée réelle) fausse les soldes des tests : coupé sauf demande. */
     public static boolean starterKit = false;
+    /** Même chose pour le livre des Chroniques. */
+    public static boolean starterBook = false;
 
     public static ServerPlayer join(GameTestHelper h, String name) {
         String starter = fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.get();
         if (!starterKit) {
             fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set("");
         }
+        // le livre des Chroniques, donné à l'entrée, occuperait une case des inventaires de test
+        boolean book = fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.get();
+        if (!starterBook) {
+            fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.set(false);
+        }
         try {
             return joinInner(h, name);
         } finally {
             fr.eriniumgroup.skyzer.essentials.EssentialsConfig.STARTER_KIT.set(starter);
+            fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.GIVE_STARTER_BOOK.set(book);
         }
     }
 

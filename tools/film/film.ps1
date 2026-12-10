@@ -48,6 +48,8 @@ $props = [ordered]@{
     'force-gamemode' = 'true'; 'motd' = "Skyzer Beyond film $Jalon"; 'enable-command-block' = 'false'
     'view-distance' = '8'; 'simulation-distance' = '6'
 }
+# lot6 (M13, M15) : les Gardiens ne s'éveillent ni ne blessent en Paisible.
+if ($Jalon -eq 'lot6') { $props['difficulty'] = 'normal' }
 $pf = Join-Path $serveur 'server.properties'
 $lignes = @()
 if (Test-Path $pf) { $lignes = Get-Content $pf | Where-Object { $k = ($_ -split '=', 2)[0]; -not $props.Contains($k) } }
@@ -57,6 +59,13 @@ $ops = "[{`"uuid`":`"$(UuidHorsLigne $Pseudo)`",`"name`":`"$Pseudo`",`"level`":4
 [System.IO.File]::WriteAllText((Join-Path $serveur 'ops.json'), $ops)
 # Config d'accueil et de Comptoir repartie des défauts à chaque film (le scénario la modifie, et d'anciennes copies traînent).
 foreach ($d in 'accueil', 'shop', 'chronicles', 'contracts', 'codex', 'codex_loot.json', 'daily_rewards.json') { $p = Join-Path $serveur "config\skyzer_beyond\$d"; if ((Test-Path $p) -and -not $Garder) { Remove-Item -Recurse -Force $p } }
+# Contenu de monde (coupé par défaut) : activé pour le seul film lot6, retiré à chaque autre film et après lui.
+$mondeToml = Join-Path $serveur 'config\skyzer_beyond-world.toml'
+if ((Test-Path $mondeToml) -and -not $Garder) { Remove-Item -Force $mondeToml }
+if ($Jalon -eq 'lot6') {
+    New-Item -ItemType Directory -Force (Split-Path $mondeToml) | Out-Null
+    Set-Content -Encoding ASCII $mondeToml "[ruins]`n`tgenerate = true`n[sapGeodes]`n`tgenerate = true`n[guardians]`n`tenabled = true`n[fusion]`n`tenabled = true"
+}
 $mondeDossier = Join-Path $serveur $monde
 if ((Test-Path $mondeDossier) -and -not $Garder) { Remove-Item -Recurse -Force $mondeDossier }
 # Le Sceau demande un mot de passe à tout client : les films des autres jalons le coupent, ceux du Sceau le règlent.
@@ -127,6 +136,7 @@ if (-not $srv.HasExited) {
 # Plus rien de ce projet ne doit survivre au film (un serveur oublié garde le port 25565).
 Start-Sleep -Seconds 3
 Nettoyer
+if (($Jalon -eq 'lot6') -and (Test-Path $mondeToml)) { Remove-Item -Force $mondeToml }
 
 # 5. Bilan et montage.
 $bilan = Join-Path $racine "run-film\film-$Jalon\termine.json"

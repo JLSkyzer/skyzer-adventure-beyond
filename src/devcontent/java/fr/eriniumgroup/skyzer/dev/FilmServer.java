@@ -183,7 +183,12 @@ public final class FilmServer {
             case "autel" -> once(() -> dev.serverLevel().setBlockAndUpdate(Lot5Plan.AUTEL,
                     CodexContent.AUTEL.get().defaultBlockState()));
             case "cadres" -> once(() -> frames(dev));
-            default -> throw new IllegalArgumentException("étape de film inconnue : " + name);
+            default -> {
+                if (name.startsWith("l6_")) {
+                    yield Lot6Server.step(dev, name);
+                }
+                throw new IllegalArgumentException("étape de film inconnue : " + name);
+            }
         };
     }
 

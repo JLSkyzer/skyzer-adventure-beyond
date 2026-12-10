@@ -32,6 +32,9 @@ Un sous-agent qui lance Minecraft reçoit cette procédure dans son brief.
 | `-PwithOc2r` | | ajoute OC2R (périphérique des terminaux) |
 | `-PjvmXmx=4G` | | plafond du tas du jeu |
 | `./gradlew installEarlyWindow` | | copie le jar de l'écran de chargement dans `run/mods` (essais du §13) |
+| `-PsansEarlyWindow` | | retire le jar earlywindow de `run/mods` mais laisse `fml.toml` le nommer : essai du repli (le mod répare `fml.toml` pour le lancement suivant) |
+| `-PearlyWindowFail=init` ou `render` | | force l'échec de la fenêtre Skyzer : repli sur celle de Forge |
+| `./gradlew earlywindowTest` | | tests du jar de service (aussi lancés par `test`) |
 
 Premier lancement d'un dossier : accepter l'EULA (`eula=true` dans `run-server/eula.txt`, idem `run-gametest/`).
 

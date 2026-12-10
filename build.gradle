@@ -202,7 +202,7 @@ dependencies {
     testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    earlywindowTestImplementation sourceSets.earlywindow.output.classesDirs
+    earlywindowTestImplementation sourceSets.earlywindow.output
     earlywindowTestImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
     earlywindowTestRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -320,6 +320,7 @@ tasks.named('test', Test).configure {
 }
 
 def earlywindowTest = tasks.register('earlywindowTest', Test) {
+    systemProperty 'skyzer.art', file('art/loading').absolutePath
     group = 'verification'
     description = 'Lance les tests unitaires du jar de service de la fenêtre anticipée.'
     testClassesDirs = sourceSets.earlywindowTest.output.classesDirs
@@ -392,4 +393,86 @@ tasks.named('jar', Jar).configure {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// ---------------------------------------------------------------- M10 : écrans hors jeu
+
+// Le mod nomme SharedScene (client/screens/loading/EarlyBridge) ; à l'exécution, c'est le jar de service qui la porte.
+sourceSets.main.compileClasspath += sourceSets.earlywindow.output.classesDirs
+
+// Chaînes de l'écran de chargement : copie des clés `skyzer_beyond.loading.*` du mod (une seule source).
+def generateEarlyWindowLang = tasks.register('generateEarlyWindowLang') {
+    def source = file('src/main/resources/assets/skyzer_beyond/lang')
+    def sortie = layout.buildDirectory.dir('generated/earlywindow-lang')
+    inputs.dir source
+    outputs.dir sortie
+    doLast {
+        ['en_us', 'fr_fr'].each { langue ->
+            def tout = new groovy.json.JsonSlurper().parse(new File(source, "${langue}.json"), 'UTF-8')
+            def gardees = tout.findAll { it.key.startsWith('skyzer_beyond.loading.') }
+            new File(sortie.get().asFile, "${langue}.json").setText(groovy.json.JsonOutput.toJson(gardees), 'UTF-8')
+        }
+    }
+}
+
+tasks.named('processEarlywindowResources', ProcessResources).configure {
+    from(generateEarlyWindowLang) { into 'skyzer_loading/lang' }
+    from('art/loading') {
+        include 'manifest.json', 'layers/**'
+        into 'skyzer_loading'
+    }
+    from('src/main/resources/assets/skyzer_beyond/html/kit/fonts') {
+        include 'cinzel-wght.ttf', 'ofl.txt'
+        into 'skyzer_loading/font'
+    }
+}
+
+// La page titre rejoue la scène avec les mêmes calques.
+tasks.named('processResources', ProcessResources).configure {
+    from('art/loading') {
+        include 'manifest.json', 'layers/**'
+        into 'assets/skyzer_beyond/html/title'
+    }
+}
+
+def checkEarlyWindowJarSize = tasks.register('checkEarlyWindowJarSize') {
+    group = 'verification'
+    description = 'Refuse un jar de service de plus de 12 Mio.'
+    dependsOn earlyWindowJar
+    doLast {
+        def poids = earlyWindowJar.get().archiveFile.get().asFile.length()
+        if (poids > 12L * 1024 * 1024) {
+            throw new GradleException("jar de service trop lourd : ${poids} octets")
+        }
+    }
+}
+tasks.named('build').configure { dependsOn checkEarlyWindowJarSize }
+
+// runClient montre la fenêtre Skyzer (fml.toml en UTF-8 sans BOM). `-PsansEarlyWindow` retire le jar mais laisse
+// fml.toml le nommer : c'est l'essai du repli et de la réparation par le mod.
+def prepareRunFmlToml = tasks.register('prepareRunFmlToml') {
+    group = 'build'
+    description = 'Choisit le fournisseur de fenêtre anticipée dans run/config/fml.toml.'
+    def sans = project.hasProperty('sansEarlyWindow')
+    doLast {
+        def fichier = project.file('run/config/fml.toml')
+        def lignes = fichier.isFile() ? fichier.readLines('UTF-8') : []
+        def autres = lignes.collect { it.replace('\uFEFF', '') }.findAll { !it.trim().startsWith('earlyWindowProvider') }
+        def fournisseur = mod_id
+        fichier.parentFile.mkdirs()
+        fichier.setText((autres + ["earlyWindowProvider = \"${fournisseur}\"", '']).join('\n'), 'UTF-8')
+        if (sans) {
+            delete project.fileTree('run/mods').matching { include "${mod_id}-earlywindow-*.jar" }
+        }
+    }
+}
+tasks.matching { it.name == 'runClient' }.configureEach {
+    dependsOn prepareRunFmlToml
+    if (!project.hasProperty('sansEarlyWindow')) {
+        dependsOn 'installEarlyWindow'
+    }
+}
+// `-PearlyWindowFail=init|render` : essais du repli sur la fenêtre de Forge.
+if (project.hasProperty('earlyWindowFail')) {
+    minecraft.runs.client.jvmArg "-Dskyzer.earlywindow.fail=${project.earlyWindowFail}"
 }

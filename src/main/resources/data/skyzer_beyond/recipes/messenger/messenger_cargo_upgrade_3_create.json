@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "R": {
+      "tag": "forge:obsidian"
+    },
+    "U": {
+      "item": "skyzer_beyond:messenger_cargo_upgrade_2"
+    },
+    "B": {
+      "tag": "forge:ingots/brass"
+    },
+    "V": {
+      "item": "create:item_vault"
+    }
+  },
+  "pattern": [
+    "RUR",
+    "BVB"
+  ],
+  "result": {
+    "item": "skyzer_beyond:messenger_cargo_upgrade_3"
+  }
+}

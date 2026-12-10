@@ -1,0 +1,26 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "P": {
+      "item": "create:propeller"
+    },
+    "B": {
+      "tag": "forge:ingots/brass"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    }
+  },
+  "pattern": [
+    " P ",
+    "BMB",
+    " E "
+  ],
+  "result": {
+    "item": "skyzer_beyond:messenger_speed_upgrade_1"
+  }
+}

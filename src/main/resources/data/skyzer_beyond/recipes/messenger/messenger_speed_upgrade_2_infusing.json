@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:metallurgic_infusing",
+  "chemicalInput": {
+    "amount": 80,
+    "tag": "mekanism:redstone"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "skyzer_beyond:messenger_speed_upgrade_1"
+    }
+  },
+  "output": {
+    "item": "skyzer_beyond:messenger_speed_upgrade_2"
+  }
+}

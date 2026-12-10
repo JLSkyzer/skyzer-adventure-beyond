@@ -1,0 +1,23 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "B": {
+      "tag": "forge:ingots/brass"
+    },
+    "C": {
+      "item": "create:chute"
+    },
+    "V": {
+      "item": "create:item_vault"
+    }
+  },
+  "pattern": [
+    "BCB",
+    "CVC",
+    "BCB"
+  ],
+  "result": {
+    "item": "skyzer_beyond:messenger_cargo_upgrade_1"
+  }
+}

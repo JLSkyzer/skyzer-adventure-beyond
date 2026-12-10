@@ -1,0 +1,38 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "P": {
+      "item": "create:propeller"
+    },
+    "U": {
+      "item": "skyzer_beyond:messenger_speed_upgrade_2"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "R": {
+      "tag": "forge:gems/diamond"
+    }
+  },
+  "pattern": [
+    "PUP",
+    "MEM",
+    "RRR"
+  ],
+  "result": {
+    "item": "skyzer_beyond:messenger_speed_upgrade_3"
+  }
+}

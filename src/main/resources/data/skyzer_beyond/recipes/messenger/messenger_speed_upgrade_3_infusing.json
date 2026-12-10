@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:metallurgic_infusing",
+  "chemicalInput": {
+    "amount": 80,
+    "tag": "mekanism:diamond"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "skyzer_beyond:messenger_speed_upgrade_2"
+    }
+  },
+  "output": {
+    "item": "skyzer_beyond:messenger_speed_upgrade_3"
+  }
+}

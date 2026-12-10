@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "mekanism:metallurgic_infusing",
+  "chemicalInput": {
+    "amount": 80,
+    "tag": "mekanism:refined_obsidian"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "skyzer_beyond:messenger_cargo_upgrade_2"
+    }
+  },
+  "output": {
+    "item": "skyzer_beyond:messenger_cargo_upgrade_3"
+  }
+}

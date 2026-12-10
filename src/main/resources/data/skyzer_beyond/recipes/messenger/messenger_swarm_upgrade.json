@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CPC",
+    "PBP",
+    "CPC"
+  ],
+  "key": {
+    "P": {
+      "item": "create:propeller"
+    },
+    "B": {
+      "item": "create:brass_casing"
+    },
+    "C": {
+      "item": "mekanism:advanced_control_circuit"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:messenger_swarm_upgrade"
+  }
+}

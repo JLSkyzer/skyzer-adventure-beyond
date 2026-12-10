@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.gametest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.TxType;
@@ -10,6 +12,7 @@ import fr.eriniumgroup.skyzer.messenger.auto.AutoOrderTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.messenger.auto.AutoShippingSettings;
 import fr.eriniumgroup.skyzer.messenger.auto.AutoShippingTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.messenger.auto.AutoStatus;
+import fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalHandlers;
 import fr.eriniumgroup.skyzer.messenger.auto.AutoTriggerMode;
 import fr.eriniumgroup.skyzer.messenger.auto.ShippingMode;
 import fr.eriniumgroup.skyzer.shop.CartLine;
@@ -364,5 +367,93 @@ public final class AutoTerminalGameTests {
             finish(h, p);
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "auto_recettes")
+    public static void lesRecettesExistentAvecEtSansMekanism(GameTestHelper h) {
+        // Mekanism est absent du lancement de développement : ce sont les jumelles Create qui doivent être chargées.
+        var outputs = new java.util.HashSet<String>();
+        for (var r : server(h).getRecipeManager().getRecipes()) {
+            ItemStack out = r.getResultItem(server(h).registryAccess());
+            if (!out.isEmpty()) {
+                outputs.add(BuiltInRegistries.ITEM.getKey(out.getItem()).toString());
+            }
+        }
+        for (String id : List.of("messenger_speed_upgrade_1", "messenger_speed_upgrade_2", "messenger_speed_upgrade_3",
+                "messenger_cargo_upgrade_1", "messenger_cargo_upgrade_2", "messenger_cargo_upgrade_3",
+                "messenger_swarm_upgrade", "messenger_dimensional_jump_upgrade", "auto_order_terminal",
+                "auto_shipping_terminal")) {
+            need(h, outputs.contains("skyzer_beyond:" + id), "recette absente : " + id);
+        }
+        h.succeed();
+    }
+
+    private static JsonObject orderJson(int lines, int threshold, String face) {
+        JsonObject o = new JsonObject();
+        JsonArray a = new JsonArray();
+        for (int i = 0; i < lines; i++) {
+            JsonObject l = new JsonObject();
+            l.addProperty("id", "fer");
+            l.addProperty("count", 16);
+            a.add(l);
+        }
+        o.add("lines", a);
+        o.addProperty("trigger", "redstone_level");
+        o.addProperty("threshold", threshold);
+        o.addProperty("outputFace", face);
+        o.addProperty("allowComputer", false);
+        return o;
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "auto_autrui")
+    public static void reglagesRefusesAUnAutreJoueur(GameTestHelper h) {
+        ServerPlayer p = setup(h, "AutoOwner");
+        ServerPlayer other = TestPlayers.join(h, "AutoOther");
+        try {
+            AutoOrderTerminalBlockEntity be = orderTerminal(h, p, AutoTriggerMode.REDSTONE_RISING, 16, 1, 0);
+            need(h, !AutoTerminalHandlers.save(other, be, orderJson(1, 8, "up")), "un autre joueur ne règle rien");
+            need(h, be.settings().trigger() == AutoTriggerMode.REDSTONE_RISING, "réglages inchangés");
+            need(h, AutoTerminalHandlers.save(p, be, orderJson(1, 8, "up")), "le propriétaire règle son terminal");
+            need(h, be.settings().outputFace() == Direction.UP && be.settings().threshold() == 8, "réglages appliqués");
+            h.succeed();
+        } finally {
+            TestPlayers.leave(other);
+            finish(h, p);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "auto_bornes")
+    public static void reglagesHorsBornesRefuses(GameTestHelper h) {
+        ServerPlayer p = setup(h, "AutoBornes");
+        try {
+            AutoOrderTerminalBlockEntity be = orderTerminal(h, p, AutoTriggerMode.REDSTONE_RISING, 16, 1, 0);
+            var before = be.settings();
+            need(h, !AutoTerminalHandlers.save(p, be, orderJson(12, 8, "up")), "12 lignes refusées");
+            need(h, !AutoTerminalHandlers.save(p, be, orderJson(1, 0, "up")), "seuil 0 refusé");
+            need(h, !AutoTerminalHandlers.save(p, be, orderJson(1, 8, "sideways")), "face inconnue refusée");
+            need(h, be.settings().equals(before), "aucun réglage partiel");
+            h.succeed();
+        } finally {
+            finish(h, p);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "auto_patch")
+    public static void etatEnPatchSeulementAuChangement(GameTestHelper h) {
+        ServerPlayer p = setup(h, "AutoPatch");
+        try {
+            AutoOrderTerminalBlockEntity be = orderTerminal(h, p, AutoTriggerMode.REDSTONE_RISING, 16, 1, 0);
+            AutoTerminalHandlers.remember(p, be);
+            be.energy().setStored(500);
+            JsonObject patch = AutoTerminalHandlers.patchFor(p, be).orElse(new JsonObject());
+            need(h, patch.keySet().equals(java.util.Set.of("energy")), "seule l'énergie a changé : " + patch);
+            need(h, AutoTerminalHandlers.patchFor(p, be).isEmpty(), "rien de neuf : aucun paquet");
+            be.trigger(List.of(new CartLine("fer", 1)), "test");
+            patch = AutoTerminalHandlers.patchFor(p, be).orElse(new JsonObject());
+            need(h, patch.has("pending") && patch.get("pending").getAsInt() == 1, "la file apparaît : " + patch);
+            h.succeed();
+        } finally {
+            finish(h, p);
+        }
     }
 }

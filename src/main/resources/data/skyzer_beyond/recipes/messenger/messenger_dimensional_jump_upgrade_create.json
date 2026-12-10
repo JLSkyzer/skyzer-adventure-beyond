@@ -1,0 +1,32 @@
+{
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mekanism"
+      }
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": false,
+  "key": {
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "T": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "pattern": [
+    "ETE",
+    "TMT",
+    "ETE"
+  ],
+  "result": {
+    "item": "skyzer_beyond:messenger_dimensional_jump_upgrade"
+  }
+}

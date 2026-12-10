@@ -43,9 +43,12 @@ def terminal(accent):
     for i in range(16):
         for (x, y) in ((i, 0), (i, 15), (0, i), (15, i)):
             px[x, y] = GOLD
-    for y in range(3, 8):  # écran
+    for y in range(3, 9):  # écran : fond sombre, trois « lignes de texte » à la couleur du terminal
         for x in range(3, 13):
-            px[x, y] = accent if (x + y) % 3 else (12, 40, 58, 255)
+            px[x, y] = (10, 24, 36, 255)
+    for y, fin in ((4, 11), (5, 8), (7, 10)):
+        for x in range(4, fin):
+            px[x, y] = accent
     for x in range(3, 13):
         px[x, 10] = GOLD
     return im

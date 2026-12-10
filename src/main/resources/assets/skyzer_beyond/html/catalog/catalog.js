@@ -114,7 +114,7 @@
       Kit.el('div', { 'class': 'ptitle' }, Kit.el('div', { 'class': 'nm', text: C.nameOf(p) }), p.desc ? Kit.el('div', { 'class': 'desc', text: p.desc }) : null));
     var facts = Kit.el('div', { 'class': 'facts' });
     if (p.buy !== undefined) {
-      facts.appendChild(Kit.el('div', {}, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.price_buy') }), C.price(p.buy), C.trend(p.trend)));
+      facts.appendChild(Kit.el('div', {}, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.price_buy') }), Kit.el('span', { 'class': 'v' }, C.price(p.buy), C.trend(p.trend))));
     }
     if (p.sell !== undefined) { facts.appendChild(Kit.el('div', {}, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.price_sell') }), C.price(p.sell))); }
     facts.appendChild(Kit.el('div', {}, Kit.el('span', { 'class': 'k', text: Kit.t('shop.ui.stock_label') }),

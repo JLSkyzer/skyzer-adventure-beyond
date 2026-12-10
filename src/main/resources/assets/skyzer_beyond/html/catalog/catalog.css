@@ -33,7 +33,8 @@
 .line { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: rgba(22, 27, 34, .85); border: 1px solid #21262d; }
 .line .kit-icon { width: 28px; height: 28px; }
 .line .nm { flex: 1; min-width: 0; color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; margin-top: 12px; }
+.foot .kit-btn { white-space: nowrap; }
 .warn { margin-top: 8px; font-size: 12px; }
 .order { padding: 7px 10px; background: rgba(22, 27, 34, .85); border: 1px solid #21262d; margin-bottom: 6px; }
 .order .oh { display: flex; align-items: center; gap: 10px; }

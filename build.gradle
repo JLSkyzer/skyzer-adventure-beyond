@@ -260,6 +260,24 @@ if (lancementClient) {
 
 // La console du serveur reçoit l'entrée standard de Gradle : `stop` (ou une commande) tapé ou envoyé par un pipe
 // arrive au serveur, qui s'arrête proprement en sauvegardant.
+// Les GameTests jouent dans un monde plat neuf : sur du vrai terrain, du gravier ou de l'eau entrent dans les
+// structures d'essai et des tests échouent par intermittence.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst {
+        def dir = project.file('run-gametest')
+        delete new File(dir, 'world'), new File(dir, 'config')
+        def file = new File(dir, 'server.properties')
+        def props = new Properties()
+        if (file.exists()) {
+            file.withInputStream { props.load(it) }
+        }
+        props.setProperty('level-type', 'minecraft:flat')
+        props.setProperty('generate-structures', 'false')
+        dir.mkdirs()
+        file.withOutputStream { props.store(it, null) }
+    }
+}
+
 tasks.matching { it.name in ['runServer', 'runGameTestServer'] }.configureEach {
     standardInput = System.in
 }

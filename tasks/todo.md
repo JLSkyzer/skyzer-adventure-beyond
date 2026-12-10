@@ -199,3 +199,4 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
   `reset` limité à sa progression ; taille d'état bornée ; brouillon de l'éditeur fusionné ; petites fenêtres ; texte d'XP.
 - [ ] `runGameTestServer` : 9 nouveaux GameTests (`ChronicleGameTests` 6, `ChroniclesEditorGameTests` 3), jamais lancés.
 - [ ] En jeu : éditeur (ET/OU ou déplacement pendant une saisie non enregistrée), livre et éditeur en petite fenêtre.
+- 2026-12-10 06:06 : relecture des trois lots (défauts bloquants dans les trois, corrigés), puis GameTests 330 sur 330 sur monde plat.

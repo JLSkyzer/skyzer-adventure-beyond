@@ -77,6 +77,7 @@ public final class ActionLogLoadGameTest {
         }
         long sizeBefore = log.store().sizeOnDisk();
         long writtenBefore = log.writer().written();
+        List<String> missed = new ArrayList<>();
         int[] tick = {0};
         int[] visits = new int[PLAYERS];
         h.onEachTick(() -> {
@@ -87,6 +88,9 @@ public final class ActionLogLoadGameTest {
                     if ((t + i) % 10 == 0) {
                         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 64));
                         ActionLogTestSupport.use(p, spots.get(i).below());
+                        if (!h.getLevel().getBlockState(spots.get(i)).is(Blocks.STONE) && missed.size() < 5) {
+                            missed.add("t=" + t + " joueur=" + i + " " + h.getLevel().getBlockState(spots.get(i)));
+                        }
                         p.gameMode.destroyBlock(spots.get(i));
                     }
                     if ((t + i * 5) % 100 == 0) {
@@ -97,6 +101,7 @@ public final class ActionLogLoadGameTest {
                     explode(h, players.get(0));
                 }
             } else if (t == DURATION + 20) {
+                need(h, missed.isEmpty(), "poses refusées par le jeu : " + missed);
                 finish(h, log, players, since, sizeBefore, writtenBefore);
             }
         });

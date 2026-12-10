@@ -35,7 +35,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
 - [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
 - [ ] 8. M5 Automatisation + marché vivant
-- [ ] 9. M7 Chroniques
+- [ ] 9. M7 Chroniques (code et tests écrits ; GameTests et essais en jeu à faire, voir « M7 Chroniques — avancement »)
 - [ ] 10. M6 Échanges (Tâche 15 : en attente de M8)
 - [ ] 11. M8 Contrats + Ordres
 - [ ] 12. M9 Codex + connexion
@@ -135,3 +135,18 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - Limites connues : seaux, feu, pistons non journalisés ; machines et entonnoirs attribués au joueur qui regarde ; contenu des
   réseaux AE2 invisible.
 
+## M7 Chroniques — avancement (2026-12-10)
+- ✔ Tâches 1 à 15 codées : paquet `chronicles` (modèle, dépôt JSON, progression par équipe, suivi des 12 objectifs,
+  commandes `/skz chronicles`, livre et onglets, éditeur), pages `book` et `chronicles_editor`, toast, prologue de
+  démonstration (8 quêtes), wiki FR+EN. `./gradlew test` : 361 tests, 0 échec. Pages rendues hors du jeu dans Edge sans
+  fenêtre avec un faux état : aucune erreur JavaScript (ce n'est pas un essai en jeu).
+- [ ] `runGameTestServer` : 26 nouveaux GameTests (`ChronicleGameTests` 21, `ChroniclesEditorGameTests` 5), jamais lancés.
+- [ ] Démarrage serveur avec et sans FTB Teams (`-PsansOptionnels` : build non lancé non plus).
+- [ ] T16 en jeu : touche K et livre donné, clic sur quête, case, livraison, réclamation, toast et son, éditeur à la
+      souris (créer, lier par Maj+glisser, clic droit, sélecteur « oak », accents, pavé numérique), captures.
+- [ ] T17 : deux clients dans une équipe FTB (critère 26), mesures de charge (`/forge tps` avec les contrôles chaque
+      seconde). **Aucun chiffre mesuré.**
+- [ ] Visuels provisoires, à valider par Killian : icône du livre (`minecraft:item/written_book`) et texture du toast
+      (dessiné en rectangles) ; Blockbench était injoignable.
+- Reste pour Killian / contenu : les chapitres des Actes I à III (seul le prologue de démonstration existe).
+- Écarts au plan : voir `DECISIONS_AUTONOMES.md` (lignes M7).

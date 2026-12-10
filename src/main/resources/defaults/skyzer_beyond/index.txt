@@ -29,3 +29,6 @@ contracts/reward_pools/engrenage.json
 contracts/reward_pools/etoiles.json
 titles/titles.json
 cosmetics/cosmetics.json
+codex/archives_skyzer.json
+codex_loot.json
+daily_rewards.json

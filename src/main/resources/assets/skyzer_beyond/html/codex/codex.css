@@ -1,0 +1,38 @@
+/* Codex (visuel provisoire, en attente de validation) : onglets, collections, numéros de page, lecteur qui défile. */
+#root { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; box-sizing: border-box; display: flex; flex-direction: column; padding: 10px 14px; }
+#head { display: flex; align-items: center; gap: 10px; flex: none; }
+#head h1 { border: 0; margin: 0; padding: 0; font-size: 16px; }
+#collections, #pages { display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; min-height: 0; }
+#collections { flex: 1; max-height: 52px; }
+#pages { flex: none; max-height: 60px; margin-bottom: 6px; }
+.chip { font: inherit; font-size: 12px; color: var(--text); background: #161b22; border: 1px solid var(--border); padding: 2px 8px; min-width: 24px; cursor: pointer; }
+.chip:hover { border-color: var(--gold); }
+.chip.read { color: var(--text-bright); }
+.chip.unread { color: var(--text-dim); border-style: dashed; }
+.chip.on { border-color: var(--gold); color: var(--gold-light); }
+.chip.theme-seve { border-left: 3px solid var(--seve); }
+.chip.theme-engrenage { border-left: 3px solid var(--gear); }
+.chip.theme-etoiles { border-left: 3px solid #38bdf8; }
+#progress { display: flex; gap: 12px; flex: none; font-size: 12px; margin: 4px 0; }
+.done { color: var(--seve-light); }
+#reader { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: rgba(22, 27, 34, .8); border: 1px solid var(--border); border-top-color: var(--gold); padding: 6px 12px; }
+#reader h2 { font-family: var(--title-font); font-size: 14px; color: var(--gold-light); margin: 2px 0 6px; }
+#reader h2.unread { color: var(--text-dim); }
+#reader p { margin: 0; color: var(--text-bright); white-space: pre-line; overflow-wrap: break-word; }
+#reader p.hint { color: var(--text-dim); }
+.rewards { display: flex; flex-wrap: wrap; gap: 10px; color: var(--text-bright); }
+.reward { display: flex; align-items: center; gap: 4px; }
+.reward img { width: 24px; height: 24px; }
+@media (max-height: 300px) {
+  #root { padding: 5px 8px; font-size: 11px; }
+  #tabs .tab { padding: 2px 6px; margin-bottom: 0; }
+  #tabs { margin-bottom: 3px; }
+  #head h1.kit-title[data-i18n] { display: none; }
+  #collections { max-height: 40px; }
+  #pages { max-height: 38px; margin-bottom: 3px; }
+  .chip { font-size: 10px; padding: 1px 6px; min-width: 18px; }
+  #progress { margin: 2px 0; font-size: 10px; }
+  #reader { padding: 3px 8px; }
+  #reader h2 { font-size: 12px; margin-bottom: 3px; }
+  .reward img { width: 16px; height: 16px; }
+}

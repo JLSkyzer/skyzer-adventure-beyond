@@ -47,6 +47,14 @@
         "en_us": "Guardian of the Stars"
       },
       "color": "#38bdf8"
+    },
+    {
+      "id": "archiviste_skyzer",
+      "text": {
+        "fr_fr": "Archiviste des Skyzer",
+        "en_us": "Archivist of the Skyzer"
+      },
+      "color": "#a855f7"
     }
   ]
 }

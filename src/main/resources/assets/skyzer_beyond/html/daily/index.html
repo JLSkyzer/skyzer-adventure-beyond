@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frames.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/daily/daily.css">
+</head>
+<body>
+<div class="kit-frame" id="root">
+  <div id="tabs"></div>
+  <div id="head">
+    <h1 class="kit-title" data-i18n="daily.ui.title"></h1>
+    <span id="streak"></span>
+    <span id="best"></span>
+  </div>
+  <div id="today">
+    <div id="reward"></div>
+    <button class="kit-btn" id="claim" data-i18n="daily.ui.claim"></button>
+  </div>
+  <div id="wait"></div>
+  <div id="days"></div>
+</div>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/booktabs.js"></script>
+<script src="mod://skyzer_beyond/daily/daily.js"></script>
+</body>
+</html>

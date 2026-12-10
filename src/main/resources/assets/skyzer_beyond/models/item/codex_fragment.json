@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/paper"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "skyzer_beyond:theme": 0
+      },
+      "model": "skyzer_beyond:item/codex_fragment_seve"
+    },
+    {
+      "predicate": {
+        "skyzer_beyond:theme": 0.25
+      },
+      "model": "skyzer_beyond:item/codex_fragment_engrenage"
+    },
+    {
+      "predicate": {
+        "skyzer_beyond:theme": 0.5
+      },
+      "model": "skyzer_beyond:item/codex_fragment_etoiles"
+    },
+    {
+      "predicate": {
+        "skyzer_beyond:theme": 0.75
+      },
+      "model": "skyzer_beyond:item/codex_fragment_neutre"
+    }
+  ]
+}

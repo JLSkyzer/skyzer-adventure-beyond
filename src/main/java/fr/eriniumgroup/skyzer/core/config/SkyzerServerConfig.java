@@ -25,6 +25,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.exchange.ExchangeConfig.define(b);
         fr.eriniumgroup.skyzer.mail.relay.PostalConfig.define(b);
         fr.eriniumgroup.skyzer.vigie.VigieConfig.define(b);
+        fr.eriniumgroup.skyzer.codex.CodexConfig.define(b);
         SPEC = b.build();
     }
 

@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "tables": [
+        "minecraft:chests/*",
+        "minecraft:chests/**",
+        "skyzer_beyond:chests/**"
+      ],
+      "chance": 0.08,
+      "collections": {
+        "archives_skyzer": 1
+      }
+    }
+  ]
+}

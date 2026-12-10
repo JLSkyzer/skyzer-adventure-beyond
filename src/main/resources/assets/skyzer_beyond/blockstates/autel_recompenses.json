@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "skyzer_beyond:block/autel_recompenses"
+    },
+    "facing=east": {
+      "model": "skyzer_beyond:block/autel_recompenses",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "skyzer_beyond:block/autel_recompenses",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "skyzer_beyond:block/autel_recompenses",
+      "y": 270
+    }
+  }
+}

@@ -126,19 +126,22 @@ public final class GuardianFight {
         return e instanceof ServerPlayer p && Guard.realPlayer(p) ? p : null;
     }
 
-    public float adjustIncomingDamage(DamageSource source, float amount) {
-        float scaled = (float) (amount / settings.scaling().hpMultiplier(players));
+    public float adjustIncomingDamage(float amount) {
+        return (float) (amount / settings.scaling().hpMultiplier(players));
+    }
+
+    /** Participation : la vie réellement retirée (après armure, effets et absorption), ramenée à l'échelle. */
+    public void recordDealtDamage(DamageSource source, float dealt) {
         if (over) {
-            return scaled;
+            return;
         }
         lastSource = source;
         ServerPlayer p = responsible(source);
         if (p != null) {
             // le coup final ne compte que pour la vie qui restait : sinon un seul gros coup vole la victoire
-            double left = boss.getHealth() * settings.scaling().hpMultiplier(players);
-            participation.recordDamage(p.getUUID(), Math.min(amount, left));
+            participation.recordDamage(p.getUUID(),
+                    Math.min(dealt, boss.getHealth()) * settings.scaling().hpMultiplier(players));
         }
-        return scaled;
     }
 
     public float adjustOutgoingDamage(float amount) {

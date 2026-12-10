@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.world.guardian;
 
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -18,7 +19,15 @@ public final class GuardianFightHooks {
         }
         GuardianFight taken = GuardianFight.of(e.getEntity());
         if (taken != null) {
-            e.setAmount(taken.adjustIncomingDamage(e.getSource(), e.getAmount()));
+            e.setAmount(taken.adjustIncomingDamage(e.getAmount()));
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void damaged(LivingDamageEvent e) {
+        GuardianFight taken = GuardianFight.of(e.getEntity());
+        if (taken != null) {
+            taken.recordDealtDamage(e.getSource(), e.getAmount());
         }
     }
 

@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -92,13 +93,21 @@ public final class ArenaCoreBlockEntity extends OwnedBlockEntity {
                 return;
             }
         }
+        // en Paisible, les coups d'un monstre ne blessent pas : le butin serait offert
+        boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
         switch (info.state()) {
             case READY -> {
-                if (enabled() && !players(level, GuardianConfig.ARENA_RADIUS.get()).isEmpty()) {
+                if (!peaceful && enabled() && !players(level, GuardianConfig.ARENA_RADIUS.get()).isEmpty()) {
                     awaken(level);
                 }
             }
-            case ACTIVE -> fightStep(level);
+            case ACTIVE -> {
+                if (peaceful) {
+                    abort();
+                } else {
+                    fightStep(level);
+                }
+            }
             case COOLDOWN -> cooldownStep(level, now, info.cooldownUntil());
         }
     }

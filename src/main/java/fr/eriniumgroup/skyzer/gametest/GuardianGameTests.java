@@ -29,6 +29,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -257,6 +258,65 @@ public final class GuardianGameTests {
         h.assertTrue(rewarded.equals(List.of(a.getUUID())), "participants : " + rewarded);
         h.assertTrue(second, "butin distribué deux fois");
         h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m15Absorbe")
+    public static void coupAbsorbeNeCompteePas(GameTestHelper h) {
+        ServerPlayer a = fighter(h, "m15Absorbe");
+        GuardianEntity g = spawn(h, SkyzerOrder.SEVE);
+        GuardianFight fight = new GuardianFight(g, GuardianLoot.settings(g));
+        fight.tick(h.getLevel(), h.absolutePos(CORE));
+        g.setAbsorptionAmount(1000);
+        hit(g, a, g.getMaxHealth());
+        boolean counted = fight.participants().contains(a.getUUID());
+        fight.discard();
+        g.discard();
+        TestPlayers.leave(a);
+        h.assertTrue(!counted, "dégâts absorbés comptés");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "m15Paisible", timeoutTicks = 200)
+    public static void pasDEveilEnPaisible(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        Difficulty difficulty = h.getLevel().getDifficulty();
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        WorldFlags.AWAKEN_GUARDIANS.set(true);
+        h.setBlock(CORE, GuardianContent.ARENA_CORE.get());
+        ServerPlayer p = fighter(h, "m15Paisible");
+        h.runAfterDelay(45, () -> {
+            boolean asleep = core(h).guardian() == null;
+            remove(h);
+            TestPlayers.leave(p);
+            WorldFlags.AWAKEN_GUARDIANS.set(false);
+            server.setDifficulty(difficulty, true);
+            h.assertTrue(asleep, "Gardien réveillé en Paisible");
+            h.succeed();
+        });
+    }
+
+    /** Joueur muré : le Gardien de mêlée finit par le frapper à travers l'abri. */
+    @GameTest(template = "empty3x3x3", batch = "m15Abri", timeoutTicks = 500)
+    public static void abriNeProtegePasDeLaRiposte(GameTestHelper h) {
+        ServerPlayer p = fighter(h, "m15Abri");
+        BlockPos feet = new BlockPos(1, 2, 1);
+        BlockPos[] walls = {feet.north(), feet.south(), feet.east(), feet.west(), feet.north().above(),
+                feet.south().above(), feet.east().above(), feet.west().above(), feet.above(2), feet.below()};
+        for (BlockPos w : walls) {
+            h.setBlock(w, Blocks.OBSIDIAN);
+        }
+        GuardianEntity g = spawn(h, SkyzerOrder.ENGRENAGE);
+        BlockPos out = h.absolutePos(new BlockPos(4, 2, 1));
+        g.moveTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 0, 0);
+        float health = p.getHealth();
+        h.succeedWhen(() -> {
+            h.assertTrue(p.getHealth() < health, "joueur muré jamais touché");
+            g.discard();
+            TestPlayers.leave(p);
+            for (BlockPos w : walls) {
+                h.setBlock(w, Blocks.AIR);
+            }
+        });
     }
 
     @GameTest(template = "empty3x3x3", batch = "m15Echelle")

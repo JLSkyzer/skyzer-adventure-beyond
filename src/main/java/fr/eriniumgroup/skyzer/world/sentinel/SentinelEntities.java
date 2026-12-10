@@ -28,10 +28,10 @@ public final class SentinelEntities {
     private static final java.util.List<RegistryObject<Item>> EGGS = new java.util.ArrayList<>();
 
     static {
-        egg("sentinel_warden", WARDEN, 0x5F6A6A);
-        egg("sentinel_sapcaster", SAPCASTER, 0x1D9E75);
-        egg("sentinel_drone", DRONE, 0xFF7A45);
-        egg("sentinel_colossus", COLOSSUS, 0x3A3F44);
+        egg("sentinel_warden", WARDEN);
+        egg("sentinel_sapcaster", SAPCASTER);
+        egg("sentinel_drone", DRONE);
+        egg("sentinel_colossus", COLOSSUS);
     }
 
     private SentinelEntities() {}
@@ -40,9 +40,10 @@ public final class SentinelEntities {
         return ModRegistries.ENTITY_TYPES.register(name, () -> builder.build("skyzer_beyond:" + name));
     }
 
-    private static <T extends SentinelBase> void egg(String name, RegistryObject<EntityType<T>> type, int spots) {
+    /** Blanc : l'icône est dessinée en entier, aucune teinte à appliquer. */
+    private static <T extends SentinelBase> void egg(String name, RegistryObject<EntityType<T>> type) {
         EGGS.add(ModRegistries.ITEMS.register(name + "_spawn_egg",
-                () -> new ForgeSpawnEggItem(type, 0x9C9A8E, spots, new Item.Properties())));
+                () -> new ForgeSpawnEggItem(type, 0xFFFFFF, 0xFFFFFF, new Item.Properties())));
     }
 
     public static java.util.List<RegistryObject<Item>> eggs() {

@@ -1,5 +1,7 @@
 // Visuels PROVISOIRES de M15 (en attente de validation de Killian) : textures, modèles GeckoLib et animations des
 // Gardiens. Tout est dessiné ici, rien n'est extrait d'un autre mod. Sans dépendance : node tools/art/m15_provisoire.js
+// PÉRIMÉ : les visuels des entités et des objets (art/modeles/) sont validés par Killian le 2026-12-10.
+// Le script n'écrit plus que les fichiers absents : il n'écrase jamais rien.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const ASSETS = path.resolve(__dirname, '../../src/main/resources/assets/skyzer_beyond');
 
@@ -31,6 +33,7 @@ class Image {
   rect(x, y, w, h, c, a) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, c, a); }
   shape(test, c) { for (let y = 0; y < this.size; y++) for (let x = 0; x < this.size; x++) if (test(x + 0.5, y + 0.5)) this.set(x, y, c); }
   save(file) {
+    if (fs.existsSync(file)) return;
     const head = Buffer.alloc(13);
     head.writeUInt32BE(this.size, 0);
     head.writeUInt32BE(this.size, 4);
@@ -165,7 +168,7 @@ function cube(x, y, z, w, h, d, tone) {
   return { origin: [x, y, z], size: [w, h, d], uv };
 }
 const bone = (name, parent, pivot, cubes) => Object.assign({ name, pivot }, parent ? { parent } : {}, cubes ? { cubes } : {});
-const json = (file, data) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); };
+const json = (file, data) => { if (fs.existsSync(file)) return; fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n'); };
 function geo(name, bones, height) {
   json(path.join(ASSETS, 'geo/entity', name + '.geo.json'), { format_version: '1.12.0', 'minecraft:geometry': [{
     description: { identifier: 'geometry.' + name, texture_width: 64, texture_height: 64, visible_bounds_width: 5, visible_bounds_height: 5, visible_bounds_offset: [0, height / 32, 0] },

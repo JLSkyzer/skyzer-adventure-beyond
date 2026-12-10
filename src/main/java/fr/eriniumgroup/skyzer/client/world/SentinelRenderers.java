@@ -10,8 +10,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** Rendu des Sentinelles ({@code geo/entity/sentinel_*.geo.json}, visuels provisoires). */
+/** Rendu des Sentinelles ({@code geo/entity/sentinel_*.geo.json}, les zones lumineuses viennent des {@code _glowmask}). */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class SentinelRenderers {
 
@@ -20,6 +21,7 @@ public final class SentinelRenderers {
     private static final class Renderer<T extends SentinelBase> extends GeoEntityRenderer<T> {
         private Renderer(EntityRendererProvider.Context context, String name, boolean turnsHead) {
             super(context, new DefaultedEntityGeoModel<>(SkyzerBeyond.id(name), turnsHead));
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
     }
 

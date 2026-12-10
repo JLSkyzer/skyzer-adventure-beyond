@@ -8,8 +8,8 @@ Rien n'a été vu en jeu. Les Gardiens ne se réveillent que si `guardians.enabl
 |---|---|---|
 | Arènes | les grands complexes de M13 (`ruins/<famille>/complex_1.schem`, marqueur `arena_core`) | M15 ne crée aucun `.schem` ; la validation est celle des structures M13 (`structures/ruines/CONCEPTION.md`) |
 | Aperçus 3D | `structures/ruines/apercus/<famille>_complex_1.html` et `.glb` | locaux, jamais commités ; à régénérer avec `structures/spawn/outils/rendu.py` s'ils manquent |
-| Modèles, textures, animations des trois Gardiens et du trait stellaire | `assets/skyzer_beyond/{geo,animations,textures}/entity/` | provisoires (`tools/art/m15_provisoire.js`, Blockbench injoignable), jamais relus visuellement |
-| Textures du Cœur d'arène et des Cœurs | `assets/skyzer_beyond/textures/` | provisoires |
+| Modèles, textures, animations des trois Gardiens et du trait stellaire | `assets/skyzer_beyond/{geo,animations,textures}/entity/` | validé par Killian le 2026-12-10 (sources `art/modeles/entites/`), pas encore vus en jeu |
+| Textures du Cœur d'arène et des Cœurs | `assets/skyzer_beyond/textures/` | Cœurs : validé par Killian le 2026-12-10 ; Cœur d'arène (bloc) provisoire |
 | Chiffres | section `[guardian]` du fichier serveur | proposés, non équilibrés |
 | Fragments `rupture`, collections `resonance` et `reliques_*` | `defaults/skyzer_beyond/codex/` | textes provisoires |
 

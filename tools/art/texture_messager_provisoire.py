@@ -3,6 +3,8 @@
 Disposition des UV de MessengerModel : corps (0,0) 6x6x6 ; rotor gauche (0,12) 6x1x6 ; rotor droit (0,19) 6x1x6.
 Pierre sombre, filets dorés #c9850a, oeil cyan #38bdf8, pales violettes #a855f7 en croix.
 Usage : python tools/art/texture_messager_provisoire.py
+
+PÉRIMÉ : script gardé pour mémoire. Il n'écrit plus que les fichiers absents et n'écrase jamais rien.
 """
 from pathlib import Path
 from PIL import Image
@@ -42,8 +44,9 @@ def main():
         for x in range(0, 24):
             px[x, y0 + 6] = VIOLET_DARK
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    im.save(OUT)
-    print("écrit :", OUT)
+    if not OUT.exists():
+        im.save(OUT)
+        print("écrit :", OUT)
 
 
 if __name__ == "__main__":

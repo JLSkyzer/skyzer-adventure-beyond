@@ -11,8 +11,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** Rendu des Gardiens et de leur trait ({@code geo/entity/guardian_*.geo.json}, visuels provisoires). */
+/** Rendu des Gardiens et de leur trait ({@code geo/entity/guardian_*.geo.json}, les zones lumineuses viennent des {@code _glowmask}). */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class GuardianRenderers {
 
@@ -22,12 +23,14 @@ public final class GuardianRenderers {
         private Guardian(EntityRendererProvider.Context context, String name) {
             super(context, new DefaultedEntityGeoModel<>(SkyzerBeyond.id(name), true));
             shadowRadius = 0.9f;
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
     }
 
     private static final class Bolt extends GeoEntityRenderer<StarBolt> {
         private Bolt(EntityRendererProvider.Context context) {
             super(context, new DefaultedEntityGeoModel<>(SkyzerBeyond.id("star_bolt")));
+            addRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
     }
 

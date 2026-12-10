@@ -34,7 +34,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 3. M1 Sceau (films m1, m1b). Reste : deux clients, vrai monde solo, mesure < 300 ms.
 - [x] 4. M2 Économie (film m2). Reste : critères 9 à 11 en jeu (relance, PvP, arrêt brutal), mesures.
 - [x] 5. M3 Commandes (film m3). Reste : critère 31 à deux clients, /rtp avec claims FTB, mesures.
-- [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 visuels définitifs (validation de Killian), 28 après M8)
+- [x] 6. M12bis .schem, spawn, zones (tâches 1-16, 18-27 faites, 180 GameTests verts, spawn vérifié sur serveur dédié, preuves dans docs/verifications/m12bis-spawn.md ; reste 17 pour les blocs du spawn (Sentinelle du spawn, Aubergiste et objets de taverne : validé par Killian le 2026-12-10), 28 après M8)
 - [x] 7. M4 Comptoir + Messagers manuels (film videos/m4.mp4 à valider par Killian ; réserves ci-dessous « M4 — bilan »)
 - [x] 8. M5 Automatisation + marché (film lot3). Reste : redstone et énergie des terminaux, OC2R, mesures.
 - [x] 9. M7 Chroniques (film lot3). Reste : équipe FTB à deux clients, saisie à la souris dans l'éditeur, mesures.
@@ -121,6 +121,7 @@ Reste M1 : tâche 11 (`/sceau password`, bouton Échap), 12 (critères §18 n° 
 - GameTests : 231, monde neuf : 230 verts, 1 rouge `rtparrivesurunsolsec` (instable connu, délai 1800 ticks). Sur un `run-gametest/world` non effacé, `checkoututilise…` et `etatposeapresdemarrage` échouent aussi (état persistant) : effacer le monde avant la suite.
 - Non vérifié : éclat violet inter-dimension (jamais visible à l'image), décollage du Messager (à peine visible), deux clients (non-staff simulé par `/deop`), shaders Embeddium + Oculus, pack complet.
 - Provisoire : modèles et textures du Comptoir, des terminaux et du Messager (Blockbench reporté).
+- Icônes des améliorations de Messager : validé par Killian le 2026-12-10, intégrées.
 - A voir par Killian : l'éditeur accepte un prix de rachat supérieur au prix d'achat (desh du film : achat 3,00, rachat 6,00, 0 avertissement) : argent infini si le staff se trompe. Corrigé (décision du 2026-12-10, ci-dessus).
 
 
@@ -161,8 +162,8 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
       souris (créer, lier par Maj+glisser, clic droit, sélecteur « oak », accents, pavé numérique), captures.
 - [ ] T17 : deux clients dans une équipe FTB (critère 26), mesures de charge (`/forge tps` avec les contrôles chaque
       seconde). **Aucun chiffre mesuré.**
-- [ ] Visuels provisoires, à valider par Killian : icône du livre (`minecraft:item/written_book`) et texture du toast
-      (dessiné en rectangles) ; Blockbench était injoignable.
+- [x] Icône du livre des Chroniques : validé par Killian le 2026-12-10, intégrée.
+- [ ] Visuel provisoire, à valider par Killian : texture du toast (dessiné en rectangles).
 - Reste pour Killian / contenu : les chapitres des Actes I à III (seul le prologue de démonstration existe).
 - Écarts au plan : voir `DECISIONS_AUTONOMES.md` (lignes M7).
 
@@ -180,7 +181,8 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] OC2R : ordinateur relié, `getBalance()` puis `buy("minecraft:iron_ingot", 4)`, refus si la case est décochée.
 - [ ] Mesures §17 : lire les lignes `auto.step` et `market.snapshotPass` du journal, puis `/forge tps` avec 20 terminaux.
       **Aucun chiffre mesuré à ce jour.**
-- [ ] Visuels **provisoires** (8 améliorations, 2 terminaux automatiques) : validation de Killian, puis Blockbench.
+- [x] Icônes des 8 améliorations : validé par Killian le 2026-12-10, intégrées.
+- [ ] Visuels **provisoires** (2 terminaux automatiques) : validation de Killian, puis Blockbench.
 - Recettes Mekanism : format relevé dans le jar du pack, jamais chargé (Mekanism absent du dev) ; à vérifier sur la copie du pack.
 - Serveur Linux : `oc2rnet.dll` (réseau d'OC2R) est natif Windows ; le périphérique des terminaux utilise le bus local et
   n'en dépend pas (non vérifié sur Linux).
@@ -304,7 +306,7 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] Verrou libre : `./gradlew build` puis `runGameTestServer` (GameTests `gametest/codex/*` compilés, jamais lancés).
 - [ ] Lootr : ajouté **à la demande** (`-PavecLootr`), jamais lancé. Vérifier qu'un coffre Lootr reçoit des
       fragments par joueur, puis décider s'il rejoint les lancements de développement par défaut (écart au plan).
-- [ ] Tâches 1 (visuels définitifs, validation de Killian), 11 (en jeu), 12 (mesures), 13 étape 0 (spawn revérifié
+- [ ] Tâches 1 (visuels des blocs, validation de Killian ; Fragments, Plans et Boussole : validé par Killian le 2026-12-10), 11 (en jeu), 12 (mesures), 13 étape 0 (spawn revérifié
       avec l'Autel).
 - Contenu à écrire par Killian : textes des collections, taux de chute, récompenses des 28 jours.
 - Pour M14, M15, M17 : collection = `defaults/skyzer_beyond/codex/<id>.json` + ligne dans `index.txt`, quatre familles
@@ -324,9 +326,10 @@ Rien d'essayé en jeu** (ni serveur, ni client).
 - Fait : Sève et Fusionite (blocs, objets, tags, recettes), géodes, porte et socle à Sève, 12 `.schem` et leurs
   aperçus 3D (`structures/ruines/`), butin, 9 structures et ensembles, suivi exploré/pillé, 4 Sentinelles, rumeur,
   `/skz ruins`, wiki.
-- **En attente de validation de Killian** : structures (`structures/ruines/CONCEPTION.md`), textures, modèles et
-  animations provisoires (`tools/art/m13_provisoire.py`, Blockbench injoignable), chiffres des Sentinelles, textes de
-  la quête et des rumeurs. Rien ne se génère tant que `ruins.generate` et `sapGeodes.generate` sont à `false`.
+- Modèles, textures et animations des quatre Sentinelles, œufs et objets de Sève et de Fusionite : validé par Killian le 2026-12-10, intégrés
+  (sources `art/modeles/`).
+- **En attente de validation de Killian** : structures (`structures/ruines/CONCEPTION.md`), textures des blocs encore
+  provisoires, chiffres des Sentinelles, textes de la quête et des rumeurs. Rien ne se génère tant que `ruins.generate` et `sapGeodes.generate` sont à `false`.
 - Non fait : essais en jeu (T15), mesures (T16), essai avec Lootr, visuel du rayon (particules vanilla à la place).
 - Serveurs déjà installés : `codex_loot.json` n'est pas réécrit, la règle des grands complexes est à ajouter à la main.
 - Défauts corrigés après relecture (2026-12-10) : évitement par tag `ruins_avoid` (plus de « all », que
@@ -348,7 +351,10 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - Fait : trois Gardiens, arènes et butin par participant, Boussole, Panthéon, rumeur, `/skz guardian` ; multiblock de
   Fusion, ports, recettes, écran, JEI, améliorations ultimes ; onze reliques ; textes FR/EN ; wiki.
 - Coupé par défaut : `guardians.enabled` et `fusion.enabled` (`skyzer_beyond-world.toml`).
-- **En attente de validation de Killian** : `docs/apercus/m15-gardiens.md` et `docs/apercus/m15-fusion-reliques.md`.
+- Trois Gardiens et trait stellaire, Cœurs, alliages, composants, reliques, emplacement Curios : validé par Killian le 2026-12-10, intégrés
+  (Gardiens à environ 3,5 blocs, boîte portée à 3,5 de haut).
+- **En attente de validation de Killian** (reste) : `docs/apercus/m15-gardiens.md` et
+  `docs/apercus/m15-fusion-reliques.md` (blocs, chiffres, textes).
 - [x] `./gradlew compileJava compileTestJava compileDevcontentJava test` : BUILD SUCCESSFUL (extraction de Ponder et Flywheel
       comprise).
 - [x] `runGameTestServer` : 508/508.

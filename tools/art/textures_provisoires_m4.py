@@ -2,6 +2,8 @@
 
 Génère un PNG 16 x 16 par bloc, à la DA : pierre sombre, filets dorés #c9850a, point de lueur cyan #38bdf8.
 Usage : python tools/art/textures_provisoires_m4.py   (écrit dans src/main/resources/assets/skyzer_beyond/textures/block/)
+
+PÉRIMÉ : script gardé pour mémoire. Il n'écrit plus que les fichiers absents et n'écrase jamais rien.
 """
 from pathlib import Path
 from PIL import Image
@@ -56,7 +58,7 @@ def terminal(accent):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    comptoir().save(OUT / "comptoir.png")
-    terminal(CYAN).save(OUT / "terminal_commande.png")
-    terminal(GOLD).save(OUT / "shipping_terminal.png")
-    print("écrit :", OUT / "comptoir.png", OUT / "terminal_commande.png", OUT / "shipping_terminal.png")
+    for nom, image in (("comptoir", comptoir()), ("terminal_commande", terminal(CYAN)), ("shipping_terminal", terminal(GOLD))):
+        if not (OUT / f"{nom}.png").exists():
+            image.save(OUT / f"{nom}.png")
+            print("écrit :", OUT / f"{nom}.png")

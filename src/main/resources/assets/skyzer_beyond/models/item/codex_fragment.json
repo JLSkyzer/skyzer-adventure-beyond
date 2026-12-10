@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/paper"
+    "layer0": "skyzer_beyond:item/codex_fragment_neutre"
   },
   "overrides": [
     {

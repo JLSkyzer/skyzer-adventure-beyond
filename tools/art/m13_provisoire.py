@@ -2,6 +2,9 @@
 animations. Tout est dessiné ici, rien n'est extrait d'un autre mod.
 
 Usage : python tools/art/m13_provisoire.py   (depuis n'importe où ; PIL requis)
+
+PÉRIMÉ : les visuels des entités et des objets (art/modeles/) sont validés par Killian le 2026-12-10 et plusieurs
+blocs ont été retouchés depuis. Le script n'écrit plus que les fichiers absents : il n'écrase jamais rien.
 """
 import json
 import math
@@ -25,11 +28,15 @@ DEEP = (62, 62, 68)
 
 
 def out_json(path, data):
+    if path.exists():
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def save(img, path):
+    if path.exists():
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
 

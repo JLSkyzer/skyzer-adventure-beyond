@@ -6,7 +6,7 @@ Rien n'a été vu en jeu. Les recettes d'établi de la Fusion n'existent que si 
 ## À valider
 | Quoi | Où | État |
 |---|---|---|
-| Textures des sept blocs de Fusion, des alliages, composants, reliques et de l'emplacement Curios | `assets/skyzer_beyond/textures/` | provisoires (`tools/art/m15_provisoire.js`), jamais relues |
+| Textures des sept blocs de Fusion, des alliages, composants, reliques et de l'emplacement Curios | `assets/skyzer_beyond/textures/` | alliages, composants, reliques et emplacement Curios : validé par Killian le 2026-12-10 ; blocs provisoires |
 | Écran du Noyau (panneau 176x166 et volet 150) | `assets/skyzer_beyond/html/fusion/` | jamais affiché, y compris en 320x240 |
 | Recettes de Fusion (mana, FE, tours/minute, durées) | `data/skyzer_beyond/recipes/fusion/` | proposées, non équilibrées |
 | Effets des reliques | section `[relic]` du fichier serveur | valeurs par défaut du plan |

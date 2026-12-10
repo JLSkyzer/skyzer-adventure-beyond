@@ -21,11 +21,11 @@ import java.util.List;
 public final class GuardianContent {
 
     public static final RegistryObject<EntityType<SeveGuardian>> SEVE = entity("guardian_seve",
-            EntityType.Builder.of(SeveGuardian::new, MobCategory.MISC).sized(1.4f, 3.0f).clientTrackingRange(10));
+            EntityType.Builder.of(SeveGuardian::new, MobCategory.MISC).sized(1.4f, 3.5f).clientTrackingRange(10));
     public static final RegistryObject<EntityType<GearGuardian>> ENGRENAGE = entity("guardian_engrenage",
-            EntityType.Builder.of(GearGuardian::new, MobCategory.MISC).sized(1.6f, 3.4f).clientTrackingRange(10).fireImmune());
+            EntityType.Builder.of(GearGuardian::new, MobCategory.MISC).sized(1.6f, 3.5f).clientTrackingRange(10).fireImmune());
     public static final RegistryObject<EntityType<StarGuardian>> ETOILES = entity("guardian_etoiles",
-            EntityType.Builder.of(StarGuardian::new, MobCategory.MISC).sized(1.4f, 3.0f).clientTrackingRange(10));
+            EntityType.Builder.of(StarGuardian::new, MobCategory.MISC).sized(1.4f, 3.5f).clientTrackingRange(10));
     public static final RegistryObject<EntityType<StarBolt>> STAR_BOLT = entity("star_bolt",
             EntityType.Builder.<StarBolt>of(StarBolt::new, MobCategory.MISC).sized(0.5f, 0.5f).clientTrackingRange(6)
                     .updateInterval(2));

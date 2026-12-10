@@ -9,11 +9,11 @@ import fr.eriniumgroup.skyzer.chronicles.model.ChronicleIds;
 import fr.eriniumgroup.skyzer.chronicles.model.DependencyGraph;
 import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
 import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
 import fr.eriniumgroup.skyzer.economy.reward.CommandReward;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +67,7 @@ public final class EditorValidation {
 
     public static void quest(ChronicleDefinitions defs, Quest q) {
         texts(q.title(), q.description());
+        repeatDelay(q);
         for (String d : q.dependencies().quests()) {
             if (d.equals(q.id())) {
                 throw new Refusal("cycle", d);
@@ -94,19 +95,43 @@ public final class EditorValidation {
         }
     }
 
+    /** Vrai si l'une de ces récompenses exécute une commande, directement ou par une table (absente : supposé). */
+    public static boolean runsCommand(ChronicleDefinitions defs, List<Reward> rewards) {
+        for (Reward r : rewards) {
+            if (r instanceof CommandReward) {
+                return true;
+            }
+            if (r instanceof RewardTableReward t) {
+                RewardTable table = defs.rewardTables().get(t.table());
+                if (table == null || table.entries().stream().flatMap(e -> e.rewards().stream())
+                        .anyMatch(x -> x instanceof CommandReward)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /**
-     * Une récompense « commande » s'exécute avec les droits du serveur : seul un opérateur peut en ajouter ou en
-     * modifier une, le nœud d'édition ne suffit pas.
+     * Une récompense « commande » s'exécute avec les droits du serveur. Le nœud d'édition ne suffit pas pour écrire quoi
+     * que ce soit qui en contient une (quête ou table), avant comme après : rendre répétable, changer les poids d'une
+     * table ou les dépendances suffirait à la multiplier.
      */
-    public static void commands(boolean operator, List<Reward> before, List<Reward> after) {
+    @SafeVarargs
+    public static void commands(boolean operator, ChronicleDefinitions defs, List<Reward>... states) {
         if (operator) {
             return;
         }
-        List<Reward> remaining = new ArrayList<>(before);
-        for (Reward r : after) {
-            if (r instanceof CommandReward && !remaining.remove(r)) {
+        for (List<Reward> rewards : states) {
+            if (runsCommand(defs, rewards)) {
                 throw new Refusal("command_needs_op", "command");
             }
+        }
+    }
+
+    public static void repeatDelay(Quest q) {
+        if (q.repeatable() && q.repeatCooldownSeconds() < Quest.MIN_REPEAT_COOLDOWN) {
+            throw new Refusal("cooldown_too_short", ">= " + Quest.MIN_REPEAT_COOLDOWN + " s");
         }
     }
 }

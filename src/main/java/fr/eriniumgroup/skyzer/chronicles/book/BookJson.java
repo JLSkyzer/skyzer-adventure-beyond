@@ -3,10 +3,12 @@ package fr.eriniumgroup.skyzer.chronicles.book;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.ChronicleRepository;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesPermissions;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
+import fr.eriniumgroup.skyzer.chronicles.editor.StateSize;
 import fr.eriniumgroup.skyzer.chronicles.model.Chapter;
 import fr.eriniumgroup.skyzer.chronicles.model.ChapterGroup;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
@@ -87,6 +89,35 @@ public final class BookJson {
             c.add("quests", quests);
             c.add("links", links(service, team, visible));
             out.add("chapter", c);
+        }
+        return fit(out);
+    }
+
+    /**
+     * Des fichiers écrits à la main peuvent dépasser la taille d'un état : l'envoi échouerait. Les descriptions des
+     * quêtes sautent d'abord, puis des quêtes, et le journal le dit.
+     */
+    private static JsonObject fit(JsonObject out) {
+        if (!out.has("chapter") || out.toString().length() <= StateSize.LIMIT) {
+            return out;
+        }
+        JsonObject chapter = out.getAsJsonObject("chapter");
+        SkyzerBeyond.LOGGER.error("[Chroniques] livre : chapitre {} trop gros, contenu réduit", chapter.get("id"));
+        JsonObject quests = chapter.getAsJsonObject("quests");
+        quests.entrySet().forEach(e -> e.getValue().getAsJsonObject().add("description", new JsonObject()));
+        JsonArray order = chapter.getAsJsonArray("order");
+        while (order.size() > 0 && out.toString().length() > StateSize.LIMIT) {
+            for (int n = Math.max(1, order.size() / 8); n > 0; n--) {
+                quests.remove(order.remove(order.size() - 1).getAsString());
+            }
+            JsonArray links = new JsonArray();
+            chapter.getAsJsonArray("links").forEach(l -> {
+                JsonObject link = l.getAsJsonObject();
+                if (quests.has(link.get("from").getAsString()) && quests.has(link.get("to").getAsString())) {
+                    links.add(link);
+                }
+            });
+            chapter.add("links", links);
         }
         return out;
     }

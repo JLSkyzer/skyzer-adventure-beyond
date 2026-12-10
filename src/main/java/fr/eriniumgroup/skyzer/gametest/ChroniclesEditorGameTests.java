@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.ChronicleRepository;
+import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
 import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
 import fr.eriniumgroup.skyzer.chronicles.editor.ItemSearch;
 import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
@@ -143,6 +144,61 @@ public final class ChroniclesEditorGameTests {
             h.assertTrue(repo().definitions().quests().get(ids.get(1)).dependencies().quests().isEmpty(), "cycle écrit");
         } finally {
             cleanup(p, "gt_cycle");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_ids")
+    public static void deletedQuestIdIsNeverReused(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdIds");
+        try {
+            List<String> ids = twoQuests(p, "gt_ids");
+            ChroniclesService.get(p.server).forceComplete(p.getUUID(), ids.get(1));
+            act(p, "quest.delete", "{'id':'" + ids.get(1) + "'}");
+            act(p, "quest.create", "{'chapter':'gt_ids','x':4,'y':0}");
+            String created = repo().definitions().questsOfChapter("gt_ids").get(1).id();
+            h.assertTrue(!created.equals(ids.get(1)), "identifiant repris : " + created);
+            h.assertTrue(ChroniclesService.get(p.server).progress(p.getUUID(), created) == null, "progression héritée");
+        } finally {
+            cleanup(p, "gt_ids");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_table")
+    public static void usedRewardTableCannotBeDeleted(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdTable");
+        try {
+            String id = twoQuests(p, "gt_used").get(0);
+            act(p, "table.save", "{'table':{'id':'gt_used_t','title':'t','entries':[{'weight':1,"
+                    + "'rewards':[{'type':'xp','points':1}]}]}}");
+            Quest q = repo().definitions().quests().get(id);
+            JsonObject saved = com.google.gson.JsonParser.parseString(save("gt_used", q, "t")).getAsJsonObject();
+            saved.getAsJsonObject("quest").add("rewards",
+                    com.google.gson.JsonParser.parseString("[{\"type\":\"reward_table\",\"table\":\"gt_used_t\"}]"));
+            act(p, "quest.save", saved.toString());
+            h.assertTrue(repo().definitions().quests().get(id).rewards().size() == 1, "récompense non enregistrée");
+            act(p, "table.delete", "{'id':'gt_used_t'}");
+            h.assertTrue(repo().definitions().rewardTables().containsKey("gt_used_t"), "table utilisée supprimée");
+            act(p, "quest.delete", "{'id':'" + id + "'}");
+            act(p, "table.delete", "{'id':'gt_used_t'}");
+            h.assertFalse(repo().definitions().rewardTables().containsKey("gt_used_t"), "table libre non supprimée");
+        } finally {
+            cleanup(p, "gt_used");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_repeat")
+    public static void repeatableWithoutDelayIsRefused(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdRepeat");
+        try {
+            String id = twoQuests(p, "gt_delay").get(0);
+            Quest q = repo().definitions().quests().get(id);
+            act(p, "quest.save", save("gt_delay", q, "t").replace("\"repeatable\":false", "\"repeatable\":true"));
+            h.assertFalse(repo().definitions().quests().get(id).repeatable(), "répétable sans délai acceptée");
+        } finally {
+            cleanup(p, "gt_delay");
         }
         h.succeed();
     }

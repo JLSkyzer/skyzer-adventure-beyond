@@ -240,6 +240,154 @@ public final class ChronicleGameTests {
         h.succeed();
     }
 
+    private static void clockAt(long seconds) {
+        ChroniclesService.setClockForTest(Clock.fixed(Instant.ofEpochSecond(seconds), ZoneOffset.UTC));
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_held")
+    public static void repeatablePossessionMustBeReleasedBeforeCountingAgain(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_held", "{'type':'item','item':'minecraft:diamond','count':2}",
+                COINS + "'repeatable':true,'repeat_cooldown_seconds':0,"));
+        ServerPlayer p = join(h, "ChHeld");
+        try {
+            clockAt(2_000_000);
+            p.getInventory().add(new ItemStack(Items.DIAMOND, 2));
+            PossessionTicker.tick(p.server);
+            h.assertTrue(service(h).claim(p, "gt_held") == ClaimResult.OK, "première réclamation");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_held") == QuestStatus.COOLDOWN, "délai minimum absent");
+            clockAt(2_000_061);
+            service(h).tick();
+            PossessionTicker.tick(p.server);
+            h.assertTrue(service(h).claim(p, "gt_held") == ClaimResult.ALREADY_CLAIMED,
+                    "recompté sans avoir lâché les objets");
+            p.getInventory().clearContent();
+            PossessionTicker.tick(p.server);
+            p.getInventory().add(new ItemStack(Items.DIAMOND, 2));
+            PossessionTicker.tick(p.server);
+            h.assertTrue(service(h).claim(p, "gt_held") == ClaimResult.OK, "pas recompté après les avoir repris");
+        } finally {
+            ChroniclesService.setClockForTest(Clock.systemUTC());
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_missing_reward")
+    public static void claimIsNotMarkedWhenARewardIsGone(GameTestHelper h) {
+        String command = "{'type':'command'}";
+        ChronicleTestData.install(quest("gt_table_gone", command,
+                "'rewards':[{'type':'eclats','cents':500},{'type':'reward_table','table':'gt_absente'}],"),
+                quest("gt_item_gone", command, "'rewards':[{'type':'item','item':'gtabsent:rien','count':1}],"));
+        ServerPlayer p = join(h, "ChGone");
+        try {
+            long before = balance(p);
+            for (String id : List.of("gt_table_gone", "gt_item_gone")) {
+                service(h).completeCommandObjective(p, id, null);
+                h.assertTrue(service(h).claim(p, id) == ClaimResult.REWARD_UNAVAILABLE, "réclamée : " + id);
+                h.assertTrue(service(h).claimable(p.getUUID(), id), "récompense perdue : " + id);
+            }
+            h.assertTrue(balance(p) == before, "récompense partielle donnée");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_reeval")
+    public static void editedObjectivesAreReevaluatedAndKeepTheirCounters(GameTestHelper h) {
+        String iron = "{'type':'craft','item':'minecraft:iron_ingot','count':10}";
+        String gold = "{'type':'craft','item':'minecraft:gold_ingot','count':10}";
+        ChronicleTestData.install(quest("gt_edit", iron + "," + gold, ""));
+        ServerPlayer p = join(h, "ChEdit");
+        try {
+            MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemSmeltedEvent(p, new ItemStack(Items.IRON_INGOT, 6)));
+            ChronicleTestData.install(quest("gt_edit", gold + "," + iron, ""));
+            var progress = service(h).progress(p.getUUID(), "gt_edit");
+            h.assertTrue(progress.counter(0) == 0 && progress.counter(1) == 6, "compteurs décalés par le réordre");
+            ChronicleTestData.install(quest("gt_edit", "{'type':'craft','item':'minecraft:iron_ingot','count':5}", ""));
+            service(h).reevaluate();
+            h.assertTrue(service(h).status(p.getUUID(), "gt_edit") == QuestStatus.COMPLETE, "quête restée bloquée");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_repeat_team")
+    public static void repeatableClaimsAreCountedPerTeam(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_rt_team", "{'type':'command'}",
+                COINS + "'repeatable':true,'repeat_cooldown_seconds':60,"));
+        ServerPlayer p = join(h, "ChRt");
+        try {
+            clockAt(3_000_000);
+            TeamResolvers.overrideForTest(team(UUID.randomUUID(), p));
+            service(h).completeCommandObjective(p, "gt_rt_team", null);
+            h.assertTrue(service(h).claim(p, "gt_rt_team") == ClaimResult.OK, "équipe A");
+            TeamResolvers.overrideForTest(team(UUID.randomUUID(), p));
+            service(h).completeCommandObjective(p, "gt_rt_team", null);
+            h.assertTrue(service(h).claim(p, "gt_rt_team") == ClaimResult.ALREADY_CLAIMED,
+                    "changer d'équipe saute le délai");
+            clockAt(3_000_061);
+            h.assertTrue(service(h).claim(p, "gt_rt_team") == ClaimResult.OK, "récompense de l'équipe B perdue");
+        } finally {
+            ChroniclesService.setClockForTest(Clock.systemUTC());
+            TeamResolvers.overrideForTest(null);
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_reset_team")
+    public static void resetKeepsClaimsMadeInAnotherTeam(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_reset", "{'type':'command'}", COINS));
+        ServerPlayer p = join(h, "ChReset");
+        try {
+            TeamResolver first = team(UUID.randomUUID(), p);
+            TeamResolver second = team(UUID.randomUUID(), p);
+            TeamResolvers.overrideForTest(first);
+            service(h).completeCommandObjective(p, "gt_reset", null);
+            h.assertTrue(service(h).claim(p, "gt_reset") == ClaimResult.OK, "première réclamation");
+            TeamResolvers.overrideForTest(second);
+            service(h).completeCommandObjective(p, "gt_reset", null);
+            service(h).reset(p.getUUID(), null);
+            service(h).completeCommandObjective(p, "gt_reset", null);
+            h.assertTrue(service(h).claim(p, "gt_reset") == ClaimResult.ALREADY_CLAIMED, "double réclamation après reset");
+            TeamResolvers.overrideForTest(first);
+            service(h).reset(p.getUUID(), "gt_reset");
+            service(h).completeCommandObjective(p, "gt_reset", null);
+            h.assertTrue(service(h).claim(p, "gt_reset") == ClaimResult.OK, "reset sans effet sur sa propre équipe");
+        } finally {
+            TeamResolvers.overrideForTest(null);
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_size")
+    public static void bookStateNeverExceedsOnePacket(GameTestHelper h) {
+        String description = "x".repeat(3_900);
+        Quest[] quests = new Quest[90];
+        for (int i = 0; i < quests.length; i++) {
+            quests[i] = ChronicleTestData.decode(Quest.CODEC, "{'id':'gt_big" + i + "','title':'t','description':{'fr_fr':'"
+                    + description + "'},'icon':{'item':'minecraft:book'},'x':" + i + ",'y':0,'objectives':[" + BOX + "]}");
+        }
+        ChronicleTestData.install(quests);
+        ServerPlayer p = join(h, "ChBig");
+        try {
+            int size = BookJson.forPlayer(p, null).toString().length();
+            h.assertTrue(size < fr.eriniumgroup.skyzer.web.WebProtocol.MAX_STATE_CHARS, "état trop gros : " + size);
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3", batch = "chron_orphan")
     public static void orphanProgressSurvivesReload(GameTestHelper h) {
         ChronicleTestData.install(quest("gt_orphan", "{'type':'command'}", ""));

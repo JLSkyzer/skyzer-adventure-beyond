@@ -120,6 +120,13 @@ public final class ObjectiveCodecs {
 
     private ObjectiveCodecs() {}
 
+    /** Le même objectif avec cet identifiant. */
+    public static Objective withId(Objective o, String id) {
+        var json = CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, o).result().orElseThrow().getAsJsonObject();
+        json.addProperty("id", id);
+        return CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).result().orElseThrow();
+    }
+
     private static Codec<? extends Objective> codecOf(String type) {
         for (ObjectiveType t : ObjectiveType.values()) {
             if (t.serializedName().equals(type)) {

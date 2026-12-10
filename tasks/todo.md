@@ -200,3 +200,5 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] `runGameTestServer` : 9 nouveaux GameTests (`ChronicleGameTests` 6, `ChroniclesEditorGameTests` 3), jamais lancés.
 - [ ] En jeu : éditeur (ET/OU ou déplacement pendant une saisie non enregistrée), livre et éditeur en petite fenêtre.
 - 2026-12-10 06:06 : relecture des trois lots (défauts bloquants dans les trois, corrigés), puis GameTests 330 sur 330 sur monde plat.
+- Essai en jeu `lot3` (06:23) : livre, éditeur, terminaux automatiques, marché et journal vus à l'écran, un seul client, sans les mods optionnels. Non essayés : redstone et énergie des terminaux, OC2R, deux joueurs, FTB Teams, saisie à la souris dans l'éditeur.
+- À regarder : à la première arrivée, le joueur peut apparaître collé à un mur du spawn (supposé : rayon d'apparition vanilla).

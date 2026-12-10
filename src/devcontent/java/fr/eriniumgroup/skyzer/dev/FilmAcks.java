@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.dev;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -27,10 +28,16 @@ public final class FilmAcks {
 
     @SubscribeEvent
     public static void onChat(ClientChatReceivedEvent.System e) {
+        if (System.getProperty("skyzer.film") == null) {
+            return;
+        }
         String text = e.getMessage().getString();
-        if (System.getProperty("skyzer.film") != null && text.startsWith(FilmServer.ACK)) {
+        if (text.startsWith(FilmServer.ACK)) {
             RECEIVED.add(text.substring(FilmServer.ACK.length()));
             e.setCanceled(true);
+        } else if (e.getMessage().getContents() instanceof TranslatableContents t) {
+            // les messages du mod, reconnus à leur clé quelle que soit la langue du client
+            RECEIVED.add("key:" + t.getKey());
         }
     }
 }

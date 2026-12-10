@@ -3,6 +3,14 @@ package fr.eriniumgroup.skyzer.dev;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.codex.CodexCollection;
+import fr.eriniumgroup.skyzer.codex.CodexCollections;
+import fr.eriniumgroup.skyzer.codex.CodexContent;
+import fr.eriniumgroup.skyzer.codex.CodexItems;
+import fr.eriniumgroup.skyzer.codex.CodexService;
+import fr.eriniumgroup.skyzer.codex.ResonanceCompass;
+import fr.eriniumgroup.skyzer.codex.loot.CodexLootConfig;
+import fr.eriniumgroup.skyzer.contracts.profile.CosmeticService;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
 import fr.eriniumgroup.skyzer.contracts.block.ContractsContent;
 import fr.eriniumgroup.skyzer.contracts.block.OrderPlaqueBlock;
@@ -40,6 +48,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -53,6 +62,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -67,6 +77,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
@@ -163,6 +175,14 @@ public final class FilmServer {
                     Items.IRON_INGOT, 1500L, Items.GOLD_INGOT, 640L, Items.REDSTONE, 320L, Items.DIAMOND, 96L));
             case "retrait" -> () -> Ae2Film.extract(dev.serverLevel(), Lot4Plan.COFFRE_ME, Items.IRON_INGOT, 1000);
             case "depot" -> () -> Ae2Film.insert(dev.serverLevel(), Lot4Plan.COFFRE_ME, Map.of(Items.IRON_INGOT, 1000L));
+            case "calme" -> once(() -> quiet(dev));
+            case "butin" -> once(() -> loot(dev.serverLevel()));
+            case "fragments" -> once(() -> remainingFragments(dev));
+            case "boussole" -> once(() -> hold(dev, new ItemStack(CodexContent.RESONANCE_COMPASS.get())));
+            case "cible" -> once(() -> compassTarget(dev));
+            case "autel" -> once(() -> dev.serverLevel().setBlockAndUpdate(Lot5Plan.AUTEL,
+                    CodexContent.AUTEL.get().defaultBlockState()));
+            case "cadres" -> once(() -> frames(dev));
             default -> throw new IllegalArgumentException("étape de film inconnue : " + name);
         };
     }
@@ -371,6 +391,61 @@ public final class FilmServer {
             be.refreshIfDue(dev.server, System.currentTimeMillis());
         }
         return true;
+    }
+
+    // ---------------------------------------------------------------- lot5 : Codex, Boussole, cadres
+
+    /** Inventaire vide, recettes connues d'avance (pas de toast de recette en plein plan), annonces coupées. */
+    private static void quiet(ServerPlayer dev) {
+        MinecraftServer server = dev.server;
+        server.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, server);
+        server.getGameRules().getRule(GameRules.RULE_SENDCOMMANDFEEDBACK).set(false, server);
+        dev.awardRecipes(server.getRecipeManager().getRecipes());
+        dev.getInventory().clearContent();
+        dev.inventoryMenu.broadcastChanges();
+    }
+
+    /** Deux coffres à table de donjon, et la règle du Codex portée à 100 % pour cette table (en mémoire seulement). */
+    private static void loot(ServerLevel level) {
+        CodexLootConfig.setForTest(CodexLootConfig.parse("{\"rules\":[{\"tables\":[\"minecraft:chests/simple_dungeon\"],"
+                + "\"chance\":1,\"collections\":{\"" + Lot5Plan.COLLECTION + "\":1}}]}"));
+        for (BlockPos pos : List.of(Lot5Plan.COFFRE_1, Lot5Plan.COFFRE_2)) {
+            level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+            RandomizableContainerBlockEntity.setLootTable(level, level.getRandom(), pos,
+                    new ResourceLocation("minecraft", "chests/simple_dungeon"));
+        }
+    }
+
+    /** Les fragments pas encore lus, dans les premières cases libres de la barre rapide. */
+    private static void remainingFragments(ServerPlayer dev) {
+        CodexCollection c = CodexCollections.get(Lot5Plan.COLLECTION).orElseThrow();
+        Set<String> read = CodexService.get(dev.server).readOf(dev.getUUID());
+        int slot = 0;
+        for (int i = 0; i < c.fragments().size(); i++) {
+            if (!read.contains(c.id() + "#" + i)) {
+                while (!dev.getInventory().getItem(slot).isEmpty()) {
+                    slot++;
+                }
+                dev.getInventory().setItem(slot, CodexItems.fragment(c.id(), i));
+            }
+        }
+        dev.inventoryMenu.broadcastChanges();
+    }
+
+    /** M15 n'est pas livré : une arène d'essai à 600 blocs à l'est, pour voir l'aiguille et le message. */
+    private static void compassTarget(ServerPlayer dev) {
+        GlobalPos target = GlobalPos.of(dev.level().dimension(), dev.blockPosition().east(600));
+        ResonanceCompass.setLocatorForTest((player, compass, filter) -> Optional.of(target));
+    }
+
+    private static void frames(ServerPlayer dev) {
+        CosmeticService cosmetics = CosmeticService.get(dev.server);
+        Map.of(dev.getUUID(), "frame_etoiles", BOTS.get(LYRA).getUUID(), "frame_seve").forEach((who, frame) -> {
+            cosmetics.unlock(who, frame);
+            if (!cosmetics.setActiveFrame(who, frame)) {
+                throw new IllegalStateException("cadre refusé : " + frame);
+            }
+        });
     }
 
     // ---------------------------------------------------------------- Vigie

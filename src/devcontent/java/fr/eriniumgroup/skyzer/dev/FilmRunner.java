@@ -40,6 +40,7 @@ public final class FilmRunner {
     private static FilmCapture capture;
     private static List<FilmStep> steps;
     private static boolean login;
+    private static boolean toasts;
     private static int index = -1;
     private static boolean actionJouee;
     private static long debutEtape;
@@ -86,7 +87,9 @@ public final class FilmRunner {
         if (mc.screen instanceof PauseScreen) {
             mc.setScreen(null);
         }
-        mc.getToasts().clear();
+        if (!toasts) {
+            mc.getToasts().clear();
+        }
     }
 
     /** Piles de tous les fils dans le journal : de quoi savoir sur quoi le client est bloqué. */
@@ -126,6 +129,11 @@ public final class FilmRunner {
                     }
                     steps = FilmScenarios.byId(ID).steps();
                     login = FilmScenarios.byId(ID).login();
+                    toasts = FilmScenarios.byId(ID).toasts();
+                    if (FilmScenarios.byId(ID).titre()) {
+                        phase = Phase.SCENE;
+                        return;
+                    }
                     legende = "Connexion au serveur dédié 127.0.0.1";
                     String adresse = "127.0.0.1:" + System.getProperty("skyzer.film.port", "25565");
                     LOG.info("[film] connexion à {}", adresse);
@@ -188,7 +196,7 @@ public final class FilmRunner {
                 prêtDepuis = now;
             } else if (now - debutEtape > LIMITE_ETAPE_MS) {
                 pilesDesFils();
-                echec("étape non prête au bout de 90 s : " + s.legend());
+                echec("étape non prête au bout de 90 s : " + s.legend() + " (écran : " + FilmActions.screenName(mc) + ")");
             }
         }
     }

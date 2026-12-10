@@ -159,21 +159,54 @@ public final class FilmActions {
     /** Exécute un script dans la page web de l'écran ouvert (clics sur les éléments de la page : le DOM réagit comme à la souris). */
     public static void page(Minecraft mc, String js) {
         try {
-            Object host = null;
-            for (Class<?> c = mc.screen.getClass(); c != null && host == null; c = c.getSuperclass()) {
-                try {
-                    java.lang.reflect.Field f = c.getDeclaredField("host");
-                    f.setAccessible(true);
-                    host = f.get(mc.screen);
-                } catch (NoSuchFieldException ignored) {
-                    // classe parente suivante
-                }
-            }
+            Object host = host(mc);
             java.lang.reflect.Field v = host.getClass().getDeclaredField("view");
             v.setAccessible(true);
             ((fr.eriniumgroup.skyzer.client.web.WebView) v.get(host)).run(js);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new IllegalStateException("page web introuvable : " + ex, ex);
+        }
+    }
+
+    /** L'hôte de page de l'écran ouvert, ou {@code null} si ce n'est pas un écran web. */
+    private static fr.eriniumgroup.skyzer.client.web.WebPageHost host(Minecraft mc) {
+        for (Class<?> c = mc.screen == null ? null : mc.screen.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                java.lang.reflect.Field f = c.getDeclaredField("host");
+                f.setAccessible(true);
+                return (fr.eriniumgroup.skyzer.client.web.WebPageHost) f.get(mc.screen);
+            } catch (NoSuchFieldException ignored) {
+                // classe parente suivante
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException("page web introuvable : " + e, e);
+            }
+        }
+        return null;
+    }
+
+    public static boolean webScreenIs(Minecraft mc, String id) {
+        return mc.screen instanceof fr.eriniumgroup.skyzer.client.web.WebStateScreen s && s.screenId().equals(id);
+    }
+
+    /** Vrai si l'écran ouvert est une page web qui a peint au moins une image. */
+    public static boolean painted(Minecraft mc) {
+        var host = host(mc);
+        return host != null && host.painted();
+    }
+
+    /** État que le serveur a donné à la page ouverte ; vide sans page ou sans état. */
+    public static com.google.gson.JsonElement pageState(Minecraft mc) {
+        var host = host(mc);
+        if (host == null) {
+            return new com.google.gson.JsonObject();
+        }
+        try {
+            java.lang.reflect.Field f = host.getClass().getDeclaredField("state");
+            f.setAccessible(true);
+            Object state = f.get(host);
+            return state == null ? new com.google.gson.JsonObject() : (com.google.gson.JsonElement) state;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("état de page introuvable : " + e, e);
         }
     }
 

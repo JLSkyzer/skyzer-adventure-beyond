@@ -1,16 +1,16 @@
 /* Éditeur des Chroniques : listes à gauche, canevas au centre, formulaire à droite. */
 #root { position: absolute; left: 1vw; top: 1vh; width: 98vw; height: 98vh; display: flex; flex-direction: column; padding: 8px 12px; }
 #head { display: flex; align-items: center; gap: 12px; }
-#head h1 { border: 0; margin: 0 0 6px; padding: 0; font-size: 17px; }
-#message { flex: 1; color: var(--error); font-size: 12px; }
-#main { flex: 1; display: flex; gap: 8px; min-height: 0; }
-#side { width: 190px; overflow-y: auto; }
+#head h1 { border: 0; margin: 0 0 6px; padding: 0; font-size: 17px; white-space: nowrap; }
+#message { flex: 1; min-width: 0; max-height: 34px; overflow: hidden; overflow-wrap: anywhere; color: var(--error); font-size: 12px; }
+#main { flex: 1; display: flex; gap: 8px; min-height: 0; overflow: hidden; }
+#side { width: 190px; max-width: 24%; flex: none; overflow-y: auto; }
 #board { flex: 1; position: relative; min-width: 0; }
 #hint { position: absolute; left: 8px; bottom: 6px; right: 110px; font-size: 11px; color: var(--text-dim); pointer-events: none; }
 #recenter { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; font-size: 12px; }
 #menu { position: absolute; background: var(--bg); border: 1px solid var(--gold); padding: 4px; z-index: 3; display: flex; flex-direction: column; gap: 4px; }
 #menu[hidden], #picker[hidden] { display: none; }
-#form { width: 310px; overflow-y: auto; padding-right: 4px; font-size: 12px; }
+#form { width: 310px; max-width: 38%; flex: none; overflow-y: auto; padding-right: 4px; font-size: 12px; }
 .row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
 .row > label { width: 108px; color: var(--text); flex: none; }
 .row .kit-input { flex: 1; min-width: 0; padding: 3px 6px; font-size: 12px; }
@@ -27,7 +27,7 @@ textarea.kit-input { resize: vertical; min-height: 54px; }
 .broken { color: var(--error); font-size: 11px; word-break: break-all; }
 .warn { color: var(--gear-light); font-size: 11px; margin: 4px 0; }
 #picker { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(2, 4, 8, .7); display: flex; align-items: center; justify-content: center; z-index: 5; }
-#picker .box { width: 560px; height: 400px; display: flex; flex-direction: column; gap: 8px; }
+#picker .box { width: 560px; height: 400px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; gap: 8px; }
 #picker .line { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
 #query { flex: 1; }
 #results { flex: 1; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; }
@@ -35,3 +35,15 @@ textarea.kit-input { resize: vertical; min-height: 54px; }
 #results div:hover { border-color: var(--gold); }
 #results img { width: 32px; height: 32px; image-rendering: pixelated; }
 .scroll { overflow-x: hidden; }
+/* Petites fenêtres (jusqu'à 320 x 240) : colonnes resserrées, libellés au-dessus des champs. */
+@media (max-width: 760px) {
+  #root { padding: 6px 8px; }
+  #head { gap: 6px; }
+  #head h1 { font-size: 12px; letter-spacing: .08em; }
+  #main { gap: 4px; }
+  .row { flex-wrap: wrap; gap: 3px; }
+  .row > label { width: 100%; }
+  .kit-btn { padding: 2px 6px; font-size: 11px; }
+  #side, #form { font-size: 11px; }
+  #hint { display: none; }
+}

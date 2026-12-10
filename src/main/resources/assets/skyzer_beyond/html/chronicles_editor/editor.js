@@ -13,7 +13,7 @@
 
   var state = null;
   var sel = { kind: 'chapter', id: '' };
-  var draft = null, origin = '';
+  var draft = null, origin = '', saving = false;
   var onItem = null, shownChapter = null, confirming = '';
 
   var canvas = createCanvas(document.getElementById('canvas'), {
@@ -62,8 +62,10 @@
     delete clean.count;
     var signature = JSON.stringify(clean);
     if (!force && signature === origin) { return false; }
+    // après notre propre enregistrement, la version du serveur fait foi (il complète les identifiants)
+    draft = !force && !saving && draft && origin ? Forms.merge(JSON.parse(origin), draft, clean) : clean;
+    saving = false;
     origin = signature;
-    draft = clean;
     return true;
   }
 
@@ -374,7 +376,10 @@
     colorField(form, 'border_color', q, 'border_color', PALETTE[4]);
     Forms.toggle(form, 'hidden', q, 'hidden_until_unlocked');
     Forms.toggle(form, 'optional', q, 'optional');
-    Forms.toggle(form, 'repeatable', q, 'repeatable', renderForm);
+    Forms.toggle(form, 'repeatable', q, 'repeatable', function () {
+      if (q.repeatable && !(q.repeat_cooldown_seconds >= 60)) { q.repeat_cooldown_seconds = 60; }
+      renderForm();
+    });
     if (q.repeatable) { Forms.number(form, 'cooldown', q, 'repeat_cooldown_seconds'); }
     Forms.number(form, 'sets_act', q, 'sets_act');
 
@@ -401,7 +406,7 @@
     q.rewards = q.rewards || [];
     rewardList(form, q.rewards, false);
 
-    actions(function () { Kit.send('quest.save', { chapter: state.chapter, quest: payload() }); },
+    actions(function () { saving = true; Kit.send('quest.save', { chapter: state.chapter, quest: payload() }); },
       'quest.delete', { id: q.id }, original.example);
   }
 
@@ -416,7 +421,7 @@
     Forms.number(form, 'act', c, 'act');
     Forms.number(form, 'order', c, 'order');
     Forms.toggle(form, 'hidden', c, 'hidden');
-    actions(function () { Kit.send('chapter.save', { chapter: payload() }); }, 'chapter.delete', { id: c.id });
+    actions(function () { saving = true; Kit.send('chapter.save', { chapter: payload() }); }, 'chapter.delete', { id: c.id });
   }
 
   function groupForm() {
@@ -426,6 +431,7 @@
     Forms.number(form, 'order', g, 'order');
     colorField(form, 'color', g, 'color', PALETTE[0]);
     actions(function () {
+      saving = true;
       Kit.send('group.save', { group: payload() });
       sel.id = g.id;
       delete draft.isNew;
@@ -448,6 +454,7 @@
       renderForm();
     })));
     actions(function () {
+      saving = true;
       Kit.send('table.save', { table: payload() });
       sel.id = x.id;
       delete draft.isNew;
@@ -480,13 +487,16 @@
     renderSide();
     if (changed) { renderForm(); }
     renderCanvas();
+    if (state.tooBig) { message.textContent = Kit.t('chronicles.editor.too_big'); }
   }
 
   Kit.onState(render);
   Kit.onPatch(function (patch, next) {
     if (patch.message) {
+      saving = false;
       var key = patch.message.key;
       message.textContent = Kit.t(key) + (patch.message.detail ? ' (' + patch.message.detail + ')' : '');
+      message.title = message.textContent;
     }
     if (patch.search) { renderResults(next.search); }
     if (patch.hand) { chosen(next.hand.id, next.hand.nbt); }

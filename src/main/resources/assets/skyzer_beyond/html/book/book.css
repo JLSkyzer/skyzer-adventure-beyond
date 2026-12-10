@@ -1,13 +1,13 @@
 /* Livre des Chroniques : onglets, chapitres à gauche, canevas au centre, fiche à droite. */
 #root { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; display: flex; flex-direction: column; padding: 10px 14px; }
 #head { display: flex; align-items: center; gap: 12px; }
-#head h1 { flex: 1; border: 0; margin: 0 0 6px; padding: 0; }
+#head h1 { flex: 1; min-width: 0; overflow: hidden; border: 0; margin: 0 0 6px; padding: 0; }
 #act { color: #fac775; letter-spacing: .08em; }
 #main { flex: 1; display: flex; gap: 10px; min-height: 0; }
-#chapters { width: 200px; overflow-y: auto; }
+#chapters { width: 200px; max-width: 24%; flex: none; overflow-y: auto; }
 #board { flex: 1; position: relative; min-width: 0; }
 #recenter { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; font-size: 12px; }
-#sheet { width: 280px; overflow-y: auto; padding-right: 4px; }
+#sheet { width: 280px; max-width: 34%; flex: none; overflow-y: auto; padding-right: 4px; }
 .group { font-family: var(--title-font); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; margin: 8px 0 4px; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 .chapter { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; border: 1px solid transparent; }
 .chapter:hover { border-color: #c9850a; }
@@ -28,3 +28,15 @@
 .hint { color: var(--text-dim); padding: 8px 0; }
 #chapters, #sheet, #head h1 { min-height: 0; }
 .scroll { overflow-x: hidden; }
+/* Petites fenêtres (jusqu'à 320 x 240) : colonnes et textes resserrés. */
+@media (max-width: 760px) {
+  #root { padding: 6px 8px; }
+  #head { gap: 6px; }
+  #head h1 { font-size: 12px; letter-spacing: .08em; }
+  #main { gap: 4px; }
+  #chapters, #sheet { font-size: 11px; }
+  .chapter .name { font-size: 11px; }
+  #sheet h2 { font-size: 12px; }
+  .objective, .reward { flex-wrap: wrap; }
+  .kit-btn { padding: 2px 6px; font-size: 11px; }
+}

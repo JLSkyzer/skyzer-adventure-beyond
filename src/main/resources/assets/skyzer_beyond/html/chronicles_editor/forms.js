@@ -93,5 +93,23 @@
     Forms.row(parent, labelKey, b);
   };
 
+  /*
+   * L'élément a changé côté serveur pendant que le brouillon était ouvert (lien, mode, déplacement, autre membre du
+   * staff) : les champs modifiés ici sont gardés, les autres suivent le serveur. Si le même champ a changé des deux
+   * côtés, le brouillon garde son ancienne révision : l'enregistrement sera refusé au lieu d'écraser.
+   */
+  Forms.merge = function (base, mine, theirs) {
+    var out = JSON.parse(JSON.stringify(theirs)), conflict = false, keys = {};
+    [base, mine, theirs].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = true; }); });
+    Object.keys(keys).forEach(function (k) {
+      var was = JSON.stringify(base[k]), kept = JSON.stringify(mine[k]), now = JSON.stringify(theirs[k]);
+      if (k === 'revision' || kept === was) { return; }
+      if (now !== was && now !== kept) { conflict = true; }
+      if (mine[k] === undefined) { delete out[k]; } else { out[k] = mine[k]; }
+    });
+    if (conflict && base.revision !== undefined) { out.revision = base.revision; }
+    return out;
+  };
+
   window.Forms = Forms;
 })();

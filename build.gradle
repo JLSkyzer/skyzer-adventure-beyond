@@ -228,6 +228,12 @@ if (project.hasProperty('sansOptionnels') && project.hasProperty('avecAe2')) {
         runtimeOnly fg.deobf(curse('guideme', guideme_file))
     }
 }
+// Lootr (butin du Codex) : à la demande tant qu'aucun lancement ne l'a vérifié.
+if (project.hasProperty('avecLootr')) {
+    dependencies {
+        runtimeOnly fg.deobf(curse('lootr', lootr_file))
+    }
+}
 if (project.hasProperty('withOc2r')) {
     dependencies {
         runtimeOnly fg.deobf(curse('oc2r', oc2r_file))

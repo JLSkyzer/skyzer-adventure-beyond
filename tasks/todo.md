@@ -41,7 +41,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 - [ ] 12. M9 Codex + connexion
 - [ ] 13. M10 Écrans hors jeu (Tâche 16 « Intégration au pack » : chaque action sur l'accord de Killian)
 - [ ] 14. M11 Vigie
-- [ ] 15. M12 Journal des actions
+- [ ] 15. M12 Journal des actions (code et tests écrits ; GameTests et essais en jeu à faire, voir « M12 — avancement »)
 - [ ] 16. M13 Ressources, Ruines, Sentinelles
 - [ ] 17. M15 Gardiens, Fusion, reliques
 - [ ] 18. M14 Faune, montures, mini-boss
@@ -125,3 +125,13 @@ Faites et vérifiées par compilation et JUnit seulement (Killian jouait : aucun
 - [ ] `m4r1` / `m4r2` : durées changées (8 blocs/s, jambes de 60 s) ; reconnexion du client après relance non
       diagnostiquée (poignée de main FML commencée côté serveur, aucune réponse du client journalisée avant l'abandon).
 - [ ] Le film `videos/m4.mp4` actuel date d'avant ces retouches : ne pas l'envoyer.
+
+## M12 — avancement (2026-12-10)
+- ✔ T1–T7 codées (paquet `actionlog`), T8 : GameTest de charge écrit. JUnit du paquet et compilation : voir le dernier commit M12.
+- [ ] `runGameTestServer` : 12 nouveaux GameTests (`gametest/actionlog`), dont `ContainerClickMixin` (coffre partagé) à prouver.
+- [ ] T8 : relever la ligne `ACTIONLOG_LOAD` du journal ; objectif < 0,5 ms/tick. **Aucun chiffre mesuré à ce jour.**
+- [ ] T9 en jeu : coffre pillé à deux clients (critère 32), arrêt brutal puis relecture, `/skz actionlog stats` et `/forge tps`.
+- [ ] Boutons de page cliquables du chat et lisibilité des lignes, à voir en jeu. Aucun visuel (pas d'écran).
+- Limites connues : seaux, feu, pistons non journalisés ; machines et entonnoirs attribués au joueur qui regarde ; contenu des
+  réseaux AE2 invisible.
+

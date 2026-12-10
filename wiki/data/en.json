@@ -448,6 +448,55 @@
       ]
     },
     {
+      "id": "journal-actions",
+      "group": "Staff",
+      "status": "live",
+      "title": "Staff: the action log",
+      "lead": "Who placed, broke, took, put in or blew up what, and when. Read only: nothing is rolled back.",
+      "chips": [
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "text",
+          "t": "The server records blocks placed and broken, containers opened with the items taken and put in, blocks destroyed by explosions (with their cause), player deaths (with the killer) and staff commands. Writing happens in batches on a separate thread, per dimension and per day, and 30 days are kept."
+        },
+        {
+          "k": "h2",
+          "t": "Looted chest: find the thief"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/skz inspect",
+              "d": "Turns inspect mode on: clicks no longer touch the world."
+            },
+            {
+              "t": "Right click the chest",
+              "d": "Chat lists openings, takes and deposits, newest first: \"3 min ago — Name took 12 × Iron Ingot (x y z)\". A double chest shows both halves."
+            },
+            {
+              "t": "/skz lookup u:<name> t:1d",
+              "d": "Everything that player did over the last day."
+            },
+            {
+              "t": "/skz inspect",
+              "d": "Turns the mode off."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "What the log does not see"
+        },
+        {
+          "k": "text",
+          "t": "Backpacks, /enderchest, /invsee, entity inventories and your own Ender Chest contents are not tracked (no position). Buckets, fire and pistons are not logged. Whatever a machine or hopper moves while a player has the container open is attributed to that player. Items inserted into a storage network (AE2) do not go through the container slots."
+        }
+      ]
+    },
+    {
       "id": "staff-commandes",
       "group": "Staff",
       "status": "live",
@@ -866,6 +915,45 @@
             [
               "/sudo <joueur> <commande>",
               "Runs a command as a player; refused if the player holds skyzer_beyond.sudo.exempt.",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Action log"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Command",
+            "Effect",
+            "Who"
+          ],
+          "rows": [
+            [
+              "/skz inspect",
+              "Toggles inspect mode: left click a block for its history (nothing breaks), right click a container for what was taken or put in, right click another block for what was placed against the clicked face.",
+              "Staff"
+            ],
+            [
+              "/skz lookup u:<player> r:<radius> t:<time> a:<actions>",
+              "Searches the log. At least u:, r: or a:, in any order; t: defaults to 3d; r: (100 at most) is limited to your current dimension. Actions: place, break, block, open, take, put, container, explosion, death, command, comma separated.",
+              "Staff"
+            ],
+            [
+              "/skz lookup page <n>",
+              "Another page of the last search (clickable buttons in the header).",
+              "Staff"
+            ],
+            [
+              "/skz actionlog stats",
+              "Cost of the log per tick (average and maximum over 60 s), queued and written actions, size on disk.",
+              "Staff"
+            ],
+            [
+              "/skz actionlog purge",
+              "Deletes days older than actionlog.retentionDays right away.",
               "Staff"
             ]
           ]
@@ -1328,6 +1416,21 @@
               "/skz terminal",
               "skyzer_beyond.command.skz.terminal",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz inspect",
+              "skyzer_beyond.command.skz.inspect",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz lookup",
+              "skyzer_beyond.command.skz.lookup",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz actionlog",
+              "skyzer_beyond.command.skz.actionlog",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1602,6 +1705,11 @@
               "<monde>/erinium_rank/ranks/<rang>.json, players.json",
               "Ranks and player permissions (managed by /rank).",
               "/rank reload"
+            ],
+            [
+              "<world>/skyzer_beyond/actionlog/<namespace>/<dimension>/<day>.dat and .idx",
+              "Action log: compressed binary format, do not edit. Read it with /skz inspect and /skz lookup; purged at startup and once a day.",
+              "None"
             ]
           ]
         },
@@ -1863,6 +1971,31 @@
               "messenger.stepIntervalTicks / trackRadiusBlocks",
               "20 / 160",
               "Flight simulation step; radius around a player within which tracks are sent for display. Game time is the time base: a flight is frozen while the server is stopped."
+            ],
+            [
+              "actionlog.enabled / retentionDays",
+              "true / 30",
+              "Enables the log (read at startup); days kept."
+            ],
+            [
+              "actionlog.flushIntervalSeconds / maxBatch",
+              "2 / 2048",
+              "Write cadence, on a separate thread."
+            ],
+            [
+              "actionlog.lookupMaxRadius / lookupDefaultTime / maxResults / pageSize",
+              "100 / 3d / 1000 / 10",
+              "Limits of /skz lookup."
+            ],
+            [
+              "actionlog.staffCommands",
+              "gamemode, give, tp, ban, eco, rank…",
+              "Commands logged whoever runs them (without the /)."
+            ],
+            [
+              "actionlog.logAllCommandsOfStaff",
+              "true",
+              "Also logs every other command typed by staff."
             ]
           ]
         },

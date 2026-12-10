@@ -448,6 +448,55 @@
       ]
     },
     {
+      "id": "journal-actions",
+      "group": "Staff",
+      "status": "live",
+      "title": "Staff : le journal des actions",
+      "lead": "Qui a posé, cassé, pris, déposé ou fait exploser quoi, et quand. Consultation seule : rien n'est annulé.",
+      "chips": [
+        "Staff"
+      ],
+      "blocks": [
+        {
+          "k": "text",
+          "t": "Le serveur note les blocs posés et cassés, les conteneurs ouverts avec les objets pris et déposés, les blocs détruits par une explosion (avec sa cause), les morts de joueurs (avec le tueur) et les commandes du staff. L'écriture se fait par lots sur un fil à part, par dimension et par jour, et 30 jours sont conservés."
+        },
+        {
+          "k": "h2",
+          "t": "Coffre pillé : retrouver le voleur"
+        },
+        {
+          "k": "steps",
+          "items": [
+            {
+              "t": "/skz inspect",
+              "d": "Active le mode inspection : les clics ne touchent plus au monde."
+            },
+            {
+              "t": "Clic droit sur le coffre",
+              "d": "Le chat liste les ouvertures, prises et dépôts, du plus récent au plus ancien : « il y a 3 min — Pseudo a pris 12 × Lingot de fer (x y z) ». Un coffre double montre ses deux moitiés."
+            },
+            {
+              "t": "/skz lookup u:<pseudo> t:1d",
+              "d": "Tout ce que ce joueur a fait depuis un jour."
+            },
+            {
+              "t": "/skz inspect",
+              "d": "Désactive le mode."
+            }
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Ce que le journal ne voit pas"
+        },
+        {
+          "k": "text",
+          "t": "Les sacs à dos, /enderchest, /invsee, les entités à inventaire et les contenus de son propre coffre de l'End ne sont pas suivis (pas de position). Les seaux, le feu et les pistons ne sont pas journalisés. Ce qu'une machine ou un entonnoir déplace pendant qu'un joueur a le conteneur ouvert lui est attribué. Les objets insérés dans un réseau de stockage (AE2) ne passent pas par les cases du conteneur."
+        }
+      ]
+    },
+    {
       "id": "staff-commandes",
       "group": "Staff",
       "status": "live",
@@ -866,6 +915,45 @@
             [
               "/sudo <joueur> <commande>",
               "Exécute une commande au nom d'un joueur ; refusé si le joueur porte skyzer_beyond.sudo.exempt.",
+              "Staff"
+            ]
+          ]
+        },
+        {
+          "k": "h2",
+          "t": "Journal des actions"
+        },
+        {
+          "k": "table",
+          "head": [
+            "Commande",
+            "Effet",
+            "Qui"
+          ],
+          "rows": [
+            [
+              "/skz inspect",
+              "Bascule le mode inspection : clic gauche sur un bloc pour son historique (rien n'est cassé), clic droit sur un conteneur pour ce qui y a été pris ou déposé, clic droit sur un autre bloc pour ce qui a été posé contre la face visée.",
+              "Staff"
+            ],
+            [
+              "/skz lookup u:<joueur> r:<rayon> t:<durée> a:<actions>",
+              "Cherche dans le journal. Au moins u:, r: ou a:, dans n'importe quel ordre ; t: vaut 3d par défaut ; r: (100 au plus) se limite à la dimension où l'on est. Actions : place, break, block, open, take, put, container, explosion, death, command, séparées par des virgules.",
+              "Staff"
+            ],
+            [
+              "/skz lookup page <n>",
+              "Autre page de la dernière recherche (boutons cliquables dans l'en-tête).",
+              "Staff"
+            ],
+            [
+              "/skz actionlog stats",
+              "Coût du journal par tick (moyenne et maximum sur 60 s), actions en file et écrites, taille sur disque.",
+              "Staff"
+            ],
+            [
+              "/skz actionlog purge",
+              "Supprime tout de suite les jours plus anciens que actionlog.retentionDays.",
               "Staff"
             ]
           ]
@@ -1328,6 +1416,21 @@
               "/skz terminal",
               "skyzer_beyond.command.skz.terminal",
               "Staff (OP 2)"
+            ],
+            [
+              "/skz inspect",
+              "skyzer_beyond.command.skz.inspect",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz lookup",
+              "skyzer_beyond.command.skz.lookup",
+              "Staff (OP 2)"
+            ],
+            [
+              "/skz actionlog",
+              "skyzer_beyond.command.skz.actionlog",
+              "Staff (OP 2)"
             ]
           ]
         },
@@ -1602,6 +1705,11 @@
               "<monde>/erinium_rank/ranks/<rang>.json, players.json",
               "Rangs et permissions des joueurs (géré par /rank).",
               "/rank reload"
+            ],
+            [
+              "<monde>/skyzer_beyond/actionlog/<namespace>/<dimension>/<jour>.dat et .idx",
+              "Journal des actions : format binaire compressé, à ne pas modifier. Se lit avec /skz inspect et /skz lookup ; purgé au démarrage et une fois par jour.",
+              "Aucun"
             ]
           ]
         },
@@ -1863,6 +1971,31 @@
               "messenger.stepIntervalTicks / trackRadiusBlocks",
               "20 / 160",
               "Pas de simulation des vols ; rayon autour d'un joueur où les trajectoires lui sont envoyées pour l'affichage. Le temps de jeu est la base de temps : un vol est figé serveur arrêté."
+            ],
+            [
+              "actionlog.enabled / retentionDays",
+              "true / 30",
+              "Active le journal (pris en compte au démarrage) ; jours conservés."
+            ],
+            [
+              "actionlog.flushIntervalSeconds / maxBatch",
+              "2 / 2048",
+              "Rythme d'écriture, sur un fil à part."
+            ],
+            [
+              "actionlog.lookupMaxRadius / lookupDefaultTime / maxResults / pageSize",
+              "100 / 3d / 1000 / 10",
+              "Limites de /skz lookup."
+            ],
+            [
+              "actionlog.staffCommands",
+              "gamemode, give, tp, ban, eco, rank…",
+              "Commandes journalisées quel que soit leur auteur (sans le /)."
+            ],
+            [
+              "actionlog.logAllCommandsOfStaff",
+              "true",
+              "Journalise aussi toutes les autres commandes tapées par le staff."
             ]
           ]
         },

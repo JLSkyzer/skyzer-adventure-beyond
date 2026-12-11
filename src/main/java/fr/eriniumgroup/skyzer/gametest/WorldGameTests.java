@@ -134,7 +134,7 @@ public final class WorldGameTests {
         boolean found = false;
         boolean enabled = WorldFlags.GENERATE_SAP_GEODES.get();
         try {
-            // la géode ne se pose que contenu activé (coupé par défaut)
+            // la géode ne se pose que contenu activé (actif par défaut)
             WorldFlags.GENERATE_SAP_GEODES.set(true);
             h.assertTrue(geode.place(level, level.getChunkSource().getGenerator(), RandomSource.create(42L), origin),
                     "géode refusée");

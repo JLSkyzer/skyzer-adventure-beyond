@@ -113,7 +113,9 @@ public final class FusionGameTests {
     @GameTest(template = "empty3x3x3")
     public static void toutesLesRecettesDeDemoChargees(GameTestHelper h) {
         for (String name : RECIPES) {
-            ResourceLocation id = SkyzerBeyond.id("fusion/" + name);
+            // Cité active : les trois améliorations ultimes sont remplacées par leur version « city/ »
+            boolean fromCity = name.endsWith("_ultimate") && fr.eriniumgroup.skyzer.space.city.City.active();
+            ResourceLocation id = SkyzerBeyond.id((fromCity ? "city/" : "fusion/") + name);
             h.assertTrue(h.getLevel().getRecipeManager().byKey(id).orElse(null) instanceof FusionRecipe,
                     "recette absente : " + id);
         }

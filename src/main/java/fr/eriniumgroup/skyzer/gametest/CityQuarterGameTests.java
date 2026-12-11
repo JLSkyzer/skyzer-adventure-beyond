@@ -9,7 +9,6 @@ import fr.eriniumgroup.skyzer.space.city.quarter.Challenges;
 import fr.eriniumgroup.skyzer.space.city.quarter.Quarter;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterProgress;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterRewards;
-import fr.eriniumgroup.skyzer.world.WorldFlags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,8 +40,6 @@ public final class CityQuarterGameTests {
     public static void uneRecompenseParDelaiEtParJoueur(GameTestHelper h) {
         ServerPlayer a = visitor(h, "m17Quartier1");
         ServerPlayer b = visitor(h, "m17Quartier2");
-        WorldFlags.ENABLE_SPACE.set(true);
-        WorldFlags.ENABLE_CITY.set(true);
         long first;
         long again;
         boolean both;
@@ -60,8 +57,6 @@ public final class CityQuarterGameTests {
             saved = QuarterProgress.load(progress.save(new CompoundTag())).peek(a.getUUID()).everDone
                     .contains(Quarter.MARKET);
         } finally {
-            WorldFlags.ENABLE_CITY.set(false);
-            WorldFlags.ENABLE_SPACE.set(false);
             TestPlayers.leave(a);
             TestPlayers.leave(b);
         }
@@ -74,8 +69,6 @@ public final class CityQuarterGameTests {
     @GameTest(template = "empty3x3x3", batch = "m17Session")
     public static void reponseSansEcranOuvertIgnoree(GameTestHelper h) {
         ServerPlayer p = visitor(h, "m17Quartier3");
-        WorldFlags.ENABLE_SPACE.set(true);
-        WorldFlags.ENABLE_CITY.set(true);
         boolean done;
         try {
             JsonObject payload = new JsonObject();
@@ -83,8 +76,6 @@ public final class CityQuarterGameTests {
             Challenges.answer(p, payload);
             done = QuarterProgress.get(p.server).peek(p.getUUID()).everDone.contains(Quarter.MARKET);
         } finally {
-            WorldFlags.ENABLE_CITY.set(false);
-            WorldFlags.ENABLE_SPACE.set(false);
             TestPlayers.leave(p);
         }
         h.assertTrue(!done, "récompense sans écran ouvert");

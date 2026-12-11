@@ -12,7 +12,6 @@ import fr.eriniumgroup.skyzer.schem.SchemFile;
 import fr.eriniumgroup.skyzer.schem.SchemLibrary;
 import fr.eriniumgroup.skyzer.schem.SchemMarkers;
 import fr.eriniumgroup.skyzer.schem.SchemPlacer;
-import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianBoards;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianConfig;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianContent;
@@ -105,14 +104,12 @@ public final class GuardianGameTests {
 
     @GameTest(template = "empty3x3x3", batch = "m15Eveil", timeoutTicks = 200)
     public static void joueurReveilleLeGardien(GameTestHelper h) {
-        WorldFlags.AWAKEN_GUARDIANS.set(true);
         h.setBlock(CORE, GuardianContent.ARENA_CORE.get());
         ServerPlayer p = fighter(h, "m15Eveil");
         h.runAfterDelay(45, () -> {
             boolean awake = core(h).guardian() != null && state(h) == ArenaState.ACTIVE;
             remove(h);
             TestPlayers.leave(p);
-            WorldFlags.AWAKEN_GUARDIANS.set(false);
             h.assertTrue(awake, "Gardien non réveillé");
             h.succeed();
         });
@@ -121,7 +118,6 @@ public final class GuardianGameTests {
     @GameTest(template = "empty3x3x3", batch = "m15Sommeil", timeoutTicks = 400)
     public static void sansJoueurLeGardienDortPuisSeRetire(GameTestHelper h) {
         int reset = GuardianConfig.RESET_AFTER_EMPTY_TICKS.get();
-        WorldFlags.AWAKEN_GUARDIANS.set(true);
         GuardianConfig.RESET_AFTER_EMPTY_TICKS.set(100);
         h.setBlock(CORE, GuardianContent.ARENA_CORE.get());
         ServerPlayer p = fighter(h, "m15Sommeil");
@@ -133,7 +129,6 @@ public final class GuardianGameTests {
                 h.runAfterDelay(120, () -> {
                     boolean gone = core(h).guardian() == null && g.isRemoved() && state(h) == ArenaState.READY;
                     remove(h);
-                    WorldFlags.AWAKEN_GUARDIANS.set(false);
                     GuardianConfig.RESET_AFTER_EMPTY_TICKS.set(reset);
                     h.assertTrue(gone, "Gardien non retiré");
                     h.succeed();
@@ -145,7 +140,6 @@ public final class GuardianGameTests {
     @GameTest(template = "empty3x3x3", batch = "m15Victoire", timeoutTicks = 200)
     public static void victoireArmeLeDelaiEtRecompense(GameTestHelper h) {
         double chance = GuardianConfig.RELIC_CHANCE.get();
-        WorldFlags.AWAKEN_GUARDIANS.set(true);
         GuardianConfig.RELIC_CHANCE.set(1.0);
         h.setBlock(CORE, GuardianContent.ARENA_CORE.get());
         ServerPlayer p = fighter(h, "m15Victoire");
@@ -159,7 +153,6 @@ public final class GuardianGameTests {
             boolean recorded = ArenaRegistry.get(h.getLevel().getServer()).everDefeated(SkyzerOrder.SEVE);
             remove(h);
             TestPlayers.leave(p);
-            WorldFlags.AWAKEN_GUARDIANS.set(false);
             GuardianConfig.RELIC_CHANCE.set(chance);
             h.assertTrue(cooling, "arène sans délai de réarmement");
             h.assertTrue(heart && fragment, "butin incomplet : cœur " + heart + ", fragment " + fragment);
@@ -281,14 +274,12 @@ public final class GuardianGameTests {
         var server = h.getLevel().getServer();
         Difficulty difficulty = h.getLevel().getDifficulty();
         server.setDifficulty(Difficulty.PEACEFUL, true);
-        WorldFlags.AWAKEN_GUARDIANS.set(true);
         h.setBlock(CORE, GuardianContent.ARENA_CORE.get());
         ServerPlayer p = fighter(h, "m15Paisible");
         h.runAfterDelay(45, () -> {
             boolean asleep = core(h).guardian() == null;
             remove(h);
             TestPlayers.leave(p);
-            WorldFlags.AWAKEN_GUARDIANS.set(false);
             server.setDifficulty(difficulty, true);
             h.assertTrue(asleep, "Gardien réveillé en Paisible");
             h.succeed();

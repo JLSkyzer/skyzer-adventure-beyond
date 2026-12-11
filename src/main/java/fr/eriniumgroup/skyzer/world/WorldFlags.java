@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
  * Interrupteurs du contenu de monde ({@code config/skyzer_beyond-world.toml}). Configuration COMMON et non serveur :
  * les recettes conditionnelles la lisent pendant le chargement des datapacks, avant la configuration serveur.
  *
- * <p>Tout est coupé tant que Killian n'a pas validé les structures, les visuels (M13) et le jeu (M14).
+ * <p>Tout est actif par défaut (validé par Killian le 2026-12-11). Un fichier déjà écrit garde ses valeurs.
  */
 public final class WorldFlags {
 
@@ -30,24 +30,23 @@ public final class WorldFlags {
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
-        GENERATE_RUINS = b.comment("Génère les Ruines skyzéennes dans les chunks neufs (en attente de validation des structures et visuels).")
-                .define("ruins.generate", false);
-        GENERATE_SAP_GEODES = b.comment("Génère les géodes de Sève ; active aussi la Sève dans la recette de la Borne et la quête de la Sève.",
-                        "En attente de validation des visuels.")
-                .define("sapGeodes.generate", false);
-        AWAKEN_GUARDIANS = b.comment("Les cœurs d'arène réveillent les Gardiens (en attente de validation des visuels).")
-                .define("guardians.enabled", false);
-        ENABLE_FUSION = b.comment("Recettes d'établi du multiblock de Fusion (en attente de validation des visuels).")
-                .define("fusion.enabled", false);
-        ENABLE_FAUNA = b.comment("Faune, monture, compagnon et mini-boss : apparitions, recettes et collection de Codex (en attente de validation en jeu).",
+        GENERATE_RUINS = b.comment("Génère les Ruines skyzéennes dans les chunks neufs.")
+                .define("ruins.generate", true);
+        GENERATE_SAP_GEODES = b.comment("Génère les géodes de Sève ; active aussi la Sève dans la recette de la Borne et la quête de la Sève.")
+                .define("sapGeodes.generate", true);
+        AWAKEN_GUARDIANS = b.comment("Les cœurs d'arène réveillent les Gardiens.")
+                .define("guardians.enabled", true);
+        ENABLE_FUSION = b.comment("Recettes d'établi du multiblock de Fusion.")
+                .define("fusion.enabled", true);
+        ENABLE_FAUNA = b.comment("Faune, monture, compagnon et mini-boss : apparitions, recettes et collection de Codex.",
                         "Redémarrage nécessaire pour les apparitions naturelles.")
-                .define("fauna.enabled", false);
+                .define("fauna.enabled", true);
         ENABLE_SPACE = b.comment("Espace (M16) : onglet Équipement spatial, combinaisons lues hors de l'armure, recettes, système Skyzer,",
-                        "faune lunaire et météores (en attente de validation des visuels et du jeu). Redémarrage nécessaire.")
-                .define("space.enabled", false);
-        ENABLE_CITY = b.comment("Cité Figée (M17) : quartiers, ponts, défis, boss final, Contrats, mobs, tempête et Résonance",
-                        "(en attente de validation des visuels, des structures et du jeu). Demande aussi space.enabled.")
-                .define("city.enabled", false);
+                        "faune lunaire et météores. Redémarrage nécessaire.")
+                .define("space.enabled", true);
+        ENABLE_CITY = b.comment("Cité Figée (M17) : quartiers, ponts, défis, boss final, Contrats, mobs, tempête et Résonance.",
+                        "Demande aussi space.enabled.")
+                .define("city.enabled", true);
         SPEC = b.build();
     }
 

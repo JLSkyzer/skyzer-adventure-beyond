@@ -27,9 +27,16 @@ public final class FaunaGameTests {
     private FaunaGameTests() {}
 
     @GameTest(template = "empty3x3x3", batch = "m14Interrupteur")
-    public static void coupeeParDefautAucuneApparition(GameTestHelper h) {
-        h.assertTrue(!WorldFlags.ENABLE_FAUNA.get(), "la faune doit être coupée par défaut");
-        h.assertTrue(!FaunaSetup.allowed("sap_grazer", h.getLevel().getRandom()), "apparition permise à interrupteur coupé");
+    public static void activeParDefautCoupeeAucuneApparition(GameTestHelper h) {
+        h.assertTrue(WorldFlags.ENABLE_FAUNA.get(), "la faune doit être active par défaut");
+        boolean allowed;
+        WorldFlags.ENABLE_FAUNA.set(false);
+        try {
+            allowed = FaunaSetup.allowed("sap_grazer", h.getLevel().getRandom());
+        } finally {
+            WorldFlags.ENABLE_FAUNA.set(true);
+        }
+        h.assertTrue(!allowed, "apparition permise à interrupteur coupé");
         h.succeed();
     }
 

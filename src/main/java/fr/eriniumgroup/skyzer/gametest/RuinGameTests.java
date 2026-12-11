@@ -200,12 +200,13 @@ public final class RuinGameTests {
     }
 
     @GameTest(template = "empty3x3x3")
-    public static void borneAuVerreTantQueLesGeodesSontCoupees(GameTestHelper h) {
-        h.assertTrue(!WorldFlags.enabled(WorldFlags.SAP_GEODES), "géodes activées par défaut");
-        h.assertTrue(!WorldFlags.enabled(WorldFlags.RUINS), "ruines activées par défaut");
+    public static void borneALaSeveParDefaut(GameTestHelper h) {
+        h.assertTrue(WorldFlags.enabled(WorldFlags.SAP_GEODES), "géodes coupées par défaut");
+        h.assertTrue(WorldFlags.enabled(WorldFlags.RUINS), "ruines coupées par défaut");
         var recipe = h.getLevel().getRecipeManager().byKey(SkyzerBeyond.id("borne")).orElse(null);
         h.assertTrue(recipe != null, "Borne sans recette");
-        h.assertTrue(recipe.getIngredients().get(1).test(new ItemStack(Items.GLASS_PANE)), "la vitre n'est plus acceptée");
+        h.assertTrue(recipe.getIngredients().stream()
+                .anyMatch(i -> i.test(new ItemStack(SkyzerMaterials.SAP_CRYSTAL.get()))), "la Sève n'entre pas dans la Borne");
         h.succeed();
     }
 
@@ -226,7 +227,6 @@ public final class RuinGameTests {
         RuinRumorSource source = new RuinRumorSource((l, b) -> search.get());
         RuinTracker tracker = RuinTracker.get(level.getServer());
         RuinLocator.Found first = null;
-        WorldFlags.GENERATE_RUINS.set(true);
         try {
             first = search.get().orElse(null);
             h.assertTrue(first != null, "aucune Ruine candidate");
@@ -238,7 +238,6 @@ public final class RuinGameTests {
             RuinLocator.Found next = search.get().orElse(null);
             h.assertTrue(next != null && !next.key().equals(first.key()), "Ruine explorée encore proposée");
         } finally {
-            WorldFlags.GENERATE_RUINS.set(false);
             if (first != null) {
                 tracker.reset(first.key());
             }
@@ -267,17 +266,19 @@ public final class RuinGameTests {
         ServerLevel level = h.getLevel();
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
                 .get(SkyzerBeyond.id("ruins/seve/small"));
-        h.assertTrue(!generate(level, structure, new ChunkPos(400, 400)).isValid(), "générée alors qu'elle est coupée");
-        WorldFlags.GENERATE_RUINS.set(true);
+        boolean generatedWhenOff;
+        WorldFlags.GENERATE_RUINS.set(false);
         try {
-            boolean valid = false;
-            for (int i = 0; i < 40 && !valid; i++) {
-                valid = generate(level, structure, new ChunkPos(400 + i * 17, 400 - i * 13)).isValid();
-            }
-            h.assertTrue(valid, "aucun point de génération");
+            generatedWhenOff = generate(level, structure, new ChunkPos(400, 400)).isValid();
         } finally {
-            WorldFlags.GENERATE_RUINS.set(false);
+            WorldFlags.GENERATE_RUINS.set(true);
         }
+        h.assertTrue(!generatedWhenOff, "générée alors qu'elle est coupée");
+        boolean valid = false;
+        for (int i = 0; i < 40 && !valid; i++) {
+            valid = generate(level, structure, new ChunkPos(400 + i * 17, 400 - i * 13)).isValid();
+        }
+        h.assertTrue(valid, "aucun point de génération");
         h.succeed();
     }
 

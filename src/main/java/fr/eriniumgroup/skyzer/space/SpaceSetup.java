@@ -21,7 +21,7 @@ import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
-/** Branchement de l'espace (M16). Coupé par défaut ({@code space.enabled} de {@code skyzer_beyond-world.toml}). */
+/** Branchement de l'espace (M16). Actif par défaut ({@code space.enabled} de {@code skyzer_beyond-world.toml}). */
 public final class SpaceSetup {
 
     private SpaceSetup() {}

@@ -1,6 +1,6 @@
 # Cité Figée (M17) : modèles, textures et structures proposés
 
-Statut : **validé par Killian le 2026-12-10** (sept planches) et intégré dans `src`. La Cité reste coupée par
+Statut : **validé par Killian le 2026-12-10** (sept planches) et intégré dans `src`. La Cité reste active par
 défaut (`city.enabled`, qui demande aussi `space.enabled`). Rien n'a été essayé en jeu.
 Tout est généré par code : aucune image de Minecraft, d'un mod ou de l'ancien pack n'est lue.
 

@@ -25,12 +25,18 @@ public final class SpaceEquipmentGameTests {
     private SpaceEquipmentGameTests() {}
 
     @GameTest(template = "empty3x3x3", batch = "m16Interrupteur")
-    public static void coupeParDefautLeMenuNeSouvrePas(GameTestHelper h) {
-        h.assertTrue(!WorldFlags.ENABLE_SPACE.get(), "l'espace doit être coupé par défaut");
+    public static void actifParDefautCoupeLeMenuNeSouvrePas(GameTestHelper h) {
+        h.assertTrue(WorldFlags.ENABLE_SPACE.get(), "l'espace doit être actif par défaut");
         ServerPlayer p = TestPlayers.join(h, "m16Ferme");
-        SpaceEquipmentMenu.open(p);
-        boolean opened = p.containerMenu instanceof SpaceEquipmentMenu;
-        TestPlayers.leave(p);
+        boolean opened;
+        WorldFlags.ENABLE_SPACE.set(false);
+        try {
+            SpaceEquipmentMenu.open(p);
+            opened = p.containerMenu instanceof SpaceEquipmentMenu;
+        } finally {
+            WorldFlags.ENABLE_SPACE.set(true);
+            TestPlayers.leave(p);
+        }
         h.assertTrue(!opened, "menu ouvert à interrupteur coupé");
         h.succeed();
     }

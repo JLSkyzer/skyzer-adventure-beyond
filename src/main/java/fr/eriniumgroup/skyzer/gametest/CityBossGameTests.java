@@ -5,7 +5,6 @@ import fr.eriniumgroup.skyzer.space.city.CityContent;
 import fr.eriniumgroup.skyzer.space.city.boss.FinalBoss;
 import fr.eriniumgroup.skyzer.space.city.boss.RuptureAltarBlockEntity;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterProgress;
-import fr.eriniumgroup.skyzer.world.WorldFlags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -54,15 +53,11 @@ public final class CityBossGameTests {
         p.setGameMode(GameType.SURVIVAL);
         BlockPos abs = h.absolutePos(at);
         p.teleportTo(abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 0.5);
-        WorldFlags.ENABLE_SPACE.set(true);
-        WorldFlags.ENABLE_CITY.set(true);
         boolean summoned;
         try {
             RuptureAltarBlockEntity altar = (RuptureAltarBlockEntity) h.getBlockEntity(at);
             summoned = altar.summon(p);
         } finally {
-            WorldFlags.ENABLE_CITY.set(false);
-            WorldFlags.ENABLE_SPACE.set(false);
             h.setBlock(at, Blocks.AIR);
             TestPlayers.leave(p);
         }

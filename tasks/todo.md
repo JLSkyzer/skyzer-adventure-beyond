@@ -48,7 +48,7 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 17. M15 Gardiens, Fusion, reliques (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : difficulté réelle des combats.
 - [ ] 18. M14 Faune, montures, mini-boss : code, visuels validés, GameTests verts (535/535, 2026-12-10), rien vu en jeu, coupé (fauna.enabled).
 - [ ] 19. M16 Espace : code, visuels validés, 4 structures, GameTests verts (535/535), rien vu en jeu, coupé (space.enabled).
-- [ ] 20. M17 Cité Figée : code, visuels validés et intégrés, GameTests verts (535/535), rien vu en jeu, coupé (city.enabled).
+- [x] 20. M17 Cité Figée : **vu en jeu** (film lot9, 2026-12-11, 135/135 étapes, `videos/lot9.mp4`, images relues). Coupé (city.enabled). Reste : activation à décider par Killian ; à juger par lui : la raie du vide peut pousser un joueur hors d'un pont large de 3 blocs.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-10)

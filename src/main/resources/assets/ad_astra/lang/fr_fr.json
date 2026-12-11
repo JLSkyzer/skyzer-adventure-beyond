@@ -1,0 +1,21 @@
+{
+  "solar_system.ad_astra.solar_system": "Système solaire",
+  "text.ad_astra.text.catalog": "Catalogue",
+  "text.ad_astra.text.land": "Atterrir",
+  "text.ad_astra.text.space_station": "Stations",
+  "text.ad_astra.text.space_station_name": "Station %s",
+  "text.ad_astra.text.construct_space_station": "Construire",
+  "text.ad_astra.text.confirm": "Confirmer",
+  "text.ad_astra.space_station.already_exists": "Une station spatiale existe déjà à cet endroit !",
+  "message.ad_astra.lander.onboard": "Maintenez %1$s pour freiner",
+  "message.ad_astra.hold_to_dismount": "Maintenez Maj pendant %.1f s pour descendre",
+  "message.ad_astra.invalid_launching_dimension": "Impossible de décoller depuis cette dimension !",
+  "message.ad_astra.not_enough_fuel": "Pas assez de carburant !",
+  "message.ad_astra.suit_flight_disabled": "Vol de la combinaison désactivé",
+  "message.ad_astra.suit_flight_enabled": "Vol de la combinaison activé",
+  "tooltip.ad_astra.land": "Atterrir sur %s en [%s, %s]",
+  "tooltip.ad_astra.space_station_land": "Atterrir sur la station de %s en [%s, %s]",
+  "tooltip.ad_astra.space_station_owner": "Propriétaire : %s",
+  "tooltip.ad_astra.construction_cost": "Coût de construction :",
+  "tooltip.ad_astra.construct_space_station_at": "Construire une station sur %s en [%s, %s]"
+}

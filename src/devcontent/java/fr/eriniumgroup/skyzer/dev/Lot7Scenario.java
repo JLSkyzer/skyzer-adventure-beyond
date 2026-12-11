@@ -71,10 +71,8 @@ final class Lot7Scenario implements FilmScenario {
 
     private static void taverne(List<FilmStep> s) {
         mode(s, "Caméra libre", "spectator");
-        serveur(s, "Le spawn, posé par le mod dans le vrai relief", "l7_spawn", 300);
-        chunks(s, "Le spawn, posé par le mod dans le vrai relief", 3500);
-        serveur(s, "Le spawn, de l'autre côté", "l7_spawnh", 300);
-        chunks(s, "Le spawn, de l'autre côté", 3500);
+        planCharge(s, "Le spawn, posé par le mod dans le vrai relief", "l7_spawn", 3500);
+        planCharge(s, "Le spawn, de l'autre côté", "l7_spawnh", 3500);
         mode(s, "En survie", "survival");
         serveur(s, "Dans la Taverne des Éveillés", "l7_taverne", 1000);
         souple(s, "La musique de la taverne démarre", mc -> {}, mc -> !FilmSounds.flux.isEmpty(), 15_000, 4000,
@@ -94,8 +92,7 @@ final class Lot7Scenario implements FilmScenario {
         vue(s, "Vers la scène de la faune", p.getX() + 17.5, p.getY() + 6, p.getZ() + 18,
                 new Vec3(p.getX() + 17.5, p.getY(), p.getZ()), 500);
         serveur(s, "Plateau posé en l'air pour voir la faune sur fond de ciel", "l7_scene", 500);
-        serveur(s, "Les huit créatures de M14", "l7_portraits", 500);
-        chunks(s, "Les huit créatures de M14", 3500);
+        planCharge(s, "Les huit créatures de M14", "l7_portraits", 3500);
         for (int i = 0; i < Lot7Plan.CREATURES.size(); i++) {
             double x = p.getX() + 5 * i + 0.5, z = p.getZ() + 0.5;
             boolean grand = Lot7Plan.CREATURES.get(i).equals("sky_glider")
@@ -367,19 +364,15 @@ final class Lot7Scenario implements FilmScenario {
                 mc -> mc.player.getAbilities().setFlyingSpeed(0), 800);
         for (int i = 0; i < Lot7Plan.RUINES.size(); i++) {
             String nom = "En vrai relief : " + Lot7Plan.NOMS_RUINES.get(i);
-            serveur(s, nom, "l7_ruine" + i, 300);
-            chunks(s, nom, 3000);
-            serveur(s, nom + " (de près)", "l7_ruine_autre" + i, 300);
-            chunks(s, nom + " (de près)", 2500);
+            planCharge(s, nom, "l7_ruine" + i, 3000);
+            planCharge(s, nom + " (de près)", "l7_ruine_autre" + i, 2500);
         }
-        serveur(s, "Une géode de Sève née avec le terrain (coupée en deux pour le film)", "l7_geode", 300);
-        chunks(s, "Une géode de Sève née avec le terrain (coupée en deux pour le film)", 5000);
+        planCharge(s, "Une géode de Sève née avec le terrain (coupée en deux pour le film)", "l7_geode", 5000);
     }
 
     private static void sauvages(List<FilmStep> s) {
         for (int i = 0; i < 3; i++) {
-            serveur(s, "Créatures apparues seules avec le terrain", "l7_sauvage" + i, 300);
-            chunks(s, "Créatures apparues seules avec le terrain", 3000);
+            planCharge(s, "Créatures apparues seules avec le terrain", "l7_sauvage" + i, 3000);
         }
     }
 }

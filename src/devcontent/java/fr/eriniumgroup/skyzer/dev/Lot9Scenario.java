@@ -173,19 +173,29 @@ final class Lot9Scenario implements FilmScenario {
         mode(s, "En survie", "survival");
         faire(s, "Au bout du Palais, côté Marché", mc -> {}, 2200);
         serveur(s, "Fusionite raffinée en main", "l9_pont", 500);
+        // dès maintenant : une raie peut aussi pousser le joueur devant la borne, avant le clic
+        serveur(s, "Fusionite raffinée en main", "l9_appuis", 200);
         souple(s, "La borne d'ancrage du pont, éteint", mc -> mc.player.getInventory().selected = 0,
                 mc -> chercher(mc, S + "light_bridge_anchor", 0, -64, 5), 15_000, 300, mc -> trouve.toShortString());
         faire(s, "La borne d'ancrage du pont, éteint", mc -> {
             tpLook(mc, trouve.getX() + 0.5, trouve.getY() + 1, trouve.getZ() + 2.8, 180, 30);
         }, 3000);
-        souple(s, "Clic droit avec la Fusionite : le pont de lumière s'allume", mc -> useBlock(mc, trouve),
-                mc -> mc.level.getBlockState(trouve).getOptionalValue(LightBridgeAnchorBlock.LIT).orElse(false), 6000,
-                3500);
+        souple(s, "Clic droit avec la Fusionite : le pont de lumière s'allume", mc -> dernierEssai = 0, mc -> {
+            if (mc.level.getBlockState(trouve).getOptionalValue(LightBridgeAnchorBlock.LIT).orElse(false)) {
+                return true;
+            }
+            // un clic perdu (joueur déplacé, hors de portée) est refait : sans pont, la traversée tombe dans le vide
+            if (System.currentTimeMillis() - dernierEssai > 1500) {
+                dernierEssai = System.currentTimeMillis();
+                tpLook(mc, trouve.getX() + 0.5, trouve.getY() + 1, trouve.getZ() + 2.8, 180, 30);
+                useBlock(mc, trouve);
+            }
+            return false;
+        }, 12_000, 3500);
         faire(s, "Le pont allumé", mc -> {
             mc.player.setXRot(8);
             mc.player.setYRot(180);
         }, 2500);
-        serveur(s, "Traversée à pied", "l9_appuis", 200);
         faire(s, "Traversée à pied", mc -> {
             tpLook(mc, 0.5, trouve.getY() + 1, trouve.getZ() - 0.5, 180, 12);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

@@ -44,15 +44,15 @@ Les mentions « GameTests jamais lancés » des sections plus bas sont anciennes
 - [x] 13. M10 Écrans hors jeu (film lot5). Reste : écran de chargement de démarrage en vrai, mesures, Tâche 16 (accord de Killian).
 - [x] 14. M11 Vigie (film lot4). Reste : AE2 en jeu, sans AE2, mesures.
 - [x] 15. M12 Journal des actions (film lot3). Reste : coffre pillé à deux clients, arrêt brutal puis relecture.
-- [x] 16. M13 Ressources, Ruines, Sentinelles (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : génération en vrai relief.
-- [x] 17. M15 Gardiens, Fusion, reliques (film lot6, 518 GameTests verts). Coupé : activation à décider par Killian. Reste : difficulté réelle des combats.
-- [ ] 18. M14 Faune, montures, mini-boss : code, visuels validés, GameTests verts (535/535, 2026-12-10), rien vu en jeu, coupé (fauna.enabled).
+- [x] 16. M13 Ressources, Ruines, Sentinelles (film lot6, 518 GameTests verts). Génération en vrai relief **vue en jeu** (film lot7, 2026-12-11 : 9 Ruines et une géode). Coupé : activation à décider par Killian. À juger : le grand complexe de l'Engrenage filmé est en grande partie sous la colline.
+- [x] 17. M15 Gardiens, Fusion, reliques (film lot6, 518 GameTests verts ; Ruines des Étoiles vues en vrai relief, film lot7). Coupé : activation à décider par Killian. Reste : difficulté réelle des combats.
+- [x] 18. M14 Faune, montures, mini-boss : **vu en jeu** (film lot7, 2026-12-11, 196/196 étapes, `videos/lot7.mp4`, images relues). Coupé (fauna.enabled). Reste : activation à décider par Killian ; difficulté réelle des mini-boss.
 - [x] 19. M16 Espace : **vu en jeu** (film lot8, 2026-12-11, 125/125 étapes, `videos/lot8.mp4`, images relues ; textes d'Ad Astra en français, Fusionite au fond du cratère). Coupé (space.enabled). Reste : activation à décider par Killian.
 - [x] 20. M17 Cité Figée : **vu en jeu** (film lot9, 2026-12-11, 135/135 étapes, `videos/lot9.mp4`, images relues). Coupé (city.enabled). Reste : activation à décider par Killian ; à juger par lui : la raie du vide peut pousser un joueur hors d'un pont large de 3 blocs.
 - [x] Après M8 : M6 Tâche 15 et M12bis Tâche 28 codées. Reste `/skz spawn regenerate` ou monde neuf.
 
 ## Décisions de Killian (2026-12-10)
-- Musique de la taverne : les 7 morceaux CC0 proposés sont retenus. **Intégrés**, jamais entendus en jeu.
+- Musique de la taverne : les 7 morceaux CC0 proposés sont retenus. **Intégrés** ; le démarrage en jeu est confirmé au journal client (film lot7), personne ne l'a encore écoutée.
 - Activation des jalons M13 à M17 : il décidera quand ils seront annoncés prêts.
 - Visuels et structures de M14, M16, M17 : **s'arrêter à chaque planche**, rien intégré avant son accord (la logique sans visuel peut avancer).
 - M13 et M15 restent coupés par défaut ; il décide de les activer après la vidéo.

@@ -53,8 +53,14 @@ public final class FilmRunner {
     private static String valeurs = "";
     private static boolean dansEtape;
     private static long debutFin;
+    private static boolean coupe;
 
     private FilmRunner() {}
+
+    /** Suspend la capture (le temps qu'un terrain se charge) : le film passe directement au plan prêt. */
+    static void couper(boolean on) {
+        coupe = on;
+    }
 
     @SubscribeEvent
     public static void onRender(TickEvent.RenderTickEvent e) {
@@ -74,7 +80,7 @@ public final class FilmRunner {
                     dansEtape = false;
                 }
             }
-        } else if (capture != null && phase != Phase.TITRE && !fermeture) {
+        } else if (capture != null && phase != Phase.TITRE && !fermeture && (!coupe || phase == Phase.FIN)) {
             capture.capturer(mc, legende, valeurs);
         }
     }

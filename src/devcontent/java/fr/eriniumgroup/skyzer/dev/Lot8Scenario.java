@@ -350,16 +350,11 @@ final class Lot8Scenario implements FilmScenario {
         serveur(s, "Retour du jour", "l8_jour", 800);
 
         mode(s, "Caméra libre", "spectator");
-        serveur(s, "Le relief de la Lune : cratères", "l8_relief", 300);
-        chunks(s, "Le relief de la Lune : cratères", 4000);
-        serveur(s, "Un avant-poste skyzéen né avec le terrain", "l8_avantposte", 300);
-        chunks(s, "Un avant-poste skyzéen né avec le terrain", 3500);
-        serveur(s, "L'avant-poste, de près", "l8_autre", 300);
-        chunks(s, "L'avant-poste, de près", 3500);
-        serveur(s, "Une épave de Messager", "l8_epave", 300);
-        chunks(s, "Une épave de Messager", 3500);
-        serveur(s, "L'épave, de près", "l8_autre", 300);
-        chunks(s, "L'épave, de près", 3500);
+        planCharge(s, "Le relief de la Lune : cratères", "l8_relief", 4000);
+        planCharge(s, "Un avant-poste skyzéen né avec le terrain", "l8_avantposte", 3500);
+        planCharge(s, "L'avant-poste, de près", "l8_autre", 3500);
+        planCharge(s, "Une épave de Messager", "l8_epave", 3500);
+        planCharge(s, "L'épave, de près", "l8_autre", 3500);
 
         mode(s, "En survie", "survival");
         serveur(s, "Au sol", "l8_meteores", 1500);
@@ -374,7 +369,6 @@ final class Lot8Scenario implements FilmScenario {
             }, 4500);
         }
         mode(s, "Caméra libre", "spectator");
-        serveur(s, "Un cratère d'impact et sa Fusionite", "l8_cratere", 300);
-        chunks(s, "Un cratère d'impact et sa Fusionite", 5000);
+        planCharge(s, "Un cratère d'impact et sa Fusionite", "l8_cratere", 5000);
     }
 }

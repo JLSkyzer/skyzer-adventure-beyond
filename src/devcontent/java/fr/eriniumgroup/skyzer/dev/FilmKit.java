@@ -111,9 +111,20 @@ final class FilmKit {
                 stable[1] = now;
             }
             boolean ici = mc.level.getChunkSource().hasChunk(mc.player.getBlockX() >> 4, mc.player.getBlockZ() >> 4);
-            return now - debut[0] > 25_000 || now - debut[0] > 3000 && now - stable[1] > 2000 && ici
+            boolean pret = now - debut[0] > 25_000 || now - debut[0] > 3000 && now - stable[1] > 2000 && ici
                     && mc.levelRenderer.hasRenderedAllChunks();
+            if (pret) {
+                FilmRunner.couper(false);
+            }
+            return pret;
         }).hold(holdMs));
+    }
+
+    /** Plan fixe posé par le serveur : rien n'est filmé entre le saut de la caméra et le terrain dessiné. */
+    static void planCharge(List<FilmStep> s, String legende, String etape, int holdMs) {
+        s.add(etape(legende, mc -> FilmRunner.couper(true)).hold(0));
+        serveur(s, legende, etape, 300);
+        chunks(s, legende, holdMs);
     }
 
     static String id(Entity e) {

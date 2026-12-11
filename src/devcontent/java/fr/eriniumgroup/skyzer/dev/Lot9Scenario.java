@@ -86,8 +86,7 @@ final class Lot9Scenario implements FilmScenario {
     }
 
     private static void plan(List<FilmStep> s, String legende, String etape, int holdMs) {
-        serveur(s, legende, etape, 300);
-        chunks(s, legende, holdMs);
+        planCharge(s, legende, etape, holdMs);
     }
 
     private static void tour(List<FilmStep> s) {

@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.fml.ModList;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -54,11 +55,16 @@ public final class SchemGameTests {
                 return;
             }
             BlockState repli = f.resolvedPalette().state(waystone);
-            if (!repli.is(Blocks.STONE)) {
+            // Waystones fait partie du pack : le même fichier doit alors y poser le vrai bloc
+            if (ModList.get().isLoaded("waystones")) {
+                if (repli.is(Blocks.STONE) || MissingBlocks.shared().seen().contains("waystones:waystone")) {
+                    h.fail("Waystones présent mais bloc non résolu : " + repli);
+                    return;
+                }
+            } else if (!repli.is(Blocks.STONE)) {
                 h.fail("bloc absent : " + repli + " au lieu du bloc de repli minecraft:stone");
                 return;
-            }
-            if (!MissingBlocks.shared().seen().contains("waystones:waystone")) {
+            } else if (!MissingBlocks.shared().seen().contains("waystones:waystone")) {
                 h.fail("avertissement non enregistré : " + MissingBlocks.shared().seen());
                 return;
             }

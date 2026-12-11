@@ -409,8 +409,8 @@ Outils : `tools/pack/` (serveur et client sur une copie du pack), `/skzpacktests
 Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joueurs) et 8 Go.
 - 536 GameTests passent la mémoire une fois les files de paquets des faux joueurs vidées (sinon `Java heap space`).
 - Corrigé : DimThread arrêtait le serveur (`DimThreadCompat`) ; `knowledge_book` pouvait être réclamé par les Contrats.
-- Restent en échec avec le pack, à cause du pack ou de l'essai : bloc de test absent en production (8, `TEST_PROTECTED`),
-  waystones présent (`paletteAvecModAbsent`), butin ajouté aux Gardiens par d'autres mods (2), dégâts modifiés (2),
+- Restent en échec avec le pack, à cause du pack ou de l'essai : bloc de test absent en production (8, `TEST_PROTECTED`), 
+  butin ajouté aux Gardiens par d'autres mods (2), dégâts modifiés (2),
   table d'enchantement qui garde le lapis (1).
 - À éclaircir : prix de rachat quelques centimes sous le catalogue (3), `tavernAchatAtomique`, `repriseNeRedonneQueLeSurplus`.
 - Reste : monde normal (le spawn n'a pas trouvé de relief correct à 60000/60000), vrai client, mesure spark.

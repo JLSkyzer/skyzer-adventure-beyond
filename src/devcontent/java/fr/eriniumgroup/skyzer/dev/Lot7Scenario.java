@@ -89,8 +89,11 @@ final class Lot7Scenario implements FilmScenario {
     private static void faune(List<FilmStep> s) {
         mode(s, "Caméra libre", "spectator");
         BlockPos p = Lot7Plan.PORTRAITS;
+        // la zone se génère avant la pose du plateau : générée d'un coup par le serveur, elle le figeait plus de 30 s
+        faire(s, "Vers la scène de la faune", mc -> FilmRunner.couper(true), 0);
         vue(s, "Vers la scène de la faune", p.getX() + 17.5, p.getY() + 6, p.getZ() + 18,
                 new Vec3(p.getX() + 17.5, p.getY(), p.getZ()), 500);
+        chunks(s, "Vers la scène de la faune", 500);
         serveur(s, "Plateau posé en l'air pour voir la faune sur fond de ciel", "l7_scene", 500);
         planCharge(s, "Les huit créatures de M14", "l7_portraits", 3500);
         for (int i = 0; i < Lot7Plan.CREATURES.size(); i++) {

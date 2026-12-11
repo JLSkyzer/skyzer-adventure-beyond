@@ -187,8 +187,12 @@ final class Lot9Scenario implements FilmScenario {
             // un clic perdu (joueur déplacé, hors de portée) est refait : sans pont, la traversée tombe dans le vide
             if (System.currentTimeMillis() - dernierEssai > 1500) {
                 dernierEssai = System.currentTimeMillis();
-                tpLook(mc, trouve.getX() + 0.5, trouve.getY() + 1, trouve.getZ() + 2.8, 180, 30);
-                useBlock(mc, trouve);
+                // jamais téléportation et clic ensemble : le serveur ignore le clic tant que le déplacement n'est pas confirmé
+                if (mc.player.distanceToSqr(trouve.getX() + 0.5, trouve.getY() + 1, trouve.getZ() + 2.8) > 1) {
+                    tpLook(mc, trouve.getX() + 0.5, trouve.getY() + 1, trouve.getZ() + 2.8, 180, 30);
+                } else {
+                    useBlock(mc, trouve);
+                }
             }
             return false;
         }, 12_000, 3500);

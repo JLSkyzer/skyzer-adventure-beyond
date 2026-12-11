@@ -237,4 +237,21 @@ public final class SceauGameTests {
         }
         h.succeed();
     }
+
+    /** Vu sur le pack le 11/12 : « délai dépassé », puis le joueur entrait quand même avant d'être coupé. */
+    @GameTest(template = "empty3x3x3")
+    public static void refusPourDelaiNeTerminePasLaConnexion(GameTestHelper h) {
+        SceauState st = fresh();
+        var connexion = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connexion);
+        long maintenant = System.currentTimeMillis();
+        var decision = SceauGate.decide("Intrus", "1.2.3.4", maintenant, Optional.empty(), 0, false,
+                st.ipGuard().status("1.2.3.4"), false, fr.eriniumgroup.skyzer.sceau.SceauConfig.rules());
+        var negociation = new java.util.concurrent.CompletableFuture<Void>();
+        var attentes = fr.eriniumgroup.skyzer.sceau.login.PendingLogins.get();
+        attentes.start(connexion, new com.mojang.authlib.GameProfile(null, "Intrus"), decision, negociation);
+        attentes.tick(maintenant + 3_600_000);
+        h.assertTrue(!negociation.isDone(), "un refus ne doit pas laisser la connexion se terminer");
+        h.succeed();
+    }
 }

@@ -59,7 +59,8 @@ public final class NegotiationListener {
             }
             default -> {
                 LoginRefusal.refuse(c, reasonFor(d));
-                e.enqueueWork(CompletableFuture.<Void>completedFuture(null));
+                // Jamais complétée : terminer la négociation ferait entrer le joueur avant la coupure.
+                e.enqueueWork(new CompletableFuture<Void>());
             }
         }
     }

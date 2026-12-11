@@ -108,7 +108,6 @@ public final class PendingLogins {
             LOG.info("Sceau : {} trop d'échecs depuis {}", s.profile.getName(), s.ip);
             pending.remove(c);
             LoginRefusal.refuse(c, Texts.tr("sceau.kick.too_many_attempts"));
-            s.done.complete(null);
         } else {
             s.attemptsLeft = Math.max(0, s.attemptsLeft - 1);
             LOG.info("Sceau : {} mot de passe refusé depuis {}", s.profile.getName(), s.ip);
@@ -129,7 +128,6 @@ public final class PendingLogins {
         if (again.outcome() != SceauGate.Outcome.ASK_REGISTER) {
             pending.remove(c);
             LoginRefusal.refuse(c, NegotiationListener.reasonFor(again));
-            s.done.complete(null);
             return;
         }
         Credentials cr = new Credentials(s.salt, s.iterations, m.storedKey, m.serverKey);
@@ -160,12 +158,10 @@ public final class PendingLogins {
         for (Pending s : new ArrayList<>(pending.values())) {
             if (!s.c.isConnected()) {
                 pending.remove(s.c);
-                s.done.complete(null);
             } else if (now > s.deadline) {
                 LOG.info("Sceau : {} délai dépassé depuis {}", s.profile.getName(), s.ip);
                 pending.remove(s.c);
                 LoginRefusal.refuse(s.c, Texts.tr("sceau.kick.timeout"));
-                s.done.complete(null);
             } else if (!s.challengeSent) {
                 if (SceauLoginNet.channel().isRemotePresent(s.c)) {
                     challenge(s, "");

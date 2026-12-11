@@ -413,4 +413,13 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
   butin ajouté aux Gardiens par d'autres mods (2), dégâts modifiés (2),
   table d'enchantement qui garde le lapis (1).
 - À éclaircir : prix de rachat quelques centimes sous le catalogue (3), `tavernAchatAtomique`, `repriseNeRedonneQueLeSurplus`.
-- Reste : monde normal (le spawn n'a pas trouvé de relief correct à 60000/60000), vrai client, mesure spark.
+- Monde normal + vrai client + spark (essai du 11/12, 18:14, serveur dédié du pack, un joueur) : le spawn se pose en (-112, -480)
+  après une recherche de 11 s (« aucun emplacement valable dans 512 blocs », relief retenu) et s'affiche correctement.
+  Spark (moteur Java intégré, 60 s, échantillon 4 ms, un joueur immobile au spawn) : notre mod = 164 ms sur 60 000 ms du fil serveur (0,27 %) ;
+  TPS 20, tick médian 10 ms avec un joueur (0,8 ms sans), le reste vient des autres mods et du monde.
+- Défauts trouvés par ce vrai client et corrigés : (1) mixin de délai de connexion exigé, en conflit avec Connectivity : plus aucune connexion ;
+  (2) un refus du Sceau laissait le joueur entrer ; (3) page MCEF couchée sur le côté avec les mods de rendu du pack.
+- Défauts du PACK (pas du mod, non corrigés dans le pack réel) : `arphex:warp_wayfinder` casse l'envoi des recettes à cause d'AllTheLeaks
+  (`ingredientDedupe`) : personne ne peut rejoindre un serveur dédié ; script KubeJS `ae_infinity_booster_rebind.js` empêche le démarrage serveur ;
+  `webdisplays` exige le même mod côté serveur.
+- Reste : 5 échecs inexpliqués sur le pack (argent), `paletteAvecModAbsent` à rejouer, deux connexions sur huit restées muettes (le client ne reçoit rien du serveur, 90 s) ; non expliqué.

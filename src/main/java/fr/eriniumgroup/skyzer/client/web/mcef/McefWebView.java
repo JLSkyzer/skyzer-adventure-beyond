@@ -106,15 +106,18 @@ public final class McefWebView implements WebView {
         // Chromium peint en alpha prémultiplié : coins transparents sans liseré sombre.
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.setShaderTexture(0, browser.getRenderer().getTextureID());
         Tesselator t = Tesselator.getInstance();
         BufferBuilder b = t.getBuilder();
-        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        b.vertex(m, x, y + h, 0).uv(0f, 1f).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x + w, y + h, 0).uv(1f, 1f).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x + w, y, 0).uv(1f, 0f).color(255, 255, 255, 255).endVertex();
-        b.vertex(m, x, y, 0).uv(0f, 0f).color(255, 255, 255, 255).endVertex();
+        // Même format et même ordre des sommets que GuiGraphics.blit : avec les mods de rendu du pack, un autre
+        // ordre (départ en bas à gauche) affichait la page couchée sur le côté, champs et clics décalés.
+        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        b.vertex(m, x, y, 0).uv(0f, 0f).endVertex();
+        b.vertex(m, x, y + h, 0).uv(0f, 1f).endVertex();
+        b.vertex(m, x + w, y + h, 0).uv(1f, 1f).endVertex();
+        b.vertex(m, x + w, y, 0).uv(1f, 0f).endVertex();
         t.end();
         RenderSystem.setShaderTexture(0, 0);
         RenderSystem.defaultBlendFunc();

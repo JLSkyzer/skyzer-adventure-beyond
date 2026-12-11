@@ -185,6 +185,7 @@ final class Lot9Scenario implements FilmScenario {
             mc.player.setXRot(8);
             mc.player.setYRot(180);
         }, 2500);
+        serveur(s, "Traversée à pied", "l9_appuis", 200);
         faire(s, "Traversée à pied", mc -> {
             tpLook(mc, 0.5, trouve.getY() + 1, trouve.getZ() - 0.5, 180, 12);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -204,6 +205,7 @@ final class Lot9Scenario implements FilmScenario {
         faire(s, "Au-dessus du vide", mc -> mc.player.setYRot(90), 2000);
         faire(s, "Vue à la première personne", mc -> mc.options.setCameraType(CameraType.FIRST_PERSON), 300);
         mode(s, "Caméra libre", "spectator");
+        serveur(s, "Caméra libre", "l9_appuis_fin", 100);
         plan(s, "Le pont de lumière vu de côté", "l9_vue_pont", 4000);
         plan(s, "Le pont de lumière depuis le Palais", "l9_vue_pont2", 3500);
     }

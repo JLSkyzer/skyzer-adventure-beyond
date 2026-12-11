@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -46,6 +47,9 @@ final class Lot9Server {
             case "l9_vue_pont" -> once(() -> vue(dev, new Vec3(70, 130, -150), new Vec3(0, 100, -200)));
             case "l9_vue_pont2" -> once(() -> vue(dev, new Vec3(14, 112, -40), new Vec3(0, 100, -170)));
             case "l9_pont" -> once(() -> pont(dev));
+            // les raies du vide piquent près des bords : leur recul jetterait le joueur du pont pendant la traversée
+            case "l9_appuis" -> once(() -> appuis(dev, 1.0));
+            case "l9_appuis_fin" -> once(() -> appuis(dev, 0.0));
             case "l9_marche" -> once(() -> aller(dev, Quarter.MARKET));
             case "l9_atelier" -> once(() -> aller(dev, Quarter.WORKSHOP));
             case "l9_observatoire" -> once(() -> aller(dev, Quarter.OBSERVATORY));
@@ -121,6 +125,10 @@ final class Lot9Server {
 
     private static void quartier(ServerPlayer dev, CityAnchors a) {
         vue(dev, new Vec3(a.x() + 52, TOP + 42, a.z() + 58), new Vec3(a.x(), TOP + 2, a.z()));
+    }
+
+    private static void appuis(ServerPlayer dev, double resistance) {
+        dev.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(resistance);
     }
 
     private static void pont(ServerPlayer dev) {

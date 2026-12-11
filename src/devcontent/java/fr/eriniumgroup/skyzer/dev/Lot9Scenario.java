@@ -69,8 +69,9 @@ final class Lot9Scenario implements FilmScenario {
         }, 800);
         mode(s, "Caméra libre", "spectator");
         serveur(s, "M17 : espace et Cité activés pour ce seul film ; combinaison de Fusion équipée", "l9_monde", 500);
-        s.add(etape("Arrivée dans la Cité Figée", mc -> {})
-                .until(mc -> inDimension(mc, "frozen_city")).hold(500));
+        s.add(etape("Arrivée dans la Cité Figée", mc -> FilmRunner.couper(true))
+                .until(mc -> inDimension(mc, "frozen_city")).hold(0));
+        chunks(s, "Arrivée dans la Cité Figée", 500);
         tour(s);
         pont(s);
         serveur(s, "Une lame de film pour les défis", "l6_epee", 200);
@@ -167,8 +168,10 @@ final class Lot9Scenario implements FilmScenario {
     // ---------------------------------------------------------------- pont
 
     private void pont(List<FilmStep> s) {
+        // téléporter avant de repasser en survie : le plan précédent est loin, au-dessus du vide
+        faire(s, "Au bout du Palais, côté Marché", mc -> tpLook(mc, 0.5, TOP + 1, -58.5, 180, 10), 300);
         mode(s, "En survie", "survival");
-        faire(s, "Au bout du Palais, côté Marché", mc -> tpLook(mc, 0.5, TOP + 1, -58.5, 180, 10), 2500);
+        faire(s, "Au bout du Palais, côté Marché", mc -> {}, 2200);
         serveur(s, "Fusionite raffinée en main", "l9_pont", 500);
         souple(s, "La borne d'ancrage du pont, éteint", mc -> mc.player.getInventory().selected = 0,
                 mc -> chercher(mc, S + "light_bridge_anchor", 0, -64, 5), 15_000, 300, mc -> trouve.toShortString());
@@ -186,10 +189,13 @@ final class Lot9Scenario implements FilmScenario {
             tpLook(mc, 0.5, trouve.getY() + 1, trouve.getZ() - 0.5, 180, 12);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }, 800);
-        souple(s, "Traversée à pied", mc -> {
+        // cap recorrigé à chaque tick : un écart de quelques degrés sort le joueur du pont (large de 3 blocs)
+        souple(s, "Traversée à pied", mc -> {}, mc -> {
+            mc.player.setYRot(lacet(0.5 - mc.player.getX(), -6));
             mc.options.keyUp.setDown(true);
             mc.options.keySprint.setDown(true);
-        }, mc -> mc.player.getZ() < -130, 25_000, 300, mc -> String.format(Locale.ROOT, "x %.1f  y %.1f  z %.1f",
+            return mc.player.getZ() < -130;
+        }, 25_000, 300, mc -> String.format(Locale.ROOT, "x %.1f  y %.1f  z %.1f",
                 mc.player.getX(), mc.player.getY(), mc.player.getZ()));
         faire(s, "Au-dessus du vide", mc -> {
             mc.options.keyUp.setDown(false);

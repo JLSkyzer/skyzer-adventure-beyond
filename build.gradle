@@ -370,6 +370,21 @@ def earlyWindowJar = tasks.register('earlyWindowJar', Jar) {
 }
 tasks.named('assemble').configure { dependsOn earlyWindowJar }
 
+// Essais sur une copie du pack : le jar livré plus l'automate de film (src/devcontent), inerte sans -Dskyzer.film.
+// Jamais distribué. `./gradlew jarEssais` → build/libs/skyzer_beyond-<version>-essais.jar.
+tasks.register('jarEssais', Jar) {
+    group = 'verification'
+    description = "Jar d'essais pour le pack : mod livré + automate de film."
+    archiveClassifier = 'essais'
+    dependsOn 'reobfJar'
+    finalizedBy 'reobfJarEssais'
+    from { zipTree(tasks.named('jar').get().archiveFile) }
+    from sourceSets.devcontent.output
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest { attributes(['MixinConfigs': "${mod_id}.mixins.json"]) }
+}
+reobf { create 'jarEssais' }
+
 // Essais : le jar de service va dans run/mods, comme dans le dossier mods d'un vrai client.
 tasks.register('installEarlyWindow', Copy) {
     group = 'build'

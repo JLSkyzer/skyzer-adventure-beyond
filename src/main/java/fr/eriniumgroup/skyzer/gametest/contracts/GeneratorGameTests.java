@@ -38,11 +38,11 @@ public final class GeneratorGameTests {
                 h.fail("aucun objet récoltable");
                 return;
             }
-            boolean bad = pools.items().stream().anyMatch(t -> t.id().contains("command_block")
+            var bad = pools.items().stream().filter(t -> t.id().contains("command_block")
                     || t.id().contains("creative") || t.id().equals("minecraft:barrier")
-                    || t.id().equals("minecraft:knowledge_book") || t.id().endsWith("_spawn_egg"));
-            if (bad) {
-                h.fail("un objet interdit est dans les pools");
+                    || t.id().equals("minecraft:knowledge_book") || t.id().endsWith("_spawn_egg")).map(t -> t.id()).limit(10).toList();
+            if (!bad.isEmpty()) {
+                h.fail("objets interdits dans les pools : " + bad);
                 return;
             }
             h.succeed();

@@ -403,3 +403,14 @@ Livré et compilé (javac), 540 essais JUnit et 19 du jar de chargement réussis
 - [ ] `./gradlew compileJava compileTestJava compileDevcontentJava test` quand le verrou est libre.
 - [ ] Lancer les GameTests (`m17*`), avec et sans Lootr ; puis les vérifications en jeu des tâches 23 et 24 du plan.
 - Écarts au plan : interrupteur dans `WorldFlags` ; structures préparées sous `art/modeles/cite/` ; protection de l'arrivée au-dessus du vide ajoutée ; recettes ultimes des Messagers doublées (`forge:not` Cité) pour qu'aucune recette ne soit sans source.
+
+## Essais sur le pack complet (11/12)
+Outils : `tools/pack/` (serveur et client sur une copie du pack), `/skzpacktests [noms]` (jar `./gradlew jarEssais reobfJarEssais`).
+Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joueurs) et 8 Go.
+- 536 GameTests passent la mémoire une fois les files de paquets des faux joueurs vidées (sinon `Java heap space`).
+- Corrigé : DimThread arrêtait le serveur (`DimThreadCompat`) ; `knowledge_book` pouvait être réclamé par les Contrats.
+- Restent en échec avec le pack, à cause du pack ou de l'essai : bloc de test absent en production (8, `TEST_PROTECTED`),
+  waystones présent (`paletteAvecModAbsent`), butin ajouté aux Gardiens par d'autres mods (2), dégâts modifiés (2),
+  table d'enchantement qui garde le lapis (1).
+- À éclaircir : prix de rachat quelques centimes sous le catalogue (3), `tavernAchatAtomique`, `repriseNeRedonneQueLeSurplus`.
+- Reste : monde normal (le spawn n'a pas trouvé de relief correct à 60000/60000), vrai client, mesure spark.

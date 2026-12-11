@@ -9,7 +9,8 @@
     "minecraft:splash_potion",
     "minecraft:lingering_potion",
     "minecraft:tipped_arrow",
-    "minecraft:goat_horn"
+    "minecraft:goat_horn",
+    "minecraft:knowledge_book"
   ],
   "blacklist_blocks": [],
   "blacklist_entities": [],

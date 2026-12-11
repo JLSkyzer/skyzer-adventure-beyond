@@ -220,7 +220,8 @@ public final class GuardianGameTests {
         GuardianEntity g = spawn(h, SkyzerOrder.SEVE);
         g.kill();
         h.runAfterDelay(30, () -> {
-            h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, zone).isEmpty(), "objets au sol");
+            var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, zone);
+            h.assertTrue(drops.isEmpty(), "objets au sol : " + drops.stream().map(e -> e.getItem().toString()).toList());
             h.succeed();
         });
     }

@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -156,6 +157,9 @@ final class Lot9Server {
             double y = dev.getY() + (kinds[i].equals("void_ray") ? 1.2 : 0);
             Entity e = FilmWorld.poser(level, "skyzer_beyond:" + kinds[i], at.x, y, at.z, dev.getYRot() + 180, false);
             e.setNoGravity(true);
+            if (e instanceof Mob m) {
+                m.setNoAi(true); // sans IA ni pesanteur, sinon la Sentinelle dérive et le gros plan filme le ciel
+            }
         }
     }
 

@@ -423,4 +423,5 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
   `webdisplays` exige le même mod côté serveur.
 - 5 échecs du pack (argent, taverne, reprise) expliqués et corrigés dans les OUTILS d'essai (12/12, 6/6 verts sur le pack avec `paletteAvecModAbsent`) : le marché vivant est branché sur un serveur de production (pas sur le serveur de GameTests) → `PackTests.lancer` le débranche ; les faux joueurs reçoivent des objets d'autres mods du pack à la connexion → `TestPlayers.joinInner` vide l'inventaire. Les deux correctifs sont posés ensemble : on ne sait pas lequel des deux règle `tavernAchatAtomique` et `repriseNeRedonneQueLeSurplus`.
 - 12/12 : `PackTests` n'enregistre plus `ProtectionGameTests` quand le bloc d'essai est absent (production) : compilé, PAS encore rejoué sur le pack (suite complète à relancer : les 8 `TEST_PROTECTED` ne doivent plus apparaître).
-- Reste : deux connexions sur huit restées muettes (le client ne reçoit rien du serveur, 90 s) ; non expliqué.
+- Décisions de Killian (12/12) : Ruines déjà actives par défaut (11/12) ; aperçus M15 validés tels quels ; correctif des défauts du pack préparé dans `docs/PACK_DEFAUTS_SERVEUR.md` (rien modifié dans l'instance réelle).
+- Deux connexions sur huit restées muettes (client sans réponse du serveur, 90 s) : cause inconnue, abandonné (Killian, 12/12).

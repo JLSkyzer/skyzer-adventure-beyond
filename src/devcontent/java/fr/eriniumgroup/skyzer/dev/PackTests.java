@@ -83,7 +83,10 @@ public final class PackTests {
         Type holder = Type.getType(GameTestHolder.class);
         ModList.get().getModFileById(SkyzerBeyond.MOD_ID).getFile().getScanResult().getAnnotations().stream()
                 .filter(a -> a.annotationType().equals(holder))
-                .map(a -> a.clazz().getClassName()).distinct().sorted().forEach(PackTests::enregistrer);
+                .map(a -> a.clazz().getClassName()).distinct().sorted()
+                // le bloc d'essai de la protection n'existe pas en production (écart E11) : ces essais ne peuvent pas tourner ici
+                .filter(n -> !(n.endsWith(".ProtectionGameTests") && fr.eriniumgroup.skyzer.protection.ProtectionContent.TEST_PROTECTED == null))
+                .forEach(PackTests::enregistrer);
         // classes sans @GameTestHolder, que le mod enregistre par RegisterGameTestsEvent (jamais émis en production)
         enregistrer("fr.eriniumgroup.skyzer.gametest.VigieGameTests");
         enregistrer("fr.eriniumgroup.skyzer.gametest.VigiePerfGameTests");

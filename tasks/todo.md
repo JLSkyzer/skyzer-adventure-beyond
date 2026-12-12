@@ -412,7 +412,6 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - Restent en échec avec le pack, à cause du pack ou de l'essai : bloc de test absent en production (8, `TEST_PROTECTED`), 
   butin ajouté aux Gardiens par d'autres mods (2), dégâts modifiés (2),
   table d'enchantement qui garde le lapis (1).
-- À éclaircir : prix de rachat quelques centimes sous le catalogue (3), `tavernAchatAtomique`, `repriseNeRedonneQueLeSurplus`.
 - Monde normal + vrai client + spark (essai du 11/12, 18:14, serveur dédié du pack, un joueur) : le spawn se pose en (-112, -480)
   après une recherche de 11 s (« aucun emplacement valable dans 512 blocs », relief retenu) et s'affiche correctement.
   Spark (moteur Java intégré, 60 s, échantillon 4 ms, un joueur immobile au spawn) : notre mod = 164 ms sur 60 000 ms du fil serveur (0,27 %) ;
@@ -423,4 +422,5 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
   (`ingredientDedupe`) : personne ne peut rejoindre un serveur dédié ; script KubeJS `ae_infinity_booster_rebind.js` empêche le démarrage serveur ;
   `webdisplays` exige le même mod côté serveur.
 - 5 échecs du pack (argent, taverne, reprise) expliqués et corrigés dans les OUTILS d'essai (12/12, 6/6 verts sur le pack avec `paletteAvecModAbsent`) : le marché vivant est branché sur un serveur de production (pas sur le serveur de GameTests) → `PackTests.lancer` le débranche ; les faux joueurs reçoivent des objets d'autres mods du pack à la connexion → `TestPlayers.joinInner` vide l'inventaire. Les deux correctifs sont posés ensemble : on ne sait pas lequel des deux règle `tavernAchatAtomique` et `repriseNeRedonneQueLeSurplus`.
+- 12/12 : `PackTests` n'enregistre plus `ProtectionGameTests` quand le bloc d'essai est absent (production) : compilé, PAS encore rejoué sur le pack (suite complète à relancer : les 8 `TEST_PROTECTED` ne doivent plus apparaître).
 - Reste : deux connexions sur huit restées muettes (le client ne reçoit rien du serveur, 90 s) ; non expliqué.

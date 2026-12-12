@@ -38,7 +38,8 @@ public final class TradeGameTests {
 
     private static TradeSession open(GameTestHelper h, ServerPlayer a, ServerPlayer b) {
         TradeService trade = TradeService.get(a.server);
-        need(h, trade.request(a, b) == TradeService.RequestResult.SENT, "demande refusée");
+        TradeService.RequestResult result = trade.request(a, b);
+        need(h, result == TradeService.RequestResult.SENT, "demande refusée : " + result);
         need(h, trade.accept(b, a), "acceptation refusée");
         return trade.sessionOf(a.getUUID()).orElseThrow();
     }

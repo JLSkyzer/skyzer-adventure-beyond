@@ -8,6 +8,17 @@ const { spawn } = require('child_process');
 const dir = path.resolve(process.argv[2]);
 const java = process.env.JAVA17
     || 'C:/Program Files/Eclipse Adoptium/jdk-17.0.20.101-hotspot/bin/java.exe';
+// --etat-neuf : met de côté les données du mod (argent, courrier, échanges) du monde d'essai. Les essais créditent les mêmes
+// faux joueurs à chaque passage et le monde du serveur de production garde tout : sans cela, les soldes s'additionnent d'un passage à l'autre.
+if (process.argv.includes('--etat-neuf')) {
+    const prop = fs.readFileSync(path.join(dir, 'server.properties'), 'utf8').match(/^level-name=(.*)$/m);
+    const donnees = path.join(dir, prop ? prop[1].trim() : 'world', 'skyzer_beyond');
+    if (fs.existsSync(donnees)) {
+        fs.rmSync(donnees + '.avant-essai', { recursive: true, force: true });
+        fs.renameSync(donnees, donnees + '.avant-essai');
+        console.log('données du mod mises de côté : ' + donnees + '.avant-essai');
+    }
+}
 const commandes = path.join(dir, 'commandes.txt');
 fs.writeFileSync(commandes, '');
 const journal = fs.createWriteStream(path.join(dir, 'serveur-essais.log'));

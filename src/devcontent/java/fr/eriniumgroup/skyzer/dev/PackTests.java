@@ -61,6 +61,9 @@ public final class PackTests {
     /** @param noms fragments de noms de tests séparés par des espaces ; vide = tous. */
     private static int lancer(MinecraftServer server, String noms) {
         enregistrer();
+        // Sur le serveur de GameTests le marché vivant n'est pas branché (MarketSetup) : les essais du Comptoir attendent
+        // le prix fixe du catalogue. Sur un serveur de production il l'est, et chaque vente rabote le prix de quelques centimes.
+        fr.eriniumgroup.skyzer.market.MarketSetup.uninstall();
         List<String> voulus = List.of(noms.toLowerCase(Locale.ROOT).trim().split(" +"));
         var tests = GameTestRegistry.getAllTestFunctions().stream()
                 .filter(f -> voulus.stream().anyMatch(f.getTestName().toLowerCase(Locale.ROOT)::contains))

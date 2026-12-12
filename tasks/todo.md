@@ -422,4 +422,5 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - Défauts du PACK (pas du mod, non corrigés dans le pack réel) : `arphex:warp_wayfinder` casse l'envoi des recettes à cause d'AllTheLeaks
   (`ingredientDedupe`) : personne ne peut rejoindre un serveur dédié ; script KubeJS `ae_infinity_booster_rebind.js` empêche le démarrage serveur ;
   `webdisplays` exige le même mod côté serveur.
-- Reste : 5 échecs inexpliqués sur le pack (argent), `paletteAvecModAbsent` à rejouer, deux connexions sur huit restées muettes (le client ne reçoit rien du serveur, 90 s) ; non expliqué.
+- 5 échecs du pack (argent, taverne, reprise) expliqués et corrigés dans les OUTILS d'essai (12/12, 6/6 verts sur le pack avec `paletteAvecModAbsent`) : le marché vivant est branché sur un serveur de production (pas sur le serveur de GameTests) → `PackTests.lancer` le débranche ; les faux joueurs reçoivent des objets d'autres mods du pack à la connexion → `TestPlayers.joinInner` vide l'inventaire. Les deux correctifs sont posés ensemble : on ne sait pas lequel des deux règle `tavernAchatAtomique` et `repriseNeRedonneQueLeSurplus`.
+- Reste : deux connexions sur huit restées muettes (le client ne reçoit rien du serveur, 90 s) ; non expliqué.

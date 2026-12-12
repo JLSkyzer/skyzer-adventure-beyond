@@ -72,6 +72,10 @@ public final class TestPlayers {
         EmbeddedChannel channel = new EmbeddedChannel(connection);
         channel.attr(FML_NETVERSION).set("FML3");
         server.getPlayerList().placeNewPlayer(connection, p);
+        if (!starterKit && !starterBook) {
+            // d'autres mods peuvent donner des objets à l'entrée (vu sur le pack) : les essais partent d'un inventaire vide
+            p.getInventory().clearContent();
+        }
         JOINED.add(p);
         BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
         p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);

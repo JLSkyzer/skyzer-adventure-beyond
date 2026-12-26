@@ -427,3 +427,13 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
   Restent 2 essais qui dépendent du monde d'essai, pas du mod : `rumeurCoupeeAvecLesRuines` (suppose qu'aucune Ruine n'existe ; les Ruines sont actives et le monde du pack en a) et `mortEnvoieAuCourrier` (`UNAVAILABLE` : un des deux joueurs n'est pas utilisable à son point d'apparition dans le monde du pack ; cause exacte non établie).
 - Décisions de Killian (12/12) : Ruines déjà actives par défaut (11/12) ; aperçus M15 validés tels quels ; correctif des défauts du pack préparé dans `docs/PACK_DEFAUTS_SERVEUR.md` (rien modifié dans l'instance réelle).
 - Deux connexions sur huit restées muettes (client sans réponse du serveur, 90 s) : cause inconnue, abandonné (Killian, 12/12).
+
+## Équipages et Domaines (remplacer FTB Teams et FTB Chunks) — 2026-12-26
+- [x] Inventaire FTB du pack et cahier `CAHIER_EQUIPAGES_DOMAINES.md`.
+- [ ] **Validation par Killian** (6 questions en E13). Rien ne se code avant.
+- [ ] Ensuite : reporter dans le cahier principal, contrats, plans M18 à M21.
+
+## Wiki en retard (constaté le 2026-12-26)
+- En ligne : https://jlskyzer.github.io/skyzer-adventure-beyond/ (dernière mise à jour le 10/12).
+- [ ] Ruines, Gardiens, Fusion, Faune, Espace disent encore « pas encore activé » (activés le 11/12, `f590a7c`) ;
+  « Ce qui arrive » liste du contenu déjà livré ; plusieurs notes Staff disent « pas encore essayé en jeu ».

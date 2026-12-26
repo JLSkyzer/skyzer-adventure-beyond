@@ -41,6 +41,14 @@ pression), `arche_voyage` (le portail est le vide de l'arche), `pylone` (le pied
 | `musique_taverne` | 1 | jukebox : source de la musique d'ambiance |
 | `skyzer_beyond:sentinelle` | 4 | entités qui remplacent les statues des portes est et ouest |
 
+## Vérifier
+`python -I outils/verif.py` : rien ne flotte (hors Pylône), aucune lanterne ni pot sans support, chaque panneau a son mur
+et son devant libre. Doit dire « 0 défaut(s) » avant toute régénération. Un repère mural porte son côté (`facing`) dans
+`reperes.json` ; sans lui, le mod tourne le bloc vers la place. Dans un monde déjà créé : `/skz spawn regenerate`.
+
+Retouche du 2026-12-26 (demande de Killian) : plaques contre les obélisques, statues de blocs retirées sous les Sentinelles,
+maisons refaites (vraies portes, meubles, étage), arc de la porte sud, flèches des tours et coupole raccordées, panneaux au mur.
+
 ## Quartiers
 Place centrale (Pylône à planète annelée, 3 obélisques d'Ordre, fontaine, douves), avenues pavées en croix,
 enceinte octogonale (pierre, 10 tours, 4 portes dont la grande porte sud), Comptoir (nord), Taverne des Éveillés et maisons (nord-ouest),

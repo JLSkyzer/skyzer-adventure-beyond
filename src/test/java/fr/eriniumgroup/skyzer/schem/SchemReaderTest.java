@@ -56,9 +56,9 @@ class SchemReaderTest {
         assertEquals(133, f.length());
         assertEquals(new BlockPos(-66, -6, -66), f.offset());
         assertEquals(6, f.metadata().getInt("SkyzerSolY"));
-        assertEquals(128, f.palette().size());
+        assertEquals(151, f.palette().size());
         assertEquals(13, compter(f, "minecraft:lodestone"));
-        assertEquals(679_465, compter(f, "minecraft:air"));
+        assertEquals(679_141, compter(f, "minecraft:air"));
         assertEquals(156_624, compter(f, "minecraft:structure_void"));
         assertEquals("minecraft:lodestone", f.stateStringAt(66, 8, 26));
         assertTrue(f.blockEntities().isEmpty());

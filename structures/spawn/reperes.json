@@ -9,23 +9,26 @@
  {
   "bloc": "skyzer_beyond:plaque_ordre",
   "x": 8,
-  "y": 2,
-  "z": 5,
-  "note": "Plaque de l'Ordre (seve) : nom et réputation"
+  "y": 3,
+  "z": 6,
+  "note": "Plaque de l'Ordre (seve) : nom et réputation",
+  "facing": "north"
  },
  {
   "bloc": "skyzer_beyond:plaque_ordre",
   "x": -8,
-  "y": 2,
-  "z": 5,
-  "note": "Plaque de l'Ordre (engrenage) : nom et réputation"
+  "y": 3,
+  "z": 6,
+  "note": "Plaque de l'Ordre (engrenage) : nom et réputation",
+  "facing": "north"
  },
  {
   "bloc": "skyzer_beyond:plaque_ordre",
   "x": 8,
-  "y": 2,
-  "z": -5,
-  "note": "Plaque de l'Ordre (etoiles) : nom et réputation"
+  "y": 3,
+  "z": -6,
+  "note": "Plaque de l'Ordre (etoiles) : nom et réputation",
+  "facing": "south"
  },
  {
   "bloc": "point_apparition",
@@ -74,7 +77,8 @@
   "x": -23,
   "y": 6,
   "z": -33,
-  "note": "Enseigne de la Taverne des Éveillés"
+  "note": "Enseigne de la Taverne des Éveillés",
+  "facing": "east"
  },
  {
   "bloc": "skyzer_beyond:aubergiste",
@@ -85,10 +89,11 @@
  },
  {
   "bloc": "skyzer_beyond:tableau_rumeurs",
-  "x": -33,
-  "y": 3,
+  "x": -26,
+  "y": 2,
   "z": -27,
-  "note": "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches"
+  "note": "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches",
+  "facing": "north"
  },
  {
   "bloc": "musique_taverne",
@@ -100,23 +105,26 @@
  {
   "bloc": "skyzer_beyond:tableau_contrats",
   "x": 28,
-  "y": 1,
-  "z": -41,
-  "note": "Tableau des Contrats (intérieur du Hall)"
+  "y": 2,
+  "z": -43,
+  "note": "Tableau des Contrats (intérieur du Hall)",
+  "facing": "south"
  },
  {
   "bloc": "skyzer_beyond:tableau_contrats",
-  "x": 26,
-  "y": 1,
-  "z": -30,
-  "note": "Tableau des Contrats (extérieur, sur la place)"
+  "x": 32,
+  "y": 2,
+  "z": -29,
+  "note": "Tableau des Contrats (extérieur, sur la place)",
+  "facing": "south"
  },
  {
   "bloc": "skyzer_beyond:pantheon",
   "x": 20,
   "y": 4,
   "z": -27,
-  "note": "Panthéon : panneaux de classement (baltop, Contrats, Gardiens)"
+  "note": "Panthéon : panneaux de classement (baltop, Contrats, Gardiens)",
+  "facing": "south"
  },
  {
   "bloc": "skyzer_beyond:autel_recompenses",
@@ -144,7 +152,8 @@
   "x": -35,
   "y": 1,
   "z": 36,
-  "note": "Présentoir à kits (pavillon des kits, Atelier)"
+  "note": "Présentoir à kits (pavillon des kits, Atelier)",
+  "facing": "east"
  },
  {
   "bloc": "skyzer_beyond:arche_voyage",
@@ -163,43 +172,49 @@
  {
   "bloc": "skyzer_beyond:pupitre_accueil",
   "x": -6,
-  "y": 2,
+  "y": 1,
   "z": 53,
-  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)"
+  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)",
+  "facing": "north"
  },
  {
   "bloc": "skyzer_beyond:pupitre_accueil",
   "x": 6,
-  "y": 2,
+  "y": 1,
   "z": 53,
-  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)"
+  "note": "Pupitre d'accueil (règles, Discord, guide, Acte I)",
+  "facing": "north"
  },
  {
   "bloc": "skyzer_beyond:sentinelle",
   "x": 54,
   "y": 1,
   "z": -7,
-  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+  "note": "Sentinelle animée, seule sur son socle",
+  "facing": "west"
  },
  {
   "bloc": "skyzer_beyond:sentinelle",
   "x": 54,
   "y": 1,
   "z": 7,
-  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+  "note": "Sentinelle animée, seule sur son socle",
+  "facing": "west"
  },
  {
   "bloc": "skyzer_beyond:sentinelle",
   "x": -54,
   "y": 1,
   "z": -7,
-  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+  "note": "Sentinelle animée, seule sur son socle",
+  "facing": "east"
  },
  {
   "bloc": "skyzer_beyond:sentinelle",
   "x": -54,
   "y": 1,
   "z": 7,
-  "note": "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)"
+  "note": "Sentinelle animée, seule sur son socle",
+  "facing": "east"
  }
 ]

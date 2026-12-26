@@ -123,6 +123,7 @@ def hip_roof(x1, z1, x2, z2, y, mat_stair, mat_full, cap=None):
         yy = y + lvl
         if a == c or b == d:
             box(a, yy, b, c, yy, d, mat_full)
+            lvl += 1
             break
         for x in range(a, c + 1):
             put(x, yy, b, stair(mat_stair, "south"))
@@ -144,8 +145,22 @@ def lamp_post(x, z, y=1, h=3, soul=False, wall="polished_blackstone_wall"):
     put(x, y + h, z, lantern(soul))
 
 
-def marker(kind, x, y, z, note=""):
-    markers.append({"bloc": kind, "x": x, "y": y, "z": z, "note": note})
+def marker(kind, x, y, z, note="", facing=None):
+    """facing : côté regardé par le bloc ; absent, le mod le tourne vers la place centrale."""
+    m = {"bloc": kind, "x": x, "y": y, "z": z, "note": note}
+    if facing:
+        m["facing"] = facing
+    markers.append(m)
+
+
+def wall_lantern(x, y, z, out):
+    """Lanterne accrochée à un mur : une potence de clôture côté extérieur (out), la lanterne dessous."""
+    put(x, y + 1, z, S("dark_oak_fence", waterlogged="false", **{f: "true" if f == OPP[out] else "false" for f in FACE}))
+    put(x, y, z, lantern(hanging=True))
+
+
+def pane(bid, along_x):
+    return S(bid, north=not along_x, south=not along_x, east=along_x, west=along_x, waterlogged="false")
 
 
 # ----------------------------------------------------------------------------------------- terrain de base
@@ -266,7 +281,7 @@ def tower(cx, cz, r=4.5, h=17):
             break
         ring(cx, cz, h + 1 + i, max(0, rr - 1.1), rr, S("deepslate_tiles"))
     yt = h + 8
-    put(cx, yt - 1, cz, S("deepslate_tiles"))
+    box(cx, h + 1, cz, cx, yt - 1, cz, S("deepslate_tiles"))
     put(cx, yt, cz, light("pearlescent"))
     put(cx, yt + 1, cz, S("end_rod", facing="up"))
     put(cx, yt + 2, cz, S("end_rod", facing="up"))
@@ -277,17 +292,30 @@ def gatehouse_south():
     zg = R_WALL + 1
     for sx in (-10, 10):
         tower(sx, zg, r=3.6, h=15)
+    # arc entre les deux tours, au-dessus du passage
+    for x in range(-7, 8):
+        spring = 10 - max(0, abs(x) - 4)
+        for z in range(R_WALL, R_WALL + WALL_T):
+            for y in range(spring + 1, 14):
+                st = (S("polished_blackstone_bricks") if y in (spring + 1, 13) else S("waxed_cut_copper") if y == 12
+                      else stone_mix(x, y, z))
+                put(x, y, z, st)
+            if x % 2 == 0 and z != R_WALL + 1:
+                put(x, 14, z, S("deepslate_brick_wall", up="true", north="none", east="none", south="none", west="none",
+                                waterlogged="false"))
 
 
 def gate_trim():
     # linteaux dorés et lumières aux portes
     for gx, gz, axis in ((0, -R_WALL - 1, "x"), (R_WALL + 1, 0, "z"), (-R_WALL - 1, 0, "z")):
         for k in (-5, 5):
-            x, z = (gx + k, gz) if axis == "x" else (gx, gz + k)
-            put(x, 8, z, light("ochre"))
-    put(0, 11, R_WALL + 1, light("pearlescent"))
-    for k in (-7, 7):
-        put(k, 9, R_WALL + 1, light("ochre"))
+            for e in (-1, 1):      # sur les deux faces du mur, pas dans son épaisseur
+                x, z = (gx + k, gz + e) if axis == "x" else (gx + e, gz + k)
+                put(x, 8, z, light("ochre"))
+    for z in (R_WALL, R_WALL + WALL_T - 1):
+        put(0, 11, z, light("pearlescent"))
+        for k in (-7, 7):
+            put(k, 9, z, light("ochre"))
 
 
 # ----------------------------------------------------------------------------------------- voirie
@@ -471,7 +499,8 @@ def obelisk(angle, ordre, r=12):
         put(cx + dx, 2, cz + dz, S(o["flower"]))
     for (dx, dz) in ((2, 2), (2, -2), (-2, 2), (-2, -2)):
         put(cx + dx, 2, cz + dz, light(o["light"]))
-    marker("skyzer_beyond:plaque_ordre", cx, 2, cz + 3 if cz < 0 else cz - 3, f"Plaque de l'Ordre ({ordre}) : nom et réputation")
+    marker("skyzer_beyond:plaque_ordre", cx, 3, cz + 2 if cz < 0 else cz - 2, f"Plaque de l'Ordre ({ordre}) : nom et réputation",
+           "south" if cz < 0 else "north")
 
 
 def fountain(angle, r=12):
@@ -536,9 +565,18 @@ def hall(x1, z1, x2, z2, h, wall_mat="timber", glass="purple_stained_glass", doo
                 put(x2, y, mz + k, None)
             else:
                 put(x1, y, mz + k, None)
+    if wall_mat == "timber" and not open_front:
+        fx = door_side in ("north", "south")
+        ez = {"south": z2, "north": z1, "east": x2, "west": x1}[door_side]
+        for k in range(-w - 1, w + 2):
+            for y in range(1, 5):
+                if abs(k) == w + 1 or y == 4:
+                    px, pz = (mx + k, ez) if fx else (ez, mz + k)
+                    put(px, y, pz, S("stripped_dark_oak_log", axis="y" if abs(k) == w + 1 else "x" if fx else "z"))
     hip_roof(x1 - 1, z1 - 1, x2 + 1, z2 + 1, h + 1, roof_stair, S(roof_full), cap)
-    # éclairage intérieur suspendu
+    # poutres d'un mur à l'autre, et leurs lanternes
     for x in range(x1 + 2, x2 - 1, 4):
+        box(x, h + 1, z1, x, h + 1, z2, S("stripped_dark_oak_log", axis="z"))
         for z in range(z1 + 2, z2 - 1, 4):
             put(x, h, z, lantern(hanging=True))
     return mx, mz
@@ -567,12 +605,14 @@ def comptoir_pavilion():
                 put(x, 10, z, S("deepslate_tiles"))
     # coupole en cuivre oxydé (turquoise)
     cx, cz = 0, (z1 + z2) // 2
-    for y in range(0, 9):
-        r = math.sqrt(max(0, 9.5 ** 2 - (y * 1.15) ** 2))
-        ring(cx, cz, 11 + y, max(0, r - 1.2), r, S("waxed_oxidized_cut_copper"))
-    for y in range(11, 21):
-        pass
+    rayon = [math.sqrt(max(0, 9.5 ** 2 - (y * 1.15) ** 2)) for y in range(0, 9)]
+    for y, r in enumerate(rayon):
+        haut = rayon[y + 1] if y < 8 else 0      # chaque anneau passe sous le suivant : pas de jour dans la coupole
+        ring(cx, cz, 11 + y, max(0, min(r - 1.2, haut)), r, S("waxed_oxidized_cut_copper"))
+    disk(cx, cz, 20, 1.2, S("waxed_oxidized_cut_copper"))
     put(cx, 21, cz, light("ochre"))
+    for y in range(10, 20):
+        put(cx, y, cz, S("chain", axis="y", waterlogged="false"))
     put(cx, 22, cz, S("lightning_rod", facing="up", powered="false", waterlogged="false"))
     # Comptoir au centre, sur une estrade
     disk(cx, cz, 1, 3, S("polished_deepslate"))
@@ -582,10 +622,10 @@ def comptoir_pavilion():
     for (bx, bz) in ((x1 + 2, cz - 3), (x1 + 2, cz + 3), (x2 - 2, cz - 3), (x2 - 2, cz + 3)):
         put(bx, 1, bz, S("lodestone"))
         marker("skyzer_beyond:borne", bx, 1, bz, "Borne du Réseau (ATM)")
-    # bannières de lumière
+    # lumières de chapiteau, contre les colonnes d'angle
     for x in (x1 + 1, x2 - 1):
-        for z in (z1 + 1, z2 - 1):
-            put(x, 7, z, light("ochre"))
+        for z in (z1, z2):
+            put(x, 8, z, light("ochre"))
 
 
 def tavern():
@@ -601,8 +641,8 @@ def tavern():
          roof_full="dark_oak_planks", floor="spruce_planks", cap=lantern())
     # enseigne et lanternes de façade
     for z in (z1 + 3, z2 - 3):
-        put(x2 + 1, 4, z, S("lantern", hanging="false", waterlogged="false"))
-    marker("skyzer_beyond:enseigne_taverne", x2 + 1, 6, (z1 + z2) // 2, "Enseigne de la Taverne des Éveillés")
+        wall_lantern(x2 + 1, 4, z, "east")
+    marker("skyzer_beyond:enseigne_taverne", x2 + 1, 6, (z1 + z2) // 2, "Enseigne de la Taverne des Éveillés", "east")
     # comptoir de l'aubergiste (fond ouest)
     bx = x1 + 3
     for z in range(z1 + 3, z2 - 2):
@@ -637,20 +677,21 @@ def tavern():
     for x in range(x1 + 1, x1 + 7):
         for z in range(z1 + 1, z2):
             put(x, my, z, S("spruce_planks"))
-    for z in range(z1 + 1, z2):
-        put(x1 + 7, my + 1, z, S("spruce_fence", north="false", south="false", east="false", west="false",
+    for z in range(z1 + 1, z2 - 1):      # la dernière case reste ouverte : l'escalier y arrive
+        put(x1 + 6, my + 1, z, S("spruce_fence", north=z > z1 + 1, south=z < z2 - 2, east="false", west="false",
                                  waterlogged="false"))
-    for i in range(4):
-        put(x1 + 8 + i, 1 + i, z2 - 1, stair("spruce_stairs", "west"))
+    for i in range(my):
+        put(x1 + 6 + my - i, 1 + i, z2 - 1, stair("spruce_stairs", "west"))
     # tableau des rumeurs (mur sud, intérieur)
-    put(cx, 3, z2 - 1, S("lodestone"))
-    marker("skyzer_beyond:tableau_rumeurs", cx, 3, z2 - 1,
-           "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches")
+    put(x2 - 2, 2, z2 - 1, S("lodestone"))
+    marker("skyzer_beyond:tableau_rumeurs", x2 - 2, 2, z2 - 1,
+           "Tableau des rumeurs : indices sur ruines, Gardiens et événements proches", "north")
     put(cx + 3, 1, z2 - 1, S("jukebox", has_record="false"))
     marker("musique_taverne", cx + 3, 1, z2 - 1, "Musique d'ambiance de la taverne")
     # lustres
-    for x in range(x1 + 4, x2 - 1, 5):
-        put(x, h - 1, (z1 + z2) // 2, S("chain", axis="y", waterlogged="false"))
+    for x in range(x1 + 6, x2 - 1, 4):
+        for y in (h - 1, h):
+            put(x, y, (z1 + z2) // 2, S("chain", axis="y", waterlogged="false"))
         put(x, h - 2, (z1 + z2) // 2, lantern(hanging=True))
     # terrasse : tables sous auvents
     for tz in (z1 + 1, (z1 + z2) // 2, z2 - 1):
@@ -666,7 +707,7 @@ def tavern():
             put(tx, 4, tz + dz, S("blocksyouneed_luna:awning_orange", facing="east"))
         put(tx - 1, 4, tz, S("dark_oak_planks"))
         for y in range(1, 4):
-            put(tx - 1, y, tz + 1, S("dark_oak_fence", north="false", south="false", east="false",
+            put(tx - 1, y, tz, S("dark_oak_fence", north="false", south="false", east="false",
                                      west="false", waterlogged="false"))
 
 
@@ -730,17 +771,17 @@ def ordres_hall():
     for i, (z, col) in enumerate(((-41, "verdant"), (-37, "ochre"), (-33, "pearlescent"))):
         put(34, 1, z, S("lectern", facing="west", has_book="false", powered="false"))
         put(35, 3, z, light(col))
-    marker("skyzer_beyond:tableau_contrats", 28, 1, -41, "Tableau des Contrats (intérieur du Hall)")
-    marker("skyzer_beyond:tableau_contrats", 26, 1, -30, "Tableau des Contrats (extérieur, sur la place)")
-    put(26, 1, -30, S("lodestone"))
-    put(28, 1, -41, S("lodestone"))
+    marker("skyzer_beyond:tableau_contrats", 28, 2, -43, "Tableau des Contrats (intérieur du Hall)", "south")
+    marker("skyzer_beyond:tableau_contrats", 32, 2, -29, "Tableau des Contrats (extérieur, sur la place)", "south")
+    put(32, 2, -29, S("lodestone"))
+    put(28, 2, -43, S("lodestone"))
     # Panthéon : mur d'honneur (classements) face à la place
     for x in range(14, 27):
         for y in range(1, 8):
             put(x, y, -28, S("polished_blackstone_bricks") if y in (1, 7) or x in (14, 26) else S("blackstone"))
     for x in range(15, 26, 2):
         put(x, 5, -27, light("ochre"))
-    marker("skyzer_beyond:pantheon", 20, 4, -27, "Panthéon : panneaux de classement (baltop, Contrats, Gardiens)")
+    marker("skyzer_beyond:pantheon", 20, 4, -27, "Panthéon : panneaux de classement (baltop, Contrats, Gardiens)", "south")
     for x in range(14, 27):
         put(x, 8, -28, stair("deepslate_tile_stairs", "north"))
 
@@ -822,13 +863,16 @@ def atelier():
     # roue à eau décorative de Create
     for z in range(44, 49):
         put(-36, 0, z, S("water", level=0))
+    for x in (-38, -34):
+        box(x, 0, 46, x, 2, 46, S("create:andesite_casing"))
+        put(x + (1 if x < -36 else -1), 2, 46, S("create:shaft", axis="x", waterlogged="false"))
     put(-36, 2, 46, S("create:large_water_wheel", axis="x"))
     # relais postal
     hall(-48, 14, -38, 24, 6, wall_mat="deepslate_bricks", glass="orange_stained_glass", door_side="east",
          cap=light("ochre"))
     put(-40, 1, 19, S("lodestone"))
     marker("skyzer_beyond:relais_postal", -40, 1, 19, "Relais postal")
-    marker("skyzer_beyond:presentoir_kits", -35, 1, 36, "Présentoir à kits (pavillon des kits, Atelier)")
+    marker("skyzer_beyond:presentoir_kits", -35, 1, 36, "Présentoir à kits (pavillon des kits, Atelier)", "east")
     put(-35, 1, 36, S("lodestone"))
 
 
@@ -848,8 +892,8 @@ def gate_plaza():
         for y in range(1, 4):
             put(x, y, 54, S("polished_blackstone_bricks"))
         put(x, 4, 54, light("ochre"))
-    marker("skyzer_beyond:pupitre_accueil", -6, 2, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)")
-    marker("skyzer_beyond:pupitre_accueil", 6, 2, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)")
+    marker("skyzer_beyond:pupitre_accueil", -6, 1, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)", "north")
+    marker("skyzer_beyond:pupitre_accueil", 6, 1, 53, "Pupitre d'accueil (règles, Discord, guide, Acte I)", "north")
 
 
 def arch(cx, cz):
@@ -880,26 +924,15 @@ def statues():
 
 
 def sentinel(cx, cz, f):
-    marker("skyzer_beyond:sentinelle", cx, 1, cz, "Sentinelle animée : remplace la statue de blocs (x±1, y 1..12, z±3)")
-    # silhouette massive : jambes, torse, tête, oeil lumineux
-    for y in range(1, 5):
-        for dz in (-1, 1):
-            put(cx, y, cz + dz, S("polished_blackstone_bricks"))
-    for y in range(5, 10):
-        for dx in range(-1, 2):
-            for dz in range(-2, 3):
-                put(cx + dx, y, cz + dz, S("deepslate_bricks") if abs(dz) < 2 else S("polished_blackstone_bricks"))
-    for y in range(5, 9):
-        put(cx, y, cz - 3, S("polished_blackstone_bricks"))
-        put(cx, y, cz + 3, S("polished_blackstone_bricks"))
-    put(cx + f, 7, cz, S("waxed_cut_copper"))
-    for y in range(10, 13):
-        for dx in range(-1, 2):
-            for dz in range(-1, 2):
-                put(cx + dx, y, cz + dz, S("deepslate_tiles"))
-    put(cx + f * 2, 11, cz, light("pearlescent"))
-    put(cx + f * 2, 11, cz, S("crying_obsidian"))
-    put(cx + f, 11, cz, light("pearlescent"))
+    """Un socle au ras du sol ; le colosse est une entité, posée par le mod. Aucun bloc debout : ils s'imbriqueraient."""
+    marker("skyzer_beyond:sentinelle", cx, 1, cz, "Sentinelle animée, seule sur son socle", "west" if f < 0 else "east")
+    for x in range(cx - 2, cx + 3):
+        for z in range(cz - 3, cz + 4):
+            edge = abs(x - cx) == 2 or abs(z - cz) == 3
+            put(x, 0, z, S("waxed_cut_copper") if edge else S("polished_blackstone_bricks"))
+    for dx in (-2, 2):
+        for dz in (-3, 3):
+            put(cx + dx, 0, cz + dz, light("pearlescent"))
 
 
 # ----------------------------------------------------------------------------------------- finitions
@@ -952,28 +985,82 @@ def lot_free(x1, z1, x2, z2):
     return True
 
 
+def facade(n, h, k, y, door, glass, along_x):
+    """Bloc d'une façade de maison, symétrique : k = distance au milieu, n = distance de l'angle au milieu."""
+    post, beam = S("stripped_dark_oak_log", axis="y"), S("stripped_dark_oak_log", axis="x" if along_x else "z")
+    floor2 = h >= 8
+    if k == n or (door and k == 1 and y <= 3):
+        return post
+    if y == h or (floor2 and y == 5) or (door and k == 0 and y == 3):
+        return beam
+    if y == 1:
+        return None                          # soubassement de pierre
+    level = y if y < 5 else y - 4 if floor2 else 0
+    if level in (2, 3):
+        if door and y < 5:
+            window = 2 <= k < n              # de part et d'autre de la porte
+        else:
+            window = k <= 1 if n <= 3 else k in (0, 1, 3) and k < n
+        if window:
+            return pane(glass, along_x)
+    return S("calcite")
+
+
 def house(x1, z1, w, d):
+    """Maison à colombages : une vraie porte au milieu, des fenêtres symétriques, un intérieur meublé."""
     x2, z2 = x1 + w - 1, z1 + d - 1
     face = "south" if z1 < 0 else "north"
     h = rng.choice((5, 5, 6, 9))
     rs, rf = rng.choice(ROOFS)
-    hall(x1, z1, x2, z2, h, glass=rng.choice(["glass", "purple_stained_glass", "cyan_stained_glass"]),
-         door_side=face, roof_stair=rs, roof_full=rf, floor="spruce_planks")
-    # cheminée, jardinière, lanterne de porte
+    glass = rng.choice(["glass", "purple_stained_glass", "cyan_stained_glass"]) + "_pane"
+    mx, mz = (x1 + x2) // 2, (z1 + z2) // 2
+    front = z2 if face == "south" else z1
+    out = 1 if face == "south" else -1
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            put(x, 0, z, S("spruce_planks"))
+            if x in (x1, x2) or z in (z1, z2):
+                along_x = z in (z1, z2)
+                k, n = (abs(x - mx), x2 - mx) if along_x else (abs(z - mz), z2 - mz)
+                for y in range(1, h + 1):
+                    put(x, y, z, facade(n, h, k, y, z == front, glass, along_x) or stone_mix(x, y, z))
+            else:
+                box(x, 1, z, x, h, z, None)
+    for y, half in ((1, "lower"), (2, "upper")):
+        put(mx, y, front, S("dark_oak_door", facing=OPP[face], half=half, hinge="left", open="false", powered="false"))
+    hip_roof(x1 - 1, z1 - 1, x2 + 1, z2 + 1, h + 1, rs, S(rf))
+    if h >= 8:                                # plancher de l'étage, trémie dans l'angle libre
+        box(x1 + 1, 5, z1 + 1, x2 - 1, 5, z2 - 1, S("spruce_planks"))
+        for y in range(1, 6):
+            put(x2 - 1, y, mz, S("ladder", facing="west", waterlogged="false"))
+        put(x2, 1, mz, S("stripped_dark_oak_log", axis="y"))
+        for y in (2, 3, 4):
+            put(x2, y, mz, S("stripped_dark_oak_log", axis="y"))
+        put(mx, 4, mz, lantern(hanging=True))
+    box(mx, h + 1, z1, mx, h + 1, z2, S("stripped_dark_oak_log", axis="z"))
+    put(mx, h, mz, lantern(hanging=True))
+    # cheminée dans l'angle, foyer au pied ; meubles contre les murs
+    back = z1 + 1 if face == "south" else z2 - 1
     cx = x1 + 1
-    for y in range(1, h + w // 2 + 3):
-        if get(cx, y, z1 + 1) is None or y > h:
-            put(cx, y, z1 + 1, S("bricks"))
-    put(cx, h + w // 2 + 3, z1 + 1, S("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
-    dz = z2 + 1 if face == "south" else z1 - 1
-    mx = (x1 + x2) // 2
-    for k in (-3, 3):
-        put(mx + k, 1, dz, S("flower_pot"))
-        put(mx + k, 2, dz, None)
-    put(mx + 2, 3, dz, lantern())
-    # petit jardin pavé devant
+    top = h + w // 2 + 2
+    box(cx, 2, back, cx, top, back, S("bricks"))
+    put(cx, 1, back, S("furnace", facing=face, lit="true"))
+    put(cx, top + 1, back, S("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
+    put(x2 - 1, 1, back, S("bookshelf"))
+    put(x2 - 1, 2, back, S("bookshelf"))
+    if w > 5:
+        put(x2 - 2, 1, back, S("barrel", facing=face, open="false"))
+        put(mx, 1, mz, S("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
+        put(mx, 2, mz, S("dark_oak_pressure_plate", powered="false"))
+        put(mx - 1, 1, mz, stair("spruce_stairs", "west"))
+    # devant la porte : un pas de pierre, deux pots fleuris, une lanterne
+    dz = front + out
+    pots = ("potted_azure_bluet", "potted_allium", "potted_cornflower", "potted_orange_tulip")
+    for i, k in enumerate((-2, 2)):
+        put(mx + k, 1, dz, S(pots[abs(x1 * 3 + z1 + i) % 4]))
+    wall_lantern(mx + 1, 3, dz, face)
     for x in range(mx - 1, mx + 2):
-        for z in range(dz, dz + (3 if face == "south" else -3), 1 if face == "south" else -1):
+        for z in range(dz, dz + 3 * out, out):
             if get(x, 0, z) == S("grass_block", snowy="false"):
                 put(x, 0, z, S("dirt_path"))
 

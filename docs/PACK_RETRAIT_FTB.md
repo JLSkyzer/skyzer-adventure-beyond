@@ -31,8 +31,9 @@ ne pas y toucher pour le moment. Erinium Rank 1.0.1 est installé et le partage 
 Restent **deux** mods FTB : `ftb-library` et `ftb-ultimine` (le minage en veine, dont Create Ultimine a besoin).
 
 ## 3. Réglages
-- SecurityCraft : `enable_team_ownership` vaut `false` dans `defaultconfigs/securitycraft-server.toml` (ligne 34) ; le passer à **`true`**,
-  là et dans `<monde>/serverconfig/`, pour que l'Équipage partage ses blocs.
+- SecurityCraft : `enable_team_ownership` à `true` dans `defaultconfigs/securitycraft-server.toml` et `<monde>/serverconfig/`. Facultatif :
+  l'Équipage partage ses blocs **même à `false`** (notre pont répond avant ce réglage, essayé ainsi sur la copie). À `true`, les équipes
+  vanilla (`/team`) partagent aussi les leurs ; dans le pack, aucun mod lu n'y met de joueurs de lui-même.
 - Garder la règle `nofirespread` si elle est déjà en place.
 
 Rien d'autre à nettoyer : les restes de FTB dans `options.txt`, `sidebar_buttons.json` et `local/ftbchunks` sont ignorés.

@@ -67,7 +67,8 @@ Interface `TeamHandler` (les 3 méthodes) :
 - **Quand** : `ConfigHandler.updateTeamPrecedence(ModConfigEvent)`, appelé par `onModConfig` (bus du mod), **réécrit la liste** à chaque chargement ou
   rechargement de la config serveur. Appeler `setPrecedence` une seule fois au démarrage serait donc effacé. Deux voies :
   rappeler après chaque événement de config de SecurityCraft, ou mixin `updateTeamPrecedence(Lnet/minecraftforge/fml/event/config/ModConfigEvent;)V` à `RETURN`.
-- **Réglage à changer** : `defaultconfigs/securitycraft-server.toml` l. 34 `enable_team_ownership = false` → le pont n'aura **aucun effet** sans `true`.
+- **Réglage à changer** : `defaultconfigs/securitycraft-server.toml` l. 34 `enable_team_ownership = false` → un pont par la liste des équipes n'aurait **aucun effet** sans `true`.
+  Le pont retenu répond en tête de `areOnSameTeam`, donc avant ce réglage : il marche aussi à `false`.
 - Consommateurs lus : `Owner.isTreatedTheSameAs`, `IOwnable.allowsOwnableEntity`, `KeycardReader`, `KeycardLock`, `PortableRadarBlockEntity.tick`,
   `SecureRedstoneInterfaceBlockEntity.tick`, `TrophySystemBlockEntity.tick`, `PlayerUtils.getOwnerComponent`.
 

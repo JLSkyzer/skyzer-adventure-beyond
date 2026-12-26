@@ -1,6 +1,6 @@
 # Cahier des charges — L'Entrepôt
 
-> Écrit le 2026-12-27, choix de Killian reportés le même jour. **Reste à valider en bloc.** Rien n'est codé.
+> Écrit et **validé par Killian le 2026-12-27**. Jalons M22 à M28 (S15).
 > `[décidé]` : demandé ou choisi par Killian. `[proposé]` : choix de l'agent, appliqué sauf avis contraire.
 > Tous les chiffres sont des **exemples réglables**, aucun n'est mesuré.
 > Maquette 3D du robot et page de tri : `docs/apercus/entrepot/index.html`.
@@ -122,7 +122,7 @@ quand on le regarde. `[proposé]`
 | Émeraude | 96 | 384 | 24 576 | 14 |
 
 Ces sept paliers sont `[décidé]`. Au-dessus, quatre paliers moddés, chacun **le double du précédent** `[décidé : ×2]`,
-matériaux `[proposé]` :
+matériaux `[décidé]` :
 
 | Palier | Matériau | Mod | Pourquoi | Piles par rack | Objets par rack | En coffres simples |
 |---|---|---|---|---|---|---|
@@ -134,8 +134,7 @@ matériaux `[proposé]` :
 Les trois Ordres, puis la Fusion : l'ordre raconte l'histoire du pack. Deux mises en garde :
 - Un rack Fusion contient 228 coffres dans un bloc. C'est beaucoup, donc le kit doit coûter **au moins un bloc entier** de
   matériau par rack, et chaque kit demande le palier précédent.
-- Mystical Agriculture fait pousser du Terrasteel et de l'obsidienne raffinée (recettes « essence » présentes dans le
-  pack). Avant de coder, vérifier que Calorite et Fusionite ne se cultivent pas.
+- Des quatre matériaux, seul le Terrasteel se cultive avec Mystical Agriculture (relevé dans les jars le 2026-12-27).
 
 Une allée de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, soit 2 048 cases.
 
@@ -144,9 +143,10 @@ Une allée de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, 
   Deux épées différentes prennent deux cases : voir le Casier (S4.4).
 - **Objet contenant déjà un inventaire** (sac à dos, boîte de Shulker pleine) : accepté, jamais ouvert, une case par
   contenu différent.
-- **Casser un rack plein** : il **garde son contenu**, comme une boîte de Shulker `[décidé]`. Pour que ce ne soit pas un
-  entrepôt de poche `[proposé]` : un rack plein ne s'empile pas, n'entre dans aucun autre inventaire (rack, coffre
-  de Shulker, sac à dos), ne brûle pas et ne disparaît pas au sol. Son infobulle montre ses quatre objets.
+- **Casser un rack plein** : il **garde son contenu**, comme une boîte de Shulker `[décidé]`. Pas de limite de
+  transport `[décidé]`. Comme une boîte de Shulker, il ne s'empile pas et n'entre ni dans un rack ni dans une boîte de
+  Shulker : sans cela on emboîterait des racks à l'infini, et la sauvegarde ne tiendrait pas. Un rack vide s'empile. Son
+  infobulle montre ses quatre objets.
 - **À la main, sur la façade** `[décidé]` : clic droit dépose la pile tenue, clic gauche prend une pile, à portée de
   main. Une pile réservée par un robot ne se prend pas.
 - **Case réservée** `[décidé]` : une case verrouillée sur un objet le reste, même vide.
@@ -207,8 +207,8 @@ Les robots libres **trient les racks tout seuls**.
 - **Personnalité** `[décidé]` : petits sons, tête qui suit le joueur du regard, salut au passage.
 - **On peut monter dessus** `[décidé]` : clic droit, on visite son Entrepôt assis. Le robot ne déploie pas son mât tant
   qu'il porte quelqu'un ; Maj pour descendre.
-- Aspect dans l'esprit Skyzer : coque sombre, filets dorés, lueur ambre de l'Engrenage. **Aperçu 3D validé par
-  Killian avant intégration.**
+- Aspect `[décidé]` : le robot de la maquette en plus détaillé. Chariot sombre à filets dorés, mât gris, tête à ventouse
+  orange, visage lumineux, blason.
 
 ### S6.2 Le mouvement `[décidé, durées proposées]`
 | Geste | Durée de départ |
@@ -485,7 +485,7 @@ choix du chemin, capacités) sans type Minecraft, testées en JUnit. Lecteurs de
 89. Trois Entrepôts, trois puces, dont un dans une autre dimension : chacun joignable. Puce révoquée : refusée.
 90. Vigie : les critères du §18 (35), sans AE2 dans le pack.
 91. Un étranger au Domaine ne voit, ne prend et ne commande rien.
-92. Rack plein cassé puis reposé : contenu intact ; refusé dans un rack, une boîte de Shulker et un sac à dos.
+92. Rack plein cassé puis reposé : contenu intact ; refusé dans un rack et dans une boîte de Shulker.
 93. Tri automatique : 200 cases mélangées finissent par famille et par couloir, compte exact, puis les robots se calment.
 94. Exporteur commandé par une Vigie : le surplus part, le stock s'arrête au seuil.
 95. Terminal distant dans une autre dimension : énergie exacte débitée ; sans énergie, rien ne part et rien ne se perd.
@@ -529,6 +529,9 @@ quatre idées refusées ci-dessous.
 | Entrepôt sans joueur | seulement avec l'Ancrage du Domaine |
 | Soute des robots | illimitée |
 | Tri | automatique, par couloir |
+| Paliers moddés | les quatre : Terrasteel, alliage atomique, Calorite, Fusionite |
+| Transport d'un rack plein | sans limite, comme une boîte de Shulker |
+| Aspect du robot | celui de la maquette, plus détaillé |
 
 **Idées prises** (32) : toutes celles de la page de tri, dont deux modifiées. Le trop-plein devient l'Importeur et
 l'Exporteur (S7.4) ; les alertes ont leurs curseurs de son (S8.5).

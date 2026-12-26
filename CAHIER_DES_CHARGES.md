@@ -180,7 +180,7 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 8. **Contrats** journaliers / hebdomadaires générés + **réputation des trois Ordres** (§11)
 9. **Codex des Skyzer** et **récompense de connexion** (§12)
 10. **Écrans hors jeu** : chargement animé, accueil, F3 (§13)
-11. **Vigie** — bloc AE2 émetteur de redstone (§14)
+11. **Vigie** — émetteur de redstone selon le stock (§14), et **l'Entrepôt** à robots (`CAHIER_ENTREPOT.md`)
 12. **Interfaces MCEF** pour tous les écrans (§14 bis)
 13. **Contenu de monde** : ressources, Ruines, Sentinelles, faune, montures, mini-boss, Gardiens, boss final,
     Fusion, fusée tier 5, système Skyzer (planète, lune, stations), reliques (§14 ter)
@@ -665,6 +665,8 @@ Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarque
 ---
 
 ## 14. Vigie — bloc émetteur AE2 [décidé]
+
+> AE2 est sorti du pack le 2026-12-26. La Vigie se branche désormais sur l'Entrepôt : `CAHIER_ENTREPOT.md` S10.
 
 - Bloc avec **modèle 3D** et **écran** sur sa face (rendu de bloc) qui affiche en direct l'objet surveillé et sa quantité.
 - Se connecte au réseau AE2 (nœud de grille, 1 canal).
@@ -1269,6 +1271,7 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M19 | Domaines : protéger | E4.1 à E4.3, E5, banc d'essai commun (E10) |
 | M20 | Domaines : vivre | E4.4 à E4.6, Parcelles (E6), carte Xaero |
 | M21 | Retrait de FTB | essais du pack complet sur la copie, puis pack réel avec l'accord de Killian |
+| M22 à M28 | L'Entrepôt | `CAHIER_ENTREPOT.md` : racks, rails, robots, fabrication, accès à distance (remplace AE2) |
 
 Le socle MCEF (kit de pages, schéma `mod://`, pont, icônes d'objets) fait partie de M0 : tous les écrans en dépendent.
 

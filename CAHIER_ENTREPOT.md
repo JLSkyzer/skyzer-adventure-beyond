@@ -1,8 +1,7 @@
 # Cahier des charges — L'Entrepôt
 
-> Brouillon du 2026-12-27, **à valider par Killian**. Rien n'est codé.
-> `[décidé]` : demandé par Killian. `[proposé]` : choix de l'agent, appliqué sauf avis contraire.
-> `[à trancher : Qn]` : question de S16. `[idée n]` : idée de S17, prise, changée ou refusée par Killian.
+> Écrit le 2026-12-27, choix de Killian reportés le même jour. **Reste à valider en bloc.** Rien n'est codé.
+> `[décidé]` : demandé ou choisi par Killian. `[proposé]` : choix de l'agent, appliqué sauf avis contraire.
 > Tous les chiffres sont des **exemples réglables**, aucun n'est mesuré.
 > Maquette 3D du robot et page de tri : `docs/apercus/entrepot/index.html`.
 
@@ -19,7 +18,8 @@ est porté par un robot, sur un rail, jusqu'à l'endroit où on l'attend.
 
 ### Les cinq règles
 
-1. **Rien ne se téléporte.** Un objet passe d'un bloc à l'autre par un robot, physiquement. `[décidé]`
+1. **Dans l'Entrepôt, rien ne se téléporte.** Un objet passe d'un bloc à l'autre par un robot, physiquement. Seule
+   exception : l'échange avec un Terminal distant, payé très cher en énergie (S9.3). `[décidé]`
 2. **Deux réseaux.** Les **rails** portent les objets, les **câbles** portent les données. `[décidé]`
 3. **Tout bloc a besoin d'un rail à portée**, et le robot vient physiquement à lui. C'est vrai pour chaque bloc de ce
    cahier, sauf les rails et les câbles. `[décidé]` Une exception `[proposé]` : le Terminal distant, posé loin de
@@ -71,7 +71,8 @@ mods, automatiquement » n'est pas tenable pour le mode intelligent (S8.3). Pour
 
 ### S2.4 Les autres stockages du pack
 - **QIO de Mekanism** : un seul disque « supermassif » contient **16 milliards d'objets et 8 192 types** (lu dans
-  le jar), avec accès sans fil. C'est la triche qu'AE2 représentait, en pire. Il est toujours fabricable. **Q1**
+  le jar), avec accès sans fil. C'est la triche qu'AE2 représentait, en pire. **Retiré** `[décidé]` : ses recettes
+  partent par KubeJS (`tools/pack/kubejs/sans_qio.js`), le reste de Mekanism ne change pas.
 - **Sophisticated Storage** : contrôleur et améliorations de pile jusqu'au palier « oméga ». Capacité non relevée.
 - **PackagedAuto** : servait surtout avec AE2, son utilité sans lui est à vérifier.
 
@@ -110,31 +111,62 @@ quand on le regarde. `[proposé]`
   `[décidé pour les paliers, proposé pour le kit]`
 
 ### S4.2 Paliers
-Ordre `[décidé]` : normal → cuivre → fer → or → diamant → netherite → émeraude. Capacités `[proposé]` :
+| Palier | Piles par case | Piles par rack | Objets par rack | En coffres simples |
+|---|---|---|---|---|
+| Normal | 8 | 32 | 2 048 | 1 |
+| Cuivre | 16 | 64 | 4 096 | 2 |
+| Fer | 24 | 96 | 6 144 | 4 |
+| Or | 32 | 128 | 8 192 | 5 |
+| Diamant | 48 | 192 | 12 288 | 7 |
+| Netherite | 64 | 256 | 16 384 | 9 |
+| Émeraude | 96 | 384 | 24 576 | 14 |
 
-| Palier | Piles par case | Objets par case (piles de 64) | Objets par rack |
-|---|---|---|---|
-| Normal | 8 | 512 | 2 048 |
-| Cuivre | 16 | 1 024 | 4 096 |
-| Fer | 24 | 1 536 | 6 144 |
-| Or | 32 | 2 048 | 8 192 |
-| Diamant | 48 | 3 072 | 12 288 |
-| Netherite | 64 | 4 096 | 16 384 |
-| Émeraude | 96 | 6 144 | 24 576 |
+Ces sept paliers sont `[décidé]`. Au-dessus, quatre paliers moddés, chacun **le double du précédent** `[décidé : ×2]`,
+matériaux `[proposé]` :
 
-Repère : un coffre simple contient 27 piles, le rack normal 32, le rack en émeraude 384 (environ 14 coffres). Une allée
-de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, soit 2 048 cases. **Q2**
+| Palier | Matériau | Mod | Pourquoi | Piles par rack | Objets par rack | En coffres simples |
+|---|---|---|---|---|---|---|
+| **Sève** | lingot de Terrasteel | Botania | mana et plaque terrestre | 768 | 49 152 | 28 |
+| **Engrenage** | alliage atomique | Mekanism | toute la chaîne d'infusion | 1 536 | 98 304 | 57 |
+| **Étoiles** | lingot de Calorite | Ad Astra | il faut aller sur Vénus | 3 072 | 196 608 | 114 |
+| **Fusion** | Fusionite raffinée | notre mod | il faut aller sur la lune de la Cité Figée | 6 144 | 393 216 | 228 |
+
+Les trois Ordres, puis la Fusion : l'ordre raconte l'histoire du pack. Deux mises en garde :
+- Un rack Fusion contient 228 coffres dans un bloc. C'est beaucoup, donc le kit doit coûter **au moins un bloc entier** de
+  matériau par rack, et chaque kit demande le palier précédent.
+- Mystical Agriculture fait pousser du Terrasteel et de l'obsidienne raffinée (recettes « essence » présentes dans le
+  pack). Avant de coder, vérifier que Calorite et Fusionite ne se cultivent pas.
+
+Une allée de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, soit 2 048 cases.
 
 ### S4.3 Cas particuliers `[proposé]`
 - **Objets qui ne s'empilent pas** (armures, outils) : la limite compte en piles, donc 8 épées dans une case normale.
-  Deux épées différentes prennent deux cases : voir le casier `[idée 1]`.
+  Deux épées différentes prennent deux cases : voir le Casier (S4.4).
 - **Objet contenant déjà un inventaire** (sac à dos, boîte de Shulker pleine) : accepté, jamais ouvert, une case par
   contenu différent.
-- **Casser un rack plein** : refusé, avec le message « encore 3 412 objets ». Pas de rack transporté plein dans la
-  poche, ce serait un stockage portable. Les explosions ne le détruisent pas. **Q3**
-- **À la main** : **Q4**.
-- **Rangement** : un robot complète d'abord une case du même objet, puis une case réservée à cet objet, puis la case
-  vide la plus proche du Hub.
+- **Casser un rack plein** : il **garde son contenu**, comme une boîte de Shulker `[décidé]`. Pour que ce ne soit pas un
+  entrepôt de poche `[proposé]` : un rack plein ne s'empile pas, n'entre dans aucun autre inventaire (rack, coffre
+  de Shulker, sac à dos), ne brûle pas et ne disparaît pas au sol. Son infobulle montre ses quatre objets.
+- **À la main, sur la façade** `[décidé]` : clic droit dépose la pile tenue, clic gauche prend une pile, à portée de
+  main. Une pile réservée par un robot ne se prend pas.
+- **Case réservée** `[décidé]` : une case verrouillée sur un objet le reste, même vide.
+- **Dépôt** : un robot complète d'abord une case du même objet, puis une case réservée à cet objet, puis une case vide
+  du couloir de sa famille (S4.5).
+
+### S4.4 Les autres racks `[décidé]`
+| Bloc | Rôle | Détails `[proposé]` |
+|---|---|---|
+| **Casier** | ce qui ne s'empile pas : armures, outils, livres enchantés | 27 cases d'un objet ; 54, 81… avec les paliers |
+| **Rack compacteur** | un seul matériau, vu en pépites, lingots et blocs à la fois | le compte est unique ; on demande la forme voulue |
+| **Cuve** | un rack à fluides, 4 fluides | 1 pile vaut 4 seaux : 128 seaux au départ ; portée par un robot qui sort une citerne |
+
+### S4.5 Rangement automatique `[décidé]`
+Les robots libres **trient les racks tout seuls**.
+- Un **couloir** est une portion de rail entre deux intersections. Chaque couloir reçoit une famille : minerais, bois et
+  pierre, nourriture, magie, machines, outils… Le joueur peut choisir ou renommer la famille d'un couloir.
+- Ils regroupent les cases à moitié vides et rapprochent du Hub ce qui est souvent demandé.
+- Ils ne touchent ni une case réservée, ni une case dont une mission a besoin. Une case n'est déplacée qu'une fois par jour
+  au plus, pour ne pas les voir s'agiter sans fin. Un bouton coupe le tri.
 
 ---
 
@@ -145,11 +177,17 @@ de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, soit 2 048 
 - **Pentes** pour changer d'étage. Pas de virage arrondi : le robot pivote sur place.
 - L'espace au-dessus du rail doit être libre jusqu'à la hauteur visitée. Un bloc qui gêne est signalé à l'écran, et les
   racks situés derrière sont dits « hors d'atteinte ».
-- Un bloc est **desservi** s'il touche, sur le côté, la colonne libre au-dessus d'un rail, du niveau du rail (0) au
+- Un rail sert les blocs **à sa gauche, à sa droite, et en face** quand il finit en cul-de-sac `[décidé]`.
+- Un bloc est **desservi** s'il touche, d'un de ces côtés, la colonne libre au-dessus d'un rail, du niveau du rail (0) au
   niveau 15 : c'est la limite des **16 racks empilés**. `[décidé : 16]`
+- **Rail à sens unique et feux** `[décidé]` : pour régler la circulation des grands Entrepôts.
+- **Monte-charge** `[décidé]` : rail vertical, pour changer d'étage sans longue pente.
+- **Porte automatique** `[décidé]` : elle s'ouvre devant un robot et se referme derrière lui. Un joueur n'y passe que s'il a
+  le droit d'entrer.
 
 ### S5.2 Câbles de données `[décidé]`
-- Câble fin, six directions, posable contre un mur ou caché derrière une façade `[idée 2]`.
+- Câble fin, six directions, posable contre un mur ou caché derrière une **façade**, qui prend l'aspect de
+  n'importe quel bloc plein `[décidé]`.
 - **Tout bloc de l'Entrepôt fait câble** avec ses six voisins : racks, Hubs, stations, Coupleurs, Garages.
 - Un câble **passe sous un rail** : les deux tiennent dans le même bloc, sinon aucun Entrepôt un peu grand ne pourrait
   se câbler. `[proposé]`
@@ -164,7 +202,11 @@ de 16 blocs, haute de 16, bordée des deux côtés, donne 512 racks, soit 2 048 
 ### S6.1 Le corps
 - Base d'un bloc, sur le rail. **Mât télescopique** qui monte jusqu'à **16 blocs**, doucement. `[décidé]`
 - **Bras en tube** qui s'étend jusqu'à se coller au rack, prend l'objet, se replie. `[décidé]`
-- Soute visible : on voit l'objet porté. `[proposé]`
+- Soute visible : on voit jusqu'à 3 des objets portés. `[proposé]`
+- **Nom, couleur et blason** de l'Équipage sur la coque `[décidé]`.
+- **Personnalité** `[décidé]` : petits sons, tête qui suit le joueur du regard, salut au passage.
+- **On peut monter dessus** `[décidé]` : clic droit, on visite son Entrepôt assis. Le robot ne déploie pas son mât tant
+  qu'il porte quelqu'un ; Maj pour descendre.
 - Aspect dans l'esprit Skyzer : coque sombre, filets dorés, lueur ambre de l'Engrenage. **Aperçu 3D validé par
   Killian avant intégration.**
 
@@ -181,7 +223,11 @@ Le mât est replié avant de rouler. Il peut rester levé pour deux racks de la 
 
 ### S6.3 Les missions
 - Le robot loge dans un **Garage** relié aux données et au rail. Pas de Garage, pas de robot. `[proposé]`
-- Il transporte de base **4 piles**, de types différents si besoin. Il groupe ses prises en une tournée. `[proposé]`
+- **Soute illimitée** `[décidé]` : un seul robot peut prendre toute une commande, en une tournée. Pour que ce ne soit pas
+  un coffre infini caché `[proposé]` : il réserve la place d'arrivée **avant** de prendre, ne garde rien une fois sa
+  mission finie, et rapporte au rack ce qu'il ne peut pas livrer.
+- **Zones** `[décidé]` : un robot peut être réservé à un travail (Hub, machines, rangement) ou à des couloirs.
+- **Améliorations** `[décidé]` : vitesse et bras rapide. Pas de soute, elle est déjà illimitée.
 - Ordre des missions : demandes de joueurs, puis fabrications, puis rangement. `[proposé]`
 - Chaque objet demandé est **réservé** : deux robots ou deux joueurs ne comptent jamais dessus deux fois.
 
@@ -190,7 +236,7 @@ Le robot n'a pas toujours un objet à livrer. Il vient quand même brancher son 
 
 | Bloc | Geste |
 |---|---|
-| Rack, Hub, Station, Coupleur, Terminal de dépôt, Quais | prendre ou poser un objet |
+| Rack, Hub, Station, Coupleur, Terminal de dépôt, Importeur, Exporteur | prendre ou poser un objet |
 | Station d'automatisation | lire la carte avant de lancer une fabrication |
 | Terminal d'enregistrement | graver la puce |
 | Panneau, Vigie | passage de relevé de temps en temps, quand il est libre ; l'affichage ne l'attend pas |
@@ -210,9 +256,9 @@ C'est la partie la plus délicate avec les recettes. Règles simples et vérifia
 - Garage cassé : robot et charge rendus au propriétaire.
 - Arrêt du serveur, chunk déchargé : la mission reprend où elle en était.
 
-### S6.7 Énergie
-**Q5**. Recommandation : de la **FE** apportée au Garage, partagée par les câbles, et des robots qui ralentissent sans
-jamais s'arrêter quand elle manque.
+### S6.7 Énergie `[décidé]`
+De la **FE** apportée à un Garage, partagée par les câbles. Sans courant, les robots **ralentissent** (au quart de leur
+vitesse `[proposé]`) mais ne s'arrêtent jamais. Pas d'usure ni de réparation.
 
 ---
 
@@ -220,8 +266,15 @@ jamais s'arrêter quand elle manque.
 
 ### S7.1 Panneau de gestion `[décidé]`
 Écran de tout le stock : recherche, tri, quantités. **On n'y prend ni n'y dépose rien.** On y lance des fabrications
-(S8.5). `[proposé]` en plus : état des robots, liste des problèmes, plan vu de dessus avec les robots en direct
-`[idée 3]`, et le bouton « où est-ce ? » qui fait briller le rack concerné `[idée 4]`.
+(S8.5). Ses pages :
+- **Stock**, avec « **où est-ce ?** » : clic sur un objet, son rack se met à briller `[décidé]` ;
+- **Plan en direct** : l'Entrepôt vu de dessus, robots en mouvement `[décidé]` ;
+- **Fabrications** en cours, avec les **favoris** à relancer d'un clic `[décidé]` ;
+- **Historique** (qui a pris quoi, quand) et **statistiques** (ce qui entre, ce qui sort, ce qui va manquer) `[décidé]` ;
+- **Robots et problèmes** : état de chacun, liste de ce qui bloque `[proposé]`.
+
+**Écran mural** `[décidé]` : un grand affichage, de 1 × 1 à 5 × 3 blocs, posé au mur, qui montre au choix le stock, les
+fabrications ou le plan.
 
 ### S7.2 Hub d'échange `[décidé]`
 - **Déposer** : 27 cases. Un robot vient les vider et range.
@@ -235,10 +288,17 @@ jamais s'arrêter quand elle manque.
 Reçoit ce que les robots sortent après une fabrication. 27 cases, sortie seulement. Plein : la fabrication suivante est
 rangée dans les racks et l'écran le signale. `[proposé]`
 
-### S7.4 Quais `[proposé, indispensable]`
-Sans eux, rien n'entre ni ne sort sans un joueur.
-- **Quai d'arrivée** : tout tuyau, entonnoir ou tapis de Create y pousse des objets, un robot les range.
-- **Quai de départ** : garni en permanence d'objets choisis, qu'un tuyau vient prendre.
+### S7.4 Importeur et Exporteur `[décidé]`
+Sur le modèle de Refined Storage, mais servis par un robot. On les colle à un inventaire (coffre, machine, terminal).
+- **Importeur** : prend les objets de l'inventaire collé, un robot les range. Un tuyau, un entonnoir ou un tapis peut
+  aussi y pousser des objets.
+- **Exporteur** : un robot lui apporte les objets choisis, il les pousse dans l'inventaire collé.
+- Réglages : filtre de 9 objets, « garder au moins N dans le stock », et **marche** : toujours, avec signal de
+  redstone, sans signal.
+- **Avec la Vigie** : « pierre > 10 000 » allume un signal, l'Exporteur envoie le surplus au Terminal d'expédition (vendu
+  au Comptoir) ou dans une poubelle. C'est le **trop-plein**. Une poubelle existe déjà dans le pack (Cyclic).
+- **Terminaux et Étal branchés** `[décidé]` : l'Exporteur remplit un Étal ou un Terminal d'expédition, l'Importeur vide un
+  Terminal de commande.
 
 ---
 
@@ -248,7 +308,7 @@ Sans eux, rien n'entre ni ne sort sans un joueur.
 - Table 3 × 3. On prend les objets **du stockage**, on les pose dans les cases, le résultat s'affiche. Valider lance
   une **demande**, pas un craft immédiat.
 - Les robots apportent les ingrédients à la Station, elle assemble sous nos yeux, un robot porte le résultat au
-  Terminal de dépôt. **Q6** (qui assemble ?)
+  Terminal de dépôt. `[décidé]`
 - **Sécurité** : les cases sont des images dans une page, jamais de vraies piles d'objets. Aucun clic, Maj + clic,
   touche ou lâcher ne peut faire passer un objet entre l'inventaire et la grille, dans les deux sens. Le serveur ne
   reçoit que « telle recette, telle quantité » et vérifie tout lui-même.
@@ -263,7 +323,8 @@ C'est « le bloc dont je ne connais pas le nom ». On le colle à une machine ; 
 3. il montre le résultat ; le joueur peut corriger une case à la main, et la correction est retenue.
 
 Limites à connaître : une machine sans inventaire standard n'est pas reconnue ; une machine aux faces réglables
-(Mekanism) doit avoir ses faces ouvertes ; les fluides, gaz et l'énergie restent à amener par le joueur.
+(Mekanism) doit avoir ses faces ouvertes ; les gaz et l'énergie restent à amener par le joueur. Les fluides
+viennent des Cuves quand la machine a un réservoir standard `[proposé]`.
 
 ### S8.3 Station d'automatisation `[décidé]`
 On y met une **carte de recette vierge** et on enregistre une recette, de deux façons :
@@ -290,6 +351,13 @@ On y met une **carte de recette vierge** et on enregistre une recette, de deux f
 - Calcul hors du fil du serveur, sur une copie du stock, avec une limite d'étapes. Trop long : « trop d'étapes ».
 
 ### S8.5 Demander et suivre `[décidé]`
+- **Machines en parallèle** : quatre fours identiques se partagent la commande.
+- **Dès que possible** : sans ingrédients, la demande attend et part toute seule quand ils arrivent.
+- **Stock minimum** : « garde toujours 256 verres », la fabrication se lance seule. Réglé objet par objet.
+- **Acheter ce qui manque** : l'ingrédient absent se commande au Comptoir par Messager, après accord sur le prix. Le compte
+  débité est celui du demandeur.
+- **Prévenir** : message et son quand c'est prêt, même loin. Deux curseurs dans **Options → Musique et sons** de Minecraft
+  (« Entrepôt : robots » et « Entrepôt : alertes »), de 0 à 100 %, et une case pour couper le message.
 - On demande depuis la Station d'automatisation, ou en cliquant sur un objet du Panneau, **même à zéro en stock**.
 - Avant de valider : quantité, **arbre des sous-fabrications**, ingrédients pris, ingrédients manquants, machines
   utilisées, durée estimée.
@@ -314,21 +382,24 @@ résultat attend au Terminal de dépôt.
 
 ### S9.3 Terminal de commandement et d'échange à distance `[décidé]`
 Bloc posé ailleurs, avec une puce, sans rail ni câble. Il montre le stock, lance des fabrications et **échange des objets**.
-Comment les objets voyagent : **Q7**. Recommandation : par les **Messagers**, depuis un **Quai d'envol** desservi par les
-robots. Il garde la règle « rien ne se téléporte », même entre deux dimensions.
+Les objets sont **téléportés, contre beaucoup d'énergie** `[décidé]`, y compris vers une autre dimension. `[proposé]` :
+- Dans l'Entrepôt, un robot apporte d'abord l'objet au **Terminal d'enregistrement**, qui sert de point de départ et
+  d'arrivée. Pas de bloc de plus.
+- Le Terminal distant paie : 50 000 FE par pile, quatre fois plus vers une autre dimension. Pas assez d'énergie : la
+  demande attend, rien ne part à moitié.
 
 ### S9.4 Entrepôt endormi
 Un Entrepôt dont les chunks ne sont pas chargés ne travaille pas. À distance, on voit alors son **dernier état connu**,
 avec l'heure, et les demandes attendent son réveil. Pour qu'il travaille toujours : l'**Ancrage** de la Balise de
-domaine. Aucun chargement forcé en plus. **Q8**
+domaine. Aucun chargement forcé en plus. `[décidé]`
 
 ---
 
 ## S10. La Vigie `[décidé]`
 
 Elle revient, reliée à l'Entrepôt au lieu d'AE2 : conditions ET / OU, sortie redstone tout ou rien ou proportionnelle,
-écran sur sa face. Recette à refaire sans AE2, page du wiki à remettre. Elle gagne `[idée 5]` : lancer une fabrication
-quand un stock descend trop bas.
+écran sur sa face. Son signal commande les Importeurs et les Exporteurs (S7.4). Recette à refaire sans AE2, page du
+wiki à remettre.
 
 ---
 
@@ -337,15 +408,26 @@ quand un stock descend trop bas.
 - Un Entrepôt appartient au joueur ou à l'Équipage du Domaine où il est. Hors Domaine : au poseur et à son Équipage.
 - Quatre droits réglables par rang : **voir**, **déposer et prendre**, **fabriquer**, **gérer** (cartes, puces, racks).
 - Rails et câbles ne franchissent pas la frontière d'un Domaine étranger, même quand les blocs se touchent.
-- Un tuyau étranger ne tire rien d'un Quai : règle existante « vol par la frontière » (E5.3).
+- Un tuyau étranger ne tire rien d'un Exporteur : règle existante « vol par la frontière » (E5.3).
 - Entrées, sorties et fabrications écrites au journal des actions (§6.3).
 
 ---
 
-## S12. Écrans
+## S12. Écrans et liens avec le mod
 
+### S12.1 Écrans
 Tous en MCEF, en français et en anglais, dans le style du mod. **Peu de texte, l'image d'abord.** Maquettes à montrer à
 Killian avant le code pour : Panneau, Hub, Station de craft, Station d'automatisation, arbre de fabrication, Tablette.
+
+### S12.2 Mode construction `[décidé]`
+Rail, câble ou rack en main, une touche affiche un aperçu : colonnes desservies par chaque rail, blocs sans données en
+rouge, blocs sans rail en orange, emplacements conseillés en fantôme.
+
+### S12.3 Liens `[décidé]`
+- **Contrats** : livrer un Contrat directement depuis l'Entrepôt ; un robot porte les objets au Terminal de dépôt, qui les
+  remet.
+- **Chroniques** : un chapitre qui apprend l'Entrepôt pas à pas, du premier rack au premier objet « intelligent ».
+- **OC2R** : lire le stock, demander une fabrication, connaître l'état des robots depuis un ordinateur.
 
 ---
 
@@ -376,6 +458,7 @@ position à chaque tick.
 - Écrans par pages. Façades des racks et robots lointains simplifiés.
 - Objectif **à mesurer** avec Spark : 20 robots et 1 000 racks sous 0,5 ms par tick en moyenne côté serveur, et moins de
   5 % d'images par seconde perdues devant une allée de 512 racks.
+- Le tri automatique ne travaille que si le temps de tick le permet.
 
 ### S13.4 Paquets
 `warehouse` : `rack`, `rail`, `cable`, `porter`, `traffic`, `craft`, `machine`, `remote`, `web`. Règles pures (circulation,
@@ -402,7 +485,12 @@ choix du chemin, capacités) sans type Minecraft, testées en JUnit. Lecteurs de
 89. Trois Entrepôts, trois puces, dont un dans une autre dimension : chacun joignable. Puce révoquée : refusée.
 90. Vigie : les critères du §18 (35), sans AE2 dans le pack.
 91. Un étranger au Domaine ne voit, ne prend et ne commande rien.
-92. Mesures de S13.3 faites et notées, quel que soit le résultat.
+92. Rack plein cassé puis reposé : contenu intact ; refusé dans un rack, une boîte de Shulker et un sac à dos.
+93. Tri automatique : 200 cases mélangées finissent par famille et par couloir, compte exact, puis les robots se calment.
+94. Exporteur commandé par une Vigie : le surplus part, le stock s'arrête au seuil.
+95. Terminal distant dans une autre dimension : énergie exacte débitée ; sans énergie, rien ne part et rien ne se perd.
+96. Curseurs de son à 0 : silence total de l'Entrepôt, les autres sons ne changent pas.
+97. Mesures de S13.3 faites et notées, quel que soit le résultat.
 
 ---
 
@@ -410,81 +498,38 @@ choix du chemin, capacités) sans type Minecraft, testées en JUnit. Lecteurs de
 
 | # | Jalon | Contenu | Ce que tu vois |
 |---|---|---|---|
-| M22 | Premier trajet | essai d'arrêt brutal, rack, rail, câble, Garage, robot, Hub | un robot cherche un objet et te l'apporte |
-| M23 | L'Entrepôt | paliers, étages, plusieurs robots, circulation, Panneau, Quais, Vigie | une allée entière qui travaille |
-| M24 | Fabriquer | Station de craft, Terminal de dépôt, Coupleur, cartes exactes, suivi | une usine pilotée par cartes |
-| M25 | Intelligence | carte intelligente, lecteurs de recettes, arbre complet | « je veux ça », et ça se fabrique |
-| M26 | À distance | puces, Tablette, Terminal distant, Messagers | ta base au bout des doigts |
+| M22 | Premier trajet | essai d'arrêt brutal, rack, main sur la façade, rail, câble, Garage, énergie, robot, Hub | un robot cherche un objet et te l'apporte |
+| M23 | L'Entrepôt | 11 paliers, étages, monte-charge, portes, feux, plusieurs robots, zones, Panneau, plan, « où est-ce ? » | une allée entière qui travaille |
+| M24 | Ranger | Casier, compacteur, tri automatique, Importeur, Exporteur, Vigie, façades, mode construction | un entrepôt qui se range seul |
+| M25 | Fabriquer | Station de craft, Terminal de dépôt, Coupleur, cartes exactes, machines en parallèle, suivi, alertes | une usine pilotée par cartes |
+| M26 | Intelligence | carte intelligente, lecteurs de recettes, stock minimum, dès que possible, achat au Comptoir | « je veux ça », et ça se fabrique |
+| M27 | À distance | puces, Tablette, Terminal distant, téléportation | ta base au bout des doigts |
+| M28 | Finitions | Cuves, écran mural, statistiques, historique, monter sur un robot, Contrats, Étal, Chroniques, OC2R | tout est relié au reste du mod |
 
-Les idées retenues de S17 se répartissent dans ces jalons. Chaque jalon finit par une vidéo. **M22 est court exprès** :
-si le robot n'est pas beau à regarder, on corrige avant de bâtir dessus.
+Chaque jalon finit par une vidéo. **M22 est court exprès** : si le robot n'est pas beau à regarder, on corrige avant de
+bâtir dessus.
 
 ### Hors périmètre
-Fluides, gaz et énergie transportés par les robots ; créatures portées ; reprise du contenu d'anciens réseaux AE2.
+Gaz de Mekanism et énergie portés par les robots ; créatures portées ; reprise d'anciens réseaux AE2 ou QIO ; et les
+quatre idées refusées ci-dessous.
 
 ---
 
-## S16. Questions à trancher
+## S16. Choix de Killian (2026-12-27)
 
-| # | Question | Recommandation |
-|---|---|---|
-| Q1 | Le QIO de Mekanism reste-t-il fabricable ? | Non : recettes retirées par KubeJS, le reste de Mekanism intact |
-| Q2 | Taille des racks : 32 piles au départ, 384 à la fin ? | Oui, c'est réglable |
-| Q3 | Casser un rack plein ? | Refusé |
-| Q4 | Prendre et déposer à la main sur la façade d'un rack ? | Déposer et prendre une pile, à portée de main |
-| Q5 | Les robots consomment-ils de l'énergie ? | Oui, de la FE au Garage ; sans courant ils ralentissent |
-| Q6 | Qui assemble un craft 3 × 3 ? | La Station, avec une animation |
-| Q7 | Comment un objet voyage-t-il jusqu'au Terminal distant ? | Par Messager |
-| Q8 | Un Entrepôt loin de tout joueur travaille-t-il ? | Seulement avec l'Ancrage du Domaine |
+| Question | Réponse |
+|---|---|
+| QIO de Mekanism | retiré, le reste de Mekanism reste |
+| Taille des racks | 32 à 384 piles, puis paliers moddés en ×2 |
+| Rack plein cassé | garde son contenu |
+| Main sur la façade | déposer et prendre une pile |
+| Énergie | oui, sans courant ils ralentissent |
+| Assemblage 3 × 3 | la Station, animée |
+| Échange à distance | téléporté, contre beaucoup d'énergie |
+| Entrepôt sans joueur | seulement avec l'Ancrage du Domaine |
+| Soute des robots | illimitée |
+| Tri | automatique, par couloir |
 
----
-
-## S17. Idées à trier
-
-Aucune n'est comprise dans S4 à S11 tant que Killian ne l'a pas prise. ★ : recommandée.
-
-**Rangement**
-1. ★ **Casier** : un rack à 27 petites cases pour les objets qui ne s'empilent pas (armures, livres enchantés).
-2. **Façades** : cacher un câble derrière n'importe quel bloc.
-3. ★ **Plan en direct** : vue de dessus dans le Panneau, avec les robots qui bougent.
-4. ★ **Où est-ce ?** : cliquer sur un objet fait briller son rack.
-5. ★ **Stock minimum** : « garde toujours 256 verres », la fabrication se lance seule.
-6. ★ **Case réservée** : verrouiller une case sur un objet, même vide.
-7. **Rack compacteur** : 9 lingots deviennent un bloc, et inversement à la demande.
-8. ★ **Trop-plein** : au-delà d'une limite, vendre au Comptoir ou détruire.
-9. **Rangement de nuit** : les robots libres regroupent les cases à moitié vides et rapprochent ce qui sert souvent.
-10. **Cuves** : un rack à fluides, avec un robot citerne.
-
-**Robots**
-11. ★ **Améliorations** : vitesse, soute, bras rapide.
-12. ★ **Noms et couleurs** : chaque robot a un nom, une couleur, le blason de l'Équipage.
-13. **Personnalité** : petits sons, regard qui suit le joueur, salut au passage.
-14. **Monter dessus** : s'asseoir sur un robot et visiter son Entrepôt.
-15. ★ **Rail à sens unique et feux** : pour régler la circulation des grands Entrepôts.
-16. ★ **Monte-charge** : un rail vertical, pour changer d'étage sans longue pente.
-17. **Portes automatiques** : elles s'ouvrent devant un robot et se referment derrière.
-18. **Zones de robots** : tel robot ne s'occupe que des machines, tel autre que du Hub.
-19. **Usure** : un robot se répare de temps en temps. Déconseillé, une corvée de plus.
-
-**Fabrication**
-20. ★ **Machines en parallèle** : quatre fours identiques se partagent la commande.
-21. ★ **Dès que possible** : une demande sans ingrédients attend et part toute seule.
-22. ★ **Prévenir** : message et son quand c'est prêt, même loin de la base.
-23. **Acheter ce qui manque** : l'ingrédient absent se commande au Comptoir, avec ton accord.
-24. **Bibliothèque de cartes** : copier une carte, la donner à un ami, la vendre à l'Étal.
-25. **Favoris et répétition** : relancer sa dernière fabrication d'un clic.
-26. **Déclenchement redstone** : une carte qui part sur un signal.
-
-**Liens avec le mod**
-27. ★ **Contrats** : livrer un Contrat directement depuis l'Entrepôt.
-28. ★ **Étal branché** : ta boutique se remplit seule depuis l'Entrepôt.
-29. **Terminaux branchés** : commandes et ventes automatiques passent par un Quai.
-30. ★ **Chapitre des Chroniques** : une suite de quêtes qui apprend l'Entrepôt pas à pas.
-31. **Ruine d'Entrepôt skyzéen** : un lieu à explorer, avec un vieux Porteur à réparer.
-32. **OC2R** : lire le stock et lancer une fabrication depuis un ordinateur.
-
-**Confort**
-33. ★ **Mode construction** : aperçu fantôme de ce qui est à portée d'un rail, et de ce qui manque.
-34. ★ **Historique** : qui a pris quoi, et quand.
-35. **Statistiques** : ce qui entre, ce qui sort, ce qui va manquer.
-36. **Écran mural** : un grand affichage du stock ou des fabrications, à poser au mur.
+**Idées prises** (32) : toutes celles de la page de tri, dont deux modifiées. Le trop-plein devient l'Importeur et
+l'Exporteur (S7.4) ; les alertes ont leurs curseurs de son (S8.5).
+**Idées refusées** (4) : usure des robots, bibliothèque de cartes, déclenchement d'une carte par redstone, ruine d'Entrepôt.

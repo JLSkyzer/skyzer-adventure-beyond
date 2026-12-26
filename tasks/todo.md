@@ -460,5 +460,8 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 
 ## L'Entrepôt — idée de Killian du 2026-12-27 (remplace AE2)
 - [x] Cahier écrit : `CAHIER_ENTREPOT.md` (brouillon, rien n'est codé), maquette 3D et page de tri `docs/apercus/entrepot/index.html`.
-- [ ] Killian : 8 questions et 36 idées à trier sur la page, puis validation du cahier.
-- [ ] Ensuite : reporter ses choix (S16, S17), ajouter M22 à M26 au cahier principal, écrire le plan de M22.
+- [x] Tri de Killian reporté dans le cahier : 32 idées prises, 4 refusées, paliers moddés au-dessus de l'émeraude (S4.2).
+- [x] QIO de Mekanism retiré du pack réel (`tools/pack/kubejs/sans_qio.js`, 10 recettes, essayé sur la copie).
+- [ ] Film 3D de présentation, demandé par Killian (`docs/apercus/entrepot/film/`).
+- [ ] Killian : valider le cahier en bloc, dont les matériaux des quatre paliers moddés.
+- [ ] Ensuite : ajouter M22 à M28 au cahier principal, écrire le plan de M22.

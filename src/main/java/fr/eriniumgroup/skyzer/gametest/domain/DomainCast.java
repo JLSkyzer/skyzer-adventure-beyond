@@ -68,10 +68,15 @@ final class DomainCast implements AutoCloseable {
         return p;
     }
 
-    /** Un sol de pierre loin des autres essais. */
+    /** Un sol de pierre loin des autres essais. Le monde du pack est gardé d'un lancement à l'autre : la Balise d'avant y est encore. */
     BlockPos land() {
         int n = NEXT.getAndIncrement();
         BlockPos at = new BlockPos((9000 + n % 16 * 24) * 16 + 8, 100, (9000 + n / 16 * 24) * 16 + 8);
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-8, -1, -8), at.offset(8, 6, 8))) {
+            if (!level.isEmptyBlock(p)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+            }
+        }
         level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
         return at;
     }

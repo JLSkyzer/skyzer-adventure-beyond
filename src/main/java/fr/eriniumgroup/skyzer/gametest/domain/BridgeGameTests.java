@@ -41,6 +41,9 @@ public final class BridgeGameTests {
 
     private static final Pattern INJECTOR = Pattern.compile("(handler|wrapOperation|wrapWithCondition|wrapMethod|modify\\w*|redirect|localvar|constant)\\$.*skyzer\\$.*");
 
+    /** Un seul pont pour beaucoup de classes : chacune n'a besoin que de l'une de ses injections. */
+    private static final Set<String> SHARED = Set.of("MobTerrainMixin", "MobEntityTerrainMixin");
+
     private BridgeGameTests() {}
 
     @GameTest(template = "empty3x3x3", batch = "domain_bridges")
@@ -62,7 +65,7 @@ public final class BridgeGameTests {
                         dead.add(id + " : " + x);
                         continue;
                     }
-                    String why = whyDead(target);
+                    String why = whyDead(target, SHARED.contains(name));
                     if (why == null) {
                         alive.add(id);
                     } else {
@@ -102,7 +105,7 @@ public final class BridgeGameTests {
     }
 
     /** {@code null} : au moins une de nos méthodes est là, et toutes nos injections sont appelées. */
-    private static String whyDead(String target) {
+    private static String whyDead(String target, boolean shared) {
         Path file = Path.of(".mixin.out", "class", target.replace('.', '/') + ".class");
         if (!Files.exists(file)) {
             return "classe non transformée, ou -Dmixin.debug.export=true oublié";
@@ -135,6 +138,6 @@ public final class BridgeGameTests {
             return (n.access & Opcodes.ACC_INTERFACE) != 0 || n.methods.stream().anyMatch(m -> m.name.contains("skyzer$")) ? null : "rien de nous dans la classe";
         }
         List<String> idle = ours.stream().filter(m -> !called.contains(m)).toList();
-        return idle.isEmpty() ? null : "jamais appelé : " + idle;
+        return idle.isEmpty() || shared && idle.size() < ours.size() ? null : "jamais appelé : " + idle;
     }
 }

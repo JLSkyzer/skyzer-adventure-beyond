@@ -28,6 +28,7 @@ import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -188,9 +189,25 @@ public final class GuardEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMobGriefing(EntityMobGriefingEvent e) {
         Entity mob = e.getEntity();
-        if (mob == null || mob.level().isClientSide) {
-            return;
+        if (mob != null && !mob.level().isClientSide && stopped(mob)) {
+            e.setResult(Event.Result.DENY);
         }
+    }
+
+    /** La règle {@code mobGriefing} vaut non pendant le tour de cette créature. */
+    public static boolean mobStoppedHere() {
+        Entity mob = MachineScope.acting();
+        return mob != null && !(mob instanceof Player) && stopped(mob);
+    }
+
+    /** Une créature d'un mod change ce bloc sans rien demander. Hors du tour d'une entité, c'est un bloc ou un joueur : gardés ailleurs. */
+    public static boolean mobMayChange(LevelAccessor accessor, BlockPos pos) {
+        Entity mob = MachineScope.acting();
+        return mob == null || !(accessor instanceof Level level) || TerrainGuard.free(level, pos) || tolerated(mob, pos)
+                || TerrainGuard.allows(level, pos, Actor.of(mob), DomainAction.BUILD);
+    }
+
+    private static boolean stopped(Entity mob) {
         Level level = mob.level();
         BlockPos at = mob.blockPosition();
         Actor actor = null;
@@ -202,11 +219,11 @@ public final class GuardEvents {
                 }
                 actor = actor == null ? Actor.of(mob) : actor;
                 if (!TerrainGuard.allows(level, p, actor, DomainAction.BUILD)) {
-                    e.setResult(Event.Result.DENY);
-                    return;
+                    return true;
                 }
             }
         }
+        return false;
     }
 
     // ---------------------------------------------------------------- pistons et explosions

@@ -69,6 +69,17 @@ public final class BenchGameTests {
         run(h, "Botania", BenchBotania.cases());
     }
 
+    /** Sans objet hors du pack : aucun de ces mods n'y est. */
+    @GameTest(template = T, batch = "domain_bench_pack", timeoutTicks = 6000)
+    public static void domain_bench_pack(GameTestHelper h) {
+        List<BenchCase> cases = BenchPack.cases();
+        if (cases.isEmpty()) {
+            h.succeed();
+            return;
+        }
+        run(h, "Mods du pack", cases);
+    }
+
     /** Joue les cas l'un après l'autre : les joueurs de l'essai ne sont qu'à un endroit à la fois. */
     static void run(GameTestHelper h, String title, List<BenchCase> cases) {
         ServerPlayer owner = join(h, "BancMaitre"), stranger = join(h, "BancIntrus");

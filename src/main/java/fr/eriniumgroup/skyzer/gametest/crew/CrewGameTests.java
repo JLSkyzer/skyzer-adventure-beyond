@@ -28,6 +28,8 @@ import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.essentials.chat.IgnoreService;
 import fr.eriniumgroup.skyzer.gametest.ChronicleTestData;
+import fr.eriniumgroup.skyzer.gametest.Reflect;
+import fr.eriniumgroup.skyzer.gametest.TaczGuns;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -48,7 +50,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Équipages, critères 59 à 63 (celui des balles TaCZ se joue sur la copie du pack). */
+/** Équipages, critères 59 à 63 (celui des balles TaCZ ne se joue que dans le pack). */
 @GameTestHolder(SkyzerBeyond.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class CrewGameTests {
@@ -318,6 +320,114 @@ public final class CrewGameTests {
             t.check(!hurt(a, x) && !hurt(x, a), "alliés non protégés");
         }
         h.succeed();
+    }
+
+    /** Critère 62 : les vraies balles, les tourelles et les blocs de SecurityCraft. Sans objet hors du pack. */
+    @GameTest(template = T, batch = "crew_pack", timeoutTicks = 600)
+    public static void armesDuPackEntreMembres(GameTestHelper h) {
+        if (!net.minecraftforge.fml.ModList.get().isLoaded("tacz")) {
+            h.succeed();
+            return;
+        }
+        Cast t = new Cast(h);
+        ServerPlayer a = t.join("Ba"), b = t.join("Bb"), x = t.join("Bx");
+        t.found(a, "Salve");
+        t.enter(a, b);
+        a.server.setPvpAllowed(true);
+        for (int dx = -1; dx <= 1; dx++) {
+            h.getLevel().setChunkForced(FIELD.x + dx, FIELD.z, true);
+            h.getLevel().getChunk(FIELD.x + dx, FIELD.z);
+        }
+        // b au milieu, son coéquipier à l'est, l'étranger à l'ouest
+        line(h, a, b, x);
+        whenTicking(h, b, 100, () -> shootOut(h, t, a, b, x));
+    }
+
+    /** Un terrain rechargé n'anime ses entités qu'après quelques instants : une balle tirée avant reste figée. */
+    private static void whenTicking(GameTestHelper h, ServerPlayer p, int tries, Runnable then) {
+        if (tries == 0 || h.getLevel().isPositionEntityTicking(p.blockPosition())) {
+            then.run();
+        } else {
+            h.runAfterDelay(2, () -> whenTicking(h, p, tries - 1, then));
+        }
+    }
+
+    private static void shootOut(GameTestHelper h, Cast t, ServerPlayer a, ServerPlayer b, ServerPlayer x) {
+        // plusieurs tirs de près : une arme tenue à la hanche se disperse
+        boolean[] hurt = new boolean[2];
+        for (int i = 0; i < 8; i++) {
+            boolean mate = i < 4;
+            h.runAfterDelay(20 + i * 10, () -> guard(t, () -> {
+                // l'accueil d'un nouveau joueur le ramène au spawn un instant après son entrée
+                line(h, a, b, x);
+                ready(b);
+                TaczGuns.shoot(mate ? a : x, "glock_17", 10, mate ? 90 : -90);
+            }));
+            h.runAfterDelay(28 + i * 10, () -> hurt[mate ? 0 : 1] |= b.getHealth() < b.getMaxHealth());
+        }
+        h.runAfterDelay(110, () -> guard(t, () -> {
+            t.check(!hurt[0], "la balle d'un membre blesse");
+            t.check(hurt[1], "la balle d'un étranger ne blesse plus : l'essai ne prouve rien (terrain animé : " + h.getLevel().isPositionEntityTicking(b.blockPosition()) + ")");
+            if (net.minecraftforge.fml.ModList.get().isLoaded("tacz_turrets")) {
+                net.minecraft.world.entity.Entity turret = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getEntries().stream()
+                        .filter(e -> e.getKey().location().getNamespace().equals("tacz_turrets")).map(e -> e.getValue().create(h.getLevel()))
+                        .filter(e -> e != null && Reflect.type("com.entropy.tacz_turrets.turret.TurretEntity").isInstance(e)).findFirst().orElseThrow();
+                Reflect.set(turret, "owner", a.getUUID());
+                t.check((boolean) Reflect.call(turret, "isAlliedWithOwner", b), "la tourelle vise un coéquipier");
+                t.check(!(boolean) Reflect.call(turret, "isAlliedWithOwner", x), "la tourelle épargne un étranger");
+            }
+            if (net.minecraftforge.fml.ModList.get().isLoaded("securitycraft")) {
+                Class<?> teams = Reflect.type("net.geforcemods.securitycraft.util.TeamUtils");
+                t.check((boolean) Reflect.call(teams, "areOnSameTeam", owner(a), owner(b)), "SecurityCraft ignore l'Équipage");
+                t.check(!(boolean) Reflect.call(teams, "areOnSameTeam", owner(a), owner(x)), "SecurityCraft ouvre à un étranger");
+            }
+            free(h);
+            t.close();
+            h.succeed();
+        }));
+    }
+
+    private static void free(GameTestHelper h) {
+        for (int dx = -1; dx <= 1; dx++) {
+            h.getLevel().setChunkForced(FIELD.x + dx, FIELD.z, false);
+        }
+    }
+
+    private static final net.minecraft.world.level.ChunkPos FIELD = new net.minecraft.world.level.ChunkPos(3800, 3800);
+
+    private static Object owner(ServerPlayer p) {
+        return Reflect.make("net.geforcemods.securitycraft.api.Owner", p.getGameProfile().getName(), p.getUUID().toString());
+    }
+
+    private static void line(GameTestHelper h, ServerPlayer a, ServerPlayer b, ServerPlayer x) {
+        place(b, h, 0);
+        place(a, h, 2);
+        place(x, h, -2);
+    }
+
+    private static void place(ServerPlayer p, GameTestHelper h, int dx) {
+        // loin de l'arène : dans le pack, elle est dans la zone du spawn, sans combat
+        net.minecraft.core.BlockPos at = new net.minecraft.core.BlockPos(FIELD.getMinBlockX() + 8, 200, FIELD.getMinBlockZ() + 8);
+        p.absMoveTo(at.getX() + dx + .5, at.getY(), at.getZ() + .5, 0, 0);
+        p.setOldPosAndRot();
+        p.setNoGravity(true);
+    }
+
+    private static void ready(ServerPlayer p) {
+        p.setHealth(p.getMaxHealth());
+        p.invulnerableTime = 0;
+        // un joueur qui vient d'entrer est invulnérable trois secondes
+        net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(ServerPlayer.class, p, 0, "f_8921_");
+    }
+
+    private static void guard(Cast t, Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException e) {
+            free(t.h);
+            t.close();
+            throw e instanceof net.minecraft.gametest.framework.GameTestAssertException ? e : new net.minecraft.gametest.framework.GameTestAssertException(e.toString());
+        }
     }
 
     private static Wolf wolf(GameTestHelper h, ServerPlayer owner) {

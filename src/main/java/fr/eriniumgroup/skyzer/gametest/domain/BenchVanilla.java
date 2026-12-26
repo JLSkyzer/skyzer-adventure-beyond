@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.gametest.domain;
 
 import com.mojang.authlib.GameProfile;
+import fr.eriniumgroup.skyzer.protection.guard.MachineScope;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -309,6 +311,16 @@ final class BenchVanilla {
                     FallingBlockEntity f = FallingBlockEntity.fall(s.level, o, Blocks.SAND.defaultBlockState());
                     f.setDeltaMovement(-.25, .3, 0);
                 }, s -> BlockPos.betweenClosedStream(s.at(-14, -1, -2), s.at(0, 6, 2)).anyMatch(p -> s.level.getBlockState(p).is(Blocks.SAND))),
+                // beaucoup de mods ne lisent que la règle, sans l'événement de Forge
+                now("règle mobGriefing lue par une créature", s -> {}, s -> {
+                    Cow mob = s.spawn(EntityType.COW, s.stranger ? 1 : 8, 0, 0);
+                    MachineScope.entity(mob);
+                    try {
+                        s.memo.put("règle", s.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
+                    } finally {
+                        MachineScope.entity(null);
+                    }
+                }, s -> (boolean) s.memo.get("règle")),
                 now("faux joueur sans nom", s -> s.set(-3, 0, 0, Blocks.DIRT), s -> {
                     FakePlayer f = new FakePlayer(s.level, new GameProfile(UUID.fromString("41c82c87-7afb-4024-ba57-13d2c99cae77"), "[Machine]"));
                     BlockPos o = s.at(s.stranger ? 2 : -2, 0, 0);

@@ -73,6 +73,13 @@ public final class SweepGameTests {
                     level.getChunk(c.x + dx, c.z + dz);
                 }
             }
+            // le monde du pack est gardé d'un lancement à l'autre : les restes du balayage précédent fausseraient le décor
+            for (BlockPos p : BlockPos.betweenClosed(o.offset(-10, -5, -9), o.offset(10, 8, 9))) {
+                if (!level.isEmptyBlock(p)) {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+                }
+            }
+            sweepEntities();
             for (BlockPos p : BlockPos.betweenClosed(o.offset(-8, -2, -6), o.offset(8, -1, 6))) {
                 level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
             }
@@ -191,6 +198,8 @@ public final class SweepGameTests {
                 }
                 p.discard();
             }
+            // tolérées partout par choix (DomainTags.MAY_GRIEF) : né dehors, un golem de neige peut entrer et laisser sa trace
+            level.getEntities((Entity) null, new AABB(o).inflate(24), e -> e.getType().is(DomainTags.MAY_GRIEF)).forEach(Entity::discard);
         }
 
         boolean opens(Block b) {
@@ -227,6 +236,8 @@ public final class SweepGameTests {
         Sweep(GameTestHelper h) {
             this.h = h;
             ServerLevel level = h.getLevel();
+            // la neige qui tombe se confondrait avec un bloc posé
+            level.setWeatherParameters(24000, 0, false, false);
             owner = join(h, "BalaiMaitre");
             stranger = join(h, "BalaiIntrus");
             DomainService s = DomainService.get(level.getServer());
@@ -265,8 +276,9 @@ public final class SweepGameTests {
                     Item item = items.get(i);
                     String id = String.valueOf(ForgeRegistries.ITEMS.getKey(item));
                     attempt(id, () -> theirs.use(item));
+                    String what = theirs.whatChanged();
                     if (theirs.changed()) {
-                        leaks.add("objet " + id);
+                        leaks.add("objet " + id + " : " + what);
                     }
                     attempt(id, () -> own.use(item));
                     if (own.changed()) {

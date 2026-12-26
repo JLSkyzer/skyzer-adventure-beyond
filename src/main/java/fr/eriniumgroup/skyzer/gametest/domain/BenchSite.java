@@ -48,6 +48,13 @@ final class BenchSite {
         int n = NEXT.getAndIncrement();
         this.border = new BlockPos((4000 + n % 32 * 12) * 16 - 1, Y, (4000 + n / 32 * 12) * 16 + 8);
         force(true);
+        // le monde du pack est gardé d'un lancement à l'autre : ce que l'essai précédent a laissé fausserait celui-ci
+        level.getEntities((Entity) null, area(), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+        for (BlockPos p : BlockPos.betweenClosed(at(-14, -4, -8), at(14, 6, 8))) {
+            if (!level.isEmptyBlock(p)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 32);
+            }
+        }
         for (BlockPos p : BlockPos.betweenClosed(at(-12, -1, -5), at(9, -1, 5))) {
             level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
         }

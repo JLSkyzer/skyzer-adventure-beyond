@@ -324,7 +324,7 @@ garde simple « casse interdite dans tout Domaine », ou contexte pris chez l'ap
 | Mod | Classe.méthode | Événement | Classement et refus |
 |---|---|---|---|
 | **Just Hammers** | `pro.mikey.justhammers.HammerItem.findAndBreakNearBlocks(BlockHitResult;BlockPos;ItemStack;Level;LivingEntity)V` | seulement `BlockEvent.BREAK` d'**Architectury**, puis `Level.destroyBlock` | **pas de BreakEvent Forge** : écouter aussi Architectury, ou MIXIN |
-| Building Gadgets 2 | `util.EventHelpers.mayPlace`, `canBreak` | Break, Place, vrai joueur | ÉVÉNEMENT (annulation d'un gadget : INCERTAIN) |
+| Building Gadgets 2 | `util.EventHelpers.mayPlace`, `canBreak` | Break, Place, vrai joueur, mais à une **position relative** (constaté le 26/12) | **MIXIN** (pose, échange, annulation) |
 | Construction Wand | `basics.WandUtil.placeBlock`, `removeBlock` | Break, Place | ÉVÉNEMENT (annulation sans événement, mineur) |
 | FTB Ultimine, casse | `FTBUltimine.blockBroken` → `ServerPlayerGameMode.destroyBlock` par bloc | BreakEvent par bloc | ÉVÉNEMENT (branche feuilles inactive : mod « acceleratedd… » absent) |
 | **FTB Ultimine, clic droit** | `RightClickHandlers.axeStripping`, `shovelFlattening`, `farmlandConversion`, `cropHarvesting` | aucun par bloc | **MIXIN** : filtrer `FTBUltiminePlayerData.cachedPositions()Ljava/util/Collection;` ou à la fin de `updateBlocks` |
@@ -359,7 +359,8 @@ garde simple « casse interdite dans tout Domaine », ou contexte pris chez l'ap
 | ArPhEx | explosions ; `ExtraProceduresSupport.prepareShapedBlockBlast` (Start et Detonate) | `MothTick`, `LocustTick`, `CrabConstrictor`, `SpiderInfestor`, `SolfTick` (règle seule) |
 | Mowzie's Mobs | — | `EntityBlockSwapper.swapBlock` : remplacement **temporaire**, restauré ; mineur |
 
-Conseil : **MIXIN** pour EnhancedAI, SeismicWave et la crevette-mante. Le reste est marginal.
+Fait : **MIXIN** pour EnhancedAI, SeismicWave et la crevette-mante ; depuis le 26/12, la règle `mobGriefing` répond selon le Domaine, et 52 classes qui
+n'interrogent rien sont gardées par leur nom (détail : `m19-banc.md`).
 
 ## B.10 Vanilla et Forge
 

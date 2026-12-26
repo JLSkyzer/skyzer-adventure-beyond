@@ -40,6 +40,12 @@ public final class MachineScope {
         return before;
     }
 
+    /** L'entité dont c'est le tour, sur le fil du serveur. */
+    @Nullable
+    static Entity acting() {
+        return entity != null && here(entity.level()) ? entity : null;
+    }
+
     private static boolean here(Level level) {
         return level.getServer() != null && level.getServer().isSameThread();
     }

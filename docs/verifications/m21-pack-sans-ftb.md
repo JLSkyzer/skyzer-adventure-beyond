@@ -8,7 +8,7 @@ Erinium Rank. Serveur dédié, PC fixe. L'instance réelle n'a pas été modifi�
 | Démarrage du serveur | démarre | démarre, **aucune nouvelle erreur** (critère 72, partie serveur) |
 | Démarrage du client | démarre | démarre, **aucune nouvelle erreur due au retrait** (critère 72, partie client) ; deux erreurs de FTB disparaissent |
 | Un nouveau joueur se connecte | **plante** : `FTB-Teams-Offline-Enabler` charge une classe client | se connecte |
-| Ponts vers les autres mods (`domain_bridges`) | 95 sur 95 accrochés | 95 sur 95 |
+| Ponts vers les autres mods (`domain_bridges`) | 95 sur 95 accrochés | 95 sur 95, puis 150 sur 150 avec les créatures |
 | Un étranger essaie 39 892 objets et 4 782 blocs (`domain_sweep`) | rien ne passe | rien ne passe |
 | Banc du jeu de base, de Create et de Botania (57 cas) | nos Domaines : 1 trou (sable projeté), corrigé. FTB Chunks : **25 trous** | nos Domaines : **0 trou** |
 | Essais Domaines et Équipages | — | 34 joués ; les 2 écarts du premier passage sont expliqués plus bas |
@@ -34,6 +34,8 @@ d'entonnoirs, d'eau et de bêtes. Spark enregistre 1 800 ticks dans un fichier l
 |---|---|---|
 | Garde et Domaines, en moyenne | **0,087 ms par tick** (0,094 % du temps) | moins de 0,2 ms |
 
+Mesure faite avant la garde des créatures (même jour), non refaite depuis.
+
 ### Trouvé au passage : le pack ralentit fortement avec 20 joueurs, sans rapport avec les Domaines
 Le serveur tombait à **8 à 10 ticks par seconde** (médiane 70 ms). **47,6 %** du temps part dans `Stellarity-v2-0e.jar`, fonction
 `stellarity:utils/custom_durability/handle_durability` : à chaque tick et pour chaque joueur, six `execute if data entity @s` recopient toutes
@@ -54,6 +56,6 @@ Le client restait bloqué sur un écran d'erreur de KubeJS : `kubejs/startup_scr
 plus dans le pack. **C'est sans rapport avec FTB et l'instance réelle a le même script** : le retirer de `startup_scripts` et `client_scripts`.
 
 ## Limites
-- Les machines d'autres mods que Create et Botania n'ont pas été jouées une à une : leurs ponts sont vérifiés (accrochés et appelés), pas
-  leur effet en jeu.
+- 19 cas d'armes, d'outils et de machines du pack ont été joués un à un (`m19-banc.md`). Pour les autres mods, les ponts sont vérifiés
+  (accrochés et appelés), pas leur effet en jeu.
 - Un tuyau de bailleur posé contre une Parcelle **avant** le bail n'est pas vu (entonnoirs et tuyaux Mekanism le sont).

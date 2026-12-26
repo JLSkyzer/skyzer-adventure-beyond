@@ -40,7 +40,7 @@ aucune horloge murale : le temps ne compte que serveur allumé.
 - [x] Annonces dans l'annuaire, signature sur place, aucune taxe.
 
 ### 5. Carte Xaero
-- [ ] Domaines visibles colorés, nom au survol. Critère 70. (codé ; à voir dans le jeu avec Xaero, M21)
+- [x] Domaines visibles colorés, nom au survol. Critère 70. (vu sur le pack, carte et mini-carte)
 
 ### 6. Écrans
 - [x] Onglets améliorations, entretien, Parcelles, registre.
@@ -49,7 +49,7 @@ aucune horloge murale : le temps ne compte que serveur allumé.
 - [x] Critère 74 : 5 000 chunks liés, mesuré et noté.
 
 ### 8. Fin de lot
-- [ ] Build, GameTests, `runClient`, film, wiki, `tasks/todo.md`.
+- [x] Build, GameTests, `runClient`, film, wiki, `tasks/todo.md`.
 
 ## Résultat (2026-12-26)
 - Critère 67 : `entretienImpaye` ; critère 69 : `louer` ; retards, vente et revente : `impayesEtVente` ; fin avec locataire : `finAvecLocataire`.

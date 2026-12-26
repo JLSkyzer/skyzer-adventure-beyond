@@ -26,43 +26,43 @@ Relevé des mods : `docs/verifications/m19-releve-mods.md`.
 ## Tâches
 
 ### 1. Relevé des mods
-- [ ] `docs/verifications/m19-releve-mods.md` : pour chaque mod, l'événement ou le mixin retenu.
+- [x] `docs/verifications/m19-releve-mods.md` : pour chaque mod, l'événement ou le mixin retenu.
 
 ### 2. Modèle, règles, index
 Fichiers : `domain/{Domain,DomainOwner,DomainAction,AccessLevel,DomainRules,DomainIndex,DomainData,DomainService,DomainConfig}.java`.
-- [ ] JUnit `DomainRulesTest` : prix, connexité après libération, droit par action et par rang, autorisation expirée, machines.
-- [ ] Copie de secours `domains.dat.sain` et mode « verrouillé » (E9.2).
+- [x] JUnit `DomainRulesTest` : prix, connexité après libération, droit par action et par rang, autorisation expirée, machines.
+- [x] Copie de secours `domains.dat.sain` et mode « verrouillé » (E9.2).
 
 ### 3. Balise de domaine
-- [ ] Bloc `domain_beacon` (`ProtectedBlock`), recette d'Acte I, aperçu du contour avant la pose, refus motivé.
-- [ ] GameTests : critère 64 (sauvegarde relue), critère 68 (chaque raison).
+- [x] Bloc `domain_beacon` (`ProtectedBlock`), recette d'Acte I, aperçu du contour avant la pose, refus motivé.
+- [x] GameTests : critère 64 (sauvegarde relue), critère 68 (chaque raison).
 
 ### 4. Étendre et libérer
-- [ ] Achat multiple avec total, remboursement, plafonds, permissions. GameTests : critère 65.
+- [x] Achat multiple avec total, remboursement, plafonds, permissions. GameTests : critère 65.
 
 ### 5. Porte unique et écouteurs
-- [ ] `protection/guard/{Actor,TerrainGuard,GuardEvents}.java` ; `ZoneEvents` passe par eux pour le terrain.
-- [ ] Conteneurs, portes, entités, cadres, animaux, objets utilisés ; tags `domain/always_interact`, `never_interact`.
-- [ ] Une entrée au journal de diagnostic par refus de machine, avec le mod en cause (limitée).
+- [x] `protection/guard/{Actor,TerrainGuard,GuardEvents}.java` ; `ZoneEvents` passe par eux pour le terrain.
+- [x] Conteneurs, portes, entités, cadres, animaux, objets utilisés ; tags `domain/always_interact`, `never_interact`.
+- [x] Une entrée au journal de diagnostic par refus de machine, avec le mod en cause (limitée).
 
 ### 6. Frontière
-- [ ] Pistons, liquides, feu, explosions, entonnoirs, distributeurs, pose au contact d'un inventaire.
+- [x] Pistons, liquides, feu, explosions, entonnoirs, distributeurs, pose au contact d'un inventaire.
 
 ### 7. Mods
-- [ ] Un mixin ou un écouteur par ligne « mixin requis » du relevé, isolé dans `compat.<mod>` ou `mixin.<mod>`, `require = 0` hors dépendances obligatoires.
+- [x] Un mixin ou un écouteur par ligne « mixin requis » du relevé, isolé dans `compat.<mod>` ou `mixin.<mod>`, `require = 0` hors dépendances obligatoires.
 
 ### 8. Réglages du propriétaire
-- [ ] Niveaux par action, autorisations datées, verrous de conteneur, blocs du mod rendus à l'exclu (E5.5).
+- [x] Niveaux par action, autorisations datées, verrous de conteneur, blocs du mod rendus à l'exclu (E5.5).
 
 ### 9. Staff et commandes
-- [ ] `/domaine` (`/domain`), `/skz domain bypass|info|give|release|transfer|setlimit|restore`. GameTests : critère 71.
+- [x] `/domaine` (`/domain`), `/skz domain bypass|info|give|release|transfer|setlimit|restore`. GameTests : critère 71.
 
 ### 10. Écran et contour
-- [ ] Écran `domain` : carte, coût, droits. Contour dans le monde par une touche. Maquettes envoyées à Killian.
+- [x] Écran `domain` : carte, coût, droits. Contour dans le monde par une touche. Maquettes envoyées à Killian.
 
 ### 11. Banc d'essai commun
-- [ ] `gametest/domain/BenchGameTests` : chaque ligne d'E5.2, étranger puis témoin propriétaire, derrière une interface `BenchTerritory` (FTB Chunks ou Domaines).
-- [ ] Rapport `docs/verifications/m19-banc.md` : FTB, puis nous. Règle de passage d'E10.
+- [x] `gametest/domain/BenchGameTests` : chaque ligne d'E5.2, étranger puis témoin propriétaire, derrière une interface `BenchTerritory` (FTB Chunks ou Domaines).
+- [x] Rapport `docs/verifications/m19-banc.md` : FTB, puis nous. Règle de passage d'E10.
 
 ### 12. Fin de lot
-- [ ] Build, GameTests, `runServer`, `runClient`, film, wiki, `tasks/todo.md`.
+- [x] Build, GameTests, `runServer`, `runClient`, film, wiki, `tasks/todo.md`.

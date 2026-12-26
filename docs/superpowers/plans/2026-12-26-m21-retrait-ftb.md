@@ -13,7 +13,7 @@
 - [x] Le banc de M19, avec FTB Chunks puis avec les Domaines ; écarts écrits dans `docs/verifications/m19-banc.md`.
 ### 2. Copie sans les huit jars
 - [x] FTB Teams, FTB Chunks, Modded Support, ftbchunkscompatibility, ftbxaerocompat, Teams Offline Enabler, Teams Friendly Fire, XMod Compat.
-- [ ] Serveur puis client : critère 72 (comparaison des erreurs des deux journaux), critère 73.
+- [x] Serveur puis client : critère 72 (comparaison des erreurs des deux journaux), critère 73.
 ### 3. Dépendances du mod
 - [x] FTB Teams et FTB Chunks restent optionnels dans `mods.toml` : le mod marche avec et sans.
 ### 4. Pack réel

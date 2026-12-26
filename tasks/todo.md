@@ -432,10 +432,11 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] Inventaire FTB du pack et cahier `CAHIER_EQUIPAGES_DOMAINES.md`.
 - [x] **Validé par Killian le 2026-12-26** (« je valide le cahier des charges tu peux le faire ») : recommandations d'E13 retenues.
 - [x] Reporté dans le cahier principal, contrats (ARCHITECTURE §3.19 et §3.20), plans M18 à M21.
-- [x] M18 Équipages (code et essais ; reste la vue en jeu).
-- [x] M19 Domaines : protéger (code, banc ; reste la vue en jeu).
-- [x] M20 Domaines : vivre (code, essais, balayage ; reste la vue en jeu).
-- [ ] M21 Retrait de FTB (essai sur la copie ; pack réel seulement avec l'accord de Killian).
+- [x] M18 Équipages (code, essais, vus en jeu : film lot 10).
+- [x] M19 Domaines : protéger (code, banc, vus en jeu).
+- [x] M20 Domaines : vivre (code, essais, balayage, vus en jeu ; Parcelles et annuaire compris).
+- [x] M21 Retrait de FTB : essayé sur la copie, serveur et client (`docs/verifications/m21-pack-sans-ftb.md`).
+- [ ] Retirer FTB du pack réel : le geste est prêt (`docs/PACK_RETRAIT_FTB.md`), il attend l'accord de Killian.
 - Essais sur le PC fixe, autorisés par Killian le 26/12.
 
 ## Wiki en retard (constaté le 2026-12-26)

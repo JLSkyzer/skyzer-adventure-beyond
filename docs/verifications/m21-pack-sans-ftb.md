@@ -6,6 +6,7 @@ Erinium Rank. Serveur dédié, PC fixe. L'instance réelle n'a pas été modifi�
 | Essai | Avec FTB | Sans les 8 mods FTB |
 |---|---|---|
 | Démarrage du serveur | démarre | démarre, **aucune nouvelle erreur** (critère 72, partie serveur) |
+| Démarrage du client | démarre | démarre, **aucune nouvelle erreur due au retrait** (critère 72, partie client) ; deux erreurs de FTB disparaissent |
 | Un nouveau joueur se connecte | **plante** : `FTB-Teams-Offline-Enabler` charge une classe client | se connecte |
 | Ponts vers les autres mods (`domain_bridges`) | 95 sur 95 accrochés | 95 sur 95 |
 | Un étranger essaie 39 892 objets et 4 782 blocs (`domain_sweep`) | rien ne passe | rien ne passe |
@@ -38,6 +39,19 @@ Le serveur tombait à **8 à 10 ticks par seconde** (médiane 70 ms). **47,6 %**
 `stellarity:utils/custom_durability/handle_durability` : à chaque tick et pour chaque joueur, six `execute if data entity @s` recopient toutes
 ses données, livre de recettes compris (presque tout le coût). Remède proposé, non fait : un petit datapack qui remplace cette fonction et ne la
 joue que si le joueur porte un objet Stellarity. Les faux joueurs de l'essai grossissent peut-être l'effet : à confirmer avec de vrais joueurs.
+
+### Client : les cartes de Xaero (critère 70)
+Vu avec un vrai client sur la copie : le Domaine est coloré et bordé sur la grande carte et sur la mini-carte, son nom s'affiche au survol et
+sous la mini-carte, le contour suit le sol. Un joueur déjà inscrit rentre sans ressaisir son mot de passe. Rejouable : scénario `packcarte`.
+Deux Domaines de propriétaires différents n'ont pas été vus ensemble sur Xaero.
+
+### Client : le détail de la comparaison
+Comparaison avec le journal du 2026-12-11, message par message : 56 erreurs avec FTB, 49 sans. Les seules nouvelles viennent de packs de véhicules
+(leurs modèles sont lus dans un ordre différent à chaque fois), d'une vérification de version en ligne de Xaero et de la première création d'un
+fichier d'InControl.
+
+Le client restait bloqué sur un écran d'erreur de KubeJS : `kubejs/startup_scripts/ae_infinity_booster_rebind.js` vise AEInfinityBooster, qui n'est
+plus dans le pack. **C'est sans rapport avec FTB et l'instance réelle a le même script** : le retirer de `startup_scripts` et `client_scripts`.
 
 ## Limites
 - Les machines d'autres mods que Create et Botania n'ont pas été jouées une à une : leurs ponts sont vérifiés (accrochés et appelés), pas

@@ -434,6 +434,10 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [ ] Ensuite : reporter dans le cahier principal, contrats, plans M18 à M21.
 
 ## Wiki en retard (constaté le 2026-12-26)
-- En ligne : https://jlskyzer.github.io/skyzer-adventure-beyond/ (dernière mise à jour le 10/12).
-- [ ] Ruines, Gardiens, Fusion, Faune, Espace disent encore « pas encore activé » (activés le 11/12, `f590a7c`) ;
-  « Ce qui arrive » liste du contenu déjà livré ; plusieurs notes Staff disent « pas encore essayé en jeu ».
+- En ligne : https://jlskyzer.github.io/skyzer-adventure-beyond/
+- [x] Refonte du 26/12, demandée par Killian (« trop de trucs à lire ») : accueil = une image et six tuiles, un article =
+  une image et trois étapes, le reste replié ; recherche ; 27 articles FR et EN, 78 images ; textes périmés corrigés
+  (contenu activé le 11/12, relique de l'Écho, réglages `true` par défaut) ; articles Sceau et Spawn ajoutés.
+  Règles d'écriture : `wiki/README.md`.
+- [ ] Refilmer un jour les écrans encore montrés en anglais (Borne, Comptoir, Chroniques, Contrats, échange, Étal) et la
+  Vigie avec son modèle définitif.

@@ -138,3 +138,5 @@ stop
 
 2026-12-26 | Un film finit sur le mauvais écran, clics tombés à côté | la fenêtre d’essai avait été agrandie pendant le film, les clics sont donnés pour 1280 × 720 | un scénario qui clique fixe et verrouille la taille de sa fenêtre à la première étape.
 2026-12-26 | Les onglets du livre bougeaient d’une page à l’autre | chaque page avait sa propre taille de cadre | un cadre partagé dans le kit (`.kit-book`) ; regarder deux pages voisines côte à côte, pas une par une.
+2026-12-26 | Flèche de fabrication décalée de la case du résultat, vue par Killian et pas par nous | la grille 2 × 2 et la case du résultat n’ont pas le même milieu dans l’inventaire de Minecraft, la flèche était posée à l’œil | dans une texture d’écran, calculer le milieu des éléments à relier et agrandir la zone (× 10) avant de lancer le jeu.
+2026-12-26 | Vignettes de blason vides un instant à chaque couleur | la page recréait toutes ses images au lieu de changer leur source | pendant un réglage, modifier les éléments en place ; regarder les images de film une à une au moment du geste, pas seulement l’état final.

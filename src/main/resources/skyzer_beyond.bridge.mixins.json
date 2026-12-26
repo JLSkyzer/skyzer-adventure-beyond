@@ -84,6 +84,7 @@
     "defaultRequire": 0
   },
   "client": [
+    "ServerTabInfoMixin",
     "XaeroMapMixin",
     "XaeroMinimapMixin"
   ]

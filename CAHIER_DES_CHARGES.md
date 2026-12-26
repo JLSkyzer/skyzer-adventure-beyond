@@ -640,10 +640,25 @@ Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarque
   (`tools/fond-menus.py`) ; en jeu, le monde reste visible derrière. Inventaires, livres et panneaux ne changent pas.
 
 ### 13.7 Liste des joueurs [décidé le 2026-12-26]
-- Touche Tab, **en solo aussi** : nom du monde ou du serveur, un joueur par ligne, son propre solde et ses Contrats en bas.
-  Natif (HUD). L'ordre, les noms, l'en-tête et le pied envoyés par le serveur restent les siens.
+- Touche Tab, **en solo aussi**. Natif (HUD). L'ordre, les noms, l'en-tête et le pied envoyés par le serveur restent les siens.
+- En haut : joueurs, jour et heure, TPS, ping. Au milieu, chaque joueur avec son blason, l'étiquette de son Équipage, le monde
+  où il est et son niveau ; des lignes plus petites, puis des colonnes, quand il y a du monde. En bas, ses propres chiffres :
+  solde, Contrats, Messagers, réputation auprès des trois Ordres.
+- **Ctrl** : la charge de chaque monde (TPS, millisecondes par tour, joueurs présents), du plus chargé au moins chargé. Remplace les
+  deux listes de Server Tab Info, qui ne s'affichent plus que si la nôtre est coupée (`tabEnabled`).
+- [proposé] Réglage serveur `showServerLoad` (vrai par défaut) : à faux, seul le staff voit la charge. Un joueur invisible n'est
+  envoyé qu'à ceux qui ont le droit de le voir.
 
-### 13.8 Langue [décidé le 2026-12-26]
+### 13.8 Inventaire [décidé le 2026-12-26]
+- Inventaire de survie et inventaire créatif habillés aux couleurs du mod, écrans d'origine conservés : cases, boutons et ajouts
+  des autres mods (Curios, armures cosmétiques, tri de Quark, onglets de CustomNPCs, livre de recettes) restent à leur place.
+- Un **tiroir** collé au panneau : un bouton par onglet du livre, plus l'Équipement spatial. Au survol, le nom et l'état (« 2 récompenses
+  à prendre ») ; un losange orange quand quelque chose attend le joueur ; le blason de son Équipage sur le bouton Équipage. Il passe
+  à droite quand la gauche est prise. Le solde est écrit dans l'inventaire de survie.
+- [proposé] Images de Minecraft redessinées par `tools/inventaire.py` ; celles des autres mods sont recolorées en mémoire chez le
+  joueur, rien n'est copié. Réglage client `inventoryEnabled`. Coffres, fours et machines ne changent pas.
+
+### 13.9 Langue [décidé le 2026-12-26]
 - Commandes, permissions, journaux et commentaires de configuration en **anglais**, neutres ; tout texte vu en jeu passe par une
   clé, en anglais et en français.
 
@@ -836,7 +851,7 @@ garantit la survie, l'armure normale reste portée pour se battre.
 l'Équipement spatial. Portée dans l'armure vanilla, elle ne protège plus de rien dans l'espace. S'applique à
 **toutes** les planètes, celles d'Ad Astra comme celles du mod.
 
-**Menu** [décidé] : un **onglet « Équipement spatial »** dans l'inventaire ouvre un menu dédié (écran hybride :
+**Menu** [décidé] : un **bouton « Équipement spatial »** du tiroir de l'inventaire (§13.8) ouvre un menu dédié (écran hybride :
 vraies cases Minecraft + page MCEF autour, §14 bis). Emplacements [décidé] :
 | Emplacement | Rôle |
 |---|---|

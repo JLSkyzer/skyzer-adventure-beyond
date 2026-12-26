@@ -372,6 +372,9 @@ Client :
   crewOf(UUID player)`, `static boolean sameCrew(UUID, UUID)`, `static boolean allied(UUID, UUID)` (joueurs).
 - `crew.CrewRank` : `RECRUIT` < `MEMBER` < `SECOND` < `CAPTAIN`. `crew.CrewRight` : `OPEN`, `BUILD`, `DEPOSIT`, `WITHDRAW`,
   `INVITE`, `KICK`, `DOMAIN`, `MANAGE`. Le Capitaine a tous les droits, sans exception réglable.
+- `crew.Crest(shape, pattern, primary, secondary)` : deux noms de dessin et deux couleurs RVB. `crew.crest.CrestLibrary` (`SERVER`,
+  `CLIENT`) : dessins du mod et du pack, `checked(Crest)` ramène un dessin disparu à l'hexagone ; `CrestNet` envoie ceux du pack.
+  Côté client : `client.web.CrestImages.texture(Crest)` (dessin natif) et `Kit.crest(blason, taille)` (pages).
 - `crew.CrewEvent` (bus Forge) : `crew()`, `kind()` (`FOUNDED`, `JOINED`, `LEFT`, `DISSOLVED`, `CHANGED`), `@Nullable player()` ;
   posté **après** la mise à jour des données, dans le même appel.
 - `crew.CrewTeamResolver` est la source de `TeamResolvers.active()` si `crew.enabled` ; sinon FTB Teams, sinon par joueur.

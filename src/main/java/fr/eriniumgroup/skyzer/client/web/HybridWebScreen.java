@@ -156,6 +156,12 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     }
 
     @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        renderTooltip(g, mouseX, mouseY);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         host.draw(g, 0, 0, width, height, gg -> gg.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF0D1117));
     }

@@ -4,6 +4,8 @@ import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.compat.xaero.XaeroCrewTracker;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
 import fr.eriniumgroup.skyzer.crew.contract.CrewContracts;
+import fr.eriniumgroup.skyzer.crew.crest.CrestLibrary;
+import fr.eriniumgroup.skyzer.crew.crest.CrestNet;
 import fr.eriniumgroup.skyzer.crew.web.CrewScreen;
 import fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping;
 import fr.eriniumgroup.skyzer.spawn.board.LeaderboardEntry;
@@ -41,13 +43,17 @@ public final class CrewSetup {
         EriniumCommandMapping.addRoots("crew", "c");
         BookTabs.register("crew", CrewScreen.SCREEN, 5);
         CrewScreen.register();
+        CrestNet.init();
         ContractService.addProgressListener(CrewContracts::onProgress);
         Leaderboards.register("crew_vault", (server, n) -> top(server, n, (s, c) -> CrewService.get(s).vault(c)), Leaderboards.ValueFormat.MONEY);
         Leaderboards.register("crew_contracts", (server, n) -> top(server, n, (s, c) -> CrewContracts.get(s).completed(c.id())));
 
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener((RegisterCommandsEvent e) -> CrewCommands.register(e.getDispatcher()));
-        bus.addListener((ServerAboutToStartEvent e) -> CrewIndex.clear());
+        bus.addListener((ServerAboutToStartEvent e) -> {
+            CrewIndex.clear();
+            CrestLibrary.SERVER.reload();
+        });
         bus.addListener((ServerStartingEvent e) -> CrewService.get(e.getServer()).rebuildIndex());
         bus.addListener((ServerStoppedEvent e) -> {
             CrewIndex.clear();
@@ -56,6 +62,7 @@ public final class CrewSetup {
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && CrewConfig.enabled()) {
+                CrestNet.send(p);
                 CrewService.get(p.server).onLogin(p);
             }
         });

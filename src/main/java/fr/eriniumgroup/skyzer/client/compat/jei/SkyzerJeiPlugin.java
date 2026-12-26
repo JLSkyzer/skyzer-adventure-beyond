@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.client.compat.jei;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.client.screens.inventory.InventoryRail;
 import fr.eriniumgroup.skyzer.client.fusion.FusionClientRecipes;
 import fr.eriniumgroup.skyzer.fusion.FusionContent;
 import fr.eriniumgroup.skyzer.web.SideAreaScreen;
@@ -52,7 +53,8 @@ public final class SkyzerJeiPlugin implements IModPlugin {
             @Override
             public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> screen) {
                 int[] a = screen instanceof SideAreaScreen h ? h.sideArea() : null;
-                return a == null ? List.of() : List.of(new Rect2i(a[0], a[1], a[2], a[3]));
+                Rect2i rail = a == null ? InventoryRail.area(screen) : new Rect2i(a[0], a[1], a[2], a[3]);
+                return rail == null ? List.of() : List.of(rail);
             }
         });
     }

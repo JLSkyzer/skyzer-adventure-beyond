@@ -23,6 +23,7 @@ import fr.eriniumgroup.skyzer.crew.CrewRules;
 import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.crew.contract.CrewContractMath;
 import fr.eriniumgroup.skyzer.crew.contract.CrewContracts;
+import fr.eriniumgroup.skyzer.crew.crest.CrestLibrary;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
@@ -132,12 +133,14 @@ public final class CrewScreen {
         return in.get(key) instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean();
     }
 
-    private static int num(JsonObject in, String key) {
-        return in.get(key) instanceof JsonPrimitive v && v.isNumber() ? v.getAsInt() : 0;
+    private static Crest crest(JsonObject in) {
+        return CrestLibrary.SERVER.checked(new Crest(str(in, "shape"), str(in, "pattern"),
+                color(in, "primary", Crest.DEFAULT.primary()), color(in, "secondary", Crest.DEFAULT.secondary())));
     }
 
-    private static Crest crest(JsonObject in) {
-        return new Crest(str(in, "shape"), str(in, "pattern"), num(in, "primary"), num(in, "secondary"));
+    private static int color(JsonObject in, String key, int otherwise) {
+        String s = str(in, key);
+        return s.matches("#[0-9a-fA-F]{6}") ? Integer.parseInt(s.substring(1), 16) : otherwise;
     }
 
     private static CrewResult withId(JsonObject in, java.util.function.Function<UUID, CrewResult> action) {
@@ -160,8 +163,8 @@ public final class CrewScreen {
         Locale locale = Money.locale(p);
         JsonObject o = new JsonObject();
         o.addProperty("balance", Money.format(EconomyService.get(p.server).balance(p.getUUID()), locale));
-        o.add("shapes", strings(Crest.SHAPES));
-        o.add("patterns", strings(Crest.PATTERNS));
+        o.add("shapes", strings(CrestLibrary.SERVER.names(CrestLibrary.Kind.SHAPE)));
+        o.add("patterns", strings(CrestLibrary.SERVER.names(CrestLibrary.Kind.PATTERN)));
         JsonArray colors = new JsonArray();
         Crest.COLORS.forEach(c -> colors.add(hex(c)));
         o.add("colors", colors);
@@ -208,13 +211,17 @@ public final class CrewScreen {
         j.addProperty("name", c.name());
         j.addProperty("tag", c.tag());
         j.addProperty("size", c.members().size());
-        JsonObject crest = new JsonObject();
-        crest.addProperty("shape", c.crest().shape());
-        crest.addProperty("pattern", c.crest().pattern());
-        crest.addProperty("primary", c.crest().primary());
-        crest.addProperty("secondary", c.crest().secondary());
-        j.add("crest", crest);
+        j.add("crest", json(c.crest()));
         return j;
+    }
+
+    public static JsonObject json(Crest c) {
+        JsonObject o = new JsonObject();
+        o.addProperty("shape", c.shape());
+        o.addProperty("pattern", c.pattern());
+        o.addProperty("primary", hex(c.primary()));
+        o.addProperty("secondary", hex(c.secondary()));
+        return o;
     }
 
     private static JsonObject crew(ServerPlayer p, CrewService crews, Crew crew, Locale locale) {

@@ -1,7 +1,7 @@
 package fr.eriniumgroup.skyzer.dev;
 
 import earth.terrarium.adastra.client.screens.PlanetsScreen;
-import fr.eriniumgroup.skyzer.client.space.EquipmentTabButton;
+import fr.eriniumgroup.skyzer.client.screens.inventory.InventoryRail;
 import fr.eriniumgroup.skyzer.space.equipment.EquipmentSlotKind;
 import fr.eriniumgroup.skyzer.space.system.SkyzerDimensions;
 import net.minecraft.client.CameraType;
@@ -82,18 +82,12 @@ final class Lot8Scenario implements FilmScenario {
     }
 
     private static void ouvrirEquipement(List<FilmStep> s, String legende) {
-        faire(s, "Inventaire : l'onglet Équipement spatial est en haut à droite",
+        faire(s, "Inventaire : l'Équipement spatial est le dernier bouton du tiroir",
                 mc -> mc.setScreen(new InventoryScreen(mc.player)), 2500);
         souple(s, legende, mc -> {
-            if (mc.screen != null) {
-                for (var w : mc.screen.children()) {
-                    if (w instanceof EquipmentTabButton b) {
-                        b.onPress();
-                        return;
-                    }
-                }
+            if (mc.screen == null || !InventoryRail.press(mc.screen, InventoryRail.SPACE)) {
+                LOG.warn("[film] CONSTAT bouton Équipement spatial absent de l'inventaire");
             }
-            LOG.warn("[film] CONSTAT onglet Équipement spatial absent de l'inventaire");
         }, Lot8Scenario::ecran, 20_000, 2500);
     }
 

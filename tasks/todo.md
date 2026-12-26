@@ -454,4 +454,6 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] Menu Échap refait, tous les menus de Minecraft habillés, liste des joueurs (solo compris) : cahier §13.5 à §13.7.
 - [x] Commandes en anglais (`/crew`, `/domain`, `/stalls`, `/orders`, `/seal`), journaux et configuration en anglais.
 - [x] Spawn : plaques, statues et maisons corrigées ; `structures/spawn/outils/verif.py` compte les défauts (0).
+- [x] Inventaire survie et créatif habillés, tiroir de boutons ; cases vides de l'Équipement spatial avec silhouette ; TAB plus riche avec
+  la charge de chaque monde (remplace Server Tab Info) ; blasons : dossier de formes et couleur libre (cahier §13.7, §13.8, E3).
 - [ ] Killian : `/skz spawn regenerate` dans son monde pour voir le spawn corrigé.

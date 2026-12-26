@@ -7,7 +7,7 @@ import java.util.List;
 /** Section {@code screens} de {@code skyzer_beyond-client.toml} : écrans hors jeu (§13, §15). */
 public final class ScreensClientConfig {
 
-    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS;
+    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, INVENTORY_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS;
     public static ForgeConfigSpec.ConfigValue<String> SERVER_NAME, SERVER_ADDRESS;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> LINKS;
 
@@ -21,6 +21,8 @@ public final class ScreensClientConfig {
         TITLE_ENABLED = b.comment("False: Minecraft's title screen.").define("titleEnabled", true);
         PAUSE_ENABLED = b.comment("False: Minecraft's pause menu.").define("pauseEnabled", true);
         MENUS_ENABLED = b.comment("False: Minecraft's look for its options and other menus.").define("menusEnabled", true);
+        INVENTORY_ENABLED = b.comment("False: Minecraft's look for the survival and creative inventory, without the side buttons.")
+                .define("inventoryEnabled", true);
         TAB_ENABLED = b.comment("False: Minecraft's player list.").define("playerListEnabled", true);
         SERVER_BUTTON = b.comment("Direct server button on the title screen.").define("serverButton", true);
         SERVER_NAME = b.comment("Name shown on that button.").define("serverName", "Skyzer Adventure");

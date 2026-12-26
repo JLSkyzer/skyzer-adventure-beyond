@@ -15,6 +15,7 @@ public final class ClientWebSetup {
     private ClientWebSetup() {}
 
     public static void init(IEventBus modBus) {
+        CrestImages.init();
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {

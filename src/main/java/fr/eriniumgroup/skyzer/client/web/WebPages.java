@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.web;
 
+import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.web.WebProtocol;
 
 import javax.annotation.Nullable;
@@ -26,10 +27,13 @@ public final class WebPages {
     private static final Pattern TERRAIN = Pattern.compile("terrain/(-?\\d{1,8})_(-?\\d{1,8})_(\\d{1,2})\\.png");
     private static final Pattern TERRAIN_QUERY = Pattern.compile("v=\\d{1,16}");
 
+    private static final Pattern CREST =
+            Pattern.compile("crest/([a-z0-9_]{1,32})\\.([a-z0-9_]{1,32})\\.([0-9a-f]{6})\\.([0-9a-f]{6})\\.(64|128|256)\\.png");
+
     private WebPages() {}
 
     /** Ce que l'adresse désigne. */
-    public sealed interface Route permits Page, Icon, Avatar, Terrain {}
+    public sealed interface Route permits Page, Icon, Avatar, Terrain, CrestImage {}
 
     public record Page(String resourcePath) implements Route {}
 
@@ -39,6 +43,9 @@ public final class WebPages {
 
     /** Carré de {@code size} × {@code size} chunks vu de dessus, à partir du chunk ({@code x}, {@code z}). */
     public record Terrain(int x, int z, int size) implements Route {}
+
+    /** Blason peint, {@code size} pixels de côté. */
+    public record CrestImage(Crest crest, int size) implements Route {}
 
     public static String page(String screen) {
         if (!WebProtocol.validScreen(screen)) {
@@ -79,6 +86,14 @@ public final class WebPages {
             long hi = Long.parseUnsignedLong(h.substring(0, 16), 16);
             long lo = Long.parseUnsignedLong(h.substring(16), 16);
             return Optional.of(new Avatar(new UUID(hi, lo)));
+        }
+        if (rest.startsWith("crest/")) {
+            Matcher m = CREST.matcher(rest);
+            if (query != null || !m.matches()) {
+                return Optional.empty();
+            }
+            return Optional.of(new CrestImage(new Crest(m.group(1), m.group(2), Integer.parseInt(m.group(3), 16),
+                    Integer.parseInt(m.group(4), 16)), Integer.parseInt(m.group(5))));
         }
         if (rest.startsWith("terrain/")) {
             Matcher m = TERRAIN.matcher(rest);

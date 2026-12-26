@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.web;
 
+import fr.eriniumgroup.skyzer.crew.Crest;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -61,6 +62,16 @@ class WebPagesTest {
                 assertTrue(Files.isRegularFile(Path.of("wiki", m.group(1))), m.group(1));
             }
             assertTrue(n > 20, lang);
+        }
+    }
+
+    @Test
+    void routeBlason() {
+        assertEquals(new WebPages.CrestImage(new Crest("shield", "plain", 0xFF7A45, 0x00000A), 128),
+                WebPages.route(B + "crest/shield.plain.ff7a45.00000a.128.png").orElseThrow());
+        for (String bad : new String[]{"shield.plain.ff7a45.00000a.4096.png", "shield.plain.ff7a4.00000a.128.png",
+                "../x.plain.ff7a45.00000a.128.png", "shield.plain.ff7a45.00000a.128.png?x=1"}) {
+            assertFalse(WebPages.isAllowed(B + "crest/" + bad), bad);
         }
     }
 

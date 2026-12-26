@@ -241,7 +241,7 @@ final class MenusScenario implements FilmScenario {
     }
 
     /** Les clics sont donnés pour 1280 × 720 : une fenêtre agrandie pendant l'essai les ferait tomber à côté. */
-    private static void lockWindow(Minecraft mc) {
+    static void lockWindow(Minecraft mc) {
         long w = mc.getWindow().getWindow();
         GLFW.glfwRestoreWindow(w);
         GLFW.glfwSetWindowSize(w, 1280, 720);
@@ -257,11 +257,14 @@ final class MenusScenario implements FilmScenario {
         mc.setWindowActive(false);
     }
 
-    /** L'image du dernier rendu, sans bandeau. */
     private void photo(List<FilmStep> s, String name) {
-        int n = ++number;
+        photo(s, "film-menus", ++number, name);
+    }
+
+    /** L'image du dernier rendu, sans bandeau. */
+    static void photo(List<FilmStep> s, String film, int n, String name) {
         s.add(FilmStep.of(name, mc -> {
-            File file = new File(String.format("film-menus/vues/%02d-%s.png", n, name));
+            File file = new File(String.format("%s/vues/%02d-%s.png", film, n, name));
             file.getParentFile().mkdirs();
             try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
                 image.writeToFile(file);
@@ -272,7 +275,7 @@ final class MenusScenario implements FilmScenario {
     }
 
     /** L'ancre du spawn posé, lue sur le fil du serveur ; null tant qu'il n'est pas prêt. */
-    private static BlockPos anchor(Minecraft mc) {
+    static BlockPos anchor(Minecraft mc) {
         var server = mc.getSingleplayerServer();
         if (server != null && anchor == null) {
             server.execute(() -> {
@@ -285,7 +288,7 @@ final class MenusScenario implements FilmScenario {
         return anchor;
     }
 
-    private static void create(Minecraft mc) {
+    static void create(Minecraft mc) {
         LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
                 WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261226L, true, false),

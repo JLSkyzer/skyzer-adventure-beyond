@@ -28,8 +28,7 @@
       if (art) { a.style.backgroundImage = 'url("mod://skyzer_beyond/pause/img/' + tab.id + '.webp")'; }
       t.appendChild(a);
       if (tab.id === 'crew') {
-        t.appendChild(Kit.crest(live.crest || { shape: 'shield', pattern: 'comet', primary: 0, secondary: 1 },
-          live.crestColors || ['#263042', '#8b949e'], 100));
+        t.appendChild(Kit.crest(live.crest || { shape: 'shield', pattern: 'comet', primary: '#263042', secondary: '#8b949e' }, 100));
       }
       t.appendChild(Kit.el('div', { 'class': 'txt' }, Kit.el('div', { 'class': 'nm', text: Kit.t(TAB + tab.id) }),
         Kit.el('div', { 'class': 'st', text: info.text || '' })));

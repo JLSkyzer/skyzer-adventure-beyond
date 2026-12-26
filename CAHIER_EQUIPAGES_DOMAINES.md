@@ -88,8 +88,11 @@ Le serveur n'est pas ouvert (§0.2) et un seul monde solo de l'instance contient
 - Taille maximale configurable (exemple : 8), relevable par permission Erinium.
 - Nom de 3 à 24 caractères et sigle de 2 à 5, uniques **sans tenir compte de la casse ni des accents**, avec liste de
   mots interdits en config. Changer de nom : délai configurable.
-- **Blason** : forme (hexagone, losange, écu…), motif et deux couleurs, choisis dans une liste fournie. Pas d'image
-  envoyée par un joueur.
+- **Blason** : une forme, un motif et deux couleurs libres (sélecteur ou code `#rrggbb`) [décidé le 2026-12-26]. Pas d'image envoyée
+  par un joueur.
+- **Formes et motifs ajoutés par le pack** [décidé le 2026-12-26] : PNG déposés dans `config/skyzer_beyond/crests/shapes` et `patterns`,
+  peints avec une couleur d'exemple et ses ombres ; le jeu garde les ombres et met la couleur du joueur. Notice et deux modèles dans le
+  dossier, `/skz crew crests reload` pour relire. Le serveur envoie ses images aux joueurs.
 - Un joueur non authentifié par le Sceau n'agit pas et ne compte pas comme présent.
 
 ### E3.2 Rangs et droits

@@ -7,6 +7,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import fr.eriniumgroup.skyzer.crew.crest.CrestLibrary;
+import fr.eriniumgroup.skyzer.crew.crest.CrestNet;
 import fr.eriniumgroup.skyzer.core.command.SkzRoot;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -147,6 +149,13 @@ public final class CrewCommands {
                         .executes(c -> onCrew(c, crew -> member(crew, StringArgumentType.getString(c, "player"))
                                 .map(m -> CrewService.get(c.getSource().getServer()).staffTransfer(crew, m.id()))
                                 .orElse(CrewResult.fail("unknown_member")))))))
+                .then(Commands.literal("crests").then(Commands.literal("reload").executes(c -> {
+                    var refused = CrestLibrary.SERVER.reload();
+                    CrestNet.sendAll(c.getSource().getServer());
+                    c.getSource().sendSuccess(() -> Texts.tr("crew.staff.crests", CrestLibrary.SERVER.added().size()), true);
+                    refused.forEach(r -> c.getSource().sendFailure(Texts.tr("crew.staff.crest_refused", r)));
+                    return 1;
+                })))
                 .then(Commands.literal("disband").then(crewArg().then(Commands.literal("confirm")
                         .executes(c -> onCrew(c, crew -> CrewService.get(c.getSource().getServer()).staffDissolve(crew))))))));
     }

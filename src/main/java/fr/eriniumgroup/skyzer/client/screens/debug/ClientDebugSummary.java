@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.client.screens.tab.PlayerListHud;
 import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummary;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummaryNet;
+import fr.eriniumgroup.skyzer.screens.tab.TabStatusNet;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
@@ -34,6 +35,9 @@ public final class ClientDebugSummary {
         if (++ticks >= PERIOD_TICKS) {
             ticks = 0;
             DebugSummaryNet.requestFromClient();
+            if (PlayerListHud.showing()) {
+                TabStatusNet.requestFromClient();
+            }
         }
     }
 

@@ -153,6 +153,89 @@
    ]
   },
   {
+   "id": "inventaire",
+   "topic": "debuter",
+   "title": "L’inventaire et la touche Tab",
+   "short": "Tout ton livre à côté de ton sac",
+   "lead": "Ouvre ton inventaire : chaque page de ton livre a son bouton. Tiens Tab pour voir qui joue, où, et avec qui.",
+   "cover": "media/inventaire.webp",
+   "caption": "L’inventaire et son tiroir de boutons.",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre ton inventaire",
+       "d": "Les boutons sont sur le côté, en survie comme en créatif."
+      },
+      {
+       "t": "Passe la souris sur un bouton",
+       "d": "Il te dit où tu en es. Un losange orange : quelque chose t’attend."
+      },
+      {
+       "t": "Clique",
+       "d": "La page s’ouvre. Le dernier bouton ouvre l’Équipement spatial."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "La liste des joueurs",
+     "open": true
+    },
+    {
+     "k": "hero",
+     "src": "media/tab.webp",
+     "alt": "Tab : le monde de chacun, son Équipage, son niveau.",
+     "caption": "Tab : le monde de chacun, son Équipage, son niveau."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Tiens Tab",
+       "d": "En haut : joueurs, heure, TPS et ping. En bas : ton solde, tes Contrats, tes Messagers, ta réputation."
+      },
+      {
+       "t": "Ajoute Ctrl",
+       "d": "Tu vois la charge de chaque monde. 20 TPS : tout va bien."
+      }
+     ]
+    },
+    {
+     "k": "hero",
+     "src": "media/tab-mondes.webp",
+     "alt": "Ctrl + Tab : la charge de chaque monde.",
+     "caption": "Ctrl + Tab : la charge de chaque monde."
+    },
+    {
+     "k": "h2",
+     "t": "Régler (staff)"
+    },
+    {
+     "k": "table",
+     "head": [
+      "Réglage",
+      "Effet"
+     ],
+     "rows": [
+      [
+       "screens.inventoryEnabled (client)",
+       "Faux : inventaire de Minecraft, sans les boutons."
+      ],
+      [
+       "screens.tabEnabled (client)",
+       "Faux : liste de Minecraft (et celle de Server Tab Info)."
+      ],
+      [
+       "screens.showServerLoad (serveur)",
+       "Faux : seul le staff voit les TPS."
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "spawn",
    "topic": "debuter",
    "title": "Le spawn",
@@ -343,7 +426,7 @@
    "topic": "debuter",
    "title": "Tes blocs sont protégés",
    "short": "Comment récupérer un bloc posé",
-   "lead": "Personne ne peut casser tes blocs du mod : Borne, terminaux, Étal, Vigie… Toi, tu les reprends en un geste.",
+   "lead": "Personne ne peut casser tes blocs du mod : Borne, terminaux, Étal… Toi, tu les reprends en un geste.",
    "cover": "media/terminal.webp",
    "caption": "Un terminal de commande : seul son propriétaire peut le démonter.",
    "blocks": [
@@ -475,13 +558,19 @@
       },
       {
        "t": "Choisis un nom, un sigle et un blason",
-       "d": "Fonder coûte 500 ⟡."
+       "d": "Une forme, un motif et deux couleurs, n’importe lesquelles. Fonder coûte 500 ⟡."
       },
       {
        "t": "Invite tes amis",
        "d": "8 membres au plus. Une invitation reste valable 7 jours."
       }
      ]
+    },
+    {
+     "k": "hero",
+     "src": "media/blason.webp",
+     "alt": "Le sélecteur de couleur du blason.",
+     "caption": "Le sélecteur de couleur du blason."
     },
     {
      "k": "h2",
@@ -593,6 +682,27 @@
       {
        "msg": "Au-delà de votre plafond du jour.",
        "cause": "Tu as retiré le maximum de ton rang aujourd’hui."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ajouter des formes de blason (staff)"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Dessine un PNG carré, fond transparent",
+       "d": "256 × 256, une seule couleur d’exemple et ses ombres. Le jeu la remplace par celle du joueur."
+      },
+      {
+       "t": "Range-le",
+       "d": "config/skyzer_beyond/crests/shapes pour une forme, patterns pour un motif. Deux modèles sont dans examples."
+      },
+      {
+       "t": "Tape /skz crew crests reload",
+       "d": "Les joueurs connectés la reçoivent aussitôt."
       }
      ]
     }
@@ -1946,15 +2056,15 @@
     {
      "k": "hero",
      "src": "media/equipement-spatial.webp",
-     "alt": "L’onglet Équipement spatial de l’inventaire.",
-     "caption": "L’onglet Équipement spatial de l’inventaire."
+     "alt": "L’Équipement spatial : chaque case vide montre ce qu’elle attend.",
+     "caption": "L’Équipement spatial : chaque case vide montre ce qu’elle attend."
     },
     {
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre l’onglet Équipement spatial",
-       "d": "Il est en haut de ton inventaire."
+       "t": "Ouvre l’Équipement spatial",
+       "d": "C’est le dernier bouton, à côté de ton inventaire."
       },
       {
        "t": "Mets les quatre pièces de combinaison",
@@ -2317,90 +2427,6 @@
     }
    ],
    "staff": "Écrans vus en jeu. Le déclenchement par redstone, l’énergie et les ordinateurs OC2R n’ont pas encore été essayés en jeu."
-  },
-  {
-   "id": "vigie",
-   "topic": "machines",
-   "title": "La Vigie",
-   "short": "De la redstone selon ton stock AE2",
-   "lead": "Elle lit le stock de ton réseau AE2 et allume la redstone quand il manque ou qu’il y a trop d’un objet.",
-   "cover": "media/vigie.webp",
-   "caption": "La Vigie.",
-   "blocks": [
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Relie-la à ton réseau",
-       "d": "Un câble sur une face sans écran."
-      },
-      {
-       "t": "Clic droit : ajoute une condition",
-       "d": "Un objet, un signe (<, =, >…) et une quantité."
-      },
-      {
-       "t": "Enregistre",
-       "d": "La redstone s’allume quand la condition est vraie."
-      }
-     ]
-    },
-    {
-     "k": "hero",
-     "src": "media/vigie-lampe.webp",
-     "alt": "1 500 lingots de fer pour plus de 1 000 demandés : la lampe est allumée. (Ancien modèle du bloc.)",
-     "caption": "1 500 lingots de fer pour plus de 1 000 demandés : la lampe est allumée. (Ancien modèle du bloc.)"
-    },
-    {
-     "k": "h2",
-     "t": "Recette, conditions et sortie en détail"
-    },
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Fabrique et pose la Vigie",
-       "d": "Recette : quartz translucide, processeur d'ingénierie, Level Emitter, processeur logique et câble de verre fluix. Elle n'existe que si Applied Energistics 2 est installé. L'écran se tourne vers toi à la pose.",
-       "you": true
-      },
-      {
-       "t": "Relie-la au réseau",
-       "d": "Câble sur une face sans écran. Elle prend 1 canal et un peu d'énergie. Sans canal ou sans énergie : écran « HORS LIGNE » et aucun signal.",
-       "you": true
-      },
-      {
-       "t": "Règle les conditions",
-       "d": "Clic droit (propriétaire ou staff). Jusqu'à 8 conditions « objet, opérateur (<, ≤, =, ≥, >), quantité », combinées en « toutes » (ET) ou « au moins une » (OU). L'objet se choisit dans le contenu du réseau ou parmi tous les objets.",
-       "you": true
-      },
-      {
-       "t": "Choisis la sortie",
-       "d": "Tout ou rien : 15 quand les conditions sont remplies, 0 sinon. Analogique : 0 à 15 selon la quantité d'un objet entre deux bornes ; les conditions éventuelles servent alors de verrou.",
-       "you": true
-      },
-      {
-       "t": "Le serveur vérifie tout",
-       "d": "Le stock est relu à intervalle réglable (20 ticks par défaut), pas à chaque tick. Un réglage hors limites est refusé en entier.",
-       "you": false
-      }
-     ]
-    },
-    {
-     "k": "h2",
-     "t": "Quel réseau elle lit"
-    },
-    {
-     "k": "text",
-     "t": "Le stock n'est lu que sur ton réseau ou celui de ton équipe FTB. AE2 n'a pas de propriétaire de réseau, la Vigie regarde donc qui a posé les contrôleurs ; sans contrôleur, qui a posé chaque bloc et pièce du réseau. Tous doivent être toi ou un coéquipier, sinon elle reste « HORS LIGNE » (message au clic droit). Un réseau posé sans joueur connu (commande, structure) n'est pas lu. Limites : cette règle ne protège que de la Vigie (un terminal AE2 branché sur un câble voisin lit toujours le réseau), et un réseau relayé par un bus de stockage compte comme celui du relais."
-    },
-    {
-     "k": "h2",
-     "t": "Ce que le Level Emitter ne fait pas"
-    },
-    {
-     "k": "text",
-     "t": "Plusieurs objets à la fois, cinq opérateurs, combinaison ET / OU, sortie analogique entre deux bornes, quantité affichée dans le monde. « Toutes variantes » additionne les objets au même identifiant (NBT et usure compris) ; « Variante exacte » ne compte que le NBT choisi."
-    }
-   ]
   },
   {
    "id": "journal-actions",

@@ -5,7 +5,12 @@ import fr.eriniumgroup.skyzer.client.screens.debug.SkyzerDebugHud;
 import fr.eriniumgroup.skyzer.client.screens.loading.EarlyBridge;
 import fr.eriniumgroup.skyzer.client.screens.loading.FmlTomlRepair;
 import fr.eriniumgroup.skyzer.client.screens.pause.PauseEvents;
+import fr.eriniumgroup.skyzer.client.screens.inventory.InventoryRail;
+import fr.eriniumgroup.skyzer.client.screens.skin.InventorySkin;
 import fr.eriniumgroup.skyzer.client.screens.skin.MenuSkin;
+import fr.eriniumgroup.skyzer.screens.inventory.InventoryStatusNet;
+import fr.eriniumgroup.skyzer.screens.tab.TabStatusNet;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import fr.eriniumgroup.skyzer.client.screens.tab.PlayerListHud;
 import fr.eriniumgroup.skyzer.client.screens.title.TitleEvents;
 import fr.eriniumgroup.skyzer.client.web.settings.ClientSettings;
@@ -34,6 +39,17 @@ public final class ScreensClientSetup {
                 PauseEvents::onOpening);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.Render.Pre.class, MenuSkin::begin);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, ScreenEvent.Render.Post.class, MenuSkin::end);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.Render.Pre.class, InventorySkin::begin);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, ScreenEvent.Render.Post.class, InventorySkin::end);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ScreenEvent.Init.Post.class, InventoryRail::onInit);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ScreenEvent.RenderInventoryMobEffects.class,
+                InventoryRail::onEffects);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientPlayerNetworkEvent.LoggingOut.class,
+                e -> {
+                    InventoryRail.forget();
+                    PlayerListHud.forget();
+                });
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(InventorySkin.reloader()));
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiOverlayEvent.Pre.class,
                 PlayerListHud::onOverlay);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, CustomizeGuiOverlayEvent.DebugText.class,
@@ -47,6 +63,8 @@ public final class ScreensClientSetup {
                 e -> EarlyBridge.release());
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             DebugSummaryNet.setClientSink(ClientDebugSummary::receive);
+            InventoryStatusNet.setClientSink(InventoryRail::receive);
+            TabStatusNet.setClientSink(PlayerListHud::receive);
             ClientSettings.register("screens.loading_animations", ScreensClientConfig.LOADING_ANIMATIONS,
                     "skyzer_beyond.web.settings.option.loading_animations");
             ClientSettings.register("screens.f3_cards", ScreensClientConfig.F3_CARDS,

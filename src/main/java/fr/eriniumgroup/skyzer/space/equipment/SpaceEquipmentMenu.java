@@ -2,6 +2,8 @@ package fr.eriniumgroup.skyzer.space.equipment;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Pair;
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.space.Space;
 import fr.eriniumgroup.skyzer.space.SpaceConfig;
@@ -11,18 +13,22 @@ import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Menu hybride de l'Équipement : cases 0 à 10 dans l'ordre de {@link EquipmentSlotKind}, puis l'inventaire. */
 public final class SpaceEquipmentMenu extends AbstractContainerMenu implements HybridMenu {
@@ -70,6 +76,11 @@ public final class SpaceEquipmentMenu extends AbstractContainerMenu implements H
                 }
 
                 @Override
+                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                    return Pair.of(InventoryMenu.BLOCK_ATLAS, SkyzerBeyond.id("item/slot/" + hint(getSlotIndex())));
+                }
+
+                @Override
                 public void setChanged() {
                     SpaceEquipment.of(player).ifPresent(SpaceEquipment::markChanged);
                 }
@@ -83,6 +94,33 @@ public final class SpaceEquipmentMenu extends AbstractContainerMenu implements H
         for (int c = 0; c < 9; c++) {
             addSlot(new Slot(inv, c, 8 + c * 18, 166));
         }
+    }
+
+    /**
+     * Ce qu'attend une case vide : le nom de sa silhouette et de son infobulle. Une case de module montre un module qui n'est pas
+     * encore posé, puisque chacun ne se pose qu'une fois.
+     */
+    public String hint(int slot) {
+        EquipmentSlotKind kind = EquipmentSlotKind.values()[slot];
+        return switch (kind) {
+            case HEAD, CHEST, LEGS, FEET -> "suit_" + kind.name().toLowerCase(Locale.ROOT);
+            case MASK -> "mask";
+            case HARNESS -> "harness";
+            case TANK_A, TANK_B -> "tank";
+            case MODULE_1, MODULE_2, MODULE_3 -> {
+                List<ModuleKind> left = new ArrayList<>(List.of(ModuleKind.values()));
+                int rank = 0;
+                for (int i = EquipmentSlotKind.MODULE_1.index(); i <= EquipmentSlotKind.MODULE_3.index(); i++) {
+                    ItemStack stack = slots.get(i).getItem();
+                    if (!stack.isEmpty()) {
+                        SpaceModuleItem.kindOf(stack).ifPresent(left::remove);
+                    } else if (i < slot) {
+                        rank++;
+                    }
+                }
+                yield left.get(Math.min(rank, left.size() - 1)).name().toLowerCase(Locale.ROOT);
+            }
+        };
     }
 
     /** Ouverture demandée par l'onglet de l'inventaire. */

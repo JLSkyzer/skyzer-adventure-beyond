@@ -2,14 +2,13 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var s = null, view = 'members', open = null, sure = null, draft = {};
-  var pick = { shape: 'hexagon', pattern: 'chevron', primary: 0, secondary: 4 }, crestOf = null;
+  var pick = { shape: 'hexagon', pattern: 'chevron', primary: '#ff7a45', secondary: '#3ee6c4' }, crestOf = null, well = 'primary';
   var RANKS = ['recruit', 'member', 'second', 'captain'];
   var RIGHTS = ['open', 'build', 'deposit', 'withdraw', 'invite', 'kick', 'domain', 'manage'];
 
   function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
   function key(name) { return 'crew.ui.' + name; }
   function tr(name, a, b) { var k = key(name); return Kit.t(k, a, b); }
-  function crest(c, size) { return Kit.crest(c, s.colors, size); }
 
   function btn(label, cls, fn, disabled) {
     var b = Kit.el('button', { 'class': 'kit-btn ' + (cls || ''), text: label });
@@ -41,36 +40,62 @@
   }
 
   function crewRow(c) {
-    var e = Kit.el('div', { 'class': 'row' }, crest(c.crest, 34),
+    var e = Kit.el('div', { 'class': 'row' }, Kit.crest(c.crest, 34),
       Kit.el('div', { 'class': 'who', text: c.name + '  [' + c.tag + ']' }));
     for (var i = 1; i < arguments.length; i++) { if (arguments[i]) { e.appendChild(arguments[i]); } }
     return e;
   }
 
   // ---------------------------------------------------------------- blason
-  function pickers(onChange) {
-    var box = Kit.el('div', {});
-    function group(values, field, make) {
+  /* Le grand blason (aperçu ou fanion) suit le geste ; les vignettes attendent qu'il finisse (thumbs). */
+  function big(c, size, draws) { var e = Kit.crest(c, size); if (draws) { e.setAttribute('data-live', ''); } return e; }
+  function live() {
+    [].forEach.call(document.querySelectorAll('img[data-live]'), function (e) { Kit.crestSet(e, pick); });
+    colors($('banner'), pick);
+  }
+  function colors(b, c) { b.style.setProperty('--c1', c.primary); b.style.setProperty('--c1t', Kit.readable(c.primary)); }
+
+  /* Recolore les vignettes sans les recréer : chacune garde son image jusqu'à l'arrivée de la suivante. */
+  function thumbs() {
+    [].forEach.call(document.querySelectorAll('.pick img'), function (e) {
+      Kit.crestSet(e, { shape: e.getAttribute('data-shape'), pattern: e.getAttribute('data-pattern'), primary: pick.primary, secondary: pick.secondary });
+    });
+  }
+
+  function pickers() {
+    var box = Kit.el('div', { 'class': 'crestmaker' }), wells = Kit.el('div', { 'class': 'wells' });
+    function group(values, field) {
       var g = Kit.el('div', { 'class': 'pickers' });
-      values.forEach(function (v, i) {
-        var value = typeof v === 'string' && v.charAt(0) !== '#' ? v : i;
-        var e = make(v, value);
-        e.className = 'pick' + (pick[field] === value ? ' on' : '') + (e.className ? ' ' + e.className : '');
-        e.addEventListener('click', function () { pick[field] = value; onChange(); });
+      values.forEach(function (v) {
+        var c = { shape: pick.shape, pattern: pick.pattern, primary: pick.primary, secondary: pick.secondary };
+        c[field] = v;
+        var img = Kit.crest(c, 32);
+        img.setAttribute('data-shape', c.shape);
+        img.setAttribute('data-pattern', c.pattern);
+        var e = Kit.el('div', { 'class': 'pick' + (pick[field] === v ? ' on' : '') }, img);
+        e.addEventListener('click', function () { pick[field] = v; render(); });
         g.appendChild(e);
       });
       box.appendChild(g);
     }
-    function sample(over) {
-      var c = { shape: pick.shape, pattern: pick.pattern, primary: pick.primary, secondary: pick.secondary };
-      Object.keys(over).forEach(function (k) { c[k] = over[k]; });
-      return Kit.el('div', {}, crest(c, 30));
-    }
-    function swatch(v) { return Kit.el('div', { 'class': 'swatch', style: 'background:' + v }); }
-    group(s.shapes, 'shape', function (v) { return sample({ shape: v }); });
-    group(s.patterns, 'pattern', function (v) { return sample({ pattern: v }); });
-    group(s.colors, 'primary', swatch);
-    group(s.colors, 'secondary', swatch);
+    group(s.shapes, 'shape');
+    group(s.patterns, 'pattern');
+    ['primary', 'secondary'].forEach(function (f) {
+      var e = Kit.el('div', { 'class': 'well' + (well === f ? ' on' : '') }, Kit.el('i', { id: 'well_' + f, style: 'background:' + pick[f] }),
+        Kit.el('span', { text: tr('color.' + f) }));
+      e.addEventListener('click', function () { well = f; render(); });
+      wells.appendChild(e);
+    });
+    box.appendChild(Kit.el('div', { 'class': 'colors' }, wells, Kit.colorPicker(pick[well], s.colors, function (hex) {
+      pick[well] = hex;
+      $('well_' + well).style.background = hex;
+      live();
+    }, function (hex) {
+      pick[well] = hex;
+      $('well_' + well).style.background = hex;
+      live();
+      thumbs();
+    })));
     return box;
   }
 
@@ -85,11 +110,11 @@
     }
     v.appendChild(title('found_title'));
     var form = Kit.el('div', { 'class': 'form' },
-      line(field('name', tr('name'), 24), field('tag', tr('tag'), 5, 'short')), pickers(render),
+      line(field('name', tr('name'), 24), field('tag', tr('tag'), 5, 'short')), pickers(),
       line(btn(tr('found', s.price), 'seve', function () {
         Kit.send('found', { name: draft.name || '', tag: draft.tag || '', shape: pick.shape, pattern: pick.pattern, primary: pick.primary, secondary: pick.secondary });
       }, !s.canPay)));
-    v.appendChild(Kit.el('div', { 'class': 'found' }, Kit.el('div', { 'class': 'preview' }, crest(pick, 128)), form));
+    v.appendChild(Kit.el('div', { 'class': 'found' }, Kit.el('div', { 'class': 'preview' }, big(pick, 128, true)), form));
     if (s.open.length) {
       v.appendChild(title('open_crews'));
       s.open.forEach(function (c) {
@@ -254,7 +279,7 @@
       v.appendChild(line(field('newName', c.name, 24), field('newTag', c.tag, 5, 'short'), btn(tr('rename'), '', function () {
         Kit.send('rename', { name: draft.newName || c.name, tag: draft.newTag || c.tag }); draft.newName = draft.newTag = '';
       })));
-      v.appendChild(pickers(render));
+      v.appendChild(pickers());
       v.appendChild(line(btn(tr('save_crest'), 'seve', function () { Kit.send('crest', pick); })));
     }
     v.appendChild(title('leave_title'));
@@ -275,9 +300,9 @@
     clear(b);
     b.hidden = !c;
     if (!c) { return; }
-    var shown = view === 'settings' && c.me.manage ? pick : c.crest;
-    b.style.setProperty('--c1', s.colors[shown.primary]);
-    b.appendChild(crest(shown, 132));
+    var draws = view === 'settings' && c.me.manage, shown = draws ? pick : c.crest;
+    colors(b, shown);
+    b.appendChild(big(shown, 132, draws));
     b.appendChild(Kit.el('div', { 'class': 'name', text: c.name }));
     b.appendChild(Kit.el('div', { 'class': 'tag', text: '[' + c.tag + ']   ' + c.size + ' / ' + c.max }));
     b.appendChild(Kit.el('div', { 'class': 'vault', text: c.vault }));

@@ -146,7 +146,7 @@ public final class CrewService {
 
     /** Message aux membres connectés. */
     public void announce(Crew crew, Component text) {
-        Component line = Component.literal("[" + crew.tag + "] ").withStyle(s -> s.withColor(crew.crest.primaryRgb()))
+        Component line = Component.literal("[" + crew.tag + "] ").withStyle(s -> s.withColor(crew.crest.textColor()))
                 .append(text.copy().withStyle(ChatFormatting.GRAY));
         online(crew).forEach(p -> p.sendSystemMessage(line));
     }

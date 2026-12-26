@@ -62,3 +62,6 @@ chronicles/chapters/frozen_city/quests/cite_observatory.json
 chronicles/chapters/frozen_city/quests/cite_gardens.json
 chronicles/chapters/frozen_city/quests/cite_echo.json
 codex/cite_figee.json
+crests/LISEZMOI.md
+crests/examples/shape_example.png
+crests/examples/pattern_example.png

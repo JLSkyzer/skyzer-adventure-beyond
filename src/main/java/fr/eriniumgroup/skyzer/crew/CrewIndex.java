@@ -25,7 +25,7 @@ public final class CrewIndex {
         Map<UUID, Seat> seats = new HashMap<>();
         Map<UUID, Info> ids = new HashMap<>();
         for (Crew c : crews) {
-            Info info = new Info(c.id(), c.name(), c.tag(), c.crest().primaryRgb(), c.friendlyFire(), c.protectAllies(), Set.copyOf(c.allies()));
+            Info info = new Info(c.id(), c.name(), c.tag(), c.crest().textColor(), c.friendlyFire(), c.protectAllies(), Set.copyOf(c.allies()));
             ids.put(c.id(), info);
             c.members().forEach(x -> {
                 m.put(x.id(), info);

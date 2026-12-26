@@ -1,6 +1,5 @@
 package fr.eriniumgroup.skyzer.screens.pause;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
@@ -9,9 +8,9 @@ import fr.eriniumgroup.skyzer.codex.CodexService;
 import fr.eriniumgroup.skyzer.codex.daily.DailyService;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
 import fr.eriniumgroup.skyzer.core.text.Texts;
-import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.crew.Crew;
 import fr.eriniumgroup.skyzer.crew.CrewService;
+import fr.eriniumgroup.skyzer.crew.web.CrewScreen;
 import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainService;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
@@ -27,7 +26,9 @@ import fr.eriniumgroup.skyzer.web.WebSessions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -39,7 +40,7 @@ public final class PauseStatus {
 
     public static final String SCREEN = "pause";
 
-    private record Line(Component text, boolean due) {}
+    public record Line(Component text, boolean due) {}
 
     private PauseStatus() {}
 
@@ -59,6 +60,21 @@ public final class PauseStatus {
         JsonObject o = new JsonObject();
         o.addProperty("balance", Money.format(EconomyService.get(p.server).balance(id), Money.locale(p)));
         JsonObject tabs = new JsonObject();
+        lines(p).forEach((tab, l) -> {
+            JsonObject t = new JsonObject();
+            t.add("text", WebJson.text(l.text()));
+            t.addProperty("due", l.due());
+            tabs.add(tab, t);
+        });
+        o.add("tabs", tabs);
+        CrewService.get(p.server).of(id).ifPresent(c -> o.add("crest", CrewScreen.json(c.crest())));
+        return o;
+    }
+
+    /** Une ligne par onglet du livre, pour le menu Échap et l'inventaire. */
+    public static Map<String, Line> lines(ServerPlayer p) {
+        UUID id = p.getUUID();
+        Map<String, Line> tabs = new LinkedHashMap<>();
         add(tabs, "chronicles", () -> chronicles(p));
         add(tabs, "crew", () -> crew(p));
         add(tabs, "domain", () -> domain(p));
@@ -72,19 +88,7 @@ public final class PauseStatus {
         });
         add(tabs, "daily", () -> DailyService.get(p.server).claimable(id) ? new Line(tr("daily.ready"), true)
                 : new Line(tr("daily.taken"), false));
-        o.add("tabs", tabs);
-        CrewService.get(p.server).of(id).ifPresent(c -> {
-            JsonObject crest = new JsonObject();
-            crest.addProperty("shape", c.crest().shape());
-            crest.addProperty("pattern", c.crest().pattern());
-            crest.addProperty("primary", c.crest().primary());
-            crest.addProperty("secondary", c.crest().secondary());
-            o.add("crest", crest);
-            JsonArray colors = new JsonArray();
-            Crest.COLORS.forEach(rgb -> colors.add(String.format("#%06x", rgb & 0xFFFFFF)));
-            o.add("crestColors", colors);
-        });
-        return o;
+        return tabs;
     }
 
     private static Line chronicles(ServerPlayer p) {
@@ -128,13 +132,9 @@ public final class PauseStatus {
     }
 
     /** Un système coupé ou en erreur laisse sa carte sans ligne : le menu Échap doit toujours s'ouvrir. */
-    private static void add(JsonObject tabs, String id, Supplier<Line> line) {
+    private static void add(Map<String, Line> tabs, String id, Supplier<Line> line) {
         try {
-            Line l = line.get();
-            JsonObject o = new JsonObject();
-            o.add("text", WebJson.text(l.text()));
-            o.addProperty("due", l.due());
-            tabs.add(id, o);
+            tabs.put(id, line.get());
         } catch (RuntimeException e) {
             SkyzerBeyond.LOGGER.warn("[skyzer_beyond] pause menu: could not read {}", id, e);
         }

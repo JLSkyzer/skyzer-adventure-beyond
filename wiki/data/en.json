@@ -153,6 +153,89 @@
    ]
   },
   {
+   "id": "inventaire",
+   "topic": "debuter",
+   "title": "The inventory and the Tab key",
+   "short": "Your whole book next to your bag",
+   "lead": "Open your inventory: every page of your book has its button. Hold Tab to see who is playing, where, and with whom.",
+   "cover": "media/inventaire.webp",
+   "caption": "The inventory and its drawer of buttons.",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open your inventory",
+       "d": "The buttons are on the side, in survival and in creative."
+      },
+      {
+       "t": "Point at a button",
+       "d": "It tells you where you stand. An orange diamond: something is waiting for you."
+      },
+      {
+       "t": "Click",
+       "d": "The page opens. The last button opens the Space equipment."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The player list",
+     "open": true
+    },
+    {
+     "k": "hero",
+     "src": "media/tab.webp",
+     "alt": "Tab: everyone’s world, Crew and level.",
+     "caption": "Tab: everyone’s world, Crew and level."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Hold Tab",
+       "d": "At the top: players, time, TPS and ping. At the bottom: your balance, Contracts, Messengers and reputation."
+      },
+      {
+       "t": "Add Ctrl",
+       "d": "You see the load of each world. 20 TPS: all is well."
+      }
+     ]
+    },
+    {
+     "k": "hero",
+     "src": "media/tab-mondes.webp",
+     "alt": "Ctrl + Tab: the load of each world.",
+     "caption": "Ctrl + Tab: the load of each world."
+    },
+    {
+     "k": "h2",
+     "t": "Settings (staff)"
+    },
+    {
+     "k": "table",
+     "head": [
+      "Setting",
+      "Effect"
+     ],
+     "rows": [
+      [
+       "screens.inventoryEnabled (client)",
+       "False: Minecraft’s inventory, without the buttons."
+      ],
+      [
+       "screens.tabEnabled (client)",
+       "False: Minecraft’s list (and Server Tab Info’s)."
+      ],
+      [
+       "screens.showServerLoad (server)",
+       "False: only staff see the TPS."
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "spawn",
    "topic": "debuter",
    "title": "The spawn",
@@ -343,7 +426,7 @@
    "topic": "debuter",
    "title": "Your blocks are protected",
    "short": "How to pick a placed block back up",
-   "lead": "Nobody can break your mod blocks: Terminal, order terminals, stall, Watchtower… You take them back in one move.",
+   "lead": "Nobody can break your mod blocks: Terminal, order terminals, stall… You take them back in one move.",
    "cover": "media/terminal.webp",
    "caption": "An order terminal: only its owner can dismantle it.",
    "blocks": [
@@ -475,13 +558,19 @@
       },
       {
        "t": "Pick a name, a tag and a crest",
-       "d": "Founding costs 500 ⟡."
+       "d": "A shape, a pattern and any two colours you like. Founding costs 500 ⟡."
       },
       {
        "t": "Invite your friends",
        "d": "8 members at most. An invitation lasts 7 days."
       }
      ]
+    },
+    {
+     "k": "hero",
+     "src": "media/blason.webp",
+     "alt": "The crest colour picker.",
+     "caption": "The crest colour picker."
     },
     {
      "k": "h2",
@@ -593,6 +682,27 @@
       {
        "msg": "Over your daily limit.",
        "cause": "You withdrew the most your rank allows today."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Add crest shapes (staff)"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Draw a square PNG, transparent background",
+       "d": "256 × 256, one sample colour and its shades. The game swaps it for the player’s colour."
+      },
+      {
+       "t": "Drop it in",
+       "d": "config/skyzer_beyond/crests/shapes for a shape, patterns for a pattern. Two templates are in examples."
+      },
+      {
+       "t": "Run /skz crew crests reload",
+       "d": "Players online receive it at once."
       }
      ]
     }
@@ -1946,15 +2056,15 @@
     {
      "k": "hero",
      "src": "media/equipement-spatial.webp",
-     "alt": "The Space Equipment tab of the inventory (screen filmed in French).",
-     "caption": "The Space Equipment tab of the inventory (screen filmed in French)."
+     "alt": "The Space equipment: each empty slot shows what it expects.",
+     "caption": "The Space equipment: each empty slot shows what it expects."
     },
     {
      "k": "steps",
      "items": [
       {
-       "t": "Open the Space Equipment tab",
-       "d": "It is at the top of your inventory."
+       "t": "Open the Space equipment",
+       "d": "It is the last button, next to your inventory."
       },
       {
        "t": "Put on the four suit pieces",
@@ -2317,90 +2427,6 @@
     }
    ],
    "staff": "Screens seen in game. Redstone triggers, energy and OC2R computers have not been tried in game yet."
-  },
-  {
-   "id": "vigie",
-   "topic": "machines",
-   "title": "The Watchtower",
-   "short": "Redstone from your AE2 stock",
-   "lead": "It reads your AE2 network stock and powers redstone when there is too little or too much of an item.",
-   "cover": "media/vigie.webp",
-   "caption": "The Watchtower.",
-   "blocks": [
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Connect it to your network",
-       "d": "A cable on a face without the screen."
-      },
-      {
-       "t": "Right-click: add a condition",
-       "d": "An item, a sign (<, =, >…) and a quantity."
-      },
-      {
-       "t": "Save",
-       "d": "Redstone turns on when the condition holds."
-      }
-     ]
-    },
-    {
-     "k": "hero",
-     "src": "media/vigie-lampe.webp",
-     "alt": "1,500 iron ingots with more than 1,000 required: the lamp is on. (Older block model.)",
-     "caption": "1,500 iron ingots with more than 1,000 required: the lamp is on. (Older block model.)"
-    },
-    {
-     "k": "h2",
-     "t": "Recipe, conditions and output in detail"
-    },
-    {
-     "k": "steps",
-     "items": [
-      {
-       "t": "Craft and place it",
-       "d": "Recipe: quartz glass, engineering processor, level emitter, logic processor and fluix glass cable. It only exists when Applied Energistics 2 is installed. The screen faces you when placed.",
-       "you": true
-      },
-      {
-       "t": "Connect it to the network",
-       "d": "Run a cable to a face without the screen. It takes 1 channel and a little power. No channel or no power: the screen reads \"OFFLINE\" and there is no signal.",
-       "you": true
-      },
-      {
-       "t": "Set the conditions",
-       "d": "Right click (owner or staff). Up to 8 conditions \"item, operator (<, ≤, =, ≥, >), quantity\", combined as \"all\" (AND) or \"any\" (OR). Pick the item from the network contents or from all items.",
-       "you": true
-      },
-      {
-       "t": "Choose the output",
-       "d": "On / off: 15 when the conditions hold, 0 otherwise. Analog: 0 to 15 following one item quantity between two bounds; conditions then act as a gate.",
-       "you": true
-      },
-      {
-       "t": "The server checks everything",
-       "d": "The stock is read at a configurable interval (20 ticks by default), not every tick. Out of range settings are rejected as a whole.",
-       "you": false
-      }
-     ]
-    },
-    {
-     "k": "h2",
-     "t": "Which network it reads"
-    },
-    {
-     "k": "text",
-     "t": "The stock is only read on your network or your FTB team's. AE2 has no network owner, so the Watchtower looks at who placed the controllers; without a controller, who placed each block and part of the network. All of them must be you or a teammate, otherwise it stays \"OFFLINE\" (message on right click). A network placed by no known player (command, structure) is not read. Limits: this rule only guards the Watchtower (an AE2 terminal on a neighbouring cable still reads the network), and a network relayed through a storage bus counts as the relaying one."
-    },
-    {
-     "k": "h2",
-     "t": "What the Level Emitter cannot do"
-    },
-    {
-     "k": "text",
-     "t": "Several items at once, five operators, AND / OR, analog output between two bounds, quantity shown in the world. \"Any variant\" adds up every item with the same id (NBT and wear included); \"Exact variant\" only counts the chosen NBT."
-    }
-   ]
   },
   {
    "id": "journal-actions",

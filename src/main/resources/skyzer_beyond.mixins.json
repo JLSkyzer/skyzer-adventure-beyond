@@ -43,6 +43,7 @@
     "client.ScrollPanelMixin",
     "client.ScrollWidgetMixin",
     "client.SelectionListMixin",
+    "client.SlotHighlightMixin",
     "client.StringWidgetMixin"
   ],
   "server": [

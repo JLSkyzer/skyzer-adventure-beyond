@@ -95,7 +95,7 @@ class CrewRulesTest {
         c.allies.add(ally);
         c.invites.put(guest, new Crew.Pending("Ana", "Bob", 99));
         c.log(new Crew.LedgerEntry(5, "Bob", "deposit", 100, "bois"));
-        c.crest = new Crest("tower", "leaf", 3, 9);
+        c.crest = new Crest("tower", "leaf", 0x123456, 0xF87171);
 
         Crew r = Crew.load(c.save());
         assertNotNull(r);
@@ -105,7 +105,25 @@ class CrewRulesTest {
         assertTrue(r.has(CrewRank.RECRUIT, CrewRight.BUILD) && r.allies().contains(ally) && r.friendlyFire());
         assertEquals("Mousse", r.rankName(CrewRank.RECRUIT));
         assertEquals("Ana", r.invites().get(guest).name());
-        assertEquals("tower", r.crest().shape());
+        assertEquals(c.crest, r.crest());
+    }
+
+    /** Avant le 26/12/2026, une couleur était un rang dans la palette. */
+    @Test
+    void unAncienBlasonGardeSesCouleurs() {
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        old.putString("shape", "tower");
+        old.putString("pattern", "leaf");
+        old.putInt("primary", 3);
+        old.putInt("secondary", 99);
+        assertEquals(new Crest("tower", "leaf", Crest.COLORS.get(3), Crest.COLORS.get(0)), Crest.load(old));
+    }
+
+    @Test
+    void uneCouleurSombreResteLisibleDansLeChat() {
+        assertEquals(0xFF7A45, new Crest("circle", "plain", 0xFF7A45, 0).textColor());
+        int text = new Crest("circle", "plain", 0x000014, 0).textColor();
+        assertTrue((text & 255) > 90 && (text >> 16 & 255) > 80, Integer.toHexString(text));
     }
 
     @Test

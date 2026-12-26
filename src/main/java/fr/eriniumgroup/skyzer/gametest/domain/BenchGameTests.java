@@ -59,6 +59,16 @@ public final class BenchGameTests {
         run(h, "Jeu de base", BenchVanilla.cases());
     }
 
+    @GameTest(template = T, batch = "domain_bench_create", timeoutTicks = 6000)
+    public static void domain_bench_create(GameTestHelper h) {
+        run(h, "Create", BenchCreate.cases());
+    }
+
+    @GameTest(template = T, batch = "domain_bench_botania", timeoutTicks = 6000)
+    public static void domain_bench_botania(GameTestHelper h) {
+        run(h, "Botania", BenchBotania.cases());
+    }
+
     /** Joue les cas l'un après l'autre : les joueurs de l'essai ne sont qu'à un endroit à la fois. */
     static void run(GameTestHelper h, String title, List<BenchCase> cases) {
         ServerPlayer owner = join(h, "BancMaitre"), stranger = join(h, "BancIntrus");

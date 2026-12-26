@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -64,6 +68,29 @@ public abstract class ProtectedBlock extends BaseEntityBlock {
 
     /** Point d'extension : vider des tampons vers le joueur ou le Relais postal avant le retrait. */
     protected void onDismantle(ServerLevel l, BlockPos pos, OwnedBlockEntity be, ServerPlayer by) {}
+
+    /** Vide ce que le bloc contient et que son objet n'emporterait pas. */
+    protected List<ItemStack> takeContents(OwnedBlockEntity be) {
+        return List.of();
+    }
+
+    /** Bloc que l'on ne rend jamais par courrier, même à son propriétaire. */
+    protected boolean staysPut() {
+        return staffOnly();
+    }
+
+    /** Retire de ce chunk tous les blocs de ce joueur, contenu compris, et les rend. */
+    public static List<ItemStack> collect(ServerLevel level, LevelChunk chunk, UUID owner) {
+        List<ItemStack> out = new ArrayList<>();
+        for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
+            if (be instanceof OwnedBlockEntity o && owner.equals(o.owner()) && o.getBlockState().getBlock() instanceof ProtectedBlock b && !b.staysPut()) {
+                out.addAll(b.takeContents(o));
+                out.add(b.dismantleDrop(level, o.getBlockPos(), o.getBlockState(), o));
+                level.removeBlock(o.getBlockPos(), false);
+            }
+        }
+        return out;
+    }
 
     /** Appelé par {@link DismantlePacket} une fois toutes les vérifications faites. */
     final void dismantle(ServerLevel level, BlockPos pos, BlockState state, OwnedBlockEntity be, ServerPlayer by) {

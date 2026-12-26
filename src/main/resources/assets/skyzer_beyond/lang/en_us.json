@@ -1867,5 +1867,6 @@
   "skyzer_beyond.domain.ui.rank.member": "Members and up",
   "skyzer_beyond.domain.ui.rank.second": "Seconds and up",
   "skyzer_beyond.domain.ui.rank.captain": "Captain only",
-  "skyzer_beyond.domain.ui.level.captain": "Captain only"
+  "skyzer_beyond.domain.ui.level.captain": "Captain only",
+  "skyzer_beyond.domain.mail.returned": "Your blocks from the lands of %s"
 }

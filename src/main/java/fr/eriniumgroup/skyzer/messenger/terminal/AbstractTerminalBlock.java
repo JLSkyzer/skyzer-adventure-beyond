@@ -5,6 +5,8 @@ import fr.eriniumgroup.skyzer.messenger.MessengerConfig;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -85,22 +87,27 @@ public abstract class AbstractTerminalBlock extends ProtectedBlock {
     /** Démontage : le tampon est rendu au joueur (ce qui ne tient pas tombe à ses pieds), jamais emporté dans l'objet. */
     @Override
     protected void onDismantle(ServerLevel l, BlockPos pos, OwnedBlockEntity be, ServerPlayer by) {
-        if (be instanceof AbstractTerminalBlockEntity t) {
-            giveBack(t.buffer(), by);
-            giveBack(t.upgrades(), by);
+        for (ItemStack st : takeContents(be)) {
+            if (!by.getInventory().add(st)) {
+                by.drop(st, false);
+            }
         }
     }
 
-    private static void giveBack(ItemStackHandler h, ServerPlayer by) {
-        for (int i = 0; i < h.getSlots(); i++) {
-            ItemStack st = h.getStackInSlot(i);
-            if (!st.isEmpty()) {
-                h.setStackInSlot(i, ItemStack.EMPTY);
-                if (!by.getInventory().add(st)) {
-                    by.drop(st, false);
+    @Override
+    protected List<ItemStack> takeContents(OwnedBlockEntity be) {
+        List<ItemStack> out = new ArrayList<>();
+        if (be instanceof AbstractTerminalBlockEntity t) {
+            for (ItemStackHandler h : List.of(t.buffer(), t.upgrades())) {
+                for (int i = 0; i < h.getSlots(); i++) {
+                    if (!h.getStackInSlot(i).isEmpty()) {
+                        out.add(h.getStackInSlot(i));
+                        h.setStackInSlot(i, ItemStack.EMPTY);
+                    }
                 }
             }
         }
+        return out;
     }
 
     @Override

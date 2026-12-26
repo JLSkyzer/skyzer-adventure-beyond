@@ -1867,5 +1867,6 @@
   "skyzer_beyond.domain.ui.rank.member": "Dès Équipier",
   "skyzer_beyond.domain.ui.rank.second": "Dès Second",
   "skyzer_beyond.domain.ui.rank.captain": "Capitaine seul",
-  "skyzer_beyond.domain.ui.level.captain": "Capitaine seul"
+  "skyzer_beyond.domain.ui.level.captain": "Capitaine seul",
+  "skyzer_beyond.domain.mail.returned": "Vos blocs repris chez %s"
 }

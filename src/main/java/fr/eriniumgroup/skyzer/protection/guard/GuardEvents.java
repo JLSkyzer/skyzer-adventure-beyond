@@ -372,6 +372,12 @@ public final class GuardEvents {
         return by.id() != null && (target instanceof OwnableEntity o && by.id().equals(o.getOwnerUUID()) || OwnCorpse.isOwn(target, by.id()));
     }
 
+    /** Peut-on abîmer cette entité ? Pour les armes dont les dégâts ne passent pas par les événements du jeu. */
+    public static boolean mayHurt(Entity target, Entity by) {
+        return target.level().isClientSide || !guarded(target) || open(target, Actor.of(by))
+                || TerrainGuard.check(target.level(), target.blockPosition(), by, DomainAction.ENTITY);
+    }
+
     private static boolean mayTouch(Entity target, Entity by) {
         if (target.level().isClientSide || DomainIndex.at(target.level().dimension(), target.blockPosition()) == null || open(target, Actor.of(by))) {
             return true;

@@ -25,8 +25,11 @@
     "domain.FishingHookMixin",
     "domain.FlowingFluidMixin",
     "domain.HopperMixin",
+    "domain.ItemSuctionMixin",
     "domain.PistonMixin",
-    "domain.ProjectileHitMixin"
+    "domain.ProjectileHitMixin",
+    "domain.TickingBlockMixin",
+    "domain.TickingEntityMixin"
   ],
   "client": [
     "client.HumanoidArmorLayerMixin",

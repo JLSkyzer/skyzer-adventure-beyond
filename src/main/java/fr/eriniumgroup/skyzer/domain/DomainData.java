@@ -7,7 +7,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import net.minecraft.resources.ResourceLocation;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +28,10 @@ final class DomainData extends SavedData {
     final Map<UUID, Backup> backups = new LinkedHashMap<>();
     /** Plafonds de chunks fixés par le staff, par joueur ou par Équipage. */
     final Map<UUID, Integer> limits = new HashMap<>();
+    /** Blocs protégés d'un joueur à lui rendre, chunk par chunk. */
+    record Return(UUID player, ResourceLocation dim, long chunk) {}
+
+    final Deque<Return> returns = new ArrayDeque<>();
     /** Tout a été perdu : plus rien ne se construit tant que le staff n'a pas déverrouillé. */
     boolean locked;
 
@@ -62,6 +69,13 @@ final class DomainData extends SavedData {
                 d.limits.put(t.getUUID("owner"), t.getInt("chunks"));
             }
         }
+        for (Tag raw : tag.getList("returns", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            ResourceLocation dim = ResourceLocation.tryParse(t.getString("dim"));
+            if (t.hasUUID("player") && dim != null) {
+                d.returns.add(new Return(t.getUUID("player"), dim, t.getLong("chunk")));
+            }
+        }
         return d;
     }
 
@@ -89,6 +103,15 @@ final class DomainData extends SavedData {
             m.add(t);
         });
         tag.put("limits", m);
+        ListTag r = new ListTag();
+        returns.forEach(x -> {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("player", x.player());
+            t.putString("dim", x.dim().toString());
+            t.putLong("chunk", x.chunk());
+            r.add(t);
+        });
+        tag.put("returns", r);
         return tag;
     }
 }

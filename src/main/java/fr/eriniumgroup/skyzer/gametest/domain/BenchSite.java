@@ -48,7 +48,7 @@ final class BenchSite {
         int n = NEXT.getAndIncrement();
         this.border = new BlockPos((4000 + n % 32 * 12) * 16 - 1, Y, (4000 + n / 32 * 12) * 16 + 8);
         force(true);
-        for (BlockPos p : BlockPos.betweenClosed(at(-9, -1, -5), at(9, -1, 5))) {
+        for (BlockPos p : BlockPos.betweenClosed(at(-12, -1, -5), at(9, -1, 5))) {
             level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
         }
         territory.protect(owner, level, border.west(16));

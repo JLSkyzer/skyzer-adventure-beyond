@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.protection.guard;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
@@ -60,8 +61,12 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
                 return unknown(fake);
             }
             // l'identité d'un joueur connu du serveur vaut ses droits ; sinon c'est une machine
-            return PlayerRecords.get(p.server).byId(p.getUUID()).isPresent() ? new Actor(null, p.getUUID(), null, fake)
-                    : machine(p.level(), p.blockPosition(), fake);
+            if (PlayerRecords.get(p.server).byId(p.getUUID()).isPresent()) {
+                return new Actor(null, p.getUUID(), null, fake);
+            }
+            // un faux joueur se place souvent sur le bloc visé : la machine dont c'est le tour dit mieux d'où il vient
+            Actor machine = depth < 4 ? MachineScope.actor(p.level(), fake) : null;
+            return machine != null ? machine : machine(p.level(), p.blockPosition(), fake);
         }
         if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) {
             return new Actor(null, o.getOwnerUUID(), null, source);
@@ -71,6 +76,10 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
             if (owner != null && owner != e) {
                 return of(owner, depth + 1);
             }
+        }
+        // un wagon est recréé à chaque passage dans une zone chargée : seul le lieu d'assemblage ne change pas
+        if (e instanceof AbstractContraptionEntity engine && engine.getContraption() != null && engine.getContraption().anchor != null) {
+            return machine(e.level(), engine.getContraption().anchor, source);
         }
         return new Actor(null, null, home(e), source);
     }

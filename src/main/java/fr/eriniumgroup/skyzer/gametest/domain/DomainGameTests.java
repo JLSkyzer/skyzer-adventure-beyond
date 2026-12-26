@@ -336,6 +336,30 @@ public final class DomainGameTests {
         h.succeed();
     }
 
+    /** E5.5 : un membre exclu retrouve son bloc protégé, contenu compris, dans son courrier. */
+    @GameTest(template = T, batch = "domain_returns", timeoutTicks = 200)
+    public static void blocsRendusAuMembreExclu(GameTestHelper h) {
+        Cast t = new Cast(h);
+        ServerPlayer a = t.join("Ka", 1_000_000), b = t.join("Kb", 0);
+        Crew crew = t.crew(a, b);
+        BlockPos at = t.land();
+        t.domain(a, at, true);
+        t.level.setBlockAndUpdate(at.offset(3, 0, 0), fr.eriniumgroup.skyzer.messenger.auto.AutoContent.SHIPPING_TERMINAL.get().defaultBlockState());
+        var terminal = (fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity) t.level.getBlockEntity(at.offset(3, 0, 0));
+        terminal.setOwner(b);
+        terminal.buffer().setStackInSlot(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+        t.ok(t.crews.kick(a, b.getUUID()));
+        h.runAfterDelay(30, () -> {
+            try (t) {
+                t.check(t.level.isEmptyBlock(at.offset(3, 0, 0)), "le terminal est encore là");
+                t.check(t.level.getBlockState(at).is(DomainContent.BEACON.get()), "la Balise a été emportée");
+                var items = fr.eriniumgroup.skyzer.mail.MailService.get(b.server).inbox(b.getUUID()).stream().flatMap(m -> m.items().stream()).toList();
+                t.check(items.stream().anyMatch(i -> i.is(net.minecraft.world.item.Items.DIAMOND) && i.getCount() == 5) && items.size() == 2, "courrier : " + items);
+            }
+            h.succeed();
+        });
+    }
+
     /** Critère 71 : le staff est bloqué comme un joueur tant qu'il n'a pas demandé le passe-droit. */
     @GameTest(template = T, batch = "domain_staff")
     public static void staffSansPasseDroit(GameTestHelper h) {

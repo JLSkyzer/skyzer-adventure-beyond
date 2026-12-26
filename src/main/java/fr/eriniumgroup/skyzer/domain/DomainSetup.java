@@ -27,6 +27,11 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import fr.eriniumgroup.skyzer.compat.architectury.ArchitecturyTerrain;
+import fr.eriniumgroup.skyzer.compat.sophisticated.SophisticatedTerrain;
+import fr.eriniumgroup.skyzer.compat.tacz.TaczTerrain;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
@@ -54,6 +59,18 @@ public final class DomainSetup {
                 e.accept(DomainContent.BEACON_ITEM.get());
             }
         });
+
+        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
+            if (ModList.get().isLoaded("tacz")) {
+                TaczTerrain.init();
+            }
+            if (ModList.get().isLoaded("sophisticatedcore")) {
+                SophisticatedTerrain.init();
+            }
+            if (ModList.get().isLoaded("architectury")) {
+                ArchitecturyTerrain.init();
+            }
+        }));
 
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener((RegisterCommandsEvent e) -> DomainCommands.register(e.getDispatcher()));
@@ -99,6 +116,7 @@ public final class DomainSetup {
         }
         MinecraftServer server = e.getServer();
         int t = server.getTickCount();
+        DomainService.get(server).returnBlocks();
         if (t % 10 == 0) {
             server.getPlayerList().getPlayers().forEach(BeaconPreview::tick);
         }

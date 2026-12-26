@@ -44,7 +44,9 @@ class IsolationTest {
         assertAucune("appeng/", RACINE + "compat/ae2/", RACINE + "client/compat/ae2/");
         assertAucune("dev/ftb/mods/ftbteams/", RACINE + "compat/ftbteams/");
         assertAucune("dev/ftb/mods/ftbchunks/", RACINE + "compat/ftbchunks/");
-        assertAucune("li/cil/oc2/", RACINE + "compat/oc2r/");
+        // un pont de mixin.bridge cite sa cible dans un texte : il ne charge rien si le mod est absent
+        assertAucune("li/cil/oc2/", RACINE + "compat/oc2r/", RACINE + "mixin/bridge/");
+        assertAucune("dev/architectury/", RACINE + "compat/architectury/", RACINE + "compat/ftbchunks/", RACINE + "compat/ftbteams/");
         assertAucune("mezz/jei/", RACINE + "client/compat/jei/");
     }
 

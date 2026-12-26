@@ -98,6 +98,12 @@ public final class DomainBeaconBlock extends ProtectedBlock {
         return no == null ? super.dismantleRefusal(p, be) : no.text();
     }
 
+    /** La Balise reste avec son Domaine, quel que soit celui qui l'a posée. */
+    @Override
+    protected boolean staysPut() {
+        return true;
+    }
+
     @Override
     protected void onDismantle(ServerLevel l, BlockPos pos, OwnedBlockEntity be, ServerPlayer by) {
         domain(by, pos).ifPresent(d -> DomainService.get(l.getServer()).remove(by, d));

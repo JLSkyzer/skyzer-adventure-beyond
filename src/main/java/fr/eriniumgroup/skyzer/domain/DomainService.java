@@ -19,6 +19,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -479,11 +483,34 @@ public final class DomainService {
             }
             return;
         }
+        if (e.kind() == CrewEvent.Kind.LEFT && e.player() != null) {
+            domains.forEach(d -> d.chunks().forEach(c -> data.returns.add(new DomainData.Return(e.player(), d.dim.location(), c))));
+            data.setDirty();
+        }
         for (Domain d : domains) {
             if (!d.ownerName.equals(e.crew().name())) {
                 d.ownerName = e.crew().name();
                 changed(d, DomainEvent.Kind.CHANGED);
             }
+        }
+    }
+
+    /** Un chunk par tick : les blocs protégés d'un membre parti lui reviennent par le Relais postal (E5.5). */
+    void returnBlocks() {
+        DomainData.Return r = data.returns.poll();
+        if (r == null) {
+            return;
+        }
+        data.setDirty();
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, r.dim()));
+        Domain d = level == null ? null : DomainIndex.at(level.dimension(), ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk()));
+        if (d == null || DomainAccess.relation(d, r.player()) == Relation.MEMBER || DomainAccess.relation(d, r.player()) == Relation.OWNER) {
+            return; // revenu entre-temps, ou terre libérée : ses blocs sont à sa portée
+        }
+        List<ItemStack> items = ProtectedBlock.collect(level, level.getChunk(ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk())), r.player());
+        if (!items.isEmpty()) {
+            MailService.get(server).deliver(r.player(), Mail.create(MailKind.SYSTEM, Texts.tr("domain.mail.sender").getString(),
+                    Texts.tr("domain.mail.returned", d.ownerName), "", items, 0));
         }
     }
 
@@ -607,6 +634,7 @@ public final class DomainService {
         data.domains.clear();
         data.backups.clear();
         data.limits.clear();
+        data.returns.clear();
         data.locked = false;
         rebuildIndex();
     }

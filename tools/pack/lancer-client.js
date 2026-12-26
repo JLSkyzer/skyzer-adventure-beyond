@@ -1,5 +1,5 @@
 // Lance un vrai client Forge (installation CurseForge, lue seulement) sur une COPIE du pack, hors ligne.
-// Usage : node tools/pack/lancer-client.js <dossier client> [--xmx 8G] [--pseudo Testeur] [-Dcle=valeur ...]
+// Usage : node tools/pack/lancer-client.js <dossier client> [--xmx 8G] [--pseudo Testeur] [--monde <dossier de saves>] [-Dcle=valeur ...]
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -12,6 +12,7 @@ const option = (nom, defaut) => {
 };
 const xmx = option('--xmx', '8G');
 const pseudo = option('--pseudo', 'Testeur');
+const monde = option('--monde', null);
 const proprietes = argv.filter(a => a.startsWith('-D') || a.startsWith('-X'));
 
 const install = process.env.MC_INSTALL
@@ -63,6 +64,7 @@ const args = [
     forge.mainClass,
     ...developper(base.arguments.game), ...developper(forge.arguments.game),
     '--width', '1280', '--height', '720',
+    ...(monde ? ['--quickPlaySingleplayer', monde] : []),
 ];
 // Un chemin avec espaces et un classpath très long : les arguments passent par un fichier.
 const fichierArgs = path.join(gameDir, 'args-essais.txt');

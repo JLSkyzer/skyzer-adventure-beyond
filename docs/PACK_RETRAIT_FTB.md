@@ -1,7 +1,14 @@
-# Retirer FTB du pack : le geste, prêt à faire
+# Retirer FTB du pack : le geste
 
 Nos Équipages et nos Domaines remplacent FTB Teams et FTB Chunks. Essayé sur une **copie** du pack
-(`docs/verifications/m21-pack-sans-ftb.md`). **L'instance réelle n'a pas été touchée** : ce geste attend l'accord de Killian.
+(`docs/verifications/m21-pack-sans-ftb.md`). 
+
+**Fait dans l'instance réelle le 2026-12-26** : les 8 mods retirés par Killian, `skyzer_beyond-0.1.0.jar` posé à sa demande.
+Le même contenu (avec `webdisplays` et Erinium Rank) a été essayé avant sur la copie : démarrage et entrée dans une copie de
+`New World`, sans plantage.
+
+**Reste** : Erinium Rank 1.0.1 ou plus, que Killian installe par CurseForge pour suivre ses mises à jour ; le réglage SecurityCraft
+(§3) ; les deux scripts `ae_infinity_booster_rebind.js` de KubeJS, qui bloquaient le démarrage sur la copie.
 
 ## 1. Avant
 - Fermer le jeu et le lanceur.

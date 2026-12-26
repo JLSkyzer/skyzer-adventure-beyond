@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.eriniumgroup.skyzer.mixin.bridge",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "SecurityCraftOwnerAccessor",
+    "SecurityCraftTeamsMixin",
+    "TaczTurretMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

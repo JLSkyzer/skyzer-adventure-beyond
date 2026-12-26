@@ -116,6 +116,8 @@ minecraft {
             // le spawn du mod est cherché loin des zones de test (qui occupent le voisinage de l'origine)
             property 'skyzer.spawn.centerX', '60000'
             property 'skyzer.spawn.centerZ', '60000'
+            // `-Pessais=crew,domain` : seulement les essais dont le nom contient un de ces mots
+            property 'skyzer.essais', project.findProperty('essais') ?: ''
             property 'forge.enabledGameTestNamespaces', mod_id
         }
 
@@ -131,6 +133,7 @@ minecraft {
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
+    config "${mod_id}.bridge.mixins.json"
 }
 
 // Ressources produites par les générateurs de données (runData).
@@ -381,7 +384,7 @@ tasks.register('jarEssais', Jar) {
     from { zipTree(tasks.named('jar').get().archiveFile) }
     from sourceSets.devcontent.output
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    manifest { attributes(['MixinConfigs': "${mod_id}.mixins.json"]) }
+    manifest { attributes(['MixinConfigs': "${mod_id}.mixins.json,${mod_id}.bridge.mixins.json"]) }
 }
 reobf { create 'jarEssais' }
 
@@ -422,7 +425,7 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Vendor'   : mod_authors,
                 'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
                 // Forge lit la configuration des mixins dans le manifeste du jar livré.
-                'MixinConfigs'            : "${mod_id}.mixins.json",
+                'MixinConfigs'            : "${mod_id}.mixins.json,${mod_id}.bridge.mixins.json",
         ])
     }
     finalizedBy 'reobfJar'

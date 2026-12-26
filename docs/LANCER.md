@@ -27,6 +27,7 @@ Un sous-agent qui lance Minecraft reçoit cette procédure dans son brief.
 | `./gradlew runClient [-Ppseudo=Steve]` | `run/` | client ; MCEF et Chromium (copié de l'instance du pack) chargés automatiquement |
 | `./gradlew runClient2 [-Ppseudo2=Dev2]` | `run-client2/` | second joueur (trade, PvP, Sceau) |
 | `./gradlew runGameTestServer` | `run-gametest/` | GameTests du mod puis arrêt ; code de sortie = nombre d'échecs |
+| `./gradlew runGameTestServer -Pessais=crew,domain` | | seulement les essais dont le lot ou le nom contient un de ces mots |
 | `./gradlew runData` | `run-data/` | générateurs de données → `src/generated/resources` |
 | `-PsansOptionnels` | | sans FTB Teams/Chunks, AE2, JEI : preuve que le mod démarre sans ses dépendances optionnelles |
 | `-PwithOc2r` | | ajoute OC2R (périphérique des terminaux) |

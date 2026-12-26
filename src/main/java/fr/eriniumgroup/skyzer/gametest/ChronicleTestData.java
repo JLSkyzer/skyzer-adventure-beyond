@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Définitions de Chroniques injectées par les GameTests, sans fichiers. */
-final class ChronicleTestData {
+public final class ChronicleTestData {
 
     static final String CHAPTER = "gt_chapitre";
 
@@ -25,7 +25,7 @@ final class ChronicleTestData {
     }
 
     /** Quête minimale ; {@code extra} = champs en plus (chacun suivi d'une virgule), objectifs et récompenses compris. */
-    static Quest quest(String id, String objectives, String extra) {
+    public static Quest quest(String id, String objectives, String extra) {
         return decode(Quest.CODEC, "{'id':'" + id + "','title':{'fr_fr':'T','en_us':'T'},'description':'d',"
                 + "'icon':{'item':'minecraft:book'},'x':0,'y':0," + extra + "'objectives':[" + objectives + "]}");
     }
@@ -35,7 +35,7 @@ final class ChronicleTestData {
     }
 
     /** Remplace les définitions par un chapitre fait de ces quêtes. */
-    static void install(Quest... quests) {
+    public static void install(Quest... quests) {
         ChapterGroup group = decode(ChapterGroup.CODEC, "{'id':'gt_groupe','title':'g'}");
         Chapter chapter = decode(Chapter.CODEC, "{'id':'" + CHAPTER + "','title':'c','description':'d',"
                 + "'icon':{'item':'minecraft:book'},'group':'gt_groupe','act':1}");
@@ -50,7 +50,7 @@ final class ChronicleTestData {
     }
 
     /** Revient aux fichiers du serveur. */
-    static void restore() {
+    public static void restore() {
         ChronicleRepository.get().reload();
     }
 }

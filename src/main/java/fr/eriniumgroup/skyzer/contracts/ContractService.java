@@ -240,12 +240,24 @@ public final class ContractService {
 
     // --- progression -----------------------------------------------------------------------------------------
 
+    /** Prévenu de chaque avancée possible d'un vrai joueur vivant, qu'il ait ou non un Contrat dessus. */
+    public interface ProgressListener {
+        void progress(ServerPlayer p, ContractType type, TargetKind kind, String target, long delta);
+    }
+
+    private static final List<ProgressListener> PROGRESS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void addProgressListener(ProgressListener listener) {
+        PROGRESS.add(listener);
+    }
+
     /** Avance les Contrats du joueur qui visent exactement cette cible. */
     public void addProgress(ServerPlayer p, ContractType type, TargetKind kind, String target, long delta) {
         // un mort (flèche encore en vol) ne progresse pas : la récompense tomberait dans un inventaire déjà vidé
         if (delta <= 0 || !ContractsConfig.enabled() || !Guard.realPlayer(p) || !p.isAlive()) {
             return;
         }
+        PROGRESS.forEach(l -> l.progress(p, type, kind, target, delta));
         ContractsData.Entry e = current(p);
         if (e == null) {
             return;
@@ -278,7 +290,21 @@ public final class ContractService {
         if (c == null || c.completed || c.type != ContractType.DELIVERY) {
             return 0;
         }
-        long missing = c.required - c.progress;
+        long taken = takeDeliverable(p, c.target, c.required - c.progress);
+        if (taken == 0) {
+            return 0;
+        }
+        c.progress += taken;
+        data.setDirty();
+        if (c.progress >= c.required) {
+            complete(p, e, c);
+        }
+        changed(p, List.of(c.id));
+        return (int) taken;
+    }
+
+    /** Prend dans l'inventaire jusqu'à {@code missing} objets livrables de cet identifiant ; rend le nombre pris. */
+    public static long takeDeliverable(ServerPlayer p, String target, long missing) {
         Inventory inv = p.getInventory();
         long taken = 0;
         for (int i = 0; i < inv.getContainerSize() && taken < missing; i++) {
@@ -287,25 +313,18 @@ public final class ContractService {
                 continue;
             }
             ItemStack stack = inv.getItem(i);
-            if (!deliverable(stack, c.target)) {
+            if (!deliverable(stack, target)) {
                 continue;
             }
             int n = (int) Math.min(stack.getCount(), missing - taken);
             stack.shrink(n);
             taken += n;
         }
-        if (taken == 0) {
-            return 0;
+        if (taken > 0) {
+            inv.setChanged();
+            p.containerMenu.broadcastChanges();
         }
-        c.progress += taken;
-        data.setDirty();
-        inv.setChanged();
-        p.containerMenu.broadcastChanges();
-        if (c.progress >= c.required) {
-            complete(p, e, c);
-        }
-        changed(p, List.of(c.id));
-        return (int) taken;
+        return taken;
     }
 
     /** Clés sans valeur : leur présence ne change pas l'objet ({@code Damage} n'est ici jamais que 0). */

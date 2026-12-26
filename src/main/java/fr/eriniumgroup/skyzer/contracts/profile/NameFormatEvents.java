@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.contracts.profile;
 
+import fr.eriniumgroup.skyzer.crew.CrewIndex;
 import fr.eriniumgroup.skyzer.economy.Money;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -13,7 +14,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import java.util.Locale;
 import java.util.Optional;
 
-/** « [Titre] » devant le nom, dans le chat et la liste des joueurs. */
+/** « [Titre] [SIGLE] » devant le nom, dans le chat et la liste des joueurs. */
 public final class NameFormatEvents {
 
     private NameFormatEvents() {}
@@ -36,6 +37,19 @@ public final class NameFormatEvents {
         if (!(player instanceof ServerPlayer p) || p instanceof FakePlayer || !p.server.isSameThread()) {
             return Optional.empty();
         }
+        Optional<MutableComponent> title = title(p);
+        CrewIndex.Info crew = CrewIndex.of(p.getUUID());
+        if (crew == null) {
+            return title;
+        }
+        MutableComponent tag = Component.literal("[" + crew.tag() + "] ").withStyle(s -> s.withColor(crew.color()));
+        // une racine neutre : aucune couleur ne déborde sur le nom
+        MutableComponent root = Component.empty();
+        title.ifPresent(root::append);
+        return Optional.of(root.append(tag));
+    }
+
+    private static Optional<MutableComponent> title(ServerPlayer p) {
         return TitleService.get(p.server).activeTitle(p.getUUID()).map(title -> {
             Locale locale = Money.locale(p);
             Component text = title.text().toComponent("fr".equals(locale.getLanguage()) ? "fr_fr" : "en_us");

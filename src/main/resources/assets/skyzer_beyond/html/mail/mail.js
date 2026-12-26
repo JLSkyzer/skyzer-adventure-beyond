@@ -39,6 +39,7 @@
     $('body').textContent = sel ? sel.body : '';
     $('money').hidden = !(sel && sel.centsText);
     if (sel && sel.centsText) { $('money').textContent = Kit.t('mail.ui.take_money', sel.centsText); }
+    $('join').hidden = !(sel && sel.crewInvite);
     $('del').hidden = !(sel && sel.canDelete);
     $('items').style.visibility = sel && sel.itemPages > 1 ? 'visible' : 'hidden';
     $('iInfo').textContent = sel ? (sel.itemPage + 1) + ' / ' + sel.itemPages : '';
@@ -57,6 +58,7 @@
   $('iPrev').addEventListener('click', function () { items(-1); });
   $('iNext').addEventListener('click', function () { items(1); });
   $('money').addEventListener('click', function () { if (last && last.selected) { Kit.send('take_cents', { id: last.selected.id }); } });
+  $('join').addEventListener('click', function () { if (last && last.selected) { Kit.send('join_crew', { id: last.selected.id }); } });
   $('del').addEventListener('click', function () { if (last && last.selected) { Kit.send('delete', { id: last.selected.id }); } });
   $('send').addEventListener('click', function () { Kit.send('send', { to: $('to').value, text: $('text').value }); });
   mode(writing);

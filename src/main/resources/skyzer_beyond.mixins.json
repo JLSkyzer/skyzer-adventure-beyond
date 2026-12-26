@@ -16,6 +16,7 @@
     "adastra.SpaceSuitItemMixin",
     "adastra.LanderMixin",
     "adastra.ModUtilsMixin",
+    "crew.LivingEntityEffectMixin",
     "zone.FireBlockMixin",
     "zone.FlowingFluidMixin"
   ],

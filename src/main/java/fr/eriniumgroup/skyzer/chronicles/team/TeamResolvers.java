@@ -1,11 +1,13 @@
 package fr.eriniumgroup.skyzer.chronicles.team;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.crew.CrewConfig;
+import fr.eriniumgroup.skyzer.crew.CrewTeamResolver;
 import net.minecraftforge.fml.ModList;
 
 import javax.annotation.Nullable;
 
-/** Résolveur courant : FTB Teams s'il est chargé, sinon par joueur. */
+/** Résolveur courant : Équipages, sinon FTB Teams s'il est chargé, sinon par joueur. */
 public final class TeamResolvers {
 
     private static TeamResolver active = new SoloTeamResolver();
@@ -19,6 +21,10 @@ public final class TeamResolvers {
 
     /** Appelé au démarrage du serveur. */
     public static void select() {
+        if (CrewConfig.enabled()) {
+            active = new CrewTeamResolver();
+            return;
+        }
         active = new SoloTeamResolver();
         if (ModList.get().isLoaded("ftbteams")) {
             try {

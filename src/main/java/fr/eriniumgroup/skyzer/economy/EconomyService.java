@@ -26,6 +26,8 @@ public final class EconomyService extends SavedData {
     private static final class Account {
         String name;
         long cents;
+        /** Compte commun (Caisse d'Équipage) : hors classements et recherches de joueurs. */
+        boolean shared;
         final Deque<TxRecord> history = new ArrayDeque<>();
 
         Account(String name) {
@@ -64,7 +66,7 @@ public final class EconomyService extends SavedData {
 
     public Optional<UUID> findByName(String anyCase) {
         for (var e : accounts.entrySet()) {
-            if (e.getValue().name.equalsIgnoreCase(anyCase)) {
+            if (!e.getValue().shared && e.getValue().name.equalsIgnoreCase(anyCase)) {
                 return Optional.of(e.getKey());
             }
         }
@@ -73,8 +75,34 @@ public final class EconomyService extends SavedData {
 
     public Collection<String> knownNames() {
         List<String> l = new ArrayList<>();
-        accounts.values().forEach(a -> l.add(a.name));
+        accounts.values().stream().filter(a -> !a.shared).forEach(a -> l.add(a.name));
         return l;
+    }
+
+    /** Ouvre (ou renomme) un compte commun. L'identifiant ne doit pas être celui d'un joueur. */
+    public void openShared(UUID id, String name) {
+        requireServerThread();
+        Account a = accounts.computeIfAbsent(id, k -> new Account(name));
+        a.name = name;
+        a.shared = true;
+        setDirty();
+    }
+
+    public boolean isShared(UUID id) {
+        Account a = accounts.get(id);
+        return a != null && a.shared;
+    }
+
+    /** Ferme un compte commun vide ; refuse s'il reste de l'argent. */
+    public boolean closeShared(UUID id) {
+        requireServerThread();
+        Account a = accounts.get(id);
+        if (a == null || !a.shared || a.cents > 0) {
+            return false;
+        }
+        accounts.remove(id);
+        setDirty();
+        return true;
     }
 
     /** À l'entrée d'un joueur : crée le compte (solde de départ) et rafraîchit le nom. */
@@ -187,7 +215,7 @@ public final class EconomyService extends SavedData {
     public List<BalanceEntry> top(int n, Predicate<UUID> exclude) {
         List<BalanceEntry> l = new ArrayList<>();
         for (var e : accounts.entrySet()) {
-            if (e.getValue().cents > 0 && !exclude.test(e.getKey())) {
+            if (e.getValue().cents > 0 && !e.getValue().shared && !exclude.test(e.getKey())) {
                 l.add(new BalanceEntry(e.getKey(), e.getValue().name, e.getValue().cents));
             }
         }
@@ -203,6 +231,9 @@ public final class EconomyService extends SavedData {
             c.putUUID("uuid", e.getKey());
             c.putString("name", e.getValue().name);
             c.putLong("cents", e.getValue().cents);
+            if (e.getValue().shared) {
+                c.putBoolean("shared", true);
+            }
             ListTag h = new ListTag();
             for (TxRecord r : e.getValue().history) {
                 CompoundTag t = new CompoundTag();
@@ -227,6 +258,7 @@ public final class EconomyService extends SavedData {
             CompoundTag c = (CompoundTag) t;
             Account a = new Account(c.getString("name"));
             a.cents = Math.max(0, c.getLong("cents"));
+            a.shared = c.getBoolean("shared");
             for (Tag ht : c.getList("history", Tag.TAG_COMPOUND)) {
                 CompoundTag h = (CompoundTag) ht;
                 try {

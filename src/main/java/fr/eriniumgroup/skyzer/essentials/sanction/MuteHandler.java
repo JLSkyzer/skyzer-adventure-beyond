@@ -18,7 +18,8 @@ public final class MuteHandler {
 
     private MuteHandler() {}
 
-    private static boolean deny(ServerPlayer p) {
+    /** Vrai (et le joueur est prévenu) s'il est muet. Sert aussi à la discussion d'Équipage. */
+    public static boolean deny(ServerPlayer p) {
         Optional<Sanction> m = SanctionService.get(p.server).activeMute(p.getUUID(), System.currentTimeMillis());
         if (m.isEmpty()) {
             return false;

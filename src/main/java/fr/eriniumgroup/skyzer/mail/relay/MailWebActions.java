@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
+import fr.eriniumgroup.skyzer.crew.Crew;
+import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.TxType;
@@ -13,6 +15,7 @@ import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +49,11 @@ public final class MailWebActions {
                 m.select(null);
             }
         });
+        on("join_crew", (m, c) -> {
+            UUID id = uuid(c.in);
+            Crew crew = id == null ? null : MailService.get(c.p.server).get(c.p.getUUID(), id).map(x -> invitingCrew(c.p, x)).orElse(null);
+            m.message(crew != null && CrewService.get(c.p.server).join(c.p, crew.id()).ok() ? "crew_joined" : "crew_refused");
+        });
         on("send", (m, c) -> m.message("send_"
                 + MailSend.send(c.p, str(c.in, "to"), str(c.in, "text")).name().toLowerCase(Locale.ROOT)));
     }
@@ -60,6 +68,15 @@ public final class MailWebActions {
                 push(p, menu);
             }
         });
+    }
+
+    /** L'Équipage de ce courrier d'invitation, si elle tient encore. */
+    @Nullable
+    private static Crew invitingCrew(ServerPlayer p, Mail m) {
+        if (!(m.subject().getContents() instanceof TranslatableContents t) || !t.getKey().equals("skyzer_beyond.crew.mail.invite")) {
+            return null;
+        }
+        return CrewService.get(p.server).invitesFor(p.getUUID()).stream().filter(c -> c.name().equals(m.senderName())).findFirst().orElse(null);
     }
 
     @Nullable
@@ -144,6 +161,7 @@ public final class MailWebActions {
             j.addProperty("itemPage", menu.itemsPage());
             j.addProperty("itemPages", itemPages);
             j.addProperty("stacks", s.items().size());
+            j.addProperty("crewInvite", invitingCrew(p, s) != null);
             j.addProperty("canDelete", s.items().isEmpty() && s.cents() == 0);
             o.add("selected", j);
         }

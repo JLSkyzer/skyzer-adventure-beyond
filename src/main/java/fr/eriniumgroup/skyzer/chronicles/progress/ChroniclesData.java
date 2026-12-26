@@ -28,6 +28,11 @@ public final class ChroniclesData extends SavedData {
     public final Map<UUID, Map<String, Integer>> claimed = new HashMap<>();
     /** Par joueur puis par quête répétable : instant de la dernière réclamation, toutes équipes confondues. */
     public final Map<UUID, Map<String, Long>> claimedAt = new HashMap<>();
+    /**
+     * Par joueur puis par {@code quête@équipe} : complétions déjà acquises par l'équipe à l'arrivée du joueur. Elles ne
+     * se réclament pas (E3.6).
+     */
+    public final Map<UUID, Map<String, Integer>> baseline = new HashMap<>();
     public final Set<UUID> starterBookGiven = new HashSet<>();
     /** Acte imposé par le staff, par équipe. */
     public final Map<UUID, Integer> actOverride = new HashMap<>();
@@ -43,15 +48,8 @@ public final class ChroniclesData extends SavedData {
             }
             d.teams.put(team.getUUID("id"), quests);
         }
-        for (Tag t : tag.getList("claimed", Tag.TAG_COMPOUND)) {
-            CompoundTag player = (CompoundTag) t;
-            Map<String, Integer> quests = new LinkedHashMap<>();
-            CompoundTag q = player.getCompound("quests");
-            for (String id : q.getAllKeys()) {
-                quests.put(id, q.getInt(id));
-            }
-            d.claimed.put(player.getUUID("id"), quests);
-        }
+        loadCounts(tag, "claimed", d.claimed);
+        loadCounts(tag, "baseline", d.baseline);
         for (Tag t : tag.getList("claimedAt", Tag.TAG_COMPOUND)) {
             CompoundTag player = (CompoundTag) t;
             Map<String, Long> quests = new LinkedHashMap<>();
@@ -71,6 +69,31 @@ public final class ChroniclesData extends SavedData {
         return d;
     }
 
+    private static void loadCounts(CompoundTag tag, String key, Map<UUID, Map<String, Integer>> into) {
+        for (Tag t : tag.getList(key, Tag.TAG_COMPOUND)) {
+            CompoundTag player = (CompoundTag) t;
+            Map<String, Integer> quests = new LinkedHashMap<>();
+            CompoundTag q = player.getCompound("quests");
+            for (String id : q.getAllKeys()) {
+                quests.put(id, q.getInt(id));
+            }
+            into.put(player.getUUID("id"), quests);
+        }
+    }
+
+    private static void saveCounts(CompoundTag tag, String key, Map<UUID, Map<String, Integer>> from) {
+        ListTag list = new ListTag();
+        from.forEach((id, quests) -> {
+            CompoundTag q = new CompoundTag();
+            quests.forEach(q::putInt);
+            CompoundTag player = new CompoundTag();
+            player.putUUID("id", id);
+            player.put("quests", q);
+            list.add(player);
+        });
+        tag.put(key, list);
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag) {
         ListTag teamList = new ListTag();
@@ -83,16 +106,8 @@ public final class ChroniclesData extends SavedData {
             teamList.add(team);
         });
         tag.put("teams", teamList);
-        ListTag claimedList = new ListTag();
-        claimed.forEach((id, quests) -> {
-            CompoundTag q = new CompoundTag();
-            quests.forEach(q::putInt);
-            CompoundTag player = new CompoundTag();
-            player.putUUID("id", id);
-            player.put("quests", q);
-            claimedList.add(player);
-        });
-        tag.put("claimed", claimedList);
+        saveCounts(tag, "claimed", claimed);
+        saveCounts(tag, "baseline", baseline);
         ListTag claimedAtList = new ListTag();
         claimedAt.forEach((id, quests) -> {
             CompoundTag q = new CompoundTag();

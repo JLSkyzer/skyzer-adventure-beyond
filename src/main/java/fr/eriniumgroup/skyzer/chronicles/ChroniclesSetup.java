@@ -70,7 +70,7 @@ public final class ChroniclesSetup {
 
     private static void started() {
         TeamResolvers.select();
-        if (ModList.get().isLoaded("ftbteams")) {
+        if (!fr.eriniumgroup.skyzer.crew.CrewConfig.enabled() && ModList.get().isLoaded("ftbteams")) {
             try {
                 fr.eriniumgroup.skyzer.compat.ftbteams.FtbTeamEvents.register();
             } catch (RuntimeException | LinkageError e) {

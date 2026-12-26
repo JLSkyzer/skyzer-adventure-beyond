@@ -368,6 +368,10 @@ public final class ChroniclesService {
         Set<UUID> members = new LinkedHashSet<>(TeamResolvers.active().members(team));
         members.add(player);
         for (UUID member : members) {
+            Map<String, Integer> base = d.baseline.get(member);
+            if (base != null) {
+                ids.forEach(id -> base.remove(claimKey(id, team)));
+            }
             Map<String, Integer> claims = d.claimed.get(member);
             if (claims == null) {
                 continue;
@@ -431,6 +435,9 @@ public final class ChroniclesService {
      * réclame qu'une fois par joueur, quelle que soit l'équipe.
      */
     private boolean alreadyClaimed(UUID player, Quest q, UUID team, int completions) {
+        if (baseline(player, q.id(), team) >= completions) {
+            return true;
+        }
         Map<String, Integer> claims = data().claimed.get(player);
         if (claims == null) {
             return false;
@@ -452,6 +459,11 @@ public final class ChroniclesService {
     private boolean claimCooling(UUID player, Quest q) {
         Long last = data().claimedAt.getOrDefault(player, Map.of()).get(q.id());
         return q.repeatable() && last != null && now() < last + q.effectiveCooldownSeconds() * 1000;
+    }
+
+    /** Complétions de l'équipe acquises avant l'arrivée du joueur. */
+    private int baseline(UUID player, String quest, UUID team) {
+        return data().baseline.getOrDefault(player, Map.of()).getOrDefault(claimKey(quest, team), 0);
     }
 
     public boolean claimable(UUID player, String questId) {
@@ -516,6 +528,80 @@ public final class ChroniclesService {
     }
 
     // ---------------------------------------------------------------- temps et équipes
+
+    private static QuestProgress copy(QuestProgress p) {
+        return QuestProgress.load(p.save().copy());
+    }
+
+    /** Fonder un Équipage : il reprend la progression, les réclamations et l'Acte de son fondateur (E3.6). */
+    public void foundTeam(UUID founder, UUID team) {
+        ChroniclesData d = data();
+        Map<String, QuestProgress> quests = new LinkedHashMap<>();
+        d.teams.getOrDefault(founder, Map.of()).forEach((id, p) -> quests.put(id, copy(p)));
+        d.teams.put(team, quests);
+        Map<String, Integer> claims = d.claimed.get(founder);
+        if (claims != null) {
+            for (String id : quests.keySet()) {
+                Integer n = claims.get(claimKey(id, founder));
+                if (n != null) {
+                    claims.put(claimKey(id, team), n);
+                }
+            }
+        }
+        if (d.actOverride.containsKey(founder)) {
+            d.actOverride.put(team, d.actOverride.get(founder));
+        }
+        d.setDirty();
+    }
+
+    /** Rejoindre : ce que l'équipe a fini avant l'arrivée ne se réclame pas. */
+    public void joinTeam(UUID player, UUID team) {
+        ChroniclesData d = data();
+        Map<String, Integer> base = d.baseline.computeIfAbsent(player, k -> new LinkedHashMap<>());
+        d.teams.getOrDefault(team, Map.of()).forEach((id, p) -> {
+            if (p.completions > 0) {
+                base.put(claimKey(id, team), p.completions);
+            }
+        });
+        d.setDirty();
+    }
+
+    /**
+     * Partir : la progression personnelle revient, plus les quêtes réclamées dans l'équipe. Elles y sont soldées : rien
+     * de ce qui a déjà payé ne redevient réclamable.
+     */
+    public void leaveTeam(UUID player, UUID team) {
+        ChroniclesData d = data();
+        Map<String, Integer> claims = d.claimed.getOrDefault(player, Map.of());
+        for (Map.Entry<String, QuestProgress> e : Map.copyOf(d.teams.getOrDefault(team, Map.of())).entrySet()) {
+            String id = e.getKey();
+            Integer claimed = claims.get(claimKey(id, team));
+            if (claimed == null || claimed <= 0 || claimed.equals(claims.get(claimKey(id, player)))) {
+                continue;
+            }
+            Map<String, QuestProgress> own = d.teams.computeIfAbsent(player, k -> new LinkedHashMap<>());
+            QuestProgress mine = own.get(id);
+            QuestProgress merged = mine != null && mine.completions >= e.getValue().completions ? mine : copy(e.getValue());
+            own.put(id, merged);
+            claims.put(claimKey(id, player), merged.completions);
+        }
+        Map<String, Integer> base = d.baseline.get(player);
+        if (base != null) {
+            base.keySet().removeIf(k -> k.endsWith("@" + team));
+            if (base.isEmpty()) {
+                d.baseline.remove(player);
+            }
+        }
+        d.setDirty();
+    }
+
+    /** L'équipe n'existe plus : sa progression s'efface (chaque membre est parti avant par {@link #leaveTeam}). */
+    public void dropTeam(UUID team) {
+        ChroniclesData d = data();
+        d.teams.remove(team);
+        d.actOverride.remove(team);
+        d.setDirty();
+    }
 
     public void onTeamChanged(UUID player) {
         notifyChanged(teamOf(player), Set.copyOf(defs().quests().keySet()));

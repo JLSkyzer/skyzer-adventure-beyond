@@ -33,7 +33,7 @@ class TxLineTest {
     }
 
     @Test void ordreDesTypesDuContrat() {
-        assertEquals(List.of("PAY", "SHOP_BUY", "SHOP_SELL", "ETAL", "ORDER", "TRADE", "DEPOSIT", "WITHDRAW", "REWARD", "ADMIN", "FEE", "TAX"),
+        assertEquals(List.of("PAY", "SHOP_BUY", "SHOP_SELL", "ETAL", "ORDER", "TRADE", "DEPOSIT", "WITHDRAW", "REWARD", "ADMIN", "FEE", "TAX", "CREW", "DOMAIN", "RENT"),
                 Arrays.stream(TxType.values()).map(Enum::name).toList());
     }
 }

@@ -28,6 +28,16 @@ class IsolationTest {
         assertAucune("net/minecraft/client/", RACINE + "client/", RACINE + "mixin/client/");
     }
 
+    /** Sans elle, un point d'accroche nommé en clair marche en développement et meurt sans bruit dans le jar livré. */
+    @Test
+    void chaqueConfigurationDeMixinsDeclareLaRefmap() throws IOException {
+        try (Stream<Path> l = Files.list(Path.of("src/main/resources"))) {
+            for (Path f : l.filter(p -> p.toString().endsWith(".mixins.json")).toList()) {
+                assertTrue(Files.readString(f, StandardCharsets.UTF_8).contains("\"refmap\": \"skyzer_beyond.refmap.json\""), f + " sans refmap");
+            }
+        }
+    }
+
     @Test
     void mcefNestNommeQueDansClientWebMcef() throws IOException {
         assertAucune("com/cinemamod/", RACINE + "client/web/mcef/");

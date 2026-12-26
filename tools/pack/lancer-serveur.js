@@ -6,8 +6,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const dir = path.resolve(process.argv[2]);
-const java = process.env.JAVA17
-    || 'C:/Program Files/Eclipse Adoptium/jdk-17.0.20.101-hotspot/bin/java.exe';
+const java = require('./java17');
 // --etat-neuf : met de côté les données du mod (argent, courrier, échanges) du monde d'essai. Les essais créditent les mêmes
 // faux joueurs à chaque passage et le monde du serveur de production garde tout : sans cela, les soldes s'additionnent d'un passage à l'autre.
 if (process.argv.includes('--etat-neuf')) {

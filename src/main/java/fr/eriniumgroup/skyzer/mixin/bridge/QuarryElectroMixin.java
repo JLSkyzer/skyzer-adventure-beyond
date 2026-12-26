@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,9 +38,14 @@ public abstract class QuarryElectroMixin {
         }
     }
 
-    @WrapOperation(method = {"clearArea", "cleanRing"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;m_46961_(Lnet/minecraft/core/BlockPos;Z)Z", remap = false), remap = false)
-    private boolean skyzer$ownArea(Level level, BlockPos pos, boolean drop, Operation<Boolean> original) {
-        return skyzer$may(level, pos) && original.call(level, pos, drop);
+    @WrapOperation(method = "clearArea", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;m_46953_(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/entity/Entity;)Z", remap = false), remap = false)
+    private boolean skyzer$ownArea(Level level, BlockPos pos, boolean drop, Entity breaker, Operation<Boolean> original) {
+        return skyzer$may(level, pos) && original.call(level, pos, drop, breaker);
+    }
+
+    @WrapOperation(method = {"strip", "stripWithCorners"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;m_46597_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z", remap = false), remap = false)
+    private boolean skyzer$ownFrame(Level level, BlockPos pos, BlockState frame, Operation<Boolean> original) {
+        return skyzer$may(level, pos) && original.call(level, pos, frame);
     }
 
     private boolean skyzer$may(Level level, BlockPos pos) {

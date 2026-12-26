@@ -16,8 +16,7 @@ const proprietes = argv.filter(a => a.startsWith('-D') || a.startsWith('-X'));
 
 const install = process.env.MC_INSTALL
     || path.join(process.env.USERPROFILE, 'curseforge', 'minecraft', 'Install');
-const java = process.env.JAVA17
-    || 'C:/Program Files/Eclipse Adoptium/jdk-17.0.20.101-hotspot/bin/java.exe';
+const java = require('./java17');
 const lire = id => JSON.parse(fs.readFileSync(path.join(install, 'versions', id, id + '.json'), 'utf8'));
 const forge = lire('forge-47.4.20');
 const base = lire(forge.inheritsFrom);

@@ -9,16 +9,12 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Modular Routers : un routeur n'atteint pas les blocs du voisin, même depuis une autre dimension. */
+/** Modular Routers : un routeur n'atteint pas les blocs du voisin, même depuis une autre dimension. Les modules 2 et 3 en héritent. */
 @Pseudo
 @Mixin(targets = {
         "me.desht.modularrouters.logic.compiled.CompiledSenderModule1",
-        "me.desht.modularrouters.logic.compiled.CompiledSenderModule2",
-        "me.desht.modularrouters.logic.compiled.CompiledSenderModule3",
         "me.desht.modularrouters.logic.compiled.CompiledPullerModule1",
-        "me.desht.modularrouters.logic.compiled.CompiledPullerModule2",
         "me.desht.modularrouters.logic.compiled.CompiledFluidModule1",
-        "me.desht.modularrouters.logic.compiled.CompiledFluidModule2",
         "me.desht.modularrouters.logic.compiled.CompiledDistributorModule",
         "me.desht.modularrouters.logic.compiled.CompiledEnergyDistributorModule",
         "me.desht.modularrouters.logic.compiled.CompiledEnergyOutputModule"}, remap = false)

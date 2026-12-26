@@ -7,8 +7,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Domaines : un bloc projeté depuis l'extérieur ne se pose pas chez le voisin ; il retombe en objet. */
-@Mixin(FallingBlockEntity.class)
+/** Domaines : un bloc projeté depuis l'extérieur ne se pose pas chez le voisin ; il retombe en objet. Priorité basse = notre
+ *  garde parle la première : InsaneLib remplace toute la chute. */
+@Mixin(value = FallingBlockEntity.class, priority = 500)
 public abstract class FallingBlockMixin {
 
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

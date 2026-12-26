@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Domaines : un distributeur ou un dropper n'agit pas de l'autre côté d'une frontière. */
-@Mixin({DispenserBlock.class, DropperBlock.class})
+@Mixin(value = {DispenserBlock.class, DropperBlock.class}, priority = 500)
 public abstract class DispenserMixin {
 
     @Inject(method = "dispenseFrom", at = @At("HEAD"), cancellable = true)

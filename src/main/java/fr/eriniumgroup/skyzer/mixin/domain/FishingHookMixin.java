@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Domaines : une canne à pêche ne tire pas les bêtes ni les cadres du voisin. */
-@Mixin(FishingHook.class)
+@Mixin(value = FishingHook.class, priority = 500)
 public abstract class FishingHookMixin {
 
     @Inject(method = "pullEntity", at = @At("HEAD"), cancellable = true)

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Domaines : un projectile étranger ne déclenche rien sur le bloc touché (TNT allumée, cible, fruit cassé). */
-@Mixin(BlockBehaviour.BlockStateBase.class)
+@Mixin(value = BlockBehaviour.BlockStateBase.class, priority = 500)
 public abstract class ProjectileHitMixin {
 
     @Inject(method = "onProjectileHit", at = @At("HEAD"), cancellable = true)

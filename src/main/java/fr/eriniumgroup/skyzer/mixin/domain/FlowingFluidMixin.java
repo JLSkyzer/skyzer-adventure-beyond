@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Domaines : un liquide venu d'ailleurs s'arrête à la frontière. */
-@Mixin(FlowingFluid.class)
+@Mixin(value = FlowingFluid.class, priority = 500)
 public abstract class FlowingFluidMixin {
 
     @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)

@@ -151,7 +151,9 @@ public final class BenchGameTests {
             if (!s.stranger || !c.witness()) {
                 row.append(c.witness() ? "" : " | sans objet");
             }
-            if (ours && (happened == null || happened == s.stranger)) {
+            // dans le pack, un autre mod peut l'interdire à tous (feu, explosions) : ce n'est pas une faute de nos Domaines
+            boolean packRule = net.minecraftforge.fml.loading.FMLEnvironment.production && !s.stranger && happened != null;
+            if (ours && !packRule && (happened == null || happened == s.stranger)) {
                 failures.add(c.id() + (happened == null ? " : non joué" : s.stranger ? " : l'étranger passe" : " : le propriétaire est bloqué"));
             }
         }

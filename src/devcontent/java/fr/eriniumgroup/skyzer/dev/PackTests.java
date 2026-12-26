@@ -58,7 +58,7 @@ public final class PackTests {
                         .executes(c -> lancer(c.getSource().getServer(), StringArgumentType.getString(c, "noms")))));
     }
 
-    /** @param noms fragments de noms de tests séparés par des espaces ; vide = tous. */
+    /** @param noms fragments de noms de tests ou de lots séparés par des espaces ; vide = tous. */
     private static int lancer(MinecraftServer server, String noms) {
         enregistrer();
         // Sur le serveur de GameTests le marché vivant n'est pas branché (MarketSetup) : les essais du Comptoir attendent
@@ -66,7 +66,7 @@ public final class PackTests {
         fr.eriniumgroup.skyzer.market.MarketSetup.uninstall();
         List<String> voulus = List.of(noms.toLowerCase(Locale.ROOT).trim().split(" +"));
         var tests = GameTestRegistry.getAllTestFunctions().stream()
-                .filter(f -> voulus.stream().anyMatch(f.getTestName().toLowerCase(Locale.ROOT)::contains))
+                .filter(f -> voulus.stream().anyMatch((f.getTestName() + ' ' + f.getBatchName()).toLowerCase(Locale.ROOT)::contains))
                 .toList();
         var infos = GameTestRunner.runTestBatches(GameTestRunner.groupTestsIntoBatches(tests),
                 new BlockPos(0, -59, 0), Rotation.NONE, server.overworld(), GameTestTicker.SINGLETON, 8);
@@ -90,6 +90,7 @@ public final class PackTests {
         // classes sans @GameTestHolder, que le mod enregistre par RegisterGameTestsEvent (jamais émis en production)
         enregistrer("fr.eriniumgroup.skyzer.gametest.VigieGameTests");
         enregistrer("fr.eriniumgroup.skyzer.gametest.VigiePerfGameTests");
+        enregistrer("fr.eriniumgroup.skyzer.dev.DomainLoad");
         if (ModList.get().isLoaded("ae2")) {
             enregistrer("fr.eriniumgroup.skyzer.compat.ae2.Ae2VigieGameTests");
         }

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Domaines : un entonnoir ne pousse rien chez le voisin, un wagon étranger ne vide pas les coffres au-dessus de lui. */
-@Mixin(HopperBlockEntity.class)
+@Mixin(value = HopperBlockEntity.class, priority = 500)
 public abstract class HopperMixin {
 
     // paramètres changés par Forge : absente de la table de remappage, même nom en dev et en production

@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
 import fr.eriniumgroup.skyzer.domain.DomainService;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
+import fr.eriniumgroup.skyzer.protection.guard.DomainTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -104,11 +105,33 @@ public final class SweepGameTests {
                 BlockState now = level.getBlockState(p);
                 if (now != before[i]) {
                     any |= !harmless(before[i], now);
-                    level.removeBlockEntity(p);
-                    level.setBlock(p, before[i], 2 | 16 | 64);
+                    reset(p, before[i]);
                 }
             }
             return any;
+        }
+
+        String whatChanged() {
+            StringBuilder s = new StringBuilder();
+            for (int i = 0; i < before.length; i++) {
+                BlockState now = level.getBlockState(cell(i));
+                if (now != before[i]) {
+                    s.append(before[i]).append(" → ").append(now).append(' ');
+                }
+            }
+            return s.toString();
+        }
+
+        /** Un bloc d'un autre mod peut lever une erreur en partant : il part quand même. */
+        void reset(BlockPos p, BlockState state) {
+            for (int i = 0; i < 3 && level.getBlockState(p) != state; i++) {
+                try {
+                    level.removeBlockEntity(p);
+                    level.setBlock(p, state, 2 | 16 | 64);
+                } catch (Throwable e) {
+                    SkyzerBeyond.LOGGER.warn("[balayage] {} se retire mal : {}", level.getBlockState(p), e.toString());
+                }
+            }
         }
 
         /** De l'herbe sous un bloc ou une lumière qui bouge n'est le fait de personne. */
@@ -117,7 +140,13 @@ public final class SweepGameTests {
         }
 
         void sweepEntities() {
-            level.getEntities((Entity) null, new AABB(o).inflate(24), e -> !(e instanceof ServerPlayer)).forEach(Entity::discard);
+            for (Entity e : level.getEntities((Entity) null, new AABB(o).inflate(24), e -> !(e instanceof ServerPlayer))) {
+                try {
+                    e.discard();
+                } catch (Throwable x) {
+                    SkyzerBeyond.LOGGER.warn("[balayage] {} se retire mal : {}", e.getType(), x.toString());
+                }
+            }
         }
 
         void ready(ItemStack stack) {
@@ -129,6 +158,9 @@ public final class SweepGameTests {
             actor.setHealth(actor.getMaxHealth());
             actor.setDeltaMovement(Vec3.ZERO);
             actor.getCooldowns().removeCooldown(stack.getItem());
+            if (actor.level() != level) {
+                actor.teleportTo(level, o.getX() - 1.5, o.getY(), o.getZ() + .5, -90, 25);
+            }
             if (actor.level() == level) {
                 actor.absMoveTo(o.getX() - 1.5, o.getY(), o.getZ() + .5, -90, 25);
                 actor.setOldPosAndRot();
@@ -168,8 +200,7 @@ public final class SweepGameTests {
             click(p, Direction.WEST);
             boolean open = actor.containerMenu != actor.inventoryMenu;
             actor.closeContainer();
-            level.removeBlockEntity(p);
-            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16 | 64);
+            reset(p, Blocks.AIR.defaultBlockState());
             return open;
         }
 
@@ -245,7 +276,7 @@ public final class SweepGameTests {
                     Block b = blocks.get(i - items.size());
                     String id = String.valueOf(ForgeRegistries.BLOCKS.getKey(b));
                     attempt(id, () -> {
-                        if (theirs.opens(b) && !PUBLIC.contains(id)) {
+                        if (theirs.opens(b) && !PUBLIC.contains(id) && !b.defaultBlockState().is(DomainTags.ALWAYS_INTERACT)) {
                             leaks.add("ouvre " + id);
                         }
                     });
@@ -261,8 +292,9 @@ public final class SweepGameTests {
             int to = next;
             // ce qui n'agit qu'au tick suivant se voit ici, sans dire quel objet du paquet
             h.runAfterDelay(2, () -> {
+                String late = theirs.whatChanged();
                 if (theirs.changed()) {
-                    leaks.add("à retardement, parmi " + range(from, to));
+                    leaks.add("à retardement : " + late + ", parmi " + range(from, to));
                 }
                 own.changed();
                 theirs.sweepEntities();
@@ -277,8 +309,8 @@ public final class SweepGameTests {
 
         private String range(int from, int to) {
             StringBuilder s = new StringBuilder();
-            for (int i = from; i < Math.min(to, items.size()); i++) {
-                s.append(i == from ? "" : ", ").append(ForgeRegistries.ITEMS.getKey(items.get(i)));
+            for (int i = from; i < to; i++) {
+                s.append(i == from ? "" : ", ").append(i < items.size() ? ForgeRegistries.ITEMS.getKey(items.get(i)) : "bloc " + ForgeRegistries.BLOCKS.getKey(blocks.get(i - items.size())));
             }
             return s.toString();
         }

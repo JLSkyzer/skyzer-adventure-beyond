@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Domaines : le feu ne franchit pas une frontière, ni en brûlant un bloc voisin, ni en sautant plus loin. */
-@Mixin(FireBlock.class)
+@Mixin(value = FireBlock.class, priority = 500)
 public abstract class FireBlockMixin {
 
     // ajoutée par Forge, voir mixin.zone.FireBlockMixin

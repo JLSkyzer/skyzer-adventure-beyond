@@ -78,7 +78,8 @@ Règle de passage (E10) : nos Domaines arrêtent tout ce que FTB Chunks arrête,
 
 ## Mods qui ne sont pas dans l'environnement de développement
 
-Leurs ponts (`mixin.bridge`, `compat.tacz`, `compat.sophisticated`, `compat.architectury`) ne s'essaient que sur une copie du pack : voir M21.
+Leurs ponts ne s'essaient que sur une copie du pack. Fait le 2026-12-26 : 95 ponts sur 95 accrochés, et le même banc rejoué dans le pack
+sans FTB, 0 trou (`m21-pack-sans-ftb.md`). InsaneLib, présent dans le pack, y laissait d'abord passer le sable projeté : corrigé.
 
 ## Ce qui reste possible, en connaissance de cause
 

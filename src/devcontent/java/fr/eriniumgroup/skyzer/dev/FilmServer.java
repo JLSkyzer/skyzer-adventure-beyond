@@ -196,6 +196,9 @@ public final class FilmServer {
                 if (name.startsWith("l9_")) {
                     yield Lot9Server.step(dev, name);
                 }
+                if (name.startsWith("l10_")) {
+                    yield Lot10Server.step(dev, name);
+                }
                 throw new IllegalArgumentException("étape de film inconnue : " + name);
             }
         };
@@ -221,6 +224,10 @@ public final class FilmServer {
         }
         place(BOTS.get(LYRA), 3.5, 389.5, 0);
         place(BOTS.get(ORIN), 9.5, 389.5, 0);
+    }
+
+    static ServerPlayer bot(ServerLevel level, String name) {
+        return BOTS.computeIfAbsent(name, n -> join(level, n));
     }
 
     private static ServerPlayer join(ServerLevel level, String name) {

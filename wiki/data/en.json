@@ -28,6 +28,11 @@
    "cover": "media/presentoir.webp"
   },
   {
+   "id": "ensemble",
+   "title": "Play together",
+   "cover": "media/domaine.webp"
+  },
+  {
    "id": "argent",
    "title": "Earn and spend",
    "cover": "media/comptoir.webp"
@@ -39,13 +44,8 @@
   },
   {
    "id": "explorer",
-   "title": "Explore and fight",
+   "title": "Explore, all the way to space",
    "cover": "media/velarbre.webp"
-  },
-  {
-   "id": "espace",
-   "title": "Go to space",
-   "cover": "media/lune.webp"
   },
   {
    "id": "machines",
@@ -410,6 +410,480 @@
     {
      "k": "text",
      "t": "Loading scene layers can be replaced in config/skyzer_beyond/loading/ (manifest.json and layers/, PNG up to 4096 px). The title page keeps the mod layers. Log: logs/skyzer-earlywindow.log."
+    }
+   ]
+  },
+  {
+   "id": "equipages",
+   "topic": "ensemble",
+   "title": "Found a Crew",
+   "short": "A name, a crest, a shared vault",
+   "lead": "Play with your friends under one crest: a vault, a Contract every week and a chat of your own.",
+   "cover": "media/equipage.webp",
+   "caption": "The Crew tab of the book (screen filmed in French).",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Get started"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open /crew",
+       "d": "It is also a tab in your book."
+      },
+      {
+       "t": "Pick a name, a tag and a crest",
+       "d": "Founding costs 500 ⟡."
+      },
+      {
+       "t": "Invite your friends",
+       "d": "8 members at most. An invitation lasts 7 days."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ranks"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Recruit",
+       "l": "Opens doors and chests, puts money in the vault."
+      },
+      {
+       "v": "Crewmate",
+       "l": "Builds too."
+      },
+      {
+       "v": "Second",
+       "l": "Does everything except lead: withdraw, invite, remove, manage the Domain."
+      },
+      {
+       "v": "Captain",
+       "l": "Sets what each rank may do, in Settings."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The shared vault"
+    },
+    {
+     "k": "hero",
+     "src": "media/caisse.webp",
+     "alt": "The vault: every movement is written down (filmed in French).",
+     "caption": "The vault: every movement is written down (filmed in French)."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Deposit",
+       "l": "Everyone can."
+      },
+      {
+       "v": "Withdraw",
+       "l": "From the rank of Second, 1,000 ⟡ a day at first. The Captain changes this cap."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The weekly Contract"
+    },
+    {
+     "k": "hero",
+     "src": "media/contrat-equipage.webp",
+     "alt": "One goal, filled together (filmed in French).",
+     "caption": "One goal, filled together (filmed in French)."
+    },
+    {
+     "k": "text",
+     "t": "Everything members do counts. The payment goes to the vault. Reputation goes to those who did at least 5% of the goal."
+    },
+    {
+     "k": "h2",
+     "t": "Talk"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/c <message>",
+       "l": "A message for your Crew only."
+      },
+      {
+       "v": "/c",
+       "l": "All your messages go there, until the next /c."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Allies, leaving and taking over"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Allies",
+       "l": "5 Crews at most, in the Allies tab."
+      },
+      {
+       "v": "/crew quitter",
+       "l": "The Captain must hand over command first."
+      },
+      {
+       "v": "Captain away for 30 days",
+       "l": "The longest-serving Second can take over."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "This name is taken.",
+       "cause": "Another Crew has it. The tag must be unique too."
+      },
+      {
+       "msg": "Over your daily limit.",
+       "cause": "You withdrew the most your rank allows today."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "domaines",
+   "topic": "ensemble",
+   "title": "Protect your home",
+   "short": "The Domain Beacon and its land",
+   "lead": "Place a Beacon: 9 chunks are yours, from bedrock to sky. Nobody else can break, open or blow up anything there.",
+   "cover": "media/domaine.webp",
+   "caption": "A Domain and its borders, shown by /domain contour.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Place your Beacon"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Craft it",
+       "d": "1 amethyst shard, 2 copper ingots, 1 lapis block, 3 cobblestone."
+      },
+      {
+       "t": "Hold it",
+       "d": "The land it will protect appears. Click in the air: for you or for your Crew."
+      },
+      {
+       "t": "Place it",
+       "d": "The first 9 chunks are free, forever."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "What others cannot do"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-explosion.webp",
+     "alt": "A neighbour’s TNT: the hole stops at the border.",
+     "caption": "A neighbour’s TNT: the hole stops at the border."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Build",
+       "l": "No placing, breaking or emptying a bucket."
+      },
+      {
+       "v": "Help themselves",
+       "l": "No chest, door or machine, unless you allowed it."
+      },
+      {
+       "v": "Damage from afar",
+       "l": "Explosions, pistons, fire and contraptions stop at the edge."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Expand"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-carte.webp",
+     "alt": "The map: click the chunks to add, the price shows before you pay (filmed in French).",
+     "caption": "The map: click the chunks to add, the price shows before you pay (filmed in French)."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "100 ⟡",
+       "l": "The first extra chunk. Each one after costs 5 ⟡ more."
+      },
+      {
+       "v": "64 chunks",
+       "l": "The most for one player; 256 for a Crew."
+      },
+      {
+       "v": "Half the price",
+       "l": "Comes back when you release a chunk."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Choose who does what"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-acces.webp",
+     "alt": "The Access tab: one line per action (filmed in French).",
+     "caption": "The Access tab: one line per action (filmed in French)."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "A guest",
+       "l": "Write their name in Access, for a few days or forever."
+      },
+      {
+       "v": "/domain verrou",
+       "l": "Look at a chest: it alone opens to one rank or one person."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Upkeep"
+    },
+    {
+     "k": "text",
+     "t": "Only bought chunks cost: 5 ⟡ each per week. You can pay 13 weeks ahead. One week late, upgrades stop. After three weeks, one bought chunk is released each day. The first 9 are never lost this way."
+    },
+    {
+     "k": "h2",
+     "t": "Useful commands"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/domain contour",
+       "l": "Shows or hides borders."
+      },
+      {
+       "v": "/domain sortir",
+       "l": "Takes you back to free land if you are stuck in someone’s Domain."
+      },
+      {
+       "v": "/domain visiter <name>",
+       "l": "Go to a host who invited you, if their Beacon has the Threshold."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Too close to …: keep 2 chunks between you.",
+       "cause": "A neighbour is right there. Move away, or offer them an alliance."
+      },
+      {
+       "msg": "Skyzer ruins stay open to all.",
+       "cause": "You cannot protect a ruin, a Guardian’s arena or a City bridge."
+      },
+      {
+       "msg": "Release the purchased chunks first",
+       "cause": "The Beacon comes off last: return those chunks on the map first."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balise-ameliorations",
+   "topic": "ensemble",
+   "title": "Upgrade your Beacon",
+   "short": "Alerts, running machines, quiet nights",
+   "lead": "Five upgrades, paid in Shards and in materials from Botania, Create and Ad Astra.",
+   "cover": "media/balise-ameliorations.webp",
+   "caption": "The Beacon tab of the Domain (filmed in French).",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "The five upgrades"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Watch",
+       "l": "Warns you when a stranger enters. At level 2, it keeps the list of visits."
+      },
+      {
+       "v": "Anchor",
+       "l": "Your machines run without you: 4, 9 then 16 chunks."
+      },
+      {
+       "v": "Veil",
+       "l": "No more monsters at night in the chunks you choose."
+      },
+      {
+       "v": "Threshold",
+       "l": "A welcome message and an arrival point for your guests."
+      },
+      {
+       "v": "Outpost",
+       "l": "One more Domain per level, on the moon for example."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Starting prices"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Threshold",
+       "l": "200 ⟡"
+      },
+      {
+       "v": "Watch",
+       "l": "250 ⟡, then 600 ⟡"
+      },
+      {
+       "v": "Veil",
+       "l": "800 ⟡"
+      },
+      {
+       "v": "Anchor",
+       "l": "1,000 ⟡, then 2,500 ⟡ and 5,000 ⟡"
+      },
+      {
+       "v": "Outpost",
+       "l": "2,000 ⟡, then 4,000 ⟡"
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "When the Anchor stops"
+    },
+    {
+     "k": "text",
+     "t": "It works while a member is online, then 30 more minutes. Choose its chunks on the map."
+    }
+   ]
+  },
+  {
+   "id": "parcelles",
+   "topic": "ensemble",
+   "title": "Rent a Plot",
+   "short": "A piece of land in someone else’s Domain",
+   "lead": "Open your shop at a neighbour’s, or rent out part of your Domain. The tenant is at home there.",
+   "cover": "media/parcelle.webp",
+   "caption": "A Plot to rent: you sign on the spot (filmed in French).",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Rent from someone"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Find an offer",
+       "d": "In /etals, under Plots."
+      },
+      {
+       "t": "Go there",
+       "d": "/domain parcelle opens the lease."
+      },
+      {
+       "t": "Sign",
+       "d": "You pay one week and the deposit."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Rent out"
+    },
+    {
+     "k": "hero",
+     "src": "media/parcelle-creer.webp",
+     "alt": "The Plot is drawn on your Domain’s map (filmed in French).",
+     "caption": "The Plot is drawn on your Domain’s map (filmed in French)."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open /domain, Plots tab",
+       "d": ""
+      },
+      {
+       "t": "Draw it",
+       "d": "On the map, or with two clicks in the world."
+      },
+      {
+       "t": "Set a price",
+       "d": "Rent by the week, or sell forever."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Your rights"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "During the lease",
+       "l": "The Domain’s owner cannot touch anything in your Plot."
+      },
+      {
+       "v": "Missed rent",
+       "l": "3 days to pay, then the lease ends."
+      },
+      {
+       "v": "End of the lease",
+       "l": "7 days to take your things back."
+      },
+      {
+       "v": "The Domain closes",
+       "l": "14 days and a letter."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "You sign on the spot: go there.",
+       "cause": "You are too far. The coordinates are in the offer."
+      },
+      {
+       "msg": "Leave the Beacon out of the Plot.",
+       "cause": "Draw it next to the Beacon."
+      }
+     ]
     }
    ]
   },
@@ -1418,7 +1892,7 @@
   },
   {
    "id": "espace",
-   "topic": "espace",
+   "topic": "explorer",
    "title": "Go to space",
    "short": "The gear, the rocket and the Moon",
    "lead": "Gear up, board the tier 5 rocket and land on the Skyzer Moon.",
@@ -1517,7 +1991,7 @@
   },
   {
    "id": "cite-figee",
-   "topic": "espace",
+   "topic": "explorer",
    "title": "The Frozen City",
    "short": "The last journey and the final boss",
    "lead": "Islands lost in the void. Relight four quarters, then face the Echo of the Rupture at the Palace.",
@@ -2653,6 +3127,95 @@
        "Staff"
       ]
      ]
+    },
+    {
+     "k": "h2",
+     "t": "Crews and Domains"
+    },
+    {
+     "k": "table",
+     "head": [
+      "Command",
+      "Effect",
+      "Who"
+     ],
+     "rows": [
+      [
+       "/crew (/equipage)",
+       "Opens the Crew tab. Sub-commands: creer <tag> <name>, inviter, rejoindre, quitter, exclure, transmettre, dissoudre <name>.",
+       "Everyone"
+      ],
+      [
+       "/c [message]",
+       "Talks to your Crew; without a message, sends all your chat there.",
+       "Everyone"
+      ],
+      [
+       "/domain (/domaine)",
+       "Opens the Domain screen. Sub-commands: contour, sortir, info, parcelle, visiter <domain>, autoriser <player> [days], retirer <player>, verrou rang|joueur|ouvrir.",
+       "Everyone"
+      ],
+      [
+       "/skz crew info <tag>",
+       "Members, ranks, vault and identifier.",
+       "Staff"
+      ],
+      [
+       "/skz crew rename <tag> <new tag> <name>",
+       "Renames, without the 7-day wait.",
+       "Staff"
+      ],
+      [
+       "/skz crew transfer <tag> <player>",
+       "Gives command to a member.",
+       "Staff"
+      ],
+      [
+       "/skz crew dissolve <tag> confirm",
+       "Dissolves the Crew; the vault goes back to the Captain.",
+       "Staff"
+      ],
+      [
+       "/skz domain bypass",
+       "Ignores protections until toggled off. Every action is logged.",
+       "Staff"
+      ],
+      [
+       "/skz domain info",
+       "The Domain under your feet: Beacon, chunks, limit, guests, identifier.",
+       "Staff"
+      ],
+      [
+       "/skz domain give <player or \"#tag\">",
+       "Creates a Domain here, Beacon included.",
+       "Staff"
+      ],
+      [
+       "/skz domain transfer <player or \"#tag\">",
+       "Changes the owner of the Domain you stand in.",
+       "Staff"
+      ],
+      [
+       "/skz domain setlimit <chunks> <player or \"#tag\">",
+       "Sets a specific limit; -1: the configured one.",
+       "Staff"
+      ],
+      [
+       "/skz domain release confirm",
+       "Releases the Domain you stand in. Occupied Plots get 14 days; run it again to finish at once.",
+       "Staff"
+      ],
+      [
+       "/skz domain restore [identifier]",
+       "Lists the copies kept for 30 days, or restores one.",
+       "Staff"
+      ],
+      [
+       "/skz domain unlock confirm",
+       "Lifts the safety lock set when the Domains file cannot be read at startup.",
+       "Staff"
+      ]
+     ]
     }
    ],
    "staff": "Source: the *Commands classes of the fr.eriniumgroup.skyzer package (essentials, economy, sceau, shop, spawn, schem, web) and core.command.SkzRoot. /skz is a shared root: each milestone adds its sub-command. Nothing is listed here that is not in the code; screenshots are missing."
@@ -3196,6 +3759,31 @@
        "/skz city",
        "skyzer_beyond.command.skz.city",
        "Staff (OP 2)"
+      ],
+      [
+       "/equipage, /crew",
+       "skyzer_beyond.command.equipage",
+       "Everyone"
+      ],
+      [
+       "/c",
+       "skyzer_beyond.command.c",
+       "Everyone"
+      ],
+      [
+       "/domaine, /domain",
+       "skyzer_beyond.command.domain",
+       "Everyone"
+      ],
+      [
+       "/skz crew",
+       "skyzer_beyond.command.skz.crew",
+       "Staff (OP 2)"
+      ],
+      [
+       "/skz domain",
+       "skyzer_beyond.command.skz.domain",
+       "Staff (OP 2)"
       ]
      ]
     },
@@ -3347,6 +3935,36 @@
        "boolean",
        "false",
        "Open the Chronicle editor and write quests, chapters, groups and tables (staff have it by default). Anything touching a quest or table that holds a \"command\" reward (directly or through a table), even without changing the command, also requires being an operator."
+      ],
+      [
+       "skyzer_beyond.domain.bypass",
+       "boolean",
+       "Staff (OP 2)",
+       "Right to turn on /skz domain bypass. Never active by itself."
+      ],
+      [
+       "skyzer_beyond.crew.max_members",
+       "integer",
+       "0 (configuration)",
+       "Maximum size of this player’s Crew."
+      ],
+      [
+       "skyzer_beyond.domain.max_chunks",
+       "integer",
+       "0 (configuration)",
+       "Most Domain chunks."
+      ],
+      [
+       "skyzer_beyond.domain.max_domains",
+       "integer",
+       "0 (configuration)",
+       "Most Domains."
+      ],
+      [
+       "skyzer_beyond.domain.max_loaded",
+       "integer",
+       "0 (Anchor only)",
+       "Most chunks kept loaded."
       ]
      ]
     },
@@ -4125,6 +4743,61 @@
        "relic.enabled, relic.<id>.*",
        "true",
        "Disables or tunes the relics."
+      ],
+      [
+       "crew.enabled, foundCents, maxMembers",
+       "true / 50000 / 8",
+       "Crews; founding price (cents); size."
+      ],
+      [
+       "crew.defaultWithdrawCents, inviteDays, captainAbsentDays, renameDays, maxAllies",
+       "100000 / 7 / 30 / 7 / 5",
+       "Daily withdrawal cap; delays in days; alliances."
+      ],
+      [
+       "crew.forbiddenWords",
+       "admin, staff...",
+       "Words refused in names and tags."
+      ],
+      [
+       "crew.contract.enabled, activeDays, minShare, perMember",
+       "true / 7 / 0.05 / 0.75",
+       "Weekly Contract; smallest share for reputation; amount and payment per active member."
+      ],
+      [
+       "domain.enabled",
+       "true",
+       "False: no more creation or expansion, existing Domains stay protected."
+      ],
+      [
+       "domain.chunkBaseCents, chunkStep, refundShare",
+       "10000 / 0.05 / 0.5",
+       "First chunk price (cents), increase, refunded share."
+      ],
+      [
+       "domain.playerChunks, crewChunks, playerDomains, crewDomains",
+       "64 / 256 / 1 / 3",
+       "Limits."
+      ],
+      [
+       "domain.distance, forbiddenDimensions",
+       "2 / none",
+       "Free chunks between two Domains; forbidden dimensions."
+      ],
+      [
+       "domain.upkeep, upkeepCents, inactiveDays",
+       "true / 500 / 0",
+       "Upkeep per bought chunk and week; release after N days without a visit (0: never)."
+      ],
+      [
+       "domain.upgradeFactor, anchorMinutes, anchorTotal, maxPlots",
+       "1.0 / 30 / 512 / 64",
+       "Upgrade prices; Anchor after the last departure; loaded chunks server-wide; Plots per Domain."
+      ],
+      [
+       "domain.orphanDays, backupDays",
+       "7 / 30",
+       "Extra Domains after a dissolution; kept copies."
       ]
      ]
     },

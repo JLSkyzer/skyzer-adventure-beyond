@@ -28,6 +28,11 @@
    "cover": "media/presentoir.webp"
   },
   {
+   "id": "ensemble",
+   "title": "Jouer ensemble",
+   "cover": "media/domaine.webp"
+  },
+  {
    "id": "argent",
    "title": "Gagner et dépenser",
    "cover": "media/comptoir.webp"
@@ -39,13 +44,8 @@
   },
   {
    "id": "explorer",
-   "title": "Explorer et combattre",
+   "title": "Explorer, jusqu’à l’espace",
    "cover": "media/velarbre.webp"
-  },
-  {
-   "id": "espace",
-   "title": "Aller dans l’espace",
-   "cover": "media/lune.webp"
   },
   {
    "id": "machines",
@@ -410,6 +410,480 @@
     {
      "k": "text",
      "t": "Les calques de la scène de chargement se remplacent dans config/skyzer_beyond/loading/ (manifest.json et layers/, PNG de 4096 px au plus). La page d’accueil garde les calques du mod. Journal : logs/skyzer-earlywindow.log."
+    }
+   ]
+  },
+  {
+   "id": "equipages",
+   "topic": "ensemble",
+   "title": "Fonder un Équipage",
+   "short": "Un nom, un blason, une Caisse commune",
+   "lead": "Joue avec tes amis sous un même blason : une Caisse, un Contrat chaque semaine et une discussion rien qu’à vous.",
+   "cover": "media/equipage.webp",
+   "caption": "L’onglet Équipage du livre.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Commencer"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre /equipage",
+       "d": "C’est aussi un onglet de ton livre."
+      },
+      {
+       "t": "Choisis un nom, un sigle et un blason",
+       "d": "Fonder coûte 500 ⟡."
+      },
+      {
+       "t": "Invite tes amis",
+       "d": "8 membres au plus. Une invitation reste valable 7 jours."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Les rangs"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Recrue",
+       "l": "Ouvre les portes et les coffres, dépose dans la Caisse."
+      },
+      {
+       "v": "Équipier",
+       "l": "Construit aussi."
+      },
+      {
+       "v": "Second",
+       "l": "Fait tout, sauf diriger : retirer, inviter, exclure, gérer le Domaine."
+      },
+      {
+       "v": "Capitaine",
+       "l": "Décide des droits de chaque rang, dans Réglages."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "La Caisse commune"
+    },
+    {
+     "k": "hero",
+     "src": "media/caisse.webp",
+     "alt": "La Caisse : chaque mouvement est noté.",
+     "caption": "La Caisse : chaque mouvement est noté."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Déposer",
+       "l": "Tout le monde peut."
+      },
+      {
+       "v": "Retirer",
+       "l": "Dès le rang de Second, 1 000 ⟡ par jour au départ. Le Capitaine change ce plafond."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Le Contrat de la semaine"
+    },
+    {
+     "k": "hero",
+     "src": "media/contrat-equipage.webp",
+     "alt": "Un seul objectif, rempli à plusieurs.",
+     "caption": "Un seul objectif, rempli à plusieurs."
+    },
+    {
+     "k": "text",
+     "t": "Tout ce que font les membres compte. La prime va dans la Caisse. La réputation va à ceux qui ont fait au moins 5 % de l’objectif."
+    },
+    {
+     "k": "h2",
+     "t": "Se parler"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/c <message>",
+       "l": "Un message pour ton Équipage seulement."
+      },
+      {
+       "v": "/c",
+       "l": "Tous tes messages y vont, jusqu’au prochain /c."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Alliés, départ et relève"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Alliés",
+       "l": "5 Équipages au plus, dans l’onglet Alliés."
+      },
+      {
+       "v": "/equipage quitter",
+       "l": "Le Capitaine doit d’abord donner le commandement."
+      },
+      {
+       "v": "Capitaine absent 30 jours",
+       "l": "Le Second le plus ancien peut prendre sa place."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Ce nom est déjà pris.",
+       "cause": "Un autre Équipage le porte. Le sigle doit être unique lui aussi."
+      },
+      {
+       "msg": "Au-delà de votre plafond du jour.",
+       "cause": "Tu as retiré le maximum de ton rang aujourd’hui."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "domaines",
+   "topic": "ensemble",
+   "title": "Protéger sa maison",
+   "short": "La Balise de domaine et sa terre",
+   "lead": "Pose une Balise : 9 chunks sont à toi, du sol au ciel. Personne d’autre n’y casse, n’y ouvre ni n’y fait exploser quoi que ce soit.",
+   "cover": "media/domaine.webp",
+   "caption": "Un Domaine et ses frontières, montrées par /domaine contour.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Poser ta Balise"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Fabrique-la",
+       "d": "1 éclat d’améthyste, 2 lingots de cuivre, 1 bloc de lapis, 3 pierres taillées."
+      },
+      {
+       "t": "Tiens-la en main",
+       "d": "La terre qu’elle protégera s’affiche. Un clic dans le vide : pour toi ou pour ton Équipage."
+      },
+      {
+       "t": "Pose-la",
+       "d": "Les 9 premiers chunks sont gratuits, pour toujours."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ce que les autres ne peuvent pas faire"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-explosion.webp",
+     "alt": "La TNT d’un voisin : le trou s’arrête à la frontière.",
+     "caption": "La TNT d’un voisin : le trou s’arrête à la frontière."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Construire",
+       "l": "Ni poser, ni casser, ni vider un seau."
+      },
+      {
+       "v": "Se servir",
+       "l": "Ni coffre, ni porte, ni machine, tant que tu ne l’as pas autorisé."
+      },
+      {
+       "v": "Abîmer de loin",
+       "l": "Explosions, pistons, feu et engins s’arrêtent à la limite."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Agrandir"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-carte.webp",
+     "alt": "La carte : clique les chunks à ajouter, le prix s’affiche avant de payer.",
+     "caption": "La carte : clique les chunks à ajouter, le prix s’affiche avant de payer."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "100 ⟡",
+       "l": "Le premier chunk en plus. Chaque suivant coûte 5 ⟡ de plus."
+      },
+      {
+       "v": "64 chunks",
+       "l": "Le maximum pour un joueur ; 256 pour un Équipage."
+      },
+      {
+       "v": "La moitié du prix",
+       "l": "T’est rendue si tu libères un chunk."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Choisir qui fait quoi"
+    },
+    {
+     "k": "hero",
+     "src": "media/domaine-acces.webp",
+     "alt": "L’onglet Accès : une ligne par action.",
+     "caption": "L’onglet Accès : une ligne par action."
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Un invité",
+       "l": "Écris son nom dans Accès, pour quelques jours ou pour toujours."
+      },
+      {
+       "v": "/domaine verrou",
+       "l": "Regarde un coffre : lui seul s’ouvre à un rang ou à une personne."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "L’entretien"
+    },
+    {
+     "k": "text",
+     "t": "Seuls les chunks achetés coûtent : 5 ⟡ chacun par semaine. Tu peux payer 13 semaines d’avance. En retard d’une semaine, les améliorations s’arrêtent. Après trois semaines, un chunk acheté se libère chaque jour. Les 9 premiers ne se perdent jamais ainsi."
+    },
+    {
+     "k": "h2",
+     "t": "Commandes utiles"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "/domaine contour",
+       "l": "Montre ou cache les frontières."
+      },
+      {
+       "v": "/domaine sortir",
+       "l": "Te ramène en terre libre si tu es coincé chez quelqu’un."
+      },
+      {
+       "v": "/domaine visiter <nom>",
+       "l": "Va chez un hôte qui t’a invité, si sa Balise a le Seuil."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Trop près de … : laissez 2 chunks entre vous.",
+       "cause": "Un voisin est tout près. Éloigne-toi, ou propose-lui une alliance."
+      },
+      {
+       "msg": "Les ruines skyzéennes restent à tous.",
+       "cause": "On ne protège ni une ruine, ni l’arène d’un Gardien, ni un pont de la Cité."
+      },
+      {
+       "msg": "Libérez d’abord les chunks achetés",
+       "cause": "La Balise se retire en dernier : rends d’abord ces chunks sur la carte."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balise-ameliorations",
+   "topic": "ensemble",
+   "title": "Améliorer sa Balise",
+   "short": "Alerte, machines en marche, nuits calmes",
+   "lead": "Cinq améliorations, payées en Éclats et en matériaux de Botania, Create et Ad Astra.",
+   "cover": "media/balise-ameliorations.webp",
+   "caption": "L’onglet Balise du Domaine.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Les cinq améliorations"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Veille",
+       "l": "Prévient quand un étranger entre. Au niveau 2, elle garde la liste des visites."
+      },
+      {
+       "v": "Ancrage",
+       "l": "Tes machines tournent sans toi : 4, 9 puis 16 chunks."
+      },
+      {
+       "v": "Voile",
+       "l": "Plus de monstres la nuit dans les chunks choisis."
+      },
+      {
+       "v": "Seuil",
+       "l": "Un message d’accueil et un point d’arrivée pour tes invités."
+      },
+      {
+       "v": "Avant-poste",
+       "l": "Un Domaine de plus par niveau, sur la lune par exemple."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Prix de départ"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Seuil",
+       "l": "200 ⟡"
+      },
+      {
+       "v": "Veille",
+       "l": "250 ⟡, puis 600 ⟡"
+      },
+      {
+       "v": "Voile",
+       "l": "800 ⟡"
+      },
+      {
+       "v": "Ancrage",
+       "l": "1 000 ⟡, puis 2 500 ⟡ et 5 000 ⟡"
+      },
+      {
+       "v": "Avant-poste",
+       "l": "2 000 ⟡, puis 4 000 ⟡"
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Quand l’Ancrage s’arrête"
+    },
+    {
+     "k": "text",
+     "t": "Il marche tant qu’un membre est en ligne, puis encore 30 minutes. Choisis ses chunks sur la carte."
+    }
+   ]
+  },
+  {
+   "id": "parcelles",
+   "topic": "ensemble",
+   "title": "Louer une Parcelle",
+   "short": "Un coin de terre chez quelqu’un d’autre",
+   "lead": "Installe ta boutique chez un voisin, ou loue un bout de ton Domaine. Le locataire y est chez lui.",
+   "cover": "media/parcelle.webp",
+   "caption": "Une Parcelle à louer : on signe sur place.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Louer chez quelqu’un"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Trouve une annonce",
+       "d": "Dans /etals, partie Parcelles."
+      },
+      {
+       "t": "Va sur place",
+       "d": "/domaine parcelle ouvre le bail."
+      },
+      {
+       "t": "Signe",
+       "d": "Tu paies une semaine et la caution."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Mettre en location"
+    },
+    {
+     "k": "hero",
+     "src": "media/parcelle-creer.webp",
+     "alt": "La Parcelle se trace sur la carte de ton Domaine.",
+     "caption": "La Parcelle se trace sur la carte de ton Domaine."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre /domaine, onglet Parcelles",
+       "d": ""
+      },
+      {
+       "t": "Trace-la",
+       "d": "Sur la carte, ou en deux clics dans le monde."
+      },
+      {
+       "t": "Fixe un prix",
+       "d": "Louer à la semaine, ou vendre pour toujours."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Tes droits"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Pendant le bail",
+       "l": "Le propriétaire du Domaine ne touche à rien chez toi."
+      },
+      {
+       "v": "Loyer oublié",
+       "l": "3 jours pour payer, puis le bail prend fin."
+      },
+      {
+       "v": "Fin du bail",
+       "l": "7 jours pour reprendre tes affaires."
+      },
+      {
+       "v": "Le Domaine ferme",
+       "l": "14 jours et un courrier."
+      }
+     ]
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "On signe sur place : allez-y.",
+       "cause": "Tu es trop loin. Les coordonnées sont dans l’annonce."
+      },
+      {
+       "msg": "Laissez la Balise hors de la Parcelle.",
+       "cause": "Trace-la à côté de la Balise."
+      }
+     ]
     }
    ]
   },
@@ -1418,7 +1892,7 @@
   },
   {
    "id": "espace",
-   "topic": "espace",
+   "topic": "explorer",
    "title": "Partir dans l’espace",
    "short": "L’équipement, la fusée et la Lune",
    "lead": "Équipe-toi, monte dans la fusée de rang 5 et pose-toi sur la Lune skyzéenne.",
@@ -1517,7 +1991,7 @@
   },
   {
    "id": "cite-figee",
-   "topic": "espace",
+   "topic": "explorer",
    "title": "La Cité Figée",
    "short": "Le dernier voyage et le boss final",
    "lead": "Des îles perdues dans le vide. Rallume quatre quartiers, puis affronte l’Écho de la Rupture au Palais.",
@@ -2653,6 +3127,95 @@
        "Staff"
       ]
      ]
+    },
+    {
+     "k": "h2",
+     "t": "Équipages et Domaines"
+    },
+    {
+     "k": "table",
+     "head": [
+      "Commande",
+      "Effet",
+      "Qui"
+     ],
+     "rows": [
+      [
+       "/equipage (/crew)",
+       "Ouvre l’onglet Équipage. Sous-commandes : creer <sigle> <nom>, inviter, rejoindre, quitter, exclure, transmettre, dissoudre <nom>.",
+       "Tous"
+      ],
+      [
+       "/c [message]",
+       "Parle à son Équipage ; sans message, y envoie tout le chat.",
+       "Tous"
+      ],
+      [
+       "/domaine (/domain)",
+       "Ouvre l’écran du Domaine. Sous-commandes : contour, sortir, info, parcelle, visiter <domaine>, autoriser <joueur> [jours], retirer <joueur>, verrou rang|joueur|ouvrir.",
+       "Tous"
+      ],
+      [
+       "/skz crew info <sigle>",
+       "Membres, rangs, Caisse et identifiant.",
+       "Staff"
+      ],
+      [
+       "/skz crew rename <sigle> <nouveau sigle> <nom>",
+       "Renomme, sans attendre le délai de 7 jours.",
+       "Staff"
+      ],
+      [
+       "/skz crew transfer <sigle> <joueur>",
+       "Donne le commandement à un membre.",
+       "Staff"
+      ],
+      [
+       "/skz crew dissolve <sigle> confirm",
+       "Dissout l’Équipage ; la Caisse revient au Capitaine.",
+       "Staff"
+      ],
+      [
+       "/skz domain bypass",
+       "Passe outre les protections, jusqu’à la prochaine bascule. Chaque action est notée au journal.",
+       "Staff"
+      ],
+      [
+       "/skz domain info",
+       "Le Domaine sous tes pieds : Balise, chunks, limite, invités, identifiant.",
+       "Staff"
+      ],
+      [
+       "/skz domain give <joueur ou \"#sigle\">",
+       "Crée un Domaine ici, Balise comprise.",
+       "Staff"
+      ],
+      [
+       "/skz domain transfer <joueur ou \"#sigle\">",
+       "Change le propriétaire du Domaine où tu es.",
+       "Staff"
+      ],
+      [
+       "/skz domain setlimit <chunks> <joueur ou \"#sigle\">",
+       "Fixe une limite propre ; -1 : celle de la configuration.",
+       "Staff"
+      ],
+      [
+       "/skz domain release confirm",
+       "Libère le Domaine où tu es. S’il a des Parcelles occupées, elles ont 14 jours ; relancer pour finir tout de suite.",
+       "Staff"
+      ],
+      [
+       "/skz domain restore [identifiant]",
+       "Liste les copies gardées 30 jours, ou en rétablit une.",
+       "Staff"
+      ],
+      [
+       "/skz domain unlock confirm",
+       "Lève le blocage de sécurité posé quand le fichier des Domaines est illisible au démarrage.",
+       "Staff"
+      ]
+     ]
     }
    ],
    "staff": "Source : les classes *Commands du paquet fr.eriniumgroup.skyzer (essentials, economy, sceau, shop, spawn, schem, web) et core.command.SkzRoot. /skz est une racine partagée : chaque jalon y ajoute sa sous-commande. Rien n'est affiché ici qui ne soit dans le code ; les captures d'écran manquent."
@@ -3196,6 +3759,31 @@
        "/skz city",
        "skyzer_beyond.command.skz.city",
        "Staff (OP 2)"
+      ],
+      [
+       "/equipage, /crew",
+       "skyzer_beyond.command.equipage",
+       "Tous"
+      ],
+      [
+       "/c",
+       "skyzer_beyond.command.c",
+       "Tous"
+      ],
+      [
+       "/domaine, /domain",
+       "skyzer_beyond.command.domain",
+       "Tous"
+      ],
+      [
+       "/skz crew",
+       "skyzer_beyond.command.skz.crew",
+       "Staff (OP 2)"
+      ],
+      [
+       "/skz domain",
+       "skyzer_beyond.command.skz.domain",
+       "Staff (OP 2)"
       ]
      ]
     },
@@ -3347,6 +3935,36 @@
        "boolean",
        "false",
        "Ouvrir l'éditeur des Chroniques et écrire quêtes, chapitres, groupes et tables (le staff l'a d'office). Tout ce qui touche une quête ou une table contenant une récompense « command » (directement ou par une table), même sans changer la commande, exige en plus d'être opérateur."
+      ],
+      [
+       "skyzer_beyond.domain.bypass",
+       "boolean",
+       "Staff (OP 2)",
+       "Droit d’activer /skz domain bypass. Jamais actif tout seul."
+      ],
+      [
+       "skyzer_beyond.crew.max_members",
+       "integer",
+       "0 (configuration)",
+       "Taille maximale de l’Équipage de ce joueur."
+      ],
+      [
+       "skyzer_beyond.domain.max_chunks",
+       "integer",
+       "0 (configuration)",
+       "Chunks de Domaine au plus."
+      ],
+      [
+       "skyzer_beyond.domain.max_domains",
+       "integer",
+       "0 (configuration)",
+       "Domaines au plus."
+      ],
+      [
+       "skyzer_beyond.domain.max_loaded",
+       "integer",
+       "0 (Ancrage seul)",
+       "Chunks gardés chargés au plus."
       ]
      ]
     },
@@ -4125,6 +4743,61 @@
        "relic.enabled, relic.<id>.*",
        "true",
        "Coupe ou règle les reliques."
+      ],
+      [
+       "crew.enabled, foundCents, maxMembers",
+       "true / 50000 / 8",
+       "Équipages ; prix de fondation (centimes) ; taille."
+      ],
+      [
+       "crew.defaultWithdrawCents, inviteDays, captainAbsentDays, renameDays, maxAllies",
+       "100000 / 7 / 30 / 7 / 5",
+       "Plafond de retrait par jour ; délais en jours ; alliances."
+      ],
+      [
+       "crew.forbiddenWords",
+       "admin, staff…",
+       "Mots refusés dans les noms et les sigles."
+      ],
+      [
+       "crew.contract.enabled, activeDays, minShare, perMember",
+       "true / 7 / 0.05 / 0.75",
+       "Contrat de la semaine ; part minimale pour la réputation ; quantité et prime par membre actif."
+      ],
+      [
+       "domain.enabled",
+       "true",
+       "Faux : plus de création ni d’extension, les Domaines existants restent protégés."
+      ],
+      [
+       "domain.chunkBaseCents, chunkStep, refundShare",
+       "10000 / 0.05 / 0.5",
+       "Prix du premier chunk (centimes), hausse, part rendue."
+      ],
+      [
+       "domain.playerChunks, crewChunks, playerDomains, crewDomains",
+       "64 / 256 / 1 / 3",
+       "Limites."
+      ],
+      [
+       "domain.distance, forbiddenDimensions",
+       "2 / aucune",
+       "Chunks libres entre deux Domaines ; dimensions interdites."
+      ],
+      [
+       "domain.upkeep, upkeepCents, inactiveDays",
+       "true / 500 / 0",
+       "Entretien par chunk acheté et par semaine ; libération après N jours sans visite (0 : jamais)."
+      ],
+      [
+       "domain.upgradeFactor, anchorMinutes, anchorTotal, maxPlots",
+       "1.0 / 30 / 512 / 64",
+       "Prix des améliorations ; Ancrage après le dernier départ ; chunks chargés sur tout le serveur ; Parcelles par Domaine."
+      ],
+      [
+       "domain.orphanDays, backupDays",
+       "7 / 30",
+       "Domaines en trop après une dissolution ; copies gardées."
       ]
      ]
     },

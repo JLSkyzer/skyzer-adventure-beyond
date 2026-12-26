@@ -1,6 +1,9 @@
 package fr.eriniumgroup.skyzer.dev;
 
 import net.minecraft.client.Minecraft;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.KeyMapping;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,9 +18,16 @@ final class PackScenario implements FilmScenario {
 
     private static final String MDP = "Ess@i-pack-42";
 
+    private final boolean carte;
+
+    /** @param carte Domaines sur les cartes de Xaero, au lieu de la mesure au spawn */
+    PackScenario(boolean carte) {
+        this.carte = carte;
+    }
+
     @Override
     public String id() {
-        return "pack";
+        return carte ? "packcarte" : "pack";
     }
 
     @Override
@@ -49,6 +59,10 @@ final class PackScenario implements FilmScenario {
         s.add(etape("Confirmation", mc -> typeOnScreen(mc, MDP)).hold(1000));
         s.add(etape("Entrée", mc -> keyOnScreen(mc, 257)).until(PackScenario::enJeu).hold(4000));
         s.add(etape("Chargement du terrain", mc -> {}).hold(30_000));
+        if (carte) {
+            carte(s);
+            return s;
+        }
         s.add(regard("Vue au sud", 0f, 0f));
         s.add(regard("Vue à l'ouest", 90f, 0f));
         s.add(regard("Vue au nord", 180f, 0f));
@@ -57,5 +71,34 @@ final class PackScenario implements FilmScenario {
         s.add(etape("Mesure : le joueur reste au spawn", mc -> {}).hold(75_000));
         s.add(etape("Fin", mc -> {}).hold(1500));
         return s;
+    }
+
+    /** Un Domaine à soi, un voisin, et les cartes de Xaero. Le compte doit être opérateur. */
+    private static void carte(List<FilmStep> s) {
+        s.add(etape("Loin du spawn", mc -> cmd(mc, "gamemode spectator")).hold(1500));
+        s.add(etape("Loin du spawn", mc -> cmd(mc, "tp @s 3008 140 3008 180 50")).hold(40_000));
+        s.add(etape("Mon Domaine", mc -> cmd(mc, "skz domain give " + mc.player.getGameProfile().getName())).hold(2000));
+        s.add(etape("Celui du voisin", mc -> cmd(mc, "execute positioned 3104 100 3008 run skz domain give Vakpg3")).hold(2000));
+        s.add(etape("Les frontières", mc -> cmd(mc, "domaine contour")).hold(5000));
+        s.add(etape("La carte de Xaero", mc -> touche("gui.xaero_open_map")).until(mc -> screenIs(mc, "GuiMap")).hold(9000));
+        s.add(etape("Survol : mon Domaine", mc -> souris(mc, .5, .5)).hold(3000));
+        s.add(etape("Survol : le voisin", mc -> souris(mc, .5 + 96.0 / mc.getWindow().getScreenWidth() * mc.getWindow().getGuiScale() / 2, .5)).hold(3000));
+        s.add(etape("Fin", mc -> keyOnScreen(mc, 256)).hold(1500));
+    }
+
+    private static void touche(String nom) {
+        for (KeyMapping k : Minecraft.getInstance().options.keyMappings) {
+            if (k.getName().equals(nom)) {
+                KeyMapping.click(k.getKey());
+                return;
+            }
+        }
+        throw new IllegalStateException("touche absente : " + nom);
+    }
+
+    /** Place la souris du jeu sans toucher à celle de Windows. */
+    private static void souris(Minecraft mc, double x, double y) {
+        ObfuscationReflectionHelper.setPrivateValue(MouseHandler.class, mc.mouseHandler, x * mc.getWindow().getScreenWidth(), "f_91507_");
+        ObfuscationReflectionHelper.setPrivateValue(MouseHandler.class, mc.mouseHandler, y * mc.getWindow().getScreenHeight(), "f_91508_");
     }
 }

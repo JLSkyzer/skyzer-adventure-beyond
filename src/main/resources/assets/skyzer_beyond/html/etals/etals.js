@@ -36,12 +36,14 @@
   }
 
   function plot(p) {
+    // de bas en haut du monde : l'altitude du coin ne dirait rien
+    var at = p.x + (p.sy < 256 ? ' ' + p.y : '') + ' ' + p.z;
     var rent = p.offer === 'rent', price = Kit.money(p.total - p.deposit, Kit.init && Kit.init.lang);
     return Kit.el('div', { 'class': 'row' }, Kit.el('div', { 'class': 'land' + (rent ? ' rent' : '') }),
       Kit.el('div', { 'class': 'info' },
         Kit.el('div', { 'class': 'n', text: Kit.t(rent ? 'exchange.etals.plot_rent' : 'exchange.etals.plot_sale') + ' ' + p.name }),
         Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: price }), Kit.el('span', { text: ' — ' + p.sx + ' × ' + p.sz + ' × ' + p.sy }))),
-      Kit.el('div', { 'class': 'where' }, Kit.el('div', { text: p.land }), Kit.el('div', { text: p.x + ' ' + p.y + ' ' + p.z + ' · ' + dimName(p.dim) })));
+      Kit.el('div', { 'class': 'where' }, Kit.el('div', { text: p.land }), Kit.el('div', { text: at + ' · ' + dimName(p.dim) })));
   }
 
   Kit.onState(function (s) {

@@ -4,7 +4,7 @@
 --serif:'Cinzel',Georgia,serif;--sans:'Inter','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--night);color:var(--text);font:17px/1.55 var(--sans)}
-main{flex:1}
+main{flex:1;overflow-wrap:anywhere}
 img{display:block;max-width:100%;background:var(--slab)}
 a{color:var(--peach)}
 button,input{font:inherit;color:inherit}

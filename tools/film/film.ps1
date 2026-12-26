@@ -74,6 +74,8 @@ if ($Jalon -in 'lot7', 'lot8', 'lot9') { $props['difficulty'] = 'normal'; $props
 $props['level-seed'] = ''
 if ($Jalon -eq 'lot9') { $props['view-distance'] = '12' }
 if ($Jalon -eq 'lot7') { $props['level-type'] = 'minecraft\:normal'; $props['level-seed'] = '20261210'; $props['view-distance'] = '10' }
+# lot10 (M18 à M20) : maisons et Domaines dans un vrai paysage, sans créature.
+if ($Jalon -eq 'lot10') { $props['level-type'] = 'minecraft\:normal'; $props['level-seed'] = '20261226'; $props['view-distance'] = '12'; $props['spawn-animals'] = 'true' }
 $pf = Join-Path $serveur 'server.properties'
 $lignes = @()
 if (Test-Path $pf) { $lignes = Get-Content $pf | Where-Object { $k = ($_ -split '=', 2)[0]; -not $props.Contains($k) } }

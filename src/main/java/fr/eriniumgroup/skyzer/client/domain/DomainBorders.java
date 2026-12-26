@@ -9,9 +9,16 @@ import fr.eriniumgroup.skyzer.domain.net.DomainArea;
 import fr.eriniumgroup.skyzer.domain.net.DomainNetwork;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -32,7 +39,9 @@ public final class DomainBorders {
             InputConstants.UNKNOWN.getValue(), "key.categories.skyzer_beyond");
 
     private static final int REACH_CHUNKS = 8;
-    private static final float BELOW = 24, ABOVE = 10;
+    /** Le rideau suit le sol ; sous terre, il entoure le joueur. */
+    private static final float HIGH = 6, UNDER = 1, LINE = 0.14F;
+    private static final int STEP = 2, TREE = 40;
     private static final int OK = 0x7FD08A, REFUSED = 0xE0604A;
 
     private static boolean shown;
@@ -116,10 +125,36 @@ public final class DomainBorders {
 
     private static void wall(VertexConsumer vc, Matrix4f m, float x0, float z0, float x1, float z1, int color, float eye) {
         int r = color >> 16 & 255, g = color >> 8 & 255, b = color & 255;
-        float bottom = eye - BELOW, top = eye + ABOVE;
-        vc.vertex(m, x0, bottom, z0).color(r, g, b, 120).endVertex();
-        vc.vertex(m, x1, bottom, z1).color(r, g, b, 120).endVertex();
-        vc.vertex(m, x1, top, z1).color(r, g, b, 0).endVertex();
-        vc.vertex(m, x0, top, z0).color(r, g, b, 0).endVertex();
+        for (int i = 0; i < 16; i += STEP) {
+            float ax = x0 + (x1 - x0) * i / 16, az = z0 + (z1 - z0) * i / 16, bx = x0 + (x1 - x0) * (i + STEP) / 16, bz = z0 + (z1 - z0) * (i + STEP) / 16;
+            float base = ground((ax + bx) / 2, (az + bz) / 2, eye);
+            quad(vc, m, ax, az, bx, bz, base - UNDER, base + HIGH, r, g, b, 105, 0);
+            quad(vc, m, ax, az, bx, bz, base, base + LINE, r, g, b, 235, 235);
+        }
+    }
+
+    /** Le client ne reçoit que deux relevés de hauteur, feuillages compris : on redescend au travers des arbres. */
+    private static float ground(float x, float z, float eye) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return eye;
+        }
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(x), 0, Mth.floor(z));
+        p.setY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()));
+        for (int i = 0; i < TREE && crown(level.getBlockState(p.below())); i++) {
+            p.move(Direction.DOWN);
+        }
+        return p.getY() - eye > HIGH ? eye - 3 : p.getY();
+    }
+
+    private static boolean crown(BlockState s) {
+        return s.isAir() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS);
+    }
+
+    private static void quad(VertexConsumer vc, Matrix4f m, float x0, float z0, float x1, float z1, float y0, float y1, int r, int g, int b, int low, int high) {
+        vc.vertex(m, x0, y0, z0).color(r, g, b, low).endVertex();
+        vc.vertex(m, x1, y0, z1).color(r, g, b, low).endVertex();
+        vc.vertex(m, x1, y1, z1).color(r, g, b, high).endVertex();
+        vc.vertex(m, x0, y1, z0).color(r, g, b, high).endVertex();
     }
 }

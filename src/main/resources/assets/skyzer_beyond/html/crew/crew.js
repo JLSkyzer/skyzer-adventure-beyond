@@ -167,7 +167,7 @@
     if (!c) { v.appendChild(none('contract_none')); return; }
     var bar = Kit.el('i', { style: 'width:' + Math.min(100, 100 * c.progress / c.required) + '%' });
     v.appendChild(Kit.el('div', { 'class': 'contract' }, Kit.icon(c.icon), Kit.el('div', { style: 'flex:1' },
-      Kit.el('div', { 'class': 't', text: tr('type.' + c.type) + ' : ' + c.label }),
+      Kit.el('div', { 'class': 't', text: c.label }),
       Kit.el('div', { 'class': 'bar' }, bar),
       Kit.el('div', { text: c.completed ? tr('contract_done') : c.progress + ' / ' + c.required }))));
     c.rewards.forEach(function (r) { v.appendChild(Kit.el('div', { 'class': 'reward', text: r })); });

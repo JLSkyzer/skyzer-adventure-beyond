@@ -1,5 +1,5 @@
 // Lance un vrai client Forge (installation CurseForge, lue seulement) sur une COPIE du pack, hors ligne.
-// Usage : node tools/pack/lancer-client.js <dossier client> [--xmx 8G] [--pseudo Testeur] [--monde <dossier de saves>] [-Dcle=valeur ...]
+// Usage : node tools/pack/lancer-client.js <dossier client> [--xmx 10G] [--pseudo Testeur] [--monde <dossier de saves>] [-Dcle=valeur ...]
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -10,7 +10,7 @@ const option = (nom, defaut) => {
     const i = argv.indexOf(nom);
     return i < 0 ? defaut : argv.splice(i, 2)[1];
 };
-const xmx = option('--xmx', '8G');
+const xmx = option('--xmx', '10G');
 const pseudo = option('--pseudo', 'Testeur');
 const monde = option('--monde', null);
 const proprietes = argv.filter(a => a.startsWith('-D') || a.startsWith('-X'));

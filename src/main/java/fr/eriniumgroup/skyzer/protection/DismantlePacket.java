@@ -41,7 +41,7 @@ public record DismantlePacket(BlockPos pos) {
             return;
         }
         if (!block.canDismantle(p, owned)) {
-            p.displayClientMessage(Texts.tr("protection.not_owner"), true);
+            p.displayClientMessage(block.dismantleRefusal(p, owned), true);
             return;
         }
         block.dismantle(level, m.pos, state, owned, p);

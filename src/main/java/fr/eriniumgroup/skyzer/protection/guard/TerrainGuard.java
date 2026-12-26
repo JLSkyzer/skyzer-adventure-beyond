@@ -1,0 +1,124 @@
+package fr.eriniumgroup.skyzer.protection.guard;
+
+import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.domain.Domain;
+import fr.eriniumgroup.skyzer.domain.DomainAccess;
+import fr.eriniumgroup.skyzer.domain.DomainAction;
+import fr.eriniumgroup.skyzer.domain.DomainIndex;
+import fr.eriniumgroup.skyzer.domain.DomainRules;
+import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
+import fr.eriniumgroup.skyzer.protection.zone.ZoneRules;
+import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+
+import javax.annotation.Nullable;
+import java.util.Objects;
+
+/**
+ * « Cet auteur peut-il faire cela ici ? » Zone du serveur d'abord, Domaine ensuite ; dans le doute, non. Le client
+ * n'est jamais interrogé : il répond toujours oui, le serveur décide.
+ */
+public final class TerrainGuard {
+
+    private TerrainGuard() {}
+
+    /** Vrai s'il n'y a rien à garder ici : ni zone {@code NO_BUILD}, ni Domaine. */
+    public static boolean free(LevelReader reader, BlockPos pos) {
+        return !(reader instanceof Level level) || level.isClientSide
+                || DomainIndex.at(level.dimension(), pos) == null && !ZoneService.hasFlag(level, pos, ZoneFlag.NO_BUILD);
+    }
+
+    public static boolean allows(LevelReader reader, BlockPos pos, Actor actor, DomainAction action) {
+        if (!(reader instanceof Level level) || level.isClientSide) {
+            return true;
+        }
+        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, pos, ZoneFlag.NO_BUILD) && !zoneBypass(actor.player())) {
+            return false;
+        }
+        Domain d = DomainIndex.at(level.dimension(), pos);
+        if (d == null) {
+            // Domaines perdus : personne ne construit plus, sauf le staff, le temps de les remettre
+            return !DomainIndex.locked() || action != DomainAction.BUILD || actor.player() == null || Perms.isStaff(actor.player());
+        }
+        return allows(d, pos, actor, action);
+    }
+
+    private static boolean allows(Domain d, BlockPos pos, Actor actor, DomainAction action) {
+        if (actor.player() != null && DomainBypass.active(actor.player())) {
+            return true;
+        }
+        boolean ok = actor.id() != null ? DomainAccess.allows(d, actor.id(), action, pos) : DomainRules.machineAllowed(actor.home(), d.owner());
+        if (!ok && actor.player() == null) {
+            GuardLog.refused(d, action, pos, actor.source());
+        }
+        return ok;
+    }
+
+    /** Joueur réel avec la permission de construire dans les zones du serveur. */
+    private static boolean zoneBypass(@Nullable ServerPlayer p) {
+        return p != null && ZoneRules.bypass(Perms.has(p, "skyzer_beyond.spawn.bypass", p.hasPermissions(2)), ZoneFlag.NO_BUILD);
+    }
+
+    /** Une machine posée en {@code from} agit en {@code to}. */
+    public static boolean machine(LevelReader reader, BlockPos from, BlockPos to, DomainAction action, String source) {
+        if (!(reader instanceof Level level) || level.isClientSide) {
+            return true;
+        }
+        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, to, ZoneFlag.NO_BUILD) && !ZoneService.hasFlag(level, from, ZoneFlag.NO_BUILD)) {
+            return false;
+        }
+        Domain d = DomainIndex.at(level.dimension(), to);
+        return d == null || d.contains(net.minecraft.world.level.ChunkPos.asLong(from.getX() >> 4, from.getZ() >> 4))
+                || allows(d, to, Actor.machine(level, from, source), action);
+    }
+
+    /** Machine dont l'origine est inconnue : refusée dans tout Domaine, et dans les zones du serveur pour le terrain. */
+    public static boolean unknown(LevelReader reader, BlockPos to, DomainAction action, String source) {
+        return allows(reader, to, Actor.unknown(source), action);
+    }
+
+    /** Un déplacement (piston, liquide, objet) de {@code from} vers {@code to} franchit-il la limite d'un Domaine étranger ? */
+    public static boolean crosses(Level level, BlockPos from, BlockPos to) {
+        if (level.isClientSide || from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
+            return false;
+        }
+        Domain target = DomainIndex.at(level.dimension(), to);
+        if (target == null) {
+            return false;
+        }
+        Domain origin = DomainIndex.at(level.dimension(), from);
+        return origin == null || !Objects.equals(origin.owner(), target.owner());
+    }
+
+    /** Vérifie, et prévient le joueur en cas de refus. */
+    public static boolean check(Level level, BlockPos pos, @Nullable Entity by, DomainAction action) {
+        Actor actor = Actor.of(by);
+        if (allows(level, pos, actor, action)) {
+            return true;
+        }
+        if (actor.player() != null) {
+            deny(actor.player(), level, pos, action);
+        }
+        return false;
+    }
+
+    public static void deny(ServerPlayer p, Level level, BlockPos pos, DomainAction action) {
+        if (!Guard.realPlayer(p)) {
+            return;
+        }
+        Domain d = DomainIndex.at(level.dimension(), pos);
+        if (d == null) {
+            p.displayClientMessage(DomainIndex.locked() ? Texts.tr("domain.denied.data_lost") : Texts.tr("zone.denied.build"), true);
+        } else if (d.lockAt(pos) != null && DomainAccess.allows(d, p.getUUID(), action, null)) {
+            p.displayClientMessage(Texts.tr("domain.denied.locked"), true);
+        } else {
+            p.displayClientMessage(Texts.tr("domain.denied." + action.id(), d.ownerName()), true);
+        }
+    }
+}

@@ -32,6 +32,9 @@ final class SkyzerSchemeFactory implements CefSchemeHandlerFactory {
         if (route instanceof WebPages.Icon i) {
             return new IconResourceHandler(i);
         }
+        if (route instanceof WebPages.Terrain t) {
+            return new TerrainResourceHandler(t);
+        }
         return new AvatarResourceHandler((WebPages.Avatar) route);
     }
 }

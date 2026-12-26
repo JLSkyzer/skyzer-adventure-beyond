@@ -69,7 +69,7 @@ public final class RtpService {
         return gen.getBaseColumn(x, z, level, rs).getBlock(y - 1).getFluidState().isEmpty();
     }
 
-    static boolean isSafe(ServerLevel level, BlockPos feet) {
+    public static boolean isSafe(ServerLevel level, BlockPos feet) {
         BlockPos below = feet.below();
         return level.getFluidState(feet).isEmpty() && level.getFluidState(below).isEmpty()
                 && level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)

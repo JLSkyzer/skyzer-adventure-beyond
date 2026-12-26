@@ -1,0 +1,36 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:crafting_table",
+    "minecraft:bell",
+    "minecraft:ender_chest",
+    {
+      "id": "#create:table_cloths",
+      "required": false
+    },
+    {
+      "id": "#waystones:waystone",
+      "required": false
+    },
+    {
+      "id": "#waystones:sharestone",
+      "required": false
+    },
+    {
+      "id": "waystones:warp_plate",
+      "required": false
+    },
+    {
+      "id": "waystones:portstone",
+      "required": false
+    },
+    {
+      "id": "#lootr:interact_whitelist_blocks",
+      "required": false
+    },
+    {
+      "id": "#tombstone:graves",
+      "required": false
+    }
+  ]
+}

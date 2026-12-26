@@ -301,8 +301,10 @@ public final class RuinGameTests {
      * Rendre {@link #remove} à la fin du test.
      */
     static RuinKey install(GameTestHelper h, BlockPos rel) {
-        ServerLevel level = h.getLevel();
-        BlockPos at = h.absolutePos(rel);
+        return install(h.getLevel(), h.absolutePos(rel));
+    }
+
+    public static RuinKey install(ServerLevel level, BlockPos at) {
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
                 .get(SkyzerBeyond.id("ruins/seve/small"));
         var file = SchemLibrary.get("ruins/seve/small_1").orElseThrow();
@@ -317,7 +319,7 @@ public final class RuinGameTests {
         return key;
     }
 
-    static void remove(GameTestHelper h, RuinKey key) {
+    public static void remove(GameTestHelper h, RuinKey key) {
         ServerLevel level = h.getLevel();
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
                 .get(SkyzerBeyond.id("ruins/seve/small"));

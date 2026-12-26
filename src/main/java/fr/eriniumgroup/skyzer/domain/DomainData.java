@@ -1,0 +1,94 @@
+package fr.eriniumgroup.skyzer.domain;
+
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** {@code <monde>/skyzer_beyond/domains.dat}, gardé en double. */
+final class DomainData extends SavedData {
+
+    /** Domaine libéré par le staff, rétablissable un temps. */
+    record Backup(CompoundTag domain, long at, String by) {}
+
+    final Map<UUID, Domain> domains = new LinkedHashMap<>();
+    /** Entrées illisibles : jamais perdues, à réparer à la main. */
+    private final List<CompoundTag> unreadable = new ArrayList<>();
+    final Map<UUID, Backup> backups = new LinkedHashMap<>();
+    /** Plafonds de chunks fixés par le staff, par joueur ou par Équipage. */
+    final Map<UUID, Integer> limits = new HashMap<>();
+    /** Tout a été perdu : plus rien ne se construit tant que le staff n'a pas déverrouillé. */
+    boolean locked;
+
+    static DomainData lost() {
+        DomainData d = new DomainData();
+        d.locked = true;
+        SkyzerBeyond.LOGGER.error("[skyzer_beyond] Domaines illisibles et sans copie saine : construction bloquée hors staff. "
+                + "Remettre domains.dat en place, ou /skz domain unlock pour repartir de zéro.");
+        return d;
+    }
+
+    static DomainData load(CompoundTag tag) {
+        DomainData d = new DomainData();
+        d.locked = tag.getBoolean("locked");
+        for (Tag raw : tag.getList("domains", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            Domain x = Domain.load(t);
+            if (x == null) {
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Domaine illisible gardé tel quel : {}", t);
+                d.unreadable.add(t);
+            } else {
+                d.domains.put(x.id(), x);
+            }
+        }
+        for (Tag raw : tag.getList("backups", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            CompoundTag domain = t.getCompound("domain");
+            if (domain.hasUUID("id")) {
+                d.backups.put(domain.getUUID("id"), new Backup(domain, t.getLong("at"), t.getString("by")));
+            }
+        }
+        for (Tag raw : tag.getList("limits", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            if (t.hasUUID("owner")) {
+                d.limits.put(t.getUUID("owner"), t.getInt("chunks"));
+            }
+        }
+        return d;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag) {
+        tag.putBoolean("locked", locked);
+        ListTag l = new ListTag();
+        domains.values().forEach(d -> l.add(d.save()));
+        l.addAll(unreadable);
+        tag.put("domains", l);
+        ListTag b = new ListTag();
+        backups.values().forEach(x -> {
+            CompoundTag t = new CompoundTag();
+            t.put("domain", x.domain());
+            t.putLong("at", x.at());
+            t.putString("by", x.by());
+            b.add(t);
+        });
+        tag.put("backups", b);
+        ListTag m = new ListTag();
+        limits.forEach((owner, chunks) -> {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("owner", owner);
+            t.putInt("chunks", chunks);
+            m.add(t);
+        });
+        tag.put("limits", m);
+        return tag;
+    }
+}

@@ -18,7 +18,15 @@
     "adastra.ModUtilsMixin",
     "crew.LivingEntityEffectMixin",
     "zone.FireBlockMixin",
-    "zone.FlowingFluidMixin"
+    "zone.FlowingFluidMixin",
+    "domain.DispenserMixin",
+    "domain.FallingBlockMixin",
+    "domain.FireBlockMixin",
+    "domain.FishingHookMixin",
+    "domain.FlowingFluidMixin",
+    "domain.HopperMixin",
+    "domain.PistonMixin",
+    "domain.ProjectileHitMixin"
   ],
   "client": [
     "client.HumanoidArmorLayerMixin",

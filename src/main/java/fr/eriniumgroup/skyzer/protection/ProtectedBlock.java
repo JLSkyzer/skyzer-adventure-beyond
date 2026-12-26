@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.protection;
 
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import net.minecraft.network.chat.Component;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import net.minecraft.core.BlockPos;
@@ -42,6 +44,11 @@ public abstract class ProtectedBlock extends BaseEntityBlock {
     /** Bloc réservé au staff (Comptoir, blocs du spawn) : seul le staff pose et démonte. */
     protected boolean staffOnly() {
         return false;
+    }
+
+    /** Ce qu'on dit à qui {@link #canDismantle} vient de dire non. */
+    public Component dismantleRefusal(ServerPlayer p, OwnedBlockEntity be) {
+        return Texts.tr("protection.not_owner");
     }
 
     public boolean canDismantle(ServerPlayer p, OwnedBlockEntity be) {

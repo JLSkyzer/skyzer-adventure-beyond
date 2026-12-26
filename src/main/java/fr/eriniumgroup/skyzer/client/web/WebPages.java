@@ -23,16 +23,22 @@ public final class WebPages {
     private static final Pattern NBT_QUERY = Pattern.compile("nbt=([0-9a-f]{16})");
     private static final Pattern AVATAR = Pattern.compile("avatar/([0-9a-f]{32})\\.png");
 
+    private static final Pattern TERRAIN = Pattern.compile("terrain/(-?\\d{1,8})_(-?\\d{1,8})_(\\d{1,2})\\.png");
+    private static final Pattern TERRAIN_QUERY = Pattern.compile("v=\\d{1,16}");
+
     private WebPages() {}
 
     /** Ce que l'adresse désigne. */
-    public sealed interface Route permits Page, Icon, Avatar {}
+    public sealed interface Route permits Page, Icon, Avatar, Terrain {}
 
     public record Page(String resourcePath) implements Route {}
 
     public record Icon(String namespace, String path, @Nullable String nbtHash) implements Route {}
 
     public record Avatar(UUID uuid) implements Route {}
+
+    /** Carré de {@code size} × {@code size} chunks vu de dessus, à partir du chunk ({@code x}, {@code z}). */
+    public record Terrain(int x, int z, int size) implements Route {}
 
     public static String page(String screen) {
         if (!WebProtocol.validScreen(screen)) {
@@ -73,6 +79,13 @@ public final class WebPages {
             long hi = Long.parseUnsignedLong(h.substring(0, 16), 16);
             long lo = Long.parseUnsignedLong(h.substring(16), 16);
             return Optional.of(new Avatar(new UUID(hi, lo)));
+        }
+        if (rest.startsWith("terrain/")) {
+            Matcher m = TERRAIN.matcher(rest);
+            if (!m.matches() || query != null && !TERRAIN_QUERY.matcher(query).matches()) {
+                return Optional.empty();
+            }
+            return Optional.of(new Terrain(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3))));
         }
         if (rest.startsWith("icon/")) {
             Matcher m = ICON.matcher(rest);

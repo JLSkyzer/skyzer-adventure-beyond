@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.crew;
 
 import javax.annotation.Nullable;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -11,23 +12,54 @@ public final class CrewIndex {
 
     public record Info(UUID id, String name, String tag, int color, boolean friendlyFire, boolean protectAllies, Set<UUID> allies) {}
 
-    private record Snapshot(Map<UUID, Info> byPlayer) {}
+    private record Seat(CrewRank rank, Set<CrewRight> rights) {}
 
-    private static volatile Snapshot current = new Snapshot(Map.of());
+    private record Snapshot(Map<UUID, Info> byPlayer, Map<UUID, Seat> seats, Map<UUID, Info> byId) {}
+
+    private static volatile Snapshot current = new Snapshot(Map.of(), Map.of(), Map.of());
 
     private CrewIndex() {}
 
     static void rebuild(Iterable<Crew> crews) {
         Map<UUID, Info> m = new HashMap<>();
+        Map<UUID, Seat> seats = new HashMap<>();
+        Map<UUID, Info> ids = new HashMap<>();
         for (Crew c : crews) {
             Info info = new Info(c.id(), c.name(), c.tag(), c.crest().primaryRgb(), c.friendlyFire(), c.protectAllies(), Set.copyOf(c.allies()));
-            c.members().forEach(x -> m.put(x.id(), info));
+            ids.put(c.id(), info);
+            c.members().forEach(x -> {
+                m.put(x.id(), info);
+                Set<CrewRight> rights = EnumSet.noneOf(CrewRight.class);
+                for (CrewRight r : CrewRight.values()) {
+                    if (c.has(x.rank(), r)) {
+                        rights.add(r);
+                    }
+                }
+                seats.put(x.id(), new Seat(x.rank(), rights));
+            });
         }
-        current = new Snapshot(Map.copyOf(m));
+        current = new Snapshot(Map.copyOf(m), Map.copyOf(seats), Map.copyOf(ids));
     }
 
     static void clear() {
-        current = new Snapshot(Map.of());
+        current = new Snapshot(Map.of(), Map.of(), Map.of());
+    }
+
+    /** Droit de ce joueur dans son Équipage ; faux sans Équipage. */
+    public static boolean can(UUID player, CrewRight right) {
+        Seat s = current.seats().get(player);
+        return s != null && s.rights().contains(right);
+    }
+
+    @Nullable
+    public static Info byId(UUID crew) {
+        return current.byId().get(crew);
+    }
+
+    @Nullable
+    public static CrewRank rankOf(UUID player) {
+        Seat s = current.seats().get(player);
+        return s == null ? null : s.rank();
     }
 
     @Nullable

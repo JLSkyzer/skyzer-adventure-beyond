@@ -1,0 +1,131 @@
+package fr.eriniumgroup.skyzer.domain;
+
+import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
+import fr.eriniumgroup.skyzer.client.domain.DomainBorders;
+import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
+import fr.eriniumgroup.skyzer.crew.CrewEvent;
+import fr.eriniumgroup.skyzer.domain.beacon.BeaconPreview;
+import fr.eriniumgroup.skyzer.domain.beacon.DomainBeaconBlockEntity;
+import fr.eriniumgroup.skyzer.domain.net.DomainNetwork;
+import fr.eriniumgroup.skyzer.domain.net.DomainTracker;
+import fr.eriniumgroup.skyzer.domain.web.DomainScreen;
+import fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping;
+import fr.eriniumgroup.skyzer.protection.guard.OpenContainers;
+import fr.eriniumgroup.skyzer.web.WebScreens;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.server.ServerLifecycleHooks;
+
+/** Branchement des Domaines. */
+public final class DomainSetup {
+
+    private DomainSetup() {}
+
+    /** Écran web (aussi appelé par les tests). */
+    public static void declareScreens() {
+        WebScreens.declare("domain", "skyzer_beyond.domain.ui.", "skyzer_beyond.book.tab.");
+    }
+
+    public static void init(IEventBus modBus) {
+        DomainPermissions.init();
+        DomainContent.init();
+        DomainNetwork.register();
+        declareScreens();
+        EriniumCommandMapping.addRoots("domaine", "domain");
+        BookTabs.register("domain", DomainScreen.SCREEN, 6);
+        DomainScreen.register();
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> DomainBorders.init(modBus));
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == ModRegistries.MAIN_TAB.getKey()) {
+                e.accept(DomainContent.BEACON_ITEM.get());
+            }
+        });
+
+        var bus = MinecraftForge.EVENT_BUS;
+        bus.addListener((RegisterCommandsEvent e) -> DomainCommands.register(e.getDispatcher()));
+        bus.addListener((ServerAboutToStartEvent e) -> DomainIndex.clear());
+        bus.addListener((ServerStartingEvent e) -> DomainService.get(e.getServer()).rebuildIndex());
+        bus.addListener((ServerStoppedEvent e) -> {
+            DomainIndex.clear();
+            DomainTracker.clear();
+        });
+        bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                DomainService.get(p.server).onLogin(p);
+                DomainTracker.sync(p, true);
+            }
+        });
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            DomainTracker.forget(e.getEntity().getUUID());
+            BeaconPreview.forget(e.getEntity().getUUID());
+            DomainScreen.forget(e.getEntity().getUUID());
+        });
+        // la dernière à parler : la pose a été acceptée par tout le monde, le Domaine peut naître
+        bus.addListener(EventPriority.LOWEST, DomainSetup::placed);
+        bus.addListener(DomainSetup::tick);
+        bus.addListener(DomainSetup::crewChanged);
+        bus.addListener(DomainSetup::domainChanged);
+    }
+
+    private static void placed(BlockEvent.EntityPlaceEvent e) {
+        if (!e.getPlacedBlock().is(DomainContent.BEACON.get()) || !(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        boolean crew = level.getBlockEntity(e.getPos()) instanceof DomainBeaconBlockEntity be && be.forCrew;
+        DomainResult r = DomainService.get(p.server).create(p, level, e.getPos(), crew);
+        if (!r.ok()) {
+            e.setCanceled(true);
+        }
+        p.displayClientMessage(r.text(), true);
+    }
+
+    private static void tick(TickEvent.ServerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) {
+            return;
+        }
+        MinecraftServer server = e.getServer();
+        int t = server.getTickCount();
+        if (t % 10 == 0) {
+            server.getPlayerList().getPlayers().forEach(BeaconPreview::tick);
+        }
+        if (t % 20 == 5) {
+            server.getPlayerList().getPlayers().forEach(DomainTracker::tick);
+        }
+        if (t % 1200 == 600) {
+            DomainService.get(server).tick();
+        }
+    }
+
+    private static void crewChanged(CrewEvent e) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        DomainService s = DomainService.get(server);
+        s.onCrewEvent(e);
+        s.rebuildIndex(); // relations et couleurs ont pu changer
+        OpenContainers.recheck(server);
+    }
+
+    private static void domainChanged(DomainEvent e) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null) {
+            OpenContainers.recheck(server);
+            DomainScreen.refresh(server, e.domain());
+        }
+    }
+}

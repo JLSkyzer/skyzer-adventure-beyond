@@ -6,13 +6,14 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import mod_domaine  # noqa: E402
 import mod_matiere  # noqa: E402
 import mod_reseau  # noqa: E402
 import mod_spawn  # noqa: E402
 import annexes  # noqa: E402
 from base import SORTIE, export_bloc  # noqa: E402
 
-TOUS = mod_reseau.MODELES + mod_spawn.MODELES + mod_matiere.MODELES
+TOUS = mod_reseau.MODELES + mod_spawn.MODELES + mod_matiere.MODELES + mod_domaine.MODELES
 
 
 def main():

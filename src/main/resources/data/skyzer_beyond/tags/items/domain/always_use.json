@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:shield",
+    "minecraft:filled_map",
+    "minecraft:compass",
+    "minecraft:clock",
+    "minecraft:spyglass",
+    "minecraft:goat_horn",
+    "minecraft:ender_pearl",
+    "minecraft:bow",
+    "minecraft:crossbow",
+    {
+      "id": "tacz:modern_kinetic_gun",
+      "required": false
+    }
+  ]
+}

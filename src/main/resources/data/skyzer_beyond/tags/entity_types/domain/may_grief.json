@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:villager",
+    "minecraft:sheep",
+    "minecraft:allay",
+    "minecraft:fox",
+    "minecraft:rabbit",
+    "minecraft:snow_golem",
+    "minecraft:turtle"
+  ]
+}

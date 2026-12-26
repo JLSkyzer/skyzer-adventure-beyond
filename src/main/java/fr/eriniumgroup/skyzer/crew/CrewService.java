@@ -51,7 +51,7 @@ public final class CrewService {
     }
 
     public static CrewService get(MinecraftServer server) {
-        return new CrewService(server, SkyzerData.get(server, "crews", CrewData::load, CrewData::new));
+        return new CrewService(server, SkyzerData.getDoubled(server, "crews", CrewData::load, CrewData::new, CrewData::new));
     }
 
     public static void setClockForTest(@Nullable Clock c) {

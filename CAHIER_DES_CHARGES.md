@@ -147,7 +147,7 @@ existe **dans le monde** (Ruines, Gardiens, Fusion, voyage vers la Cité Figée)
 | Mod | Type | Usage |
 |---|---|---|
 | Erinium Rank Renewed ≥ 1.0.1 (API 1.1.0) | **obligatoire** | toutes les permissions (`RankAPI.hasPermission`, `PermissionKey`) |
-| FTB Teams | optionnelle | progression des Chroniques par équipe (sans lui : par joueur) |
+| ~~FTB Teams~~ | retirée | remplacée par les **Équipages** (`CAHIER_EQUIPAGES_DOMAINES.md`, E3) ; FTB Teams et FTB Chunks quittent le pack en M21 |
 | AE2 | optionnelle | bloc « Vigie » (§14) ; module chargé seulement si AE2 est présent |
 | OC2R | optionnelle | périphérique des terminaux (§7.6) |
 | Lootr | aucune (compat) | les fragments du Codex passent par des loot modifiers globaux, qui marchent avec Lootr |
@@ -184,6 +184,8 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 12. **Interfaces MCEF** pour tous les écrans (§14 bis)
 13. **Contenu de monde** : ressources, Ruines, Sentinelles, faune, montures, mini-boss, Gardiens, boss final,
     Fusion, fusée tier 5, système Skyzer (planète, lune, stations), reliques (§14 ter)
+14. **Équipages** — équipes, Caisse commune, rangs, alliances (`CAHIER_EQUIPAGES_DOMAINES.md`, E3)
+15. **Domaines** — terrain protégé, entretien, améliorations, Parcelles (même document, E4 à E7)
 
 ### 3.2 Hors périmètre (v1)
 - Grands Ouvrages / objectifs communautaires (proposé, **refusé** par Killian)
@@ -307,7 +309,7 @@ d'Erinium comment ses wrappers Brigadier nomment les commandes d'un mod tiers et
 
 Règles de téléportation [décidé] : **3 s immobile** (annulé si on bouge ou subit un dégât), **cooldown**
 configurable par commande, contournables par permission. `/rtp` : rayon min/max et dimensions autorisées
-configurables, jamais dans un claim FTB Chunks ni dans un liquide. Waystones reste dans le pack (voyage
+configurables, jamais dans un Domaine ni dans un liquide. Waystones reste dans le pack (voyage
 joueur) ; `/warp` sert aux lieux du serveur [décidé].
 
 ### 6.2 Staff
@@ -485,7 +487,7 @@ Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`)
 
 ### 9.6 Protection des blocs du mod [décidé : propriétaire + staff]
 Étal, terminaux, Borne, Relais postal : cassables et configurables seulement par leur propriétaire et le staff
-(permission), **quelle que soit la zone**, en plus des claims FTB Chunks. Les explosions, machines et faux
+(permission), **quelle que soit la zone**, en plus des Domaines. Les explosions, machines et faux
 joueurs (déployeur Create, BlockBreaker…) ne les cassent pas. Le Comptoir n'est cassable que par le staff.
 
 ---
@@ -493,7 +495,7 @@ joueurs (déployeur Create, BlockBreaker…) ne les cassent pas. Le Comptoir n'e
 ## 10. Chroniques (quêtes principales)
 
 ### 10.1 Fonctionnement [décidé]
-- Équivalent de FTB Quests. Progression **par équipe FTB Teams** (un joueur seul est sa propre équipe) ;
+- Équivalent de FTB Quests. Progression **par Équipage** (un joueur seul est sa propre équipe ; règles d'arrivée et de départ : E3.6) ;
   récompenses **par joueur** (chacun réclame la sienne).
 - **Éditeur en jeu** pour le staff : canvas zoomable, déplacement des quêtes, liens de dépendance tracés à la
   souris, formes et couleurs, édition des objectifs et récompenses, sélecteur d'objets avec recherche.
@@ -873,7 +875,7 @@ synchronisé pour que les autres joueurs voient la même chose.
   de mémoire] pour les améliorations ultimes des Messagers, des reliques, et un jeu de blocs décoratifs skyzéens.
 - **Contrats de la Cité** [décidé] : une catégorie de Contrats de fin de partie (planète et lune), débloquée en
   atteignant le système Skyzer, avec un générateur et un barème propres.
-- **Colonisation** [décidé] : on peut s'installer, construire et protéger (FTB Chunks) sur les îles. Les
+- **Colonisation** [décidé] : on peut s'installer, construire et protéger (Domaines) sur les îles. Les
   quartiers, ponts et arènes sont **protégés** (non cassables, non claimables).
 - **Mobs** [proposé, 3-4] : Sentinelles d'élite, « Échos » (spectres des Skyzer, actifs pendant les tempêtes),
   une créature volante du vide, une faune cristalline passive.
@@ -976,7 +978,7 @@ synchronisé pour que les autres joueurs voient la même chose.
     terrain, pas de propagation du feu, pas d'écoulement de liquides depuis l'extérieur ;
   - **mobs hostiles** : n'apparaissent pas dans la zone, ne la traversent pas (repoussés à la frontière), et ne
     prennent pas pour cible un joueur qui s'y trouve ; les projectiles venus de l'extérieur sont arrêtés ;
-  - pas de claim FTB Chunks possible sur la zone.
+  - pas de Domaine possible sur la zone.
 - **Permission admin** `skyzer_beyond.spawn.bypass` (Erinium Rank) : le porteur peut tout faire dans la zone.
   Commandes staff : `/skz spawn info`, `/skz spawn setradius <r>`, `/skz spawn regenerate` (repose le `.schem`,
   avec confirmation).
@@ -1112,11 +1114,11 @@ gratuit / jour, 1 Messager par terminal.
 21. Trade : modifier une offre annule les validations ; déconnexion en plein trade = objets rendus.
 22. Étal lié à un réseau AE2 par câble : achat sur place, argent versé au vendeur hors ligne, entrée dans l'annuaire.
 23. Ordre d'achat honoré en partie : vendeur payé, objets au Relais postal de l'acheteur, reste bloqué.
-24. Un autre joueur ne casse pas un Étal en zone non claim.
+24. Un autre joueur ne casse pas un Étal hors de tout Domaine.
 
 **Quêtes**
 25. Éditeur : créer un chapitre, deux quêtes liées, recharger le serveur : tout est conservé.
-26. Deux joueurs d'une même équipe FTB : la progression est partagée, chacun réclame sa récompense.
+26. Deux joueurs d'un même Équipage : la progression est partagée, chacun réclame sa récompense.
 27. Contrats : 3 jour + 3 semaine par joueur, aucun objet « creative » ni incraftable, aucun biome absent
     (vérifier `/skz contracts report`). Reroll gratuit puis payant.
 28. Réputation : un article réservé apparaît une fois le palier atteint.
@@ -1190,6 +1192,8 @@ gratuit / jour, 1 Messager par terminal.
 36. `runServer` démarre sans erreur du mod ; le pack complet (323 mods) démarre avec le mod, sans nouvelle
     erreur dans `logs/latest.log`.
 
+**Équipages et Domaines** : critères 59 à 74, dans `CAHIER_EQUIPAGES_DOMAINES.md` (E11).
+
 Les tests unitaires (JUnit) couvrent au minimum : calculs monétaires, durée et position d'un vol, marché
 vivant, filtre du générateur de Contrats, combinaison de conditions de la Vigie, dérivation de mot de passe.
 
@@ -1220,6 +1224,10 @@ L'ordre est **laissé au développeur** [décidé]. Proposition, du socle vers l
 | M15 | Gardiens + Noyau de Fusion + reliques | §14 ter |
 | M16 | Équipement spatial (onglet, emplacements, intégration Ad Astra) + fusée tier 5 + système Skyzer + combinaison de Fusion + lune complète + stations | §14 ter |
 | M17 | Cité Figée : îles, ponts de lumière, quartiers, boss final, événements, Contrats de la Cité | §14 ter |
+| M18 | Équipages | `CAHIER_EQUIPAGES_DOMAINES.md` E3, ponts SecurityCraft, tourelles, Xaero (coéquipiers) |
+| M19 | Domaines : protéger | E4.1 à E4.3, E5, banc d'essai commun (E10) |
+| M20 | Domaines : vivre | E4.4 à E4.6, Parcelles (E6), carte Xaero |
+| M21 | Retrait de FTB | essais du pack complet sur la copie, puis pack réel avec l'accord de Killian |
 
 Le socle MCEF (kit de pages, schéma `mod://`, pont, icônes d'objets) fait partie de M0 : tous les écrans en dépendent.
 

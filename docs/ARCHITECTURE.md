@@ -363,6 +363,35 @@ Client :
 - Fusée tier 5 (M16) : **sous-classe** `space.rocket.SkyzerRocket extends Rocket` d'Ad Astra 1.15.21 (+
   `SkyzerRocketItem extends RocketItem`) : `ROCKET_TO_PROPERTIES` d'Ad Astra est immuable, on ne l'étend pas.
 
+### 3.19 Équipages — plan M18 (`CAHIER_EQUIPAGES_DOMAINES.md` E3)
+- `crew.CrewService.get(MinecraftServer)` (`SavedData` `crews`) : `Optional<Crew> of(UUID player)`, `byId(UUID)`,
+  `byName(String)` (casse et accents ignorés), `Collection<Crew> all()`, `boolean can(UUID player, CrewRight)` ;
+  opérations (`found`, `invite`, `accept`, `leave`, `kick`, `promote`, `transfer`, `dissolve`, `deposit`, `withdraw`,
+  `ally`…) → `CrewResult` (clé de message, succès ou non). Toute vérification de droit est **dans le service**.
+- `crew.CrewIndex` : instantané lisible hors du fil serveur (tourelles, SecurityCraft) : `static @Nullable UUID
+  crewOf(UUID player)`, `static boolean sameCrew(UUID, UUID)`, `static boolean allied(UUID, UUID)` (joueurs).
+- `crew.CrewRank` : `RECRUIT` < `MEMBER` < `SECOND` < `CAPTAIN`. `crew.CrewRight` : `OPEN`, `BUILD`, `DEPOSIT`, `WITHDRAW`,
+  `INVITE`, `KICK`, `DOMAIN`, `MANAGE`. Le Capitaine a tous les droits, sans exception réglable.
+- `crew.CrewEvent` (bus Forge) : `crew()`, `kind()` (`FOUNDED`, `JOINED`, `LEFT`, `DISSOLVED`, `CHANGED`), `@Nullable player()` ;
+  posté **après** la mise à jour des données, dans le même appel.
+- `crew.CrewTeamResolver` est la source de `TeamResolvers.active()` si `crew.enabled` ; sinon FTB Teams, sinon par joueur.
+- Caisse : `EconomyService.openShared(UUID, String)`, `renameShared`, `closeShared`, `isShared(UUID)` ; un compte partagé
+  n'apparaît ni dans `top`, ni dans `findByName`, ni dans `knownNames`. `TxType` : `CREW`, `DOMAIN`, `RENT` ajoutés à la fin.
+- Chroniques : `ChroniclesService.foundTeam(UUID founder, UUID team)`, `joinTeam(UUID player, UUID team)`,
+  `leaveTeam(UUID player, UUID team)`, `dropTeam(UUID team)`.
+
+### 3.20 Domaines — plans M19 et M20 (E4 à E7)
+- `domain.DomainService.get(MinecraftServer)` (`SavedData` `domains`) : seul à modifier un Domaine ; `Optional<Domain>
+  at(ResourceKey<Level>, ChunkPos)`, `byId(UUID)`, `ofOwner(DomainOwner)`, `DomainOwner ownerFor(UUID player)`.
+- `domain.DomainIndex.at(ResourceKey<Level>, int chunkX, int chunkZ)` → `@Nullable Domain` : lecture directe, sûre hors du
+  fil serveur, coût indépendant du nombre de Domaines.
+- `domain.DomainAction` : `BUILD`, `INTERACT`, `CONTAINER`, `ENTITY`, `ITEM`. `domain.DomainRules` : règles pures (JUnit).
+- `protection.guard.TerrainGuard` : **point d'entrée unique** des écouteurs et des mixins, zones du serveur d'abord, Domaine
+  ensuite : `static boolean denies(Level, BlockPos, Actor, DomainAction)` ; `Actor.of(Entity)`, `Actor.machine(Level, BlockPos)`.
+  Ajouter un cas = appeler `TerrainGuard`, jamais relire les Domaines soi-même.
+- `essentials.rtp.ClaimCheck.current()` interroge les Domaines **et** FTB Chunks tant que celui-ci est présent.
+- Ponts : `compat.securitycraft`, `compat.taczturrets`, `compat.tacz`, `client.compat.xaero`, `compat.sophisticated`.
+
 ### 3.18 Autres contrats entre plans
 | Contrat | Propriétaire | Consommateurs |
 |---|---|---|
@@ -409,12 +438,16 @@ Client :
 | M15 | `2026-12-09-m15-gardiens-fusion-reliques.md` | §14 ter : Gardiens, Noyau de Fusion, reliques |
 | M16 | `2026-12-09-m16-espace.md` | §14 ter : Équipement spatial, fusée tier 5, système Skyzer, combinaison, lune, stations, météores |
 | M17 | `2026-12-09-m17-cite-figee.md` | §14 ter : Cité Figée, ponts, quartiers, boss final, tempête, Résonance, Contrats de la Cité |
+| M18 | `2026-12-26-m18-equipages.md` | Équipages (E3) |
+| M19 | `2026-12-26-m19-domaines-protection.md` | Domaines : acquérir et protéger (E4.1-E4.3, E5, E10) |
+| M20 | `2026-12-26-m20-domaines-vie.md` | Domaines : entretien, améliorations, Parcelles, Xaero (E4.4-E4.6, E6, E7.2) |
+| M21 | `2026-12-26-m21-retrait-ftb.md` | retrait de FTB du pack (E2.1, E12) |
 
 L'ordre d'exécution est libre (§19) sauf dépendances : chaque plan les liste dans son en-tête. **Ordre recommandé**
 (aucun plan n'y consomme un contrat d'un plan placé après lui ; une classe partagée a **un** propriétaire, jamais
 « le premier plan exécuté ») :
 
-M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17
+M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17 → M18 → M19 → M20 → M21
 
 Raisons des écarts à l'ordre numérique : M12bis tôt (propriétaire de `SkyzerGeoEntity`, `TickThrottle`, zones,
 classements, `.schem`) ; M7 avant M6 (M6 ouvre ses onglets par `BookTabs`) ; M15 avant M14 (M14 réutilise

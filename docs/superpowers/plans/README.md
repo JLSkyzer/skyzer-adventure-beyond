@@ -31,6 +31,12 @@ telles dans les plans, regardent vers l'avant).
 | 18 | M14 | `2026-12-09-m14-faune-montures.md` | §14 ter (faune, montures, compagnon, mini-boss) | 47 | M0a, M8, M9, M12bis, M13, M15 | 14 |
 | 19 | M16 | `2026-12-09-m16-espace.md` | §14 ter (Équipement spatial, fusée, système Skyzer, lune, météores) | 44, 50, 51, 53, 54 (+ part de 36-38, 40) | M0a, M0b, M3, M5, M9, M12bis, M13, M15 | 23 |
 | 20 | M17 | `2026-12-09-m17-cite-figee.md` | §14 ter (Cité Figée, boss final, tempête, Résonance) | 45, 48, 49, 52 (+ part de 36, 37, 47) | M0a, M0b, M1, M2, M3, M7, M8, M9, M12bis, M13, M15, M16 | 25 |
+| 21 | M18 | `2026-12-26-m18-equipages.md` | E3, E7.1, E8 | 59-63 | M0a, M0b, M2, M3, M7, M8 | 10 |
+| 22 | M19 | `2026-12-26-m19-domaines-protection.md` | E4.1-E4.3, E5, E10 | 64-66, 68, 71 | M12bis, M18 | 12 |
+| 23 | M20 | `2026-12-26-m20-domaines-vie.md` | E4.4-E4.6, E6, E7.2 | 67, 69, 70, 74 | M19 | 8 |
+| 24 | M21 | `2026-12-26-m21-retrait-ftb.md` | E2.1, E12 | 72, 73 | M20 | 4 |
+
+M18 à M21 : sections notées E, de `CAHIER_EQUIPAGES_DOMAINES.md`.
 
 Pourquoi pas l'ordre numérique : M12bis tôt (propriétaire de `SkyzerGeoEntity`, `TickThrottle`, zones, classements,
 `.schem`) ; M7 avant M6 (M6 inscrit ses onglets avec `BookTabs`) ; M15 avant M14 (M14 réutilise `GuardianFight`).

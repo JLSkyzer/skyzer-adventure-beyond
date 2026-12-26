@@ -1,11 +1,12 @@
 # Cahier des charges — Équipages et Domaines
 
-> **Statut : rédigé le 2026-12-26, en attente de validation par Killian.** Tant qu'il n'est pas validé, rien ne se
-> code et le cahier principal reste inchangé.
+> **Statut : validé par Killian le 2026-12-26.** Les recommandations d'E13 s'appliquent. Reporté dans le cahier
+> principal (§2.1, §3.1, §6.1, §9.6, §10.1, §14 ter, §14 quater, §18, §19) ; contrats en `docs/ARCHITECTURE.md` §3.19
+> et §3.20 ; plans M18 à M21 dans `docs/superpowers/plans/`.
 >
 > Complète `CAHIER_DES_CHARGES.md` (le « cahier principal », cité §N) ; les sections de ce document sont notées E1,
 > E2… Mêmes marques : **[décidé]** par Killian, **[proposé]** par la rédaction, **[à toi]** pour le développeur.
-> Sauf mention contraire, **tout ce document est [proposé]**. Les questions à trancher sont en E13.
+> Le document entier est **[décidé]** depuis sa validation ; les montants restent des exemples réglables.
 
 ---
 
@@ -436,9 +437,9 @@ que les deux ne se contredisent pas.
 
 ---
 
-## E13. À trancher par Killian
+## E13. Questions tranchées
 
-La recommandation s'applique si rien n'est dit après validation du document.
+Validation du 2026-12-26 sans remarque : les recommandations s'appliquent.
 
 | # | Question | Recommandation |
 |---|---|---|

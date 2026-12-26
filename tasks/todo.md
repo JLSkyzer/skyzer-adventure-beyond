@@ -430,8 +430,13 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 
 ## Équipages et Domaines (remplacer FTB Teams et FTB Chunks) — 2026-12-26
 - [x] Inventaire FTB du pack et cahier `CAHIER_EQUIPAGES_DOMAINES.md`.
-- [ ] **Validation par Killian** (6 questions en E13). Rien ne se code avant.
-- [ ] Ensuite : reporter dans le cahier principal, contrats, plans M18 à M21.
+- [x] **Validé par Killian le 2026-12-26** (« je valide le cahier des charges tu peux le faire ») : recommandations d'E13 retenues.
+- [x] Reporté dans le cahier principal, contrats (ARCHITECTURE §3.19 et §3.20), plans M18 à M21.
+- [ ] M18 Équipages.
+- [ ] M19 Domaines : protéger.
+- [ ] M20 Domaines : vivre.
+- [ ] M21 Retrait de FTB (essai sur la copie ; pack réel seulement avec l'accord de Killian).
+- Essais sur le PC fixe, autorisés par Killian le 26/12.
 
 ## Wiki en retard (constaté le 2026-12-26)
 - En ligne : https://jlskyzer.github.io/skyzer-adventure-beyond/

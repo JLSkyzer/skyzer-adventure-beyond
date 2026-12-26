@@ -18,7 +18,7 @@ public final class CurrencyRecipeGuard {
         var access = server.registryAccess();
         for (var r : server.getRecipeManager().getRecipes()) {
             if (r.getResultItem(access).getItem() instanceof CurrencyItem) {
-                SkyzerBeyond.LOGGER.error("Recette qui produit un Éclat : {} ({})", r.getId(), r.getType());
+                SkyzerBeyond.LOGGER.error("Recipe producing a Shard: {} ({})", r.getId(), r.getType());
                 bad++;
             }
         }

@@ -40,7 +40,7 @@ public final class SkyzerLoadingOverlay extends LoadingOverlay {
                                                        Consumer<Optional<Throwable>> onFinish, Object window) {
         return () -> {
             if (!EarlyBridge.isPresent()) {
-                throw new IllegalStateException("pas de scène à reprendre");
+                throw new IllegalStateException("no scene to take over");
             }
             return new SkyzerLoadingOverlay(mc.get(), reload.get(), onFinish);
         };
@@ -56,7 +56,7 @@ public final class SkyzerLoadingOverlay extends LoadingOverlay {
             minecraft.getMainRenderTarget().bindWrite(true);
             if (!EarlyBridge.render(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(),
                     progress, Math.max(0, uiAlpha))) {
-                throw new IllegalStateException("scène perdue");
+                throw new IllegalStateException("scene lost");
             }
             RenderSystem.defaultBlendFunc();
         } catch (Throwable t) {
@@ -89,12 +89,12 @@ public final class SkyzerLoadingOverlay extends LoadingOverlay {
     }
 
     private void fallBack(Throwable cause) {
-        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] overlay de chargement abandonné, overlay vanilla", cause);
+        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] loading overlay dropped, vanilla overlay", cause);
         try {
             // la scène ne servira plus : ses textures sont rendues
             EarlyBridge.release();
         } catch (RuntimeException | LinkageError e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] scène de chargement mal libérée", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] loading scene not released cleanly", e);
         }
         // le rappel de fin ne doit jamais partir deux fois
         minecraft.setOverlay(fadeStart >= 0 ? null : new LoadingOverlay(minecraft, reload, onFinish, false));

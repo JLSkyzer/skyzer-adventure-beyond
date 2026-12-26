@@ -83,7 +83,7 @@ public final class ContractsCommands {
             AtomicFiles.write(file, String.join("\n", lines) + "\n");
             return file;
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[Contrats] rapport impossible à écrire : {}", file, e);
+            SkyzerBeyond.LOGGER.error("[Contracts] could not write the report: {}", file, e);
             return null;
         }
     }

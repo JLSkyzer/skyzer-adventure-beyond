@@ -7,13 +7,13 @@ public record Credentials(byte[] salt, int iterations, byte[] storedKey, byte[] 
 
     public Credentials {
         if (salt == null || salt.length != ScramMath.SALT_BYTES) {
-            throw new IllegalArgumentException("sel de taille invalide");
+            throw new IllegalArgumentException("invalid salt size");
         }
         if (iterations < ScramMath.MIN_ITERATIONS) {
-            throw new IllegalArgumentException("itérations insuffisantes : " + iterations);
+            throw new IllegalArgumentException("not enough iterations: " + iterations);
         }
         if (storedKey == null || storedKey.length != ScramMath.KEY_BYTES || serverKey == null || serverKey.length != ScramMath.KEY_BYTES) {
-            throw new IllegalArgumentException("clé de taille invalide");
+            throw new IllegalArgumentException("invalid key size");
         }
         salt = salt.clone();
         storedKey = storedKey.clone();

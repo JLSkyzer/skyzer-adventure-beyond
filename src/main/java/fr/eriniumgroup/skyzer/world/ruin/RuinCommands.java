@@ -36,8 +36,8 @@ public final class RuinCommands {
         d.register(SkzRoot.literal().then(Commands.literal("ruins").requires(Perms.command("skz.ruins", false))
                 .then(Commands.literal("info").executes(c -> info(c.getSource())))
                 .then(Commands.literal("reset").executes(c -> reset(c.getSource())))
-                .then(Commands.literal("overlap").then(Commands.argument("rayon", IntegerArgumentType.integer(1, 64))
-                        .executes(c -> overlap(c.getSource(), IntegerArgumentType.getInteger(c, "rayon")))))));
+                .then(Commands.literal("overlap").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
+                        .executes(c -> overlap(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))));
     }
 
     private static int info(CommandSourceStack src) {

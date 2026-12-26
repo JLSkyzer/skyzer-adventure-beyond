@@ -212,14 +212,14 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 - À la première connexion : écran GUI **« Sceau »** à la DA du pack, choix du mot de passe + confirmation.
   Ensuite : saisie du mot de passe. Champ masqué. Pas de commandes `/login` `/register` en chat.
 - **Session** : pas de mot de passe si même IP **et** reconnexion dans les 12 h (configurable).
-- **Mot de passe oublié** : reset par le staff (`/sceau reset <joueur>`) ; le joueur en rechoisit un au
+- **Mot de passe oublié** : reset par le staff (`/seal reset <joueur>`) ; le joueur en rechoisit un au
   prochain login.
 - **Comptes par IP** : 3 au maximum par défaut, 0 = illimité, contournable par permission staff.
 - **Pseudo verrouillé** [proposé, indispensable en offline] : un pseudo enregistré ne peut pas être pris avec
   une autre casse (`steve` refusé si `Steve` existe) ; pseudos invalides refusés (`[A-Za-z0-9_]{3,16}`).
 - Anti-force brute [proposé] : 5 essais puis déconnexion ; verrou IP progressif (1 min, 5 min, 30 min) ;
   délai maximum pour se connecter (config, 60 s) puis déconnexion.
-- Changer son mot de passe : depuis le menu du jeu (bouton dans l'écran Échap ou `/sceau password`, qui ouvre le GUI).
+- Changer son mot de passe : depuis le menu du jeu (bouton dans l'écran Échap ou `/seal password`, qui ouvre le GUI).
 
 ### 4.2 Tant que le joueur n'est pas authentifié
 Rien ne doit être possible : ni bouger, ni voir son inventaire, ni être vu, ni subir de dégâts, ni
@@ -248,7 +248,7 @@ pas être exposées à un usurpateur.
 - Fichier des comptes dans le monde (`<monde>/skyzer_beyond/sceau/accounts.json` ou `SavedData`), écriture atomique.
 
 ### 4.5 Permissions
-`skyzer_beyond.sceau.bypass_ip_limit`, `skyzer_beyond.command.sceau.reset`, `skyzer_beyond.command.sceau.unregister`, `skyzer_beyond.command.sceau.info`.
+`skyzer_beyond.sceau.bypass_ip_limit`, `skyzer_beyond.command.seal.reset`, `skyzer_beyond.command.seal.unregister`, `skyzer_beyond.command.seal.info`.
 
 ---
 
@@ -453,7 +453,7 @@ Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`)
   dans le stockage lié.
 - Les acheteurs achètent **sur place** en cliquant l'Étal [décidé] ; l'argent va au propriétaire même
   hors ligne ; ses ventes sont notifiées à la connexion et via le Relais postal.
-- **Annuaire global** [décidé] : `/etals` (et onglet dans le livre) — recherche par objet, prix, propriétaire,
+- **Annuaire global** [décidé] : `/stalls` (et onglet dans le livre) — recherche par objet, prix, propriétaire,
   coordonnées et dimension. Pas d'achat à distance.
 - Variante d'achat [proposé, si simple] : l'Étal peut aussi **racheter** (le propriétaire paie, les objets vont
   dans son stockage). Sinon les ordres d'achat (§9.3) couvrent ce besoin.
@@ -464,7 +464,7 @@ Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`)
 
 ### 9.3 Ordres d'achat [décidé]
 - « J'achète N × objet à P ⟡ l'unité » : la somme totale est **bloquée** à la création.
-- N'importe quel joueur honore l'ordre en tout ou en partie depuis le GUI des ordres (livre, Borne, `/ordres`) ;
+- N'importe quel joueur honore l'ordre en tout ou en partie depuis le GUI des ordres (livre, Borne, `/orders`) ;
   il est payé immédiatement, les objets partent au Relais postal de l'acheteur.
 - Annulation : la somme restante revient à l'acheteur. Expiration configurable (défaut 7 jours).
 - Aucune taxe [décidé].
@@ -620,6 +620,32 @@ Reprendre la **technique** de OneForAllSurvival (§0.3), pas son code tel quel n
 
 ### 13.4 Police
 Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarquer.
+
+### 13.5 Menu Échap [décidé le 2026-12-26]
+- Refait de zéro en page MCEF (`html/pause/`) : c'est l'entrée principale du mod. À gauche, tous les boutons de Minecraft ;
+  à droite, les onglets du livre, allumés quand quelque chose attend le joueur ; en bas, les boutons que les autres mods
+  ajoutent à ce menu, dessinés par le jeu.
+- Un bouton de la page presse le vrai bouton d'origine : ce que les autres mods lui font reste valable.
+- Le **wiki** s'y ouvre en jeu, sans navigateur ni réseau (`html/wiki/`) : mêmes textes, mêmes images et même moteur que le site,
+  embarqués à la compilation depuis `wiki/`. Échap ferme la recherche, puis ramène au menu.
+- Toutes les pages du livre ont le même cadre (`.kit-book`) : les onglets ne bougent pas quand on en change. Le Courrier garde le
+  sien, il contient de vrais emplacements d'inventaire.
+- Panne de la page : menu de Minecraft pour la session. Réglage `pauseEnabled` de la configuration client.
+
+### 13.6 Menus de Minecraft [décidé le 2026-12-26]
+- Options, touches, packs, langue, sons, mondes, serveurs, mods, messages… : tous habillés aux couleurs du mod. L'écran vidéo
+  reste à Embeddium.
+- [proposé] Habillage natif, pas des pages MCEF : les réglages et les ajouts des autres mods (Controlling, chat vocal…) restent
+  ceux d'origine, seul le dessin change (`client/screens/skin/MenuSkin`). Fond : la scène du chargement, assombrie
+  (`tools/fond-menus.py`) ; en jeu, le monde reste visible derrière. Inventaires, livres et panneaux ne changent pas.
+
+### 13.7 Liste des joueurs [décidé le 2026-12-26]
+- Touche Tab, **en solo aussi** : nom du monde ou du serveur, un joueur par ligne, son propre solde et ses Contrats en bas.
+  Natif (HUD). L'ordre, les noms, l'en-tête et le pied envoyés par le serveur restent les siens.
+
+### 13.8 Langue [décidé le 2026-12-26]
+- Commandes, permissions, journaux et commentaires de configuration en **anglais**, neutres ; tout texte vu en jeu passe par une
+  clé, en anglais et en français.
 
 ---
 

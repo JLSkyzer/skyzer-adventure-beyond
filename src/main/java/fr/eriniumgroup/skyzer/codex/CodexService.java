@@ -118,7 +118,7 @@ public final class CodexService {
         for (Reward r : rewards) {
             if (!r.available(server)) {
                 if (PENDING.add(p.getUUID() + "/" + collection)) {
-                    SkyzerBeyond.LOGGER.error("[Codex] {} : récompense « {} » indisponible, {} la recevra plus tard",
+                    SkyzerBeyond.LOGGER.error("[Codex] {}: reward '{}' unavailable, {} will receive it later",
                             collection, r.type(), p.getGameProfile().getName());
                     p.sendSystemMessage(Texts.tr("codex.reward.pending"));
                 }

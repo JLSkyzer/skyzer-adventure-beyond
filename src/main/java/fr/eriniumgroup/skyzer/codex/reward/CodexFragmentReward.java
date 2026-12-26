@@ -28,7 +28,7 @@ public record CodexFragmentReward(String collection, Optional<Integer> index) im
             Codec.INT.optionalFieldOf("index").forGetter(CodexFragmentReward::index))
             .apply(i, CodexFragmentReward::new))
             .flatXmap(r -> r.index().isEmpty() || (r.index().get() >= 0 && r.index().get() < CodexCollection.MAX_FRAGMENTS)
-                    ? DataResult.success(r) : DataResult.error(() -> "index de fragment hors de 0..63"),
+                    ? DataResult.success(r) : DataResult.error(() -> "fragment index outside 0..63"),
                     DataResult::success).codec();
 
     @Override
@@ -39,17 +39,17 @@ public record CodexFragmentReward(String collection, Optional<Integer> index) im
     @Override
     public void apply(ServerPlayer player, RewardContext ctx) {
         if (!CodexConfig.enabled()) {
-            SkyzerBeyond.LOGGER.warn("[Codex] désactivé : fragment non donné ({})", ctx.ref());
+            SkyzerBeyond.LOGGER.warn("[Codex] disabled: fragment not given ({})", ctx.ref());
             return;
         }
         CodexCollection c = CodexCollections.get(collection).orElse(null);
         if (c == null) {
-            SkyzerBeyond.LOGGER.warn("[Codex] récompense : collection inconnue {}", collection);
+            SkyzerBeyond.LOGGER.warn("[Codex] reward: unknown collection {}", collection);
             return;
         }
         int n = index.orElseGet(() -> CodexService.get(player.server).pickIndex(player.getUUID(), c, player.getRandom()));
         if (n >= c.fragments().size()) {
-            SkyzerBeyond.LOGGER.warn("[Codex] récompense : fragment {} absent de {}", n, collection);
+            SkyzerBeyond.LOGGER.warn("[Codex] reward: fragment {} missing from {}", n, collection);
             return;
         }
         ctx.giveItem(CodexItems.fragment(collection, n));

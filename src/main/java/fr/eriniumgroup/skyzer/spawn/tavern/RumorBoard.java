@@ -52,7 +52,7 @@ public final class RumorBoard extends SavedData {
             try {
                 all.addAll(s.rumors(level, boardPos, random));
             } catch (RuntimeException e) {
-                fr.eriniumgroup.skyzer.SkyzerBeyond.LOGGER.error("[skyzer_beyond] source de rumeurs {} en échec", s.id(), e);
+                fr.eriniumgroup.skyzer.SkyzerBeyond.LOGGER.error("[skyzer_beyond] rumour source {} failed", s.id(), e);
             }
         }
         java.util.Collections.shuffle(all, new java.util.Random(random.nextLong()));

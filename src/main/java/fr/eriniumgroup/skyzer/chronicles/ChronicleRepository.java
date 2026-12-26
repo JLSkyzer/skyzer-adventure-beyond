@@ -103,9 +103,9 @@ public final class ChronicleRepository {
         for (Path f : files(root.resolve("reward_tables"), errors)) {
             read(f, RewardTable.CODEC, errors).ifPresent(t -> {
                 if (!(t.id() + ".json").equals(f.getFileName().toString())) {
-                    refuse(f, "l'identifiant ne correspond pas au nom du fichier : " + t.id(), errors);
+                    refuse(f, "the id does not match the file name: " + t.id(), errors);
                 } else if (nested(t)) {
-                    refuse(f, "une table de récompenses ne peut pas en tirer une autre", errors);
+                    refuse(f, "a reward table cannot draw from another one", errors);
                 } else {
                     tables.put(t.id(), t);
                 }
@@ -114,7 +114,7 @@ public final class ChronicleRepository {
         for (Path dir : directories(root.resolve("chapters"), errors)) {
             Path chapterFile = dir.resolve("chapter.json");
             if (!Files.isRegularFile(chapterFile)) {
-                warnings.add(relative(dir) + " : pas de chapter.json, dossier ignoré");
+                warnings.add(relative(dir) + ": no chapter.json, folder ignored");
                 continue;
             }
             Optional<Chapter> chapter = read(chapterFile, Chapter.CODEC, errors);
@@ -123,16 +123,16 @@ public final class ChronicleRepository {
             }
             Chapter c = chapter.get();
             if (!c.id().equals(dir.getFileName().toString())) {
-                refuse(chapterFile, "l'identifiant ne correspond pas au nom du dossier : " + c.id(), errors);
+                refuse(chapterFile, "the id does not match the folder name: " + c.id(), errors);
                 continue;
             }
             chapters.put(c.id(), c);
             for (Path f : files(dir.resolve("quests"), errors)) {
                 read(f, Quest.CODEC, errors).ifPresent(q -> {
                     if (!(q.id() + ".json").equals(f.getFileName().toString())) {
-                        refuse(f, "l'identifiant ne correspond pas au nom du fichier : " + q.id(), errors);
+                        refuse(f, "the id does not match the file name: " + q.id(), errors);
                     } else if (quests.containsKey(q.id())) {
-                        refuse(f, "identifiant de quête déjà pris : " + q.id(), errors);
+                        refuse(f, "quest id already taken: " + q.id(), errors);
                     } else {
                         quests.put(q.id(), q);
                         chapterOf.put(q.id(), c.id());
@@ -142,26 +142,26 @@ public final class ChronicleRepository {
         }
 
         chapters.values().stream().filter(c -> !groups.containsKey(c.group()))
-                .forEach(c -> warnings.add("chapitre " + c.id() + " : groupe inconnu " + c.group()));
+                .forEach(c -> warnings.add("chapter " + c.id() + ": unknown group " + c.group()));
         Map<String, List<String>> edges = new LinkedHashMap<>();
         for (Quest q : quests.values()) {
             if (q.repeatable() && q.repeatCooldownSeconds() < Quest.MIN_REPEAT_COOLDOWN) {
-                warnings.add("quête " + q.id() + " : délai de répétition relevé à " + Quest.MIN_REPEAT_COOLDOWN + " s");
+                warnings.add("quest " + q.id() + ": repeat delay raised to " + Quest.MIN_REPEAT_COOLDOWN + " s");
             }
             edges.put(q.id(), q.dependencies().quests());
             for (String d : q.dependencies().quests()) {
                 if (!quests.containsKey(d)) {
-                    warnings.add("quête " + q.id() + " : dépendance inconnue " + d + " (ignorée)");
+                    warnings.add("quest " + q.id() + ": unknown dependency " + d + " (ignored)");
                 }
             }
             q.rewards().stream().filter(r -> r instanceof RewardTableReward t && !tables.containsKey(t.table()))
-                    .forEach(r -> warnings.add("quête " + q.id() + " : table de récompenses inconnue "
+                    .forEach(r -> warnings.add("quest " + q.id() + ": unknown reward table "
                             + ((RewardTableReward) r).table()));
         }
-        DependencyGraph.cycles(edges).forEach(c -> warnings.add("cycle de dépendances : " + String.join(", ", c)));
+        DependencyGraph.cycles(edges).forEach(c -> warnings.add("dependency cycle: " + String.join(", ", c)));
 
         apply(new ChronicleDefinitions(groups, chapters, quests, chapterOf, tables));
-        warnings.forEach(w -> SkyzerBeyond.LOGGER.warn("[Chroniques] {}", w));
+        warnings.forEach(w -> SkyzerBeyond.LOGGER.warn("[Chronicles] {}", w));
         return new LoadReport(groups.size(), chapters.size(), quests.size(), tables.size(), errors, warnings);
     }
 
@@ -201,8 +201,8 @@ public final class ChronicleRepository {
 
     private void refuse(Path file, String cause, List<String> errors) {
         broken.add(relative(file));
-        errors.add(relative(file) + " : " + cause);
-        SkyzerBeyond.LOGGER.error("[Chroniques] {} : {}", file, cause);
+        errors.add(relative(file) + ": " + cause);
+        SkyzerBeyond.LOGGER.error("[Chronicles] {}: {}", file, cause);
     }
 
     private String relative(Path p) {
@@ -224,7 +224,7 @@ public final class ChronicleRepository {
         try (Stream<Path> s = Files.list(dir)) {
             return s.sorted().toList();
         } catch (IOException e) {
-            errors.add(relative(dir) + " : " + e.getMessage());
+            errors.add(relative(dir) + ": " + e.getMessage());
             return List.of();
         }
     }
@@ -233,7 +233,7 @@ public final class ChronicleRepository {
 
     public void saveQuest(String chapterId, Quest q) {
         if (!definitions.chapters().containsKey(chapterId)) {
-            throw new IllegalStateException("chapitre inconnu ou illisible : " + chapterId);
+            throw new IllegalStateException("unknown or unreadable chapter: " + chapterId);
         }
         write("chapters/" + checked(chapterId) + "/quests/" + checked(q.id()) + ".json", Quest.CODEC, q);
     }
@@ -253,7 +253,7 @@ public final class ChronicleRepository {
     public void deleteQuest(String questId) {
         String chapter = definitions.chapterOfQuest().get(questId);
         if (chapter == null) {
-            throw new IllegalStateException("quête inconnue : " + questId);
+            throw new IllegalStateException("unknown quest: " + questId);
         }
         trash("chapters/" + checked(chapter) + "/quests/" + checked(questId) + ".json", questId, ".json");
     }
@@ -261,7 +261,7 @@ public final class ChronicleRepository {
     public void deleteChapter(String chapterId) {
         String dir = "chapters/" + checked(chapterId);
         if (broken.stream().anyMatch(b -> b.startsWith(dir + "/"))) {
-            throw new IllegalStateException("chapitre contenant un fichier illisible : " + chapterId);
+            throw new IllegalStateException("chapter contains an unreadable file: " + chapterId);
         }
         trash(dir, chapterId, "");
     }
@@ -272,14 +272,14 @@ public final class ChronicleRepository {
 
     private static String checked(String id) {
         if (!ChronicleIds.valid(id)) {
-            throw new IllegalArgumentException("identifiant invalide : " + id);
+            throw new IllegalArgumentException("invalid id: " + id);
         }
         return id;
     }
 
     private <T> void write(String relative, Codec<T> codec, T value) {
         if (broken.contains(relative)) {
-            throw new IllegalStateException("fichier illisible, à réparer avant toute écriture : " + relative);
+            throw new IllegalStateException("unreadable file, repair it before writing: " + relative);
         }
         try {
             JsonFiles.write(root.resolve(relative), codec, value);
@@ -290,7 +290,7 @@ public final class ChronicleRepository {
 
     private void trash(String relative, String id, String suffix) {
         if (broken.contains(relative)) {
-            throw new IllegalStateException("fichier illisible : " + relative);
+            throw new IllegalStateException("unreadable file: " + relative);
         }
         Path source = root.resolve(relative);
         if (!Files.exists(source)) {
@@ -314,7 +314,7 @@ public final class ChronicleRepository {
                     new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().map(String::strip).forEach(examples::add);
                 }
             } catch (IOException e) {
-                SkyzerBeyond.LOGGER.warn("[Chroniques] liste des exemples illisible", e);
+                SkyzerBeyond.LOGGER.warn("[Chronicles] could not read the list of examples", e);
             }
         }
         return examples.contains("chronicles/" + relativePath);

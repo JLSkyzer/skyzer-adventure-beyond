@@ -35,7 +35,7 @@ public final class RewardPools {
                 var parsed = Reward.CODEC.parse(JsonOps.INSTANCE, r);
                 var error = parsed.error();
                 if (error.isPresent()) {
-                    throw new IllegalArgumentException("rewards : " + error.get().message());
+                    throw new IllegalArgumentException("rewards: " + error.get().message());
                 }
                 rewards.add(parsed.result().orElseThrow());
             }

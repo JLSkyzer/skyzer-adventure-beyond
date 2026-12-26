@@ -2,7 +2,7 @@ package fr.eriniumgroup.skyzer.client.exchange;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import fr.eriniumgroup.skyzer.client.web.WebScreen;
+import fr.eriniumgroup.skyzer.client.web.PageWebScreen;
 import fr.eriniumgroup.skyzer.exchange.directory.DirectorySearch;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -17,7 +17,7 @@ import java.util.Map;
  * Pages {@code etals} et {@code orders} : le serveur ignore la langue du joueur, le client joint donc à la recherche les
  * objets dont le nom affiché contient le texte. Ce n'est qu'un filtre, le serveur reste maître des résultats.
  */
-public final class ItemSearchScreen extends WebScreen {
+public final class ItemSearchScreen extends PageWebScreen {
 
     private static final int MAX_IDS = 128;
     private static final Map<String, String> NAMES = new LinkedHashMap<>();

@@ -60,6 +60,10 @@ body { width: 100vw; height: 100vh; position: relative; }
 
 .kit-page { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column;
   width: min(560px, 90vw); max-height: 84vh; padding: 28px 32px 30px; overflow: hidden; }
+/* Le livre : un seul cadre pour toutes ses pages, les onglets ne bougent pas quand on en change. */
+#root.kit-book { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; max-height: none; transform: none; box-sizing: border-box;
+  display: flex; flex-direction: column; padding: 10px 14px; overflow: visible; }
+#root.kit-book > #tabs { flex: none; }
 .kit-page .kit-title { font-size: 18px; letter-spacing: .24em; margin: 0 0 22px; padding-bottom: 14px; }
 .kit-page .scroll { overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 4px; }
 .kit-page .stack { display: flex; flex-direction: column; gap: 14px; }

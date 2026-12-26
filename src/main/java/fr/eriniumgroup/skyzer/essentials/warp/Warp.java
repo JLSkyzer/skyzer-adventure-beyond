@@ -18,7 +18,7 @@ public record Warp(String name, TeleportTarget target, ItemStack icon, Optional<
     private static final Pattern IMAGE = Pattern.compile("[a-z0-9_]{1,40}[.]png");
 
     private static final Codec<String> IMAGE_CODEC = Codec.STRING.flatXmap(
-            s -> IMAGE.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "image invalide : " + s),
+            s -> IMAGE.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "invalid image: " + s),
             s -> DataResult.success(s));
 
     public static final Codec<Warp> CODEC = RecordCodecBuilder.create(i -> i.group(

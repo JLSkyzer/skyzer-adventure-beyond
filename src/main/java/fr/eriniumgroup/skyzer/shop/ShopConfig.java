@@ -12,10 +12,10 @@ public final class ShopConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("shop");
-        ENABLED = b.comment("Active le Comptoir skyzéen.").define("enabled", true);
-        PAGE_SIZE = b.comment("Articles par page dans la liste du Comptoir.").defineInRange("pageSize", 12, 4, 48);
-        MAX_CART_LINES = b.comment("Lignes maximales d'un panier.").defineInRange("maxCartLines", 32, 1, 256);
-        ORDERS_HISTORY = b.comment("Commandes gardées par joueur dans l'historique.").defineInRange("ordersHistory", 50, 10, 500);
+        ENABLED = b.comment("Enables the Skyzer Counter.").define("enabled", true);
+        PAGE_SIZE = b.comment("Articles per page in the Counter's list.").defineInRange("pageSize", 12, 4, 48);
+        MAX_CART_LINES = b.comment("Maximum lines in a cart.").defineInRange("maxCartLines", 32, 1, 256);
+        ORDERS_HISTORY = b.comment("Orders kept per player in the history.").defineInRange("ordersHistory", 50, 10, 500);
         b.pop();
     }
 

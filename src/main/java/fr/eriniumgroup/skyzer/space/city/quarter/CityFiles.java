@@ -50,14 +50,14 @@ public final class CityFiles {
             try {
                 resonance = list(JsonParser.parseString(quarters).getAsJsonObject(), "resonance");
             } catch (RuntimeException e) {
-                SkyzerBeyond.LOGGER.error("[Cité] bonus de Résonance illisible : {}", e.toString());
+                SkyzerBeyond.LOGGER.error("[City] unreadable Resonance bonus: {}", e.toString());
             }
         }
         String json = read(dir.resolve("riddles.json"));
         if (json != null) {
             List<String> errors = new ArrayList<>();
             riddles = RiddleBook.parse(json, errors);
-            errors.forEach(e -> SkyzerBeyond.LOGGER.error("[Cité] {}", e));
+            errors.forEach(e -> SkyzerBeyond.LOGGER.error("[City] {}", e));
         }
     }
 
@@ -72,7 +72,7 @@ public final class CityFiles {
                 }
             }
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Cité] quarters.json illisible : {}", e.toString());
+            SkyzerBeyond.LOGGER.error("[City] unreadable quarters.json: {}", e.toString());
         }
         return out;
     }
@@ -82,7 +82,7 @@ public final class CityFiles {
             return List.of();
         }
         return Reward.CODEC.listOf().parse(JsonOps.INSTANCE, o.get(key))
-                .resultOrPartial(err -> SkyzerBeyond.LOGGER.error("[Cité] récompense illisible : {}", err)).orElse(List.of());
+                .resultOrPartial(err -> SkyzerBeyond.LOGGER.error("[City] unreadable reward: {}", err)).orElse(List.of());
     }
 
     private static String read(Path file) {
@@ -90,7 +90,7 @@ public final class CityFiles {
             return Files.isRegularFile(file) && Files.size(file) < 1_000_000
                     ? Files.readString(file, StandardCharsets.UTF_8) : null;
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[Cité] {} illisible", file, e);
+            SkyzerBeyond.LOGGER.error("[City] could not read {}", file, e);
             return null;
         }
     }

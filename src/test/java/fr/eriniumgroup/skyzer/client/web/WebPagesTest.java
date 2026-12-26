@@ -2,7 +2,12 @@ package fr.eriniumgroup.skyzer.client.web;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,6 +47,21 @@ class WebPagesTest {
                 WebPages.route(B + "icon/create/cogwheel?nbt=0123456789abcdef").orElseThrow());
         assertEquals(new WebPages.Icon("minecraft", "diamond_sword", null),
                 WebPages.route(B + "icon/minecraft/diamond_sword").orElseThrow());
+    }
+
+    /** Le wiki est embarqué tel quel : une image dont le nom n'est pas servi en jeu y manquerait sans bruit. */
+    @Test
+    void imagesDuWikiServiesEnJeu() throws IOException {
+        for (String lang : new String[]{"fr", "en"}) {
+            Matcher m = Pattern.compile("\"(media/[^\"]+)\"").matcher(Files.readString(Path.of("wiki/data/" + lang + ".json")));
+            int n = 0;
+            while (m.find()) {
+                n++;
+                assertTrue(WebPages.isAllowed(B + "wiki/" + m.group(1)), m.group(1));
+                assertTrue(Files.isRegularFile(Path.of("wiki", m.group(1))), m.group(1));
+            }
+            assertTrue(n > 20, lang);
+        }
     }
 
     @Test

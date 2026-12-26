@@ -49,7 +49,7 @@ public final class TitleEvents {
 
     static void fail(String reason) {
         failed = true;
-        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] accueil indisponible, écran titre de Minecraft : {}", reason);
+        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] title page unavailable, Minecraft's title screen: {}", reason);
         EarlyBridge.release();
     }
 }

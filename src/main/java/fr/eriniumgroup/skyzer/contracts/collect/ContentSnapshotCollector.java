@@ -105,7 +105,7 @@ public final class ContentSnapshotCollector {
             }
         }
         if (failures > 0) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] {} recette(s) illisible(s), ignorée(s)", failures);
+            SkyzerBeyond.LOGGER.warn("[Contracts] {} unreadable recipe(s), ignored", failures);
         }
         return out;
     }
@@ -226,7 +226,7 @@ public final class ContentSnapshotCollector {
             out.add(new LootSource(table.toString(), kind, owner, items, tags, tables));
         }
         if (failures > 0) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] {} table(s) de loot illisible(s), ignorée(s)", failures);
+            SkyzerBeyond.LOGGER.warn("[Contracts] {} unreadable loot table(s), ignored", failures);
         }
         return out;
     }
@@ -282,7 +282,7 @@ public final class ContentSnapshotCollector {
                     new WorldInfo.DimensionInfo(dimBiomes, sets, scanner.scan(level)));
         }
         if (scanner.failures() > 0) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] {} élément(s) de génération illisible(s)", scanner.failures());
+            SkyzerBeyond.LOGGER.warn("[Contracts] {} unreadable worldgen element(s)", scanner.failures());
         }
 
         Map<String, Set<String>> biomeSpawns = new LinkedHashMap<>();

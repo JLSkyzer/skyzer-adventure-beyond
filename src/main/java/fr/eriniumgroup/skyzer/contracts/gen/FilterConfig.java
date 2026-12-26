@@ -39,14 +39,14 @@ public record FilterConfig(Set<String> blacklistItems, Set<String> blacklistBloc
             try {
                 regex.add(Pattern.compile(r));
             } catch (PatternSyntaxException e) {
-                throw new IllegalArgumentException("blacklist_regex : expression invalide " + r);
+                throw new IllegalArgumentException("blacklist_regex: invalid expression " + r);
             }
         }
         Map<SkyzerOrder, Set<String>> orders = new EnumMap<>(SkyzerOrder.class);
         if (o.has("order_mods")) {
             for (var e : JsonRead.object(o.get("order_mods"), "order_mods").entrySet()) {
                 SkyzerOrder order = SkyzerOrder.byId(e.getKey())
-                        .orElseThrow(() -> new IllegalArgumentException("order_mods : Ordre inconnu " + e.getKey()));
+                        .orElseThrow(() -> new IllegalArgumentException("order_mods: unknown Order " + e.getKey()));
                 orders.put(order, new LinkedHashSet<>(JsonRead.strings(e.getValue(), "order_mods")));
             }
         }

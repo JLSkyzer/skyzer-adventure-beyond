@@ -437,7 +437,7 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] M20 Domaines : vivre (code, essais, balayage, vus en jeu ; Parcelles et annuaire compris).
 - [x] M21 Retrait de FTB : essayé sur la copie, serveur et client (`docs/verifications/m21-pack-sans-ftb.md`).
 - [x] Armes, outils, machines et créatures du pack essayés sur la copie (`docs/verifications/m19-banc.md`) : 19 cas, 150 ponts, balayage complet.
-- [ ] Retirer FTB du pack réel : le geste est prêt (`docs/PACK_RETRAIT_FTB.md`), il attend l'accord de Killian.
+- [x] FTB retiré du pack réel par Killian le 26/12, jar du mod mis à jour.
 - Essais sur le PC fixe, autorisés par Killian le 26/12.
 
 ## Wiki en retard (constaté le 2026-12-26)
@@ -448,3 +448,10 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
   Règles d'écriture : `wiki/README.md`.
 - [ ] Refilmer un jour les écrans encore montrés en anglais (Borne, Comptoir, Chroniques, Contrats, échange, Étal) et la
   Vigie avec son modèle définitif.
+
+## Retours de Killian en jeu — 2026-12-26
+- [x] Écran de chargement du mod dès l'ouverture de la fenêtre (jar `skyzer_beyond-earlywindow` + `fml.toml`).
+- [x] Menu Échap refait, tous les menus de Minecraft habillés, liste des joueurs (solo compris) : cahier §13.5 à §13.7.
+- [x] Commandes en anglais (`/crew`, `/domain`, `/stalls`, `/orders`, `/seal`), journaux et configuration en anglais.
+- [x] Spawn : plaques, statues et maisons corrigées ; `structures/spawn/outils/verif.py` compte les défauts (0).
+- [ ] Killian : `/skz spawn regenerate` dans son monde pour voir le spawn corrigé.

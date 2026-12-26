@@ -39,7 +39,7 @@ public final class SanctionCommands {
     private SanctionCommands() {}
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> player() {
-        return Commands.argument("joueur", StringArgumentType.word()).suggests((c, b) ->
+        return Commands.argument("player", StringArgumentType.word()).suggests((c, b) ->
                 SharedSuggestionProvider.suggest(PlayerRecords.get(c.getSource().getServer()).all().stream().map(r -> r.name()), b));
     }
 
@@ -48,19 +48,19 @@ public final class SanctionCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(staff("mute").then(player().executes(c -> mute(c, "", "")).then(Commands.argument("reste", StringArgumentType.greedyString())
-                .executes(c -> mute(c, "", StringArgumentType.getString(c, "reste"))))));
+        d.register(staff("mute").then(player().executes(c -> mute(c, "", "")).then(Commands.argument("text", StringArgumentType.greedyString())
+                .executes(c -> mute(c, "", StringArgumentType.getString(c, "text"))))));
         d.register(staff("unmute").then(player().executes(SanctionCommands::unmute)));
-        d.register(staff("warn").then(player().then(Commands.argument("motif", StringArgumentType.greedyString()).executes(SanctionCommands::warn))));
+        d.register(staff("warn").then(player().then(Commands.argument("reason", StringArgumentType.greedyString()).executes(SanctionCommands::warn))));
         d.register(staff("sanctions").then(player().executes(c -> sanctions(c, 1))
                 .then(Commands.argument("page", IntegerArgumentType.integer(1)).executes(c -> sanctions(c, IntegerArgumentType.getInteger(c, "page"))))));
         d.register(staff("freeze").then(player().executes(SanctionCommands::freeze)));
-        d.register(staff("kick").then(player().executes(c -> kick(c, "")).then(Commands.argument("motif", StringArgumentType.greedyString())
-                .executes(c -> kick(c, StringArgumentType.getString(c, "motif"))))));
-        d.register(staff("ban").then(player().executes(c -> ban(c, "")).then(Commands.argument("reste", StringArgumentType.greedyString())
-                .executes(c -> ban(c, StringArgumentType.getString(c, "reste"))))));
-        d.register(staff("tempban").then(player().then(Commands.argument("duree", StringArgumentType.word()).executes(c -> tempban(c, ""))
-                .then(Commands.argument("reste", StringArgumentType.greedyString()).executes(c -> tempban(c, StringArgumentType.getString(c, "reste")))))));
+        d.register(staff("kick").then(player().executes(c -> kick(c, "")).then(Commands.argument("reason", StringArgumentType.greedyString())
+                .executes(c -> kick(c, StringArgumentType.getString(c, "reason"))))));
+        d.register(staff("ban").then(player().executes(c -> ban(c, "")).then(Commands.argument("text", StringArgumentType.greedyString())
+                .executes(c -> ban(c, StringArgumentType.getString(c, "text"))))));
+        d.register(staff("tempban").then(player().then(Commands.argument("duration", StringArgumentType.word()).executes(c -> tempban(c, ""))
+                .then(Commands.argument("text", StringArgumentType.greedyString()).executes(c -> tempban(c, StringArgumentType.getString(c, "text")))))));
         d.register(staff("unban").then(player().executes(SanctionCommands::unban)));
     }
 
@@ -68,7 +68,7 @@ public final class SanctionCommands {
 
     /** Cible valide : connue, pas soi-même, pas exemptée (sauf console). */
     private static Optional<GameProfile> target(CommandContext<CommandSourceStack> c) {
-        String name = StringArgumentType.getString(c, "joueur");
+        String name = StringArgumentType.getString(c, "player");
         var server = c.getSource().getServer();
         Optional<GameProfile> p = PlayerLookup.resolve(server, name);
         if (p.isEmpty()) {
@@ -152,7 +152,7 @@ public final class SanctionCommands {
         if (t.isEmpty()) {
             return 0;
         }
-        String reason = reasonOrDefault(StringArgumentType.getString(c, "motif"));
+        String reason = reasonOrDefault(StringArgumentType.getString(c, "reason"));
         var server = c.getSource().getServer();
         SanctionService.get(server).add(SanctionType.WARN, t.get().getId(), t.get().getName(), staffName(c), reason, 0, null);
         ServerPlayer online = server.getPlayerList().getPlayer(t.get().getId());
@@ -167,7 +167,7 @@ public final class SanctionCommands {
     }
 
     private static int sanctions(CommandContext<CommandSourceStack> c, int page) {
-        String name = StringArgumentType.getString(c, "joueur");
+        String name = StringArgumentType.getString(c, "player");
         var server = c.getSource().getServer();
         var p = PlayerLookup.resolve(server, name);
         if (p.isEmpty()) {
@@ -242,7 +242,7 @@ public final class SanctionCommands {
     }
 
     private static int tempban(CommandContext<CommandSourceStack> c, String rest) {
-        OptionalLong ms = Durations.parse(StringArgumentType.getString(c, "duree"));
+        OptionalLong ms = Durations.parse(StringArgumentType.getString(c, "duration"));
         if (ms.isEmpty()) {
             c.getSource().sendFailure(Texts.tr("essentials.sanction.bad_duration"));
             return 0;

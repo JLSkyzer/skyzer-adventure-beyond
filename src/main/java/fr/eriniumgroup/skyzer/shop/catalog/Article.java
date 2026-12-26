@@ -34,20 +34,20 @@ public record Article(String id, ResourceLocation item, Optional<CompoundTag> nb
 
     /** Identifiant d'article ou de catégorie. */
     static final Codec<String> ID = Codec.STRING.comapFlatMap(
-            s -> ID_PATTERN.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "identifiant invalide : " + s),
+            s -> ID_PATTERN.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "invalid id: " + s),
             s -> s);
 
     private static final Codec<CompoundTag> SNBT = Codec.STRING.comapFlatMap(s -> {
         try {
             return DataResult.success(TagParser.parseTag(s));
         } catch (CommandSyntaxException e) {
-            return DataResult.error(() -> "NBT illisible : " + e.getMessage());
+            return DataResult.error(() -> "unreadable NBT: " + e.getMessage());
         }
     }, CompoundTag::toString);
 
     /** Montant en centimes, positif ou nul, borné pour éviter tout dépassement dans les totaux. */
     private static final Codec<Long> CENTS = Codec.LONG.comapFlatMap(
-            v -> v >= 0 && v <= Long.MAX_VALUE / 4 ? DataResult.success(v) : DataResult.error(() -> "montant hors bornes : " + v),
+            v -> v >= 0 && v <= Long.MAX_VALUE / 4 ? DataResult.success(v) : DataResult.error(() -> "amount out of range: " + v),
             v -> v);
 
     public static final Codec<Article> CODEC = RecordCodecBuilder.create(i -> i.group(

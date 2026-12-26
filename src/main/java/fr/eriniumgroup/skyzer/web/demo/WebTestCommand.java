@@ -28,9 +28,9 @@ public final class WebTestCommand {
                     WebNet.open(p, WebTestContent.SCREEN, WebTestContent.state(p.getUUID()), null);
                     return 1;
                 })
-                .then(Commands.literal("name").then(Commands.argument("texte", StringArgumentType.greedyString()).executes(c -> {
+                .then(Commands.literal("name").then(Commands.argument("text", StringArgumentType.greedyString()).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    WebTestContent.setHostile(p.getUUID(), StringArgumentType.getString(c, "texte"));
+                    WebTestContent.setHostile(p.getUUID(), StringArgumentType.getString(c, "text"));
                     WebNet.open(p, WebTestContent.SCREEN, WebTestContent.state(p.getUUID()), null);
                     return 1;
                 })))

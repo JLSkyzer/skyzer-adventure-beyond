@@ -14,14 +14,14 @@ public final class PostalConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("postal");
-        enabled = b.comment("Active le Relais postal (bloc, /mail). Les livraisons du système arrivent toujours.")
+        enabled = b.comment("Enables the Post Relay (block, /mail). System deliveries always arrive.")
                 .define("enabled", true);
-        CAPACITY = b.comment("Nombre de courriers au-delà duquel les messages de joueurs sont refusés.")
+        CAPACITY = b.comment("Number of mails beyond which player messages are refused.")
                 .defineInRange("capacity", 100, 1, 1000);
         messageMax = b.defineInRange("messageMaxLength", 256, 1, 1024);
-        MESSAGE_DELAY = b.comment("Délai en secondes entre deux messages d'un joueur au même destinataire.")
+        MESSAGE_DELAY = b.comment("Delay in seconds between two messages from a player to the same recipient.")
                 .defineInRange("messageDelaySeconds", 10, 0, 3600);
-        MAX_UNREAD = b.comment("Messages non lus qu'un joueur peut laisser dans la boîte d'un même destinataire.")
+        MAX_UNREAD = b.comment("Unread messages a player can leave in the mailbox of the same recipient.")
                 .defineInRange("maxUnreadPerSender", 5, 1, 1000);
         notifyTicks = b.defineInRange("notifyIntervalTicks", 100, 20, 12000);
         b.pop();

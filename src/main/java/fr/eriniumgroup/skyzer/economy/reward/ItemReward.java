@@ -41,7 +41,7 @@ public record ItemReward(ResourceLocation item, int count, Optional<String> nbt)
                 CompoundTag t = TagParser.parseTag(nbt.get());
                 s.setTag(t);
             } catch (Exception e) {
-                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] récompense : NBT illisible pour {}", item);
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] reward: unreadable NBT for {}", item);
             }
         }
         return s;
@@ -51,7 +51,7 @@ public record ItemReward(ResourceLocation item, int count, Optional<String> nbt)
     public void apply(ServerPlayer player, RewardContext ctx) {
         ItemStack probe = one(1);
         if (probe.isEmpty()) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] récompense : objet inconnu {}", item);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] reward: unknown item {}", item);
             return;
         }
         int max = probe.getMaxStackSize();

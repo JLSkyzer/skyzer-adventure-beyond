@@ -92,7 +92,7 @@ public final class LookupCommands {
                 return;
             }
             if (error != null) {
-                LOGGER.error("[skyzer_beyond] recherche dans le journal en échec", error);
+                LOGGER.error("[skyzer_beyond] log lookup failed", error);
                 source.sendSystemMessage(Texts.tr("actionlog.lookup.failed").withStyle(ChatFormatting.RED));
                 return;
             }

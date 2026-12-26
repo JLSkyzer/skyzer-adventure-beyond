@@ -59,7 +59,7 @@ public final class DomainSetup {
         DomainContent.init();
         DomainNetwork.register();
         declareScreens();
-        EriniumCommandMapping.addRoots("domaine", "domain");
+        EriniumCommandMapping.addRoots("domain");
         BookTabs.register("domain", DomainScreen.SCREEN, 6);
         DomainScreen.register();
         PlotScreen.register();

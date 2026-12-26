@@ -11,7 +11,7 @@ public final class CrewPermissions {
 
     /** 0 : la limite de la configuration. */
     public static final PermissionKey<Integer> MAX_MEMBERS = PermissionKeys.register(PermissionKey.integer(
-            "skyzer_beyond.crew.max_members", 0, "Taille maximale de l'Équipage de ce joueur (0 : configuration)"));
+            "skyzer_beyond.crew.max_members", 0, "Maximum size of this player's Crew (0: configuration)"));
 
     private CrewPermissions() {}
 

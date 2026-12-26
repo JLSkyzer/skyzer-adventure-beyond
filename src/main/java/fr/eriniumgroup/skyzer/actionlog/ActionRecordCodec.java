@@ -32,7 +32,7 @@ public final class ActionRecordCodec {
     public static ActionRecord read(DataInput in) throws IOException {
         long time = in.readLong();
         byte code = in.readByte();
-        ActionType type = ActionType.byCode(code).orElseThrow(() -> new IOException("type d'action inconnu : " + code));
+        ActionType type = ActionType.byCode(code).orElseThrow(() -> new IOException("unknown action type: " + code));
         int x = in.readInt(), y = in.readInt(), z = in.readInt();
         UUID id = in.readBoolean() ? new UUID(in.readLong(), in.readLong()) : null;
         String actor = in.readUTF();

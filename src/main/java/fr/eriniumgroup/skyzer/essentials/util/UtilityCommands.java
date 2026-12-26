@@ -56,10 +56,10 @@ public final class UtilityCommands {
         }));
         d.register(Commands.literal("near").requires(Perms.command("near", true)).executes(UtilityCommands::near));
         d.register(Commands.literal("seen").requires(Perms.command("seen", true))
-                .then(Commands.argument("joueur", StringArgumentType.word()).executes(UtilityCommands::seen)));
+                .then(Commands.argument("player", StringArgumentType.word()).executes(UtilityCommands::seen)));
         d.register(Commands.literal("playtime").requires(Perms.command("playtime", true))
                 .executes(c -> playtime(c, c.getSource().getPlayerOrException().getGameProfile().getName()))
-                .then(Commands.argument("joueur", StringArgumentType.word()).executes(c -> playtime(c, StringArgumentType.getString(c, "joueur")))));
+                .then(Commands.argument("player", StringArgumentType.word()).executes(c -> playtime(c, StringArgumentType.getString(c, "player")))));
     }
 
     private static int hat(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -104,7 +104,7 @@ public final class UtilityCommands {
     }
 
     private static int seen(CommandContext<CommandSourceStack> c) {
-        String name = StringArgumentType.getString(c, "joueur");
+        String name = StringArgumentType.getString(c, "player");
         var server = c.getSource().getServer();
         var profile = PlayerLookup.resolve(server, name);
         if (profile.isEmpty()) {

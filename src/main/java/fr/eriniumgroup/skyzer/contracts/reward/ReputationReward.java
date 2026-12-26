@@ -19,7 +19,7 @@ public record ReputationReward(String order, int amount) implements Reward {
 
     public static final Codec<ReputationReward> CODEC = RecordCodecBuilder.<ReputationReward>mapCodec(i -> i.group(
             Codec.STRING.flatXmap(s -> SkyzerOrder.byId(s).isPresent() ? DataResult.success(s)
-                    : DataResult.error(() -> "Ordre inconnu : " + s), DataResult::success)
+                    : DataResult.error(() -> "unknown Order: " + s), DataResult::success)
                     .fieldOf("order").forGetter(ReputationReward::order),
             Codec.intRange(1, 1_000_000).fieldOf("amount").forGetter(ReputationReward::amount))
             .apply(i, ReputationReward::new)).codec();

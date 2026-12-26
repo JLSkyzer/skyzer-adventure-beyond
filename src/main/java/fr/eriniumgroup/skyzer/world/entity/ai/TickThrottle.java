@@ -8,7 +8,7 @@ public final class TickThrottle {
 
     public TickThrottle(int intervalTicks) {
         if (intervalTicks < 1) {
-            throw new IllegalArgumentException("intervalle < 1");
+            throw new IllegalArgumentException("interval < 1");
         }
         this.interval = intervalTicks;
     }

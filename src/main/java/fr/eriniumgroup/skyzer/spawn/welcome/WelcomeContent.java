@@ -45,7 +45,7 @@ public final class WelcomeContent {
             if (parsed.isPresent()) {
                 CACHE.put(lang, parsed.get());
             } else {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] accueil invalide ignoré, fichier conservé : {}", f);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] invalid welcome page ignored, file kept: {}", f);
             }
         } catch (IOException e) {
             SkyzerBeyond.LOGGER.error("[skyzer_beyond] accueil illisible : {}", f, e);
@@ -61,7 +61,7 @@ public final class WelcomeContent {
         try {
             AtomicFiles.write(file(lang), page.toJson());
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] écriture de l'accueil impossible", e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write the welcome page", e);
             return false;
         }
         CACHE.remove(lang);

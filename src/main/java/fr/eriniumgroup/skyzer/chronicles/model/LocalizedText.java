@@ -45,17 +45,17 @@ public record LocalizedText(Optional<String> key, Map<String, String> byLocale) 
             return ofKey(map.get("key"));
         }
         if (map.isEmpty() || map.containsKey("key")) {
-            return DataResult.error(() -> "texte vide ou ambigu (clé et langues à la fois)");
+            return DataResult.error(() -> "empty or ambiguous text (both a key and languages)");
         }
         if (map.values().stream().anyMatch(v -> v.length() > MAX_CHARS)) {
-            return DataResult.error(() -> "texte trop long");
+            return DataResult.error(() -> "text too long");
         }
         return DataResult.success(new LocalizedText(Optional.empty(), map));
     }
 
     private static DataResult<LocalizedText> ofKey(String k) {
         if (k.isBlank() || k.length() > 256) {
-            return DataResult.error(() -> "clé de traduction invalide");
+            return DataResult.error(() -> "invalid translation key");
         }
         return DataResult.success(new LocalizedText(Optional.of(k), Map.of()));
     }

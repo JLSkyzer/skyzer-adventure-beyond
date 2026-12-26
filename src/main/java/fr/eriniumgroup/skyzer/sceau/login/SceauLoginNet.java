@@ -32,7 +32,7 @@ public final class SceauLoginNet {
 
     public static synchronized SimpleChannel channel() {
         if (channel == null) {
-            throw new IllegalStateException("canal Sceau non initialisé");
+            throw new IllegalStateException("Sceau channel not initialized");
         }
         return channel;
     }

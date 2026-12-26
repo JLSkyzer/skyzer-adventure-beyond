@@ -28,7 +28,7 @@ public final class WebAvatars {
 
     public static void setProvider(Function<UUID, byte[]> p) {
         if (provider != null) {
-            LOG.warn("[web] fournisseur d'avatars remplacé");
+            LOG.warn("[web] avatar provider replaced");
         }
         provider = p;
     }
@@ -45,7 +45,7 @@ public final class WebAvatars {
         } catch (RuntimeException e) {
             synchronized (REPORTED) {
                 if (REPORTED.add(uuid)) {
-                    LOG.warn("[web] avatar de {} non rendu", uuid, e);
+                    LOG.warn("[web] avatar of {} not rendered", uuid, e);
                 }
             }
             return BLANK;

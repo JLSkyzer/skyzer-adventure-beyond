@@ -14,6 +14,6 @@ public enum ItemMatch {
                 return com.mojang.serialization.DataResult.success(m);
             }
         }
-        return com.mojang.serialization.DataResult.error(() -> "correspondance inconnue : " + s);
+        return com.mojang.serialization.DataResult.error(() -> "unknown match mode: " + s);
     }, m -> m.name().toLowerCase(Locale.ROOT));
 }

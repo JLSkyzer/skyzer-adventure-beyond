@@ -67,7 +67,7 @@ public final class CrewChat {
         }
         String name = p.getGameProfile().getName();
         // trace pour la modération, comme le chat public
-        SkyzerBeyond.LOGGER.info("[Équipage {}] {}: {}", crew.tag(), name, clean);
+        SkyzerBeyond.LOGGER.info("[Crew {}] {}: {}", crew.tag(), name, clean);
         Component line = Component.literal("[" + crew.tag() + "] ").withStyle(s -> s.withColor(crew.crest().primaryRgb()))
                 .append(Texts.tr("crew.chat", name, clean).withStyle(s -> s.withColor(crew.crest().primaryRgb())));
         IgnoreService ignores = IgnoreService.get(p.server);

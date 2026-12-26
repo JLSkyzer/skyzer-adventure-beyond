@@ -13,19 +13,19 @@ public final class MarketConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("market");
-        ENABLED = b.comment("Active le marche vivant : les prix de RACHAT du Comptoir baissent avec le volume vendu.")
+        ENABLED = b.comment("Enables the living market: the Counter's BUYBACK prices drop with the volume sold.")
                 .define("enabled", true);
-        WINDOW_HOURS = b.comment("Largeur de la fenetre glissante des volumes, en heures de marche.")
+        WINDOW_HOURS = b.comment("Width of the sliding volume window, in market hours.")
                 .defineInRange("windowHours", 12, 1, 168);
-        REFERENCE_VOLUME = b.comment("Volume vendu dans la fenetre qui divise le prix de rachat par deux.")
+        REFERENCE_VOLUME = b.comment("Volume sold within the window that halves the buyback price.")
                 .defineInRange("referenceVolume", 1000L, 1L, 1_000_000_000L);
-        RECOVERY_PERCENT = b.comment("Remontee maximale du prix par heure de marche, en pourcent du prix de base.")
+        RECOVERY_PERCENT = b.comment("Maximum price recovery per market hour, in percent of the base price.")
                 .defineInRange("recoveryPercentPerHour", 10, 1, 100);
-        FLOOR_PERCENT = b.comment("Plancher du prix de rachat, en pourcent du prix de base.")
+        FLOOR_PERCENT = b.comment("Floor of the buyback price, in percent of the base price.")
                 .defineInRange("floorPercent", 30, 0, 100);
-        HOUR_TICKS = b.comment("Duree d'une heure de marche, en ticks. Baisser seulement pour un essai.")
+        HOUR_TICKS = b.comment("Length of a market hour, in ticks. Lower it only for testing.")
                 .defineInRange("marketHourTicks", 72000, 20, 72000);
-        SNAPSHOT_TICKS = b.comment("Intervalle de la passe qui avance les etats et releve l'historique, en ticks.")
+        SNAPSHOT_TICKS = b.comment("Interval of the pass that advances states and records history, in ticks.")
                 .defineInRange("snapshotIntervalTicks", 1200, 20, 72000);
         b.pop();
     }

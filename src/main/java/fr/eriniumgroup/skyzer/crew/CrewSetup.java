@@ -38,7 +38,7 @@ public final class CrewSetup {
     public static void init(IEventBus modBus) {
         CrewPermissions.init();
         declareScreens();
-        EriniumCommandMapping.addRoots("equipage", "crew", "c");
+        EriniumCommandMapping.addRoots("crew", "c");
         BookTabs.register("crew", CrewScreen.SCREEN, 5);
         CrewScreen.register();
         ContractService.addProgressListener(CrewContracts::onProgress);

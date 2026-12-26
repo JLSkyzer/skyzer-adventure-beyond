@@ -12,7 +12,7 @@ public enum DependencyMode {
     public static final Codec<DependencyMode> CODEC = Codec.STRING.comapFlatMap(s -> switch (s) {
         case "all" -> DataResult.success(ALL);
         case "any" -> DataResult.success(ANY);
-        default -> DataResult.error(() -> "mode de dépendance inconnu : " + s);
+        default -> DataResult.error(() -> "unknown dependency mode: " + s);
     }, DependencyMode::id);
 
     public String id() {

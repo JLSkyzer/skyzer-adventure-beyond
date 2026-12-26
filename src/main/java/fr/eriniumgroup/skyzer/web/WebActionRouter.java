@@ -29,22 +29,22 @@ public final class WebActionRouter {
 
     public static void register(String screen, String action, WebActionHandler handler) {
         if (!WebProtocol.validScreen(screen) || !WebProtocol.validAction(action)) {
-            throw new IllegalArgumentException("écran ou action invalide : " + screen + "/" + action);
+            throw new IllegalArgumentException("invalid screen or action: " + screen + "/" + action);
         }
         if (action.startsWith("kit:")) {
-            throw new IllegalArgumentException("action réservée au kit : " + action);
+            throw new IllegalArgumentException("action reserved for the kit: " + action);
         }
         if (HANDLERS.putIfAbsent(screen + "/" + action, handler) != null) {
-            throw new IllegalStateException("action déjà enregistrée : " + screen + "/" + action);
+            throw new IllegalStateException("action already registered: " + screen + "/" + action);
         }
     }
 
     public static void registerOpen(String screen, BiConsumer<ServerPlayer, JsonObject> opener) {
         if (!WebProtocol.validScreen(screen)) {
-            throw new IllegalArgumentException("écran invalide : " + screen);
+            throw new IllegalArgumentException("invalid screen: " + screen);
         }
         if (OPENERS.putIfAbsent(screen, opener) != null) {
-            throw new IllegalStateException("ouvreur déjà enregistré : " + screen);
+            throw new IllegalStateException("opener already registered: " + screen);
         }
     }
 
@@ -69,30 +69,30 @@ public final class WebActionRouter {
 
     public static void dispatch(ServerPlayer p, C2SWebAction m) {
         if (!WebProtocol.validScreen(m.screen()) || !WebProtocol.validAction(m.action()) || !WebScreens.isDeclared(m.screen())) {
-            refuse(p, m, "écran ou action invalide");
+            refuse(p, m, "invalid screen or action");
             return;
         }
         if (!LIMITER.tryAcquire(p.getUUID())) {
-            refuse(p, m, "débit dépassé");
+            refuse(p, m, "rate limit exceeded");
             return;
         }
         Optional<JsonObject> payload = WebProtocol.parseObject(m.json().isEmpty() ? "{}" : m.json(), WebProtocol.MAX_ACTION_CHARS);
         if (payload.isEmpty()) {
-            refuse(p, m, "JSON invalide ou trop long");
+            refuse(p, m, "invalid or too long JSON");
             return;
         }
         String action = m.action();
         if (action.equals(KIT_OPEN)) {
             BiConsumer<ServerPlayer, JsonObject> opener = OPENERS.get(openTarget(m.screen(), payload.get()));
             if (opener == null) {
-                refuse(p, m, "aucun ouvreur");
+                refuse(p, m, "no opener");
                 return;
             }
             run(p, m, () -> opener.accept(p, payload.get()));
             return;
         }
         if (!WebSessions.current(p).filter(m.screen()::equals).isPresent()) {
-            refuse(p, m, "écran non ouvert par ce joueur");
+            refuse(p, m, "screen not opened by this player");
             return;
         }
         if (action.equals(KIT_CLOSE)) {
@@ -101,7 +101,7 @@ public final class WebActionRouter {
         }
         WebActionHandler h = HANDLERS.get(m.screen() + "/" + action);
         if (h == null) {
-            refuse(p, m, "action inconnue");
+            refuse(p, m, "unknown action");
             return;
         }
         run(p, m, () -> h.handle(p, payload.get()));
@@ -111,12 +111,12 @@ public final class WebActionRouter {
         try {
             r.run();
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[web] action {}/{} de {} en erreur", m.screen(), m.action(), p.getGameProfile().getName(), e);
+            SkyzerBeyond.LOGGER.warn("[web] action {}/{} from {} failed", m.screen(), m.action(), p.getGameProfile().getName(), e);
         }
     }
 
     private static void refuse(ServerPlayer p, C2SWebAction m, String why) {
-        SkyzerBeyond.LOGGER.debug("[web] action refusée ({}) : {}/{} de {}", why, m.screen(), m.action(), p.getGameProfile().getName());
+        SkyzerBeyond.LOGGER.debug("[web] action refused ({}): {}/{} from {}", why, m.screen(), m.action(), p.getGameProfile().getName());
     }
 
     /** Pour les tests : remet le routeur à zéro. */

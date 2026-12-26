@@ -30,7 +30,7 @@ public final class MessengerUpgrades {
     private static synchronized Map<Item, UpgradeEffect> effects() {
         for (Pending p : PENDING) {
             if (EFFECTS.putIfAbsent(p.item().get(), p.effect()) != null) {
-                throw new IllegalStateException("amélioration enregistrée deux fois : " + p.item().get());
+                throw new IllegalStateException("upgrade registered twice: " + p.item().get());
             }
         }
         PENDING.clear();

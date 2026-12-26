@@ -17,12 +17,12 @@ public final class RelicConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("relic");
-        ENABLED = b.comment("Coupe l'effet de toutes les reliques sans les déséquiper.").define("enabled", true);
+        ENABLED = b.comment("Turns off the effect of all relics without unequipping them.").define("enabled", true);
         for (RelicType type : RelicType.values()) {
             b.push(type.id());
             EACH.put(type, b.define("enabled", true));
             for (RelicType.Value v : type.defs()) {
-                VALUES.put(type.id() + "." + v.name(), b.comment("Le maximum de la plage est le plafond.")
+                VALUES.put(type.id() + "." + v.name(), b.comment("The maximum of the range is the cap.")
                         .defineInRange(v.name(), v.def(), v.min(), v.max()));
             }
             b.pop();

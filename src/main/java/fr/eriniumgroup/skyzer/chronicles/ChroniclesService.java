@@ -498,7 +498,7 @@ public final class ChroniclesService {
             return ClaimResult.ALREADY_CLAIMED;
         }
         if (!q.rewards().stream().allMatch(r -> r.available(server))) {
-            SkyzerBeyond.LOGGER.warn("[Chroniques] récompense de {} introuvable (table ou objet) : réclamation de {} refusée",
+            SkyzerBeyond.LOGGER.warn("[Chronicles] reward of {} not found (table or item): claim by {} refused",
                     questId, p.getGameProfile().getName());
             p.sendSystemMessage(Texts.tr("chronicles.reward_unavailable"));
             return ClaimResult.REWARD_UNAVAILABLE;

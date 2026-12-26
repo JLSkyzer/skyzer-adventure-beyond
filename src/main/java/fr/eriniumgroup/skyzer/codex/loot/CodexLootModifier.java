@@ -66,7 +66,7 @@ public final class CodexLootModifier extends LootModifier {
             FragmentPicker.pick(rule.collections(), sizes, read, new SplittableRandom(context.getRandom().nextLong()))
                     .ifPresent(e -> loot.add(CodexItems.fragment(e.getKey(), e.getValue())));
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Codex] butin : fragment non ajouté", e);
+            SkyzerBeyond.LOGGER.error("[Codex] loot: fragment not added", e);
         }
         return loot;
     }

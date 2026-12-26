@@ -65,7 +65,7 @@ class WebResourcesTest {
 
     @Test
     void cheminsEnMinusculesEtExtensionsPermises() throws IOException {
-        Set<String> allowed = Set.of("html", "js", "css", "json", "txt", "svg", "png", "ttf", "woff2", "ogg");
+        Set<String> allowed = Set.of("html", "js", "css", "json", "txt", "svg", "png", "webp", "ttf", "woff2", "ogg");
         for (Path p : files()) {
             String r = rel(p);
             assertTrue(r.matches("[a-z0-9_./-]+"), "nom non permis : " + r);
@@ -107,6 +107,15 @@ class WebResourcesTest {
             for (String b : banned) {
                 assertFalse(s.contains(b), b + " dans " + rel(p));
             }
+        }
+    }
+
+    /** Le wiki est aussi une page du jeu : son script, tenu hors des ressources, suit la même règle. */
+    @Test
+    void leScriptDuWikiResteSur() throws IOException {
+        String s = stripComments(read(Path.of("wiki", "app.js")));
+        for (String b : List.of("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "http:", "https:")) {
+            assertFalse(s.contains(b), b + " dans wiki/app.js");
         }
     }
 

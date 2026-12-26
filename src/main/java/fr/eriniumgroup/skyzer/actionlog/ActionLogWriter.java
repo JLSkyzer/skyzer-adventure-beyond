@@ -69,7 +69,7 @@ public final class ActionLogWriter {
         }
         if (pending.get() >= MAX_PENDING) {
             if (dropped.getAndIncrement() % 100_000 == 0) {
-                LOGGER.error("[skyzer_beyond] journal des actions saturé ({} en file) : actions perdues", pending.get());
+                LOGGER.error("[skyzer_beyond] action log saturated ({} queued): actions lost", pending.get());
             }
             return;
         }
@@ -90,7 +90,7 @@ public final class ActionLogWriter {
         LockSupport.unpark(worker);
         try {
             if (!latch.await(30, TimeUnit.SECONDS)) {
-                LOGGER.warn("[skyzer_beyond] journal des actions : vidage non terminé après 30 s");
+                LOGGER.warn("[skyzer_beyond] action log: flush not finished after 30 s");
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -164,7 +164,7 @@ public final class ActionLogWriter {
                     return;
                 }
                 if (++failuresWhileClosing >= CLOSE_ATTEMPTS) {
-                    LOGGER.error("[skyzer_beyond] journal des actions : {} actions non écrites à l'arrêt", pending.get());
+                    LOGGER.error("[skyzer_beyond] action log: {} actions not written at shutdown", pending.get());
                     return;
                 }
             }
@@ -222,7 +222,7 @@ public final class ActionLogWriter {
             } catch (IOException | RuntimeException e) {
                 failed = true;
                 batch.addAll(group.getValue());
-                LOGGER.error("[skyzer_beyond] écriture du journal des actions impossible, nouvel essai plus tard", e);
+                LOGGER.error("[skyzer_beyond] could not write the action log, will retry later", e);
             }
         }
         return !failed;

@@ -16,10 +16,10 @@ public record Mail(UUID id, long createdAt, MailKind kind, String senderName, Co
 
     public Mail {
         if (cents < 0) {
-            throw new IllegalArgumentException("montant négatif");
+            throw new IllegalArgumentException("negative amount");
         }
         if (senderName.length() > 64 || body.length() > 4096) {
-            throw new IllegalArgumentException("texte trop long");
+            throw new IllegalArgumentException("text too long");
         }
         List<ItemStack> copy = new ArrayList<>();
         for (ItemStack s : items) {

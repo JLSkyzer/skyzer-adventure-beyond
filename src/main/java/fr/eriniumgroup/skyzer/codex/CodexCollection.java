@@ -65,20 +65,20 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
         try {
             return TagParser.parseTag(snbt);
         } catch (Exception e) {
-            throw new IllegalArgumentException("plan.nbt illisible : " + e.getMessage());
+            throw new IllegalArgumentException("unreadable plan.nbt: " + e.getMessage());
         }
     }
 
     public static CodexCollection parse(JsonElement root, String expectedId) {
-        JsonObject o = object(root, "racine");
-        only(o, "racine", Set.of("id", "title", "theme", "fragments", "rewards"));
+        JsonObject o = object(root, "root");
+        only(o, "root", Set.of("id", "title", "theme", "fragments", "rewards"));
         String id = ident(o.get("id"), "id");
         if (!id.equals(expectedId)) {
-            throw bad("id « " + id + " » différent du nom du fichier « " + expectedId + " »");
+            throw bad("id '" + id + "' differs from the file name '" + expectedId + "'");
         }
         LocalizedText title = text(o.get("title"), "title", MAX_TITLE_CHARS);
         String themeId = string(o.get("theme"), "theme");
-        CodexTheme theme = CodexTheme.byId(themeId).orElseThrow(() -> bad("theme inconnu : " + themeId));
+        CodexTheme theme = CodexTheme.byId(themeId).orElseThrow(() -> bad("unknown theme: " + themeId));
         List<CodexFragmentDef> fragments = pages(o.get("fragments"), "fragments", MAX_FRAGMENTS);
 
         JsonObject r = object(o.get("rewards"), "rewards");
@@ -88,13 +88,13 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
         Optional<String> cosmetic = r.has("cosmetic")
                 ? Optional.of(ident(r.get("cosmetic"), "rewards.cosmetic")) : Optional.empty();
         if (titleReward.isEmpty() && cosmetic.isEmpty()) {
-            throw bad("rewards : un « title » ou un « cosmetic » est exigé");
+            throw bad("rewards: a 'title' or a 'cosmetic' is required");
         }
         JsonObject p = object(r.get("plan"), "rewards.plan");
         only(p, "rewards.plan", Set.of("item", "count", "nbt"));
         String item = string(p.get("item"), "rewards.plan.item");
         if (ResourceLocation.tryParse(item) == null || item.indexOf(':') < 0) {
-            throw bad("rewards.plan.item invalide : " + item);
+            throw bad("invalid rewards.plan.item: " + item);
         }
         int count = p.has("count") ? (int) integer(p.get("count"), "rewards.plan.count", 1, 64) : 1;
         Optional<String> nbt = p.has("nbt") ? Optional.of(string(p.get("nbt"), "rewards.plan.nbt")) : Optional.empty();
@@ -102,14 +102,14 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
         long eclats = r.has("eclats") ? integer(r.get("eclats"), "rewards.eclats", 0, MAX_ECLATS) : 0;
         int xp = r.has("xp") ? (int) integer(r.get("xp"), "rewards.xp", 0, 1_000_000) : 0;
         if (eclats == 0 && xp == 0) {
-            throw bad("rewards : « eclats » ou « xp » doit être positif");
+            throw bad("rewards: 'eclats' or 'xp' must be positive");
         }
         List<Reward> extra = new ArrayList<>();
         if (r.has("extra")) {
             JsonArray a = array(r.get("extra"), "rewards.extra", 0, MAX_EXTRA);
             for (JsonElement e : a) {
                 extra.add(Reward.CODEC.parse(JsonOps.INSTANCE, e).result()
-                        .orElseThrow(() -> bad("rewards.extra : récompense invalide : " + e)));
+                        .orElseThrow(() -> bad("rewards.extra: invalid reward: " + e)));
             }
         }
         return new CodexCollection(id, title, theme, fragments, lore, titleReward, cosmetic,
@@ -129,12 +129,12 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
 
     private static LocalizedText text(@Nullable JsonElement e, String where, int max) {
         if (e == null) {
-            throw bad(where + " : texte attendu");
+            throw bad(where + ": text expected");
         }
         LocalizedText t = LocalizedText.CODEC.parse(JsonOps.INSTANCE, e).result()
-                .orElseThrow(() -> bad(where + " : texte invalide"));
+                .orElseThrow(() -> bad(where + ": invalid text"));
         if (t.byLocale().values().stream().anyMatch(v -> v.length() > max)) {
-            throw bad(where + " : plus de " + max + " caractères");
+            throw bad(where + ": more than " + max + " characters");
         }
         return t;
     }
@@ -145,14 +145,14 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
 
     private static JsonObject object(@Nullable JsonElement e, String where) {
         if (e == null || !e.isJsonObject()) {
-            throw bad(where + " : objet attendu");
+            throw bad(where + ": object expected");
         }
         return e.getAsJsonObject();
     }
 
     private static JsonArray array(@Nullable JsonElement e, String where, int min, int max) {
         if (e == null || !e.isJsonArray() || e.getAsJsonArray().size() < min || e.getAsJsonArray().size() > max) {
-            throw bad(where + " : liste de " + min + " à " + max + " entrées attendue");
+            throw bad(where + ": list of " + min + " to " + max + " entries expected");
         }
         return e.getAsJsonArray();
     }
@@ -160,7 +160,7 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
     private static void only(JsonObject o, String where, Set<String> allowed) {
         for (String key : o.keySet()) {
             if (!allowed.contains(key)) {
-                throw bad(where + " : champ inconnu « " + key + " »");
+                throw bad(where + ": unknown field '" + key + "'");
             }
         }
     }
@@ -169,13 +169,13 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
         if (e instanceof JsonPrimitive p && p.isString()) {
             return p.getAsString();
         }
-        throw bad(where + " : chaîne attendue");
+        throw bad(where + ": string expected");
     }
 
     private static String ident(@Nullable JsonElement e, String where) {
         String s = string(e, where);
         if (!ID.matcher(s).matches()) {
-            throw bad(where + " : identifiant [a-z0-9_] attendu : " + s);
+            throw bad(where + ": [a-z0-9_] id expected: " + s);
         }
         return s;
     }
@@ -191,6 +191,6 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
                 // décimal ou hors limites : refusé ci-dessous
             }
         }
-        throw bad(where + " : entier de " + min + " à " + max + " attendu");
+        throw bad(where + ": integer from " + min + " to " + max + " expected");
     }
 }

@@ -52,7 +52,7 @@ public final class SchemFile {
 
     public int index(int x, int y, int z) {
         if (x < 0 || y < 0 || z < 0 || x >= width || y >= height || z >= length) {
-            throw new IndexOutOfBoundsException("(" + x + "," + y + "," + z + ") hors de " + width + "x" + height + "x" + length);
+            throw new IndexOutOfBoundsException("(" + x + "," + y + "," + z + ") outside " + width + "x" + height + "x" + length);
         }
         return x + z * width + y * width * length;
     }

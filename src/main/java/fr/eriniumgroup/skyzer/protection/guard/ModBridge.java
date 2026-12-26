@@ -57,7 +57,7 @@ public final class ModBridge {
                     // plus haut dans la hiérarchie
                 }
             }
-            SkyzerBeyond.LOGGER.warn("[Domaines] champ absent : {}", k);
+            SkyzerBeyond.LOGGER.warn("[Domains] missing field: {}", k);
             return Optional.empty();
         });
         try {
@@ -77,7 +77,7 @@ public final class ModBridge {
                     return Optional.of(m);
                 }
             }
-            SkyzerBeyond.LOGGER.warn("[Domaines] méthode absente : {}", k);
+            SkyzerBeyond.LOGGER.warn("[Domains] missing method: {}", k);
             return Optional.empty();
         });
         try {

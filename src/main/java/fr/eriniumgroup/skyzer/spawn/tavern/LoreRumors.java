@@ -64,7 +64,7 @@ public final class LoreRumors implements RumorSource {
                 }
             }
         } catch (Exception ex) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] rumeurs de lore invalides ignorées, fichier conservé : {} ({})", file, ex.getMessage());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] invalid lore rumours ignored, file kept: {} ({})", file, ex.getMessage());
             return new ArrayList<>();
         }
         return out;

@@ -27,7 +27,7 @@ public final class Currency {
     public static List<ItemStack> change(long cents) {
         long[] counts = CurrencyMath.greedy(cents, EconomyConfig.values());
         if (cents <= 0 || counts == null) {
-            throw new IllegalArgumentException("montant non représentable : " + cents);
+            throw new IllegalArgumentException("amount cannot be represented: " + cents);
         }
         List<ItemStack> out = new ArrayList<>();
         Denomination[] d = Denomination.values();

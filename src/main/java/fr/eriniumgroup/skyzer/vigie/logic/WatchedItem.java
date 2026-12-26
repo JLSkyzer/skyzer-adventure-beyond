@@ -35,12 +35,12 @@ public record WatchedItem(ResourceLocation item, Optional<CompoundTag> nbt, bool
             return DataResult.success(new WatchedItem(raw.item(), Optional.empty(), raw.strict()));
         }
         if (raw.nbt().length() > MAX_NBT_CHARS) {
-            return DataResult.error(() -> "NBT trop long");
+            return DataResult.error(() -> "NBT too long");
         }
         try {
             return DataResult.success(new WatchedItem(raw.item(), Optional.of(TagParser.parseTag(raw.nbt())), raw.strict()));
         } catch (CommandSyntaxException e) {
-            return DataResult.error(() -> "NBT illisible : " + e.getMessage());
+            return DataResult.error(() -> "unreadable NBT: " + e.getMessage());
         }
     }
 

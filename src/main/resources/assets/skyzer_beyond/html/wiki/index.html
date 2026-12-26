@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/wiki/style.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/wiki/game.css">
+</head>
+<body>
+<a class="skip" href="#main"></a>
+<header class="top">
+  <button class="leave" id="leave" type="button"><span data-i18n="screens.wiki.back"></span></button>
+  <button class="find" id="find" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span></span></button>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="foot" id="foot"></footer>
+<dialog class="search" id="search">
+  <form method="dialog">
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
+    <button type="submit" value="close"></button>
+  </form>
+  <div id="hits" aria-live="polite"></div>
+</dialog>
+<script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/wiki/game.js"></script>
+<script src="mod://skyzer_beyond/wiki/data/fr.js"></script>
+<script src="mod://skyzer_beyond/wiki/data/en.js"></script>
+<script src="mod://skyzer_beyond/wiki/app.js"></script>
+</body>
+</html>

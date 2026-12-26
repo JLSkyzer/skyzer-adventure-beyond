@@ -63,14 +63,14 @@ public final class TavernCatalog {
         for (TavernEntry e : raw) {
             if (out.size() >= MAX_ENTRIES || !TavernEntry.ID.matcher(e.id()).matches() || !seen.add(e.id()) || e.priceCents() < 0
                     || !(e.kind().equals("drink") || e.kind().equals("meal"))) {
-                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] taverne : entrée ignorée ({})", e.id());
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] tavern: entry ignored ({})", e.id());
                 continue;
             }
             boolean ok = true;
             for (TavernEntry.EffectSpec spec : e.effects()) {
                 Optional<String> v = TavernEffectRules.violation(spec.rule(), potions, maxTicks);
                 if (v.isPresent()) {
-                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] taverne : {} non vendu, effet refusé : {}", e.id(), v.get());
+                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] tavern: {} not sold, effect refused: {}", e.id(), v.get());
                     ok = false;
                     break;
                 }
@@ -87,7 +87,7 @@ public final class TavernCatalog {
             JsonFiles.write(file(), TavernEntry.LIST_CODEC, list);
             return true;
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] écriture du catalogue de la taverne impossible", e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write the tavern catalogue", e);
             return false;
         }
     }

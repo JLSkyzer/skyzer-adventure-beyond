@@ -16,7 +16,7 @@ public record DifficultyConfig(Map<Integer, Integer> dailyByDepth, int weeklyMul
         Map<Integer, Integer> byDepth = new LinkedHashMap<>(Map.of(0, 32, 1, 16, 2, 8, 3, 4, 4, 2));
         for (var e : JsonRead.intMap(o, "daily_by_depth", 1, 100_000).entrySet()) {
             if (!e.getKey().matches("[0-4]")) {
-                throw new IllegalArgumentException("daily_by_depth : profondeur 0 à 4 attendue");
+                throw new IllegalArgumentException("daily_by_depth: depth 0 to 4 expected");
             }
             byDepth.put(Integer.parseInt(e.getKey()), e.getValue());
         }

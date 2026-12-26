@@ -55,7 +55,7 @@ public record RewardTableReward(String table, int rolls) implements Reward {
     public void apply(ServerPlayer player, RewardContext ctx) {
         RewardTable t = resolve();
         if (t == null) {
-            SkyzerBeyond.LOGGER.warn("[Chroniques] table de récompenses inconnue : {}", table);
+            SkyzerBeyond.LOGGER.warn("[Chronicles] unknown reward table: {}", table);
             return;
         }
         long total = t.entries().stream().mapToLong(RewardTableEntry::weight).sum();

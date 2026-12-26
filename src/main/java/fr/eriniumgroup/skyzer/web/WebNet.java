@@ -67,7 +67,7 @@ public final class WebNet {
 
     private static void requireDeclared(String screen) {
         if (!WebScreens.isDeclared(screen)) {
-            throw new IllegalArgumentException("écran web non déclaré : " + screen);
+            throw new IllegalArgumentException("undeclared web screen: " + screen);
         }
     }
 }

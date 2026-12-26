@@ -34,7 +34,7 @@ import java.util.function.LongPredicate;
 /** Rideaux de lumière sur les frontières : par une touche, et toujours Balise en main (E7.1). */
 public final class DomainBorders {
 
-    /** Sans touche par défaut : le pack en a déjà beaucoup. {@code /domaine contour} fait la même chose. */
+    /** Sans touche par défaut : le pack en a déjà beaucoup. {@code /domain borders} fait la même chose. */
     public static final KeyMapping TOGGLE = new KeyMapping("key.skyzer_beyond.domain_borders", InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(), "key.categories.skyzer_beyond");
 

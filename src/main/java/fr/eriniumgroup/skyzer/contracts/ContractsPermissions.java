@@ -7,10 +7,10 @@ import fr.eriniumgroup.api.PermissionKeys;
 public final class ContractsPermissions {
 
     public static final PermissionKey<Boolean> REPORT = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.contracts.report", false, "Contrats : rapport du générateur"));
+            "skyzer_beyond.command.skz.contracts.report", false, "Contracts: generator report"));
 
     public static final PermissionKey<Boolean> REBUILD = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.contracts.rebuild", false, "Contrats : relire la configuration et reconstruire"));
+            "skyzer_beyond.command.skz.contracts.rebuild", false, "Contracts: reload the configuration and rebuild"));
 
     private ContractsPermissions() {}
 

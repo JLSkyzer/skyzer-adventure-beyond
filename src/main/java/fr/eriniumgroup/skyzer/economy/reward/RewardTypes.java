@@ -24,7 +24,7 @@ public final class RewardTypes {
 
     public static void register(String type, Codec<? extends Reward> codec) {
         if (CODECS.putIfAbsent(type, codec) != null) {
-            throw new IllegalStateException("type de récompense déjà enregistré : " + type);
+            throw new IllegalStateException("reward type already registered: " + type);
         }
     }
 
@@ -34,7 +34,7 @@ public final class RewardTypes {
         if (c != null) {
             return c;
         }
-        String msg = "type de récompense inconnu : " + type;
+        String msg = "unknown reward type: " + type;
         return Codec.of(Encoder.error(msg), Decoder.error(msg));
     }
 
@@ -56,7 +56,7 @@ public final class RewardTypes {
 
     static DataResult<Long> positiveCents(long v) {
         return v >= 1 && v <= fr.eriniumgroup.skyzer.economy.Money.MAX_CENTS ? DataResult.success(v)
-                : DataResult.error(() -> "montant hors limites : " + v);
+                : DataResult.error(() -> "amount out of range: " + v);
     }
 
     /** Champ facultatif strict : absent → défaut, présent mais invalide → erreur (le champ de DFU 1.20.1 l'avale). */

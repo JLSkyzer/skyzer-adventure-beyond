@@ -20,20 +20,20 @@ public final class NickCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("nick").requires(Perms.command("nick", true))
-                .then(Commands.argument("pseudo", StringArgumentType.word())
+                .then(Commands.argument("nickname", StringArgumentType.word())
                         .executes(c -> apply(c, c.getSource().getPlayerOrException()))
-                        .then(Commands.argument("joueur", EntityArgument.player()).executes(c -> {
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                             ServerPlayer self = c.getSource().getPlayerOrException();
                             if (!Perms.get(self, EssentialsPermissions.NICK_OTHERS)) {
                                 c.getSource().sendFailure(Texts.tr("essentials.nick.no_others"));
                                 return 0;
                             }
-                            return apply(c, EntityArgument.getPlayer(c, "joueur"));
+                            return apply(c, EntityArgument.getPlayer(c, "player"));
                         }))));
     }
 
     private static int apply(CommandContext<CommandSourceStack> c, ServerPlayer target) throws CommandSyntaxException {
-        String raw = StringArgumentType.getString(c, "pseudo");
+        String raw = StringArgumentType.getString(c, "nickname");
         NickService svc = NickService.get(target.server);
         if (raw.equalsIgnoreCase("off")) {
             svc.clear(target.getUUID());

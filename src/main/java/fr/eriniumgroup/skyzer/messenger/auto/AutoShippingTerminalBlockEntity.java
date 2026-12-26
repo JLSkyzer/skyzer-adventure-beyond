@@ -191,7 +191,7 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
             return r;
         }
         energy().tryConsume(perTrip);
-        SkyzerBeyond.LOGGER.debug("[skyzer_beyond] expédition automatique ({}) : {}", source, r.orderId());
+        SkyzerBeyond.LOGGER.debug("[skyzer_beyond] automatic shipment ({}): {}", source, r.orderId());
         setStatus(AutoStatus.IN_FLIGHT);
         return r;
     }
@@ -257,7 +257,7 @@ public final class AutoShippingTerminalBlockEntity extends AbstractAutoTerminalB
         super.load(tag);
         if (tag.contains("Settings")) {
             AutoShippingSettings.CODEC.parse(NbtOps.INSTANCE, tag.get("Settings"))
-                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] réglages de terminal illisibles : {}", e))
+                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] unreadable terminal settings: {}", e))
                     .ifPresent(s -> settings = s);
         }
         lastSaleCents = tag.getLong("LastSale");

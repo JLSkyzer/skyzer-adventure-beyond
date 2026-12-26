@@ -27,18 +27,18 @@ public final class FaunaConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("fauna");
-        ENABLED = b.comment("Apparition naturelle de la faune (en plus de l'interrupteur fauna.enabled de skyzer_beyond-world.toml).")
+        ENABLED = b.comment("Natural spawning of the fauna (in addition to the fauna.enabled switch of skyzer_beyond-world.toml).")
                 .define("enabled", true);
-        REGROW_TICKS = b.comment("Repousse de la toison du Brouteur de Sève.")
+        REGROW_TICKS = b.comment("Regrowth of the Sap Grazer's fleece.")
                 .defineInRange("sap_grazer_regrowTicks", 6_000, 20, 1_728_000);
-        SHED_TICKS = b.comment("Intervalle moyen (± 20 %) entre deux mues du Scarabée d'airain.")
+        SHED_TICKS = b.comment("Average interval (± 20%) between two molts of the Brass Beetle.")
                 .defineInRange("brass_beetle_shedTicks", 12_000, 20, 1_728_000);
-        DUST_COOLDOWN_TICKS = b.comment("Délai avant de recueillir à nouveau la poussière d'une Phalène.")
+        DUST_COOLDOWN_TICKS = b.comment("Delay before a Star Moth's dust can be collected again.")
                 .defineInRange("star_moth_dustCooldownTicks", 6_000, 20, 1_728_000);
         for (String id : CREATURES) {
             b.push(id);
             BY_ID.put(id, new Creature(b.define("enabled", true),
-                    b.comment("Part des tentatives d'apparition acceptées.").defineInRange("spawnChance", 1.0, 0.0, 1.0)));
+                    b.comment("Share of spawn attempts accepted.").defineInRange("spawnChance", 1.0, 0.0, 1.0)));
             b.pop();
         }
         b.pop();

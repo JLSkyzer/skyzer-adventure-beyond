@@ -30,7 +30,7 @@ public final class TeamResolvers {
             try {
                 active = fr.eriniumgroup.skyzer.compat.ftbteams.FtbTeamResolver.create();
             } catch (RuntimeException | LinkageError e) {
-                SkyzerBeyond.LOGGER.error("[Chroniques] FTB Teams inutilisable, progression par joueur", e);
+                SkyzerBeyond.LOGGER.error("[Chronicles] FTB Teams unusable, progress is per player", e);
             }
         }
     }

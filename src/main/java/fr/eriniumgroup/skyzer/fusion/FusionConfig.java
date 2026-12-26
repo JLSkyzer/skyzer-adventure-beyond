@@ -14,10 +14,10 @@ public final class FusionConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("fusion");
-        MANA_CAPACITY = b.comment("Mana gardé par un port de mana.").defineInRange("manaCapacity", 1_000_000, 1000, 100_000_000);
-        ENERGY_CAPACITY = b.comment("FE gardés par un port d'énergie.").defineInRange("energyCapacity", 2_000_000, 1000, 100_000_000);
-        ENERGY_INPUT = b.comment("FE acceptés par tick et par port.").defineInRange("energyInput", 20_000, 1, 100_000_000);
-        KINETIC_STRESS_IMPACT = b.comment("Contrainte Create du port cinétique, par tour/minute.")
+        MANA_CAPACITY = b.comment("Mana held by a mana port.").defineInRange("manaCapacity", 1_000_000, 1000, 100_000_000);
+        ENERGY_CAPACITY = b.comment("FE held by an energy port.").defineInRange("energyCapacity", 2_000_000, 1000, 100_000_000);
+        ENERGY_INPUT = b.comment("FE accepted per tick and per port.").defineInRange("energyInput", 20_000, 1, 100_000_000);
+        KINETIC_STRESS_IMPACT = b.comment("Create stress of the kinetic port, per RPM.")
                 .defineInRange("kineticStressImpact", 16.0, 0.0, 1024.0);
         b.pop();
     }

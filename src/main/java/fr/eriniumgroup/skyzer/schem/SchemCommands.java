@@ -35,17 +35,17 @@ public final class SchemCommands {
                     return 1;
                 }))
                 .then(Commands.literal("place")
-                        .then(Commands.argument("nom", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .then(Commands.argument("name", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(SchemLibrary.names(), b))
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(c -> place(c, "none", "none"))
                                         .then(Commands.argument("rotation", StringArgumentType.word())
                                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(ROTATIONS, b))
                                                 .executes(c -> place(c, StringArgumentType.getString(c, "rotation"), "none"))
-                                                .then(Commands.argument("miroir", StringArgumentType.word())
+                                                .then(Commands.argument("mirror", StringArgumentType.word())
                                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(MIRRORS, b))
                                                         .executes(c -> place(c, StringArgumentType.getString(c, "rotation"),
-                                                                StringArgumentType.getString(c, "miroir"))))))))));
+                                                                StringArgumentType.getString(c, "mirror"))))))))));
     }
 
     private static Optional<Rotation> rotation(String s) {
@@ -69,7 +69,7 @@ public final class SchemCommands {
 
     private static int place(CommandContext<CommandSourceStack> c, String rot, String mir) throws CommandSyntaxException {
         CommandSourceStack src = c.getSource();
-        String name = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "nom").getPath();
+        String name = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "name").getPath();
         if (!SchemLibrary.validName(name)) {
             src.sendFailure(Texts.tr("schem.invalid", name));
             return 0;

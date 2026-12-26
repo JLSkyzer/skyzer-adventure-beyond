@@ -51,7 +51,7 @@ final class Lot10Scenario implements FilmScenario {
         balise(s);
         frontiere(s);
         parcelle(s);
-        faire(s, "", mc -> cmd(mc, "domaine contour"), 200);
+        faire(s, "", mc -> cmd(mc, "domain borders"), 200);
         planCharge(s, "Deux Domaines, chacun chez soi", "l10_vue_fin", 5000);
         return s;
     }
@@ -119,7 +119,7 @@ final class Lot10Scenario implements FilmScenario {
     // ---------------------------------------------------------------- scènes
 
     private static void equipage(List<FilmStep> s) {
-        ouvrir(s, "Fonder son Équipage", "equipage", CREW, 1500);
+        ouvrir(s, "Fonder son Équipage", "crew", CREW, 1500);
         faire(s, "Un nom, un sigle", mc -> saisir(mc, "name", "Les Veilleurs"), 900);
         faire(s, "Un nom, un sigle", mc -> saisir(mc, "tag", "VEIL"), 900);
         for (int[] c : new int[][]{{0, 2}, {1, 2}, {2, 4}, {3, 8}}) {
@@ -152,10 +152,10 @@ final class Lot10Scenario implements FilmScenario {
         }, 1800);
         serveur(s, "Un clic au sol : posée", "l10_viser", 900);
         souple(s, "Un clic au sol : posée", Lot10Scenario::utiliser, mc -> !mc.player.getMainHandItem().is(item("skyzer_beyond:domain_beacon")), 5000, 2500);
-        faire(s, "", mc -> cmd(mc, "domaine contour"), 300);
+        faire(s, "", mc -> cmd(mc, "domain borders"), 300);
         planCharge(s, "Le Domaine : 9 chunks protégés", "l10_vue_domaine", 4000);
         serveur(s, "Agrandir : choisir sur la carte, payer", "l10_materiaux", 200);
-        ouvrir(s, "Agrandir : choisir sur la carte, payer", "domaine", DOMAIN, 2500);
+        ouvrir(s, "Agrandir : choisir sur la carte, payer", "domain", DOMAIN, 2500);
         faire(s, "Agrandir : choisir sur la carte, payer", mc -> glisser(mc, -1, -2, 1, -2), 1800);
         page(s, "Agrandir : choisir sur la carte, payer", mc -> clic(mc, "domain.ui.buy"), o -> nombre(objet(o, "domain"), "size") > 9, 2000);
         faire(s, "Entretien : quelques Éclats par semaine, payables d'avance", mc -> FilmActions.page(mc, "(function(){var b=document.querySelectorAll('button.step')[1];if(b){b.click();b=document.querySelectorAll('button.step')[1];if(b){b.click();}}})()"), 1500);
@@ -176,7 +176,7 @@ final class Lot10Scenario implements FilmScenario {
         planCharge(s, "Un voisin mal intentionné", "l10_vue_mur", 1500);
         serveur(s, "Un voisin mal intentionné", "l10_tnt", 7500);
         faire(s, "Tout s'arrête net à la frontière", mc -> {}, 3000);
-        faire(s, "", mc -> cmd(mc, "domaine contour"), 200);
+        faire(s, "", mc -> cmd(mc, "domain borders"), 200);
         mode(s, "", "survival");
         planCharge(s, "Et chez les autres ?", "l10_chez_nox", 1500);
         faire(s, "Impossible de casser", mc -> attack(mc, true), 2500);
@@ -186,7 +186,7 @@ final class Lot10Scenario implements FilmScenario {
 
     private static void parcelle(List<FilmStep> s) {
         planCharge(s, "Une Parcelle à louer", "l10_parcelle", 1500);
-        ouvrir(s, "Une Parcelle à louer", "domaine parcelle", PLOT, 2500);
+        ouvrir(s, "Une Parcelle à louer", "domain plot", PLOT, 2500);
         faire(s, "Un clic pour signer", mc -> clic(mc, "domain.ui.plot.sign"), 3000);
         fermer(s);
         faire(s, "Dedans, on est chez soi", mc -> {
@@ -196,7 +196,7 @@ final class Lot10Scenario implements FilmScenario {
         serveur(s, "Dehors, non", "l10_hors_parcelle", 900);
         faire(s, "Dehors, non", Lot10Scenario::utiliser, 2200);
         serveur(s, "Louer chez soi aussi", "l10_chez_soi", 500);
-        ouvrir(s, "Louer chez soi aussi", "domaine", DOMAIN, 800);
+        ouvrir(s, "Louer chez soi aussi", "domain", DOMAIN, 800);
         faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.view.plots"), 900);
         faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.plot.on_map"), 900);
         faire(s, "Louer chez soi aussi", mc -> glisser(mc, -1, 1, 0, 1), 1200);
@@ -209,7 +209,7 @@ final class Lot10Scenario implements FilmScenario {
         }, 1000);
         faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.plot.to_rent"), 2500);
         fermer(s);
-        ouvrir(s, "L'annuaire des Étals les affiche toutes", "etals", "etals", 1200);
+        ouvrir(s, "L'annuaire des Étals les affiche toutes", "stalls", "etals", 1200);
         faire(s, "L'annuaire des Étals les affiche toutes", mc -> FilmActions.page(mc, "document.getElementById('plots').click()"), 3000);
         fermer(s);
     }

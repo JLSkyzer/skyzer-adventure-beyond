@@ -23,7 +23,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
-/** {@code /sceau reset|unregister|info <joueur>} (staff). Aucune commande ne montre d'octets des identifiants. */
+/** {@code /seal reset|unregister|info <player>} (staff). Aucune commande ne montre d'octets des identifiants. */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID)
 public final class SceauCommand {
 
@@ -35,7 +35,7 @@ public final class SceauCommand {
 
     @SubscribeEvent
     public static void register(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("sceau").requires(Perms.command("sceau", true))
+        e.getDispatcher().register(Commands.literal("seal").requires(Perms.command("seal", true))
                 .then(Commands.literal("password").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     if (!fr.eriniumgroup.skyzer.sceau.net.SceauNet.beginChange(p)) {
@@ -44,16 +44,16 @@ public final class SceauCommand {
                     }
                     return 1;
                 }))
-                .then(Commands.literal("reset").requires(Perms.command("sceau.reset", false))
-                        .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::reset)))
-                .then(Commands.literal("unregister").requires(Perms.command("sceau.unregister", false))
-                        .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::unregister)))
-                .then(Commands.literal("info").requires(Perms.command("sceau.info", false))
-                        .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::info))));
+                .then(Commands.literal("reset").requires(Perms.command("seal.reset", false))
+                        .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::reset)))
+                .then(Commands.literal("unregister").requires(Perms.command("seal.unregister", false))
+                        .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::unregister)))
+                .then(Commands.literal("info").requires(Perms.command("seal.info", false))
+                        .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES).executes(SceauCommand::info))));
     }
 
     private static Optional<SceauAccount> account(CommandContext<CommandSourceStack> c) {
-        String name = StringArgumentType.getString(c, "joueur");
+        String name = StringArgumentType.getString(c, "player");
         Optional<SceauAccount> a = SceauState.get().accounts().byName(name);
         if (a.isEmpty()) {
             c.getSource().sendFailure(Texts.tr("sceau.cmd.unknown", name));

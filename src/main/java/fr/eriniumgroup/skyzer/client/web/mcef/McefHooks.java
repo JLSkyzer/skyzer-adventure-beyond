@@ -52,9 +52,9 @@ final class McefHooks {
                 new CefMessageRouter.CefMessageRouterConfig("skyzerQuery", "skyzerQueryCancel"), new QueryHandler()));
         // D1 : notre fabrique remplace celle de MCEF pour « mod:// » ; tout autre domaine lui est rendu.
         boolean ok = MCEF.getApp().getHandle().registerSchemeHandlerFactory("mod", "", new SkyzerSchemeFactory());
-        LOG.info("[web] fabrique du schéma mod:// enregistrée : {}", ok);
+        LOG.info("[web] mod:// scheme factory registered: {}", ok);
         installed = true;
-        LOG.info("[web] gestionnaires de MCEF posés (chargement, affichage, routeur skyzerQuery, schéma mod://)");
+        LOG.info("[web] MCEF handlers installed (load, display, skyzerQuery router, mod:// scheme)");
     }
 
     static void register(CefBrowser browser, McefWebView view) {
@@ -85,8 +85,8 @@ final class McefHooks {
                 return false;
             }
             if (!WebPages.isAllowed(frame.getURL())) {
-                LOG.warn("[web] message d'une page non permise ignoré : {}", frame.getURL());
-                callback.failure(403, "page non permise");
+                LOG.warn("[web] message from a disallowed page ignored: {}", frame.getURL());
+                callback.failure(403, "page not allowed");
                 return true;
             }
             callback.success("");
@@ -96,7 +96,7 @@ final class McefHooks {
                             view.onMessage(message);
                         }
                     }),
-                    () -> LOG.warn("[web] message refusé ({} caractères)", request == null ? 0 : request.length()));
+                    () -> LOG.warn("[web] message refused ({} characters)", request == null ? 0 : request.length()));
             return true;
         }
     }
@@ -115,7 +115,7 @@ final class McefHooks {
         public void onLoadEnd(CefBrowser browser, CefFrame frame, int httpStatusCode) {
             McefWebView view = mainFrameView(browser, frame);
             if (view != null) {
-                LOG.info("[web] page chargée {} ({})", frame.getURL(), httpStatusCode);
+                LOG.info("[web] page loaded {} ({})", frame.getURL(), httpStatusCode);
                 view.reapplyZoom();
             }
         }
@@ -127,7 +127,7 @@ final class McefHooks {
             if (view == null || errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED) {
                 return;
             }
-            LOG.warn("[web] échec du chargement de {} : {} {}", failedUrl, errorCode, errorText);
+            LOG.warn("[web] could not load {}: {} {}", failedUrl, errorCode, errorText);
             Minecraft.getInstance().tell(() -> {
                 if (VIEWS.containsValue(view)) {
                     view.onFailure(WebFailure.LOAD_ERROR);
@@ -141,7 +141,7 @@ final class McefHooks {
         public void onAddressChange(CefBrowser browser, CefFrame frame, String url) {
             McefWebView view = mainFrameView(browser, frame);
             if (view != null && !WebPages.isAllowed(url)) {
-                LOG.warn("[web] adresse non permise {} : retour à {}", url, view.startUrl());
+                LOG.warn("[web] disallowed address {}: back to {}", url, view.startUrl());
                 Minecraft.getInstance().tell(() -> {
                     if (VIEWS.get(browser) == view) {
                         browser.loadURL(view.startUrl());
@@ -154,7 +154,7 @@ final class McefHooks {
         public boolean onConsoleMessage(CefBrowser browser, CefSettings.LogSeverity level, String message, String source,
                                         int line) {
             if (VIEWS.containsKey(browser)) {
-                LOG.info("[web] console {} : {} ({}:{})", level, message, source, line);
+                LOG.info("[web] console {}: {} ({}:{})", level, message, source, line);
             }
             return false;
         }

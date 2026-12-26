@@ -236,7 +236,7 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
             return refused(AutoStatus.IDLE).result();
         }
         Departure d = depart(sl, service(sl), settings.lines());
-        SkyzerBeyond.LOGGER.debug("[skyzer_beyond] commande immédiate ({}) : {}", source, d.status());
+        SkyzerBeyond.LOGGER.debug("[skyzer_beyond] immediate order ({}): {}", source, d.status());
         setStatus(d.status());
         return d.result();
     }
@@ -326,7 +326,7 @@ public final class AutoOrderTerminalBlockEntity extends AbstractAutoTerminalBloc
         super.load(tag);
         if (tag.contains("Settings")) {
             AutoOrderSettings.CODEC.parse(NbtOps.INSTANCE, tag.get("Settings"))
-                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] réglages de terminal illisibles : {}", e))
+                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] unreadable terminal settings: {}", e))
                     .ifPresent(s -> settings = s);
         }
         pending.clear();

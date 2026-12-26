@@ -32,7 +32,7 @@ public final class SkyzerDebugHud {
             DebugCards.draw(e.getGuiGraphics(), classified, ClientDebugSummary.latest().orElse(null));
         } catch (RuntimeException | LinkageError error) {
             broken = true;
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] cartes F3 coupées pour la session, F3 de Minecraft", error);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] F3 cards off for this session, Minecraft's F3 is back", error);
             return;
         }
         // vidées après le dessin : si celui-ci échoue, le F3 de Minecraft reste

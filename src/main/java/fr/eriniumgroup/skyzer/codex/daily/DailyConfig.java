@@ -49,10 +49,10 @@ public final class DailyConfig {
             rewards = read;
             return List.of();
         } catch (IOException | RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Connexion] {} refusé : {} ; {}", FILE, e.getMessage(),
-                    rewards != null ? "les récompenses précédentes restent" : "récompenses par défaut");
+            SkyzerBeyond.LOGGER.error("[Daily] {} refused: {}; {}", FILE, e.getMessage(),
+                    rewards != null ? "the previous rewards stay in place" : "using the default rewards");
             rewards();
-            return List.of(FILE + " : " + e.getMessage());
+            return List.of(FILE + ": " + e.getMessage());
         }
     }
 
@@ -87,14 +87,14 @@ public final class DailyConfig {
         try {
             LocalTime.parse(time);
         } catch (DateTimeException e) {
-            SkyzerBeyond.LOGGER.error("[Connexion] reset_time illisible : « {} » ; 06:00 utilisé", time);
+            SkyzerBeyond.LOGGER.error("[Daily] unreadable reset_time: '{}'; using 06:00", time);
         }
         try {
             if (!zone.isBlank()) {
                 ZoneId.of(zone.strip());
             }
         } catch (DateTimeException e) {
-            SkyzerBeyond.LOGGER.error("[Connexion] timezone inconnue : « {} » ; celle du serveur utilisée", zone);
+            SkyzerBeyond.LOGGER.error("[Daily] unknown timezone: '{}'; using the server's", zone);
         }
     }
 }

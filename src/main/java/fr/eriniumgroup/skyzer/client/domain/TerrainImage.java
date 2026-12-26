@@ -40,7 +40,7 @@ public final class TerrainImage {
             }
             return img.asByteArray();
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] carte des Domaines non dessinée", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Domain map not drawn", e);
             return WebAvatars.BLANK;
         }
     }

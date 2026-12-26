@@ -37,19 +37,19 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
         try {
             root = JsonParser.parseReader(in).getAsJsonObject();
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("JSON illisible : " + e.getMessage());
+            throw new IllegalArgumentException("unreadable JSON: " + e.getMessage());
         }
         int version = (int) number(root, "version", "version");
         if (version != 1) {
-            throw new IllegalArgumentException("version inconnue : " + version);
+            throw new IllegalArgumentException("unknown version: " + version);
         }
         double[] size = pair(root, "size", "size");
         if (size[0] < 1 || size[1] < 1 || size[0] > 8192 || size[1] > 8192) {
-            throw new IllegalArgumentException("size hors bornes");
+            throw new IllegalArgumentException("size out of range");
         }
         JsonArray array = array(root, "layers", "layers");
         if (array.isEmpty() || array.size() > MAX_LAYERS) {
-            throw new IllegalArgumentException("layers : de 1 à " + MAX_LAYERS + " calques");
+            throw new IllegalArgumentException("layers: 1 to " + MAX_LAYERS + " layers expected");
         }
         List<Layer> layers = new ArrayList<>();
         for (int i = 0; i < array.size(); i++) {
@@ -57,7 +57,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
             JsonObject l = object(array.get(i), at);
             String file = string(l, "file", at + ".file");
             if (!FILE.matcher(file).matches()) {
-                throw new IllegalArgumentException(at + ".file : nom de fichier refusé");
+                throw new IllegalArgumentException(at + ".file: file name refused");
             }
             layers.add(new Layer(string(l, "id", at + ".id"), file, (int) number(l, "z", at + ".z"),
                     anim(object(l.get("anim"), at + ".anim"), at + ".anim")));
@@ -67,7 +67,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
         JsonObject q = object(root.get("quotes"), "quotes");
         long interval = (long) number(q, "intervalMillis", "quotes.intervalMillis");
         if (interval < 1000) {
-            throw new IllegalArgumentException("quotes.intervalMillis : au moins 1000");
+            throw new IllegalArgumentException("quotes.intervalMillis: at least 1000");
         }
         return new SceneManifest(version, new int[] {(int) size[0], (int) size[1]}, List.copyOf(layers),
                 new Bar(fraction(b, "y", "bar.y"), fraction(b, "width", "bar.width"), fraction(b, "height", "bar.height")),
@@ -77,7 +77,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static Anim anim(JsonObject a, String at) {
         String type = string(a, "type", at + ".type");
         if (!TYPES.contains(type)) {
-            throw new IllegalArgumentException(at + ".type inconnu : " + type + " (anim.type)");
+            throw new IllegalArgumentException(at + ".type unknown: " + type + " (anim.type)");
         }
         double period = 0;
         double phase = a.has("phase") ? number(a, "phase", at + ".phase") : 0;
@@ -99,7 +99,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
             case "drift" -> {
                 amplitude = number(a, "amplitude", at + ".amplitude");
                 if (Math.abs(amplitude) > 256) {
-                    throw new IllegalArgumentException(at + ".amplitude hors bornes");
+                    throw new IllegalArgumentException(at + ".amplitude out of range");
                 }
             }
             case "shooting_star" -> {
@@ -115,7 +115,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
 
     private static JsonObject object(JsonElement e, String at) {
         if (e == null || !e.isJsonObject()) {
-            throw new IllegalArgumentException("champ manquant ou non objet : " + at);
+            throw new IllegalArgumentException("field missing or not an object: " + at);
         }
         return e.getAsJsonObject();
     }
@@ -123,7 +123,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static JsonArray array(JsonObject o, String key, String at) {
         JsonElement e = o.get(key);
         if (e == null || !e.isJsonArray()) {
-            throw new IllegalArgumentException("champ manquant ou non liste : " + at);
+            throw new IllegalArgumentException("field missing or not a list: " + at);
         }
         return e.getAsJsonArray();
     }
@@ -131,7 +131,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static String string(JsonObject o, String key, String at) {
         JsonElement e = o.get(key);
         if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString() || e.getAsString().isEmpty()) {
-            throw new IllegalArgumentException("champ manquant ou non texte : " + at);
+            throw new IllegalArgumentException("field missing or not a string: " + at);
         }
         return e.getAsString();
     }
@@ -140,7 +140,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
         JsonElement e = o.get(key);
         if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()
                 || !Double.isFinite(e.getAsDouble())) {
-            throw new IllegalArgumentException("champ manquant ou non numérique : " + at);
+            throw new IllegalArgumentException("field missing or not a number: " + at);
         }
         return e.getAsDouble();
     }
@@ -148,7 +148,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static double positive(JsonObject o, String key, String at) {
         double v = number(o, key, at);
         if (v <= 0) {
-            throw new IllegalArgumentException(at + " doit être positif");
+            throw new IllegalArgumentException(at + " must be positive");
         }
         return v;
     }
@@ -156,7 +156,7 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static double fraction(JsonObject o, String key, String at) {
         double v = number(o, key, at);
         if (v < 0 || v > 1) {
-            throw new IllegalArgumentException(at + " hors de [0, 1]");
+            throw new IllegalArgumentException(at + " outside [0, 1]");
         }
         return v;
     }
@@ -164,12 +164,12 @@ public record SceneManifest(int version, int[] size, List<Layer> layers, Bar bar
     private static double[] pair(JsonObject o, String key, String at) {
         JsonArray a = array(o, key, at);
         if (a.size() != 2 || !a.get(0).isJsonPrimitive() || !a.get(1).isJsonPrimitive()) {
-            throw new IllegalArgumentException("deux nombres attendus : " + at);
+            throw new IllegalArgumentException("two numbers expected: " + at);
         }
         try {
             return new double[] {a.get(0).getAsDouble(), a.get(1).getAsDouble()};
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("deux nombres attendus : " + at);
+            throw new IllegalArgumentException("two numbers expected: " + at);
         }
     }
 }

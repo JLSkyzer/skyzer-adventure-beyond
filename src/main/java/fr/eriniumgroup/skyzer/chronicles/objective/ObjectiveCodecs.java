@@ -38,7 +38,7 @@ public final class ObjectiveCodecs {
 
     private static <T> DataResult<T> oneOf(T o, Optional<?> a, Optional<?> b, String names) {
         return a.isPresent() != b.isPresent() ? DataResult.success(o)
-                : DataResult.error(() -> "exactement un champ parmi " + names);
+                : DataResult.error(() -> "exactly one field among " + names);
     }
 
     private static final Codec<ItemObjective> ITEM = RecordCodecBuilder.<ItemObjective>mapCodec(i -> i.group(
@@ -146,7 +146,7 @@ public final class ObjectiveCodecs {
                 };
             }
         }
-        String msg = "type d'objectif inconnu : " + type;
+        String msg = "unknown objective type: " + type;
         return Codec.of(Encoder.error(msg), Decoder.error(msg));
     }
 }

@@ -70,7 +70,7 @@ public final class FaunaCommands {
                 AtomicFiles.write(file, old + report.toCsvLine(level.getGameTime()) + "\n");
             }
         } catch (IOException | IllegalStateException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] recensement : écriture du CSV impossible", e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] census: could not write the CSV", e);
             src.sendFailure(Texts.tr("fauna.command.census_failed"));
             return 0;
         }

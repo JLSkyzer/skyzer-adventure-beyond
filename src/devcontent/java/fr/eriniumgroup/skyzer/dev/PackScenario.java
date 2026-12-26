@@ -92,7 +92,7 @@ final class PackScenario implements FilmScenario {
         s.add(etape("Loin du spawn", mc -> cmd(mc, "tp @s 5008 -30 5008 180 50")).hold(40_000));
         s.add(etape("Mon Domaine", mc -> cmd(mc, "skz domain give " + mc.player.getGameProfile().getName())).hold(2000));
         s.add(etape("Celui du voisin", mc -> cmd(mc, "execute positioned 5088 -60 5008 run skz domain give ChTa9700")).hold(2000));
-        s.add(etape("Les frontières", mc -> cmd(mc, "domaine contour")).hold(5000));
+        s.add(etape("Les frontières", mc -> cmd(mc, "domain borders")).hold(5000));
         s.add(etape("La carte de Xaero", mc -> touche("gui.xaero_open_map")).until(mc -> screenIs(mc, "GuiMap")).hold(9000));
         s.add(etape("Survol : mon Domaine", mc -> souris(mc, .5, .5)).hold(3000));
         s.add(etape("Survol : le voisin", mc -> souris(mc, .5 + 80.0 * mc.getWindow().getGuiScale() / mc.getWindow().getScreenWidth(), .5)).hold(3000));

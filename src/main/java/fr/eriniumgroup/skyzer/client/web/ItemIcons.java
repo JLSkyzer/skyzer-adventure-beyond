@@ -105,9 +105,9 @@ public final class ItemIcons {
                 out = flat != null ? flat : render(stack);
             }
         } catch (RuntimeException | IOException e) {
-            LOG.warn("[web] icône {} non rendue", key, e);
+            LOG.warn("[web] icon {} not rendered", key, e);
         }
-        LOG.debug("[web] icône {} : {} octets", key, out.length);
+        LOG.debug("[web] icon {}: {} bytes", key, out.length);
         if (System.getProperty("skyzer.iconDebug") != null) {
             try {
                 java.nio.file.Files.write(java.nio.file.Path.of("icon-debug-" + key.replaceAll("[^a-z0-9]", "_") + ".png"), out);
@@ -204,7 +204,7 @@ public final class ItemIcons {
                         }
                     }
                 }
-                LOG.debug("[web] icône rendue : {} pixels non transparents", opaque);
+                LOG.debug("[web] icon rendered: {} non-transparent pixels", opaque);
                 return image.asByteArray();
             } finally {
                 pose.popPose();

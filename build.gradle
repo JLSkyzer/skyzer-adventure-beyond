@@ -480,6 +480,30 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
+// Le wiki du site, lu aussi en jeu (menu Échap) : mêmes fichiers, sans copie dans src. Une page du mod n'a pas le droit de
+// charger du JSON : les textes deviennent des scripts.
+def wikiTextes = tasks.register('wikiTextes') {
+    def sortie = layout.buildDirectory.dir('generated/wiki')
+    inputs.dir 'wiki/data'
+    outputs.dir sortie
+    doLast {
+        ['fr', 'en'].each { langue ->
+            def f = sortie.get().file("${langue}.js").asFile
+            f.parentFile.mkdirs()
+            f.setText("window.WikiGame.data.${langue} = " + file("wiki/data/${langue}.json").getText('UTF-8') + ';\n', 'UTF-8')
+        }
+    }
+}
+tasks.named('processResources', ProcessResources).configure {
+    from('wiki') {
+        include 'app.js', 'style.css', 'media/**'
+        into 'assets/skyzer_beyond/html/wiki'
+    }
+    from(wikiTextes) {
+        into 'assets/skyzer_beyond/html/wiki/data'
+    }
+}
+
 def checkEarlyWindowJarSize = tasks.register('checkEarlyWindowJarSize') {
     group = 'verification'
     description = 'Refuse un jar de service de plus de 12 Mio.'

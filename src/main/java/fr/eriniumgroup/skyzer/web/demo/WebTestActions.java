@@ -34,6 +34,6 @@ public final class WebTestActions {
             WebNet.patch(p, s, patch);
         });
         WebActionRouter.register(s, "selftest", (p, payload) -> LOG.info("webtest selftest: {}", payload));
-        WebActionRouter.register(s, "pwned", (p, payload) -> LOG.error("webtest pwned: du code de page hostile s'est exécuté (ne doit jamais arriver)"));
+        WebActionRouter.register(s, "pwned", (p, payload) -> LOG.error("webtest pwned: hostile page code was executed (must never happen)"));
     }
 }

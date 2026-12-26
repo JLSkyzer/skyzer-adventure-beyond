@@ -15,7 +15,7 @@ public enum QuestShape {
                 return DataResult.success(v);
             }
         }
-        return DataResult.error(() -> "forme inconnue : " + s);
+        return DataResult.error(() -> "unknown shape: " + s);
     }, QuestShape::id);
 
     public String id() {

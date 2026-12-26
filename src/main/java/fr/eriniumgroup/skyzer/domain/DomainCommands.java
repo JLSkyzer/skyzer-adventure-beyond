@@ -7,7 +7,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.eriniumgroup.skyzer.core.command.SkzRoot;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -40,7 +39,7 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** {@code /domaine} et {@code /skz domain} (E8). Tout ce qui se règle à l'écran n'a pas de seconde commande. */
+/** {@code /domain} et {@code /skz domain} (E8). Tout ce qui se règle à l'écran n'a pas de seconde commande. */
 public final class DomainCommands {
 
     private static final SuggestionProvider<CommandSourceStack> ONLINE = (c, b) ->
@@ -56,17 +55,17 @@ public final class DomainCommands {
     private DomainCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        LiteralCommandNode<CommandSourceStack> root = d.register(Commands.literal("domaine").requires(Perms.command("domain", true))
+        d.register(Commands.literal("domain").requires(Perms.command("domain", true))
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     DomainScreen.open(p, current(p));
                     return 1;
                 })
-                .then(Commands.literal("contour").executes(c -> {
+                .then(Commands.literal("borders").executes(c -> {
                     DomainNetwork.toggleBorders(c.getSource().getPlayerOrException());
                     return 1;
                 }))
-                .then(Commands.literal("sortir").executes(c -> {
+                .then(Commands.literal("leave").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     return answer(c, DomainExit.leave(p));
                 }))
@@ -79,32 +78,32 @@ public final class DomainCommands {
                     c.getSource().sendSuccess(() -> Texts.tr("domain.info", DomainService.title(here), here.size()), false);
                     return 1;
                 }))
-                .then(Commands.literal("parcelle").executes(c -> {
+                .then(Commands.literal("plot").executes(c -> {
                     PlotScreen.open(c.getSource().getPlayerOrException());
                     return 1;
                 }))
-                .then(Commands.literal("visiter").then(Commands.argument("domaine", StringArgumentType.greedyString()).suggests(VISITS).executes(c -> {
+                .then(Commands.literal("visit").then(Commands.argument("domain", StringArgumentType.greedyString()).suggests(VISITS).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    return answer(c, DomainUpgrades.visit(DomainService.get(p.server), p, StringArgumentType.getString(c, "domaine")));
+                    return answer(c, DomainUpgrades.visit(DomainService.get(p.server), p, StringArgumentType.getString(c, "domain")));
                 })))
-                .then(Commands.literal("autoriser").then(Commands.argument("joueur", StringArgumentType.word()).suggests(ONLINE)
+                .then(Commands.literal("allow").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE)
                         .executes(c -> grant(c, 0))
-                        .then(Commands.argument("jours", IntegerArgumentType.integer(1, 365)).executes(c -> grant(c, IntegerArgumentType.getInteger(c, "jours"))))))
-                .then(Commands.literal("retirer").then(Commands.argument("joueur", StringArgumentType.word()).executes(c -> onMine(c, (p, x) -> {
-                    String name = StringArgumentType.getString(c, "joueur");
+                        .then(Commands.argument("days", IntegerArgumentType.integer(1, 365)).executes(c -> grant(c, IntegerArgumentType.getInteger(c, "days"))))))
+                .then(Commands.literal("revoke").then(Commands.argument("player", StringArgumentType.word()).executes(c -> onMine(c, (p, x) -> {
+                    String name = StringArgumentType.getString(c, "player");
                     return x.grants().entrySet().stream().filter(g -> g.getValue().name().equalsIgnoreCase(name)).findFirst()
                             .map(g -> DomainService.get(p.server).revoke(p, x, g.getKey())).orElse(DomainResult.fail("unknown_player"));
                 }))))
-                .then(Commands.literal("verrou")
-                        .then(Commands.literal("rang").then(Commands.argument("rang", StringArgumentType.word()).suggests(RANKS).executes(c -> lock(c, p -> {
-                            CrewRank r = CrewRank.byId(StringArgumentType.getString(c, "rang"));
+                .then(Commands.literal("lock")
+                        .then(Commands.literal("rank").then(Commands.argument("rank", StringArgumentType.word()).suggests(RANKS).executes(c -> lock(c, p -> {
+                            CrewRank r = CrewRank.byId(StringArgumentType.getString(c, "rank"));
                             return r == null ? null : new Domain.Lock(null, "", r.id());
                         }))))
-                        .then(Commands.literal("joueur").then(Commands.argument("joueur", StringArgumentType.word()).suggests(ONLINE).executes(c -> lock(c, p ->
-                                PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "joueur"))
+                        .then(Commands.literal("player").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE).executes(c -> lock(c, p ->
+                                PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "player"))
                                         .map(to -> new Domain.Lock(to.getId(), to.getName(), null)).orElse(null)))))
-                        .then(Commands.literal("ouvrir").executes(c -> onMine(c, (p, x) -> DomainService.get(p.server).setLock(p, x, container(p), null))))));
-        d.register(Commands.literal("domain").requires(Perms.command("domain", true)).executes(root.getCommand()).redirect(root));
+                )
+                .then(Commands.literal("unlock").executes(c -> onMine(c, (p, x) -> DomainService.get(p.server).setLock(p, x, container(p), null)))));
         staff(d);
     }
 
@@ -124,7 +123,7 @@ public final class DomainCommands {
 
     private static int grant(CommandContext<CommandSourceStack> c, int days) throws CommandSyntaxException {
         return onMine(c, (p, x) -> {
-            Optional<GameProfile> to = PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "joueur"));
+            Optional<GameProfile> to = PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "player"));
             return to.map(g -> DomainService.get(p.server).grant(p, x, g.getId(), g.getName(), EnumSet.allOf(DomainAction.class), days))
                     .orElse(DomainResult.fail("unknown_player"));
         });
@@ -220,12 +219,12 @@ public final class DomainCommands {
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> owner(com.mojang.brigadier.Command<CommandSourceStack> run) {
-        return Commands.argument("proprietaire", StringArgumentType.string()).suggests(ONLINE).executes(run);
+        return Commands.argument("owner", StringArgumentType.string()).suggests(ONLINE).executes(run);
     }
 
     /** Un joueur, ou un Équipage écrit {@code "#sigle"}. */
     private static Optional<DomainOwner> owned(CommandContext<CommandSourceStack> c) {
-        String text = StringArgumentType.getString(c, "proprietaire");
+        String text = StringArgumentType.getString(c, "owner");
         return text.startsWith("#") ? CrewService.get(c.getSource().getServer()).byName(text.substring(1)).map(Crew::id).map(DomainOwner::crew)
                 : PlayerLookup.resolve(c.getSource().getServer(), text).map(GameProfile::getId).map(DomainOwner::player);
     }

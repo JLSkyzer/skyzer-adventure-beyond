@@ -21,7 +21,7 @@ public final class WorldPaths {
 
     public static Path of(MinecraftServer server, String system) {
         if (system == null || !SYSTEM.matcher(system).matches()) {
-            throw new IllegalArgumentException("nom de système invalide : " + system);
+            throw new IllegalArgumentException("invalid system name: " + system);
         }
         return create(root(server).resolve(system));
     }
@@ -30,7 +30,7 @@ public final class WorldPaths {
         try {
             Files.createDirectories(p);
         } catch (IOException e) {
-            throw new IllegalStateException("impossible de créer " + p, e);
+            throw new IllegalStateException("could not create " + p, e);
         }
         return p;
     }

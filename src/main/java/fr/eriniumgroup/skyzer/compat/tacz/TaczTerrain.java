@@ -31,7 +31,7 @@ public final class TaczTerrain {
             Class<Event> type = (Class<Event>) Class.forName(event);
             MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, type, then);
         } catch (ClassNotFoundException | ClassCastException e) {
-            SkyzerBeyond.LOGGER.warn("[Domaines] événement de TaCZ absent : {}", event);
+            SkyzerBeyond.LOGGER.warn("[Domains] missing TaCZ event: {}", event);
         }
     }
 

@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
-/** {@code /domaine sortir} : un joueur enfermé chez autrui rejoint la terre libre la plus proche (E5.4). */
+/** {@code /domain leave} : un joueur enfermé chez autrui rejoint la terre libre la plus proche (E5.4). */
 public final class DomainExit {
 
     /** Un Domaine fait au plus quelques centaines de chunks : au-delà, on renonce. */

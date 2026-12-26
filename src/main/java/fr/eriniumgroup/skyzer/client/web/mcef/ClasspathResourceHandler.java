@@ -26,6 +26,7 @@ final class ClasspathResourceHandler extends BytesResourceHandler {
             case "css" -> "text/css";
             case "json" -> "application/json";
             case "png" -> "image/png";
+            case "webp" -> "image/webp";
             case "svg" -> "image/svg+xml";
             case "ttf" -> "font/ttf";
             case "woff2" -> "font/woff2";

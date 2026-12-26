@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.client.screens.loading.EarlyBridge;
+import fr.eriniumgroup.skyzer.client.screens.skin.MenuSkin;
 import fr.eriniumgroup.skyzer.client.web.WebAvailability;
 import fr.eriniumgroup.skyzer.client.web.WebFailure;
 import fr.eriniumgroup.skyzer.client.web.WebScreen;
@@ -95,7 +96,7 @@ public final class SkyzerTitleScreen extends WebScreen {
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE && (mods & GLFW.GLFW_MOD_SHIFT) != 0) {
-            abandon("sortie demandée (Maj + Échap)");
+            abandon("exit requested (Shift + Esc)");
             return true;
         }
         return super.keyPressed(key, scan, mods);
@@ -107,7 +108,7 @@ public final class SkyzerTitleScreen extends WebScreen {
                 .openAsReader(SkyzerBeyond.id("html/title/manifest.json"))) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (Exception e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] manifeste de l'accueil illisible", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] unreadable title manifest", e);
             return new JsonObject();
         }
     }
@@ -128,11 +129,12 @@ public final class SkyzerTitleScreen extends WebScreen {
             }
             case PAGE -> {
                 EarlyBridge.release();
+                MenuSkin.scene(g, width, height); // visible le temps que la page charge ses images
                 super.render(g, mouseX, mouseY, partialTick);
             }
             case UNAVAILABLE -> {
                 drawScene(g);
-                abandon("aucune image de la page");
+                abandon("no frame from the page");
             }
         }
     }
@@ -141,7 +143,7 @@ public final class SkyzerTitleScreen extends WebScreen {
     @Override
     protected void drawUnpaintedBackground(GuiGraphics g) {
         if (!EarlyBridge.isPresent()) {
-            g.fill(0, 0, width, height, 0xFF04040F);
+            MenuSkin.scene(g, width, height);
         }
     }
 
@@ -153,11 +155,11 @@ public final class SkyzerTitleScreen extends WebScreen {
             drawn = EarlyBridge.render(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), -1, 0);
             RenderSystem.defaultBlendFunc();
         } catch (RuntimeException | LinkageError e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] scène native abandonnée", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] native scene dropped", e);
             EarlyBridge.release();
         }
         if (!drawn) {
-            g.fill(0, 0, width, height, 0xFF04040F);
+            MenuSkin.scene(g, width, height);
         }
     }
 
@@ -203,7 +205,7 @@ public final class SkyzerTitleScreen extends WebScreen {
                 try {
                     act(mc, action, payload);
                 } catch (RuntimeException e) {
-                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] action {} de l'accueil impossible", action, e);
+                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] title action {} failed", action, e);
                 }
             }
         });
@@ -247,7 +249,7 @@ public final class SkyzerTitleScreen extends WebScreen {
                 }
             }
             case "title.quit" -> mc.stop();
-            default -> SkyzerBeyond.LOGGER.debug("[skyzer_beyond] action d'accueil inconnue : {}", action);
+            default -> SkyzerBeyond.LOGGER.debug("[skyzer_beyond] unknown title action: {}", action);
         }
     }
 

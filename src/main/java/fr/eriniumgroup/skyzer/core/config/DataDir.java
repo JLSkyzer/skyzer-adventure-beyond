@@ -28,13 +28,13 @@ public final class DataDir {
     /** Sous-dossier d'un système, créé à la demande. */
     public static Path of(String system) {
         if (system == null || !SYSTEM.matcher(system).matches()) {
-            throw new IllegalArgumentException("nom de système invalide : " + system);
+            throw new IllegalArgumentException("invalid system name: " + system);
         }
         Path dir = root().resolve(system);
         try {
             Files.createDirectories(dir);
         } catch (IOException e) {
-            throw new IllegalStateException("impossible de créer " + dir, e);
+            throw new IllegalStateException("could not create " + dir, e);
         }
         return dir;
     }
@@ -55,10 +55,10 @@ public final class DataDir {
             }
             int n = copyMissing(root(), entries, e -> SkyzerBeyond.class.getResourceAsStream(base + e));
             if (n > 0) {
-                SkyzerBeyond.LOGGER.info("[skyzer_beyond] {} fichier(s) d'exemple copié(s) dans {}", n, root());
+                SkyzerBeyond.LOGGER.info("[skyzer_beyond] {} example file(s) copied to {}", n, root());
             }
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] installation des fichiers d'exemple impossible", e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not install the example files", e);
         }
     }
 
@@ -67,7 +67,7 @@ public final class DataDir {
         try {
             copyMissing(root(), List.of(entry), e -> SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/" + e));
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] installation de {} impossible", entry, e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not install {}", entry, e);
         }
     }
 
@@ -81,7 +81,7 @@ public final class DataDir {
         for (String entry : entries) {
             if (entry == null || entry.isEmpty() || entry.startsWith("/") || entry.contains("..")
                     || entry.contains("\\") || entry.contains(":")) {
-                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] entrée d'exemple ignorée : '{}'", entry);
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] example entry ignored: '{}'", entry);
                 continue;
             }
             Path target = normRoot.resolve(entry).normalize();
@@ -94,7 +94,7 @@ public final class DataDir {
             }
             try (InputStream in = opener.apply(entry)) {
                 if (in == null) {
-                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fichier d'exemple absent du jar : '{}'", entry);
+                    SkyzerBeyond.LOGGER.warn("[skyzer_beyond] example file missing from the jar: '{}'", entry);
                     continue;
                 }
                 byte[] content = in.readAllBytes();

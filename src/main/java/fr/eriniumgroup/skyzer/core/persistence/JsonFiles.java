@@ -43,7 +43,7 @@ public final class JsonFiles {
     }
 
     private static <T> Optional<T> invalid(Path file, String cause) {
-        SkyzerBeyond.LOGGER.error("[skyzer_beyond] JSON invalide ignoré, fichier conservé : {} ({})", file, cause);
+        SkyzerBeyond.LOGGER.error("[skyzer_beyond] invalid JSON ignored, file kept: {} ({})", file, cause);
         return Optional.empty();
     }
 
@@ -51,7 +51,7 @@ public final class JsonFiles {
         DataResult<JsonElement> r = codec.encodeStart(JsonOps.INSTANCE, value);
         Optional<DataResult.PartialResult<JsonElement>> err = r.error();
         if (err.isPresent()) {
-            throw new IOException("encodage JSON impossible : " + err.get().message());
+            throw new IOException("could not encode JSON: " + err.get().message());
         }
         AtomicFiles.write(file, GSON.toJson(r.result().orElseThrow()));
     }

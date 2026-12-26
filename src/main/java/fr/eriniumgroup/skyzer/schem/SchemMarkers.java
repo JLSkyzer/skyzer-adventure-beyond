@@ -24,7 +24,7 @@ public final class SchemMarkers {
     /** Double enregistrement d'un même type : {@link IllegalStateException}. */
     public static void register(String type, SchemMarkerHandler handler) {
         if (HANDLERS.putIfAbsent(type, handler) != null) {
-            throw new IllegalStateException("marqueur déjà enregistré : " + type);
+            throw new IllegalStateException("marker already registered: " + type);
         }
     }
 
@@ -37,7 +37,7 @@ public final class SchemMarkers {
         SchemMarkerHandler h = HANDLERS.get(marker.type());
         if (h == null) {
             if (UNKNOWN_WARNED.add(marker.type())) {
-                LOGGER.warn("[schem] marqueur inconnu « {} » ignoré", marker.type());
+                LOGGER.warn("[schem] unknown marker '{}' ignored", marker.type());
             }
             return;
         }

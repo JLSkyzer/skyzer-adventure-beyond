@@ -36,7 +36,7 @@ public final class ContractPoolCache {
     /** À appeler sur le thread serveur. */
     public static CompletableFuture<ContractPools> rebuild(MinecraftServer server) {
         if (!server.isSameThread()) {
-            throw new IllegalStateException("pools reconstruits hors du thread serveur");
+            throw new IllegalStateException("pools rebuilt off the server thread");
         }
         if (!ContractsConfig.enabled()) {
             clear();
@@ -51,13 +51,13 @@ public final class ContractPoolCache {
             ContractPools built = PoolBuilder.build(snapshot, files.filters(), files.difficulty());
             publish(mine, built);
             SkyzerBeyond.LOGGER.info(
-                    "[Contrats] pools : {} objets, {} mobs, {} boss, {} biomes, {} structures, {} dimensions — collecte {} ms, calcul {} ms",
+                    "[Contracts] pools: {} items, {} mobs, {} bosses, {} biomes, {} structures, {} dimensions - collected in {} ms, computed in {} ms",
                     built.items().size(), built.entities().size(), built.bosses().size(), built.biomes().size(),
                     built.structures().size(), built.dimensions().size(), collectMs, built.buildMillis());
             return built;
         }, EXECUTOR).whenComplete((p, error) -> {
             if (error != null) {
-                SkyzerBeyond.LOGGER.error("[Contrats] construction des pools en échec", error);
+                SkyzerBeyond.LOGGER.error("[Contracts] could not build the pools", error);
             }
         });
     }

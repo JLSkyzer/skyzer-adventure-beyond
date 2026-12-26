@@ -34,7 +34,7 @@ public final class WebStateResolver {
     private static JsonElement resolve(JsonElement in, Function<JsonObject, JsonObject> item, Function<JsonElement, String> text,
                                        int depth) {
         if (depth > MAX_DEPTH) {
-            throw new IllegalArgumentException("état trop profond");
+            throw new IllegalArgumentException("state too deep");
         }
         if (in.isJsonObject()) {
             JsonObject o = in.getAsJsonObject();

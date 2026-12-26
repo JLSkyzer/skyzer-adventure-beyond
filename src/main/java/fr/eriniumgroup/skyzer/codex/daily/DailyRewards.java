@@ -22,7 +22,7 @@ public record DailyRewards(MissPolicy missPolicy, int tierLength, List<List<Rewa
     private static final Codec<MissPolicy> POLICY = Codec.STRING.comapFlatMap(s -> switch (s) {
         case "reset" -> DataResult.success(MissPolicy.RESET);
         case "step_back" -> DataResult.success(MissPolicy.STEP_BACK);
-        default -> DataResult.error(() -> "miss_policy : « reset » ou « step_back » attendu : " + s);
+        default -> DataResult.error(() -> "miss_policy: 'reset' or 'step_back' expected: " + s);
     }, p -> p.name().toLowerCase(Locale.ROOT));
 
     private record Day(List<Reward> rewards) {
@@ -44,12 +44,12 @@ public record DailyRewards(MissPolicy missPolicy, int tierLength, List<List<Rewa
         JsonElement root = JsonParser.parseString(json.startsWith("﻿") ? json.substring(1) : json);
         DataResult<DailyRewards> result = codec().parse(JsonOps.INSTANCE, root);
         DailyRewards rewards = result.result().orElseThrow(() -> new IllegalArgumentException(
-                result.error().map(e -> e.message()).orElse("fichier invalide")));
+                result.error().map(e -> e.message()).orElse("invalid file")));
         if (rewards.days().isEmpty() || rewards.days().size() > MAX_DAYS) {
-            throw new IllegalArgumentException("« days » : 1 à " + MAX_DAYS + " jours attendus");
+            throw new IllegalArgumentException("'days': 1 to " + MAX_DAYS + " days expected");
         }
         if (rewards.days().stream().anyMatch(d -> d.size() > MAX_REWARDS_PER_DAY)) {
-            throw new IllegalArgumentException("« rewards » : " + MAX_REWARDS_PER_DAY + " récompenses au plus par jour");
+            throw new IllegalArgumentException("'rewards': at most " + MAX_REWARDS_PER_DAY + " rewards per day");
         }
         return rewards;
     }
@@ -59,7 +59,7 @@ public record DailyRewards(MissPolicy missPolicy, int tierLength, List<List<Rewa
         for (int i = 0; i < days.size(); i++) {
             for (Reward r : days.get(i)) {
                 if (!available.test(r)) {
-                    throw new IllegalArgumentException("jour " + (i + 1) + " : récompense indisponible : " + r);
+                    throw new IllegalArgumentException("day " + (i + 1) + ": unavailable reward: " + r);
                 }
             }
         }

@@ -27,9 +27,9 @@ public final class MsgCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         LiteralArgumentBuilder<CommandSourceStack> msg = Commands.literal("msg").requires(Perms.command("msg", true))
-                .then(Commands.argument("joueur", EntityArgument.player())
+                .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("message", StringArgumentType.greedyString())
-                                .executes(c -> send(c, EntityArgument.getPlayer(c, "joueur"), StringArgumentType.getString(c, "message")))));
+                                .executes(c -> send(c, EntityArgument.getPlayer(c, "player"), StringArgumentType.getString(c, "message")))));
         var node = d.register(msg);
         d.register(Commands.literal("tell").requires(Perms.command("tell", true)).redirect(node));
         d.register(Commands.literal("w").requires(Perms.command("w", true)).redirect(node));
@@ -46,7 +46,7 @@ public final class MsgCommands {
                 })));
         d.register(Commands.literal("ignore").requires(Perms.command("ignore", true))
                 .executes(MsgCommands::listIgnored)
-                .then(Commands.argument("joueur", StringArgumentType.word()).executes(c -> toggle(c, StringArgumentType.getString(c, "joueur")))));
+                .then(Commands.argument("player", StringArgumentType.word()).executes(c -> toggle(c, StringArgumentType.getString(c, "player")))));
     }
 
     private static int send(CommandContext<CommandSourceStack> c, ServerPlayer to, String text) throws CommandSyntaxException {

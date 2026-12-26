@@ -80,7 +80,7 @@ public final class WebI18n {
                         map.put(e.getKey(), e.getValue().getAsString());
                     }
                 } catch (IOException | RuntimeException e) {
-                    LOG.warn("[web] langue {} illisible", c, e);
+                    LOG.warn("[web] could not read language {}", c, e);
                 }
             }
             return map;

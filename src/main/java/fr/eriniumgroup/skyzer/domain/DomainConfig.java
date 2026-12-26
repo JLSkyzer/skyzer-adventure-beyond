@@ -34,33 +34,33 @@ public final class DomainConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("domain");
-        ENABLED = b.comment("Domaines. Faux : on ne peut plus en créer ni les agrandir, mais ceux qui existent restent protégés.")
+        ENABLED = b.comment("Domains. If false: they can no longer be created or expanded, but existing ones stay protected.")
                 .define("enabled", true);
-        BASE_CENTS = b.comment("Prix du premier chunk acheté au-delà du noyau (centimes, détruits).").defineInRange("chunkBaseCents", 10_000L, 0L, Money.MAX_CENTS);
-        STEP = b.comment("Hausse par chunk déjà acheté : prix(n) = base × (1 + pas × n).").defineInRange("chunkStep", 0.05, 0.0, 10.0);
-        REFUND = b.comment("Part du prix rendue quand on libère un chunk.").defineInRange("refundShare", 0.5, 0.0, 1.0);
-        PLAYER_CHUNKS = b.comment("Chunks au plus pour un joueur, noyaux compris. Relevable par skyzer_beyond.domain.max_chunks.")
+        BASE_CENTS = b.comment("Price of the first chunk bought beyond the core (cents, destroyed).").defineInRange("chunkBaseCents", 10_000L, 0L, Money.MAX_CENTS);
+        STEP = b.comment("Increase per chunk already bought: price(n) = base × (1 + step × n).").defineInRange("chunkStep", 0.05, 0.0, 10.0);
+        REFUND = b.comment("Share of the price refunded when a chunk is released.").defineInRange("refundShare", 0.5, 0.0, 1.0);
+        PLAYER_CHUNKS = b.comment("Maximum chunks for a player, cores included. skyzer_beyond.domain.max_chunks can raise it.")
                 .defineInRange("playerChunks", 64, 9, 10_000);
-        CREW_CHUNKS = b.comment("Chunks au plus pour un Équipage, noyaux compris.").defineInRange("crewChunks", 256, 9, 10_000);
-        PLAYER_DOMAINS = b.comment("Domaines au plus pour un joueur, avant-postes compris. Relevable par skyzer_beyond.domain.max_domains.")
+        CREW_CHUNKS = b.comment("Maximum chunks for a Crew, cores included.").defineInRange("crewChunks", 256, 9, 10_000);
+        PLAYER_DOMAINS = b.comment("Maximum Domains for a player, outposts included. skyzer_beyond.domain.max_domains can raise it.")
                 .defineInRange("playerDomains", 1, 0, 100);
-        CREW_DOMAINS = b.comment("Domaines au plus pour un Équipage : un principal, le reste en avant-postes.").defineInRange("crewDomains", 3, 0, 100);
-        DISTANCE = b.comment("Chunks libres à laisser entre deux Domaines qui ne sont pas alliés.").defineInRange("distance", 2, 0, 32);
-        FORBIDDEN_DIMS = b.comment("Dimensions où aucun Domaine ne se crée.")
+        CREW_DOMAINS = b.comment("Maximum Domains for a Crew: one main Domain, the others are outposts.").defineInRange("crewDomains", 3, 0, 100);
+        DISTANCE = b.comment("Free chunks to leave between two Domains that are not allied.").defineInRange("distance", 2, 0, 32);
+        FORBIDDEN_DIMS = b.comment("Dimensions where no Domain can be created.")
                 .defineList("forbiddenDimensions", List.of(), o -> o instanceof String s && ResourceLocation.isValidResourceLocation(s));
-        ORPHAN_DAYS = b.comment("Jours laissés aux Domaines qu'un Équipage dissous laisse en trop à son Capitaine.").defineInRange("orphanDays", 7, 1, 365);
-        BACKUP_DAYS = b.comment("Jours pendant lesquels un Domaine libéré par le staff peut être rétabli.").defineInRange("backupDays", 30, 1, 365);
-        UPKEEP = b.comment("Entretien hebdomadaire des chunks achetés. Toujours coupé en solo. Le temps ne compte que serveur allumé.")
+        ORPHAN_DAYS = b.comment("Days granted to the extra Domains a disbanded Crew leaves to its Captain.").defineInRange("orphanDays", 7, 1, 365);
+        BACKUP_DAYS = b.comment("Days during which a Domain released by the staff can be restored.").defineInRange("backupDays", 30, 1, 365);
+        UPKEEP = b.comment("Weekly upkeep of bought chunks. Always off in singleplayer. Time only counts while the server is running.")
                 .define("upkeep", true);
-        UPKEEP_CENTS = b.comment("Entretien d'un chunk acheté, par semaine (centimes, détruits). Le noyau est gratuit.")
+        UPKEEP_CENTS = b.comment("Upkeep of one bought chunk, per week (cents, destroyed). The core is free.")
                 .defineInRange("upkeepCents", 500L, 0L, Money.MAX_CENTS);
-        INACTIVE_DAYS = b.comment("Jours sans qu'aucun membre se connecte avant de libérer un Domaine, noyau compris. 0 : jamais.")
+        INACTIVE_DAYS = b.comment("Days without any member logging in before a Domain is released, core included. 0: never.")
                 .defineInRange("inactiveDays", 0, 0, 3650);
-        UPGRADE_FACTOR = b.comment("Multiplie le prix en Éclats des améliorations de la Balise.").defineInRange("upgradeFactor", 1.0, 0.0, 100.0);
-        ANCHOR_MINUTES = b.comment("Ancrage : minutes pendant lesquelles les chunks restent chargés après le départ du dernier membre.")
+        UPGRADE_FACTOR = b.comment("Multiplies the Shard price of the Beacon upgrades.").defineInRange("upgradeFactor", 1.0, 0.0, 100.0);
+        ANCHOR_MINUTES = b.comment("Anchor: minutes during which chunks stay loaded after the last member leaves.")
                 .defineInRange("anchorMinutes", 30, 0, 10_080);
-        ANCHOR_TOTAL = b.comment("Ancrage : chunks gardés chargés au plus sur tout le serveur.").defineInRange("anchorTotal", 512, 0, 10_000);
-        MAX_PLOTS = b.comment("Parcelles au plus par Domaine.").defineInRange("maxPlots", 64, 0, 512);
+        ANCHOR_TOTAL = b.comment("Anchor: maximum chunks kept loaded across the whole server.").defineInRange("anchorTotal", 512, 0, 10_000);
+        MAX_PLOTS = b.comment("Maximum Plots per Domain.").defineInRange("maxPlots", 64, 0, 512);
         b.pop();
     }
 

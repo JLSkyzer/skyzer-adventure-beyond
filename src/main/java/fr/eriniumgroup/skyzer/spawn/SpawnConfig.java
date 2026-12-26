@@ -13,15 +13,15 @@ public final class SpawnConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("spawn");
-        ENABLED = b.comment("Faux : le spawn du mod n'est ni choisi ni posé.").define("enabled", true);
-        CENTER_X = b.comment("Centre de la recherche d'emplacement.").defineInRange("centerX", 0, -10_000_000, 10_000_000);
+        ENABLED = b.comment("False: the mod's spawn is neither chosen nor placed.").define("enabled", true);
+        CENTER_X = b.comment("Centre of the site search.").defineInRange("centerX", 0, -10_000_000, 10_000_000);
         CENTER_Z = b.defineInRange("centerZ", 0, -10_000_000, 10_000_000);
-        SCHEM = b.comment("Nom du .schem du spawn.").define("schem", "spawn_seuil_des_eveilles");
-        SEARCH_RADIUS = b.comment("Rayon de recherche (blocs).").defineInRange("searchRadius", 512, 16, 5000);
-        MAX_RELIEF = b.comment("Écart maximal (quantiles 10 % - 90 %) de hauteur sous l'emprise.").defineInRange("maxRelief", 12, 0, 100);
-        RING_WIDTH = b.comment("Largeur de la couronne de raccord au terrain.").defineInRange("ringWidth", 24, 0, 64);
-        ZONE_MARGIN = b.comment("Marge de la zone protégée autour de l'emprise.").defineInRange("zoneMargin", 32, 0, 128);
-        PANTHEON_WIDTH = b.comment("Largeur du mur du Panthéon (blocs).").defineInRange("pantheonWidth", 7, 3, 15);
+        SCHEM = b.comment("Name of the spawn .schem.").define("schem", "spawn_seuil_des_eveilles");
+        SEARCH_RADIUS = b.comment("Search radius (blocks).").defineInRange("searchRadius", 512, 16, 5000);
+        MAX_RELIEF = b.comment("Largest height gap (10% - 90% quantiles) under the footprint.").defineInRange("maxRelief", 12, 0, 100);
+        RING_WIDTH = b.comment("Width of the ring blending into the terrain.").defineInRange("ringWidth", 24, 0, 64);
+        ZONE_MARGIN = b.comment("Margin of the protected zone around the footprint.").defineInRange("zoneMargin", 32, 0, 128);
+        PANTHEON_WIDTH = b.comment("Width of the Pantheon wall (blocks).").defineInRange("pantheonWidth", 7, 3, 15);
         b.pop();
     }
 

@@ -66,7 +66,7 @@ public final class AsyncJournal {
         if (closed) {
             if (!warned) {
                 warned = true;
-                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] journal {} fermé : lignes ignorées", prefix);
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] journal {} closed: lines ignored", prefix);
             }
             return;
         }
@@ -177,7 +177,7 @@ public final class AsyncJournal {
             Files.writeString(dir.resolve(prefix + "-" + day + ".log"), text, StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] écriture du journal {} impossible", prefix, e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write journal {}", prefix, e);
         }
     }
 }

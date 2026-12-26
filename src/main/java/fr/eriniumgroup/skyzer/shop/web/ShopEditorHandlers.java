@@ -348,12 +348,12 @@ public final class ShopEditorHandlers {
         try {
             CatalogWriter.saveArticle(DataDir.of("shop"), a);
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Comptoir : écriture de l'article '{}' impossible", id, e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Counter: could not write article '{}'", id, e);
             return Result.no("io_error");
         }
         s.reload();
         s.setStock(id, stock);
-        SkyzerBeyond.LOGGER.info("[skyzer_beyond] Comptoir : article '{}' enregistré par {}", id, actor);
+        SkyzerBeyond.LOGGER.info("[skyzer_beyond] Counter: article '{}' saved by {}", id, actor);
         return Result.ok("saved");
     }
 
@@ -367,7 +367,7 @@ public final class ShopEditorHandlers {
         try {
             CatalogWriter.deleteArticle(DataDir.of("shop"), id);
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Comptoir : suppression de l'article '{}' impossible", id, e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Counter: could not delete article '{}'", id, e);
             return Result.no("io_error");
         }
         s.reload();
@@ -419,7 +419,7 @@ public final class ShopEditorHandlers {
         try {
             CatalogWriter.saveCategories(DataDir.of("shop"), out);
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Comptoir : écriture des catégories impossible", e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Counter: could not write the categories", e);
             return Result.no("io_error");
         }
         s.reload();

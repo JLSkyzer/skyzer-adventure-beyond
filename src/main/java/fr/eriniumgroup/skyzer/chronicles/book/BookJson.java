@@ -102,7 +102,7 @@ public final class BookJson {
             return out;
         }
         JsonObject chapter = out.getAsJsonObject("chapter");
-        SkyzerBeyond.LOGGER.error("[Chroniques] livre : chapitre {} trop gros, contenu réduit", chapter.get("id"));
+        SkyzerBeyond.LOGGER.error("[Chronicles] book: chapter {} too large, content reduced", chapter.get("id"));
         JsonObject quests = chapter.getAsJsonObject("quests");
         quests.entrySet().forEach(e -> e.getValue().getAsJsonObject().add("description", new JsonObject()));
         JsonArray order = chapter.getAsJsonArray("order");

@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,7 +18,13 @@ import java.util.List;
 public final class Reperes {
 
     /** @param bloc {@code point_apparition}, {@code musique_taverne} ou un identifiant {@code skyzer_beyond:<id>}. */
-    public record Repere(String bloc, BlockPos pos, String note) {}
+    /** {@code facing} : côté regardé par le bloc, ou {@code null} pour le tourner vers la place centrale. */
+    public record Repere(String bloc, BlockPos pos, String note, @Nullable Direction facing) {
+
+        public Repere(String bloc, BlockPos pos, String note) {
+            this(bloc, pos, note, null);
+        }
+    }
 
     private Reperes() {}
 
@@ -27,7 +35,8 @@ public final class Reperes {
             for (JsonElement e : array) {
                 var o = e.getAsJsonObject();
                 out.add(new Repere(o.get("bloc").getAsString(), new BlockPos(o.get("x").getAsInt(), o.get("y").getAsInt(), o.get("z").getAsInt()),
-                        o.has("note") ? o.get("note").getAsString() : ""));
+                        o.has("note") ? o.get("note").getAsString() : "",
+                        o.has("facing") ? Direction.byName(o.get("facing").getAsString()) : null));
             }
             return List.copyOf(out);
         }
@@ -37,7 +46,7 @@ public final class Reperes {
     public static List<Repere> bundled() {
         try (InputStream in = Reperes.class.getResourceAsStream("/data/skyzer_beyond/spawn/reperes.json")) {
             if (in == null) {
-                throw new IllegalStateException("reperes.json absent des ressources");
+                throw new IllegalStateException("reperes.json missing from resources");
             }
             return load(in);
         } catch (IOException e) {

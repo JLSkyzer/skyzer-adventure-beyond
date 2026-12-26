@@ -31,14 +31,14 @@ public final class XaeroCrewTracker {
                 case "isPartySystem" -> true;
                 case "equals" -> self == args[0];
                 case "hashCode" -> System.identityHashCode(self);
-                default -> "Équipages de skyzer_beyond";
+                default -> "skyzer_beyond crews";
             });
             manager.getClass().getMethod("register", String.class, system).invoke(manager, SkyzerBeyond.MOD_ID, crews);
-            SkyzerBeyond.LOGGER.info("[Équipages] position des coéquipiers branchée sur {}", root);
+            SkyzerBeyond.LOGGER.info("[Crews] crewmate positions connected to {}", root);
         } catch (ClassNotFoundException absent) {
-            SkyzerBeyond.LOGGER.debug("[Équipages] {} absent", root);
+            SkyzerBeyond.LOGGER.debug("[Crews] {} not present", root);
         } catch (ReflectiveOperationException e) {
-            SkyzerBeyond.LOGGER.warn("[Équipages] {} a changé : coéquipiers absents de la carte", root, e);
+            SkyzerBeyond.LOGGER.warn("[Crews] {} has changed: crewmates missing from the map", root, e);
         }
     }
 }

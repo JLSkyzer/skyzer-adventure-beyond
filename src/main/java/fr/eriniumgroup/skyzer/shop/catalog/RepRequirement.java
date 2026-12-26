@@ -9,7 +9,7 @@ import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 public record RepRequirement(SkyzerOrder order, int tier) {
 
     private static final Codec<SkyzerOrder> ORDER = Codec.STRING.comapFlatMap(
-            s -> SkyzerOrder.byId(s).map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Ordre inconnu : " + s)),
+            s -> SkyzerOrder.byId(s).map(DataResult::success).orElseGet(() -> DataResult.error(() -> "unknown Order: " + s)),
             SkyzerOrder::id);
 
     public static final Codec<RepRequirement> CODEC = RecordCodecBuilder.create(i -> i.group(

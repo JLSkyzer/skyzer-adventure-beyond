@@ -11,8 +11,8 @@ public final class ScreensServerConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("screens");
-        ENABLED = b.comment("Faux : le serveur ne sert rien aux écrans hors jeu.").define("enabled", true);
-        DEBUG_SUMMARY = b.comment("Le serveur donne la carte Skyzer du F3 (solde, contrats, Messagers, réputation).")
+        ENABLED = b.comment("If false: the server sends nothing to the out-of-game screens.").define("enabled", true);
+        DEBUG_SUMMARY = b.comment("The server provides the Skyzer card of F3 (balance, contracts, Messengers, reputation).")
                 .define("debugSummary", true);
         b.pop();
     }

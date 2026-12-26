@@ -10,13 +10,13 @@ public final class TierMath {
 
     public static long[] thresholdsOf(List<Long> mins) {
         if (mins.isEmpty() || mins.get(0) != 0) {
-            throw new IllegalArgumentException("le premier palier doit commencer à 0");
+            throw new IllegalArgumentException("the first tier must start at 0");
         }
         long[] out = new long[mins.size() - 1];
         long prev = 0;
         for (int i = 1; i < mins.size(); i++) {
             if (mins.get(i) <= prev) {
-                throw new IllegalArgumentException("paliers strictement croissants attendus");
+                throw new IllegalArgumentException("strictly increasing tiers expected");
             }
             prev = mins.get(i);
             out[i - 1] = prev;

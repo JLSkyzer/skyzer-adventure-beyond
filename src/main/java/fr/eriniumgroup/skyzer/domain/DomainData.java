@@ -40,8 +40,8 @@ final class DomainData extends SavedData {
     static DomainData lost() {
         DomainData d = new DomainData();
         d.locked = true;
-        SkyzerBeyond.LOGGER.error("[skyzer_beyond] Domaines illisibles et sans copie saine : construction bloquée hors staff. "
-                + "Remettre domains.dat en place, ou /skz domain unlock pour repartir de zéro.");
+        SkyzerBeyond.LOGGER.error("[skyzer_beyond] Domains unreadable and no healthy copy: building is blocked except for staff. "
+                + "Put domains.dat back in place, or run /skz domain unlock to start from scratch.");
         return d;
     }
 
@@ -53,7 +53,7 @@ final class DomainData extends SavedData {
             CompoundTag t = (CompoundTag) raw;
             Domain x = Domain.load(t);
             if (x == null) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Domaine illisible gardé tel quel : {}", t);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Unreadable Domain kept as is: {}", t);
                 d.unreadable.add(t);
             } else {
                 d.domains.put(x.id(), x);

@@ -49,7 +49,7 @@ public final class AccountStore {
         }
         Optional<List<SceauAccount>> read = JsonFiles.read(file, FILE_CODEC);
         if (read.isEmpty()) {
-            LOG.error("[sceau] {} est illisible : le Sceau refuse les connexions à compte et n'écrira rien par-dessus", file);
+            LOG.error("[sceau] {} is unreadable: the Sceau refuses account logins and will not write over it", file);
             return new AccountStore(file, io, true);
         }
         AccountStore s = new AccountStore(file, io, false);
@@ -96,7 +96,7 @@ public final class AccountStore {
 
     private void requireWritable() {
         if (broken) {
-            throw new IllegalStateException("magasin des comptes illisible : écriture refusée");
+            throw new IllegalStateException("unreadable account store: write refused");
         }
     }
 
@@ -110,7 +110,7 @@ public final class AccountStore {
             try {
                 JsonFiles.write(file, FILE_CODEC, snapshot);
             } catch (Exception e) {
-                LOG.error("[sceau] écriture de {} impossible : {}", file, e.toString());
+                LOG.error("[sceau] could not write {}: {}", file, e.toString());
             }
         }, io);
     }

@@ -1,0 +1,14 @@
+/* En jeu : l'entête reste en haut, le reste défile. */
+html { background: #0b0f1a; }
+body { user-select: none; }
+.top { position: sticky; top: 0; z-index: 5; max-width: none; padding: 8px max(20px, calc(50% - 560px)); background: var(--night); border-bottom: 1px solid var(--line); }
+.hello { width: 100%; padding-top: 20px; }
+/* les sujets se voient sans défiler */
+.hello img { height: 24vh; object-position: 50% 44%; }
+.leave { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-right: auto; padding: 0 14px 0 4px; background: none; border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.leave::before { content: ''; width: 9px; height: 9px; margin-left: 6px; border-left: 2px solid var(--coral); border-bottom: 2px solid var(--coral); transform: rotate(45deg); }
+.leave:hover { background: var(--slab); }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--night); }
+::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--night); }
+::-webkit-scrollbar-thumb:hover { background: var(--coral); }

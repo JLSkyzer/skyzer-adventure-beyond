@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.screens.debug;
 
+import fr.eriniumgroup.skyzer.client.screens.tab.PlayerListHud;
 import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummary;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummaryNet;
@@ -9,7 +10,7 @@ import net.minecraftforge.event.TickEvent;
 
 import java.util.Optional;
 
-/** Demande le résumé une fois par seconde, seulement F3 ouvert dans un monde. */
+/** Demande le résumé une fois par seconde, seulement quand le F3 ou la liste des joueurs l'affiche. */
 public final class ClientDebugSummary {
 
     private static final int PERIOD_TICKS = 20;
@@ -24,9 +25,9 @@ public final class ClientDebugSummary {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || mc.getConnection() == null || !mc.options.renderDebug
+        if (mc.level == null || mc.player == null || mc.getConnection() == null
                 || !ScreensClientConfig.get(ScreensClientConfig.ENABLED)
-                || !ScreensClientConfig.get(ScreensClientConfig.F3_CARDS)) {
+                || !(PlayerListHud.showing() || mc.options.renderDebug && ScreensClientConfig.get(ScreensClientConfig.F3_CARDS))) {
             ticks = PERIOD_TICKS;
             return;
         }

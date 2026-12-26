@@ -55,7 +55,7 @@ public final class TradeScanner {
             }
         }
         if (failures > 0) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] {} offre(s) de marchand illisible(s)", failures);
+            SkyzerBeyond.LOGGER.warn("[Contracts] {} unreadable merchant offer(s)", failures);
         }
         return out;
     }

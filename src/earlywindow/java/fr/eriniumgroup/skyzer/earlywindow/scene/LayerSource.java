@@ -42,14 +42,14 @@ public final class LayerSource {
             try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 return SceneManifest.parse(r);
             } catch (IOException | RuntimeException e) {
-                warnings.add("manifest.json de remplacement ignoré (" + file + ") : " + e.getMessage());
+                warnings.add("replacement manifest.json ignored (" + file + "): " + e.getMessage());
             }
         }
         try (InputStream in = jarStream("manifest.json");
              Reader r = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             return SceneManifest.parse(r);
         } catch (IOException e) {
-            throw new IllegalStateException("manifeste du jar illisible", e);
+            throw new IllegalStateException("unreadable manifest in the jar", e);
         }
     }
 
@@ -69,7 +69,7 @@ public final class LayerSource {
             if (refusal == null) {
                 return Files.newInputStream(override);
             }
-            warn(file + " de remplacement ignoré : " + refusal);
+            warn(file + " replacement ignored: " + refusal);
         }
         return openDefault(file);
     }
@@ -87,29 +87,29 @@ public final class LayerSource {
     private static String refusal(Path png) {
         try {
             if (Files.size(png) > MAX_BYTES) {
-                return "plus de 16 Mio";
+                return "more than 16 MiB";
             }
             try (DataInputStream in = new DataInputStream(Files.newInputStream(png))) {
                 if (in.readLong() != 0x89504E470D0A1A0AL) {
-                    return "pas un PNG";
+                    return "not a PNG";
                 }
                 in.readInt();
                 if (in.readInt() != 0x49484452) {
-                    return "en-tête PNG invalide";
+                    return "invalid PNG header";
                 }
                 int w = in.readInt();
                 int h = in.readInt();
                 return w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE ? w + " x " + h + " (max " + MAX_SIDE + ")" : null;
             }
         } catch (IOException e) {
-            return "illisible : " + e.getMessage();
+            return "unreadable: " + e.getMessage();
         }
     }
 
     private InputStream jarStream(String name) throws IOException {
         InputStream in = jar.getResourceAsStream(JAR_ROOT + name);
         if (in == null) {
-            throw new IOException("ressource absente du jar : " + JAR_ROOT + name);
+            throw new IOException("resource missing from the jar: " + JAR_ROOT + name);
         }
         return in;
     }

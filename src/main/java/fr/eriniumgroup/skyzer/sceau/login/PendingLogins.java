@@ -103,14 +103,14 @@ public final class PendingLogins {
             st.accounts().put(s.account.get().authenticated(System.currentTimeMillis(), s.ip));
             LoginWire.send(c, new S2CAccepted(ScramMath.serverSignature(cr.serverKey(), auth)));
             finish(s, "login");
-            LOG.info("Sceau : {} connexion acceptée depuis {}", s.profile.getName(), s.ip);
+            LOG.info("Sceau: {} login accepted from {}", s.profile.getName(), s.ip);
         } else if (st.ipGuard().recordFailure(s.ip)) {
-            LOG.info("Sceau : {} trop d'échecs depuis {}", s.profile.getName(), s.ip);
+            LOG.info("Sceau: {} too many failures from {}", s.profile.getName(), s.ip);
             pending.remove(c);
             LoginRefusal.refuse(c, Texts.tr("sceau.kick.too_many_attempts"));
         } else {
             s.attemptsLeft = Math.max(0, s.attemptsLeft - 1);
-            LOG.info("Sceau : {} mot de passe refusé depuis {}", s.profile.getName(), s.ip);
+            LOG.info("Sceau: {} wrong password from {}", s.profile.getName(), s.ip);
             challenge(s, "wrong_password");
         }
     }
@@ -136,7 +136,7 @@ public final class PendingLogins {
         st.accounts().put(a);
         LoginWire.send(c, new S2CAccepted(new byte[0]));
         finish(s, "new");
-        LOG.info("Sceau : {} inscrit depuis {}", s.profile.getName(), s.ip);
+        LOG.info("Sceau: {} registered from {}", s.profile.getName(), s.ip);
     }
 
     private static net.minecraft.server.MinecraftServer serverOf(Connection c) {
@@ -159,7 +159,7 @@ public final class PendingLogins {
             if (!s.c.isConnected()) {
                 pending.remove(s.c);
             } else if (now > s.deadline) {
-                LOG.info("Sceau : {} délai dépassé depuis {}", s.profile.getName(), s.ip);
+                LOG.info("Sceau: {} timed out from {}", s.profile.getName(), s.ip);
                 pending.remove(s.c);
                 LoginRefusal.refuse(s.c, Texts.tr("sceau.kick.timeout"));
             } else if (!s.challengeSent) {

@@ -43,7 +43,7 @@ public final class TeleportRules {
             } catch (RuntimeException ignored) {
                 // ligne invalide : journalisée ci-dessous
             }
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] cooldown ignoré (format commande=secondes) : {}", l);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] cooldown ignored (command=seconds format): {}", l);
         }
         return m;
     }

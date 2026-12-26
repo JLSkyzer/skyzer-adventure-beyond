@@ -11,7 +11,7 @@ public final class ShopPermissions {
     public static final String EDIT = "skyzer_beyond.shop.edit";
 
     public static final PermissionKey<Boolean> EDIT_KEY = PermissionKeys.register(
-            PermissionKey.bool(EDIT, false, "Comptoir : éditer le catalogue et les stocks"));
+            PermissionKey.bool(EDIT, false, "Counter: edit the catalog and the stock"));
 
     private ShopPermissions() {}
 

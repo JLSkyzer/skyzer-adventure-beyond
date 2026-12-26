@@ -36,11 +36,11 @@ public final class CatalogLoader {
                     if (seen.add(c.id())) {
                         categories.add(c);
                     } else {
-                        warnings.add("categories.json : catégorie en double '" + c.id() + "', la première est gardée");
+                        warnings.add("categories.json: duplicate category '" + c.id() + "', the first one is kept");
                     }
                 }
             } else {
-                warnings.add("categories.json : fichier invalide, ignoré");
+                warnings.add("categories.json: invalid file, ignored");
             }
         }
         List<Article> articles = new ArrayList<>();
@@ -48,14 +48,14 @@ public final class CatalogLoader {
         for (Path file : articleFiles(dir)) {
             Optional<List<Article>> read = JsonFiles.read(file, ARTICLES);
             if (read.isEmpty()) {
-                warnings.add("articles/" + file.getFileName() + " : fichier invalide, ignoré");
+                warnings.add("articles/" + file.getFileName() + ": invalid file, ignored");
                 continue;
             }
             for (Article a : read.get()) {
                 if (ids.add(a.id())) {
                     articles.add(a);
                 } else {
-                    warnings.add("articles/" + file.getFileName() + " : article en double '" + a.id() + "', le premier est gardé");
+                    warnings.add("articles/" + file.getFileName() + ": duplicate article '" + a.id() + "', the first one is kept");
                 }
             }
         }
@@ -63,8 +63,8 @@ public final class CatalogLoader {
         for (Article a : catalog.articles()) {
             Article paid = catalog.buyback(a);
             if (paid != a) {
-                warnings.add("article '" + a.id() + "' : rachat (" + a.sellPrice().getAsLong()
-                        + ") supérieur au prix d'achat du même objet, plafonné à " + paid.sellPrice().getAsLong());
+                warnings.add("article '" + a.id() + "': buyback (" + a.sellPrice().getAsLong()
+                        + ") higher than the purchase price of the same item, capped at " + paid.sellPrice().getAsLong());
             }
         }
         return new LoadReport(catalog, List.copyOf(warnings));

@@ -30,22 +30,22 @@ public final class WorldFlags {
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
-        GENERATE_RUINS = b.comment("Génère les Ruines skyzéennes dans les chunks neufs.")
+        GENERATE_RUINS = b.comment("Generates Skyzer Ruins in new chunks.")
                 .define("ruins.generate", true);
-        GENERATE_SAP_GEODES = b.comment("Génère les géodes de Sève ; active aussi la Sève dans la recette de la Borne et la quête de la Sève.")
+        GENERATE_SAP_GEODES = b.comment("Generates Sap geodes; also enables Sap in the Network Terminal recipe and the Sap quest.")
                 .define("sapGeodes.generate", true);
-        AWAKEN_GUARDIANS = b.comment("Les cœurs d'arène réveillent les Gardiens.")
+        AWAKEN_GUARDIANS = b.comment("Arena cores awaken the Guardians.")
                 .define("guardians.enabled", true);
-        ENABLE_FUSION = b.comment("Recettes d'établi du multiblock de Fusion.")
+        ENABLE_FUSION = b.comment("Crafting table recipes of the Fusion multiblock.")
                 .define("fusion.enabled", true);
-        ENABLE_FAUNA = b.comment("Faune, monture, compagnon et mini-boss : apparitions, recettes et collection de Codex.",
-                        "Redémarrage nécessaire pour les apparitions naturelles.")
+        ENABLE_FAUNA = b.comment("Fauna, mount, companion and mini-bosses: spawns, recipes and Codex collection.",
+                        "Restart required for natural spawns.")
                 .define("fauna.enabled", true);
-        ENABLE_SPACE = b.comment("Espace (M16) : onglet Équipement spatial, combinaisons lues hors de l'armure, recettes, système Skyzer,",
-                        "faune lunaire et météores. Redémarrage nécessaire.")
+        ENABLE_SPACE = b.comment("Space (M16): Space Equipment tab, suits read outside the armor slots, recipes, Skyzer system,",
+                        "lunar fauna and meteors. Restart required.")
                 .define("space.enabled", true);
-        ENABLE_CITY = b.comment("Cité Figée (M17) : quartiers, ponts, défis, boss final, Contrats, mobs, tempête et Résonance.",
-                        "Demande aussi space.enabled.")
+        ENABLE_CITY = b.comment("Frozen City (M17): quarters, bridges, challenges, final boss, Contracts, mobs, storm and Resonance.",
+                        "Also requires space.enabled.")
                 .define("city.enabled", true);
         SPEC = b.build();
     }

@@ -8,7 +8,7 @@ public record WebSlotZone(String id, int x, int y, int columns, int rows) {
 
     public WebSlotZone {
         if (columns <= 0 || rows <= 0) {
-            throw new IllegalArgumentException("zone vide : " + id);
+            throw new IllegalArgumentException("empty zone: " + id);
         }
     }
 

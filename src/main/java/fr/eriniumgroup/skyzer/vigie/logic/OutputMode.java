@@ -15,7 +15,7 @@ public enum OutputMode {
                 return DataResult.success(m);
             }
         }
-        return DataResult.error(() -> "mode de sortie inconnu : " + s);
+        return DataResult.error(() -> "unknown output mode: " + s);
     }, OutputMode::key);
 
     public String key() {

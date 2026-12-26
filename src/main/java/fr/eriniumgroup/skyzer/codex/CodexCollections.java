@@ -49,25 +49,25 @@ public final class CodexCollections {
                 files.put(name.substring(0, name.length() - ".json".length()), file);
             }
         } catch (IOException | IllegalStateException e) {
-            errors.add("codex/ : " + e.getMessage());
-            SkyzerBeyond.LOGGER.error("[Codex] dossier des collections illisible", e);
+            errors.add("codex/: " + e.getMessage());
+            SkyzerBeyond.LOGGER.error("[Codex] could not read the collections folder", e);
             return new Report(all.size(), errors);
         }
         Map<String, CodexCollection> loaded = new LinkedHashMap<>();
         for (Map.Entry<String, Path> e : files.entrySet()) {
             try {
                 if (loaded.size() >= MAX_COLLECTIONS) {
-                    throw new IllegalArgumentException("plus de " + MAX_COLLECTIONS + " collections");
+                    throw new IllegalArgumentException("more than " + MAX_COLLECTIONS + " collections");
                 }
                 CodexCollection c = read(e.getValue(), e.getKey());
                 if (c.planResult().isEmpty()) {
-                    throw new IllegalArgumentException("rewards.plan.item : objet inconnu " + c.plan().item());
+                    throw new IllegalArgumentException("rewards.plan.item: unknown item " + c.plan().item());
                 }
                 warnUnknownRewards(c);
                 loaded.put(c.id(), c);
             } catch (IOException | RuntimeException ex) {
-                errors.add(e.getKey() + ".json : " + ex.getMessage());
-                SkyzerBeyond.LOGGER.error("[Codex] collection refusée, fichier conservé : {} ({})", e.getValue(),
+                errors.add(e.getKey() + ".json: " + ex.getMessage());
+                SkyzerBeyond.LOGGER.error("[Codex] collection refused, file kept: {} ({})", e.getValue(),
                         ex.getMessage());
             }
         }
@@ -89,10 +89,10 @@ public final class CodexCollections {
      */
     private static void warnUnknownRewards(CodexCollection c) {
         c.titleReward().filter(t -> !ContractsFiles.get().titles().containsKey(t)).ifPresent(t -> SkyzerBeyond.LOGGER
-                .error("[Codex] {} : titre « {} » absent des fichiers de titles/ ; la récompense attendra qu'il y soit",
+                .error("[Codex] {}: title '{}' missing from the files of titles/; the reward will wait until it is there",
                         c.id(), t));
         c.cosmeticReward().filter(x -> !ContractsFiles.get().cosmetics().containsKey(x)).ifPresent(x -> SkyzerBeyond.LOGGER
-                .error("[Codex] {} : cosmétique « {} » absent de cosmetics/cosmetics.json ; la récompense attendra",
+                .error("[Codex] {}: cosmetic '{}' missing from cosmetics/cosmetics.json; the reward will wait",
                         c.id(), x));
     }
 

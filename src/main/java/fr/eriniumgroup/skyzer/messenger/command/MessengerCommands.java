@@ -48,7 +48,7 @@ public final class MessengerCommands {
         for (ServerLevel level : server.getAllLevels()) {
             int vanilla = level.getForcedChunks().size();
             boolean forge = ForgeChunkManager.hasForcedChunks(level);
-            SkyzerBeyond.LOGGER.debug("[skyzer_beyond] chunks forcés dans {} : vanilla {}, tickets Forge {}",
+            SkyzerBeyond.LOGGER.debug("[skyzer_beyond] forced chunks in {}: vanilla {}, Forge tickets {}",
                     level.dimension().location(), vanilla, forge);
             if (vanilla > 0 || forge) {
                 concerned++;

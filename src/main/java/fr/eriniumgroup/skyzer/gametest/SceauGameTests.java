@@ -92,7 +92,7 @@ public final class SceauGameTests {
     public static void resetEffaceLesIdentifiantsEtGardeLePseudo(GameTestHelper h) {
         SceauState st = fresh();
         st.accounts().put(account("Steve"));
-        run(h, "sceau reset steve");
+        run(h, "seal reset steve");
         SceauAccount a = st.accounts().byName("Steve").orElseThrow();
         if (a.credentials().isPresent()) {
             h.fail("identifiants encore là");
@@ -134,7 +134,7 @@ public final class SceauGameTests {
     public static void unregisterLibereLePseudo(GameTestHelper h) {
         SceauState st = fresh();
         st.accounts().put(account("Steve"));
-        run(h, "sceau unregister Steve");
+        run(h, "seal unregister Steve");
         if (st.accounts().byName("steve").isPresent()) {
             h.fail("le compte existe encore");
         }
@@ -145,7 +145,7 @@ public final class SceauGameTests {
     public static void infoNAfficheAucunOctetDeCle(GameTestHelper h) {
         SceauState st = fresh();
         st.accounts().put(account("Steve"));
-        List<String> lines = run(h, "sceau info Steve");
+        List<String> lines = run(h, "seal info Steve");
         String stored = Base64.getEncoder().encodeToString(STORED), server = Base64.getEncoder().encodeToString(SERVER);
         if (lines.isEmpty()) {
             h.fail("aucune ligne affichée");

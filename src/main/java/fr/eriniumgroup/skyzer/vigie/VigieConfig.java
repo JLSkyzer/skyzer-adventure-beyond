@@ -14,15 +14,15 @@ public final class VigieConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("vigie");
-        ENABLED = b.comment("Active la Vigie (bloc AE2). A false : les Vigies posees restent, sans lecture ni signal.")
+        ENABLED = b.comment("Enables the Watchtower (AE2 block). If false: placed Watchtowers stay, with no reading or signal.")
                 .define("enabled", true);
-        DEFAULT_INTERVAL = b.comment("Intervalle de lecture du stock d'une Vigie neuve, en ticks.")
+        DEFAULT_INTERVAL = b.comment("Stock reading interval of a new Watchtower, in ticks.")
                 .defineInRange("defaultIntervalTicks", VigieSettings.DEFAULT_INTERVAL_TICKS, 1, VigieSettings.MAX_INTERVAL_TICKS);
-        MIN_INTERVAL = b.comment("Plancher de l'intervalle de lecture, en ticks.")
+        MIN_INTERVAL = b.comment("Minimum reading interval, in ticks.")
                 .defineInRange("minIntervalTicks", 5, 1, VigieSettings.MAX_INTERVAL_TICKS);
-        MAX_CONDITIONS = b.comment("Nombre maximal de conditions par Vigie.")
+        MAX_CONDITIONS = b.comment("Maximum number of conditions per Watchtower.")
                 .defineInRange("maxConditions", 8, 1, VigieSettings.HARD_MAX_CONDITIONS);
-        IDLE_POWER = b.comment("Consommation au repos sur le reseau AE2, en AE par tick (appliquee a la pose du noeud).")
+        IDLE_POWER = b.comment("Idle draw on the AE2 network, in AE per tick (applied when the node is created).")
                 .defineInRange("idlePowerAE", 1.0, 0.0, 1000.0);
         b.pop();
     }

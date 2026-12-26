@@ -68,7 +68,7 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
             journal.open(gameDir);
             backend.start(arguments, gameDir);
         } catch (Throwable t) {
-            journal.write("initialisation impossible : " + t);
+            journal.write("could not initialize: " + t);
             delegateToForge();
         }
         return this::periodicTick;
@@ -87,11 +87,11 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
     }
 
     private void delegateToForge() {
-        journal.write("delegating to Forge (repli sur la fenêtre de Forge)");
+        journal.write("delegating to Forge (falling back to Forge's window)");
         try {
             backend.teardown();
         } catch (Throwable t) {
-            journal.write("fenêtre Skyzer mal défaite : " + t);
+            journal.write("Skyzer window not torn down cleanly: " + t);
         }
         ImmediateWindowProvider forge = fallback.get();
         // une panne ici serait celle de Forge lui-même : elle remonte comme sans nous
@@ -105,7 +105,7 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
     /** Le fil de rendu a échoué avant le passage au jeu : repli, depuis le fil principal seulement. */
     private void fallBackIfRenderFailed() {
         if (delegate == null && !handedOff && backend.failure() != null) {
-            journal.write("échec du fil de rendu : " + backend.failure());
+            journal.write("render thread failure: " + backend.failure());
             delegateToForge();
         }
     }
@@ -120,7 +120,7 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
         try {
             backend.tick(handedOff);
         } catch (Throwable t) {
-            journal.write("tic de fenêtre : " + t);
+            journal.write("window tick: " + t);
         }
     }
 
@@ -143,7 +143,7 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
                 handedOff = true;
                 return window;
             } catch (Throwable t) {
-                journal.write("passage au jeu impossible : " + t);
+                journal.write("could not hand over to the game: " + t);
                 delegateToForge();
             }
         }
@@ -178,11 +178,11 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
                 Supplier<T> own = (Supplier<T>) staticMethod("skyzer_beyond", MOD_OVERLAY, "newInstance")
                         .invoke(null, minecraft, reload, onFinish, this);
                 T overlay = own.get();
-                journal.write("overlay de chargement du mod");
+                journal.write("using the mod's loading overlay");
                 return overlay;
             } catch (Throwable t) {
                 Throwable cause = t instanceof InvocationTargetException && t.getCause() != null ? t.getCause() : t;
-                journal.write("overlay du mod indisponible, overlay vanilla : " + cause);
+                journal.write("mod overlay unavailable, vanilla overlay: " + cause);
                 return vanillaOverlay(minecraft, reload, onFinish, fade);
             }
         };
@@ -195,13 +195,13 @@ public final class SkyzerWindow implements ImmediateWindowProvider {
             return ((Supplier<T>) staticMethod("forge", VANILLA_OVERLAY, "loadingOverlay")
                     .invoke(null, minecraft, reload, onFinish, fade)).get();
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("overlay vanilla introuvable", e);
+            throw new IllegalStateException("vanilla overlay not found", e);
         }
     }
 
     private Method staticMethod(String module, String type, String name) throws ReflectiveOperationException {
         if (gameLayer == null) {
-            throw new IllegalStateException("couche du jeu inconnue");
+            throw new IllegalStateException("unknown game layer");
         }
         Class<?> found = gameLayer.findModule(module).map(m -> Class.forName(m, type)).orElse(null);
         // un module nommé autrement que prévu ne doit pas empêcher le démarrage : on cherche la classe partout

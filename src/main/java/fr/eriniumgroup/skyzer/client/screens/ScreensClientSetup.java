@@ -4,12 +4,16 @@ import fr.eriniumgroup.skyzer.client.screens.debug.ClientDebugSummary;
 import fr.eriniumgroup.skyzer.client.screens.debug.SkyzerDebugHud;
 import fr.eriniumgroup.skyzer.client.screens.loading.EarlyBridge;
 import fr.eriniumgroup.skyzer.client.screens.loading.FmlTomlRepair;
+import fr.eriniumgroup.skyzer.client.screens.pause.PauseEvents;
+import fr.eriniumgroup.skyzer.client.screens.skin.MenuSkin;
+import fr.eriniumgroup.skyzer.client.screens.tab.PlayerListHud;
 import fr.eriniumgroup.skyzer.client.screens.title.TitleEvents;
 import fr.eriniumgroup.skyzer.client.web.settings.ClientSettings;
 import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummaryNet;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -26,6 +30,12 @@ public final class ScreensClientSetup {
     public static void init(IEventBus modBus) {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, false, ScreenEvent.Opening.class,
                 TitleEvents::onOpening);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, false, ScreenEvent.Opening.class,
+                PauseEvents::onOpening);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.Render.Pre.class, MenuSkin::begin);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, ScreenEvent.Render.Post.class, MenuSkin::end);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiOverlayEvent.Pre.class,
+                PlayerListHud::onOverlay);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, CustomizeGuiOverlayEvent.DebugText.class,
                 SkyzerDebugHud::onDebugText);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class,

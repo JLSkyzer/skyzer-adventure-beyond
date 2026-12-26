@@ -54,7 +54,7 @@ public final class DebugSummaryProviders {
         try {
             return provider.applyAsLong(p);
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] carte F3 : {} illisible", key, e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] F3 card: could not read {}", key, e);
             return -1;
         }
     }

@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummaryNet;
 import fr.eriniumgroup.skyzer.screens.debug.DebugSummaryProviders;
+import fr.eriniumgroup.skyzer.screens.pause.PauseStatus;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -19,6 +20,7 @@ public final class ScreensSetup {
 
     public static void init(IEventBus modBus) {
         WebScreens.declare("title", "skyzer_beyond.screens.title.");
+        PauseStatus.register();
         DebugSummaryNet.init();
         DebugSummaryProviders.register(DebugSummaryProviders.BALANCE,
                 p -> EconomyService.get(p.server).balance(p.getUUID()));

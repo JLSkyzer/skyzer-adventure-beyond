@@ -14,10 +14,10 @@ public final class SchemConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("schem");
-        ENABLED = b.comment("Faux : aucune structure .schem n'est posée.").define("enabled", true);
-        FALLBACK_BLOCK = b.comment("Bloc posé à la place d'un bloc absent du jeu (mod non installé).").define("fallbackBlock", "minecraft:stone");
-        TICKS_BUDGET_MILLIS = b.comment("Budget de pose par tick serveur, en millisecondes.").defineInRange("ticksBudgetMillis", 20, 1, 45);
-        MAX_BLOCKS_PER_TICK = b.comment("Blocs posés au plus par tick serveur.").defineInRange("maxBlocksPerTick", 20_000, 100, 1_000_000);
+        ENABLED = b.comment("If false: no .schem structure is placed.").define("enabled", true);
+        FALLBACK_BLOCK = b.comment("Block placed instead of a block missing from the game (mod not installed).").define("fallbackBlock", "minecraft:stone");
+        TICKS_BUDGET_MILLIS = b.comment("Placement budget per server tick, in milliseconds.").defineInRange("ticksBudgetMillis", 20, 1, 45);
+        MAX_BLOCKS_PER_TICK = b.comment("Maximum blocks placed per server tick.").defineInRange("maxBlocksPerTick", 20_000, 100, 1_000_000);
         b.pop();
     }
 

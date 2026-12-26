@@ -12,9 +12,9 @@ public final class WebClientConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("web");
-        ENABLED = b.comment("Faux : les écrans du mod affichent le message natif « navigateur indisponible » (essais).")
+        ENABLED = b.comment("If false: the mod's screens show the native 'browser unavailable' message (testing).")
                 .define("enabled", true);
-        SCALE = b.comment("Échelle des pages : zoom de page = échelle d'interface de Minecraft x cette valeur.")
+        SCALE = b.comment("Page scale: page zoom = Minecraft GUI scale x this value.")
                 .defineInRange("scale", 1.0, 0.5, 2.0);
         b.pop();
     }

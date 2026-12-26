@@ -57,7 +57,7 @@ public final class SkyzerBeyond {
         fr.eriniumgroup.skyzer.space.city.CitySetup.init(modBus);
         fr.eriniumgroup.skyzer.crew.CrewSetup.init(modBus);
         fr.eriniumgroup.skyzer.domain.DomainSetup.init(modBus);
-        LOGGER.info("Skyzer Adventure Beyond : chargement (bus du mod {})", modBus.getClass().getSimpleName());
+        LOGGER.info("Skyzer Adventure Beyond: loading (mod bus {})", modBus.getClass().getSimpleName());
     }
 
     /** Identifiant {@code skyzer_beyond:<chemin>}. */

@@ -15,7 +15,7 @@ import java.util.Locale;
 public record CommandReward(String command) implements Reward {
 
     public static final Codec<CommandReward> CODEC = RecordCodecBuilder.<CommandReward>mapCodec(i -> i.group(
-            Codec.STRING.flatXmap(s -> s.isBlank() || s.length() > 256 ? DataResult.<String>error(() -> "commande vide ou trop longue")
+            Codec.STRING.flatXmap(s -> s.isBlank() || s.length() > 256 ? DataResult.<String>error(() -> "empty or too long command")
                     : DataResult.success(s), DataResult::success).fieldOf("command").forGetter(CommandReward::command))
             .apply(i, CommandReward::new)).codec();
 
@@ -27,7 +27,7 @@ public record CommandReward(String command) implements Reward {
     @Override
     public void apply(ServerPlayer player, RewardContext ctx) {
         String cmd = command.replace("{player}", player.getGameProfile().getName()).replace("{uuid}", player.getUUID().toString());
-        SkyzerBeyond.LOGGER.info("[skyzer_beyond] récompense par commande ({}) : {}", ctx.ref(), cmd);
+        SkyzerBeyond.LOGGER.info("[skyzer_beyond] command reward ({}): {}", ctx.ref(), cmd);
         var src = player.server.createCommandSourceStack().withPermission(4).withSuppressedOutput()
                 .withPosition(player.position()).withLevel(player.serverLevel());
         player.server.getCommands().performPrefixedCommand(src, cmd);

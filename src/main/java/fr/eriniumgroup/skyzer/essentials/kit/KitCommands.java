@@ -41,7 +41,7 @@ public final class KitCommands {
         d.register(SkzRoot.literal().then(Commands.literal("kit").requires(Perms.command("skz.kit", false))
                 .then(Commands.literal("save").then(Commands.argument("id", StringArgumentType.word())
                         .executes(c -> save(c, "0"))
-                        .then(Commands.argument("delai", StringArgumentType.word()).executes(c -> save(c, StringArgumentType.getString(c, "delai"))))))
+                        .then(Commands.argument("delay", StringArgumentType.word()).executes(c -> save(c, StringArgumentType.getString(c, "delay"))))))
                 .then(Commands.literal("delete").then(Commands.argument("id", StringArgumentType.word()).executes(c -> {
                     try {
                         boolean ok = KitService.delete(StringArgumentType.getString(c, "id"));

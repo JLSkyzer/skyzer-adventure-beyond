@@ -27,11 +27,11 @@ public final class RiddleBook {
                 try {
                     out.add(one(e.getAsJsonObject()));
                 } catch (RuntimeException ex) {
-                    errors.add("énigme ignorée : " + ex.getMessage());
+                    errors.add("riddle ignored: " + ex.getMessage());
                 }
             }
         } catch (RuntimeException ex) {
-            errors.add("riddles.json illisible : " + ex.getMessage());
+            errors.add("unreadable riddles.json: " + ex.getMessage());
         }
         return out;
     }
@@ -52,15 +52,15 @@ public final class RiddleBook {
         }
         String id = o.get("id").getAsString();
         if (sequence.isEmpty() == answers.isEmpty()) {
-            throw new IllegalArgumentException(id + " : il faut « answers » ou « sequence »");
+            throw new IllegalArgumentException(id + ": 'answers' or 'sequence' is required");
         }
         if (!sequence.isEmpty() && (sequence.size() > Riddle.MAX_SEQUENCE || choices.size() > 12
                 || sequence.stream().anyMatch(i -> i < 0 || i >= choices.size()))) {
-            throw new IllegalArgumentException(id + " : suite ou choix hors limites");
+            throw new IllegalArgumentException(id + ": sequence or choices out of range");
         }
         Map<String, String> question = texts(o.getAsJsonObject("question"));
         if (question.isEmpty()) {
-            throw new IllegalArgumentException(id + " : question vide");
+            throw new IllegalArgumentException(id + ": empty question");
         }
         return new Riddle(id, o.get("quarter").getAsString(), question, List.copyOf(answers), List.copyOf(choices),
                 List.copyOf(sequence));

@@ -1,0 +1,63 @@
+/* Menu Échap : à gauche les entrées du jeu, à droite les onglets du livre. Tout se mesure en --u (1/540 de la hauteur),
+ * donc la même composition à toute échelle d'interface. --strip : bande du bas laissée aux boutons des autres mods. */
+:root { --u: min(calc(100vw / 960), calc(100vh / 540)); --strip: 0vh; }
+body { display: flex; background: linear-gradient(90deg, rgba(6, 9, 17, .96) 0, rgba(6, 9, 17, .8) 30%, rgba(6, 9, 17, .62)); }
+/* rien avant l'état : ni cadre vide ni carte sans nom pendant le chargement */
+#game, #book { visibility: hidden; }
+.ready #game, .ready #book { visibility: visible; }
+#game { flex: 0 0 auto; width: calc(236 * var(--u)); height: 100vh; display: flex; flex-direction: column; background: var(--bg);
+  border-right: 1px solid var(--border); padding: calc(24 * var(--u)) 0 calc(18 * var(--u)); }
+#me { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: 0 calc(20 * var(--u)) calc(18 * var(--u)); min-height: calc(62 * var(--u)); }
+#face { width: calc(42 * var(--u)); height: calc(42 * var(--u)); image-rendering: pixelated; outline: 1px solid var(--gold); outline-offset: calc(3 * var(--u)); }
+#me > div { min-width: 0; }
+#name { font-family: var(--title-font); color: var(--gold-light); font-size: calc(17 * var(--u)); letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#purse { color: var(--gear-light); font-size: calc(13 * var(--u)); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+
+#game button { display: block; width: 100%; text-align: left; font: inherit; color: var(--text-bright); background: none; border: 0; cursor: pointer;
+  position: relative; padding: calc(7 * var(--u)) calc(20 * var(--u)); font-size: calc(14 * var(--u)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#game button::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(3 * var(--u)); background: var(--gold); transform: scaleY(0); transition: transform .12s; }
+#game button:hover:not(:disabled), #game button:focus-visible { background: #141b2b; outline: none; }
+#game button:hover:not(:disabled)::before, #game button:focus-visible::before { transform: none; }
+#game button:disabled { color: var(--text-dim); cursor: default; }
+#entries { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#game .back { background: var(--gold); color: #1a0d06; font-weight: 600; margin-bottom: calc(8 * var(--u)); padding-top: calc(12 * var(--u)); padding-bottom: calc(12 * var(--u)); }
+#game .back:hover:not(:disabled), #game .back:focus-visible { background: #ff9468; }
+#game .back::before { background: var(--gold-light); }
+/* le wiki : une carte dans la colonne, l'image derrière le nom */
+#game #wiki { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: flex-end; width: auto; height: calc(88 * var(--u)); margin: calc(6 * var(--u)) calc(20 * var(--u)) calc(8 * var(--u));
+  padding: calc(9 * var(--u)) calc(12 * var(--u)); border: 1px solid var(--border); background: linear-gradient(0deg, rgba(11, 15, 26, .95) 26%, rgba(11, 15, 26, 0) 62%), url("mod://skyzer_beyond/wiki/media/lune.webp") 50% 22% / auto 134% no-repeat; }
+#game #wiki::before { display: none; }
+#game #wiki:hover, #game #wiki:focus-visible { border-color: var(--gold); }
+#wiki .nm { font-family: var(--title-font); font-size: calc(17 * var(--u)); letter-spacing: .05em; color: var(--gold-light); }
+#wiki .st { font-size: calc(11.5 * var(--u)); color: #b9c3d6; }
+#small { display: flex; padding: 0 calc(12 * var(--u)) calc(6 * var(--u)); }
+#small button { width: auto; flex: 1 1 0; padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(11.5 * var(--u)); color: var(--text); }
+#small button::before, #leave button::before { display: none; }
+#leave { border-top: 1px solid var(--border); padding-top: calc(8 * var(--u)); }
+#leave button { color: #ff9c9c; }
+#leave button:hover:not(:disabled) { background: rgba(239, 68, 68, .16); }
+
+#book { flex: 1 1 auto; min-width: 0; height: calc(100vh - var(--strip)); padding: calc(24 * var(--u)) calc(28 * var(--u));
+  display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: calc(12 * var(--u)); }
+.tile { position: relative; min-width: 0; min-height: 0; overflow: hidden; text-align: left; font: inherit; cursor: pointer; padding: 0;
+  background: #101728; border: 1px solid var(--border); color: var(--text-bright); }
+.tile:hover, .tile:focus-visible { border-color: var(--gold); outline: none; }
+.tile .art { position: absolute; inset: 0; background: center / cover no-repeat; transition: transform .25s; }
+.tile:hover .art { transform: scale(1.05); }
+/* objets du mod sur fond nuit : l'objet entier, dégagé du texte */
+.tile.item .art { background-size: auto 104%; background-position: 50% 0; }
+.tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 15, 26, 0) 34%, rgba(11, 15, 26, .92) 82%); }
+.tile .txt { position: absolute; z-index: 1; left: calc(12 * var(--u)); right: calc(12 * var(--u)); bottom: calc(9 * var(--u)); }
+.tile .nm { font-family: var(--title-font); font-size: calc(14.5 * var(--u)); letter-spacing: .05em; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .st { font-size: calc(11.5 * var(--u)); color: #b9c3d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.4em; }
+.tile.hero { grid-column: span 2; grid-row: span 2; }
+.tile.hero .nm { font-size: calc(27 * var(--u)); }
+.tile.hero .st { font-size: calc(14 * var(--u)); }
+.tile.hero .txt { left: calc(20 * var(--u)); bottom: calc(18 * var(--u)); }
+/* quelque chose attend le joueur : l'onglet s'allume */
+.tile.due { border-color: var(--gold); }
+.tile.due .st { color: var(--gold-light); }
+.tile.due .txt::before { content: ''; position: absolute; right: 0; bottom: calc(5 * var(--u)); width: calc(8 * var(--u)); height: calc(8 * var(--u)); background: var(--gold); transform: rotate(45deg); }
+.tile.due .st { padding-right: calc(16 * var(--u)); }
+.tile .crest { position: absolute; left: 50%; top: 8%; width: 54%; height: 54%; transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

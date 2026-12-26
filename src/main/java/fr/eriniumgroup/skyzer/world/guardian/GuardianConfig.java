@@ -28,21 +28,21 @@ public final class GuardianConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("guardian");
-        ENABLED = b.comment("Les arènes réveillent leur Gardien (en plus de l'interrupteur guardians.enabled des visuels).")
+        ENABLED = b.comment("Arenas awaken their Guardian (in addition to the guardians.enabled switch of skyzer_beyond-world.toml).")
                 .define("enabled", true);
-        MIN_DAMAGE_SHARE = b.comment("Part minimale de la vie effective à infliger pour recevoir le butin.")
+        MIN_DAMAGE_SHARE = b.comment("Minimum share of the effective health to deal to receive the loot.")
                 .defineInRange("minDamageShare", 0.02, 0.0, 0.5);
         HP_PER_PLAYER = b.defineInRange("hpPerExtraPlayer", 0.6, 0.0, 2.0);
         DAMAGE_PER_PLAYER = b.defineInRange("damagePerExtraPlayer", 0.2, 0.0, 1.0);
         MAX_SCALE_PLAYERS = b.defineInRange("maxScalePlayers", 8, 1, 32);
-        ARENA_RADIUS = b.comment("Rayon de l'arène autour de son cœur.").defineInRange("arenaRadius", 24, 8, 64);
-        RESET_AFTER_EMPTY_TICKS = b.comment("Sans joueur pendant ce temps, le Gardien se retire (vie pleine au réveil suivant).")
+        ARENA_RADIUS = b.comment("Radius of the arena around its core.").defineInRange("arenaRadius", 24, 8, 64);
+        RESET_AFTER_EMPTY_TICKS = b.comment("After this long without a player, the Guardian withdraws (full health at the next awakening).")
                 .defineInRange("resetAfterEmptyTicks", 1_200, 20, 72_000);
-        REARM_DELAY_TICKS = b.comment("Délai de réarmement après une victoire, en ticks de jeu.")
+        REARM_DELAY_TICKS = b.comment("Rearm delay after a victory, in game ticks.")
                 .defineInRange("rearmDelayTicks", 36_000, 0, 1_728_000);
-        COMPASS_RADIUS_CHUNKS = b.comment("Rayon de recherche de la Boussole de résonance.")
+        COMPASS_RADIUS_CHUNKS = b.comment("Search radius of the Resonance Compass.")
                 .defineInRange("compassSearchRadiusChunks", 100, 8, 256);
-        RELIC_CHANCE = b.comment("Chance, par participant, de recevoir la relique du Gardien.")
+        RELIC_CHANCE = b.comment("Chance, per participant, to receive the Guardian's relic.")
                 .defineInRange("relicChance", 0.25, 0.0, 1.0);
         SEVE = stats(b, "seve", 300, 8, 6, 0.25);
         ENGRENAGE = stats(b, "engrenage", 500, 12, 12, 0.22);

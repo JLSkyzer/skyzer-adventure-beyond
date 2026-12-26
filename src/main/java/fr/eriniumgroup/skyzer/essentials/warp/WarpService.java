@@ -51,11 +51,11 @@ public final class WarpService {
                         if (f.getFileName().toString().equals(w.name() + ".json")) {
                             warps.put(w.name(), w);
                         } else {
-                            SkyzerBeyond.LOGGER.error("[skyzer_beyond] warp {} : le nom du fichier doit être {}.json", f.getFileName(), w.name());
+                            SkyzerBeyond.LOGGER.error("[skyzer_beyond] warp {}: the file name must be {}.json", f.getFileName(), w.name());
                         }
-                    }, () -> SkyzerBeyond.LOGGER.error("[skyzer_beyond] warp illisible : {}", f.getFileName())));
+                    }, () -> SkyzerBeyond.LOGGER.error("[skyzer_beyond] unreadable warp: {}", f.getFileName())));
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] dossier des warps illisible : {}", e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not read the warps folder: {}", e.toString());
         }
         loaded = true;
         return warps.size();
@@ -70,7 +70,7 @@ public final class WarpService {
         try {
             JsonFiles.write(dir().resolve(w.name() + ".json"), Warp.CODEC, w);
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] écriture du warp {} : {}", w.name(), e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write warp {}: {}", w.name(), e.toString());
         }
     }
 
@@ -81,7 +81,7 @@ public final class WarpService {
         try {
             Files.deleteIfExists(dir().resolve(name + ".json"));
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] suppression du warp {} : {}", name, e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not delete warp {}: {}", name, e.toString());
         }
         return true;
     }

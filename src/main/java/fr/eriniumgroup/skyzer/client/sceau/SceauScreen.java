@@ -93,7 +93,7 @@ public final class SceauScreen extends WebScreen {
     void accepted(byte[] serverSignature) {
         if (expectedSignature.length == 32 && !MessageDigest.isEqual(expectedSignature, serverSignature)) {
             // Le serveur a déjà décidé : on journalise seulement.
-            LogManager.getLogger("skyzer-sceau").warn("Sceau : la signature du serveur ne correspond pas (server_signature_mismatch)");
+            LogManager.getLogger("skyzer-sceau").warn("Sceau: the server signature does not match (server_signature_mismatch)");
         }
         Minecraft.getInstance().setScreen(parent);
     }

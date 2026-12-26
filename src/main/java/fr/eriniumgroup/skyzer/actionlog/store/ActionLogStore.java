@@ -48,7 +48,7 @@ public class ActionLogStore {
             try (FileChannel d = data; FileChannel i = index) {
                 // fermeture des deux canaux
             } catch (IOException e) {
-                LOGGER.warn("[skyzer_beyond] journal des actions : fermeture impossible : {}", e.toString());
+                LOGGER.warn("[skyzer_beyond] action log: could not close: {}", e.toString());
             }
         }
     }
@@ -137,11 +137,11 @@ public class ActionLogStore {
     private Path directory(String dimId) throws IOException {
         int colon = dimId.indexOf(':');
         if (colon < 1) {
-            throw new IOException("dimension invalide : " + dimId);
+            throw new IOException("invalid dimension: " + dimId);
         }
         Path dir = root.resolve(dimId.substring(0, colon)).resolve(dimId.substring(colon + 1)).normalize();
         if (!dir.startsWith(root.normalize()) || dir.equals(root.normalize())) {
-            throw new IOException("dimension invalide : " + dimId);
+            throw new IOException("invalid dimension: " + dimId);
         }
         return dir;
     }
@@ -194,14 +194,14 @@ public class ActionLogStore {
                     continue;
                 }
                 if (e.offset() < 0 || e.length() <= 0 || e.offset() + e.length() > size) {
-                    LOGGER.debug("[skyzer_beyond] journal : segment incomplet ignoré dans {}", dataPath);
+                    LOGGER.debug("[skyzer_beyond] action log: incomplete segment ignored in {}", dataPath);
                     continue;
                 }
                 try {
                     ByteBuffer buffer = ByteBuffer.allocate(e.length());
                     while (buffer.hasRemaining()) {
                         if (data.read(buffer, e.offset() + buffer.position()) < 0) {
-                            throw new IOException("fin de fichier");
+                            throw new IOException("end of file");
                         }
                     }
                     for (ActionRecord r : Segment.decode(buffer.array())) {
@@ -210,7 +210,7 @@ public class ActionLogStore {
                         }
                     }
                 } catch (IOException ex) {
-                    LOGGER.debug("[skyzer_beyond] journal : segment illisible ignoré dans {} : {}", dataPath, ex.toString());
+                    LOGGER.debug("[skyzer_beyond] action log: unreadable segment ignored in {}: {}", dataPath, ex.toString());
                 }
                 // Mémoire bornée sur une recherche très large.
                 if (out.size() > Math.max(limit * 2L, 1024L)) {
@@ -219,9 +219,9 @@ public class ActionLogStore {
                 }
             }
         } catch (NoSuchFileException e) {
-            LOGGER.debug("[skyzer_beyond] journal : {} sans données", file.index());
+            LOGGER.debug("[skyzer_beyond] action log: {} has no data", file.index());
         } catch (IOException e) {
-            LOGGER.warn("[skyzer_beyond] journal : lecture de {} impossible : {}", file.index(), e.toString());
+            LOGGER.warn("[skyzer_beyond] action log: could not read {}: {}", file.index(), e.toString());
         }
     }
 
@@ -255,7 +255,7 @@ public class ActionLogStore {
                 }
             }
         } catch (IOException e) {
-            LOGGER.warn("[skyzer_beyond] journal : taille sur disque illisible : {}", e.toString());
+            LOGGER.warn("[skyzer_beyond] action log: could not read the size on disk: {}", e.toString());
         }
         return total;
     }

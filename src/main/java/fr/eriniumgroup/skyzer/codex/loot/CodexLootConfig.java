@@ -44,12 +44,12 @@ public final class CodexLootConfig {
             loaded = true;
             return List.of();
         } catch (IOException | RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Codex] {} refusé : {} ; {}", FILE, e.getMessage(),
-                    loaded ? "les règles précédentes restent" : "règles par défaut");
+            SkyzerBeyond.LOGGER.error("[Codex] {} refused: {}; {}", FILE, e.getMessage(),
+                    loaded ? "the previous rules stay in place" : "using the default rules");
             if (!loaded) {
                 rules = shipped();
             }
-            return List.of(FILE + " : " + e.getMessage());
+            return List.of(FILE + ": " + e.getMessage());
         }
     }
 
@@ -57,7 +57,7 @@ public final class CodexLootConfig {
         try (InputStream in = CodexLootConfig.class.getResourceAsStream(DEFAULT)) {
             return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (IOException | RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Codex] règles par défaut illisibles", e);
+            SkyzerBeyond.LOGGER.error("[Codex] could not read the default rules", e);
             return List.of();
         }
     }
@@ -66,7 +66,7 @@ public final class CodexLootConfig {
         JsonElement root = JsonParser.parseString(json.startsWith("﻿") ? json.substring(1) : json);
         if (!root.isJsonObject() || !(root.getAsJsonObject().get("rules") instanceof JsonArray array)
                 || array.size() > MAX_RULES) {
-            throw new IllegalArgumentException("objet {\"rules\": [...]} attendu (" + MAX_RULES + " règles au plus)");
+            throw new IllegalArgumentException("object {\"rules\": [...]} expected (at most " + MAX_RULES + " rules)");
         }
         List<CodexLootRule> out = new ArrayList<>();
         for (JsonElement e : array) {
@@ -78,36 +78,36 @@ public final class CodexLootConfig {
     private static CodexLootRule rule(JsonObject o) {
         for (String key : o.keySet()) {
             if (!Set.of("tables", "structures", "only_chests", "chance", "collections").contains(key)) {
-                throw new IllegalArgumentException("champ inconnu « " + key + " »");
+                throw new IllegalArgumentException("unknown field '" + key + "'");
             }
         }
         List<String> tables = strings(o.get("tables"));
         List<String> structures = strings(o.get("structures"));
         for (String s : structures) {
             if (ResourceLocation.tryParse(s.startsWith("#") ? s.substring(1) : s) == null) {
-                throw new IllegalArgumentException("structure invalide : " + s);
+                throw new IllegalArgumentException("invalid structure: " + s);
             }
         }
         if (tables.isEmpty() && structures.isEmpty()) {
-            throw new IllegalArgumentException("une règle exige « tables » ou « structures »");
+            throw new IllegalArgumentException("a rule requires 'tables' or 'structures'");
         }
         boolean onlyChests = !o.has("only_chests") || o.get("only_chests").getAsBoolean();
         double chance = o.get("chance") == null ? -1 : o.get("chance").getAsDouble();
         if (!(chance >= 0 && chance <= 1)) {
-            throw new IllegalArgumentException("chance attendue entre 0 et 1");
+            throw new IllegalArgumentException("chance expected between 0 and 1");
         }
         Map<String, Integer> weights = new LinkedHashMap<>();
         if (o.get("collections") != null) {
             o.getAsJsonObject("collections").entrySet().forEach(x -> {
                 int weight = x.getValue().getAsInt();
                 if (weight < 1 || weight > 1_000_000) {
-                    throw new IllegalArgumentException("poids attendu de 1 à 1000000 : " + x.getKey());
+                    throw new IllegalArgumentException("weight expected from 1 to 1000000: " + x.getKey());
                 }
                 weights.put(x.getKey(), weight);
             });
         }
         if (weights.isEmpty()) {
-            throw new IllegalArgumentException("« collections » est vide");
+            throw new IllegalArgumentException("'collections' is empty");
         }
         // l'ordre est gardé : le tirage pondéré doit être reproductible
         return new CodexLootRule(tables, structures, onlyChests, chance, java.util.Collections.unmodifiableMap(weights));

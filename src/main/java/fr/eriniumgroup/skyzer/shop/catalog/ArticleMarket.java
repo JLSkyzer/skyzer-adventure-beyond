@@ -20,7 +20,7 @@ public record ArticleMarket(OptionalLong referenceVolume, OptionalInt recoveryPe
     public static final Codec<ArticleMarket> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.comapFlatMap(v -> v >= 1 && v <= MAX_REFERENCE
                             ? com.mojang.serialization.DataResult.success(v)
-                            : com.mojang.serialization.DataResult.error(() -> "volume de référence hors bornes : " + v), v -> v)
+                            : com.mojang.serialization.DataResult.error(() -> "reference volume out of range: " + v), v -> v)
                     .optionalFieldOf("referenceVolume").xmap(
                             o -> o.map(OptionalLong::of).orElse(OptionalLong.empty()),
                             o -> o.isPresent() ? Optional.of(o.getAsLong()) : Optional.<Long>empty())

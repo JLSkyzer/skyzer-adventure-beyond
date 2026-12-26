@@ -16,7 +16,7 @@ public record SceauAccount(String name, UUID uuid, Optional<Credentials> credent
         try {
             return com.mojang.serialization.DataResult.success(Base64.getDecoder().decode(s));
         } catch (IllegalArgumentException e) {
-            return com.mojang.serialization.DataResult.error(() -> "base64 invalide");
+            return com.mojang.serialization.DataResult.error(() -> "invalid base64");
         }
     }, b -> Base64.getEncoder().encodeToString(b));
 

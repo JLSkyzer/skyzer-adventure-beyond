@@ -35,7 +35,7 @@ public final class WarpCommands {
         }));
         d.register(Commands.literal("setspawn").requires(Perms.command("setspawn", false)).executes(WarpCommands::setSpawn));
         d.register(Commands.literal("warp").requires(Perms.command("warp", true))
-                .then(Commands.argument("nom", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> c.getSource().getEntity() instanceof ServerPlayer p
                                 ? SharedSuggestionProvider.suggest(WarpService.get().visibleTo(p).stream().map(Warp::name), b) : b.buildFuture())
                         .executes(WarpCommands::warp)));
@@ -44,17 +44,17 @@ public final class WarpCommands {
             return 1;
         }));
         d.register(Commands.literal("setwarp").requires(Perms.command("setwarp", false))
-                .then(Commands.argument("nom", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgumentType.word())
                         .executes(c -> setWarp(c, "0", true))
-                        .then(Commands.argument("cout", StringArgumentType.word())
-                                .executes(c -> setWarp(c, StringArgumentType.getString(c, "cout"), true))
+                        .then(Commands.argument("cost", StringArgumentType.word())
+                                .executes(c -> setWarp(c, StringArgumentType.getString(c, "cost"), true))
                                 .then(Commands.argument("public", BoolArgumentType.bool())
-                                        .executes(c -> setWarp(c, StringArgumentType.getString(c, "cout"), BoolArgumentType.getBool(c, "public")))))));
+                                        .executes(c -> setWarp(c, StringArgumentType.getString(c, "cost"), BoolArgumentType.getBool(c, "public")))))));
         d.register(Commands.literal("delwarp").requires(Perms.command("delwarp", false))
-                .then(Commands.argument("nom", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(WarpService.get().all().stream().map(Warp::name), b))
                         .executes(c -> {
-                            String n = StringArgumentType.getString(c, "nom");
+                            String n = StringArgumentType.getString(c, "name");
                             if (WarpService.get().remove(n)) {
                                 c.getSource().sendSuccess(() -> Texts.tr("essentials.warp.deleted", n), true);
                                 return 1;
@@ -85,7 +85,7 @@ public final class WarpCommands {
         if (!Guard.realPlayer(p)) {
             return 0;
         }
-        String n = StringArgumentType.getString(c, "nom");
+        String n = StringArgumentType.getString(c, "name");
         WarpService.TravelResult r = WarpService.get().travel(p, n, true);
         switch (r) {
             case UNKNOWN, NO_PERMISSION -> c.getSource().sendFailure(Texts.tr("essentials.warp.unknown", n));
@@ -98,7 +98,7 @@ public final class WarpCommands {
 
     private static int setWarp(CommandContext<CommandSourceStack> c, String cost, boolean isPublic) throws CommandSyntaxException {
         ServerPlayer p = c.getSource().getPlayerOrException();
-        String n = StringArgumentType.getString(c, "nom");
+        String n = StringArgumentType.getString(c, "name");
         if (!Warp.NAME.matcher(n).matches()) {
             c.getSource().sendFailure(Texts.tr("essentials.warp.bad_name"));
             return 0;

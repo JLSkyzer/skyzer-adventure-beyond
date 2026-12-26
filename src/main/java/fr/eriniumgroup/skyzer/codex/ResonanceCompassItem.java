@@ -85,7 +85,7 @@ public final class ResonanceCompassItem extends Item {
                 found = locator.get().locate(p, stack, filter(stack));
             }
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[Codex] recherche de résonance en erreur", e);
+            SkyzerBeyond.LOGGER.error("[Codex] resonance search failed", e);
         }
         if (found.isEmpty()) {
             stack.getOrCreateTag().remove(TARGET);

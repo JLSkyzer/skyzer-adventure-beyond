@@ -85,7 +85,7 @@ public final class DailyService {
         List<Reward> rewards = DailyConfig.rewards().days().get(plan.index());
         for (Reward r : rewards) {
             if (!r.available(server)) {
-                SkyzerBeyond.LOGGER.error("[Connexion] jour {} : récompense « {} » indisponible", plan.index() + 1,
+                SkyzerBeyond.LOGGER.error("[Daily] day {}: reward '{}' unavailable", plan.index() + 1,
                         r.type());
                 return DailyResult.UNAVAILABLE;
             }

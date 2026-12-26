@@ -14,7 +14,7 @@ public final class ReputationTiers {
         long prev = -1;
         for (long t : thresholds) {
             if (t < 0 || t <= prev) {
-                throw new IllegalArgumentException("seuils strictement croissants et >= 0 attendus");
+                throw new IllegalArgumentException("strictly increasing thresholds >= 0 expected");
             }
             prev = t;
         }

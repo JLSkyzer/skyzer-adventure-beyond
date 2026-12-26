@@ -34,7 +34,7 @@ public final class ModButtonHarvester {
                 }
             }
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] boutons des autres mods illisibles", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] could not read the other mods' buttons", e);
         }
         return out;
     }

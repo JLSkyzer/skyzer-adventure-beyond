@@ -5,13 +5,13 @@ import fr.eriniumgroup.skyzer.core.permission.Perms;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 
-/** {@code /ordres} : les ordres d'achat. */
+/** {@code /orders} : les ordres d'achat. */
 public final class OrderCommands {
 
     private OrderCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(Commands.literal("ordres").requires(Perms.command("ordres", true)).executes(c -> {
+        d.register(Commands.literal("orders").requires(Perms.command("orders", true)).executes(c -> {
             OrderWebActions.open(c.getSource().getPlayerOrException());
             return 1;
         }));

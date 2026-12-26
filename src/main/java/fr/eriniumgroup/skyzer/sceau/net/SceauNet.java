@@ -42,7 +42,7 @@ public final class SceauNet {
         reg.sendToServer(m);
     }
 
-    /** Démarre un changement (commande {@code /sceau password}) ; faux si le Sceau ne s'applique pas à ce joueur. */
+    /** Démarre un changement (commande {@code /seal password}) ; faux si le Sceau ne s'applique pas à ce joueur. */
     public static boolean beginChange(ServerPlayer p) {
         var ch = ChangeService.begin(p, "", System.currentTimeMillis());
         ch.ifPresent(c -> reg.send(p, c));

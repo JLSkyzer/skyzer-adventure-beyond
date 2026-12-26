@@ -56,7 +56,7 @@ public record WelcomePage(String title, List<Section> sections, List<Link> links
     private static String text(JsonObject o, String key) {
         String v = o.has(key) ? o.get(key).getAsString() : "";
         if (v.length() > MAX_TEXT) {
-            throw new IllegalArgumentException("texte trop long : " + key);
+            throw new IllegalArgumentException("text too long: " + key);
         }
         return v;
     }

@@ -12,10 +12,10 @@ public final class TavernConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("taverne");
-        MAX_EFFECT_TICKS = b.comment("Durée maximale d'un effet de la taverne (ticks).").defineInRange("tavernMaxEffectTicks", 1200, 20, 6000);
-        RUMOR_PRECISE_COST = b.comment("Prix d'un indice précis du Tableau des rumeurs (centimes).").defineInRange("rumorPreciseCost", 500, 0, 1_000_000);
-        DEMO_EVENT = b.comment("Enregistre l'événement de démonstration skyzer_beyond:demo_event (à couper quand les vrais événements existent).").define("demoEvent", true);
-        MUSIC = b.comment("Joue la musique d'ambiance dans la salle de la taverne.").define("tavernMusic", true);
+        MAX_EFFECT_TICKS = b.comment("Longest tavern effect (ticks).").defineInRange("tavernMaxEffectTicks", 1200, 20, 6000);
+        RUMOR_PRECISE_COST = b.comment("Price of a precise hint on the Rumour Board (cents).").defineInRange("rumorPreciseCost", 500, 0, 1_000_000);
+        DEMO_EVENT = b.comment("Registers the demo event skyzer_beyond:demo_event (turn off once real events exist).").define("demoEvent", true);
+        MUSIC = b.comment("Plays ambient music in the tavern.").define("tavernMusic", true);
         b.pop();
     }
 

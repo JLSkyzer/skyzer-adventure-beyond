@@ -48,7 +48,7 @@ public final class ClientSceau {
     public static void onPauseInit(ScreenEvent.Init.Post e) {
         if (active && e.getScreen() instanceof PauseScreen) {
             e.addListener(Button.builder(Component.translatable("skyzer_beyond.sceau.pause.button"),
-                            b -> Minecraft.getInstance().player.connection.sendCommand("sceau password"))
+                            b -> Minecraft.getInstance().player.connection.sendCommand("seal password"))
                     .bounds(4, e.getScreen().height - 24, 98, 20).build());
         }
     }

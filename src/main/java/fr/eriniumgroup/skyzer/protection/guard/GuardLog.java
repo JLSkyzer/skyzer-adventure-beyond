@@ -28,7 +28,7 @@ public final class GuardLog {
             LAST.clear();
         }
         LAST.put(key, now);
-        SkyzerBeyond.LOGGER.info("[skyzer_beyond] Domaine de {} : {} refusé à {} en {} {} {} ({})",
+        SkyzerBeyond.LOGGER.info("[skyzer_beyond] Domain of {}: {} denied to {} at {} {} {} ({})",
                 d.ownerName(), action.id(), source, pos.getX(), pos.getY(), pos.getZ(), d.dim().location());
     }
 

@@ -15,7 +15,7 @@ public enum Comparison {
                 return DataResult.success(c);
             }
         }
-        return DataResult.error(() -> "opérateur inconnu : " + s);
+        return DataResult.error(() -> "unknown operator: " + s);
     }, Comparison::key);
 
     private final String symbol;

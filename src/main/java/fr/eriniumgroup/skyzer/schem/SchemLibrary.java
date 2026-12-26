@@ -47,7 +47,7 @@ public final class SchemLibrary {
                 }
             }
         } catch (IOException | RuntimeException | LinkageError e) {
-            LOGGER.error("[schem] lecture de {} impossible", name, e);
+            LOGGER.error("[schem] could not read {}", name, e);
             return Optional.empty();
         }
         try (InputStream in = SchemLibrary.class.getResourceAsStream("/assets/skyzer_beyond/schem/" + name + ".schem")) {
@@ -55,7 +55,7 @@ public final class SchemLibrary {
                 return Optional.of(SchemReader.read(in));
             }
         } catch (IOException | RuntimeException e) {
-            LOGGER.error("[schem] lecture de la ressource {} impossible", name, e);
+            LOGGER.error("[schem] could not read resource {}", name, e);
         }
         return Optional.empty();
     }
@@ -80,7 +80,7 @@ public final class SchemLibrary {
                 });
             }
         } catch (IOException | RuntimeException e) {
-            LOGGER.warn("[schem] liste des fichiers de configuration impossible : {}", e.toString());
+            LOGGER.warn("[schem] could not list the configuration files: {}", e.toString());
         }
         return new ArrayList<>(out);
     }

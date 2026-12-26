@@ -196,7 +196,7 @@ public final class ContractService {
                     }
                 }
             } catch (RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[Contrats] tirage de la catégorie {} en échec", category.id(), ex);
+                SkyzerBeyond.LOGGER.error("[Contracts] draw of category {} failed", category.id(), ex);
             }
         }
     }
@@ -379,7 +379,7 @@ public final class ContractService {
             if (r.available(server)) {
                 given.add(r);
             } else {
-                SkyzerBeyond.LOGGER.warn("[Contrats] récompense devenue indisponible ({}) pour {}", r.type(), e.name);
+                SkyzerBeyond.LOGGER.warn("[Contracts] reward no longer available ({}) for {}", r.type(), e.name);
             }
         }
         RewardGranter.grant(p, given, "contracts:" + c.id);

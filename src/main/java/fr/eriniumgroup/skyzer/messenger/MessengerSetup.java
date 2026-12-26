@@ -70,7 +70,7 @@ public final class MessengerSetup {
             try {
                 MessengerService.get(server).step(server, server.overworld().getGameTime());
             } catch (RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] simulation des Messagers en échec", ex);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Messenger simulation failed", ex);
             }
         });
     }

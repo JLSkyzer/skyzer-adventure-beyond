@@ -24,7 +24,7 @@ public final class MissingBlocks {
         if (!seen.add(blockId)) {
             return false;
         }
-        LOGGER.warn("[schem] bloc absent {} dans {} : remplacé par {}", blockId, context, SchemConfig.fallbackId());
+        LOGGER.warn("[schem] missing block {} in {}: replaced with {}", blockId, context, SchemConfig.fallbackId());
         return true;
     }
 

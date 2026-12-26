@@ -37,7 +37,7 @@ public final class Formats {
     /** Arrondit chaque coordonnée au multiple de {@code grid} le plus proche. */
     public static BlockPos approxPos(BlockPos p, int grid) {
         if (grid <= 0) {
-            throw new IllegalArgumentException("grid doit être > 0");
+            throw new IllegalArgumentException("grid must be > 0");
         }
         return new BlockPos(snap(p.getX(), grid), snap(p.getY(), grid), snap(p.getZ(), grid));
     }

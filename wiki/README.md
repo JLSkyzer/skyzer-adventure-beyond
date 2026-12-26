@@ -3,6 +3,10 @@
 Site statique (FR/EN), publié par GitHub Pages depuis ce dossier (`.github/workflows/wiki.yml`).
 En ligne : https://jlskyzer.github.io/skyzer-adventure-beyond/ — aperçu local : `python -m http.server -d wiki 8000`.
 
+**Ce dossier sert deux fois** : en ligne, et dans le jeu (menu Échap, carte « Wiki »). La compilation du mod embarque `app.js`,
+`style.css`, `media/` et les deux `data/*.json` ; `app.js` reconnaît le jeu à `window.WikiGame` (pas de `fetch`, d'adresse ni de
+`localStorage` là-bas). Noms d'images en minuscules, sans espace : les autres ne sont pas servis en jeu.
+
 ## La règle : l'image d'abord, peu de texte
 Killian, le 26/12/2026 : « trop de trucs à lire, trop d'infos d'un coup ». Un joueur doit comprendre une page sans lire un pavé.
 

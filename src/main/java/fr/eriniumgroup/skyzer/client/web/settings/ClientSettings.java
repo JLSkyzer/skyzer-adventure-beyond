@@ -16,10 +16,10 @@ public final class ClientSettings {
 
     private static synchronized void add(ClientSetting s) {
         if (!ID.matcher(s.id()).matches()) {
-            throw new IllegalArgumentException("identifiant de réglage invalide : " + s.id());
+            throw new IllegalArgumentException("invalid setting id: " + s.id());
         }
         if (ALL.stream().anyMatch(x -> x.id().equals(s.id()))) {
-            throw new IllegalStateException("réglage déjà inscrit : " + s.id());
+            throw new IllegalStateException("setting already registered: " + s.id());
         }
         ALL.add(s);
     }

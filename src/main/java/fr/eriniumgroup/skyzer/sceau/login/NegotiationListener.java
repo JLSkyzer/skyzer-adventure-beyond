@@ -49,7 +49,7 @@ public final class NegotiationListener {
         var acct = st.accounts().byName(name);
         SceauGate.Decision d = SceauGate.decide(name, ip, now, acct, st.accounts().countByRegistrationIp(ip),
                 SceauPerms.bypassIpLimit(server, e.getProfile()), st.ipGuard().status(ip), st.accounts().broken(), SceauConfig.rules());
-        LogManager.getLogger("skyzer-sceau").info("Sceau : {} décision {} depuis {}", name, d.outcome(), ip);
+        LogManager.getLogger("skyzer-sceau").info("Sceau: {} decision {} from {}", name, d.outcome(), ip);
         switch (d.outcome()) {
             case ACCEPT_SESSION -> c.channel().attr(PendingLogins.VERIFIED).set("session");
             case ASK_LOGIN, ASK_REGISTER -> {

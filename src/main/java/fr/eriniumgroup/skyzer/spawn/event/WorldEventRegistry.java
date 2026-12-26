@@ -17,7 +17,7 @@ public final class WorldEventRegistry {
 
     public static synchronized void register(WorldEventType type) {
         if (TYPES.putIfAbsent(type.id(), type) != null) {
-            throw new IllegalStateException("événement déjà enregistré : " + type.id());
+            throw new IllegalStateException("event already registered: " + type.id());
         }
     }
 

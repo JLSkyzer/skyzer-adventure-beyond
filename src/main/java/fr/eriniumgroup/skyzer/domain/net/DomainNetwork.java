@@ -21,7 +21,7 @@ public final class DomainNetwork {
     /** Contour visé Balise en main ; {@code shown} faux : plus rien à montrer. */
     public record S2CPreview(boolean shown, int chunkX, int chunkZ, boolean ok) {}
 
-    /** Montrer ou cacher les frontières ({@code /domaine contour}). */
+    /** Montrer ou cacher les frontières ({@code /domain borders}). */
     public record S2CToggleBorders() {}
 
     private DomainNetwork() {}

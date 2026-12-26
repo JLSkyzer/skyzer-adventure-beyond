@@ -44,13 +44,13 @@ public final class SchemPalette {
     private static BlockState resolveOne(String text, String id, HolderLookup<Block> blocks, BlockState fallback, MissingBlocks report) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         if (rl == null || !BuiltInRegistries.BLOCK.containsKey(rl)) {
-            report.report(id, "la palette");
+            report.report(id, "the palette");
             return fallback;
         }
         try {
             return BlockStateParser.parseForBlock(blocks, text, false).blockState();
         } catch (CommandSyntaxException e) {
-            report.report(text, "la palette (propriété inconnue)");
+            report.report(text, "the palette (unknown property)");
             return BuiltInRegistries.BLOCK.get(rl).defaultBlockState();
         }
     }

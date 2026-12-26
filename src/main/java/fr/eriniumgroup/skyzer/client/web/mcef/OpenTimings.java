@@ -21,7 +21,7 @@ public final class OpenTimings {
     public static void visible(String screen) {
         Long start = STARTS.remove(screen);
         if (start != null) {
-            LOG.info("[skyzer_beyond] écran {} visible en {} ms", screen, (System.nanoTime() - start) / 1_000_000L);
+            LOG.info("[skyzer_beyond] screen {} visible in {} ms", screen, (System.nanoTime() - start) / 1_000_000L);
         }
     }
 }

@@ -92,7 +92,7 @@ public final class WebPageHost {
         try {
             view = McefWebView.create(WebPages.page(screen), this::onPageMessage, this::fail);
         } catch (RuntimeException | LinkageError e) {
-            LOG.warn("[web] navigateur non créé pour {}", screen, e);
+            LOG.warn("[web] browser not created for {}", screen, e);
             fail(WebFailure.CREATE_FAILED);
             return;
         }
@@ -142,7 +142,7 @@ public final class WebPageHost {
             case "kit:open" -> sendToServer("kit:open", payload);
             case "kit:log" -> {
                 String msg = payload.has("msg") ? payload.get("msg").getAsString() : "";
-                LOG.info("[web] page {} : {}", screen, msg.length() > 512 ? msg.substring(0, 512) : msg);
+                LOG.info("[web] page {}: {}", screen, msg.length() > 512 ? msg.substring(0, 512) : msg);
             }
             case "kit:timing" -> LOG.debug("[web] timing {} {}", screen, payload);
             default -> owner.onPageMessage(action, payload);
@@ -156,7 +156,7 @@ public final class WebPageHost {
         }
         String json = payload.toString();
         if (!WebProtocol.validAction(action) || json.length() > WebProtocol.MAX_ACTION_CHARS) {
-            LOG.warn("[web] action {}/{} non envoyée (nom ou taille)", screen, action);
+            LOG.warn("[web] action {}/{} not sent (name or size)", screen, action);
             return;
         }
         WebSetup.PACKETS.sendToServer(new C2SWebAction(screen, action, json));

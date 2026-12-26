@@ -42,11 +42,11 @@ public final class EconomyCommands {
         var d = e.getDispatcher();
         d.register(Commands.literal("balance").requires(Perms.command("balance", true))
                 .executes(c -> balanceSelf(c))
-                .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES)
+                .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES)
                         .requires(Perms.command("balance.others", false)).executes(EconomyCommands::balanceOf)));
         d.register(Commands.literal("pay").requires(Perms.command("pay", true))
-                .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES)
-                        .then(Commands.argument("montant", StringArgumentType.greedyString()).executes(EconomyCommands::pay))));
+                .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES)
+                        .then(Commands.argument("amount", StringArgumentType.greedyString()).executes(EconomyCommands::pay))));
         d.register(Commands.literal("baltop").requires(Perms.command("baltop", true))
                 .executes(c -> baltop(c, 1))
                 .then(Commands.argument("page", IntegerArgumentType.integer(1)).executes(c -> baltop(c, IntegerArgumentType.getInteger(c, "page")))));
@@ -55,7 +55,7 @@ public final class EconomyCommands {
                 .then(amountCmd("take", "eco.take", EconomyCommands::ecoTake))
                 .then(amountCmd("set", "eco.set", EconomyCommands::ecoSet))
                 .then(Commands.literal("history").requires(Perms.command("eco.history", false))
-                        .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES)
+                        .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES)
                                 .executes(c -> history(c, 1))
                                 .then(Commands.argument("page", IntegerArgumentType.integer(1)).executes(c -> history(c, IntegerArgumentType.getInteger(c, "page")))))));
     }
@@ -63,8 +63,8 @@ public final class EconomyCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> amountCmd(String name, String node,
             com.mojang.brigadier.Command<CommandSourceStack> run) {
         return Commands.literal(name).requires(Perms.command(node, false))
-                .then(Commands.argument("joueur", StringArgumentType.word()).suggests(NAMES)
-                        .then(Commands.argument("montant", StringArgumentType.greedyString()).executes(run)));
+                .then(Commands.argument("player", StringArgumentType.word()).suggests(NAMES)
+                        .then(Commands.argument("amount", StringArgumentType.greedyString()).executes(run)));
     }
 
     private static Locale locale(CommandSourceStack s) {
@@ -72,7 +72,7 @@ public final class EconomyCommands {
     }
 
     private static Optional<UUID> target(CommandContext<CommandSourceStack> c) {
-        String name = StringArgumentType.getString(c, "joueur");
+        String name = StringArgumentType.getString(c, "player");
         Optional<UUID> id = EconomyService.get(c.getSource().getServer()).findByName(name);
         if (id.isEmpty()) {
             c.getSource().sendFailure(Texts.tr("economy.cmd.unknown_player", name));
@@ -81,7 +81,7 @@ public final class EconomyCommands {
     }
 
     private static OptionalLong amount(CommandContext<CommandSourceStack> c) {
-        OptionalLong m = Money.parse(StringArgumentType.getString(c, "montant"));
+        OptionalLong m = Money.parse(StringArgumentType.getString(c, "amount"));
         if (m.isEmpty()) {
             c.getSource().sendFailure(Texts.tr("economy.error.invalid_amount"));
         }

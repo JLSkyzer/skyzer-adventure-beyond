@@ -41,11 +41,11 @@ public final class FmlTomlRepair {
             String after = repair(before);
             if (!after.equals(before) && PROVIDER.matcher(before.replace("\uFEFF", "")).find()) {
                 AtomicFiles.write(file, after);
-                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fml.toml nommait un écran de chargement absent : "
-                        + "fenêtre de Forge au prochain lancement");
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fml.toml named a missing loading screen: "
+                        + "Forge's window at next launch");
             }
         } catch (IOException | RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fml.toml non réparé", e);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] fml.toml not repaired", e);
         }
     }
 

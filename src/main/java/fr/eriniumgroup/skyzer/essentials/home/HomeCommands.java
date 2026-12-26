@@ -41,14 +41,14 @@ public final class HomeCommands {
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("home").requires(Perms.command("home", true))
                 .executes(c -> home(c, null))
-                .then(Commands.argument("nom", StringArgumentType.word()).suggests(HomeCommands::suggest)
-                        .executes(c -> home(c, StringArgumentType.getString(c, "nom")))));
+                .then(Commands.argument("name", StringArgumentType.word()).suggests(HomeCommands::suggest)
+                        .executes(c -> home(c, StringArgumentType.getString(c, "name")))));
         d.register(Commands.literal("sethome").requires(Perms.command("sethome", true))
                 .executes(c -> setHome(c, DEFAULT))
-                .then(Commands.argument("nom", StringArgumentType.word()).executes(c -> setHome(c, StringArgumentType.getString(c, "nom")))));
+                .then(Commands.argument("name", StringArgumentType.word()).executes(c -> setHome(c, StringArgumentType.getString(c, "name")))));
         d.register(Commands.literal("delhome").requires(Perms.command("delhome", true))
-                .then(Commands.argument("nom", StringArgumentType.word()).suggests(HomeCommands::suggest)
-                        .executes(c -> delHome(c, StringArgumentType.getString(c, "nom")))));
+                .then(Commands.argument("name", StringArgumentType.word()).suggests(HomeCommands::suggest)
+                        .executes(c -> delHome(c, StringArgumentType.getString(c, "name")))));
         d.register(Commands.literal("homes").requires(Perms.command("homes", true)).executes(HomeCommands::list));
     }
 

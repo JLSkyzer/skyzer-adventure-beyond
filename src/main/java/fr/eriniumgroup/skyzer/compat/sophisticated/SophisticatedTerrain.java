@@ -19,7 +19,7 @@ public final class SophisticatedTerrain {
             BiPredicate<Player, BlockPos> check = (p, pos) -> TerrainGuard.allows(p.level(), pos, Actor.of(p), DomainAction.CONTAINER);
             Class.forName("net.p3pp3rf1y.sophisticatedcore.util.WorldHelper").getMethod("addAdditionalInteractionCheck", BiPredicate.class).invoke(null, check);
         } catch (ReflectiveOperationException e) {
-            SkyzerBeyond.LOGGER.warn("[Domaines] Sophisticated Core : contrôle non inscrit", e);
+            SkyzerBeyond.LOGGER.warn("[Domains] Sophisticated Core: check not registered", e);
         }
     }
 }

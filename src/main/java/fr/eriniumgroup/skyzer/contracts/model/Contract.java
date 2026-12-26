@@ -80,7 +80,7 @@ public final class Contract {
         for (Reward r : rewards) {
             // en texte JSON : le type exact des nombres est conservé à la relecture
             Reward.CODEC.encodeStart(JsonOps.INSTANCE, r)
-                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.error("[Contrats] récompense non enregistrée : {}", e))
+                    .resultOrPartial(e -> SkyzerBeyond.LOGGER.error("[Contracts] reward not saved: {}", e))
                     .ifPresent(j -> list.add(StringTag.valueOf(j.toString())));
         }
         t.put("Rewards", list);
@@ -94,7 +94,7 @@ public final class Contract {
             List<Reward> rewards = new ArrayList<>();
             for (Tag e : t.getList("Rewards", Tag.TAG_STRING)) {
                 Reward.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(e.getAsString()))
-                        .resultOrPartial(m -> SkyzerBeyond.LOGGER.warn("[Contrats] récompense illisible : {}", m))
+                        .resultOrPartial(m -> SkyzerBeyond.LOGGER.warn("[Contracts] unreadable reward: {}", m))
                         .ifPresent(rewards::add);
             }
             Contract c = new Contract(t.getUUID("Id"), t.getString("Category"), t.getInt("Slot"),
@@ -106,7 +106,7 @@ public final class Contract {
             c.completed = t.getBoolean("Completed");
             return c;
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] contrat illisible ignoré : {}", e.toString());
+            SkyzerBeyond.LOGGER.warn("[Contracts] unreadable contract ignored: {}", e.toString());
             return null;
         }
     }

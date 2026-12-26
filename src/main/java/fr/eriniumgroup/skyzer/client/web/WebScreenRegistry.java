@@ -17,7 +17,7 @@ public final class WebScreenRegistry {
 
     public static void register(String screen, WebScreenFactory factory) {
         if (FACTORIES.putIfAbsent(screen, factory) != null) {
-            throw new IllegalStateException("fabrique d'écran déjà enregistrée : " + screen);
+            throw new IllegalStateException("screen factory already registered: " + screen);
         }
     }
 

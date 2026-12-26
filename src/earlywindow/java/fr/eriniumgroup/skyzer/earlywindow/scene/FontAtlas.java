@@ -33,17 +33,17 @@ final class FontAtlas {
         try (InputStream in = FontAtlas.class.getClassLoader()
                 .getResourceAsStream(LayerSource.JAR_ROOT + "font/cinzel-wght.ttf")) {
             if (in == null) {
-                throw new IllegalStateException("police absente du jar");
+                throw new IllegalStateException("font missing from the jar");
             }
             bytes = in.readAllBytes();
         } catch (IOException e) {
-            throw new IllegalStateException("police illisible", e);
+            throw new IllegalStateException("unreadable font", e);
         }
         ByteBuffer ttf = MemoryUtil.memAlloc(bytes.length).put(bytes).flip();
         ByteBuffer bitmap = MemoryUtil.memCalloc(W * H);
         try (STBTTPackContext context = STBTTPackContext.malloc()) {
             if (!stbtt_PackBegin(context, bitmap, W, H, 0, 1)) {
-                throw new IllegalStateException("atlas de police refusé");
+                throw new IllegalStateException("font atlas refused");
             }
             stbtt_PackFontRange(context, ttf, 0, PIXELS, FIRST, latin);
             stbtt_PackFontRange(context, ttf, 0, PIXELS, CURLY_APOSTROPHE, curly);

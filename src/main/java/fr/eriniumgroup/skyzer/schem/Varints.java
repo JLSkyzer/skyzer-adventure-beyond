@@ -12,7 +12,7 @@ public final class Varints {
             int value = 0, shift = 0;
             while (true) {
                 if (i >= data.length) {
-                    throw new SchemFormatException("BlockData : varint tronqué");
+                    throw new SchemFormatException("BlockData: truncated varint");
                 }
                 int b = data[i++] & 0xFF;
                 value |= (b & 0x7F) << shift;
@@ -21,16 +21,16 @@ public final class Varints {
                 }
                 shift += 7;
                 if (shift > 28) {
-                    throw new SchemFormatException("BlockData : varint trop long");
+                    throw new SchemFormatException("BlockData: varint too long");
                 }
             }
             if (n >= expectedCount) {
-                throw new SchemFormatException("BlockData : trop de valeurs (attendu " + expectedCount + ")");
+                throw new SchemFormatException("BlockData: too many values (expected " + expectedCount + ")");
             }
             out[n++] = value;
         }
         if (n != expectedCount) {
-            throw new SchemFormatException("BlockData : " + n + " valeurs pour " + expectedCount + " cases");
+            throw new SchemFormatException("BlockData: " + n + " values for " + expectedCount + " blocks");
         }
         return out;
     }

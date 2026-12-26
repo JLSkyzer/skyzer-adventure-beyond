@@ -25,15 +25,15 @@ public final class SchemReader {
         try {
             root = NbtIo.readCompressed(in);
         } catch (IOException | RuntimeException e) {
-            throw new SchemFormatException("Fichier tronqué ou illisible : " + e.getMessage(), e);
+            throw new SchemFormatException("Truncated or unreadable file: " + e.getMessage(), e);
         }
         CompoundTag s = root.contains("Schematic", Tag.TAG_COMPOUND) ? root.getCompound("Schematic") : root;
         if (!s.contains("Version", Tag.TAG_INT)) {
-            throw new SchemFormatException("Version absente");
+            throw new SchemFormatException("Version missing");
         }
         int version = s.getInt("Version");
         if (version != 2 && version != 3) {
-            throw new SchemFormatException("Version " + version + " non prise en charge (2 ou 3)");
+            throw new SchemFormatException("Version " + version + " not supported (2 or 3)");
         }
         int w = dim(s, "Width"), h = dim(s, "Height"), l = dim(s, "Length");
         CompoundTag meta = s.contains("Metadata", Tag.TAG_COMPOUND) ? s.getCompound("Metadata") : new CompoundTag();
@@ -42,28 +42,28 @@ public final class SchemReader {
         CompoundTag blocks = version == 3 ? s.getCompound("Blocks") : s;
         CompoundTag paletteTag = blocks.getCompound("Palette");
         if (paletteTag.isEmpty()) {
-            throw new SchemFormatException("Palette absente");
+            throw new SchemFormatException("Palette missing");
         }
         String[] byId = new String[paletteTag.size()];
         for (String key : paletteTag.getAllKeys()) {
             int id = paletteTag.getInt(key);
             if (id < 0 || id >= byId.length || byId[id] != null) {
-                throw new SchemFormatException("Palette : identifiant " + id + " invalide");
+                throw new SchemFormatException("Palette: id " + id + " is invalid");
             }
             byId[id] = key;
         }
         String dataKey = version == 3 ? "Data" : "BlockData";
         if (!blocks.contains(dataKey, Tag.TAG_BYTE_ARRAY)) {
-            throw new SchemFormatException("BlockData absent");
+            throw new SchemFormatException("BlockData missing");
         }
         long cells = (long) w * h * l;
         if (cells > Integer.MAX_VALUE) {
-            throw new SchemFormatException("Dimensions trop grandes");
+            throw new SchemFormatException("Dimensions too large");
         }
         int[] indices = Varints.decode(blocks.getByteArray(dataKey), (int) cells);
         for (int idx : indices) {
             if (idx >= byId.length) {
-                throw new SchemFormatException("BlockData : indice " + idx + " hors palette");
+                throw new SchemFormatException("BlockData: index " + idx + " outside the palette");
             }
         }
 
@@ -72,7 +72,7 @@ public final class SchemReader {
             CompoundTag c = ((CompoundTag) t).copy();
             int[] p = c.getIntArray("Pos");
             if (p.length != 3) {
-                throw new SchemFormatException("BlockEntities : Pos invalide");
+                throw new SchemFormatException("BlockEntities: invalid Pos");
             }
             String id = c.getString("Id");
             CompoundTag data;
@@ -91,7 +91,7 @@ public final class SchemReader {
             CompoundTag c = ((CompoundTag) t).copy();
             ListTag p = c.getList("Pos", Tag.TAG_DOUBLE);
             if (p.size() != 3) {
-                throw new SchemFormatException("Entities : Pos invalide");
+                throw new SchemFormatException("Entities: invalid Pos");
             }
             String id = c.getString("Id");
             CompoundTag data;
@@ -110,7 +110,7 @@ public final class SchemReader {
             CompoundTag c = (CompoundTag) t;
             int[] p = c.getIntArray("Pos");
             if (p.length != 3) {
-                throw new SchemFormatException("SkyzerMarqueurs : Pos invalide");
+                throw new SchemFormatException("SkyzerMarqueurs: invalid Pos");
             }
             markers.add(new SchemMarker(c.getString("Type"), new BlockPos(p[0], p[1], p[2]), c.getCompound("Data").copy()));
         }
@@ -120,11 +120,11 @@ public final class SchemReader {
 
     private static int dim(CompoundTag s, String key) throws SchemFormatException {
         if (!s.contains(key, Tag.TAG_ANY_NUMERIC)) {
-            throw new SchemFormatException(key + " absent");
+            throw new SchemFormatException(key + " missing");
         }
         int v = s.getInt(key) & 0xFFFF;
         if (v <= 0) {
-            throw new SchemFormatException(key + " invalide");
+            throw new SchemFormatException(key + " is invalid");
         }
         return v;
     }

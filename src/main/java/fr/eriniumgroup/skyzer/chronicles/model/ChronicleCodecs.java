@@ -23,17 +23,17 @@ public final class ChronicleCodecs {
     private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
 
     public static final Codec<String> ID = Codec.STRING.comapFlatMap(
-            s -> ChronicleIds.valid(s) ? DataResult.success(s) : DataResult.error(() -> "identifiant invalide : " + s), s -> s);
+            s -> ChronicleIds.valid(s) ? DataResult.success(s) : DataResult.error(() -> "invalid id: " + s), s -> s);
 
     public static final Codec<String> COLOR_CODEC = Codec.STRING.comapFlatMap(
-            s -> COLOR.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "couleur invalide : " + s), s -> s);
+            s -> COLOR.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "invalid color: " + s), s -> s);
 
     /** NBT écrit en SNBT (les types numériques seraient perdus en JSON). */
     public static final Codec<CompoundTag> SNBT = Codec.STRING.comapFlatMap(s -> {
         try {
             return DataResult.success(TagParser.parseTag(s));
         } catch (Exception e) {
-            return DataResult.error(() -> "NBT illisible : " + s);
+            return DataResult.error(() -> "unreadable NBT: " + s);
         }
     }, CompoundTag::toString);
 
@@ -41,12 +41,12 @@ public final class ChronicleCodecs {
 
     public static Codec<Long> longRange(long min, long max) {
         return Codec.LONG.comapFlatMap(v -> v >= min && v <= max ? DataResult.success(v)
-                : DataResult.error(() -> "valeur hors limites [" + min + ", " + max + "] : " + v), v -> v);
+                : DataResult.error(() -> "value out of range [" + min + ", " + max + "]: " + v), v -> v);
     }
 
     public static Codec<Double> coordinate() {
         return Codec.DOUBLE.comapFlatMap(v -> Double.isFinite(v) && Math.abs(v) <= 10_000 ? DataResult.success(v)
-                : DataResult.error(() -> "position hors limites : " + v), v -> v);
+                : DataResult.error(() -> "position out of range: " + v), v -> v);
     }
 
     public static <T> Codec<List<T>> list(Codec<T> element, int min, int max) {
@@ -55,7 +55,7 @@ public final class ChronicleCodecs {
 
     private static <T> DataResult<List<T>> sized(List<T> l, int min, int max) {
         return l.size() >= min && l.size() <= max ? DataResult.success(l)
-                : DataResult.error(() -> "liste de " + l.size() + " éléments (attendu " + min + " à " + max + ")");
+                : DataResult.error(() -> "list of " + l.size() + " elements (expected " + min + " to " + max + ")");
     }
 
     /** Champ facultatif avec défaut. */

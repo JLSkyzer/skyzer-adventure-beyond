@@ -28,7 +28,7 @@ public final class ArenaCoreMarker implements SchemMarkerHandler {
             }
         }
         if (WARNED.add(family)) {
-            SkyzerBeyond.LOGGER.warn("[guardian] repère arena_core : famille inconnue « {} »", family);
+            SkyzerBeyond.LOGGER.warn("[guardian] arena_core marker: unknown family '{}'", family);
         }
     }
 }

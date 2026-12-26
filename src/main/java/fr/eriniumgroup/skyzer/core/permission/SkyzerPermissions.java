@@ -7,13 +7,13 @@ import fr.eriniumgroup.api.PermissionKeys;
 public final class SkyzerPermissions {
 
     public static final PermissionKey<Boolean> STAFF = PermissionKeys.register(
-            PermissionKey.bool("skyzer_beyond.staff", false, "Staff de Skyzer Adventure Beyond"));
+            PermissionKey.bool("skyzer_beyond.staff", false, "Skyzer Adventure Beyond staff"));
 
     public static final PermissionKey<Boolean> SCEAU_BYPASS_IP_LIMIT = PermissionKeys.register(
-            PermissionKey.bool("skyzer_beyond.sceau.bypass_ip_limit", false, "Sceau : ignorer la limite de comptes par IP"));
+            PermissionKey.bool("skyzer_beyond.sceau.bypass_ip_limit", false, "Sceau: ignore the limit of accounts per IP"));
 
     public static final PermissionKey<Boolean> BALTOP_HIDDEN = PermissionKeys.register(
-            PermissionKey.bool("skyzer_beyond.economy.baltop_hidden", false, "Exclu de /baltop et du Panthéon"));
+            PermissionKey.bool("skyzer_beyond.economy.baltop_hidden", false, "Hidden from /baltop and the Pantheon"));
 
     private SkyzerPermissions() {}
 

@@ -114,11 +114,11 @@ public final class ActionLogService {
             try {
                 int removed = store.purge(LocalDate.now(), days);
                 if (removed > 0) {
-                    LOGGER.info("[skyzer_beyond] journal des actions : {} jour(s) purgé(s)", removed);
+                    LOGGER.info("[skyzer_beyond] action log: {} day(s) purged", removed);
                 }
                 return removed;
             } catch (IOException e) {
-                LOGGER.error("[skyzer_beyond] purge du journal des actions impossible", e);
+                LOGGER.error("[skyzer_beyond] could not purge the action log", e);
                 throw new UncheckedIOException(e);
             }
         }, lookups);

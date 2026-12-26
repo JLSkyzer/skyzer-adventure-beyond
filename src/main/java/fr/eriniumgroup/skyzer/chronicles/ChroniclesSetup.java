@@ -74,7 +74,7 @@ public final class ChroniclesSetup {
             try {
                 fr.eriniumgroup.skyzer.compat.ftbteams.FtbTeamEvents.register();
             } catch (RuntimeException | LinkageError e) {
-                SkyzerBeyond.LOGGER.error("[Chroniques] événements FTB Teams indisponibles", e);
+                SkyzerBeyond.LOGGER.error("[Chronicles] FTB Teams events unavailable", e);
             }
         }
         BookTabs.verify();

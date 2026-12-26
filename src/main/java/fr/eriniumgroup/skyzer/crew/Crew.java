@@ -105,7 +105,7 @@ public final class Crew {
 
     public CrewMember captain() {
         return members.values().stream().filter(m -> m.rank == CrewRank.CAPTAIN).findFirst()
-                .orElseThrow(() -> new IllegalStateException("Équipage sans Capitaine : " + id));
+                .orElseThrow(() -> new IllegalStateException("Crew without a Captain: " + id));
     }
 
     /** Nom choisi par l'Équipage, ou {@code null} (nom d'origine du rang). */

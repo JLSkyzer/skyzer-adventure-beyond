@@ -116,7 +116,7 @@ public final class EditorActions {
         if (ChroniclesConfig.enabled() && ChroniclesPermissions.canEdit(p)) {
             return true;
         }
-        SkyzerBeyond.LOGGER.warn("[Chroniques] éditeur : action {} refusée à {}", action, p.getGameProfile().getName());
+        SkyzerBeyond.LOGGER.warn("[Chronicles] editor: action {} denied to {}", action, p.getGameProfile().getName());
         return false;
     }
 
@@ -136,7 +136,7 @@ public final class EditorActions {
             boolean done = guarded(p, () -> action.run(p, in, ChronicleRepository.get()));
             if (done) {
                 ChronicleRepository.get().reload();
-                SkyzerBeyond.LOGGER.info("[Chroniques] éditeur : {} par {}", name, p.getGameProfile().getName());
+                SkyzerBeyond.LOGGER.info("[Chronicles] editor: {} by {}", name, p.getGameProfile().getName());
                 definitionsChanged(p.server);
             }
         });
@@ -155,7 +155,7 @@ public final class EditorActions {
     }
 
     private static void refuse(ServerPlayer p, String key, String detail) {
-        SkyzerBeyond.LOGGER.warn("[Chroniques] éditeur : saisie de {} refusée ({}) : {}", p.getGameProfile().getName(), key, detail);
+        SkyzerBeyond.LOGGER.warn("[Chronicles] editor: input from {} refused ({}): {}", p.getGameProfile().getName(), key, detail);
         JsonObject message = new JsonObject();
         message.addProperty("key", "chronicles.editor." + key);
         message.addProperty("detail", detail == null ? "" : detail.length() > 300 ? detail.substring(0, 300) : detail);
@@ -267,7 +267,7 @@ public final class EditorActions {
         out.add("shapes", shapes);
         out.addProperty("operator", p.hasPermissions(2));
         if (out.toString().length() > StateSize.LIMIT) {
-            SkyzerBeyond.LOGGER.error("[Chroniques] éditeur : chapitre {} trop gros pour être affiché", viewing);
+            SkyzerBeyond.LOGGER.error("[Chronicles] editor: chapter {} too large to be displayed", viewing);
             out.add("quests", new JsonObject());
             out.add("order", new JsonArray());
             out.addProperty("tooBig", true);

@@ -30,23 +30,23 @@ public final class ContractsConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("contracts");
-        ENABLED = b.comment("Contrats et Ordres. À false : plus de tirage, de progression ni de reroll ; rien n'est effacé.")
+        ENABLED = b.comment("Contracts and Orders. If false: no more draws, progress or rerolls; nothing is erased.")
                 .define("enabled", true);
-        RESET_TIME = b.comment("Heure du renouvellement (HH:mm)").define("reset_time", "06:00");
-        WEEKLY_RESET_DAY = b.comment("Jour du renouvellement hebdomadaire (MONDAY à SUNDAY)")
+        RESET_TIME = b.comment("Renewal time (HH:mm)").define("reset_time", "06:00");
+        WEEKLY_RESET_DAY = b.comment("Day of the weekly renewal (MONDAY to SUNDAY)")
                 .define("weekly_reset_day", "MONDAY");
-        TIMEZONE = b.comment("Fuseau (ex. Europe/Paris) ; vide = celui du serveur").define("timezone", "");
-        FREE_REROLLS_PER_DAY = b.comment("Rerolls gratuits par jour")
+        TIMEZONE = b.comment("Time zone (e.g. Europe/Paris); empty = the server's").define("timezone", "");
+        FREE_REROLLS_PER_DAY = b.comment("Free rerolls per day")
                 .defineInRange("free_rerolls_per_day", 1, 0, 10);
-        REROLL_PRICES = b.comment("Prix des rerolls payants du jour, en centimes, séparés par des virgules ; le dernier se répète")
+        REROLL_PRICES = b.comment("Prices of the day's paid rerolls, in cents, separated by commas; the last one repeats")
                 .define("reroll_prices", "500,1000,2000,4000");
-        DAILY_PER_ORDER = b.comment("Contrats quotidiens par Ordre").defineInRange("daily_per_order", 1, 0, 3);
-        WEEKLY_PER_ORDER = b.comment("Contrats hebdomadaires par Ordre").defineInRange("weekly_per_order", 1, 0, 3);
-        BOSS_WEEKLY_CHANCE = b.comment("Chance qu'une chasse hebdomadaire vise un boss")
+        DAILY_PER_ORDER = b.comment("Daily contracts per Order").defineInRange("daily_per_order", 1, 0, 3);
+        WEEKLY_PER_ORDER = b.comment("Weekly contracts per Order").defineInRange("weekly_per_order", 1, 0, 3);
+        BOSS_WEEKLY_CHANCE = b.comment("Chance that a weekly hunt targets a boss")
                 .defineInRange("boss_weekly_chance", 0.25, 0.0, 1.0);
-        EXPLORE_CHECK_INTERVAL_TICKS = b.comment("Délai entre deux contrôles des contrats d'exploration (ticks)")
+        EXPLORE_CHECK_INTERVAL_TICKS = b.comment("Delay between two checks of exploration contracts (ticks)")
                 .defineInRange("explore_check_interval_ticks", 20, 5, 200);
-        COSMETIC_INTERVAL_TICKS = b.comment("Délai entre deux émissions des particules cosmétiques (ticks)")
+        COSMETIC_INTERVAL_TICKS = b.comment("Delay between two emissions of cosmetic particles (ticks)")
                 .defineInRange("cosmetic_interval_ticks", 10, 5, 100);
         b.pop();
     }

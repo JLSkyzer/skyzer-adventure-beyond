@@ -1,5 +1,4 @@
 /* Livre des Chroniques : onglets, chapitres à gauche, canevas au centre, fiche à droite. */
-#root { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; display: flex; flex-direction: column; padding: 10px 14px; }
 #head { display: flex; align-items: center; gap: 12px; }
 #head h1 { flex: 1; min-width: 0; overflow: hidden; border: 0; margin: 0 0 6px; padding: 0; }
 #act { color: #fac775; letter-spacing: .08em; }

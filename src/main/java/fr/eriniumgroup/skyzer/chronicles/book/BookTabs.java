@@ -28,7 +28,7 @@ public final class BookTabs {
 
     public static void register(String id, String screen, int order) {
         if (!ChronicleIds.valid(id) || TABS.putIfAbsent(id, new BookTab(id, screen, order)) != null) {
-            throw new IllegalArgumentException("onglet invalide ou déjà inscrit : " + id);
+            throw new IllegalArgumentException("invalid or already registered tab: " + id);
         }
     }
 
@@ -71,9 +71,9 @@ public final class BookTabs {
     public static void verify() {
         for (BookTab t : tabs()) {
             if (!WebScreens.isDeclared(t.screen())) {
-                SkyzerBeyond.LOGGER.error("[Chroniques] onglet {} : écran non déclaré {}", t.id(), t.screen());
+                SkyzerBeyond.LOGGER.error("[Chronicles] tab {}: undeclared screen {}", t.id(), t.screen());
             } else if (!coversLabel(t)) {
-                SkyzerBeyond.LOGGER.error("[Chroniques] onglet {} : l'écran {} ne déclare pas skyzer_beyond.book.tab.",
+                SkyzerBeyond.LOGGER.error("[Chronicles] tab {}: screen {} does not declare skyzer_beyond.book.tab.",
                         t.id(), t.screen());
             }
         }

@@ -1,6 +1,6 @@
-#root.kit-page { width: min(600px, 94vw); height: 92vh; max-height: 92vh; padding: 14px 20px; }
-#root .kit-title { margin: 0 0 6px; padding-bottom: 6px; font-size: 16px; flex: 0 0 auto; }
-#tabs { flex: 0 0 auto; }
+#root .kit-title { margin: 0 0 6px; padding: 0; border: 0; font-size: 16px; letter-spacing: .1em; flex: none; }
+#rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); column-gap: 24px; }
+#rows > :not(.row) { grid-column: 1 / -1; }
 .head { display: flex; justify-content: space-between; flex: 0 0 auto; }
 #balance { color: var(--gear-light); }
 .line { display: flex; gap: 6px; margin: 4px 0; flex: 0 0 auto; align-items: center; }
@@ -23,6 +23,4 @@
 .kit-pager { flex: 0 0 auto; margin-top: 6px; }
 .kit-pager .kit-btn { padding: 2px 12px; }
 [hidden] { display: none !important; }
-/* neuf onglets dans un panneau étroit */
-.kit-tabs { gap: 2px; }
-.kit-tabs .tab { padding: 6px 7px; font-size: 12px; white-space: nowrap; }
+#create { max-width: 560px; }

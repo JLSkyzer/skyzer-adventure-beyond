@@ -38,7 +38,7 @@ public final class PacketRegistrar {
                         try {
                             handler.accept(msg, sender);
                         } catch (RuntimeException e) {
-                            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] paquet {} de {} refusé", type.getSimpleName(),
+                            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] packet {} from {} refused", type.getSimpleName(),
                                     sender.getGameProfile().getName(), e);
                         }
                     }

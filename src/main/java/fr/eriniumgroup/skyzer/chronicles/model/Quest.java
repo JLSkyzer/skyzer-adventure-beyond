@@ -36,7 +36,7 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
                          int setsAct) {}
 
     private static final Codec<Float> SIZE = Codec.FLOAT.comapFlatMap(v -> v >= 0.5f && v <= 3f ? DataResult.success(v)
-            : DataResult.error(() -> "taille hors limites : " + v), v -> v);
+            : DataResult.error(() -> "size out of range: " + v), v -> v);
 
     private static final MapCodec<Style> STYLE = RecordCodecBuilder.mapCodec(i -> i.group(
             ChronicleCodecs.def(QuestShape.CODEC, "shape", QuestShape.SQUARE).forGetter(Style::shape),

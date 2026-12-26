@@ -47,7 +47,7 @@ final class RenderThread extends Thread {
                 scene.draw(width.getAsInt(), height.getAsInt(), -1, 1);
                 glfwSwapBuffers(window);
                 if (failAfterFrames > 0 && ++frames >= failAfterFrames) {
-                    throw new IllegalStateException("échec demandé par -Dskyzer.earlywindow.fail=render");
+                    throw new IllegalStateException("failure requested by -Dskyzer.earlywindow.fail=render");
                 }
                 long left = FRAME_NANOS - (System.nanoTime() - begin);
                 if (left > 1_000_000L) {

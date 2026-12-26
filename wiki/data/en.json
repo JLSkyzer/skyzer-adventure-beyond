@@ -90,7 +90,7 @@
     },
     {
      "k": "text",
-     "t": "Pause menu, “Seal: password” button, or the /sceau password command. Type the old one, then the new one."
+     "t": "Pause menu, “Seal: password” button, or the /seal password command. Type the old one, then the new one."
     },
     {
      "k": "problems",
@@ -110,7 +110,47 @@
      ]
     }
    ],
-   "staff": "Lost password: /sceau reset <name> (they register again, the name stays reserved). /sceau unregister <name> deletes the account, /sceau info <name> shows it. Settings: [sceau] section of the server file. In AUTO mode the Seal only applies to an offline dedicated server; ALWAYS enforces it everywhere."
+   "staff": "Lost password: /seal reset <name> (they register again, the name stays reserved). /seal unregister <name> deletes the account, /seal info <name> shows it. Settings: [sceau] section of the server file. In AUTO mode the Seal only applies to an offline dedicated server; ALWAYS enforces it everywhere."
+  },
+  {
+   "id": "menu-echap",
+   "topic": "debuter",
+   "title": "Find everything from Escape",
+   "short": "The game menu and the book in one place",
+   "lead": "Press Escape: your quests, money, Crew and game settings are all on one screen.",
+   "cover": "media/echap.webp",
+   "caption": "The Escape menu: the game on the left, the book on the right (shown in French).",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Press Escape",
+       "d": "On the left: options, mods, statistics, quit."
+      },
+      {
+       "t": "Click a picture",
+       "d": "It opens the matching page of the book."
+      },
+      {
+       "t": "Look for orange",
+       "d": "Something is waiting for you: a reward, mail…"
+      },
+      {
+       "t": "Stuck? Click Wiki",
+       "d": "Bottom left: these pages open in the game."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The player list"
+    },
+    {
+     "k": "text",
+     "t": "Hold the Tab key. It also works in singleplayer, and shows your balance and active Contracts."
+    }
+   ]
   },
   {
    "id": "spawn",
@@ -534,7 +574,7 @@
        "l": "5 Crews at most, in the Allies tab."
       },
       {
-       "v": "/crew quitter",
+       "v": "/crew leave",
        "l": "The Captain must hand over command first."
       },
       {
@@ -565,7 +605,7 @@
    "short": "The Domain Beacon and its land",
    "lead": "Place a Beacon: 9 chunks are yours, from bedrock to sky. Nobody else can break, open or blow up anything there.",
    "cover": "media/domaine.webp",
-   "caption": "A Domain and its borders, shown by /domain contour.",
+   "caption": "A Domain and its borders, shown by /domain borders.",
    "blocks": [
     {
      "k": "h2",
@@ -660,7 +700,7 @@
        "l": "Write their name in Access, for a few days or forever."
       },
       {
-       "v": "/domain verrou",
+       "v": "/domain lock",
        "l": "Look at a chest: it alone opens to one rank or one person."
       }
      ]
@@ -681,15 +721,15 @@
      "k": "numbers",
      "items": [
       {
-       "v": "/domain contour",
+       "v": "/domain borders",
        "l": "Shows or hides borders."
       },
       {
-       "v": "/domain sortir",
+       "v": "/domain leave",
        "l": "Takes you back to free land if you are stuck in someone’s Domain."
       },
       {
-       "v": "/domain visiter <name>",
+       "v": "/domain visit <name>",
        "l": "Go to a host who invited you, if their Beacon has the Threshold."
       }
      ]
@@ -808,11 +848,11 @@
      "items": [
       {
        "t": "Find an offer",
-       "d": "In /etals, under Plots."
+       "d": "In /stalls, under Plots."
       },
       {
        "t": "Go there",
-       "d": "/domain parcelle opens the lease."
+       "d": "/domain plot opens the lease."
       },
       {
        "t": "Sign",
@@ -1167,7 +1207,7 @@
     },
     {
      "k": "text",
-     "t": "/etals opens the directory: search by item, owner, price, dimension and radius. Nothing can be bought there: go to the stall."
+     "t": "/stalls opens the directory: search by item, owner, price, dimension and radius. Nothing can be bought there: go to the stall."
     },
     {
      "k": "h2",
@@ -1175,7 +1215,7 @@
     },
     {
      "k": "text",
-     "t": "/ordres (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest. Without “exact data”, only an as-new item is accepted (not damaged, enchanted, modified or filled); potions, tipped arrows and enchanted books require the item in hand and “exact data”. Stalls follow the same rule."
+     "t": "/orders (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest. Without “exact data”, only an as-new item is accepted (not damaged, enchanted, modified or filled); potions, tipped arrows and enchanted books require the item in hand and “exact data”. Stalls follow the same rule."
     },
     {
      "k": "h2",
@@ -2596,22 +2636,22 @@
        "Staff"
       ],
       [
-       "/sceau password",
+       "/seal password",
        "Changes your own password (screen); an error message if the Seal is inactive.",
        "Everyone"
       ],
       [
-       "/sceau info <player>",
+       "/seal info <player>",
        "Registration, last login, session end, accounts on the IP and current lock. No credential is shown.",
        "Staff"
       ],
       [
-       "/sceau reset <player>",
+       "/seal reset <player>",
        "Erases the account's credentials; the name stays reserved.",
        "Staff"
       ],
       [
-       "/sceau unregister <player>",
+       "/seal unregister <player>",
        "Deletes the account and disconnects the player if online.",
        "Staff"
       ]
@@ -2959,12 +2999,12 @@
        "Everyone"
       ],
       [
-       "/etals",
+       "/stalls",
        "Opens the stall directory.",
        "Everyone"
       ],
       [
-       "/ordres",
+       "/orders",
        "Opens buy orders.",
        "Everyone"
       ],
@@ -3141,8 +3181,8 @@
      ],
      "rows": [
       [
-       "/crew (/equipage)",
-       "Opens the Crew tab. Sub-commands: creer <tag> <name>, inviter, rejoindre, quitter, exclure, transmettre, dissoudre <name>.",
+       "/crew",
+       "Opens the Crew tab. Sub-commands: create <tag> <name>, invite, join, leave, kick, transfer, disband <name>.",
        "Everyone"
       ],
       [
@@ -3151,8 +3191,8 @@
        "Everyone"
       ],
       [
-       "/domain (/domaine)",
-       "Opens the Domain screen. Sub-commands: contour, sortir, info, parcelle, visiter <domain>, autoriser <player> [days], retirer <player>, verrou rang|joueur|ouvrir.",
+       "/domain",
+       "Opens the Domain screen. Sub-commands: borders, leave, info, plot, visit <domain>, allow <player> [days], revoke <player>, lock rank|player, unlock.",
        "Everyone"
       ],
       [
@@ -3351,23 +3391,23 @@
        "Staff (op 2)"
       ],
       [
-       "/sceau (password)",
-       "skyzer_beyond.command.sceau",
+       "/seal (password)",
+       "skyzer_beyond.command.seal",
        "Everyone"
       ],
       [
-       "/sceau reset",
-       "skyzer_beyond.command.sceau.reset",
+       "/seal reset",
+       "skyzer_beyond.command.seal.reset",
        "Staff (op 2)"
       ],
       [
-       "/sceau unregister",
-       "skyzer_beyond.command.sceau.unregister",
+       "/seal unregister",
+       "skyzer_beyond.command.seal.unregister",
        "Staff (op 2)"
       ],
       [
-       "/sceau info",
-       "skyzer_beyond.command.sceau.info",
+       "/seal info",
+       "skyzer_beyond.command.seal.info",
        "Staff (op 2)"
       ],
       [
@@ -3706,13 +3746,13 @@
        "Everyone"
       ],
       [
-       "/etals",
-       "skyzer_beyond.command.etals",
+       "/stalls",
+       "skyzer_beyond.command.stalls",
        "Everyone"
       ],
       [
-       "/ordres",
-       "skyzer_beyond.command.ordres",
+       "/orders",
+       "skyzer_beyond.command.orders",
        "Everyone"
       ],
       [
@@ -3761,8 +3801,8 @@
        "Staff (OP 2)"
       ],
       [
-       "/equipage, /crew",
-       "skyzer_beyond.command.equipage",
+       "/crew",
+       "skyzer_beyond.command.crew",
        "Everyone"
       ],
       [
@@ -3771,7 +3811,7 @@
        "Everyone"
       ],
       [
-       "/domaine, /domain",
+       "/domain",
        "skyzer_beyond.command.domain",
        "Everyone"
       ],

@@ -18,7 +18,7 @@ public final class S2CAccepted extends LoginMsg {
     public static S2CAccepted decode(FriendlyByteBuf b) {
         byte[] a = b.readByteArray(32);
         if (a.length != 0 && a.length != 32) {
-            throw new io.netty.handler.codec.DecoderException("signature de taille inattendue");
+            throw new io.netty.handler.codec.DecoderException("unexpected signature size");
         }
         return new S2CAccepted(a);
     }

@@ -42,7 +42,7 @@
     (manifest.layers || []).forEach(function (layer) {
       if (!/^[a-z0-9_.-]+\.png$/.test(layer.file)) { return; }
       var img = new Image();
-      img.onload = function () { if (run && !run.animations) { draw(); } };
+      img.onload = img.onerror = function () { if (run && !run.animations) { draw(); } };
       img.src = base + layer.file;
       images[layer.file] = img;
     });
@@ -65,6 +65,8 @@
     var t = performance.now() - run.origin;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
+    // tant qu'une couche manque, la page reste transparente : le jeu montre la même scène dessous
+    if (Object.keys(run.images).some(function (f) { return !run.images[f].complete; })) { g.clearRect(0, 0, w, h); return; }
     g.fillStyle = '#04040f';
     g.fillRect(0, 0, w, h);
     m.layers.forEach(function (layer) {

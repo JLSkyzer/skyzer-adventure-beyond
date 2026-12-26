@@ -33,7 +33,7 @@ public final class ExchangeSetup {
     public static void init(IEventBus modBus) {
         ExchangeContent.init();
         declareScreens();
-        EriniumCommandMapping.addRoots("trade", "etals", "ordres");
+        EriniumCommandMapping.addRoots("trade", "stalls", "orders");
         TradeWebActions.register();
         StallWebActions.register();
         DirectoryWebActions.register();

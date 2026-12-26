@@ -20,45 +20,45 @@ public final class MessengerConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("messenger");
-        ENABLED = b.comment("Active les Messagers et leurs terminaux.").define("enabled", true);
-        b.comment("Base de temps des vols : le temps de jeu (ticks). Il est FIGE serveur arrete : un arret de",
-                "maintenance ne livre rien d'un coup et ne double rien (reglage informatif, non modifiable).")
+        ENABLED = b.comment("Enables Messengers and their terminals.").define("enabled", true);
+        b.comment("Time base of flights: game time (ticks). It is FROZEN while the server is stopped: a",
+                "maintenance stop delivers nothing at once and duplicates nothing (informative setting, cannot be changed).")
                 .define("timeBase", "game_time");
-        SPEED = b.comment("Vitesse d'un Messager, en blocs par seconde.").defineInRange("speedBlocksPerSecond", 8.0, 0.5, 1000.0);
-        MAX_LEG_SECONDS = b.comment("Duree maximale d'une jambe (aller ou retour), en secondes, hors supplement inter-dimension.")
+        SPEED = b.comment("Speed of a Messenger, in blocks per second.").defineInRange("speedBlocksPerSecond", 8.0, 0.5, 1000.0);
+        MAX_LEG_SECONDS = b.comment("Maximum duration of a leg (outbound or return), in seconds, excluding the cross-dimension extra.")
                 .defineInRange("maxLegSeconds", 300, 5, 86400);
-        FEE_FIXED = b.comment("Frais de port fixes, en centimes.").defineInRange("feeFixedCents", 100L, 0L, 100_000_000L);
-        FEE_PER_100 = b.comment("Frais de port par 100 blocs, en centimes.").defineInRange("feeCentsPer100Blocks", 10L, 0L, 100_000_000L);
-        INTERDIM_EXTRA_SECONDS = b.comment("Supplement de duree d'une jambe entre deux dimensions, en secondes.")
+        FEE_FIXED = b.comment("Fixed shipping fee, in cents.").defineInRange("feeFixedCents", 100L, 0L, 100_000_000L);
+        FEE_PER_100 = b.comment("Shipping fee per 100 blocks, in cents.").defineInRange("feeCentsPer100Blocks", 10L, 0L, 100_000_000L);
+        INTERDIM_EXTRA_SECONDS = b.comment("Extra duration of a leg between two dimensions, in seconds.")
                 .defineInRange("interDimExtraSeconds", 60, 0, 86400);
-        INTERDIM_FEE = b.comment("Supplement de frais entre deux dimensions, en centimes.")
+        INTERDIM_FEE = b.comment("Extra fee between two dimensions, in cents.")
                 .defineInRange("interDimFeeCents", 500L, 0L, 100_000_000L);
-        INTERDIM_PAIRS = b.comment("Surcharges par paire de dimensions, lignes 'dimA|dimB|secondes|centimes' (paire non ordonnee).")
+        INTERDIM_PAIRS = b.comment("Overrides per pair of dimensions, lines 'dimA|dimB|seconds|cents' (unordered pair).")
                 .defineListAllowEmpty("interDimPairs", List.of(), o -> o instanceof String);
-        BASE_CARGO_STACKS = b.comment("Piles d'objets qu'un Messager emporte en un voyage (soute de base).")
+        BASE_CARGO_STACKS = b.comment("Item stacks a Messenger carries in one trip (base cargo).")
                 .defineInRange("baseCargoStacks", 9, 1, 54);
-        MAX_QUEUE = b.comment("Commandes ou expeditions en attente par terminal.").defineInRange("maxQueuePerTerminal", 16, 1, 256);
-        REMOVED_GRACE_SECONDS = b.comment("Delai pour reposer un terminal demonte (temps de jeu, en secondes). Ensuite les",
-                        "voyages en file sont rembourses et les livraisons en attente vont au Relais postal.")
+        MAX_QUEUE = b.comment("Orders or shipments waiting per terminal.").defineInRange("maxQueuePerTerminal", 16, 1, 256);
+        REMOVED_GRACE_SECONDS = b.comment("Time allowed to place a dismantled terminal again (game time, in seconds). After that,",
+                        "queued trips are refunded and pending deliveries go to the Post Relay.")
                 .defineInRange("removedTerminalGraceSeconds", 600, 0, 604800);
-        STEP_INTERVAL = b.comment("Intervalle de simulation des vols, en ticks.").defineInRange("stepIntervalTicks", 20, 5, 200);
-        TRACK_RADIUS = b.comment("Rayon (blocs) autour d'un joueur dans lequel les trajectoires lui sont envoyees pour l'affichage.")
+        STEP_INTERVAL = b.comment("Flight simulation interval, in ticks.").defineInRange("stepIntervalTicks", 20, 5, 200);
+        TRACK_RADIUS = b.comment("Radius (blocks) around a player within which flight paths are sent to them for display.")
                 .defineInRange("trackRadiusBlocks", 160, 32, 1024);
-        SPEED_MULTIPLIERS = b.comment("Multiplicateur de vitesse des ameliorations Vitesse, paliers 1 a 3.")
+        SPEED_MULTIPLIERS = b.comment("Speed multiplier of the Speed upgrades, tiers 1 to 3.")
                 .defineList("speedMultipliers", List.of(1.5, 2.0, 3.0), o -> o instanceof Double d && d > 0);
-        CARGO_STACKS = b.comment("Piles par voyage des ameliorations Soute, paliers 1 a 3.")
+        CARGO_STACKS = b.comment("Stacks per trip of the Cargo upgrades, tiers 1 to 3.")
                 .defineList("cargoStacks", List.of(18, 27, 36), o -> o instanceof Integer i && i >= 1);
-        SWARM_MAX = b.comment("Nombre maximal de Messagers d'un terminal avec les ameliorations Essaim.")
+        SWARM_MAX = b.comment("Maximum number of Messengers of a terminal with the Swarm upgrades.")
                 .defineInRange("swarmMaxMessengers", 4, 1, 16);
-        DIM_JUMP_PERCENT = b.comment("Part de la penalite inter-dimension conservee avec le Saut dimensionnel, en pourcent.")
+        DIM_JUMP_PERCENT = b.comment("Share of the cross-dimension penalty kept with the Dimensional Jump, in percent.")
                 .defineInRange("dimJumpPercent", 50, 0, 100);
-        AUTO_CAPACITY = b.comment("Reserve d'energie d'un terminal automatique, en FE.")
+        AUTO_CAPACITY = b.comment("Energy buffer of an automatic terminal, in FE.")
                 .defineInRange("autoEnergyCapacity", 100_000, 0, 100_000_000);
-        AUTO_MAX_RECEIVE = b.comment("Energie recue au plus par tick, en FE.")
+        AUTO_MAX_RECEIVE = b.comment("Maximum energy received per tick, in FE.")
                 .defineInRange("autoEnergyMaxReceive", 1_000, 1, 100_000_000);
-        AUTO_PER_TRIP = b.comment("Energie consommee par voyage d'un terminal automatique, en FE.")
+        AUTO_PER_TRIP = b.comment("Energy used per trip of an automatic terminal, in FE.")
                 .defineInRange("autoEnergyPerTrip", 2_000, 0, 100_000_000);
-        AUTO_STEP_TICKS = b.comment("Intervalle de la logique des terminaux automatiques, en ticks.")
+        AUTO_STEP_TICKS = b.comment("Interval of the automatic terminal logic, in ticks.")
                 .defineInRange("autoStepTicks", 20, 5, 200);
         b.pop();
     }

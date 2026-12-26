@@ -79,9 +79,9 @@ public final class SpawnSiteFinder {
             }
         }
         if (best == null) {
-            return new SiteResult(p.centerX(), p.centerZ(), p.seaLevel(), 0, false, false, "aucun candidat");
+            return new SiteResult(p.centerX(), p.centerZ(), p.seaLevel(), 0, false, false, "no candidate");
         }
-        String reason = bestEval.water() ? "eau" : bestEval.structure() ? "structure" : "relief " + bestEval.relief();
+        String reason = bestEval.water() ? "water" : bestEval.structure() ? "structure" : "relief " + bestEval.relief();
         return new SiteResult(best.x(), best.z(), bestEval.baseY(), bestEval.relief(), false, bestEval.water(), reason);
     }
 

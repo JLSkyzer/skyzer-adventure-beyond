@@ -46,7 +46,7 @@ public final class EconomyService extends SavedData {
 
     private void requireServerThread() {
         if (server != null && !server.isSameThread()) {
-            throw new IllegalStateException("EconomyService hors du fil serveur");
+            throw new IllegalStateException("EconomyService used off the server thread");
         }
     }
 

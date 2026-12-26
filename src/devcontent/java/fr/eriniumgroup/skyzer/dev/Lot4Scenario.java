@@ -152,13 +152,13 @@ final class Lot4Scenario implements FilmScenario {
         js(s, "L'offre est en vente", "(function(){document.querySelector('.scroll').scrollTop=0;})()", 3500);
         fermer(s);
         aller(s, "Les trois Étals", 7.5, 398.5, 0, 12);
-        commande(s, "/etals : l'annuaire", "etals", 5500);
+        commande(s, "/stalls : l'annuaire", "stalls", 5500);
         fermer(s);
     }
 
     private static void courrierEtOrdres(List<FilmStep> s) {
         serveur(s, "Des ordres d'achat de Lyra et d'Orin", "ordres", 300);
-        commande(s, "/ordres : les ordres d'achat", "ordres", 4500);
+        commande(s, "/orders : les ordres d'achat", "orders", 4500);
         js(s, "Livrer sur un ordre", "(function(){var b=Array.prototype.filter.call("
                 + "document.querySelectorAll('#rows .kit-btn.seve'),function(e){return !e.disabled;})[0];"
                 + "if(b){b.click();}})()", 4000);

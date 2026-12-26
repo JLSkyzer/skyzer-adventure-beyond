@@ -414,7 +414,7 @@ public final class TradeService {
         if (s.closed) {
             return;
         }
-        SkyzerBeyond.LOGGER.debug("[Échange] séance {} close : {}", s.id(), reason);
+        SkyzerBeyond.LOGGER.debug("[Trade] session {} closed: {}", s.id(), reason);
         Map<UUID, ServerPlayer> players = new LinkedHashMap<>();
         Map<UUID, List<ItemStack>> carried = new LinkedHashMap<>();
         for (UUID id : List.of(s.playerA(), s.playerB())) {
@@ -520,7 +520,7 @@ public final class TradeService {
                 }
             }
         } catch (IOException | RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] fichier de joueur illisible à la reprise d'un échange : {}", f, e);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] unreadable player file while recovering a trade: {}", f, e);
         }
         return null;
     }

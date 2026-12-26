@@ -249,7 +249,7 @@ public final class CrewService {
         changed(crew, CrewEvent.Kind.CHANGED, null);
         ServerPlayer online = server.getPlayerList().getPlayer(target);
         if (online != null) {
-            String command = "/equipage rejoindre " + crew.name;
+            String command = "/crew join " + crew.name;
             online.sendSystemMessage(Texts.tr("crew.notice.invited", p.getGameProfile().getName(), crew.name).append(" ")
                     .append(Texts.tr("crew.notice.invited_click").withStyle(s -> s.withColor(ChatFormatting.AQUA).withUnderlined(true)
                             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))

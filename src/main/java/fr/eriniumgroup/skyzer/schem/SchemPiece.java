@@ -82,7 +82,7 @@ public final class SchemPiece extends StructurePiece {
         Optional<SchemFile> opt = SchemLibrary.get(schemName);
         if (opt.isEmpty()) {
             if (MISSING_WARNED.add(schemName)) {
-                LOGGER.error("[schem] fichier introuvable pour la génération : {}", schemName);
+                LOGGER.error("[schem] file not found for world generation: {}", schemName);
             }
             return;
         }

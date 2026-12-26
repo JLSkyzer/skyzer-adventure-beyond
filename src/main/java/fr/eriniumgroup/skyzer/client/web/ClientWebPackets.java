@@ -22,7 +22,7 @@ public final class ClientWebPackets implements WebClientSink {
     private static Optional<JsonObject> parse(String screen, String json) {
         Optional<JsonObject> o = WebProtocol.parseObject(json, WebProtocol.MAX_STATE_CHARS);
         if (o.isEmpty()) {
-            LOG.warn("[web] état de {} refusé (JSON invalide ou trop long)", screen);
+            LOG.warn("[web] state of {} refused (invalid or too long JSON)", screen);
         }
         return o;
     }
@@ -30,13 +30,13 @@ public final class ClientWebPackets implements WebClientSink {
     @Override
     public void open(S2CWebOpen m) {
         if (!WebProtocol.validScreen(m.screen()) || !WebScreens.isDeclared(m.screen())) {
-            LOG.warn("[web] ouverture d'un écran non déclaré refusée : {}", m.screen());
+            LOG.warn("[web] refused to open an undeclared screen: {}", m.screen());
             return;
         }
         parse(m.screen(), m.json()).ifPresent(init -> {
             Minecraft mc = Minecraft.getInstance();
             if (m.screen().equals("webtest_unavailable")) {
-                mc.setScreen(new WebUnavailableScreen(null, WebFailure.ABSENT, () -> LOG.info("webtest : déconnexion demandée")));
+                mc.setScreen(new WebUnavailableScreen(null, WebFailure.ABSENT, () -> LOG.info("webtest: disconnect requested")));
                 return;
             }
             // Un écran hybride est déjà ouvert par le menu : il reçoit son état, on n'en ouvre pas un second.

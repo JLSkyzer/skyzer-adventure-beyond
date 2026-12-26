@@ -47,15 +47,15 @@ public final class QuarterPlacer {
             }
             Optional<SchemFile> file = SchemLibrary.get(q.schem());
             if (file.isEmpty()) {
-                SkyzerBeyond.LOGGER.warn("[Cité] structure {} absente : quartier non posé", q.schem());
+                SkyzerBeyond.LOGGER.warn("[City] structure {} missing: quarter not placed", q.schem());
                 continue;
             }
             try {
                 long start = System.currentTimeMillis();
                 place(city, q, file.get(), new BlockPos(q.anchor().x(), CityAnchors.TOP_Y, q.anchor().z()));
-                SkyzerBeyond.LOGGER.info("[Cité] quartier posé : {} en {} ms", q.id(), System.currentTimeMillis() - start);
+                SkyzerBeyond.LOGGER.info("[City] quarter placed: {} in {} ms", q.id(), System.currentTimeMillis() - start);
             } catch (RuntimeException e) {
-                SkyzerBeyond.LOGGER.error("[Cité] pose de {} en échec", q.id(), e);
+                SkyzerBeyond.LOGGER.error("[City] could not place {}", q.id(), e);
             }
         }
     }

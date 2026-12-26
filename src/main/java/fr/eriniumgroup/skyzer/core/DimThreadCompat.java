@@ -49,16 +49,16 @@ public final class DimThreadCompat {
                 }
             });
             if (key == null) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] DimThread présent mais règle {} introuvable : le serveur "
-                        + "peut s'arrêter. Retirez DimThread du pack.", RULE);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] DimThread is present but rule {} was not found: the server "
+                        + "may stop. Remove DimThread from the pack.", RULE);
             }
         }
         if (key == null || !server.getGameRules().getBoolean(key)) {
             return false;
         }
         server.getGameRules().getRule(key).set(false, server);
-        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] DimThread désactivé ({} = false) : incompatible avec les données "
-                + "du mod. Réglage core.disableDimThread.", RULE);
+        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] DimThread disabled ({} = false): incompatible with the mod's "
+                + "data. Setting: core.disableDimThread.", RULE);
         return true;
     }
 }

@@ -21,32 +21,32 @@ public final class JsonRead {
 
     public static JsonObject object(JsonElement e, String where) {
         if (e == null || !e.isJsonObject()) {
-            throw new IllegalArgumentException(where + " : objet attendu");
+            throw new IllegalArgumentException(where + ": object expected");
         }
         return e.getAsJsonObject();
     }
 
     public static JsonArray array(JsonElement e, String where) {
         if (e == null || !e.isJsonArray()) {
-            throw new IllegalArgumentException(where + " : tableau attendu");
+            throw new IllegalArgumentException(where + ": array expected");
         }
         return e.getAsJsonArray();
     }
 
     public static String string(JsonElement e, String where) {
         if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) {
-            throw new IllegalArgumentException(where + " : texte attendu");
+            throw new IllegalArgumentException(where + ": text expected");
         }
         return e.getAsString();
     }
 
     public static double number(JsonElement e, String where, double min, double max) {
         if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) {
-            throw new IllegalArgumentException(where + " : nombre attendu");
+            throw new IllegalArgumentException(where + ": number expected");
         }
         double v = e.getAsDouble();
         if (!(v >= min && v <= max)) {
-            throw new IllegalArgumentException(where + " : hors bornes (" + min + " à " + max + ")");
+            throw new IllegalArgumentException(where + ": out of range (" + min + " to " + max + ")");
         }
         return v;
     }
@@ -54,7 +54,7 @@ public final class JsonRead {
     public static long integer(JsonElement e, String where, long min, long max) {
         double v = number(e, where, min, max);
         if (v != Math.floor(v)) {
-            throw new IllegalArgumentException(where + " : entier attendu");
+            throw new IllegalArgumentException(where + ": integer expected");
         }
         return (long) v;
     }

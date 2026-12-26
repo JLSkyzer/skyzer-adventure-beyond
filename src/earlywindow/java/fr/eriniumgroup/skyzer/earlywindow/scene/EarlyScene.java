@@ -80,16 +80,16 @@ public final class EarlyScene implements SharedScene {
             try {
                 Decoded image = decode(i, source.open(file));
                 if (image == null) {
-                    log.accept(file + " indécodable : calque du jar");
+                    log.accept(file + " cannot be decoded: using the layer from the jar");
                     image = decode(i, source.openDefault(file));
                 }
                 if (image == null) {
-                    log.accept("calque absent : " + file);
+                    log.accept("missing layer: " + file);
                 } else {
                     decoded.add(image);
                 }
             } catch (Throwable t) {
-                log.accept("calque " + file + " ignoré : " + t);
+                log.accept("layer " + file + " ignored: " + t);
             }
         }
         source.warnings().forEach(log);
@@ -238,7 +238,7 @@ public final class EarlyScene implements SharedScene {
         } catch (Throwable t) {
             // la barre se fige : jamais de quoi arrêter le jeu
             progressFailed = true;
-            log.accept("progression de FML illisible : " + t);
+            log.accept("could not read FML progress: " + t);
         }
     }
 

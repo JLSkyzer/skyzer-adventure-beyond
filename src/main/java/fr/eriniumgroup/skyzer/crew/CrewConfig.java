@@ -27,27 +27,27 @@ public final class CrewConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("crew");
-        ENABLED = b.comment("Équipages. Faux : FTB Teams s'il est présent, sinon chacun pour soi. Rien n'est effacé.")
+        ENABLED = b.comment("Crews. If false: FTB Teams when present, otherwise everyone plays alone. Nothing is erased.")
                 .define("enabled", true);
-        FOUND_CENTS = b.comment("Prix pour fonder un Équipage (centimes, détruits).").defineInRange("foundCents", 50_000L, 0L, Money.MAX_CENTS);
-        MAX_MEMBERS = b.comment("Taille maximale. Relevable par la permission skyzer_beyond.crew.max_members d'un membre.")
+        FOUND_CENTS = b.comment("Price to found a Crew (cents, destroyed).").defineInRange("foundCents", 50_000L, 0L, Money.MAX_CENTS);
+        MAX_MEMBERS = b.comment("Maximum size. A member's skyzer_beyond.crew.max_members permission can raise it.")
                 .defineInRange("maxMembers", 8, 1, 100);
-        INVITE_DAYS = b.comment("Durée de vie d'une invitation ou d'une candidature.").defineInRange("inviteDays", 7, 1, 90);
-        CAPTAIN_ABSENT_DAYS = b.comment("Jours sans connexion du Capitaine avant qu'un Second puisse reprendre le commandement.")
+        INVITE_DAYS = b.comment("Lifetime of an invitation or an application.").defineInRange("inviteDays", 7, 1, 90);
+        CAPTAIN_ABSENT_DAYS = b.comment("Days without a login from the Captain before a Second can take command.")
                 .defineInRange("captainAbsentDays", 30, 1, 3650);
-        RENAME_DAYS = b.comment("Jours entre deux changements de nom ou de sigle.").defineInRange("renameDays", 7, 0, 365);
-        DEFAULT_CAP = b.comment("Plafond de retrait par jour d'un rang, tant que le Capitaine ne l'a pas changé (centimes, -1 : sans limite).")
+        RENAME_DAYS = b.comment("Days between two changes of name or tag.").defineInRange("renameDays", 7, 0, 365);
+        DEFAULT_CAP = b.comment("Daily withdrawal cap of a rank until the Captain changes it (cents, -1: no limit).")
                 .defineInRange("defaultWithdrawCents", 100_000L, -1L, Money.MAX_CENTS);
-        MAX_ALLIES = b.comment("Nombre d'alliances au plus.").defineInRange("maxAllies", 5, 0, 50);
-        FORBIDDEN = b.comment("Mots interdits dans les noms et sigles (sans tenir compte de la casse ni des accents).")
+        MAX_ALLIES = b.comment("Maximum number of alliances.").defineInRange("maxAllies", 5, 0, 50);
+        FORBIDDEN = b.comment("Words forbidden in names and tags (case and accents are ignored).")
                 .defineList("forbiddenWords", List.of("admin", "staff", "modo", "moderateur", "skyzer", "console"), o -> o instanceof String);
         b.push("contract");
-        CONTRACT_ENABLED = b.comment("Contrat d'Équipage de la semaine.").define("enabled", true);
-        CONTRACT_ACTIVE_DAYS = b.comment("Un membre compte comme actif s'il s'est connecté depuis ce nombre de jours.")
+        CONTRACT_ENABLED = b.comment("Weekly Crew contract.").define("enabled", true);
+        CONTRACT_ACTIVE_DAYS = b.comment("A member counts as active if they logged in within this number of days.")
                 .defineInRange("activeDays", 7, 1, 60);
-        CONTRACT_MIN_SHARE = b.comment("Part de l'objectif à faire soi-même pour toucher la réputation (0.05 = 5 %).")
+        CONTRACT_MIN_SHARE = b.comment("Share of the objective a member must do to earn the reputation (0.05 = 5%).")
                 .defineInRange("minShare", 0.05, 0.0, 1.0);
-        CONTRACT_PER_MEMBER = b.comment("Quantité et prime ajoutées par membre actif au-delà du premier (0.75 = +75 %).")
+        CONTRACT_PER_MEMBER = b.comment("Quantity and bonus added per active member beyond the first (0.75 = +75%).")
                 .defineInRange("perMember", 0.75, 0.0, 2.0);
         b.pop();
         b.pop();

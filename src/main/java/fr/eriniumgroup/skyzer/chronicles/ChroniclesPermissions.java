@@ -11,7 +11,7 @@ public final class ChroniclesPermissions {
     public static final String EDIT = "skyzer_beyond.chronicles.edit";
 
     public static final PermissionKey<Boolean> EDIT_KEY = PermissionKeys.register(
-            PermissionKey.bool(EDIT, false, "Éditer les Chroniques"));
+            PermissionKey.bool(EDIT, false, "Edit the Chronicles"));
 
     private ChroniclesPermissions() {}
 

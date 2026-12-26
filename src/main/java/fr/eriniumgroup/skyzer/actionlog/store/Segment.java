@@ -57,12 +57,12 @@ public final class Segment {
     public static List<ActionRecord> decode(byte[] segment) throws IOException {
         DECODED.incrementAndGet();
         if (segment.length < HEADER) {
-            throw new IOException("segment trop court");
+            throw new IOException("segment too short");
         }
         ByteBuffer head = ByteBuffer.wrap(segment, 0, HEADER);
         int magic = head.getInt(), count = head.getInt(), rawLength = head.getInt();
         if (magic != MAGIC || count < 0 || rawLength < 0 || rawLength > MAX_RAW) {
-            throw new IOException("en-tête de segment invalide");
+            throw new IOException("invalid segment header");
         }
         byte[] data = new byte[rawLength];
         Inflater inflater = new Inflater();
@@ -72,12 +72,12 @@ public final class Segment {
             while (done < rawLength) {
                 int n = inflater.inflate(data, done, rawLength - done);
                 if (n == 0) {
-                    throw new IOException("segment tronqué");
+                    throw new IOException("truncated segment");
                 }
                 done += n;
             }
         } catch (DataFormatException e) {
-            throw new IOException("segment illisible", e);
+            throw new IOException("unreadable segment", e);
         } finally {
             inflater.end();
         }

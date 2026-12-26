@@ -58,7 +58,7 @@ public final class WebTestContent {
         s.add("title", WebJson.text(Texts.tr("web.webtest.server_title")));
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.enchant(Enchantments.SHARPNESS, 5);
-        sword.setHoverName(Component.literal("Lame d'essai <b>"));
+        sword.setHoverName(Component.literal("Test blade <b>"));
         JsonArray items = new JsonArray();
         items.add(WebJson.item(sword));
         items.add(WebJson.item(new ItemStack(Items.DIAMOND)));

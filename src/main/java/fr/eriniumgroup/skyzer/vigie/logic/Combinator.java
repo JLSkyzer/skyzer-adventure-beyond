@@ -15,7 +15,7 @@ public enum Combinator {
                 return DataResult.success(c);
             }
         }
-        return DataResult.error(() -> "combinaison inconnue : " + s);
+        return DataResult.error(() -> "unknown combinator: " + s);
     }, Combinator::key);
 
     public String key() {

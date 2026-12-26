@@ -39,7 +39,7 @@ final class PlaqueShop {
                 out.add(new Line(stack, a.reputation().get().tier()));
             }
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.warn("[Contrats] catalogue du Comptoir illisible pour la plaque : {}", e.toString());
+            SkyzerBeyond.LOGGER.warn("[Contracts] could not read the Counter catalog for the plaque: {}", e.toString());
         }
         out.sort(Comparator.comparingInt(Line::tier));
         return out.size() > MAX ? out.subList(0, MAX) : out;

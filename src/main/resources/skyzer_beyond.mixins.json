@@ -33,8 +33,17 @@
     "domain.TickingEntityMixin"
   ],
   "client": [
+    "client.EditBoxMixin",
+    "client.GuiGraphicsMixin",
     "client.HumanoidArmorLayerMixin",
-    "client.OverlayScreenMixin"
+    "client.LevelLoadingScreenMixin",
+    "client.OverlayScreenMixin",
+    "client.PlayerTabOverlayAccessor",
+    "client.ScreenMixin",
+    "client.ScrollPanelMixin",
+    "client.ScrollWidgetMixin",
+    "client.SelectionListMixin",
+    "client.StringWidgetMixin"
   ],
   "server": [
   ],

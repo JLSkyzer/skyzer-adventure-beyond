@@ -24,7 +24,7 @@ final class ShaderProgram {
         glDeleteShader(vs);
         glDeleteShader(fs);
         if (glGetProgrami(id, GL_LINK_STATUS) == GL_FALSE) {
-            throw new IllegalStateException("édition de liens " + fragment + " : " + glGetProgramInfoLog(id));
+            throw new IllegalStateException("could not link " + fragment + ": " + glGetProgramInfoLog(id));
         }
     }
 
@@ -33,17 +33,17 @@ final class ShaderProgram {
         try (InputStream in = ShaderProgram.class.getClassLoader()
                 .getResourceAsStream(LayerSource.JAR_ROOT + "shaders/" + file)) {
             if (in == null) {
-                throw new IllegalStateException("shader absent : " + file);
+                throw new IllegalStateException("missing shader: " + file);
             }
             source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalStateException("shader illisible : " + file, e);
+            throw new IllegalStateException("unreadable shader: " + file, e);
         }
         int shader = glCreateShader(type);
         glShaderSource(shader, source);
         glCompileShader(shader);
         if (glGetShaderi(shader, GL_COMPILE_STATUS) == GL_FALSE) {
-            throw new IllegalStateException("compilation " + file + " : " + glGetShaderInfoLog(shader));
+            throw new IllegalStateException("could not compile " + file + ": " + glGetShaderInfoLog(shader));
         }
         return shader;
     }

@@ -17,13 +17,13 @@ public final class CensusComparison {
         int ours = candidate.count(category, true);
         int reference = Math.min(ref1.count(category, false), ref2.count(category, false));
         if (others < tolerance * reference) {
-            return new Verdict(false, category + " : " + others + " mobs des autres, moins de " + tolerance + " × "
+            return new Verdict(false, category + ": " + others + " mobs from others, fewer than " + tolerance + " × "
                     + reference);
         }
         if (ours > maxShare * (ours + others)) {
-            return new Verdict(false, category + " : nos mobs " + ours + " sur " + (ours + others)
-                    + ", part au-dessus de " + maxShare);
+            return new Verdict(false, category + ": our mobs " + ours + " out of " + (ours + others)
+                    + ", share above " + maxShare);
         }
-        return new Verdict(true, category + " : " + others + " autres, " + ours + " à nous");
+        return new Verdict(true, category + ": " + others + " others, " + ours + " ours");
     }
 }

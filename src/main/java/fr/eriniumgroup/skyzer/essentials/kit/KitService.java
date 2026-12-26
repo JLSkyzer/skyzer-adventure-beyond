@@ -50,11 +50,11 @@ public final class KitService extends SavedData {
                 if (Kit.ID.matcher(k.id()).matches() && f.getFileName().toString().equals(k.id() + ".json")) {
                     KITS.put(k.id(), k);
                 } else {
-                    SkyzerBeyond.LOGGER.error("[skyzer_beyond] kit {} : id invalide ou différent du nom de fichier", f.getFileName());
+                    SkyzerBeyond.LOGGER.error("[skyzer_beyond] kit {}: id invalid or different from the file name", f.getFileName());
                 }
-            }, () -> SkyzerBeyond.LOGGER.error("[skyzer_beyond] kit illisible : {}", f.getFileName())));
+            }, () -> SkyzerBeyond.LOGGER.error("[skyzer_beyond] unreadable kit: {}", f.getFileName())));
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] dossier des kits illisible : {}", e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not read the kits folder: {}", e.toString());
         }
         loaded = true;
         return KITS.size();

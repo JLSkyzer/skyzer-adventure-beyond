@@ -21,7 +21,7 @@ public abstract class LoginMsg implements IntSupplier {
 
     public static byte[] readExact(FriendlyByteBuf b, int n) {
         if (b.readableBytes() < n) {
-            throw new DecoderException("tableau trop court");
+            throw new DecoderException("array too short");
         }
         byte[] out = new byte[n];
         b.readBytes(out);
@@ -30,7 +30,7 @@ public abstract class LoginMsg implements IntSupplier {
 
     public static void writeExact(FriendlyByteBuf b, byte[] a, int n) {
         if (a.length != n) {
-            throw new IllegalArgumentException("taille " + a.length + " au lieu de " + n);
+            throw new IllegalArgumentException("size " + a.length + " instead of " + n);
         }
         b.writeBytes(a);
     }

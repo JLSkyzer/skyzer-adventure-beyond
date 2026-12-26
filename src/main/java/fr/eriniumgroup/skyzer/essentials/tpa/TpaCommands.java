@@ -27,18 +27,18 @@ public final class TpaCommands {
         for (String cmd : new String[]{"tpa", "tpahere"}) {
             boolean here = cmd.equals("tpahere");
             d.register(Commands.literal(cmd).requires(Perms.command(cmd, true))
-                    .then(Commands.argument("joueur", EntityArgument.player()).executes(c -> send(c, here))));
+                    .then(Commands.argument("player", EntityArgument.player()).executes(c -> send(c, here))));
         }
         d.register(Commands.literal("tpaccept").requires(Perms.command("tpaccept", true))
                 .executes(c -> answer(c, null, true))
-                .then(Commands.argument("joueur", StringArgumentType.word()).executes(c -> answer(c, StringArgumentType.getString(c, "joueur"), true))));
+                .then(Commands.argument("player", StringArgumentType.word()).executes(c -> answer(c, StringArgumentType.getString(c, "player"), true))));
         d.register(Commands.literal("tpdeny").requires(Perms.command("tpdeny", true))
                 .executes(c -> answer(c, null, false))
-                .then(Commands.argument("joueur", StringArgumentType.word()).executes(c -> answer(c, StringArgumentType.getString(c, "joueur"), false))));
+                .then(Commands.argument("player", StringArgumentType.word()).executes(c -> answer(c, StringArgumentType.getString(c, "player"), false))));
     }
 
     private static int send(CommandContext<CommandSourceStack> c, boolean here) throws CommandSyntaxException {
-        ServerPlayer from = c.getSource().getPlayerOrException(), to = EntityArgument.getPlayer(c, "joueur");
+        ServerPlayer from = c.getSource().getPlayerOrException(), to = EntityArgument.getPlayer(c, "player");
         if (!Guard.realPlayer(from)) {
             return 0;
         }

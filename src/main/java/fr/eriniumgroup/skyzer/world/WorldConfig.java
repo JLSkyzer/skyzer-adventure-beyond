@@ -12,9 +12,9 @@ public final class WorldConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("sentinels");
-        SENTINEL_HEALTH = b.comment("Multiplicateur de la vie des Sentinelles créées ensuite.")
+        SENTINEL_HEALTH = b.comment("Health multiplier of Sentinels created from now on.")
                 .defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
-        SENTINEL_DAMAGE = b.comment("Multiplicateur des dégâts des Sentinelles créées ensuite.")
+        SENTINEL_DAMAGE = b.comment("Damage multiplier of Sentinels created from now on.")
                 .defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
         b.pop();
     }

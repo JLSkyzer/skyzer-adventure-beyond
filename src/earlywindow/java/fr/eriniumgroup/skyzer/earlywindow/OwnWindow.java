@@ -60,7 +60,7 @@ final class OwnWindow implements Backend {
         long start = System.nanoTime();
         String fail = System.getProperty("skyzer.earlywindow.fail", "");
         if (fail.equals("init")) {
-            throw new IllegalStateException("échec demandé par -Dskyzer.earlywindow.fail=init");
+            throw new IllegalStateException("failure requested by -Dskyzer.earlywindow.fail=init");
         }
         String mcVersion = option(arguments, "--fml.mcVersion", "");
         title = "Minecraft* " + mcVersion;
@@ -69,12 +69,12 @@ final class OwnWindow implements Backend {
         boolean maximized = List.of(arguments).contains("--earlywindow.maximized")
                 || FMLConfig.getBoolConfigValue(FMLConfig.ConfigValue.EARLY_WINDOW_MAXIMIZED);
         if (!glfwInit()) {
-            throw new IllegalStateException("glfwInit a échoué");
+            throw new IllegalStateException("glfwInit failed");
         }
         long monitor = glfwGetPrimaryMonitor();
         GLFWVidMode mode = monitor == 0L ? null : glfwGetVideoMode(monitor);
         if (mode == null) {
-            throw new IllegalStateException("aucun écran principal lisible");
+            throw new IllegalStateException("no readable primary monitor");
         }
         window = create();
         glVersion = glfwGetWindowAttrib(window, GLFW_CONTEXT_VERSION_MAJOR) + "."
@@ -123,7 +123,7 @@ final class OwnWindow implements Backend {
         String forgeVersion = option(arguments, "--fml.forgeVersion", "");
         // comme Forge : ce message fait passer la barre à la découverte des mods
         StartupNotificationManager.modLoaderConsumer().ifPresent(c -> c.accept("Forge loading " + forgeVersion));
-        log.accept("fenêtre " + width + "x" + height + ", GL " + glVersion + ", prête en "
+        log.accept("window " + width + "x" + height + ", GL " + glVersion + ", ready in "
                 + (System.nanoTime() - start) / 1_000_000 + " ms");
     }
 
@@ -152,7 +152,7 @@ final class OwnWindow implements Backend {
                 return created;
             }
         }
-        throw new IllegalStateException("aucun contexte OpenGL 3.2 à 4.6 core");
+        throw new IllegalStateException("no OpenGL 3.2 to 4.6 core context");
     }
 
     private static boolean animations(Path gameDir) {
@@ -223,7 +223,7 @@ final class OwnWindow implements Backend {
             GL.setCapabilities(capabilities);
         } else {
             // contexte bloqué dans le fil de rendu : le jeu reçoit une fenêtre neuve plutôt que de ne pas démarrer
-            log.accept("le fil de rendu ne rend pas le contexte : fenêtre neuve pour le jeu, scène abandonnée");
+            log.accept("the render thread does not release the context: new window for the game, scene dropped");
             glfwHideWindow(window);
             Callbacks.glfwFreeCallbacks(window);
             scene = null;
@@ -241,7 +241,7 @@ final class OwnWindow implements Backend {
         refreshGeometry();
         handedOff = true;
         gameThread = Thread.currentThread();
-        log.accept("fenêtre et contexte passés à Minecraft");
+        log.accept("window and context handed over to Minecraft");
         return window;
     }
 
@@ -287,7 +287,7 @@ final class OwnWindow implements Backend {
         } catch (Throwable t) {
             // la fenêtre est au jeu : plus de repli possible, notre dessin s'arrête
             drawFailed = true;
-            log.accept("dessin sur le fil du jeu arrêté : " + t);
+            log.accept("drawing on the game thread stopped: " + t);
         }
     }
 

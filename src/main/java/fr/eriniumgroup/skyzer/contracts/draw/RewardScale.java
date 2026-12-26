@@ -141,11 +141,11 @@ public final class RewardScale {
     }
 
     private static SkyzerOrder order(String id) {
-        return SkyzerOrder.byId(id).orElseThrow(() -> new IllegalArgumentException("Ordre inconnu : " + id));
+        return SkyzerOrder.byId(id).orElseThrow(() -> new IllegalArgumentException("unknown Order: " + id));
     }
 
     private static ContractType type(String id) {
-        return ContractType.byId(id).orElseThrow(() -> new IllegalArgumentException("type inconnu : " + id));
+        return ContractType.byId(id).orElseThrow(() -> new IllegalArgumentException("unknown type: " + id));
     }
 
     private static Difficulty difficulty(String id) {
@@ -154,6 +154,6 @@ public final class RewardScale {
                 return d;
             }
         }
-        throw new IllegalArgumentException("difficulté inconnue : " + id);
+        throw new IllegalArgumentException("unknown difficulty: " + id);
     }
 }

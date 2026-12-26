@@ -67,7 +67,7 @@ public final class ContractsSetup {
                 try {
                     ContractPoolCache.rebuild(e.getServer());
                 } catch (RuntimeException | LinkageError ex) {
-                    fr.eriniumgroup.skyzer.SkyzerBeyond.LOGGER.error("[Contrats] pools impossibles à construire", ex);
+                    fr.eriniumgroup.skyzer.SkyzerBeyond.LOGGER.error("[Contracts] could not build the pools", ex);
                 }
             }
         });

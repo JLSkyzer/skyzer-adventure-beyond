@@ -28,7 +28,7 @@ public final class FusionRecipeSerializer implements RecipeSerializer<FusionReci
             inputs.add(new CountedIngredient(ingredient, bounded(o, "count", 1, 1, 64)));
         }
         if (inputs.isEmpty() || inputs.size() > FusionRecipe.INPUT_SLOTS) {
-            throw new JsonSyntaxException("inputs : de 1 à " + FusionRecipe.INPUT_SLOTS + " entrées");
+            throw new JsonSyntaxException("inputs: 1 to " + FusionRecipe.INPUT_SLOTS + " entries expected");
         }
         ItemStack result = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
         return new FusionRecipe(id, List.copyOf(inputs), GsonHelper.getAsBoolean(json, "requires_hearts", false),
@@ -39,7 +39,7 @@ public final class FusionRecipeSerializer implements RecipeSerializer<FusionReci
     private static int bounded(JsonObject o, String key, int def, int min, int max) {
         int v = GsonHelper.getAsInt(o, key, def);
         if (v < min || v > max) {
-            throw new JsonSyntaxException(key + " hors bornes [" + min + ", " + max + "] : " + v);
+            throw new JsonSyntaxException(key + " out of range [" + min + ", " + max + "]: " + v);
         }
         return v;
     }

@@ -90,7 +90,7 @@
     },
     {
      "k": "text",
-     "t": "Menu Pause, bouton « Sceau : mot de passe », ou la commande /sceau password. Il faut taper l’ancien, puis le nouveau."
+     "t": "Menu Pause, bouton « Sceau : mot de passe », ou la commande /seal password. Il faut taper l’ancien, puis le nouveau."
     },
     {
      "k": "problems",
@@ -110,7 +110,47 @@
      ]
     }
    ],
-   "staff": "Mot de passe perdu : /sceau reset <pseudo> (il se réinscrit, son pseudo reste réservé). /sceau unregister <pseudo> supprime le compte, /sceau info <pseudo> le consulte. Réglages : section [sceau] du fichier serveur. En mode AUTO, le Sceau ne s’applique qu’à un serveur dédié hors ligne ; ALWAYS l’impose partout."
+   "staff": "Mot de passe perdu : /seal reset <pseudo> (il se réinscrit, son pseudo reste réservé). /seal unregister <pseudo> supprime le compte, /seal info <pseudo> le consulte. Réglages : section [sceau] du fichier serveur. En mode AUTO, le Sceau ne s’applique qu’à un serveur dédié hors ligne ; ALWAYS l’impose partout."
+  },
+  {
+   "id": "menu-echap",
+   "topic": "debuter",
+   "title": "Tout trouver depuis Échap",
+   "short": "Le menu du jeu et le livre au même endroit",
+   "lead": "Appuie sur Échap : tes quêtes, ton argent, ton Équipage et les réglages du jeu sont sur un seul écran.",
+   "cover": "media/echap.webp",
+   "caption": "Le menu Échap : à gauche le jeu, à droite le livre.",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Appuie sur Échap",
+       "d": "À gauche : options, mods, statistiques, quitter."
+      },
+      {
+       "t": "Clique sur une image",
+       "d": "Elle ouvre la page du livre qui correspond."
+      },
+      {
+       "t": "Regarde ce qui est en orange",
+       "d": "Quelque chose t’attend : une récompense, du courrier…"
+      },
+      {
+       "t": "Bloqué ? Clique sur Wiki",
+       "d": "En bas à gauche : ces pages s’ouvrent dans le jeu."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "La liste des joueurs"
+    },
+    {
+     "k": "text",
+     "t": "Garde la touche Tab appuyée. Elle marche aussi en solo, et montre ton solde et tes Contrats en cours."
+    }
+   ]
   },
   {
    "id": "spawn",
@@ -430,7 +470,7 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre /equipage",
+       "t": "Ouvre /crew",
        "d": "C’est aussi un onglet de ton livre."
       },
       {
@@ -534,7 +574,7 @@
        "l": "5 Équipages au plus, dans l’onglet Alliés."
       },
       {
-       "v": "/equipage quitter",
+       "v": "/crew leave",
        "l": "Le Capitaine doit d’abord donner le commandement."
       },
       {
@@ -565,7 +605,7 @@
    "short": "La Balise de domaine et sa terre",
    "lead": "Pose une Balise : 9 chunks sont à toi, du sol au ciel. Personne d’autre n’y casse, n’y ouvre ni n’y fait exploser quoi que ce soit.",
    "cover": "media/domaine.webp",
-   "caption": "Un Domaine et ses frontières, montrées par /domaine contour.",
+   "caption": "Un Domaine et ses frontières, montrées par /domain borders.",
    "blocks": [
     {
      "k": "h2",
@@ -660,7 +700,7 @@
        "l": "Écris son nom dans Accès, pour quelques jours ou pour toujours."
       },
       {
-       "v": "/domaine verrou",
+       "v": "/domain lock",
        "l": "Regarde un coffre : lui seul s’ouvre à un rang ou à une personne."
       }
      ]
@@ -681,15 +721,15 @@
      "k": "numbers",
      "items": [
       {
-       "v": "/domaine contour",
+       "v": "/domain borders",
        "l": "Montre ou cache les frontières."
       },
       {
-       "v": "/domaine sortir",
+       "v": "/domain leave",
        "l": "Te ramène en terre libre si tu es coincé chez quelqu’un."
       },
       {
-       "v": "/domaine visiter <nom>",
+       "v": "/domain visit <nom>",
        "l": "Va chez un hôte qui t’a invité, si sa Balise a le Seuil."
       }
      ]
@@ -808,11 +848,11 @@
      "items": [
       {
        "t": "Trouve une annonce",
-       "d": "Dans /etals, partie Parcelles."
+       "d": "Dans /stalls, partie Parcelles."
       },
       {
        "t": "Va sur place",
-       "d": "/domaine parcelle ouvre le bail."
+       "d": "/domain plot ouvre le bail."
       },
       {
        "t": "Signe",
@@ -834,7 +874,7 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre /domaine, onglet Parcelles",
+       "t": "Ouvre /domain, onglet Parcelles",
        "d": ""
       },
       {
@@ -1167,7 +1207,7 @@
     },
     {
      "k": "text",
-     "t": "/etals ouvre l’annuaire : recherche par objet, propriétaire, prix, dimension et rayon. On n’y achète pas : il faut se rendre à l’Étal."
+     "t": "/stalls ouvre l’annuaire : recherche par objet, propriétaire, prix, dimension et rayon. On n’y achète pas : il faut se rendre à l’Étal."
     },
     {
      "k": "h2",
@@ -1175,7 +1215,7 @@
     },
     {
      "k": "text",
-     "t": "/ordres (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « données exactes », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et les « données exactes ». Les Étals suivent la même règle."
+     "t": "/orders (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « données exactes », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et les « données exactes ». Les Étals suivent la même règle."
     },
     {
      "k": "h2",
@@ -2596,22 +2636,22 @@
        "Staff"
       ],
       [
-       "/sceau password",
+       "/seal password",
        "Change son mot de passe (écran) ; message d'erreur si le Sceau est inactif.",
        "Tous"
       ],
       [
-       "/sceau info <joueur>",
+       "/seal info <joueur>",
        "Inscription, dernière connexion, fin de session, comptes sur l'IP et verrou en cours. Aucun identifiant n'est affiché.",
        "Staff"
       ],
       [
-       "/sceau reset <joueur>",
+       "/seal reset <joueur>",
        "Efface les identifiants du compte ; le pseudo reste réservé.",
        "Staff"
       ],
       [
-       "/sceau unregister <joueur>",
+       "/seal unregister <joueur>",
        "Supprime le compte et déconnecte le joueur s'il est en ligne.",
        "Staff"
       ]
@@ -2959,12 +2999,12 @@
        "Tous"
       ],
       [
-       "/etals",
+       "/stalls",
        "Ouvre l’annuaire des Étals.",
        "Tous"
       ],
       [
-       "/ordres",
+       "/orders",
        "Ouvre les ordres d’achat.",
        "Tous"
       ],
@@ -3141,8 +3181,8 @@
      ],
      "rows": [
       [
-       "/equipage (/crew)",
-       "Ouvre l’onglet Équipage. Sous-commandes : creer <sigle> <nom>, inviter, rejoindre, quitter, exclure, transmettre, dissoudre <nom>.",
+       "/crew",
+       "Ouvre l’onglet Équipage. Sous-commandes : create <sigle> <nom>, invite, join, leave, kick, transfer, disband <nom>.",
        "Tous"
       ],
       [
@@ -3151,8 +3191,8 @@
        "Tous"
       ],
       [
-       "/domaine (/domain)",
-       "Ouvre l’écran du Domaine. Sous-commandes : contour, sortir, info, parcelle, visiter <domaine>, autoriser <joueur> [jours], retirer <joueur>, verrou rang|joueur|ouvrir.",
+       "/domain",
+       "Ouvre l’écran du Domaine. Sous-commandes : borders, leave, info, plot, visit <domaine>, allow <joueur> [jours], revoke <joueur>, lock rank|player, unlock.",
        "Tous"
       ],
       [
@@ -3351,23 +3391,23 @@
        "Staff (OP 2)"
       ],
       [
-       "/sceau (password)",
-       "skyzer_beyond.command.sceau",
+       "/seal (password)",
+       "skyzer_beyond.command.seal",
        "Tous"
       ],
       [
-       "/sceau reset",
-       "skyzer_beyond.command.sceau.reset",
+       "/seal reset",
+       "skyzer_beyond.command.seal.reset",
        "Staff (OP 2)"
       ],
       [
-       "/sceau unregister",
-       "skyzer_beyond.command.sceau.unregister",
+       "/seal unregister",
+       "skyzer_beyond.command.seal.unregister",
        "Staff (OP 2)"
       ],
       [
-       "/sceau info",
-       "skyzer_beyond.command.sceau.info",
+       "/seal info",
+       "skyzer_beyond.command.seal.info",
        "Staff (OP 2)"
       ],
       [
@@ -3706,13 +3746,13 @@
        "Tous"
       ],
       [
-       "/etals",
-       "skyzer_beyond.command.etals",
+       "/stalls",
+       "skyzer_beyond.command.stalls",
        "Tous"
       ],
       [
-       "/ordres",
-       "skyzer_beyond.command.ordres",
+       "/orders",
+       "skyzer_beyond.command.orders",
        "Tous"
       ],
       [
@@ -3761,8 +3801,8 @@
        "Staff (OP 2)"
       ],
       [
-       "/equipage, /crew",
-       "skyzer_beyond.command.equipage",
+       "/crew",
+       "skyzer_beyond.command.crew",
        "Tous"
       ],
       [
@@ -3771,7 +3811,7 @@
        "Tous"
       ],
       [
-       "/domaine, /domain",
+       "/domain",
        "skyzer_beyond.command.domain",
        "Tous"
       ],

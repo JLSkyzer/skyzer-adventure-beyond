@@ -42,7 +42,7 @@ public final class WebPages {
 
     public static String page(String screen) {
         if (!WebProtocol.validScreen(screen)) {
-            throw new IllegalArgumentException("nom d'écran invalide : " + screen);
+            throw new IllegalArgumentException("invalid screen name: " + screen);
         }
         return BASE + screen + "/index.html";
     }

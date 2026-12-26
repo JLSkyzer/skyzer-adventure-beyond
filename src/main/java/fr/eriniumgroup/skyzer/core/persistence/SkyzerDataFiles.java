@@ -26,7 +26,7 @@ final class SkyzerDataFiles {
         try {
             CompoundTag root = NbtIo.readCompressed(file.toFile());
             if (root == null || !root.contains("data", Tag.TAG_COMPOUND)) {
-                throw new IOException("racine sans compound « data »");
+                throw new IOException("root has no 'data' compound");
             }
             return Optional.of(root);
         } catch (Exception e) {
@@ -34,9 +34,9 @@ final class SkyzerDataFiles {
             try {
                 Files.move(file, aside);
             } catch (IOException io) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] impossible de mettre de côté {}", file, io);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not set {} aside", file, io);
             }
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] données illisibles mises de côté : {} ({})", file, e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] unreadable data set aside: {} ({})", file, e.toString());
             return Optional.empty();
         }
     }

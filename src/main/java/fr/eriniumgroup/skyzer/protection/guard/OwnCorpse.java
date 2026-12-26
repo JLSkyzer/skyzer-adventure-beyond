@@ -26,7 +26,7 @@ final class OwnCorpse {
             return m.invoke(e) instanceof Optional<?> o && o.isPresent() && player.equals(o.get());
         } catch (ReflectiveOperationException ex) {
             broken = true;
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Corpse a changé : son propre cadavre n'est plus reconnu dans un Domaine étranger", ex);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] Corpse has changed: a player's own corpse is no longer recognized in someone else's Domain", ex);
             return false;
         }
     }

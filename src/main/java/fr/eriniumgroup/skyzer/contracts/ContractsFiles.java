@@ -116,8 +116,8 @@ public final class ContractsFiles {
                 try {
                     return parser.apply(json(Files.readAllBytes(file)));
                 } catch (IOException | RuntimeException e) {
-                    errors.add(name + " : " + e.getMessage());
-                    SkyzerBeyond.LOGGER.error("[Contrats] fichier refusé, conservé tel quel : {} ({})", file,
+                    errors.add(name + ": " + e.getMessage());
+                    SkyzerBeyond.LOGGER.error("[Contracts] file refused, kept as is: {} ({})", file,
                             e.getMessage());
                     if (previous != null) {
                         return previous;
@@ -127,11 +127,11 @@ public final class ContractsFiles {
         }
         try (InputStream in = SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/" + name)) {
             if (in == null) {
-                throw new IllegalStateException("exemple absent du jar : " + name);
+                throw new IllegalStateException("example missing from the jar: " + name);
             }
             return parser.apply(json(in.readAllBytes()));
         } catch (IOException e) {
-            throw new IllegalStateException("exemple illisible : " + name, e);
+            throw new IllegalStateException("unreadable example: " + name, e);
         }
     }
 
@@ -142,16 +142,16 @@ public final class ContractsFiles {
 
     private static LocalizedText text(JsonElement e, String where) {
         if (e == null) {
-            throw new IllegalArgumentException(where + " : texte attendu");
+            throw new IllegalArgumentException(where + ": text expected");
         }
         return LocalizedText.CODEC.parse(JsonOps.INSTANCE, e).result()
-                .orElseThrow(() -> new IllegalArgumentException(where + " : texte invalide"));
+                .orElseThrow(() -> new IllegalArgumentException(where + ": invalid text"));
     }
 
     private static String id(JsonElement e, String where) {
         String s = JsonRead.string(e, where);
         if (!s.matches("[a-z0-9_]{1,48}")) {
-            throw new IllegalArgumentException(where + " : identifiant [a-z0-9_] attendu : " + s);
+            throw new IllegalArgumentException(where + ": [a-z0-9_] id expected: " + s);
         }
         return s;
     }
@@ -182,10 +182,10 @@ public final class ContractsFiles {
             String id = id(t.get("id"), "id");
             String color = t.has("color") ? JsonRead.string(t.get("color"), "color") : "#ffffff";
             if (!color.matches("#[0-9a-fA-F]{6}")) {
-                throw new IllegalArgumentException("color : #RRGGBB attendu : " + color);
+                throw new IllegalArgumentException("color: #RRGGBB expected: " + color);
             }
             if (out.put(id, new TitleDefinition(id, text(t.get("text"), "text"), color)) != null) {
-                throw new IllegalArgumentException("titre en double : " + id);
+                throw new IllegalArgumentException("duplicate title: " + id);
             }
         }
         return out;
@@ -206,15 +206,15 @@ public final class ContractsFiles {
             } else if (type.equals("frame")) {
                 String css = JsonRead.string(c.get("css"), "css");
                 if (!FRAMES.contains(css)) {
-                    SkyzerBeyond.LOGGER.warn("[Contrats] cadre inconnu des pages, cosmétique ignoré : {} ({})", id, css);
+                    SkyzerBeyond.LOGGER.warn("[Contracts] frame unknown to the pages, cosmetic ignored: {} ({})", id, css);
                     continue;
                 }
                 def = new CosmeticDefinition(id, CosmeticDefinition.Kind.FRAME, null, 0, css, name);
             } else {
-                throw new IllegalArgumentException("type : particle ou frame : " + type);
+                throw new IllegalArgumentException("type: particle or frame expected: " + type);
             }
             if (out.put(id, def) != null) {
-                throw new IllegalArgumentException("cosmétique en double : " + id);
+                throw new IllegalArgumentException("duplicate cosmetic: " + id);
             }
         }
         return out;

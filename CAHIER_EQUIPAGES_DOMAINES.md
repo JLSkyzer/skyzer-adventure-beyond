@@ -263,7 +263,7 @@ La colonne « FTB » dit ce que son API ou ses événements couvrent ; la colonn
 - Toujours permis à tous, sauf refus explicite, comme dans FTB Chunks : table de craft, cloche, présentoirs de
   Create, Waystones ; et toujours, sans réglage : **récupérer son propre cadavre** (Corpse). Nos tags de blocs
   reprennent ces cas : `skyzer_beyond:domain/always_interact`, `domain/never_interact`.
-- Un joueur bloqué dans un Domaine étranger peut toujours en sortir : `/home`, `/spawn` et `/domaine sortir` marchent.
+- Un joueur bloqué dans un Domaine étranger peut toujours en sortir : `/home`, `/spawn` et `/domain leave` marchent.
 
 ### E5.5 Blocs du mod
 La protection du §9.6 (propriétaire et staff) reste **au-dessus** du Domaine : le Capitaine ne casse pas l'Étal d'un
@@ -328,9 +328,9 @@ entrant.
 
 | Commande | Rôle |
 |---|---|
-| `/equipage` (`/crew`) | ouvre l'écran ; `creer`, `inviter`, `rejoindre`, `quitter`, `exclure`, `transmettre` |
+| `/crew` | ouvre l'écran ; `create`, `invite`, `join`, `leave`, `kick`, `transfer`, `disband` |
 | `/c [message]` | discussion d'Équipage |
-| `/domaine` (`/domain`) | ouvre l'écran ; `info`, `contour`, `autoriser`, `sortir` |
+| `/domain` | ouvre l'écran ; `info`, `borders`, `plot`, `visit`, `allow`, `revoke`, `lock`, `unlock`, `leave` |
 
 Nœuds `skyzer_beyond.command.<nom>`, plus des `PermissionKey` : `crew.max_members`, `domain.max_chunks`,
 `domain.max_domains`, `domain.max_loaded`. La limite d'un Équipage est celle de la config, ou la meilleure de ses

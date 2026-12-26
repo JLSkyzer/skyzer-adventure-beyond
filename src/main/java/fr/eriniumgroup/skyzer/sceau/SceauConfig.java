@@ -24,20 +24,20 @@ public final class SceauConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("sceau");
-        ENABLED = b.comment("Faux : le Sceau ne s'applique jamais.").define("enabled", true);
-        MODE = b.comment("AUTO : serveur dédié hors ligne seulement. ALWAYS : aussi en ligne et pour les invités d'un monde LAN.")
+        ENABLED = b.comment("If false: the Sceau never applies.").define("enabled", true);
+        MODE = b.comment("AUTO: offline-mode dedicated server only. ALWAYS: also in online mode and for guests of a LAN world.")
                 .defineEnum("mode", Mode.AUTO);
-        SESSION_HOURS = b.comment("Reconnexion sans mot de passe (même IP) pendant ce nombre d'heures ; 0 = jamais.")
+        SESSION_HOURS = b.comment("Login without a password (same IP) for this many hours; 0 = never.")
                 .defineInRange("sessionHours", 12, 0, 720);
-        MAX_ACCOUNTS_PER_IP = b.comment("Comptes qu'une adresse IP peut inscrire ; 0 = illimité.").defineInRange("maxAccountsPerIp", 3, 0, 1000);
-        MAX_ATTEMPTS = b.comment("Échecs de mot de passe par IP avant verrou.").defineInRange("maxAttempts", 5, 1, 20);
-        LOCK_MINUTES = b.comment("Durées de verrou successives d'une IP (minutes).")
+        MAX_ACCOUNTS_PER_IP = b.comment("Accounts an IP address can register; 0 = unlimited.").defineInRange("maxAccountsPerIp", 3, 0, 1000);
+        MAX_ATTEMPTS = b.comment("Password failures per IP before a lockout.").defineInRange("maxAttempts", 5, 1, 20);
+        LOCK_MINUTES = b.comment("Successive lockout durations of an IP (minutes).")
                 .defineList("lockMinutes", List.of(1, 5, 30), o -> o instanceof Integer i && i > 0);
-        LOCK_RESET_HOURS = b.comment("Heures sans échec après lesquelles le niveau de verrou est oublié.").defineInRange("lockResetHours", 24, 1, 720);
-        LOGIN_TIMEOUT_SECONDS = b.comment("Délai maximal pour s'authentifier.").defineInRange("loginTimeoutSeconds", 60, 15, 600);
-        ITERATIONS = b.comment("Itérations PBKDF2 imposées aux nouveaux comptes (plancher 210 000).")
+        LOCK_RESET_HOURS = b.comment("Hours without a failure after which the lockout level is forgotten.").defineInRange("lockResetHours", 24, 1, 720);
+        LOGIN_TIMEOUT_SECONDS = b.comment("Maximum time to authenticate.").defineInRange("loginTimeoutSeconds", 60, 15, 600);
+        ITERATIONS = b.comment("PBKDF2 iterations required for new accounts (minimum 210,000).")
                 .defineInRange("iterations", 210_000, 210_000, 10_000_000);
-        MIN_PASSWORD_LENGTH = b.comment("Longueur minimale d'un mot de passe (contrôlée par le client).").defineInRange("minPasswordLength", 6, 4, 64);
+        MIN_PASSWORD_LENGTH = b.comment("Minimum password length (checked by the client).").defineInRange("minPasswordLength", 6, 4, 64);
         b.pop();
     }
 

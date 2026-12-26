@@ -14,16 +14,16 @@ public final class ExchangeConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("exchange");
-        enabled = b.comment("Active les échanges entre joueurs (trade, Étals, ordres d'achat).").define("enabled", true);
-        maxUnitPrice = b.comment("Prix maximal d'un lot ou d'une unité, en centimes.")
+        enabled = b.comment("Enables exchanges between players (trade, Stalls, buy orders).").define("enabled", true);
+        maxUnitPrice = b.comment("Maximum price of a lot or a unit, in cents.")
                 .defineInRange("maxUnitPriceCents", 1_000_000_000L, 1L, 1_000_000_000L);
         b.push("trade");
-        maxDistance = b.comment("Distance maximale en blocs pour un échange ; -1 = partout.")
+        maxDistance = b.comment("Maximum distance in blocks for a trade; -1 = anywhere.")
                 .defineInRange("maxDistance", -1, -1, 30_000_000);
-        crossDimension = b.comment("Autorise l'échange entre deux dimensions.").define("crossDimension", true);
+        crossDimension = b.comment("Allows trading across two dimensions.").define("crossDimension", true);
         requestSeconds = b.defineInRange("requestSeconds", 60, 5, 600);
-        slots = b.comment("Cases offertes par joueur.").defineInRange("slots", 12, 1, 12);
-        relockTicks = b.comment("Délai après une modification avant de pouvoir valider, en ticks.")
+        slots = b.comment("Slots offered per player.").defineInRange("slots", 12, 1, 12);
+        relockTicks = b.comment("Delay after a change before a player can confirm, in ticks.")
                 .defineInRange("relockTicks", 60, 0, 600);
         b.pop();
         b.push("stall");

@@ -18,7 +18,7 @@ public final class WebScript {
 
     public static String call(String function, JsonElement... args) {
         if (function == null || !FUNCTION.matcher(function).matches()) {
-            throw new IllegalArgumentException("nom de fonction invalide : " + function);
+            throw new IllegalArgumentException("invalid function name: " + function);
         }
         StringBuilder sb = new StringBuilder(function).append('(');
         for (int i = 0; i < args.length; i++) {

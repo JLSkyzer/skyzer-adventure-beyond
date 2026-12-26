@@ -27,20 +27,20 @@ public final class ActionLogConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("actionlog");
-        ENABLED = b.comment("Journal des actions (blocs, conteneurs, explosions, morts, commandes staff). Pris en compte au démarrage.")
+        ENABLED = b.comment("Action log (blocks, containers, explosions, deaths, staff commands). Read at startup.")
                 .define("enabled", true);
-        RETENTION_DAYS = b.comment("Jours conservés ; les fichiers plus anciens sont purgés au démarrage et une fois par jour.")
+        RETENTION_DAYS = b.comment("Days kept; older files are purged at startup and once a day.")
                 .defineInRange("retentionDays", 30, 1, 3650);
-        FLUSH_INTERVAL_SECONDS = b.comment("Secondes entre deux écritures (sur un fil à part).")
+        FLUSH_INTERVAL_SECONDS = b.comment("Seconds between two writes (on a separate thread).")
                 .defineInRange("flushIntervalSeconds", 2, 1, 60);
-        MAX_BATCH = b.comment("Nombre d'actions qui déclenche une écriture anticipée.").defineInRange("maxBatch", 2048, 16, 65536);
-        LOOKUP_MAX_RADIUS = b.comment("Rayon maximal de /skz lookup r:.").defineInRange("lookupMaxRadius", 100, 1, 1000);
-        LOOKUP_DEFAULT_TIME = b.comment("Période de /skz lookup sans t: (ex. 12h, 3d).").define("lookupDefaultTime", "3d");
-        MAX_RESULTS = b.comment("Résultats les plus récents rendus par une recherche.").defineInRange("maxResults", 1000, 10, 10_000);
+        MAX_BATCH = b.comment("Number of actions that triggers an early write.").defineInRange("maxBatch", 2048, 16, 65536);
+        LOOKUP_MAX_RADIUS = b.comment("Maximum radius of /skz lookup r:.").defineInRange("lookupMaxRadius", 100, 1, 1000);
+        LOOKUP_DEFAULT_TIME = b.comment("Period used by /skz lookup without t: (e.g. 12h, 3d).").define("lookupDefaultTime", "3d");
+        MAX_RESULTS = b.comment("Most recent results returned by a search.").defineInRange("maxResults", 1000, 10, 10_000);
         PAGE_SIZE = b.defineInRange("pageSize", 10, 3, 50);
-        STAFF_COMMANDS = b.comment("Commandes journalisées quel que soit leur auteur (sans le /).")
+        STAFF_COMMANDS = b.comment("Commands logged whoever runs them (without the /).")
                 .defineList("staffCommands", DEFAULT_STAFF_COMMANDS, o -> o instanceof String);
-        LOG_ALL_COMMANDS_OF_STAFF = b.comment("Journaliser toutes les commandes tapées par un membre du staff.")
+        LOG_ALL_COMMANDS_OF_STAFF = b.comment("Log every command typed by a staff member.")
                 .define("logAllCommandsOfStaff", true);
         b.pop();
     }

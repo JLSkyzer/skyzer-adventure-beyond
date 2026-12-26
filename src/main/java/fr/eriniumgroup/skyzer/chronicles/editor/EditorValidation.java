@@ -35,7 +35,7 @@ public final class EditorValidation {
 
     public static <T> T decode(Codec<T> codec, JsonObject in, String field) {
         if (!in.has(field) || !in.get(field).isJsonObject()) {
-            throw new Refusal("invalid", "champ absent : " + field);
+            throw new Refusal("invalid", "missing field: " + field);
         }
         DataResult<T> r = codec.parse(JsonOps.INSTANCE, in.get(field));
         if (r.error().isPresent()) {

@@ -26,7 +26,7 @@ public record AutoOrderSettings(List<CartLine> lines, AutoTriggerMode trigger, i
 
     public static final Codec<AutoOrderSettings> CODEC = RecordCodecBuilder.create(i -> i.group(
             LINE.listOf().comapFlatMap(l -> l.size() <= MAX_LINES ? DataResult.success(l)
-                    : DataResult.error(() -> "trop de lignes : " + l.size()), l -> l).fieldOf("lines")
+                    : DataResult.error(() -> "too many lines: " + l.size()), l -> l).fieldOf("lines")
                     .forGetter(AutoOrderSettings::lines),
             AutoTriggerMode.CODEC.fieldOf("trigger").forGetter(AutoOrderSettings::trigger),
             Codec.intRange(1, MAX_THRESHOLD).fieldOf("threshold").forGetter(AutoOrderSettings::threshold),

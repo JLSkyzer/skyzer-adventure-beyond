@@ -33,7 +33,7 @@ public record LootTableReward(ResourceLocation table, int rolls) implements Rewa
     public void apply(ServerPlayer player, RewardContext ctx) {
         LootTable t = player.server.getLootData().getLootTable(table);
         if (t == LootTable.EMPTY) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] récompense : table de butin absente {}", table);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] reward: missing loot table {}", table);
             return;
         }
         ServerLevel level = player.serverLevel();

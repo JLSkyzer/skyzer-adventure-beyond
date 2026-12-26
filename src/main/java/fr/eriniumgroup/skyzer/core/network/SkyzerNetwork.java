@@ -16,7 +16,7 @@ public final class SkyzerNetwork {
 
     public static synchronized SimpleChannel channel(String system, String protocolVersion) {
         if (!USED.add(system)) {
-            throw new IllegalStateException("canal déjà créé pour le système " + system);
+            throw new IllegalStateException("channel already created for system " + system);
         }
         String v = protocolVersion;
         return NetworkRegistry.newSimpleChannel(SkyzerBeyond.id(system), () -> v, v::equals, v::equals);

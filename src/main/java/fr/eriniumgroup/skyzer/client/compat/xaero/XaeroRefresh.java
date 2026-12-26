@@ -21,7 +21,7 @@ public final class XaeroRefresh {
                 OnMap.refresh(dim);
             } catch (LinkageError | RuntimeException e) {
                 mapBroken = true;
-                SkyzerBeyond.LOGGER.warn("[Domaines] carte de Xaero : version inattendue, les Domaines n'y suivront plus", e);
+                SkyzerBeyond.LOGGER.warn("[Domains] Xaero's World Map: unexpected version, Domains will no longer be updated on it", e);
             }
         }
         if (!minimapBroken && ModList.get().isLoaded("xaerominimap")) {
@@ -29,7 +29,7 @@ public final class XaeroRefresh {
                 OnMinimap.refresh();
             } catch (LinkageError | RuntimeException e) {
                 minimapBroken = true;
-                SkyzerBeyond.LOGGER.warn("[Domaines] minicarte de Xaero : version inattendue, les Domaines n'y suivront plus", e);
+                SkyzerBeyond.LOGGER.warn("[Domains] Xaero's Minimap: unexpected version, Domains will no longer be updated on it", e);
             }
         }
     }

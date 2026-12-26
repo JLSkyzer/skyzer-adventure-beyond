@@ -25,7 +25,7 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/** {@code /equipage} ({@code /crew}), {@code /c} et {@code /skz crew}. Toute décision est prise par {@link CrewService}. */
+/** {@code /crew}, {@code /c} et {@code /skz crew}. Toute décision est prise par {@link CrewService}. */
 public final class CrewCommands {
 
     private static final SuggestionProvider<CommandSourceStack> ONLINE =
@@ -46,8 +46,7 @@ public final class CrewCommands {
     private CrewCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        d.register(tree("equipage"));
-        d.register(tree("crew"));
+        d.register(tree());
         d.register(Commands.literal("c").requires(Perms.command("c", true))
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
@@ -68,49 +67,49 @@ public final class CrewCommands {
         staff(d);
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> tree(String root) {
-        return Commands.literal(root).requires(Perms.command("equipage", true))
+    private static LiteralArgumentBuilder<CommandSourceStack> tree() {
+        return Commands.literal("crew").requires(Perms.command("crew", true))
                 .executes(c -> {
                     CrewScreen.open(c.getSource().getPlayerOrException());
                     return 1;
                 })
-                .then(Commands.literal("creer").then(Commands.argument("sigle", StringArgumentType.word())
-                        .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(c -> {
+                .then(Commands.literal("create").then(Commands.argument("tag", StringArgumentType.word())
+                        .then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> {
                             ServerPlayer p = c.getSource().getPlayerOrException();
-                            return answer(c, CrewService.get(p.server).found(p, StringArgumentType.getString(c, "nom"),
-                                    StringArgumentType.getString(c, "sigle"), Crest.DEFAULT));
+                            return answer(c, CrewService.get(p.server).found(p, StringArgumentType.getString(c, "name"),
+                                    StringArgumentType.getString(c, "tag"), Crest.DEFAULT));
                         }))))
-                .then(Commands.literal("inviter").then(Commands.argument("joueur", StringArgumentType.word()).suggests(ONLINE)
+                .then(Commands.literal("invite").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE)
                         .executes(c -> {
                             ServerPlayer p = c.getSource().getPlayerOrException();
-                            Optional<GameProfile> to = PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "joueur"));
+                            Optional<GameProfile> to = PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "player"));
                             return answer(c, to.isEmpty() ? CrewResult.fail("unknown_player")
                                     : CrewService.get(p.server).invite(p, to.get().getId(), to.get().getName()));
                         })))
-                .then(Commands.literal("rejoindre").then(Commands.argument("nom", StringArgumentType.greedyString()).suggests(INVITING)
+                .then(Commands.literal("join").then(Commands.argument("name", StringArgumentType.greedyString()).suggests(INVITING)
                         .executes(c -> {
                             ServerPlayer p = c.getSource().getPlayerOrException();
                             CrewService s = CrewService.get(p.server);
-                            return answer(c, s.byName(StringArgumentType.getString(c, "nom")).map(crew -> s.join(p, crew.id()))
+                            return answer(c, s.byName(StringArgumentType.getString(c, "name")).map(crew -> s.join(p, crew.id()))
                                     .orElse(CrewResult.fail("unknown_crew")));
                         })))
-                .then(Commands.literal("quitter").executes(c -> {
+                .then(Commands.literal("leave").executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     return answer(c, CrewService.get(p.server).leave(p));
                 }))
-                .then(onMember("exclure", (p, id) -> CrewService.get(p.server).kick(p, id)))
-                .then(onMember("transmettre", (p, id) -> CrewService.get(p.server).transfer(p, id)))
-                .then(Commands.literal("dissoudre").then(Commands.argument("nom", StringArgumentType.greedyString()).executes(c -> {
+                .then(onMember("kick", (p, id) -> CrewService.get(p.server).kick(p, id)))
+                .then(onMember("transfer", (p, id) -> CrewService.get(p.server).transfer(p, id)))
+                .then(Commands.literal("disband").then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
-                    return answer(c, CrewService.get(p.server).dissolve(p, StringArgumentType.getString(c, "nom")));
+                    return answer(c, CrewService.get(p.server).dissolve(p, StringArgumentType.getString(c, "name")));
                 })));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> onMember(String name, BiFunction<ServerPlayer, UUID, CrewResult> action) {
-        return Commands.literal(name).then(Commands.argument("joueur", StringArgumentType.word()).suggests(MEMBERS).executes(c -> {
+        return Commands.literal(name).then(Commands.argument("player", StringArgumentType.word()).suggests(MEMBERS).executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             Optional<CrewMember> m = CrewService.get(p.server).of(p.getUUID())
-                    .flatMap(crew -> member(crew, StringArgumentType.getString(c, "joueur")));
+                    .flatMap(crew -> member(crew, StringArgumentType.getString(c, "player")));
             return answer(c, m.isEmpty() ? CrewResult.fail("unknown_member") : action.apply(p, m.get().id()));
         }));
     }
@@ -140,25 +139,25 @@ public final class CrewCommands {
                     c.getSource().sendSuccess(() -> Texts.tr("crew.staff.members", names), false);
                     return null;
                 }))))
-                .then(Commands.literal("rename").then(crewArg().then(Commands.argument("sigle", StringArgumentType.word())
-                        .then(Commands.argument("nom", StringArgumentType.greedyString()).executes(c -> onCrew(c, crew ->
-                                CrewService.get(c.getSource().getServer()).staffRename(crew, StringArgumentType.getString(c, "nom"),
-                                        StringArgumentType.getString(c, "sigle"))))))))
-                .then(Commands.literal("transfer").then(crewArg().then(Commands.argument("joueur", StringArgumentType.word())
-                        .executes(c -> onCrew(c, crew -> member(crew, StringArgumentType.getString(c, "joueur"))
+                .then(Commands.literal("rename").then(crewArg().then(Commands.argument("tag", StringArgumentType.word())
+                        .then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> onCrew(c, crew ->
+                                CrewService.get(c.getSource().getServer()).staffRename(crew, StringArgumentType.getString(c, "name"),
+                                        StringArgumentType.getString(c, "tag"))))))))
+                .then(Commands.literal("transfer").then(crewArg().then(Commands.argument("player", StringArgumentType.word())
+                        .executes(c -> onCrew(c, crew -> member(crew, StringArgumentType.getString(c, "player"))
                                 .map(m -> CrewService.get(c.getSource().getServer()).staffTransfer(crew, m.id()))
                                 .orElse(CrewResult.fail("unknown_member")))))))
-                .then(Commands.literal("dissolve").then(crewArg().then(Commands.literal("confirm")
+                .then(Commands.literal("disband").then(crewArg().then(Commands.literal("confirm")
                         .executes(c -> onCrew(c, crew -> CrewService.get(c.getSource().getServer()).staffDissolve(crew))))))));
     }
 
     /** Sigle, ou nom entre guillemets. */
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> crewArg() {
-        return Commands.argument("equipage", StringArgumentType.string()).suggests(TAGS);
+        return Commands.argument("crew", StringArgumentType.string()).suggests(TAGS);
     }
 
     private static int onCrew(CommandContext<CommandSourceStack> c, Function<Crew, CrewResult> action) throws CommandSyntaxException {
-        Optional<Crew> crew = CrewService.get(c.getSource().getServer()).byName(StringArgumentType.getString(c, "equipage"));
+        Optional<Crew> crew = CrewService.get(c.getSource().getServer()).byName(StringArgumentType.getString(c, "crew"));
         CrewResult r = crew.isEmpty() ? CrewResult.fail("unknown_crew") : action.apply(crew.get());
         if (r == null) {
             return 1;

@@ -34,15 +34,15 @@ public final class CityConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("city");
-        VOID_KILL_Y = b.comment("Sous cette hauteur, un joueur de la Cité meurt et son cadavre revient sur une île.")
+        VOID_KILL_Y = b.comment("Below this height, a player in the City dies and their corpse returns to an island.")
                 .defineInRange("void_kill_y", 20, -64, 200);
         QUARTER_COOLDOWN_MINUTES = b.defineInRange("quarter_cooldown_minutes", 60, 0, 10_080);
         LAMPS_LIT_MINUTES = b.defineInRange("lamps_lit_minutes", 30, 1, 1440);
-        REQUIRE_QUARTERS = b.comment("L'autel exige d'avoir réussi les quatre quartiers.").define("require_quarters", true);
+        REQUIRE_QUARTERS = b.comment("The altar requires the four quarters to be completed.").define("require_quarters", true);
         ALTAR_REARM_TICKS = b.defineInRange("altar_rearm_ticks", 2400, 200, 72_000);
         ALTAR_EMPTY_RADIUS = b.defineInRange("altar_empty_radius", 40, 16, 128);
         ALTAR_RESET_AFTER_EMPTY_TICKS = b.defineInRange("altar_reset_after_empty_ticks", 1200, 200, 72_000);
-        WAVE_FIRST = b.comment("Vagues de l'Atelier : taille de la première, supplément par vague, nombre de vagues.")
+        WAVE_FIRST = b.comment("Workshop waves: size of the first one, extra per wave, number of waves.")
                 .defineInRange("wave_first_size", 3, 1, 12);
         WAVE_STEP = b.defineInRange("wave_size_step", 2, 0, 8);
         WAVE_COUNT = b.defineInRange("wave_count", 3, 1, 6);

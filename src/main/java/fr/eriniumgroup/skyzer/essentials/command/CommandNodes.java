@@ -27,7 +27,7 @@ public final class CommandNodes {
             }
             return true;
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("impossible de retirer la commande " + name, e);
+            throw new IllegalStateException("could not remove the command " + name, e);
         }
     }
 }

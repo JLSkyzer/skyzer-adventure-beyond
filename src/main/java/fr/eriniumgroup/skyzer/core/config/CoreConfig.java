@@ -15,10 +15,10 @@ public final class CoreConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("core");
-        JOURNAL_FLUSH_MILLIS = b.comment("Intervalle d'écriture par lots des journaux (ms).")
+        JOURNAL_FLUSH_MILLIS = b.comment("Interval between two batched journal writes (ms).")
                 .defineInRange("journalFlushMillis", 1000, 100, 60000);
-        DISABLE_DIMTHREAD = b.comment("Si DimThread est installé, met la règle dimthread_active à false : le mod n'est",
-                        "pas compatible avec des dimensions sur des fils séparés (arrêt du serveur possible).")
+        DISABLE_DIMTHREAD = b.comment("If DimThread is installed, sets the dimthread_active rule to false: the mod is",
+                        "not compatible with dimensions running on separate threads (the server may stop).")
                 .define("disableDimThread", true);
         b.pop();
     }

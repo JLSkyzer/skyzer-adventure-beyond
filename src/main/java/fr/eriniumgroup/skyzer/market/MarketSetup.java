@@ -34,7 +34,7 @@ public final class MarketSetup {
             try {
                 LivingMarket.get(e.getServer()).snapshotPass(e.getServer().overworld().getGameTime());
             } catch (RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] relevé du marché en échec", ex);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] market update failed", ex);
             }
         });
     }

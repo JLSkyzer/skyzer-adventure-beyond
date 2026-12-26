@@ -93,11 +93,11 @@ public final class EriniumCommandMapping {
                 try {
                     JsonParser.parseString(current);
                 } catch (RuntimeException e) {
-                    SkyzerBeyond.LOGGER.error("[skyzer_beyond] command_mapping.json d'Erinium illisible : laissé intact, les commandes du mod resteront sous minecraft.command.*");
+                    SkyzerBeyond.LOGGER.error("[skyzer_beyond] Erinium's command_mapping.json is unreadable: left untouched, the mod's commands will stay under minecraft.command.*");
                 }
             }
         } catch (IOException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] command_mapping.json : {}", e.toString());
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] command_mapping.json: {}", e.toString());
         }
     }
 }

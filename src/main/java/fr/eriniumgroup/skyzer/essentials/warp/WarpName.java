@@ -15,6 +15,6 @@ public final class WarpName {
     private WarpName() {}
 
     private static DataResult<String> check(String s) {
-        return PATTERN.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "nom de warp invalide : " + s);
+        return PATTERN.matcher(s).matches() ? DataResult.success(s) : DataResult.error(() -> "invalid warp name: " + s);
     }
 }

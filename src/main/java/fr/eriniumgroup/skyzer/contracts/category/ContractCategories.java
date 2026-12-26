@@ -13,10 +13,10 @@ public final class ContractCategories {
 
     public static synchronized void register(ContractCategory category) {
         if (category.id() == null || !category.id().matches("[a-z0-9_]{1,32}")) {
-            throw new IllegalArgumentException("identifiant de catégorie invalide : " + category.id());
+            throw new IllegalArgumentException("invalid category id: " + category.id());
         }
         if (CATEGORIES.putIfAbsent(category.id(), category) != null) {
-            throw new IllegalArgumentException("catégorie déjà enregistrée : " + category.id());
+            throw new IllegalArgumentException("category already registered: " + category.id());
         }
     }
 

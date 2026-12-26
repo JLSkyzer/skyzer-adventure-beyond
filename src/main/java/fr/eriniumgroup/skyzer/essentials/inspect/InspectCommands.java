@@ -35,21 +35,21 @@ public final class InspectCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         d.register(Commands.literal("ecsee").requires(Perms.command("ecsee", false))
-                .then(Commands.argument("joueur", EntityArgument.player()).executes(InspectCommands::ecsee)));
+                .then(Commands.argument("player", EntityArgument.player()).executes(InspectCommands::ecsee)));
         d.register(Commands.literal("invsee").requires(Perms.command("invsee", false))
-                .then(Commands.argument("joueur", EntityArgument.player()).executes(InspectCommands::invsee)));
+                .then(Commands.argument("player", EntityArgument.player()).executes(InspectCommands::invsee)));
         d.register(Commands.literal("vanish").requires(Perms.command("vanish", false)).executes(InspectCommands::vanish));
         d.register(Commands.literal("god").requires(Perms.command("god", false)).executes(c -> flag(c, FlagsData.Flag.GOD)));
         d.register(Commands.literal("fly").requires(Perms.command("fly", false)).executes(c -> flag(c, FlagsData.Flag.FLY)));
         d.register(Commands.literal("heal").requires(Perms.command("heal", false)).executes(c -> heal(c, c.getSource().getPlayerOrException()))
-                .then(Commands.argument("joueur", EntityArgument.player()).executes(c -> heal(c, EntityArgument.getPlayer(c, "joueur")))));
+                .then(Commands.argument("player", EntityArgument.player()).executes(c -> heal(c, EntityArgument.getPlayer(c, "player")))));
         d.register(Commands.literal("feed").requires(Perms.command("feed", false)).executes(c -> feed(c, c.getSource().getPlayerOrException()))
-                .then(Commands.argument("joueur", EntityArgument.player()).executes(c -> feed(c, EntityArgument.getPlayer(c, "joueur")))));
+                .then(Commands.argument("player", EntityArgument.player()).executes(c -> feed(c, EntityArgument.getPlayer(c, "player")))));
     }
 
     /** Coffre de l'End d'un autre joueur ; sans {@code ecsee.modify}, les cases du coffre refusent prise et dépôt. */
     private static int ecsee(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer staff = c.getSource().getPlayerOrException(), target = EntityArgument.getPlayer(c, "joueur");
+        ServerPlayer staff = c.getSource().getPlayerOrException(), target = EntityArgument.getPlayer(c, "player");
         boolean modify = Perms.get(staff, EssentialsPermissions.ECSEE_MODIFY);
         MenuProvider mp = new SimpleMenuProvider((id, inv, pl) -> new ReadOnlyChestMenu(id, inv, target, modify),
                 Component.translatable("skyzer_beyond.essentials.ecsee.title", target.getGameProfile().getName()));
@@ -88,7 +88,7 @@ public final class InspectCommands {
     }
 
     private static int invsee(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer staff = c.getSource().getPlayerOrException(), target = EntityArgument.getPlayer(c, "joueur");
+        ServerPlayer staff = c.getSource().getPlayerOrException(), target = EntityArgument.getPlayer(c, "player");
         if (staff == target) {
             c.getSource().sendFailure(Texts.tr("essentials.invsee.self"));
             return 0;

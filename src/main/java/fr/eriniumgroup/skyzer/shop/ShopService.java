@@ -87,8 +87,8 @@ public final class ShopService {
         try {
             raw = CatalogLoader.load(DataDir.of("shop"));
         } catch (RuntimeException e) {
-            SkyzerBeyond.LOGGER.error("[skyzer_beyond] catalogue du Comptoir illisible, ancien catalogue conservé", e);
-            return new LoadReport(catalog, List.of("dossier du catalogue illisible : " + e.getMessage()));
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] unreadable Counter catalog, previous catalog kept", e);
+            return new LoadReport(catalog, List.of("unreadable catalog folder: " + e.getMessage()));
         }
         List<String> warnings = new ArrayList<>(raw.warnings());
         List<Article> kept = new ArrayList<>();
@@ -96,12 +96,12 @@ public final class ShopService {
             if (BuiltInRegistries.ITEM.containsKey(a.item())) {
                 kept.add(a);
             } else {
-                warnings.add("article '" + a.id() + "' écarté : objet inconnu " + a.item());
+                warnings.add("article '" + a.id() + "' skipped: unknown item " + a.item());
             }
         }
         ShopCatalog c = new ShopCatalog(raw.catalog().categories(), kept, ShopConfig.pageSize());
         catalog = c;
-        warnings.forEach(w -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Comptoir : {}", w));
+        warnings.forEach(w -> SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Counter: {}", w));
         return new LoadReport(c, List.copyOf(warnings));
     }
 

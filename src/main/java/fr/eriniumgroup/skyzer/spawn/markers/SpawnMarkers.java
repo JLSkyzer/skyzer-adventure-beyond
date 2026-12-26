@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.block.Block;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +50,7 @@ public final class SpawnMarkers {
     static void apply(ServerLevel level, BlockPos at, Reperes.Repere r) {
         ResourceLocation id = new ResourceLocation(r.bloc());
         if (id.getPath().equals("pantheon") && BuiltInRegistries.BLOCK.containsKey(id)) {
-            fr.eriniumgroup.skyzer.spawn.board.PantheonBlock.build(level, at, towardsCentre(r.pos()));
+            fr.eriniumgroup.skyzer.spawn.board.PantheonBlock.build(level, at, facing(r));
             return;
         }
         if (BuiltInRegistries.BLOCK.containsKey(id)) {
@@ -61,9 +63,11 @@ public final class SpawnMarkers {
         Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id);
         if (type.isPresent() && (id.getPath().equals("sentinelle") || id.getPath().equals("aubergiste"))) {
             level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
+            // régénération : l'ancienne entité laisse sa place, sinon elles s'empilent
+            level.getEntities(type.get(), new AABB(at).inflate(3, 4, 3), old -> true).forEach(Entity::discard);
             var e = type.get().spawn(level, at, MobSpawnType.STRUCTURE);
             if (e != null) {
-                e.setYRot(id.getPath().equals("aubergiste") ? 0f : facingOutward(r.pos()).toYRot());
+                e.setYRot(id.getPath().equals("aubergiste") ? 0f : r.facing() != null ? r.facing().toYRot() : facingOutward(r.pos()).toYRot());
             }
             return;
         }
@@ -90,7 +94,7 @@ public final class SpawnMarkers {
     private static BlockState orient(Block block, Reperes.Repere r, BlockPos at) {
         BlockState s = block.defaultBlockState();
         if (s.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            s = s.setValue(BlockStateProperties.HORIZONTAL_FACING, towardsCentre(r.pos()));
+            s = s.setValue(BlockStateProperties.HORIZONTAL_FACING, facing(r));
         }
         Matcher m = ORDER.matcher(r.note());
         if (r.bloc().endsWith("plaque_ordre") && m.find()) {
@@ -105,6 +109,11 @@ public final class SpawnMarkers {
 
     private static <T extends Comparable<T>> BlockState withValue(BlockState s, Property<T> p, String name) {
         return p.getValue(name).map(v -> s.setValue(p, v)).orElse(s);
+    }
+
+    /** Le côté écrit dans {@code reperes.json}, sinon la place centrale. */
+    static Direction facing(Reperes.Repere r) {
+        return r.facing() != null ? r.facing() : towardsCentre(r.pos());
     }
 
     /** Direction horizontale du repère vers la place centrale (0, 0), axe dominant. */

@@ -16,7 +16,7 @@ public record XpReward(int points, int levels) implements Reward {
     public static final Codec<XpReward> CODEC = RecordCodecBuilder.<XpReward>mapCodec(i -> i.group(
             RewardTypes.strict(Codec.intRange(0, 1_000_000), "points", 0).forGetter(XpReward::points),
             RewardTypes.strict(Codec.intRange(0, 1_000), "levels", 0).forGetter(XpReward::levels)).apply(i, XpReward::new))
-            .flatXmap(r -> r.points() > 0 || r.levels() > 0 ? DataResult.success(r) : DataResult.error(() -> "xp vide"), DataResult::success).codec();
+            .flatXmap(r -> r.points() > 0 || r.levels() > 0 ? DataResult.success(r) : DataResult.error(() -> "empty xp"), DataResult::success).codec();
 
     @Override
     public String type() {

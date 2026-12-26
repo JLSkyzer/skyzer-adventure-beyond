@@ -7,15 +7,15 @@ import fr.eriniumgroup.api.PermissionKeys;
 public final class CodexPermissions {
 
     public static final PermissionKey<Boolean> DAILY = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.daily", true, "Récompense de connexion : /daily"));
+            "skyzer_beyond.command.daily", true, "Daily login reward: /daily"));
     public static final PermissionKey<Boolean> GIVE = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.codex.give", false, "Codex : donner un fragment"));
+            "skyzer_beyond.command.skz.codex.give", false, "Codex: give a fragment"));
     public static final PermissionKey<Boolean> RESET = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.codex.reset", false, "Codex : oublier les lectures d'un joueur"));
+            "skyzer_beyond.command.skz.codex.reset", false, "Codex: forget what a player has read"));
     public static final PermissionKey<Boolean> RELOAD = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.codex.reload", false, "Codex : relire collections, butin et connexion"));
+            "skyzer_beyond.command.skz.codex.reload", false, "Codex: reload collections, loot and daily rewards"));
     public static final PermissionKey<Boolean> SETLAST = PermissionKeys.register(PermissionKey.bool(
-            "skyzer_beyond.command.skz.daily.setlast", false, "Connexion : déplacer la dernière réclamation (essais)"));
+            "skyzer_beyond.command.skz.daily.setlast", false, "Daily reward: move the last claim (testing)"));
 
     private CodexPermissions() {}
 

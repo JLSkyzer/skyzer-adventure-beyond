@@ -57,16 +57,16 @@ public final class CurrencyMath {
 
     public static Optional<String> validate(long[] values) {
         if (values.length == 0) {
-            return Optional.of("aucune coupure");
+            return Optional.of("no denomination");
         }
         for (int i = 0; i < values.length; i++) {
             if (values[i] <= 0) {
-                return Optional.of("valeur nulle ou négative : " + values[i]);
+                return Optional.of("zero or negative value: " + values[i]);
             }
             if (i > 0 && values[i] <= values[i - 1]) {
-                return Optional.of("valeurs en doublon ou hors ordre croissant : " + values[i - 1] + ", " + values[i]);
+                return Optional.of("duplicate values or values not in increasing order: " + values[i - 1] + ", " + values[i]);
             }
         }
-        return isCanonical(values) ? Optional.empty() : Optional.of("système non canonique : le glouton ne donnerait pas toujours le minimum de pièces");
+        return isCanonical(values) ? Optional.empty() : Optional.of("non-canonical system: the greedy algorithm would not always give the fewest coins");
     }
 }

@@ -35,10 +35,10 @@ public final class SkyzerData {
     public static synchronized <T extends SavedData> T get(MinecraftServer server, String name,
                                                            Function<CompoundTag, T> load, Supplier<T> create) {
         if (!server.isSameThread()) {
-            throw new IllegalStateException("SkyzerData.get hors du fil serveur");
+            throw new IllegalStateException("SkyzerData.get called off the server thread");
         }
         if (name == null || !NAME.matcher(name).matches()) {
-            throw new IllegalArgumentException("nom de données invalide : " + name);
+            throw new IllegalArgumentException("invalid data name: " + name);
         }
         SavedData existing = REGISTRY.get(name);
         if (existing != null) {
@@ -69,7 +69,7 @@ public final class SkyzerData {
         T loaded = get(server, name, load, () -> {
             Optional<CompoundTag> saved = SkyzerDataFiles.read(twin);
             if (saved.isPresent()) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] {} repris depuis sa copie saine", name);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] {} restored from its healthy copy", name);
                 T data = load.apply(saved.get().getCompound("data"));
                 data.setDirty();
                 return data;
@@ -100,7 +100,7 @@ public final class SkyzerData {
                 SkyzerDataFiles.write(file, root);
                 d.setDirty(false);
             } catch (IOException | RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] écriture de {} impossible", e.getKey(), ex);
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write {}", e.getKey(), ex);
             }
         }
     }

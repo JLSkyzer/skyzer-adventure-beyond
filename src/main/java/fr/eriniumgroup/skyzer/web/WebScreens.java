@@ -28,11 +28,11 @@ public final class WebScreens {
     /** Déclare un écran et les préfixes de clés que sa page reçoit ; idempotent, les préfixes s'additionnent. */
     public static void declare(String id, String... i18nPrefixes) {
         if (!WebProtocol.validScreen(id)) {
-            throw new IllegalArgumentException("nom d'écran invalide : " + id);
+            throw new IllegalArgumentException("invalid screen name: " + id);
         }
         for (String p : i18nPrefixes) {
             if (p == null || !PREFIX.matcher(p).matches()) {
-                throw new IllegalArgumentException("préfixe de traduction invalide : " + p);
+                throw new IllegalArgumentException("invalid translation prefix: " + p);
             }
         }
         Set<String> set = DECLARED.computeIfAbsent(id, k -> java.util.Collections.synchronizedSet(new LinkedHashSet<>()));

@@ -17,12 +17,12 @@ public final class EconomyConfig {
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("economy");
-        ENABLED = b.comment("Faux : l'économie est inactive.").define("enabled", true);
-        STARTING_CENTS = b.comment("Solde de départ (centimes).").defineInRange("startingCents", 0L, 0L, Money.MAX_CENTS);
-        PAY_TAX_PERCENT = b.comment("Taxe de /pay (pourcent), détruite.").defineInRange("payTaxPercent", 0.0, 0.0, 100.0);
+        ENABLED = b.comment("If false: the economy is inactive.").define("enabled", true);
+        STARTING_CENTS = b.comment("Starting balance (cents).").defineInRange("startingCents", 0L, 0L, Money.MAX_CENTS);
+        PAY_TAX_PERCENT = b.comment("Tax on /pay (percent), destroyed.").defineInRange("payTaxPercent", 0.0, 0.0, 100.0);
         b.push("values");
         for (int i = 0; i < NAMES.length; i++) {
-            VALUES[i] = b.comment("Valeur en centimes de " + NAMES[i]).defineInRange(NAMES[i], CurrencyMath.DEFAULT_VALUES[i], 1L, Money.MAX_CENTS);
+            VALUES[i] = b.comment("Value in cents of " + NAMES[i]).defineInRange(NAMES[i], CurrencyMath.DEFAULT_VALUES[i], 1L, Money.MAX_CENTS);
         }
         b.pop();
         b.pop();
@@ -45,7 +45,7 @@ public final class EconomyConfig {
     public static long[] valuesFrom(long[] v) {
         var err = CurrencyMath.validate(v);
         if (err.isPresent()) {
-            LogManager.getLogger("skyzer-economy").error("Coupures incohérentes ({}) : valeurs par défaut gardées", err.get());
+            LogManager.getLogger("skyzer-economy").error("Inconsistent denominations ({}): default values kept", err.get());
             return CurrencyMath.DEFAULT_VALUES.clone();
         }
         return v;

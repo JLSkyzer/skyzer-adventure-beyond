@@ -25,7 +25,7 @@ public final class ShopSetup {
             if (ShopConfig.enabled()) {
                 // Les exemples sont déjà copiés par DataDir.installDefaults (M0a).
                 int n = ShopService.get(e.getServer()).reload().catalog().articles().size();
-                SkyzerBeyond.LOGGER.info("[skyzer_beyond] Comptoir : {} article(s) chargé(s)", n);
+                SkyzerBeyond.LOGGER.info("[skyzer_beyond] Counter: {} article(s) loaded", n);
             }
         });
     }

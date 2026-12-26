@@ -62,7 +62,7 @@ public final class CatalogWriter {
         }
         Optional<List<Article>> read = JsonFiles.read(file, CatalogLoader.ARTICLES);
         if (read.isEmpty()) {
-            throw new IOException("fichier du catalogue illisible, non réécrit : " + file.getFileName());
+            throw new IOException("unreadable catalog file, not rewritten: " + file.getFileName());
         }
         return new ArrayList<>(read.get());
     }

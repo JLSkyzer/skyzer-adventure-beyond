@@ -48,7 +48,7 @@ public final class SpawnBootstrap {
         }
         Optional<SchemFile> file = SpawnFootprint.file();
         if (file.isEmpty()) {
-            LOGGER.error("[spawn] .schem du spawn introuvable : {} ; spawn vanilla conservé", SpawnConfig.SCHEM.get());
+            LOGGER.error("[spawn] spawn .schem not found: {}; vanilla spawn kept", SpawnConfig.SCHEM.get());
             return;
         }
         SchemFile f = file.get();
@@ -62,24 +62,24 @@ public final class SpawnBootstrap {
         boolean[][] mask = SpawnFootprint.mask(f);
         SiteResult site = SpawnSiteFinder.find(p, heights, water, structures, mask);
         if (!site.valid() && p.radius() < 1024) {
-            // aucun site valable : on élargit une fois (rayon doublé, pas doublé : même nombre de candidats) avant de retenir le moins mauvais
+            // aucun valid site : on élargit une fois (rayon doublé, pas doublé : même nombre de candidats) avant de retenir le moins mauvais
             SiteParams wide = new SiteParams(p.centerX(), p.centerZ(), p.radius() * 2, p.step() * 2, p.footprintHalf(), p.ringWidth(), p.zoneMargin(),
                     p.maxRelief(), p.seaLevel(), p.sampleStep());
             SiteResult second = SpawnSiteFinder.find(wide, heights, water, structures, mask);
-            LOGGER.info("[spawn] élargissement à {} blocs : {}", wide.radius(), second.valid() ? "site valable" : second.reason());
+            LOGGER.info("[spawn] search widened to {} blocks: {}", wide.radius(), second.valid() ? "valid site" : second.reason());
             if (second.valid()) {
                 site = second;
             }
         }
         if (!site.valid()) {
-            LOGGER.warn("[spawn] aucun emplacement valable dans {} blocs : {} ; retenu ({}, {})", p.radius(), site.reason(), site.x(), site.z());
+            LOGGER.warn("[spawn] no valid site within {} blocks: {}; using ({}, {})", p.radius(), site.reason(), site.x(), site.z());
         }
         SpawnState state = SpawnState.get(level.getServer());
         state.chooseSite(site);
         BlockPos rp = respawn(state.anchor());
         e.getSettings().setSpawn(rp, 180f);
         e.setCanceled(true);
-        LOGGER.info("[spawn] site choisi ({}, {}, y {}) en {} ms", site.x(), site.z(), site.baseY(), (System.nanoTime() - t0) / 1_000_000L);
+        LOGGER.info("[spawn] site chosen ({}, {}, y {}) en {} ms", site.x(), site.z(), site.baseY(), (System.nanoTime() - t0) / 1_000_000L);
     }
 
     @SubscribeEvent
@@ -93,13 +93,13 @@ public final class SpawnBootstrap {
         try {
             place(level, state);
         } catch (RuntimeException ex) {
-            LOGGER.error("[spawn] pose impossible, reprise au prochain démarrage (même emplacement)", ex);
+            LOGGER.error("[spawn] placement failed, will resume at next start (same site)", ex);
         }
     }
 
     /** Pose bloquante : chunks, terrassement et blocs, avenues, zone, point de réapparition ; l'état ne passe à posé qu'à la fin. */
     public static void place(ServerLevel level, SpawnState state) {
-        SchemFile f = SpawnFootprint.file().orElseThrow(() -> new IllegalStateException(".schem du spawn introuvable"));
+        SchemFile f = SpawnFootprint.file().orElseThrow(() -> new IllegalStateException("spawn .schem not found"));
         BlockPos anchor = state.anchor();
         int half = SpawnFootprint.half(f), ring = SpawnConfig.RING_WIDTH.get(), margin = SpawnConfig.ZONE_MARGIN.get();
         long t0 = System.nanoTime();
@@ -111,7 +111,7 @@ public final class SpawnBootstrap {
         }
         PlacementTask task = SchemPlacer.place(level, f, anchor, new PlaceSettings(Rotation.NONE, Mirror.NONE, TerrainMode.BEARD,
                 fr.eriniumgroup.skyzer.spawn.markers.SpawnMarkers.build(anchor, fr.eriniumgroup.skyzer.spawn.markers.Reperes.bundled())));
-        task.onProgress(percent -> LOGGER.info("[spawn] pose {} %", percent));
+        task.onProgress(percent -> LOGGER.info("[spawn] placing {}%", percent));
         task.runToCompletion();
         SpawnAvenues.apply(level, anchor, half, ring);
         int reachZone = half + margin;
@@ -121,6 +121,6 @@ public final class SpawnBootstrap {
                 EnumSet.allOf(ZoneFlag.class)));
         level.setDefaultSpawnPos(respawn(anchor), 180f);
         state.markPlaced(level.getGameTime());
-        LOGGER.info("[spawn] posé en {} ms (ancre {})", (System.nanoTime() - t0) / 1_000_000L, anchor);
+        LOGGER.info("[spawn] placed in {} ms (anchor {})", (System.nanoTime() - t0) / 1_000_000L, anchor);
     }
 }

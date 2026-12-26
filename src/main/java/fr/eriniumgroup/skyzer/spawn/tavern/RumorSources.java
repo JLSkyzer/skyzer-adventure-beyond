@@ -12,7 +12,7 @@ public final class RumorSources {
 
     public static synchronized void register(RumorSource s) {
         if (SOURCES.stream().anyMatch(x -> x.id().equals(s.id()))) {
-            throw new IllegalStateException("source de rumeurs déjà enregistrée : " + s.id());
+            throw new IllegalStateException("rumour source already registered: " + s.id());
         }
         SOURCES.add(s);
     }

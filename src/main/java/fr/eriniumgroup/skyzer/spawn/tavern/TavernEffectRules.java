@@ -22,18 +22,18 @@ public final class TavernEffectRules {
             return Optional.of("aucune potion vanilla ne donne l'effet " + e.effect());
         }
         if (e.amplifier() < 0 || e.durationTicks() <= 0) {
-            return Optional.of("amplificateur ou durée invalide");
+            return Optional.of("invalid amplifier or duration");
         }
         int maxAmp = potions.stream().mapToInt(p -> p[0]).max().orElse(0);
         if (e.amplifier() > maxAmp) {
-            return Optional.of("amplificateur " + e.amplifier() + " > maximum vanilla " + maxAmp);
+            return Optional.of("amplificateur " + e.amplifier() + " > vanilla maximum " + maxAmp);
         }
         int maxDur = potions.stream().filter(p -> p[0] >= e.amplifier()).mapToInt(p -> p[1]).max().orElse(0);
         if (e.durationTicks() > maxDur) {
-            return Optional.of("durée " + e.durationTicks() + " > maximum vanilla " + maxDur + " à l'amplificateur " + e.amplifier());
+            return Optional.of("duration " + e.durationTicks() + " > maximum vanilla " + maxDur + " at amplifier " + e.amplifier());
         }
         if (e.durationTicks() > maxDurationTicks) {
-            return Optional.of("durée " + e.durationTicks() + " > durée courte " + maxDurationTicks);
+            return Optional.of("duration " + e.durationTicks() + " > short duration " + maxDurationTicks);
         }
         return Optional.empty();
     }

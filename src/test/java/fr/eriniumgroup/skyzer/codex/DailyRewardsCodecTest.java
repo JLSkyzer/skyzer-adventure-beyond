@@ -54,7 +54,7 @@ class DailyRewardsCodecTest {
         r.requireAvailable(reward -> true);
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> r.requireAvailable(reward -> false));
-        assertTrue(e.getMessage().startsWith("jour 2 :") && e.getMessage().contains("absente"), e.getMessage());
+        assertTrue(e.getMessage().startsWith("day 2:") && e.getMessage().contains("absente"), e.getMessage());
     }
 
     @Test

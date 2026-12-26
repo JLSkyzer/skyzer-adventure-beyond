@@ -42,7 +42,7 @@ public final class SceauState {
 
     public static synchronized SceauState get() {
         if (instance == null) {
-            throw new IllegalStateException("Sceau : état non ouvert (serveur non démarré)");
+            throw new IllegalStateException("Sceau: state not open (server not started)");
         }
         return instance;
     }

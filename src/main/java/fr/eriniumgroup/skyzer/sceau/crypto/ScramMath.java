@@ -36,7 +36,7 @@ public final class ScramMath {
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
         } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("PBKDF2WithHmacSHA256 indisponible", e);
+            throw new IllegalStateException("PBKDF2WithHmacSHA256 unavailable", e);
         } finally {
             spec.clearPassword();
             java.util.Arrays.fill(chars, '\0');
@@ -49,7 +49,7 @@ public final class ScramMath {
             mac.init(new SecretKeySpec(key, "HmacSHA256"));
             return mac.doFinal(data);
         } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("HmacSHA256 indisponible", e);
+            throw new IllegalStateException("HmacSHA256 unavailable", e);
         }
     }
 
@@ -57,7 +57,7 @@ public final class ScramMath {
         try {
             return MessageDigest.getInstance("SHA-256").digest(data);
         } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("SHA-256 indisponible", e);
+            throw new IllegalStateException("SHA-256 unavailable", e);
         }
     }
 

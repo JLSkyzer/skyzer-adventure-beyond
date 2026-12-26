@@ -46,7 +46,7 @@ class SpawnSiteFinderTest {
         SiteResult r = find((x, z) -> 64, (x, z) -> true, NO_STRUCT);
         assertFalse(r.valid());
         assertTrue(r.water());
-        assertTrue(r.reason().contains("eau"));
+        assertTrue(r.reason().contains("water"));
     }
 
     // relief ≥ 63 partout (100 ± 30) : la raison est le relief et non l'eau

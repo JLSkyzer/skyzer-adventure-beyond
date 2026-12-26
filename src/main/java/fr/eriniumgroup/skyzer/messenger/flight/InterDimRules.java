@@ -27,19 +27,19 @@ public final class InterDimRules {
         for (String line : lines) {
             String[] f = line.split("\\|", -1);
             if (f.length != 4) {
-                warnings.add("interDimPairs : ligne ignorée (4 champs attendus) : " + line);
+                warnings.add("interDimPairs: line ignored (4 fields expected): " + line);
                 continue;
             }
             try {
                 long seconds = Long.parseLong(f[2].trim());
                 long cents = Long.parseLong(f[3].trim());
                 if (seconds < 0 || cents < 0 || f[0].isBlank() || f[1].isBlank()) {
-                    warnings.add("interDimPairs : valeurs négatives ou dimension vide : " + line);
+                    warnings.add("interDimPairs: negative values or empty dimension: " + line);
                     continue;
                 }
                 pairs.put(key(f[0].trim(), f[1].trim()), new InterDimRule(seconds * 20, cents));
             } catch (NumberFormatException e) {
-                warnings.add("interDimPairs : nombre illisible : " + line);
+                warnings.add("interDimPairs: unreadable number: " + line);
             }
         }
         return new InterDimRules(new InterDimRule(defaultSeconds * 20, defaultCents), Map.copyOf(pairs), List.copyOf(warnings));

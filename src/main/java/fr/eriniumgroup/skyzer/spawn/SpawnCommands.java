@@ -37,8 +37,8 @@ public final class SpawnCommands {
         d.register(SkzRoot.literal().then(Commands.literal("spawn").requires(Perms.command("skz.spawn", false))
                 .then(Commands.literal("info").executes(c -> info(c.getSource())))
                 .then(Commands.literal("check").executes(c -> check(c.getSource())))
-                .then(Commands.literal("setradius").then(Commands.argument("rayon", IntegerArgumentType.integer(0, 256))
-                        .executes(c -> setRadius(c.getSource(), IntegerArgumentType.getInteger(c, "rayon")))))
+                .then(Commands.literal("setradius").then(Commands.argument("radius", IntegerArgumentType.integer(0, 256))
+                        .executes(c -> setRadius(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))
                 .then(Commands.literal("regenerate")
                         .executes(c -> askRegenerate(c.getSource()))
                         .then(Commands.literal("confirm").then(Commands.argument("code", IntegerArgumentType.integer(0, 9999))
@@ -106,14 +106,14 @@ public final class SpawnCommands {
                     steps++;
                     bands[band]++;
                     if (band == 0 && bands[0] <= 12) {
-                        System.out.println("[spawn check] marche en " + (a.getX() + dx) + "," + (a.getZ() + dz) + " blocs " + level.getBlockState(new BlockPos(a.getX() + dx, here - 1, a.getZ() + dz)).getBlock() + " (distance " + d0 + ") : " + here + " -> " + h[dx + 1 + outer][dz + outer]);
+                        System.out.println("[spawn check] step at " + (a.getX() + dx) + "," + (a.getZ() + dz) + " block " + level.getBlockState(new BlockPos(a.getX() + dx, here - 1, a.getZ() + dz)).getBlock() + " (distance " + d0 + ") : " + here + " -> " + h[dx + 1 + outer][dz + outer]);
                     }
                 }
                 if (d2 >= 2 && d2 <= reachRing && Math.abs(here - h[dx + outer][dz + 1 + outer]) > 2) {
                     steps++;
                     bands[band]++;
                     if (band == 0 && bands[0] <= 12) {
-                        System.out.println("[spawn check] marche en " + (a.getX() + dx) + "," + (a.getZ() + dz) + " (z, distance " + d0 + ") : " + here + " -> " + h[dx + outer][dz + 1 + outer]);
+                        System.out.println("[spawn check] step at " + (a.getX() + dx) + "," + (a.getZ() + dz) + " (z, distance " + d0 + ") : " + here + " -> " + h[dx + outer][dz + 1 + outer]);
                     }
                 }
             }
@@ -128,13 +128,13 @@ public final class SpawnCommands {
                     if (level.getBlockState(m.set(a.getX() + dx, a.getY() - dy, a.getZ() + dz)).isAir()) {
                         voids++;
                         if (voids <= 5) {
-                            System.out.println("[spawn check] vide en " + m.getX() + "," + m.getY() + "," + m.getZ());
+                            System.out.println("[spawn check] hole at " + m.getX() + "," + m.getY() + "," + m.getZ());
                         }
                     }
                 }
             }
         }
-        System.out.println("[spawn check] marches par bande de 6 blocs depuis l'emprise : " + java.util.Arrays.toString(bands));
+        System.out.println("[spawn check] steps per 6-block band from the footprint: " + java.util.Arrays.toString(bands));
         int fs = steps, fv = voids;
         src.sendSuccess(() -> Texts.tr("spawn.check.result", fs, fv, half, ring), false);
         return fs + fv == 0 ? 1 : 0;

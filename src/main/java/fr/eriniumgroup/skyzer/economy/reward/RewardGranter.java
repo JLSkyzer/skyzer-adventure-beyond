@@ -15,7 +15,7 @@ public final class RewardGranter {
 
     public static void grant(ServerPlayer p, List<Reward> rewards, String ref) {
         if (!Guard.realPlayer(p)) {
-            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] récompense refusée à un faux joueur ({})", ref);
+            SkyzerBeyond.LOGGER.warn("[skyzer_beyond] reward refused to a fake player ({})", ref);
             return;
         }
         RewardContext ctx = new RewardContext(ref);
@@ -23,7 +23,7 @@ public final class RewardGranter {
             try {
                 r.apply(p, ctx);
             } catch (RuntimeException e) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] récompense {} en échec ({}) : {}", r.type(), ref, e.toString());
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] reward {} failed ({}): {}", r.type(), ref, e.toString());
             }
         }
         ItemDelivery.giveOrMail(p, ctx.items(), MailKind.REWARD, Texts.tr("economy.reward.mail_subject"), ref);

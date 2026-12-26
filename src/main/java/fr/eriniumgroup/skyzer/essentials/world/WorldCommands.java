@@ -35,14 +35,14 @@ public final class WorldCommands {
                     return 1;
                 })));
         d.register(Commands.literal("sudo").requires(Perms.command("sudo", false))
-                .then(Commands.argument("joueur", EntityArgument.player())
-                        .then(Commands.argument("commande", StringArgumentType.greedyString()).executes(c -> {
-                            ServerPlayer t = EntityArgument.getPlayer(c, "joueur");
+                .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("command", StringArgumentType.greedyString()).executes(c -> {
+                            ServerPlayer t = EntityArgument.getPlayer(c, "player");
                             if (Perms.get(t, EssentialsPermissions.SUDO_EXEMPT)) {
                                 c.getSource().sendFailure(Texts.tr("essentials.broadcast.sudo_exempt"));
                                 return 0;
                             }
-                            String cmd = StringArgumentType.getString(c, "commande");
+                            String cmd = StringArgumentType.getString(c, "command");
                             c.getSource().getServer().getCommands().performPrefixedCommand(t.createCommandSourceStack(), cmd);
                             c.getSource().sendSuccess(() -> Texts.tr("essentials.broadcast.sudo_done", t.getGameProfile().getName(), cmd), true);
                             return 1;

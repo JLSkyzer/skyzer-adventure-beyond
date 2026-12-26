@@ -11,11 +11,15 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,6 +38,9 @@ public final class Domain {
     /** Verrou d'un conteneur : un rang minimal, ou une seule personne. */
     public record Lock(@Nullable UUID player, String name, @Nullable String rank) {}
 
+    /** Passage d'un étranger, pour le registre. */
+    public record Visit(String name, long at) {}
+
     final UUID id;
     DomainOwner owner;
     String ownerName;
@@ -48,8 +55,29 @@ public final class Domain {
     final Map<UUID, Grant> grants = new LinkedHashMap<>();
     final Map<Long, Lock> locks = new LinkedHashMap<>();
     boolean visible = true;
+    // toutes les dates qui suivent sont à l'horloge des Domaines, arrêtée avec le serveur
     /** Différent de 0 : le Domaine disparaît à cette date (dissolution d'un Équipage). */
     long endsAt;
+    /** Entretien réglé jusque-là ; 0 : rien d'acheté. */
+    long paidUntil;
+    UpkeepRules.Stage stage = UpkeepRules.Stage.PAID;
+    long lastShrink;
+    long lastSeen;
+    int idleWarned;
+    /** Le Domaine s'en va : il ne garde que ses Parcelles prises, jusqu'à {@link #evictAt}. */
+    boolean closing;
+    long evictAt;
+    final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
+    /** Chunks gardés chargés, dans l'ordre du choix. */
+    final Set<Long> anchored = new LinkedHashSet<>();
+    final Set<Long> veiled = new LinkedHashSet<>();
+    String welcome = "";
+    @Nullable
+    BlockPos arrival;
+    final Deque<Visit> visits = new ArrayDeque<>();
+    final Map<UUID, Plot> plots = new LinkedHashMap<>();
+    /** Parcelles prises, republiées avec l'index : seules à changer les droits. */
+    private volatile Plot[] held = {};
     /** Champs inconnus de cette version, réécrits tels quels. */
     final CompoundTag extra;
 
@@ -154,6 +182,109 @@ public final class Domain {
         return Collections.unmodifiableMap(locks);
     }
 
+    // ---------------------------------------------------------------- vie du Domaine
+
+    public long paidUntil() {
+        return paidUntil;
+    }
+
+    public UpkeepRules.Stage stage() {
+        return stage;
+    }
+
+    /** Entretien en retard de plus de sept jours : améliorations en pause, plus d'extension. */
+    public boolean suspended() {
+        return stage.compareTo(UpkeepRules.Stage.SUSPENDED) >= 0;
+    }
+
+    public boolean closing() {
+        return closing;
+    }
+
+    public long evictAt() {
+        return evictAt;
+    }
+
+    /** Niveau acheté. */
+    public int level(Upgrade u) {
+        return upgrades.getOrDefault(u, 0);
+    }
+
+    /** Niveau qui agit en ce moment. */
+    public int active(Upgrade u) {
+        return suspended() || closing ? 0 : level(u);
+    }
+
+    public Set<Long> anchored() {
+        return Collections.unmodifiableSet(anchored);
+    }
+
+    public Set<Long> veiled() {
+        return Collections.unmodifiableSet(veiled);
+    }
+
+    public String welcome() {
+        return welcome;
+    }
+
+    @Nullable
+    public BlockPos arrival() {
+        return arrival;
+    }
+
+    public List<Visit> visits() {
+        return List.copyOf(visits);
+    }
+
+    public Map<UUID, Plot> plots() {
+        return Collections.unmodifiableMap(plots);
+    }
+
+    void publish() {
+        held = plots.values().stream().filter(Plot::held).toArray(Plot[]::new);
+    }
+
+    /** Une Parcelle au moins est louée ou vendue. */
+    public boolean hasTenants() {
+        return held.length > 0;
+    }
+
+    /** Parcelle prise à cet endroit : ses occupants y ont tous les droits, le Domaine aucun. */
+    @Nullable
+    public Plot tenancy(BlockPos pos) {
+        for (Plot p : held) {
+            if (p.contains(pos)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Parcelle à cet endroit, prise ou non. */
+    @Nullable
+    public Plot plotAt(BlockPos pos) {
+        return plots.values().stream().filter(p -> p.contains(pos)).findFirst().orElse(null);
+    }
+
+    boolean heldPlotIn(long chunk) {
+        return Arrays.stream(held).anyMatch(p -> p.held() && p.chunks().contains(chunk));
+    }
+
+    /** Après une perte de chunks : plus rien ne vise l'extérieur. */
+    void dropOutside() {
+        locks.keySet().removeIf(l -> !contains(chunkOf(BlockPos.of(l))));
+        anchored.removeIf(c -> !contains(c));
+        veiled.removeIf(c -> !contains(c));
+        if (arrival != null && !contains(chunkOf(arrival))) {
+            arrival = null;
+        }
+        plots.values().removeIf(p -> !p.held() && !p.chunks().stream().allMatch(this::contains));
+    }
+
+    private static long chunkOf(BlockPos pos) {
+        return ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
     // ---------------------------------------------------------------- sauvegarde
 
     CompoundTag save() {
@@ -197,6 +328,34 @@ public final class Domain {
             k.add(e);
         });
         t.put("locks", k);
+        t.putLong("paidUntil", paidUntil);
+        t.putString("stage", stage.name());
+        t.putLong("lastShrink", lastShrink);
+        t.putLong("lastSeen", lastSeen);
+        t.putInt("idleWarned", idleWarned);
+        t.putBoolean("closing", closing);
+        t.putLong("evictAt", evictAt);
+        CompoundTag up = new CompoundTag();
+        upgrades.forEach((u, n) -> up.putInt(u.id(), n));
+        t.put("upgrades", up);
+        t.putLongArray("anchored", anchored.stream().mapToLong(Long::longValue).toArray());
+        t.putLongArray("veiled", veiled.stream().mapToLong(Long::longValue).toArray());
+        t.putString("welcome", welcome);
+        t.remove("arrival");
+        if (arrival != null) {
+            t.putLong("arrival", arrival.asLong());
+        }
+        ListTag v = new ListTag();
+        visits.forEach(x -> {
+            CompoundTag e = new CompoundTag();
+            e.putString("name", x.name());
+            e.putLong("at", x.at());
+            v.add(e);
+        });
+        t.put("visits", v);
+        ListTag pl = new ListTag();
+        plots.values().forEach(x -> pl.add(x.save()));
+        t.put("plots", pl);
         return t;
     }
 
@@ -243,6 +402,39 @@ public final class Domain {
             d.locks.put(e.getLong("pos"), new Lock(e.hasUUID("player") ? e.getUUID("player") : null, e.getString("name"),
                     e.contains("rank") ? e.getString("rank") : null));
         }
+        d.paidUntil = t.getLong("paidUntil");
+        for (UpkeepRules.Stage x : UpkeepRules.Stage.values()) {
+            if (x.name().equals(t.getString("stage"))) {
+                d.stage = x;
+            }
+        }
+        d.lastShrink = t.getLong("lastShrink");
+        d.lastSeen = t.getLong("lastSeen");
+        d.idleWarned = t.getInt("idleWarned");
+        d.closing = t.getBoolean("closing");
+        d.evictAt = t.getLong("evictAt");
+        for (Upgrade u : Upgrade.values()) {
+            int n = Math.min(u.max(), t.getCompound("upgrades").getInt(u.id()));
+            if (n > 0) {
+                d.upgrades.put(u, n);
+            }
+        }
+        Arrays.stream(t.getLongArray("anchored")).filter(d::contains).forEach(d.anchored::add);
+        Arrays.stream(t.getLongArray("veiled")).filter(d::contains).forEach(d.veiled::add);
+        d.welcome = t.getString("welcome");
+        d.arrival = t.contains("arrival") ? BlockPos.of(t.getLong("arrival")) : null;
+        for (Tag raw : t.getList("visits", Tag.TAG_COMPOUND)) {
+            CompoundTag e = (CompoundTag) raw;
+            d.visits.addLast(new Visit(e.getString("name"), e.getLong("at")));
+        }
+        for (Tag raw : t.getList("plots", Tag.TAG_COMPOUND)) {
+            Plot p = Plot.load((CompoundTag) raw);
+            if (p == null) {
+                return null; // une Parcelle louée ne se perd pas en silence
+            }
+            d.plots.put(p.id(), p);
+        }
+        d.publish();
         return d;
     }
 }

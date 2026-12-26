@@ -4,6 +4,14 @@
   var NS = 'http' + '://www.w3.org/2000/svg';
   var s = null, view = 'land', sure = null, draft = {};
   var picked = {}, mode = null, hover = null, shot = '', drag = null;
+  var open = null, plot = null, weeks = 1;
+  var ICONS = {
+    watch: 'M12 5C6 5 2.500 10 1.500 12 2.500 14 6 19 12 19s9.500-5 10.500-7C21.500 10 18 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-2.200a1.800 1.800 0 1 0 0-3.600 1.800 1.800 0 0 0 0 3.600Z',
+    anchor: 'M12 2a3 3 0 0 0-1.300 5.700V9H7v2.300h3.700v8C7.800 18.800 5.700 17 5.300 14.700L7 15l-3-4-3 4h1.800C3.300 19.300 7.300 22 12 22s8.700-2.700 9.200-7H23l-3-4-3 4 1.700-.3c-.4 2.300-2.500 4.100-5.400 4.600v-8H17V9h-3.700V7.700A3 3 0 0 0 12 2Zm0 1.900a1.100 1.100 0 1 1 0 2.200 1.100 1.100 0 0 1 0-2.200Z',
+    veil: 'M20.500 14.500A9 9 0 0 1 9.500 3.500 9 9 0 1 0 20.500 14.500ZM17 3l.9 2.100L20 6l-2.100.9L17 9l-.9-2.100L14 6l2.100-.9Z',
+    threshold: 'M5 21V8a7 7 0 0 1 14 0v13h-3V8a4 4 0 0 0-8 0v13Zm5 0v-9h4v9Z',
+    outpost: 'M5 2v20h2.200v-8H20l-3.500-4.500L20 5H7.200V2Z'
+  };
   var ACTIONS = ['build', 'interact', 'container', 'entity', 'item'], LEVELS = ['nobody', 'members', 'allies', 'everyone'];
   var FACES = {
     nobody: 'M12 3a4 4 0 0 0-4 4v3H6v10h12V10h-2V7a4 4 0 0 0-4-4Zm-2 7V7a2 2 0 0 1 4 0v3Z',
@@ -41,6 +49,20 @@
     return svg;
   }
 
+  function pips(n, max) {
+    var e = Kit.el('span', { 'class': 'pips' });
+    for (var i = 0; i < max; i++) { e.appendChild(Kit.el('i', { 'class': i < n ? 'on' : '' })); }
+    return e;
+  }
+  /* Ce que fait un clic sur sa propre terre : choisir des chunks à garder chargés, à voiler, ou une Parcelle. */
+  function tool() {
+    var d = s.domain;
+    if (!d.manage) { return null; }
+    if (view === 'plots') { return open === 'draw' ? 'plot' : null; }
+    return view !== 'beacon' ? null : open === 'veil' && level('veil') ? 'veil' : open === 'anchor' && d.loadable ? 'anchor' : null;
+  }
+  function level(id) { return s.domain.upgrades.filter(function (u) { return u.id === id; })[0].level; }
+
   // ---------------------------------------------------------------- carte
   function table(list, step) { var m = {}; for (var i = 0; i < (list || []).length; i += step) { m[key(list[i], list[i + 1])] = step > 2 ? list[i + 2] : true; } return m; }
   var own = {}, taken = {}, blocked = {}, bought = {};
@@ -54,12 +76,32 @@
   }
   function count() { return Object.keys(picked).length; }
   function flat() { var l = []; Object.keys(picked).forEach(function (k) { var p = k.split(','); l.push(+p[0], +p[1]); }); return l; }
+  function marks(list, color, path) {
+    var g = $('map').getContext('2d'), m = s.map, w = $('map').width / (2 * m.r + 1);
+    for (var i = 0; i < list.length; i += 2) {
+      var x = (list[i] - m.x + m.r) * w, z = (list[i + 1] - m.z + m.r) * w;
+      if (x < 0 || z < 0 || x >= $('map').width || z >= $('map').height) { continue; }
+      g.fillStyle = 'rgba(8,10,16,.55)'; g.fillRect(x + 2, z + 2, w - 4, w - 4);
+      g.save(); g.translate(x + 3, z + 3); g.scale((w - 6) / 24, (w - 6) / 24); g.fillStyle = color; g.fill(new Path2D(path)); g.restore();
+    }
+  }
+  function plots() {
+    var g = $('map').getContext('2d'), m = s.map, w = $('map').width / (2 * m.r + 1);
+    (s.domain.plots || []).forEach(function (p) {
+      var x = (p.x / 16 - m.x + m.r) * w, z = (p.z / 16 - m.z + m.r) * w, sx = Math.max(4, p.sx / 16 * w), sz = Math.max(4, p.sz / 16 * w);
+      g.fillStyle = PHASES[p.open ? 'open' : p.phase]; g.globalAlpha = view === 'plots' ? .55 : .25; g.fillRect(x, z, sx, sz);
+      g.globalAlpha = 1; g.lineWidth = plot === p.id && view === 'plots' ? 3 : 1.5; g.strokeStyle = plot === p.id && view === 'plots' ? '#ffffff' : PHASES[p.open ? 'open' : p.phase];
+      g.strokeRect(x, z, sx, sz);
+    });
+  }
+  var PHASES = { open: '#f4d06f', free: '#9aa7bd', leased: '#4fa8ff', grace: '#e0604a', sold: '#9b7ede' };
   function near(x, z) {
     return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(function (d) { var k = key(x + d[0], z + d[1]); return own[k] || mode !== 'release' && picked[k]; });
   }
   function can(x, z) {
     var k = key(x, z);
     if (!s.domain.manage) { return null; }
+    if (tool()) { return own[k] ? tool() : null; }
     if (own[k]) { return bought[k] !== undefined && mode !== 'buy' ? 'release' : null; }
     return !taken[k] && !blocked[k] && mode !== 'release' && near(x, z) ? 'buy' : null;
   }
@@ -89,6 +131,11 @@
         });
       }
     });
+    if (s.domain.manage) {
+      plots();
+      if (view === 'beacon' && open === 'anchor') { marks(s.domain.anchored, '#8fd1ff', ICONS.anchor); }
+      if (view === 'beacon' && open === 'veil') { marks(s.domain.veiled, '#c9b6ff', ICONS.veil); }
+    }
     Object.keys(picked).forEach(function (k) {
       var p = k.split(','), a = at(+p[0], +p[1]);
       g.fillStyle = mode === 'release' ? 'rgba(224,96,74,.55)' : 'rgba(244,208,111,.55)'; g.fillRect(a[0] + 1, a[1] + 1, w - 2, w - 2);
@@ -129,6 +176,14 @@
     }
     if (!count()) { mode = null; }
   }
+  /* Une Parcelle est un rectangle : tout ce qui est entre les deux coins vient avec. */
+  function rect(a, b) {
+    picked = {};
+    for (var x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) {
+      for (var z = Math.min(a[1], b[1]); z <= Math.max(a[1], b[1]); z++) { if (!own[key(x, z)]) { picked = {}; return; } picked[key(x, z)] = true; }
+    }
+    mode = 'plot';
+  }
   function toggle(x, z, adding) {
     var k = key(x, z), kind;
     if (picked[k]) { if (!adding) { delete picked[k]; prune(); } return; }
@@ -139,8 +194,20 @@
   map.addEventListener('mousedown', function (e) {
     if (!s || !s.map) { return; }
     if (e.button === 2) { drag = { pan: true, x: e.clientX, y: e.clientY }; map.className = 'pan'; return; }
-    var c = cell(e), had = picked[key(c[0], c[1])];
-    view = 'land'; $('msg').textContent = '';
+    var c = cell(e), had = picked[key(c[0], c[1])], t = tool();
+    $('msg').textContent = '';
+    if (t) {
+      picked = {}; mode = t;
+      drag = { last: key(c[0], c[1]), from: c };
+      if (own[key(c[0], c[1])]) { picked[key(c[0], c[1])] = true; }
+      render();
+      return;
+    }
+    if (view === 'plots') {
+      var on = s.domain.plots.filter(function (p) { return c[0] >= p.x >> 4 && c[0] <= p.x + p.sx - 1 >> 4 && c[1] >= p.z >> 4 && c[1] <= p.z + p.sz - 1 >> 4; });
+      if (on.length) { plot = on[(on.map(function (p) { return p.id; }).indexOf(plot) + 1) % on.length].id; render(); return; }
+    }
+    view = 'land';
     toggle(c[0], c[1], false);
     drag = had ? null : { last: key(c[0], c[1]) };
     render();
@@ -150,7 +217,11 @@
     var c = cell(e), k = key(c[0], c[1]);
     if (hover && key(hover[0], hover[1]) === k) { return; }
     hover = c;
-    if (drag && drag.last !== k) { drag.last = k; toggle(c[0], c[1], true); render(); } else { draw(); }
+    if (drag && drag.last !== k) {
+      drag.last = k;
+      if (mode === 'plot') { rect(drag.from, c); } else if (drag.from) { if (own[k]) { picked[k] = true; } } else { toggle(c[0], c[1], true); }
+      render();
+    } else { draw(); }
     var a = taken[k];
     map.title = a ? a.title : blocked[k] ? tr('blocked') : '';
   });
@@ -160,6 +231,9 @@
       var r = map.getBoundingClientRect(), n = 2 * s.map.r + 1;
       var dx = Math.round((drag.x - e.clientX) / r.width * n), dz = Math.round((drag.y - e.clientY) / r.height * n);
       if (dx || dz) { Kit.send('pan', { x: s.map.x + dx, z: s.map.z + dz }); }
+    } else if (drag && drag.from && count() && mode !== 'plot') {
+      Kit.send('mark', { id: mode, chunks: flat() });
+      picked = {}; mode = null;
     }
     drag = null; map.className = '';
   });
@@ -180,6 +254,14 @@
     }
     v.appendChild(g);
     v.appendChild(pair(tr(d.crew ? 'vault' : 'balance'), money(d.balance)));
+    if (d.upkeep.on && d.upkeep.weekly + (mode === 'buy' ? n : 0) > 0) {
+      var more = mode === 'buy' ? n : mode === 'release' ? -n : 0;
+      v.appendChild(pair(tr('upkeep'), tr('per_week', money(d.upkeep.weekly + more * d.upkeep.each))));
+      if (d.upkeep.weekly) {
+        var late = d.upkeep.stage !== 'paid';
+        v.appendChild(pair(tr('paid'), late ? tr('stage.' + d.upkeep.stage) : tr('days_left', d.upkeep.paidIn), late ? 'bad' : ''));
+      }
+    }
     if (d.endsIn !== undefined) { v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('ending', d.endsIn) })); }
     if (n && mode === 'buy') {
       var total = d.prices[n - 1], poor = total > d.balance;
@@ -192,6 +274,15 @@
     } else {
       v.appendChild(pair(tr('next'), money(d.prices[0])));
       v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('hint') }));
+      if (d.upkeep.weekly && d.upkeep.payable) {
+        weeks = Math.max(1, Math.min(weeks, d.upkeep.payable));
+        var sum = weeks * d.upkeep.weekly;
+        v.appendChild(title('ahead'));
+        v.appendChild(line(btn('−', 'step', function () { weeks--; render(); }, weeks <= 1),
+          Kit.el('b', { 'class': 'num', text: tr('weeks', weeks) }),
+          btn('+', 'step', function () { weeks++; render(); }, weeks >= d.upkeep.payable),
+          btn(tr('pay', money(sum)), 'seve', function () { Kit.send('pay', { weeks: weeks, total: sum }); }, sum > d.balance)));
+      }
     }
     var l = Kit.el('div', { 'class': 'legend' });
     s.map.areas.forEach(function (a) { var i = Kit.el('i', {}); i.style.background = a.color; l.appendChild(Kit.el('span', {}, i, a.title)); });
@@ -234,6 +325,97 @@
     }
   }
 
+  // ---------------------------------------------------------------- améliorations de la Balise
+  function beacon(v) {
+    var d = s.domain;
+    if (d.suspended) { v.appendChild(Kit.el('div', { 'class': 'hint bad', text: tr('suspended') })); }
+    d.upgrades.forEach(function (u) {
+      var on = open === u.id;
+      var head = Kit.el('div', { 'class': 'up' + (on ? ' on' : '') + (u.level ? ' has' : '') }, glyph(ICONS[u.id]),
+        Kit.el('div', { 'class': 'who' }, Kit.el('b', { text: tr('up.' + u.id) }), Kit.el('span', { text: tr('up.' + u.id + '.does') })), pips(u.level, u.max));
+      head.addEventListener('click', function () { open = on ? null : u.id; picked = {}; mode = null; render(); });
+      v.appendChild(head);
+      if (!on) { return; }
+      var box = Kit.el('div', { 'class': 'panel' });
+      if (u.id === 'anchor' && d.loadable) { box.appendChild(pair(tr('kept'), d.anchored.length / 2 + ' / ' + d.loadable)); }
+      if (tool()) { box.appendChild(Kit.el('div', { 'class': 'hint', text: tr('mark') })); }
+      if (u.id === 'threshold' && u.level) {
+        if (draft.welcome === undefined) { draft.welcome = d.welcome; }
+        box.appendChild(line(field('welcome', tr('welcome'), 120), btn(tr('save'), '', function () { Kit.send('welcome', { text: draft.welcome || '' }); })));
+        box.appendChild(line(btn(tr(d.arrival ? 'arrival_move' : 'arrival_set'), '', function () { Kit.send('arrival'); }), d.arrival ? Kit.el('span', { 'class': 'sub', text: d.arrival }) : null));
+      }
+      if (u.id === 'watch' && u.level > 1) {
+        if (!d.visits.length) { box.appendChild(Kit.el('div', { 'class': 'hint', text: tr('no_visit') })); }
+        d.visits.forEach(function (x) {
+          box.appendChild(pair(x.name, x.ago < 60 ? tr('min_ago', x.ago) : x.ago < 1440 ? tr('hours_ago', Math.floor(x.ago / 60)) : tr('days_ago', Math.floor(x.ago / 1440))));
+        });
+      }
+      if (u.parts) {
+        var lack = u.cents > d.balance;
+        var parts = Kit.el('div', { 'class': 'parts' });
+        u.parts.forEach(function (p) {
+          if (p.have < p.count) { lack = true; }
+          parts.appendChild(Kit.el('div', { 'class': p.have < p.count ? 'bad' : '', title: p.item.name }, Kit.icon(p.item), Kit.el('span', { text: p.have + ' / ' + p.count })));
+        });
+        box.appendChild(parts);
+        box.appendChild(btn(tr(u.level ? 'up.better' : 'up.buy', money(u.cents)), 'seve go', function () { Kit.send('upgrade', { id: u.id }); }, lack || d.suspended));
+      }
+      v.appendChild(box);
+    });
+  }
+
+  // ---------------------------------------------------------------- Parcelles
+  function parcels(v) {
+    var d = s.domain, list = d.plots;
+    if (open === 'draw') {
+      v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('plot.drag') }));
+      v.appendChild(line(field('plotname', tr('plot.name'), 24), btn(tr('plot.create'), 'seve', function () {
+        Kit.send('plot_map', { chunks: flat(), name: draft.plotname || '' }); draft.plotname = ''; open = null;
+      }, mode !== 'plot' || !count())));
+      v.appendChild(line(btn(tr('back'), '', function () { open = null; picked = {}; mode = null; render(); })));
+      return;
+    }
+    if (!list.length) { v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('plot.none') })); }
+    list.forEach(function (p) {
+      var on = plot === p.id, state = p.open ? 'open' : p.phase, dot = Kit.el('i', { 'class': 'key' });
+      dot.style.background = PHASES[state];
+      var r = Kit.el('div', { 'class': 'row pick' + (on ? ' on' : '') }, dot, Kit.el('div', { 'class': 'who', text: p.name }),
+        Kit.el('span', { 'class': 'sub', text: p.holder || (p.open ? money(p.price) : tr('plot.' + p.phase)) }));
+      r.addEventListener('click', function () { plot = on ? null : p.id; draft = {}; sure = null; render(); });
+      v.appendChild(r);
+      if (on) { v.appendChild(parcel(p)); }
+    });
+    v.appendChild(title('plot.new'));
+    v.appendChild(line(btn(tr('plot.on_map'), '', function () { open = 'draw'; picked = {}; mode = null; render(); }),
+      btn(tr('plot.in_world'), '', function () { Kit.send('plot_draw'); })));
+  }
+  function parcel(p) {
+    var box = Kit.el('div', { 'class': 'panel' });
+    box.appendChild(pair(tr('plot.size'), p.sx + ' × ' + p.sz + ' × ' + p.sy));
+    if (p.phase === 'leased') {
+      box.appendChild(pair(tr('plot.rent'), tr('per_week', money(p.rent)), p.late ? 'bad' : ''));
+      box.appendChild(pair(tr('plot.lease_end'), tr('days_left', p.endIn)));
+      box.appendChild(line(btn(tr(p.renewable ? 'plot.no_renew' : 'plot.renew'), '', function () { Kit.send('plot_renew', { id: p.id, on: !p.renewable }); })));
+      return box;
+    }
+    if (p.phase === 'grace') { box.appendChild(pair(tr('plot.grace'), tr('days_left', p.graceIn), 'bad')); return box; }
+    if (p.phase === 'sold') { box.appendChild(pair(tr('plot.sold'), p.holder)); return box; }
+    if (p.open) {
+      box.appendChild(pair(tr(p.offer === 'rent' ? 'plot.rent' : 'plot.price'), p.offer === 'rent' ? tr('per_week', money(p.price)) : money(p.price)));
+      if (p.offer === 'rent') {
+        box.appendChild(pair(tr('plot.length'), tr('weeks', p.weeks)));
+        if (p.deposit) { box.appendChild(pair(tr('plot.deposit'), money(p.deposit))); }
+      }
+      box.appendChild(line(btn(tr('plot.withdraw'), '', function () { Kit.send('plot_offer', { id: p.id, offer: 'none' }); })));
+      return box;
+    }
+    box.appendChild(line(field('price', tr('plot.price_field'), 16), field('weeks', tr('plot.weeks_field'), 2, 'short'), field('deposit', tr('plot.deposit'), 16)));
+    function offer(kind) { return function () { Kit.send('plot_offer', { id: p.id, offer: kind, price: draft.price || '', weeks: parseInt(draft.weeks, 10) || 4, deposit: draft.deposit || '' }); }; }
+    box.appendChild(line(btn(tr('plot.to_rent'), 'seve', offer('rent')), btn(tr('plot.to_sell'), 'seve', offer('sale')),
+      risky('del' + p.id, tr('remove'), function () { Kit.send('plot_delete', { id: p.id }); })));
+    return box;
+  }
+
   // ---------------------------------------------------------------- réglages
   function more(v) {
     var d = s.domain;
@@ -243,13 +425,13 @@
     v.appendChild(line(btn(tr('borders'), '', function () { Kit.send('borders'); })));
     if (d.bring) { v.appendChild(line(risky('bring', tr('bring'), function () { Kit.send('bring'); }))); }
     if (s.map.bought && s.map.bought.length) {
-      var back = 0; Object.keys(bought).forEach(function (k) { back += bought[k]; });
+      var back = d.upkeep.prepaid; Object.keys(bought).forEach(function (k) { back += bought[k]; });
       v.appendChild(line(risky('all', tr('release_all', money(back)), function () { Kit.send('release_all'); })));
     }
   }
 
   // ---------------------------------------------------------------- page
-  var VIEWS = { land: land, access: access, more: more };
+  var VIEWS = { land: land, access: access, beacon: beacon, plots: parcels, more: more };
 
   function start(v) {
     var box = Kit.el('div', { 'class': 'start' });
@@ -285,7 +467,7 @@
     if (d.manage) {
       Object.keys(VIEWS).forEach(function (id) {
         var e = Kit.el('div', { 'class': 'v' + (id === view ? ' on' : ''), text: tr('view.' + id) });
-        e.addEventListener('click', function () { view = id; sure = null; v.scrollTop = 0; $('msg').textContent = ''; render(); });
+        e.addEventListener('click', function () { view = id; sure = null; open = null; if (mode !== 'buy' && mode !== 'release') { picked = {}; mode = null; } v.scrollTop = 0; $('msg').textContent = ''; render(); });
         nav.appendChild(e);
       });
     }
@@ -302,7 +484,12 @@
     if (!state || !state.homes) { return; }
     var was = s && s.domain ? s.domain.id : null, now = state.domain ? state.domain.id : null;
     s = state;
-    if (was !== now) { picked = {}; mode = null; sure = null; view = 'land'; draft = {}; }
+    if (was !== now) { picked = {}; mode = null; sure = null; view = 'land'; draft = {}; open = plot = null; }
+    if (state.view && state.domain && state.domain.manage) {
+      view = state.view; open = null;
+      if (view === 'plots' && state.message && state.message.ok && state.domain.plots.length) { plot = state.domain.plots[state.domain.plots.length - 1].id; }
+      delete state.view;
+    }
     if (state.message) {
       $('msg').textContent = state.message.text;
       $('msg').className = state.message.ok ? '' : 'bad';
@@ -310,7 +497,7 @@
     }
     if (state.map) {
       index();
-      Object.keys(picked).forEach(function (k) { if (mode === 'buy' ? taken[k] || blocked[k] : bought[k] === undefined) { delete picked[k]; } });
+      Object.keys(picked).forEach(function (k) { if (mode !== 'buy' && mode !== 'release' ? !own[k] : mode === 'buy' ? taken[k] || blocked[k] : bought[k] === undefined) { delete picked[k]; } });
       prune();
       var m = state.map, url = m.here ? 'mod://skyzer_beyond/terrain/' + (m.x - m.r) + '_' + (m.z - m.r) + '_' + (2 * m.r + 1) + '.png' : '';
       if (url !== shot) { shot = url; if (url) { $('ground').src = url + '?v=' + Date.now(); } $('ground').hidden = !url; }

@@ -5,6 +5,7 @@ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
+import fr.eriniumgroup.skyzer.domain.Plot;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +33,7 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
 
     /** Domaine d'où sort une entité sans auteur (TNT, obus, wagon) ; posé à son apparition. */
     private static final String ORIGIN = "skyzer_beyond:origin";
+    private static final String TENANT = "skyzer_beyond:origin_tenant";
 
     public static Actor unknown(String source) {
         return new Actor(null, null, null, source);
@@ -39,8 +41,7 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
 
     /** Machine posée ici : elle agit au nom du lieu. */
     public static Actor machine(Level level, BlockPos at, String source) {
-        Domain d = DomainIndex.at(level.dimension(), at);
-        return new Actor(null, null, d == null ? null : d.owner(), source);
+        return new Actor(null, null, DomainIndex.ownerAt(level.dimension(), at), source);
     }
 
     public static Actor of(@Nullable Entity e) {
@@ -90,6 +91,10 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
         if (!data.hasUUID(ORIGIN)) {
             return null;
         }
+        // sortie d'une Parcelle, elle reste à son occupant ; sinon au Domaine, même s'il a changé de mains
+        if (data.hasUUID(TENANT)) {
+            return DomainOwner.player(data.getUUID(TENANT));
+        }
         Domain d = DomainIndex.byId(data.getUUID(ORIGIN));
         return d == null ? null : d.owner();
     }
@@ -102,6 +107,10 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
         Domain d = DomainIndex.at(e.level().dimension(), e.blockPosition());
         if (d != null) {
             e.getPersistentData().putUUID(ORIGIN, d.id());
+            Plot plot = d.tenancy(e.blockPosition());
+            if (plot != null && plot.holder() != null) {
+                e.getPersistentData().putUUID(TENANT, plot.holder());
+            }
         }
     }
 

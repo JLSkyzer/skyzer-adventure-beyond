@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.exchange.directory;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import fr.eriniumgroup.skyzer.domain.web.PlotJson;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.economy.Money;
@@ -104,6 +105,7 @@ public final class DirectoryWebActions {
             rows.add(row(p, r));
         }
         o.add("rows", rows);
+        o.add("plots", PlotJson.announcements(p));
         return o;
     }
 

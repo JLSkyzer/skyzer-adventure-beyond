@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var last = null, dim = '', sort = 'price_asc';
+  var last = null, dim = '', sort = 'price_asc', land = false;
   var SORTS = ['price_asc', 'price_desc', 'distance', 'recent'];
 
   function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
@@ -35,11 +35,31 @@
         Kit.el('div', { text: seen })));
   }
 
+  function plot(p) {
+    var rent = p.offer === 'rent', price = Kit.money(p.total - p.deposit, Kit.init && Kit.init.lang);
+    return Kit.el('div', { 'class': 'row' }, Kit.el('div', { 'class': 'land' + (rent ? ' rent' : '') }),
+      Kit.el('div', { 'class': 'info' },
+        Kit.el('div', { 'class': 'n', text: Kit.t(rent ? 'exchange.etals.plot_rent' : 'exchange.etals.plot_sale') + ' ' + p.name }),
+        Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: price }), Kit.el('span', { text: ' — ' + p.sx + ' × ' + p.sz + ' × ' + p.sy }))),
+      Kit.el('div', { 'class': 'where' }, Kit.el('div', { text: p.land }), Kit.el('div', { text: p.x + ' ' + p.y + ' ' + p.z + ' · ' + dimName(p.dim) })));
+  }
+
   Kit.onState(function (s) {
     if (!s || !s.rows) { return; }
     last = s;
     renderBookTabs($('tabs'), s);
     var rows = $('rows'); clear(rows);
+    var plots = s.plots || [];
+    land = land && plots.length > 0;
+    $('plots').hidden = !plots.length;
+    $('plots').className = 'kit-btn' + (land ? ' seve' : '');
+    $('plots').textContent = Kit.t('exchange.etals.plots', String(plots.length));
+    if (land) {
+      plots.forEach(function (p) { rows.appendChild(plot(p)); });
+      $('pageInfo').textContent = '1 / 1 (' + plots.length + ')';
+      labels();
+      return;
+    }
     if (!s.rows.length) { rows.appendChild(Kit.el('div', { 'class': 'empty', text: Kit.t('exchange.etals.empty') })); }
     s.rows.forEach(function (r) { rows.appendChild(row(r)); });
     $('pageInfo').textContent = (s.page + 1) + ' / ' + s.pages + ' (' + s.total + ')';
@@ -49,7 +69,8 @@
   $('prev').textContent = '‹'; $('next').textContent = '›';
   $('prev').addEventListener('click', function () { if (last) { search(last.page - 1); } });
   $('next').addEventListener('click', function () { if (last) { search(last.page + 1); } });
-  $('search').addEventListener('click', function () { search(0); });
+  $('search').addEventListener('click', function () { land = false; search(0); });
+  $('plots').addEventListener('click', function () { land = !land; search(0); });
   $('dim').addEventListener('click', function () {
     var list = [''].concat(last ? last.dims : []);
     dim = list[(list.indexOf(dim) + 1) % list.length];

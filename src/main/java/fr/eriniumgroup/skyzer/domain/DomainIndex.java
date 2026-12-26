@@ -22,25 +22,32 @@ public final class DomainIndex {
     /** Données illisibles sans copie saine : rien ne se construit plus, sauf par le staff (E9.2). */
     private static volatile boolean locked;
     private static volatile int revision;
+    /** Une Parcelle prise quelque part : deux blocs voisins peuvent alors avoir deux maîtres. */
+    private static volatile boolean tenants;
 
     private DomainIndex() {}
 
     static void rebuild(Iterable<Domain> domains, boolean lock) {
         Map<ResourceKey<Level>, Long2ObjectMap<Domain>> m = new HashMap<>();
         Map<UUID, Domain> ids = new HashMap<>();
+        boolean held = false;
         for (Domain d : domains) {
+            d.publish();
+            held |= d.hasTenants();
             Long2ObjectMap<Domain> dim = m.computeIfAbsent(d.dim(), k -> new Long2ObjectOpenHashMap<>());
             d.chunks().forEach(c -> dim.put((long) c, d));
             ids.put(d.id(), d);
         }
         current = new Snapshot(m, ids);
         locked = lock;
+        tenants = held;
         revision++;
     }
 
     static void clear() {
         current = EMPTY;
         locked = false;
+        tenants = false;
     }
 
     /** Change à chaque modification d'un Domaine : qui n'a pas bougé n'a rien à recalculer. */
@@ -66,6 +73,18 @@ public final class DomainIndex {
     @Nullable
     public static Domain at(ResourceKey<Level> dim, BlockPos pos) {
         return at(dim, pos.getX() >> 4, pos.getZ() >> 4);
+    }
+
+    public static boolean tenants() {
+        return tenants;
+    }
+
+    /** Maître de cet endroit : l'occupant de la Parcelle, sinon le propriétaire du Domaine ; {@code null} : terre libre. */
+    @Nullable
+    public static DomainOwner ownerAt(ResourceKey<Level> dim, BlockPos pos) {
+        Domain d = at(dim, pos);
+        Plot p = d == null || !tenants ? null : d.tenancy(pos);
+        return d == null ? null : p == null || p.holder() == null ? d.owner() : DomainOwner.player(p.holder());
     }
 
     @Nullable

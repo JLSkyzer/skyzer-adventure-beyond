@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
         "mekanism.common.entity.EntityFlame",
         "net.mehvahdjukaar.supplementaries.common.entities.RopeArrowEntity",
         "net.mehvahdjukaar.supplementaries.common.entities.SlingshotProjectileEntity",
-        "org.violetmoon.quark.content.tools.entity.TorchArrow"}, remap = false)
+        "org.violetmoon.quark.content.tools.entity.TorchArrow",
+        "vazkii.botania.common.entity.VineBallEntity"}, remap = false)
 public abstract class ForeignShotBlockMixin {
 
     @Inject(method = {"m_8060_", "onHitBlock"}, at = @At("HEAD"), cancellable = true, remap = false)

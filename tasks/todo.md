@@ -432,9 +432,9 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] Inventaire FTB du pack et cahier `CAHIER_EQUIPAGES_DOMAINES.md`.
 - [x] **Validé par Killian le 2026-12-26** (« je valide le cahier des charges tu peux le faire ») : recommandations d'E13 retenues.
 - [x] Reporté dans le cahier principal, contrats (ARCHITECTURE §3.19 et §3.20), plans M18 à M21.
-- [ ] M18 Équipages.
-- [ ] M19 Domaines : protéger.
-- [ ] M20 Domaines : vivre.
+- [x] M18 Équipages (code et essais ; reste la vue en jeu).
+- [x] M19 Domaines : protéger (code, banc ; reste la vue en jeu).
+- [x] M20 Domaines : vivre (code, essais, balayage ; reste la vue en jeu).
 - [ ] M21 Retrait de FTB (essai sur la copie ; pack réel seulement avec l'accord de Killian).
 - Essais sur le PC fixe, autorisés par Killian le 26/12.
 

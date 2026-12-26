@@ -31,6 +31,10 @@ public final class DomainAccess {
 
     /** @param pos bloc visé, pour les verrous de conteneur ; {@code null} : l'action ne vise pas de bloc */
     public static boolean allows(Domain d, UUID player, DomainAction action, @Nullable BlockPos pos) {
+        Plot plot = pos == null ? null : d.tenancy(pos);
+        if (plot != null) {
+            return plot.allows(player, action);
+        }
         Relation relation = relation(d, player);
         // le rang ne compte que dans un Domaine d'Équipage : chez soi, on ouvre à ses coéquipiers sans distinction
         boolean rank = !d.owner().crew() || CrewIndex.can(player, action == DomainAction.BUILD ? CrewRight.BUILD : CrewRight.OPEN);

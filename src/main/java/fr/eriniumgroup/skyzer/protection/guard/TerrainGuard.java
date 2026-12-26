@@ -7,6 +7,8 @@ import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainAccess;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
+import fr.eriniumgroup.skyzer.domain.DomainOwner;
+import fr.eriniumgroup.skyzer.domain.Plot;
 import fr.eriniumgroup.skyzer.domain.DomainRules;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneRules;
@@ -18,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 
 import javax.annotation.Nullable;
-import java.util.Objects;
 
 /**
  * « Cet auteur peut-il faire cela ici ? » Zone du serveur d'abord, Domaine ensuite ; dans le doute, non. Le client
@@ -53,11 +54,18 @@ public final class TerrainGuard {
         if (actor.player() != null && DomainBypass.active(actor.player())) {
             return true;
         }
-        boolean ok = actor.id() != null ? DomainAccess.allows(d, actor.id(), action, pos) : DomainRules.machineAllowed(actor.home(), d.owner());
+        boolean ok = actor.id() != null ? DomainAccess.allows(d, actor.id(), action, pos) : machineAllowed(d, pos, actor, action);
         if (!ok && actor.player() == null) {
             GuardLog.refused(d, action, pos, actor.source());
         }
         return ok;
+    }
+
+    /** Dans une Parcelle prise, la machine doit être à son occupant ; en restitution, plus rien ne s'y construit. */
+    private static boolean machineAllowed(Domain d, BlockPos pos, Actor actor, DomainAction action) {
+        Plot plot = d.tenancy(pos);
+        return plot == null || plot.holder() == null ? DomainRules.machineAllowed(actor.home(), d.owner())
+                : DomainRules.machineAllowed(actor.home(), DomainOwner.player(plot.holder())) && (plot.graceEnd() == 0 || action != DomainAction.BUILD);
     }
 
     /** Joueur réel avec la permission de construire dans les zones du serveur. */
@@ -74,7 +82,7 @@ public final class TerrainGuard {
             return false;
         }
         Domain d = DomainIndex.at(level.dimension(), to);
-        return d == null || d.contains(net.minecraft.world.level.ChunkPos.asLong(from.getX() >> 4, from.getZ() >> 4))
+        return d == null || !d.hasTenants() && d.contains(net.minecraft.world.level.ChunkPos.asLong(from.getX() >> 4, from.getZ() >> 4))
                 || allows(d, to, Actor.machine(level, from, source), action);
     }
 
@@ -85,15 +93,11 @@ public final class TerrainGuard {
 
     /** Un déplacement (piston, liquide, objet) de {@code from} vers {@code to} franchit-il la limite d'un Domaine étranger ? */
     public static boolean crosses(Level level, BlockPos from, BlockPos to) {
-        if (level.isClientSide || from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
+        if (level.isClientSide || !DomainIndex.tenants() && from.getX() >> 4 == to.getX() >> 4 && from.getZ() >> 4 == to.getZ() >> 4) {
             return false;
         }
-        Domain target = DomainIndex.at(level.dimension(), to);
-        if (target == null) {
-            return false;
-        }
-        Domain origin = DomainIndex.at(level.dimension(), from);
-        return origin == null || !Objects.equals(origin.owner(), target.owner());
+        DomainOwner target = DomainIndex.ownerAt(level.dimension(), to);
+        return target != null && !target.equals(DomainIndex.ownerAt(level.dimension(), from));
     }
 
     /** Vérifie, et prévient le joueur en cas de refus. */
@@ -115,6 +119,10 @@ public final class TerrainGuard {
         Domain d = DomainIndex.at(level.dimension(), pos);
         if (d == null) {
             p.displayClientMessage(DomainIndex.locked() ? Texts.tr("domain.denied.data_lost") : Texts.tr("zone.denied.build"), true);
+        } else if (d.tenancy(pos) != null) {
+            Plot plot = d.tenancy(pos);
+            boolean own = p.getUUID().equals(plot.holder());
+            p.displayClientMessage(Texts.tr(own ? "domain.denied.plot_grace" : "domain.denied.plot", plot.holderName()), true);
         } else if (d.lockAt(pos) != null && DomainAccess.allows(d, p.getUUID(), action, null)) {
             p.displayClientMessage(Texts.tr("domain.denied.locked"), true);
         } else {

@@ -16,6 +16,7 @@ import fr.eriniumgroup.skyzer.crew.CrewRank;
 import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.domain.net.DomainNetwork;
 import fr.eriniumgroup.skyzer.domain.web.DomainScreen;
+import fr.eriniumgroup.skyzer.domain.web.PlotScreen;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
 import fr.eriniumgroup.skyzer.protection.guard.DomainBypass;
 import net.minecraft.commands.CommandSourceStack;
@@ -49,6 +50,9 @@ public final class DomainCommands {
     private static final SuggestionProvider<CommandSourceStack> BACKUPS = (c, b) ->
             SharedSuggestionProvider.suggest(DomainService.get(c.getSource().getServer()).backups().keySet().stream().map(UUID::toString), b);
 
+    private static final SuggestionProvider<CommandSourceStack> VISITS = (c, b) -> c.getSource().getEntity() instanceof ServerPlayer p
+            ? SharedSuggestionProvider.suggest(DomainUpgrades.visitable(DomainService.get(p.server), p).stream().map(Domain::ownerName), b) : b.buildFuture();
+
     private DomainCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -66,6 +70,23 @@ public final class DomainCommands {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     return answer(c, DomainExit.leave(p));
                 }))
+                .then(Commands.literal("info").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Domain here = DomainIndex.at(p.level().dimension(), p.blockPosition());
+                    if (here == null) {
+                        return answer(c, DomainResult.fail("none_here"));
+                    }
+                    c.getSource().sendSuccess(() -> Texts.tr("domain.info", DomainService.title(here), here.size()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("parcelle").executes(c -> {
+                    PlotScreen.open(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("visiter").then(Commands.argument("domaine", StringArgumentType.greedyString()).suggests(VISITS).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    return answer(c, DomainUpgrades.visit(DomainService.get(p.server), p, StringArgumentType.getString(c, "domaine")));
+                })))
                 .then(Commands.literal("autoriser").then(Commands.argument("joueur", StringArgumentType.word()).suggests(ONLINE)
                         .executes(c -> grant(c, 0))
                         .then(Commands.argument("jours", IntegerArgumentType.integer(1, 365)).executes(c -> grant(c, IntegerArgumentType.getInteger(c, "jours"))))))

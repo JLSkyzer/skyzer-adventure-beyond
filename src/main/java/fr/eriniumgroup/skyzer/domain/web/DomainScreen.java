@@ -15,12 +15,20 @@ import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainCommands;
 import fr.eriniumgroup.skyzer.domain.DomainConfig;
 import fr.eriniumgroup.skyzer.domain.DomainPlaces;
+import fr.eriniumgroup.skyzer.domain.DomainPlots;
 import fr.eriniumgroup.skyzer.domain.DomainResult;
 import fr.eriniumgroup.skyzer.domain.DomainRules;
 import fr.eriniumgroup.skyzer.domain.DomainService;
+import fr.eriniumgroup.skyzer.domain.DomainUpgrades;
+import fr.eriniumgroup.skyzer.domain.DomainUpkeep;
+import fr.eriniumgroup.skyzer.domain.Plot;
+import fr.eriniumgroup.skyzer.domain.PlotSelection;
 import fr.eriniumgroup.skyzer.domain.Relation;
+import fr.eriniumgroup.skyzer.domain.Upgrade;
+import fr.eriniumgroup.skyzer.domain.UpkeepRules;
 import fr.eriniumgroup.skyzer.domain.net.DomainNetwork;
 import fr.eriniumgroup.skyzer.domain.net.DomainTracker;
+import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
@@ -30,6 +38,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 
 import javax.annotation.Nullable;
@@ -38,9 +47,12 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** Écran {@code domain}. L'état dit ce qu'on peut faire ; {@link DomainService} revérifie tout. */
 public final class DomainScreen {
@@ -99,6 +111,35 @@ public final class DomainScreen {
         });
         on("unlock", (p, d, in) -> DomainService.get(p.server).setLock(p, d, List.of(new BlockPos(num(in, "x"), num(in, "y"), num(in, "z"))), null));
         on("bring", (p, d, in) -> DomainService.get(p.server).bringToCrew(p, d));
+        on("pay", (p, d, in) -> DomainUpkeep.payAhead(DomainService.get(p.server), p, d, num(in, "weeks"), cents(in)));
+        on("upgrade", (p, d, in) -> {
+            Upgrade u = Upgrade.byId(str(in, "id"));
+            return u == null ? DomainResult.fail("bad_selection") : DomainUpgrades.buy(DomainService.get(p.server), p, d, u);
+        });
+        on("mark", (p, d, in) -> {
+            Upgrade u = Upgrade.byId(str(in, "id"));
+            return u == null ? DomainResult.fail("bad_selection") : DomainUpgrades.toggle(DomainService.get(p.server), p, d, u, chunks(in));
+        });
+        on("welcome", (p, d, in) -> DomainUpgrades.welcome(DomainService.get(p.server), p, d,
+                in.get("text") instanceof JsonPrimitive v && v.isString() ? v.getAsString() : ""));
+        on("arrival", (p, d, in) -> DomainUpgrades.arrival(DomainService.get(p.server), p, d));
+        on("plot_map", (p, d, in) -> plotOf(p, d, chunks(in), str(in, "name")));
+        on("plot_offer", (p, d, in) -> withPlot(d, in, plot -> {
+            OptionalLong price = Money.parse(str(in, "price")), deposit = Money.parse(str(in, "deposit"));
+            Plot.Offer offer = PlotScreen.offer(in);
+            return offer != Plot.Offer.NONE && (price.isEmpty() || deposit.isEmpty() && !str(in, "deposit").isEmpty()) ? DomainResult.fail("bad_price")
+                    : DomainPlots.offer(DomainService.get(p.server), p, d, plot, offer, price.orElse(0), Math.max(1, num(in, "weeks")), deposit.orElse(0));
+        }));
+        on("plot_delete", (p, d, in) -> withPlot(d, in, plot -> DomainPlots.delete(DomainService.get(p.server), p, d, plot)));
+        on("plot_renew", (p, d, in) -> withPlot(d, in, plot -> DomainPlots.renewable(DomainService.get(p.server), p, d, plot, bool(in, "on"))));
+        // deux clics dans le monde : l'écran se ferme, et revient une fois le second coin posé
+        WebActionRouter.register(SCREEN, "plot_draw", (p, in) -> {
+            Domain d = viewed(p);
+            if (Guard.realPlayer(p) && d != null && DomainAccess.canManage(d, p.getUUID())) {
+                WebNet.close(p, SCREEN);
+                PlotSelection.begin(p, d);
+            }
+        });
     }
 
     private static void on(String name, Action action) {
@@ -108,6 +149,32 @@ public final class DomainScreen {
                 push(p, action.run(p, d, in));
             }
         });
+    }
+
+    private static DomainResult withPlot(Domain d, JsonObject in, Function<Plot, DomainResult> action) {
+        UUID id = uuid(str(in, "id"));
+        Plot plot = id == null ? null : d.plots().get(id);
+        return plot == null ? DomainResult.fail("bad_selection") : action.apply(plot);
+    }
+
+    /** Des chunks choisis sur la carte : la Parcelle est le rectangle qui les contient, du sol au ciel. */
+    private static DomainResult plotOf(ServerPlayer p, Domain d, Set<Long> chunks, String name) {
+        ServerLevel level = p.server.getLevel(d.dim());
+        if (chunks.isEmpty() || level == null) {
+            return DomainResult.fail("bad_selection");
+        }
+        int x0 = chunks.stream().mapToInt(ChunkPos::getX).min().getAsInt(), x1 = chunks.stream().mapToInt(ChunkPos::getX).max().getAsInt();
+        int z0 = chunks.stream().mapToInt(ChunkPos::getZ).min().getAsInt(), z1 = chunks.stream().mapToInt(ChunkPos::getZ).max().getAsInt();
+        return DomainPlots.create(DomainService.get(p.server), p, d, new BlockPos(x0 << 4, level.getMinBuildHeight(), z0 << 4),
+                new BlockPos((x1 << 4) + 15, level.getMaxBuildHeight() - 1, (z1 << 4) + 15), name);
+    }
+
+    /** Rouvre l'écran sur les Parcelles, après une sélection dans le monde. */
+    public static void openPlots(ServerPlayer p, Domain d, DomainResult r) {
+        VIEWS.put(p.getUUID(), home(d));
+        JsonObject o = state(p, r);
+        o.addProperty("view", "plots");
+        WebNet.open(p, SCREEN, o, null);
     }
 
     private static View home(Domain d) {
@@ -241,7 +308,9 @@ public final class DomainScreen {
         j.addProperty("manage", manage);
         j.addProperty("size", d.size());
         if (d.endsAt() != 0) {
-            j.addProperty("endsIn", Math.max(0, (d.endsAt() - DomainService.now()) / 86_400_000L));
+            j.addProperty("endsIn", PlotJson.days(d.endsAt(), s.clock()));
+        } else if (d.closing()) {
+            j.addProperty("endsIn", PlotJson.days(d.evictAt(), s.clock()));
         }
         if (!manage) {
             return j;
@@ -288,7 +357,74 @@ public final class DomainScreen {
             locks.add(e);
         });
         j.add("locks", locks);
+        j.add("upkeep", upkeep(s, d));
+        j.add("upgrades", upgrades(p, d));
+        j.addProperty("suspended", d.suspended());
+        j.addProperty("loadable", s.loadable(d));
+        j.add("anchored", cells(d.anchored()));
+        j.add("veiled", cells(d.veiled()));
+        j.addProperty("welcome", d.welcome());
+        if (d.arrival() != null) {
+            j.addProperty("arrival", d.arrival().toShortString());
+        }
+        JsonArray visits = new JsonArray();
+        d.visits().forEach(x -> {
+            JsonObject e = new JsonObject();
+            e.addProperty("name", x.name());
+            e.addProperty("ago", Math.max(0, (DomainService.now() - x.at()) / 60_000));
+            visits.add(e);
+        });
+        j.add("visits", visits);
+        JsonArray plots = new JsonArray();
+        d.plots().values().forEach(x -> plots.add(PlotJson.of(p, s, d, x)));
+        j.add("plots", plots);
         return j;
+    }
+
+    private static JsonArray cells(Set<Long> chunks) {
+        JsonArray a = new JsonArray();
+        chunks.forEach(c -> {
+            a.add(ChunkPos.getX(c));
+            a.add(ChunkPos.getZ(c));
+        });
+        return a;
+    }
+
+    private static JsonObject upkeep(DomainService s, Domain d) {
+        JsonObject j = new JsonObject();
+        j.addProperty("on", s.upkeepOn());
+        j.addProperty("each", DomainConfig.upkeepCents());
+        j.addProperty("weekly", s.weekly(d));
+        j.addProperty("stage", d.stage().name().toLowerCase(Locale.ROOT));
+        j.addProperty("paidIn", PlotJson.days(d.paidUntil(), s.clock()));
+        j.addProperty("payable", d.bought().isEmpty() ? 0 : UpkeepRules.payable(s.clock(), d.paidUntil()));
+        j.addProperty("prepaid", s.prepaid(d));
+        return j;
+    }
+
+    private static JsonArray upgrades(ServerPlayer p, Domain d) {
+        JsonArray l = new JsonArray();
+        for (Upgrade u : Upgrade.values()) {
+            JsonObject j = new JsonObject();
+            j.addProperty("id", u.id());
+            j.addProperty("level", d.level(u));
+            j.addProperty("max", u.max());
+            if (d.level(u) < u.max()) {
+                Upgrade.Cost c = u.cost(d.level(u) + 1);
+                j.addProperty("cents", DomainUpgrades.cents(c));
+                JsonArray parts = new JsonArray();
+                DomainUpgrades.parts(c).forEach(x -> {
+                    JsonObject e = new JsonObject();
+                    e.add("item", WebJson.item(new ItemStack(x.item())));
+                    e.addProperty("count", x.count());
+                    e.addProperty("have", p.getInventory().countItem(x.item()));
+                    parts.add(e);
+                });
+                j.add("parts", parts);
+            }
+            l.add(j);
+        }
+        return l;
     }
 
     private static JsonObject map(ServerPlayer p, DomainService s, Domain d, ServerLevel level, View v) {

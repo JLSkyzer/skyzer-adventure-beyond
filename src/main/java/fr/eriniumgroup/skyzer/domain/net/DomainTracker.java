@@ -7,7 +7,10 @@ import fr.eriniumgroup.skyzer.domain.DomainAccess;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
 import fr.eriniumgroup.skyzer.domain.DomainService;
+import fr.eriniumgroup.skyzer.domain.DomainWatch;
+import fr.eriniumgroup.skyzer.domain.Plot;
 import fr.eriniumgroup.skyzer.domain.Relation;
+import fr.eriniumgroup.skyzer.economy.Money;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +37,7 @@ public final class DomainTracker {
 
     private static final Map<UUID, Seen> SENT = new HashMap<>();
     private static final Map<UUID, UUID> INSIDE = new HashMap<>();
+    private static final Map<UUID, UUID> IN_PLOT = new HashMap<>();
 
     private DomainTracker() {}
 
@@ -44,8 +48,16 @@ public final class DomainTracker {
         UUID before = here == null ? INSIDE.remove(p.getUUID()) : INSIDE.put(p.getUUID(), here.id());
         if (here != null && !here.id().equals(before)) {
             p.displayClientMessage(DomainService.title(here).copy().withStyle(s -> s.withColor(color(here))), true);
+            DomainWatch.entered(p, here);
         } else if (here == null && before != null) {
             p.displayClientMessage(Texts.tr("domain.title.wild").withStyle(ChatFormatting.GRAY), true);
+        }
+        Plot plot = here == null ? null : here.plotAt(p.blockPosition());
+        UUID was = plot == null ? IN_PLOT.remove(p.getUUID()) : IN_PLOT.put(p.getUUID(), plot.id());
+        if (plot != null && !plot.id().equals(was)) {
+            p.displayClientMessage(plot.open() ? Texts.tr(plot.offer() == Plot.Offer.RENT ? "domain.plot.to_rent" : "domain.plot.to_buy",
+                    plot.name(), Money.format(plot.price(), Money.locale(p))) : plot.held()
+                    ? Texts.tr("domain.plot.held", plot.name(), plot.holderName()) : Texts.tr("domain.plot.free", plot.name()), true);
         }
     }
 
@@ -91,10 +103,12 @@ public final class DomainTracker {
     public static void forget(UUID player) {
         SENT.remove(player);
         INSIDE.remove(player);
+        IN_PLOT.remove(player);
     }
 
     public static void clear() {
         SENT.clear();
         INSIDE.clear();
+        IN_PLOT.clear();
     }
 }

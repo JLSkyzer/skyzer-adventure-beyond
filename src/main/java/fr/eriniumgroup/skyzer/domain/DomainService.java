@@ -64,6 +64,19 @@ public final class DomainService {
         return CrewService.now();
     }
 
+    /** Horloge de l'entretien, des baux et des sursis : elle s'arrête avec le serveur. */
+    public long clock() {
+        return data.clock;
+    }
+
+    MinecraftServer server() {
+        return server;
+    }
+
+    void dirty() {
+        data.setDirty();
+    }
+
     void rebuildIndex() {
         DomainIndex.rebuild(data.domains.values(), data.locked);
     }
@@ -102,7 +115,32 @@ public final class DomainService {
     }
 
     public int maxDomains(DomainOwner owner) {
-        return Math.max(DomainConfig.maxDomains(owner.crew()), DomainPermissions.best(server, owner, DomainPermissions.MAX_DOMAINS));
+        int outposts = of(owner).stream().mapToInt(d -> d.active(Upgrade.OUTPOST)).max().orElse(0);
+        return Math.max(DomainConfig.maxDomains(owner.crew()), DomainPermissions.best(server, owner, DomainPermissions.MAX_DOMAINS)) + outposts;
+    }
+
+    /** Chunks que ce Domaine peut garder chargés. */
+    public int loadable(Domain d) {
+        return Math.max(Upgrade.anchored(d.active(Upgrade.ANCHOR)), DomainPermissions.best(server, d.owner, DomainPermissions.MAX_LOADED));
+    }
+
+    /** Jamais d'entretien en solo : personne d'autre ne convoite la terre. */
+    public boolean upkeepOn() {
+        return DomainConfig.upkeep() && DomainConfig.upkeepCents() > 0 && !server.isSingleplayer();
+    }
+
+    public long weekly(Domain d) {
+        return upkeepOn() ? UpkeepRules.weekly(d.bought.size(), DomainConfig.upkeepCents()) : 0;
+    }
+
+    /** Avance au-delà d'une semaine, rendue quand la dernière terre achetée s'en va : la première semaine est offerte, jamais rendue. */
+    public long prepaid(Domain d) {
+        return (long) Math.floor(Math.max(0, d.paidUntil - data.clock - UpkeepRules.WEEK) / (double) UpkeepRules.WEEK * weekly(d));
+    }
+
+    public boolean anyOnline(DomainOwner owner) {
+        return server.getPlayerList().getPlayers().stream().anyMatch(p -> owner.crew()
+                ? owner.id().equals(CrewIndex.crewOf(p.getUUID())) : owner.id().equals(p.getUUID()));
     }
 
     public long balance(DomainOwner owner) {
@@ -124,14 +162,14 @@ public final class DomainService {
         return DomainResult.fail(key, args);
     }
 
-    private void changed(Domain d, DomainEvent.Kind kind) {
+    void changed(Domain d, DomainEvent.Kind kind) {
         data.setDirty();
         rebuildIndex();
         MinecraftForge.EVENT_BUS.post(new DomainEvent(d, kind));
     }
 
     @Nullable
-    private DomainResult refusal(ServerPlayer p, Domain d) {
+    DomainResult refusal(ServerPlayer p, Domain d) {
         if (!Guard.realPlayer(p) || data.domains.get(d.id) != d) {
             return fail("gone");
         }
@@ -156,7 +194,7 @@ public final class DomainService {
         managers(d.owner).forEach(id -> mail(id, key, args));
     }
 
-    private boolean pay(DomainOwner owner, long cents, String kind, String who) {
+    boolean pay(DomainOwner owner, long cents, String kind, String who) {
         if (cents <= 0) {
             return true;
         }
@@ -167,7 +205,7 @@ public final class DomainService {
         return EconomyService.get(server).destroy(owner.id(), cents, TxType.DOMAIN, "domain:" + kind).ok();
     }
 
-    private boolean refund(DomainOwner owner, long cents, String kind, String who) {
+    boolean refund(DomainOwner owner, long cents, String kind, String who) {
         if (cents <= 0) {
             return true;
         }
@@ -176,6 +214,25 @@ public final class DomainService {
             return crews.byId(owner.id()).map(c -> crews.earn(c, cents, TxType.DOMAIN, kind, who)).orElse(false);
         }
         return EconomyService.get(server).credit(owner.id(), cents, TxType.DOMAIN, "domain:" + kind).ok();
+    }
+
+    /** D'un joueur au propriétaire d'un Domaine, sans taxe : tout passe, ou rien. */
+    boolean move(UUID from, DomainOwner to, long cents, String kind, String who) {
+        if (cents <= 0) {
+            return true;
+        }
+        EconomyService eco = EconomyService.get(server);
+        if (!to.crew()) {
+            return eco.transfer(from, to.id(), cents, TxType.DOMAIN, "domain:" + kind).ok();
+        }
+        if (!eco.debit(from, cents, TxType.DOMAIN, "domain:" + kind).ok()) {
+            return false;
+        }
+        if (refund(to, cents, kind, who)) {
+            return true;
+        }
+        eco.credit(from, cents, TxType.DOMAIN, "domain:" + kind);
+        return false;
     }
 
     // ---------------------------------------------------------------- créer, retirer
@@ -247,7 +304,7 @@ public final class DomainService {
         if (no != null) {
             return no;
         }
-        return d.bought.isEmpty() ? null : fail("release_first", d.bought.size());
+        return d.hasTenants() ? fail("plots_held") : d.bought.isEmpty() ? null : fail("release_first", d.bought.size());
     }
 
     public DomainResult remove(ServerPlayer p, Domain d) {
@@ -259,7 +316,28 @@ public final class DomainService {
         return DomainResult.ok("removed");
     }
 
+    /**
+     * Le Domaine s'en va sans que son propriétaire l'ait demandé. Une copie est gardée. Si des Parcelles sont prises, leurs
+     * chunks restent encore quatorze jours : leurs occupants sont prévenus.
+     */
+    void dissolve(Domain d, String by) {
+        if (!d.closing) {
+            backup(d, by);
+        }
+        if (d.closing || !d.hasTenants()) {
+            drop(d);
+            return;
+        }
+        d.closing = true;
+        d.endsAt = 0;
+        d.evictAt = data.clock + DomainUpkeep.EVICTION;
+        DomainUpkeep.shrinkToPlots(d);
+        DomainPlots.warnHolders(this, d);
+        changed(d, DomainEvent.Kind.CHANGED);
+    }
+
     private void drop(Domain d) {
+        d.plots.values().stream().filter(Plot::held).toList().forEach(p -> DomainPlots.free(this, d, p));
         data.domains.remove(d.id);
         // un avant-poste devient principal quand il ne reste plus que lui
         List<Domain> left = of(d.owner);
@@ -277,8 +355,11 @@ public final class DomainService {
         if (!DomainConfig.enabled() || data.locked) {
             return fail("disabled");
         }
-        if (d.endsAt != 0) {
+        if (d.endsAt != 0 || d.closing) {
             return fail("ending");
+        }
+        if (d.suspended()) {
+            return fail("upkeep_late");
         }
         if (chunks.isEmpty() || chunks.size() > BATCH_MAX) {
             return fail("bad_selection");
@@ -321,9 +402,12 @@ public final class DomainService {
         if (!pay(d.owner, total, "extend", p.getGameProfile().getName())) {
             return fail(d.owner.crew() ? "vault_poor" : "too_poor");
         }
+        int before = d.bought.size();
         for (long c : chunks) {
             d.bought.put(c, price(d, 1));
         }
+        d.paidUntil = before == 0 ? data.clock + UpkeepRules.WEEK
+                : data.clock + UpkeepRules.rescale(d.paidUntil - data.clock, before, d.bought.size());
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("bought", chunks.size());
     }
@@ -344,20 +428,19 @@ public final class DomainService {
         if (!DomainRules.canRelease(d.chunks(), chunks, d.beaconChunk())) {
             return fail("would_split");
         }
-        if (!refund(d.owner, refundOf(d, chunks), "release", p.getGameProfile().getName())) {
+        if (chunks.stream().anyMatch(d::heldPlotIn)) {
+            return fail("plots_held");
+        }
+        int before = d.bought.size();
+        long back = refundOf(d, chunks) + (chunks.size() == before ? prepaid(d) : 0);
+        if (!refund(d.owner, back, "release", p.getGameProfile().getName())) {
             return fail("refund_failed");
         }
         chunks.forEach(d.bought::remove);
-        dropLocksOutside(d);
+        d.paidUntil = d.bought.isEmpty() ? 0 : data.clock + UpkeepRules.rescale(d.paidUntil - data.clock, before, d.bought.size());
+        d.dropOutside();
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("released", chunks.size());
-    }
-
-    private static void dropLocksOutside(Domain d) {
-        d.locks.keySet().removeIf(l -> {
-            BlockPos pos = BlockPos.of(l);
-            return !d.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
-        });
     }
 
     // ---------------------------------------------------------------- réglages
@@ -476,7 +559,7 @@ public final class DomainService {
                 boolean fits = of(captain).size() < maxDomains(captain) && chunksOf(captain) + d.size() <= maxChunks(captain);
                 giveTo(d, captain);
                 if (!fits) {
-                    d.endsAt = now() + DomainConfig.orphanMillis();
+                    d.endsAt = data.clock + DomainConfig.orphanMillis();
                     data.setDirty();
                     mail(captain.id(), "orphan", DomainConfig.orphanMillis() / 86_400_000L, d.beacon.getX(), d.beacon.getZ());
                 }
@@ -507,7 +590,8 @@ public final class DomainService {
         if (d == null || DomainAccess.relation(d, r.player()) == Relation.MEMBER || DomainAccess.relation(d, r.player()) == Relation.OWNER) {
             return; // revenu entre-temps, ou terre libérée : ses blocs sont à sa portée
         }
-        List<ItemStack> items = ProtectedBlock.collect(level, level.getChunk(ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk())), r.player());
+        List<ItemStack> items = ProtectedBlock.collect(level, level.getChunk(ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk())), r.player(),
+                pos -> !DomainAccess.allows(d, r.player(), DomainAction.BUILD, pos));
         if (!items.isEmpty()) {
             MailService.get(server).deliver(r.player(), Mail.create(MailKind.SYSTEM, Texts.tr("domain.mail.sender").getString(),
                     Texts.tr("domain.mail.returned", d.ownerName), "", items, 0));
@@ -524,23 +608,44 @@ public final class DomainService {
         }
     }
 
-    /** Une fois par minute : fins de sursis, vieilles copies, autorisations passées. */
+    /** Une fois par minute de serveur : entretien, baux, fins de sursis, vieilles copies, autorisations passées. */
     void tick() {
+        pass(60_000);
+    }
+
+    /** Fait passer ce temps, par journées au plus : chaque échéance tombe à son heure. */
+    public void pass(long millis) {
+        for (long left = millis; left > 0; left -= UpkeepRules.DAY) {
+            data.clock += Math.min(left, UpkeepRules.DAY);
+            step();
+        }
+    }
+
+    private void step() {
+        data.setDirty();
+        DomainWatch.prune();
         long now = now();
         for (Domain d : new ArrayList<>(data.domains.values())) {
             if (d.grants.values().removeIf(g -> g.until() != 0 && g.until() <= now)) {
                 data.setDirty();
             }
-            if (d.endsAt == 0) {
+            DomainPlots.tick(this, d);
+            if (d.closing) {
+                if (!d.hasTenants() || d.evictAt <= data.clock) {
+                    drop(d);
+                }
+                continue;
+            }
+            DomainUpkeep.tick(this, d);
+            if (d.endsAt == 0 || !data.domains.containsKey(d.id)) {
                 continue;
             }
             if (of(d.owner).size() <= maxDomains(d.owner) && chunksOf(d.owner) <= maxChunks(d.owner)) {
                 d.endsAt = 0;
                 data.setDirty();
-            } else if (d.endsAt <= now) {
-                backup(d, "orphan");
+            } else if (d.endsAt <= data.clock) {
                 mailManagers(d, "ended", d.beacon.getX(), d.beacon.getZ());
-                drop(d);
+                dissolve(d, "orphan");
             }
         }
         if (data.backups.values().removeIf(b -> b.at() + DomainConfig.backupMillis() <= now)) {
@@ -567,11 +672,13 @@ public final class DomainService {
         return m;
     }
 
+    /** Avec des Parcelles prises, une seconde demande n'attend plus les quatorze jours. */
     public DomainResult staffRelease(Domain d, String by) {
-        backup(d, by);
-        mailManagers(d, "staff_release", d.beacon.getX(), d.beacon.getZ());
-        drop(d);
-        return DomainResult.ok("staff_released", d.ownerName);
+        if (!d.closing) {
+            mailManagers(d, "staff_release", d.beacon.getX(), d.beacon.getZ());
+        }
+        dissolve(d, by);
+        return DomainResult.ok(data.domains.containsKey(d.id) ? "staff_closing" : "staff_released", d.ownerName);
     }
 
     public DomainResult staffRestore(UUID id) {
@@ -580,14 +687,31 @@ public final class DomainService {
         if (d == null) {
             return fail("no_backup");
         }
+        Domain live = data.domains.get(id);
         for (long c : d.chunks()) {
-            if (DomainIndex.at(d.dim, ChunkPos.getX(c), ChunkPos.getZ(c)) != null) {
+            Domain there = DomainIndex.at(d.dim, ChunkPos.getX(c), ChunkPos.getZ(c));
+            if (there != null && there != live) {
                 return fail("restore_taken");
             }
         }
         if (d.owner.crew() && CrewService.get(server).byId(d.owner.id()).isEmpty()) {
             return fail("restore_no_crew");
         }
+        // une caution déjà rendue ne revient pas ; chacun a une semaine devant lui
+        d.plots.values().forEach(x -> x.held = 0);
+        if (live != null) {
+            d.plots.putAll(live.plots);
+        }
+        long week = data.clock + UpkeepRules.WEEK;
+        d.plots.values().forEach(x -> {
+            x.paidUntil = Math.max(x.paidUntil, week);
+            x.leaseEnd = Math.max(x.leaseEnd, week);
+        });
+        d.paidUntil = d.bought.isEmpty() ? 0 : Math.max(d.paidUntil, week);
+        d.stage = UpkeepRules.Stage.PAID;
+        d.lastSeen = data.clock;
+        d.closing = false;
+        d.evictAt = 0;
         d.endsAt = 0;
         data.backups.remove(id);
         data.domains.put(d.id, d);
@@ -635,6 +759,7 @@ public final class DomainService {
         data.backups.clear();
         data.limits.clear();
         data.returns.clear();
+        data.clock = 0;
         data.locked = false;
         rebuildIndex();
     }
@@ -644,6 +769,7 @@ public final class DomainService {
         DomainData copy = DomainData.load(data.save(new CompoundTag()));
         data.domains.clear();
         data.domains.putAll(copy.domains);
+        data.clock = copy.clock;
         rebuildIndex();
     }
 

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.Hopper;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +30,9 @@ public abstract class HopperMixin {
 
     @Inject(method = "suckInItems", at = @At("HEAD"), cancellable = true)
     private static void skyzer$noTheft(Level level, Hopper hopper, CallbackInfoReturnable<Boolean> cir) {
-        if (hopper instanceof Entity cart && !TerrainGuard.allows(level, cart.blockPosition().above(), Actor.of(cart), DomainAction.CONTAINER)) {
+        // une Parcelle s'arrête parfois juste au-dessus d'un entonnoir du bailleur
+        if (hopper instanceof BlockEntity block && TerrainGuard.crosses(level, block.getBlockPos(), block.getBlockPos().above())
+                || hopper instanceof Entity cart && !TerrainGuard.allows(level, cart.blockPosition().above(), Actor.of(cart), DomainAction.CONTAINER)) {
             cir.setReturnValue(false);
         }
     }

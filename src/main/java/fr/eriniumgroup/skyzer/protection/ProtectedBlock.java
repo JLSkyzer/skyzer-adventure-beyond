@@ -19,6 +19,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
@@ -79,11 +80,12 @@ public abstract class ProtectedBlock extends BaseEntityBlock {
         return staffOnly();
     }
 
-    /** Retire de ce chunk tous les blocs de ce joueur, contenu compris, et les rend. */
-    public static List<ItemStack> collect(ServerLevel level, LevelChunk chunk, UUID owner) {
+    /** Retire de ce chunk les blocs de ce joueur que {@code where} désigne, contenu compris, et les rend. */
+    public static List<ItemStack> collect(ServerLevel level, LevelChunk chunk, UUID owner, Predicate<BlockPos> where) {
         List<ItemStack> out = new ArrayList<>();
         for (BlockEntity be : List.copyOf(chunk.getBlockEntities().values())) {
-            if (be instanceof OwnedBlockEntity o && owner.equals(o.owner()) && o.getBlockState().getBlock() instanceof ProtectedBlock b && !b.staysPut()) {
+            if (be instanceof OwnedBlockEntity o && owner.equals(o.owner()) && o.getBlockState().getBlock() instanceof ProtectedBlock b && !b.staysPut()
+                    && where.test(o.getBlockPos())) {
                 out.addAll(b.takeContents(o));
                 out.add(b.dismantleDrop(level, o.getBlockPos(), o.getBlockState(), o));
                 level.removeBlock(o.getBlockPos(), false);

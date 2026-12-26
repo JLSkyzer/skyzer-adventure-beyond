@@ -101,13 +101,14 @@ public final class GuardEvents {
 
     private static boolean mayPlace(Level level, BlockPos pos, Entity by) {
         if (!TerrainGuard.free(level, pos)) {
-            return by != null && tolerated(by, pos) || TerrainGuard.check(level, pos, by, DomainAction.BUILD);
+            return by != null && tolerated(by, pos)
+                    || TerrainGuard.check(level, pos, by, DomainAction.BUILD) && (!DomainIndex.tenants() || touchesForeignInventory(level, pos, by) == null);
         }
         return touchesForeignInventory(level, pos, by) == null;
     }
 
     /**
-     * Hors du Domaine mais au contact d'un de ses conteneurs : un entonnoir ou un tuyau posé là le viderait (E5.3).
+     * Hors du Domaine, ou de l'autre côté d'une Parcelle, mais au contact d'un de ses conteneurs : un entonnoir ou un tuyau posé là le viderait (E5.3).
      *
      * @return le conteneur en cause ; {@code null} s'il n'y en a pas, ou si l'auteur y a droit
      */
@@ -116,12 +117,12 @@ public final class GuardEvents {
             return null;
         }
         int x = pos.getX() & 15, z = pos.getZ() & 15;
-        if (x > 0 && x < 15 && z > 0 && z < 15) {
-            return null; // un Domaine est fait de chunks entiers
+        if (!DomainIndex.tenants() && x > 0 && x < 15 && z > 0 && z < 15) {
+            return null; // un Domaine est fait de chunks entiers, une Parcelle non
         }
-        for (Direction side : Direction.Plane.HORIZONTAL) {
+        for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
-            if (DomainIndex.at(level.dimension(), next) != null && level.hasChunkAt(next) && holdsItems(level, next, side.getOpposite())
+            if (TerrainGuard.crosses(level, pos, next) && DomainIndex.at(level.dimension(), next) != null && level.hasChunkAt(next) && holdsItems(level, next, side.getOpposite())
                     && !TerrainGuard.check(level, next, by, DomainAction.CONTAINER)) {
                 return next;
             }

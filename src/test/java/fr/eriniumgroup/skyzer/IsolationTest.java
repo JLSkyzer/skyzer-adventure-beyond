@@ -48,6 +48,9 @@ class IsolationTest {
         assertAucune("li/cil/oc2/", RACINE + "compat/oc2r/", RACINE + "mixin/bridge/");
         assertAucune("dev/architectury/", RACINE + "compat/architectury/", RACINE + "compat/ftbchunks/", RACINE + "compat/ftbteams/");
         assertAucune("mezz/jei/", RACINE + "client/compat/jei/");
+        for (String xaero : new String[]{"xaero/map/", "xaero/common/", "xaero/hud/"}) {
+            assertAucune(xaero, RACINE + "client/compat/xaero/", RACINE + "mixin/bridge/");
+        }
     }
 
     /** Échoue si une classe hors des préfixes autorisés contient {@code motif} dans son pool de constantes. */

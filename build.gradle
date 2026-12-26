@@ -113,6 +113,8 @@ minecraft {
         // GameTests : serveur qui lance les tests du mod puis s'arrête (code de sortie = échecs).
         gameTestServer {
             workingDirectory project.file('run-gametest')
+            // les classes transformées sont écrites dans run-gametest/.mixin.out : domain_bridges y vérifie les ponts
+            property 'mixin.debug.export', 'true'
             // le spawn du mod est cherché loin des zones de test (qui occupent le voisinage de l'origine)
             property 'skyzer.spawn.centerX', '60000'
             property 'skyzer.spawn.centerZ', '60000'
@@ -212,6 +214,9 @@ dependencies {
     compileOnly fg.deobf(curse('ae2', ae2_file))
     compileOnly fg.deobf(curse('jei', jei_file))
     compileOnly fg.deobf(curse('oc2r', oc2r_file))
+    // Cartes de Xaero : Domaines colorés (compat/xaero et ses deux mixins seulement).
+    compileOnly fg.deobf(curse('xaeros-world-map', xaeromap_file))
+    compileOnly fg.deobf(curse('xaeros-minimap', xaerominimap_file))
 
     // MixinExtras (@WrapOperation, @ModifyReturnValue…), fourni à l'exécution par Forge 47.4 et Create.
     compileOnly annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}")

@@ -6,6 +6,7 @@
   "mixins": [
     "BotaniaBurstMixin",
     "BotaniaCrustMixin",
+    "BotaniaEnderAirMixin",
     "BotaniaHornMixin",
     "BotaniaLaputaMixin",
     "BotaniaLaputaUserMixin",
@@ -73,5 +74,9 @@
   ],
   "injectors": {
     "defaultRequire": 0
-  }
+  },
+  "client": [
+    "XaeroMapMixin",
+    "XaeroMinimapMixin"
+  ]
 }

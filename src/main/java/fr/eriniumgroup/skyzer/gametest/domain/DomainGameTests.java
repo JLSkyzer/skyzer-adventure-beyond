@@ -1,15 +1,11 @@
 package fr.eriniumgroup.skyzer.gametest.domain;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
-import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.crew.Crew;
 import fr.eriniumgroup.skyzer.crew.CrewRank;
-import fr.eriniumgroup.skyzer.crew.CrewResult;
 import fr.eriniumgroup.skyzer.crew.CrewRight;
-import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.domain.AccessLevel;
 import fr.eriniumgroup.skyzer.domain.Domain;
-import fr.eriniumgroup.skyzer.domain.DomainAccess;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainConfig;
 import fr.eriniumgroup.skyzer.domain.DomainContent;
@@ -17,32 +13,26 @@ import fr.eriniumgroup.skyzer.domain.DomainExit;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
 import fr.eriniumgroup.skyzer.domain.DomainPlaces;
-import fr.eriniumgroup.skyzer.domain.DomainResult;
-import fr.eriniumgroup.skyzer.domain.DomainService;
-import fr.eriniumgroup.skyzer.domain.Relation;
 import fr.eriniumgroup.skyzer.domain.web.DomainScreen;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.essentials.teleport.TeleportService;
 import fr.eriniumgroup.skyzer.gametest.RuinGameTests;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
-import fr.eriniumgroup.skyzer.protection.guard.Actor;
 import fr.eriniumgroup.skyzer.protection.guard.DomainBypass;
-import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
 import fr.eriniumgroup.skyzer.protection.zone.Zone;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
@@ -50,10 +40,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+
+import static fr.eriniumgroup.skyzer.gametest.domain.DomainCast.c;
 
 /** Domaines, critères 60, 64, 65, 68 et 71. */
 @GameTestHolder(SkyzerBeyond.MOD_ID)
@@ -61,123 +51,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class DomainGameTests {
 
     private static final String T = "empty3x3x3";
-    private static final AtomicInteger NEXT = new AtomicInteger();
 
     private DomainGameTests() {}
-
-    /** Joueurs et terres d'un essai ; tout disparaît à la fin. */
-    private static final class Cast implements AutoCloseable {
-        final GameTestHelper h;
-        final ServerLevel level;
-        final DomainService domains;
-        final CrewService crews;
-        final List<ServerPlayer> players = new ArrayList<>();
-        final String suffix = Long.toString(System.nanoTime() % 1_000_000, 36);
-
-        Cast(GameTestHelper h) {
-            this.h = h;
-            this.level = h.getLevel();
-            this.domains = DomainService.get(level.getServer());
-            this.crews = CrewService.get(level.getServer());
-        }
-
-        ServerPlayer join(String name, long cents) {
-            ServerPlayer p = TestPlayers.join(h, name + suffix);
-            p.setGameMode(GameType.SURVIVAL);
-            EconomyService e = EconomyService.get(p.server);
-            e.debit(p.getUUID(), e.balance(p.getUUID()), TxType.ADMIN, "essai");
-            e.credit(p.getUUID(), cents, TxType.ADMIN, "essai");
-            players.add(p);
-            return p;
-        }
-
-        /** Un sol de pierre loin des autres essais. */
-        BlockPos land() {
-            int n = NEXT.getAndIncrement();
-            BlockPos at = new BlockPos((9000 + n % 16 * 24) * 16 + 8, 100, (9000 + n / 16 * 24) * 16 + 8);
-            level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
-            return at;
-        }
-
-        /** Pose vraie : la Balise en main, un clic sur le sol. */
-        boolean place(ServerPlayer p, BlockPos at, boolean crew) {
-            ItemStack beacon = new ItemStack(DomainContent.BEACON_ITEM.get());
-            if (crew) {
-                beacon.getOrCreateTag().putBoolean("Crew", true);
-            }
-            p.absMoveTo(at.getX() + 2.5, at.getY(), at.getZ() + .5);
-            p.setItemInHand(InteractionHand.MAIN_HAND, beacon);
-            BlockPos ground = at.below();
-            p.gameMode.useItemOn(p, level, beacon, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ground).add(0, .5, 0), Direction.UP, ground, false));
-            return level.getBlockState(at).is(DomainContent.BEACON.get());
-        }
-
-        Domain domain(ServerPlayer p, BlockPos at, boolean crew) {
-            check(place(p, at, crew), "la Balise n'a pas été posée");
-            return domains.atBeacon(level, at).orElseThrow(() -> new GameTestAssertException("Balise posée sans Domaine"));
-        }
-
-        boolean may(ServerPlayer p, BlockPos at, DomainAction a) {
-            return TerrainGuard.allows(level, at, Actor.of(p), a);
-        }
-
-        Crew crew(ServerPlayer captain, ServerPlayer... others) {
-            ok(crews.found(captain, "Dom " + suffix, "D" + suffix.substring(0, 2), Crest.DEFAULT));
-            Crew c = crews.of(captain.getUUID()).orElseThrow();
-            for (ServerPlayer p : others) {
-                ok(crews.invite(captain, p.getUUID(), p.getGameProfile().getName()));
-                ok(crews.join(p, c.id()));
-            }
-            return c;
-        }
-
-        long balance(ServerPlayer p) {
-            return EconomyService.get(p.server).balance(p.getUUID());
-        }
-
-        void ok(CrewResult r) {
-            check(r.ok(), "refus inattendu : " + r.key());
-        }
-
-        void ok(DomainResult r) {
-            check(r.ok(), "refus inattendu : " + r.key());
-        }
-
-        void no(DomainResult r, String key) {
-            check(r != null && !r.ok() && r.key().equals(key), "attendu " + key + ", reçu " + (r == null ? "accord" : r.key()));
-        }
-
-        void check(boolean condition, String message) {
-            if (!condition) {
-                throw new GameTestAssertException(message);
-            }
-        }
-
-        @Override
-        public void close() {
-            for (Domain d : List.copyOf(domains.all())) {
-                boolean mine = players.stream().anyMatch(p -> DomainAccess.relation(d, p.getUUID()) != Relation.STRANGER);
-                if (mine) {
-                    domains.staffRelease(d, "essai");
-                }
-            }
-            for (Crew c : List.copyOf(crews.all())) {
-                if (players.stream().anyMatch(p -> c.member(p.getUUID()).isPresent())) {
-                    crews.staffDissolve(c);
-                }
-            }
-            players.forEach(TestPlayers::leave);
-        }
-    }
-
-    private static long c(BlockPos p, int dx, int dz) {
-        return ChunkPos.asLong((p.getX() >> 4) + dx, (p.getZ() >> 4) + dz);
-    }
 
     /** Critère 64 : 3 × 3 chunks tout de suite, toute la hauteur, et encore après relecture du fichier. */
     @GameTest(template = T, batch = "domain_beacon")
     public static void poserLieNeufChunks(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Da", 0), b = t.join("Db", 0);
             BlockPos at = t.land();
             Domain d = t.domain(a, at, false);
@@ -204,7 +84,7 @@ public final class DomainGameTests {
     /** Critère 65 : cinq chunks, de l'argent pour quatre ; puis libération et moitié rendue. */
     @GameTest(template = T, batch = "domain_buy")
     public static void acheterToutOuRien(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Ea", 0);
             BlockPos at = t.land();
             Domain d = t.domain(a, at, false);
@@ -232,7 +112,7 @@ public final class DomainGameTests {
     /** Critère 68 : chaque raison de refuser une pose. */
     @GameTest(template = T, batch = "domain_places")
     public static void refuserAvecLaBonneRaison(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Fa", 0), b = t.join("Fb", 0);
             DomainOwner other = DomainOwner.player(b.getUUID());
             BlockPos at = t.land();
@@ -280,7 +160,7 @@ public final class DomainGameTests {
     /** Critère 60 : exclu pendant qu'il a un coffre ouvert, l'écran se ferme. Et les rangs, niveaux et verrous. */
     @GameTest(template = T, batch = "domain_rights")
     public static void rangsNiveauxEtVerrous(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Ga", 10_000_000), b = t.join("Gb", 0), x = t.join("Gx", 0);
             Crew crew = t.crew(a, b);
             BlockPos at = t.land();
@@ -321,7 +201,7 @@ public final class DomainGameTests {
     /** Apporter son Domaine est un choix ; dissous, l'Équipage le rend à son Capitaine. */
     @GameTest(template = T, batch = "domain_crew")
     public static void apporterPuisDissoudre(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Ha", 10_000_000), b = t.join("Hb", 0);
             BlockPos at = t.land();
             Domain d = t.domain(a, at, false);
@@ -339,7 +219,7 @@ public final class DomainGameTests {
     /** E5.5 : un membre exclu retrouve son bloc protégé, contenu compris, dans son courrier. */
     @GameTest(template = T, batch = "domain_returns", timeoutTicks = 200)
     public static void blocsRendusAuMembreExclu(GameTestHelper h) {
-        Cast t = new Cast(h);
+        DomainCast t = new DomainCast(h);
         ServerPlayer a = t.join("Ka", 1_000_000), b = t.join("Kb", 0);
         Crew crew = t.crew(a, b);
         BlockPos at = t.land();
@@ -363,7 +243,7 @@ public final class DomainGameTests {
     /** Critère 71 : le staff est bloqué comme un joueur tant qu'il n'a pas demandé le passe-droit. */
     @GameTest(template = T, batch = "domain_staff")
     public static void staffSansPasseDroit(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Ia", 0), s = t.join("Is", 0);
             TestPlayers.op(s);
             BlockPos at = t.land();
@@ -390,7 +270,7 @@ public final class DomainGameTests {
     /** Enfermé chez autrui, on sort toujours ; et l'écran dit à chacun ce qu'il peut faire. */
     @GameTest(template = T, batch = "domain_exit")
     public static void sortirEtEcran(GameTestHelper h) {
-        try (Cast t = new Cast(h)) {
+        try (DomainCast t = new DomainCast(h)) {
             ServerPlayer a = t.join("Ja", 1_000_000), b = t.join("Jb", 0);
             BlockPos at = t.land();
             Domain d = t.domain(a, at, false);

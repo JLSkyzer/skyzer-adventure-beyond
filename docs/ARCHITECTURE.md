@@ -381,16 +381,30 @@ Client :
   `leaveTeam(UUID player, UUID team)`, `dropTeam(UUID team)`.
 
 ### 3.20 Domaines — plans M19 et M20 (E4 à E7)
-- `domain.DomainService.get(MinecraftServer)` (`SavedData` `domains`) : seul à modifier un Domaine ; `Optional<Domain>
-  at(ResourceKey<Level>, ChunkPos)`, `byId(UUID)`, `ofOwner(DomainOwner)`, `DomainOwner ownerFor(UUID player)`.
+- `domain.DomainService.get(MinecraftServer)` (`SavedData` `domains`) : seul à modifier un Domaine ; `all()`, `byId(UUID)`,
+  `of(DomainOwner)`, `homesOf(UUID player)`, `atBeacon(ServerLevel, BlockPos)`, `ownerFor(ServerPlayer, boolean crew)`.
+  Toute opération rend un `DomainResult` (clé `skyzer_beyond.domain.ui.msg.*`) ; les prix montrés au joueur repassent en
+  paramètre (`expected`) : s'ils ont changé, rien ne se fait.
 - `domain.DomainIndex.at(ResourceKey<Level>, int chunkX, int chunkZ)` → `@Nullable Domain` : lecture directe, sûre hors du
   fil serveur, coût indépendant du nombre de Domaines.
 - `domain.DomainAction` : `BUILD`, `INTERACT`, `CONTAINER`, `ENTITY`, `ITEM`. `domain.DomainRules` : règles pures (JUnit).
 - `protection.guard.TerrainGuard` : **point d'entrée unique** des écouteurs et des mixins, zones du serveur d'abord, Domaine
-  ensuite : `static boolean denies(Level, BlockPos, Actor, DomainAction)` ; `Actor.of(Entity)`, `Actor.machine(Level, BlockPos)`.
+  ensuite, Parcelle prise avant son Domaine : `allows(LevelReader, BlockPos, Actor, DomainAction)`, `machine(LevelReader, BlockPos
+  from, BlockPos to, DomainAction, String source)` ; `Actor.of(Entity)`, `Actor.machine(Level, BlockPos, String source)`.
   Ajouter un cas = appeler `TerrainGuard`, jamais relire les Domaines soi-même.
+- `protection.guard.MachineScope` : la machine en train d'agir, posée autour de son tick par un mixin de `mixin.bridge` ; ce
+  qu'elle fait plus loin se juge depuis sa place. `ModBridge` : lecture prudente des champs d'un mod.
+- **Temps** : `DomainService.clock()` n'avance que serveur allumé ; entretien, baux et sursis ne lisent qu'elle.
+  `pass(long millis)` le fait avancer dans les essais. `UpkeepRules` et `Plot.next(long)` : règles pures (JUnit).
+- `domain.DomainUpkeep` (étapes, chunk libéré par jour, avance), `DomainUpgrades` (achat, choix des chunks, visite),
+  `DomainPlots` (Parcelles : créer, offrir, signer, quitter), `DomainLoader` (Ancrage : seul à poser des tickets, jetés et
+  reposés à chaque démarrage), `DomainWatch` (alerte et registre). `Domain.active(Upgrade)` vaut 0 quand l'entretien est
+  suspendu : l'employer, jamais `level(Upgrade)`, pour un effet.
+- Écrans `domain` et `parcelle` ; annonces dans l'annuaire des Étals (`PlotJson.announcements`).
 - `essentials.rtp.ClaimCheck.current()` interroge les Domaines **et** FTB Chunks tant que celui-ci est présent.
-- Ponts : `compat.securitycraft`, `compat.taczturrets`, `compat.tacz`, `client.compat.xaero`, `compat.sophisticated`.
+- Ponts : `compat.securitycraft`, `compat.taczturrets`, `compat.tacz`, `compat.xaero` (coéquipiers), `client.compat.xaero`
+  (Domaines colorés), `mixin.bridge` (Create, Botania, Mekanism… ; tous `require = 0` : une version inattendue coûte un pont, pas
+  le démarrage).
 
 ### 3.18 Autres contrats entre plans
 | Contrat | Propriétaire | Consommateurs |

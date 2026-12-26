@@ -23,3 +23,6 @@
 .kit-pager { flex: 0 0 auto; margin-top: 6px; }
 .kit-pager .kit-btn { padding: 2px 12px; }
 [hidden] { display: none !important; }
+/* neuf onglets dans un panneau étroit */
+.kit-tabs { gap: 2px; }
+.kit-tabs .tab { padding: 6px 7px; font-size: 12px; white-space: nowrap; }

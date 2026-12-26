@@ -32,6 +32,8 @@ final class DomainData extends SavedData {
     record Return(UUID player, ResourceLocation dim, long chunk) {}
 
     final Deque<Return> returns = new ArrayDeque<>();
+    /** Temps passé serveur allumé, en millisecondes : entretien, baux et sursis ne courent que là. */
+    long clock;
     /** Tout a été perdu : plus rien ne se construit tant que le staff n'a pas déverrouillé. */
     boolean locked;
 
@@ -46,6 +48,7 @@ final class DomainData extends SavedData {
     static DomainData load(CompoundTag tag) {
         DomainData d = new DomainData();
         d.locked = tag.getBoolean("locked");
+        d.clock = tag.getLong("clock");
         for (Tag raw : tag.getList("domains", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) raw;
             Domain x = Domain.load(t);
@@ -82,6 +85,7 @@ final class DomainData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putBoolean("locked", locked);
+        tag.putLong("clock", clock);
         ListTag l = new ListTag();
         domains.values().forEach(d -> l.add(d.save()));
         l.addAll(unreadable);

@@ -9,12 +9,20 @@ import fr.eriniumgroup.skyzer.domain.beacon.DomainBeaconBlockEntity;
 import fr.eriniumgroup.skyzer.domain.net.DomainNetwork;
 import fr.eriniumgroup.skyzer.domain.net.DomainTracker;
 import fr.eriniumgroup.skyzer.domain.web.DomainScreen;
+import fr.eriniumgroup.skyzer.domain.web.PlotScreen;
 import fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping;
 import fr.eriniumgroup.skyzer.protection.guard.OpenContainers;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -43,6 +51,7 @@ public final class DomainSetup {
     /** Écran web (aussi appelé par les tests). */
     public static void declareScreens() {
         WebScreens.declare("domain", "skyzer_beyond.domain.ui.", "skyzer_beyond.book.tab.");
+        WebScreens.declare("parcelle", "skyzer_beyond.domain.ui.");
     }
 
     public static void init(IEventBus modBus) {
@@ -53,6 +62,7 @@ public final class DomainSetup {
         EriniumCommandMapping.addRoots("domaine", "domain");
         BookTabs.register("domain", DomainScreen.SCREEN, 6);
         DomainScreen.register();
+        PlotScreen.register();
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> DomainBorders.init(modBus));
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == ModRegistries.MAIN_TAB.getKey()) {
@@ -70,6 +80,7 @@ public final class DomainSetup {
             if (ModList.get().isLoaded("architectury")) {
                 ArchitecturyTerrain.init();
             }
+            DomainLoader.init();
         }));
 
         var bus = MinecraftForge.EVENT_BUS;
@@ -79,7 +90,11 @@ public final class DomainSetup {
         bus.addListener((ServerStoppedEvent e) -> {
             DomainIndex.clear();
             DomainTracker.clear();
+            DomainWatch.clear();
         });
+        bus.addListener((ServerStoppingEvent e) -> DomainLoader.stop(e.getServer()));
+        bus.addListener(EventPriority.HIGHEST, PlotSelection::onClick);
+        bus.addListener(DomainSetup::spawning);
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
                 DomainService.get(p.server).onLogin(p);
@@ -90,12 +105,25 @@ public final class DomainSetup {
             DomainTracker.forget(e.getEntity().getUUID());
             BeaconPreview.forget(e.getEntity().getUUID());
             DomainScreen.forget(e.getEntity().getUUID());
+            PlotSelection.forget(e.getEntity().getUUID());
         });
         // la dernière à parler : la pose a été acceptée par tout le monde, le Domaine peut naître
         bus.addListener(EventPriority.LOWEST, DomainSetup::placed);
         bus.addListener(DomainSetup::tick);
         bus.addListener(DomainSetup::crewChanged);
         bus.addListener(DomainSetup::domainChanged);
+    }
+
+    /** Voile : la nuit n'engendre plus rien dans les chunks choisis. Les générateurs, eux, marchent toujours. */
+    private static void spawning(MobSpawnEvent.PositionCheck e) {
+        if (e.getSpawnType() != MobSpawnType.NATURAL || !(e.getEntity() instanceof Enemy) || DomainIndex.isEmpty()) {
+            return;
+        }
+        BlockPos at = BlockPos.containing(e.getX(), e.getY(), e.getZ());
+        Domain d = DomainIndex.at(e.getLevel().getLevel().dimension(), at);
+        if (d != null && d.active(Upgrade.VEIL) > 0 && d.veiled().contains(ChunkPos.asLong(at))) {
+            e.setResult(Event.Result.DENY);
+        }
     }
 
     private static void placed(BlockEvent.EntityPlaceEvent e) {
@@ -122,6 +150,9 @@ public final class DomainSetup {
         }
         if (t % 20 == 5) {
             server.getPlayerList().getPlayers().forEach(DomainTracker::tick);
+        }
+        if (t % 100 == 50) {
+            DomainLoader.tick(server);
         }
         if (t % 1200 == 600) {
             DomainService.get(server).tick();

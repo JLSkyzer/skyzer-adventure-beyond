@@ -25,28 +25,37 @@ aucune horloge murale : le temps ne compte que serveur allumé.
 ## Tâches
 
 ### 1. Entretien
-- [ ] `UpkeepRules` : montant, étapes, chunk libéré par jour, avance de treize semaines. JUnit et GameTest : critère 67.
-- [ ] Courrier à chaque étape ; montant affiché avant tout achat.
+- [x] `UpkeepRules` : montant, étapes, chunk libéré par jour, avance de treize semaines. JUnit et GameTest : critère 67.
+- [x] Courrier à chaque étape ; montant affiché avant tout achat.
 
 ### 2. Inactivité
-- [ ] Coupée par défaut ; avertissements puis libération.
+- [x] Coupée par défaut ; avertissements puis libération.
 
 ### 3. Améliorations
-- [ ] Veille, Ancrage (`ForgeChunkManager`), Voile, Seuil, Avant-poste ; coût en Éclats et matériaux.
-- [ ] Alerte d'intrusion : une par visiteur et par cinq minutes, rien pour un staff invisible.
+- [x] Veille, Ancrage (`ForgeChunkManager`), Voile, Seuil, Avant-poste ; coût en Éclats et matériaux.
+- [x] Alerte d'intrusion : une par visiteur et par cinq minutes, rien pour un staff invisible.
 
 ### 4. Parcelles
-- [ ] Sélection par deux clics ou sur la carte, location, caution, vente, revente. GameTest : critère 69.
-- [ ] Annonces dans l'annuaire, signature sur place, aucune taxe.
+- [x] Sélection par deux clics ou sur la carte, location, caution, vente, revente. GameTest : critère 69.
+- [x] Annonces dans l'annuaire, signature sur place, aucune taxe.
 
 ### 5. Carte Xaero
-- [ ] Domaines visibles colorés, nom au survol. Critère 70.
+- [ ] Domaines visibles colorés, nom au survol. Critère 70. (codé ; à voir dans le jeu avec Xaero, M21)
 
 ### 6. Écrans
-- [ ] Onglets améliorations, entretien, Parcelles, registre.
+- [x] Onglets améliorations, entretien, Parcelles, registre.
 
 ### 7. Mesures
-- [ ] Critère 74 : 5 000 chunks liés, mesuré et noté.
+- [x] Critère 74 : 5 000 chunks liés, mesuré et noté.
 
 ### 8. Fin de lot
 - [ ] Build, GameTests, `runClient`, film, wiki, `tasks/todo.md`.
+
+## Résultat (2026-12-26)
+- Critère 67 : `entretienImpaye` ; critère 69 : `louer` ; retards, vente et revente : `impayesEtVente` ; fin avec locataire : `finAvecLocataire`.
+- Critère 74 : 5 004 chunks liés (556 Domaines), sur le PC fixe, serveur de développement : **63 ns** par question de la garde, 0,58 ms pour
+  un changement, 0,10 ms pour le passage d'une minute, 11 ms de relecture. La mesure Spark sur le pack est dans M21.
+- `SweepGameTests` : un étranger essaie chaque objet et ouvre chaque bloc à entité ; il a trouvé deux projectiles de Botania non
+  couverts (bouteille d'air de l'End, boule de vignes), fermés depuis.
+- `BridgeGameTests` : chaque pont vers un autre mod est vraiment appelé dans la classe transformée.
+- La première semaine d'entretien est offerte à l'achat : elle ne se rembourse pas. L'avance au-delà, si.

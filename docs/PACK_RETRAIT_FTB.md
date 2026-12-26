@@ -7,8 +7,8 @@ Nos Équipages et nos Domaines remplacent FTB Teams et FTB Chunks. Essayé sur u
 Le même contenu (avec `webdisplays` et Erinium Rank) a été essayé avant sur la copie : démarrage et entrée dans une copie de
 `New World`, sans plantage.
 
-**Reste** : Erinium Rank 1.0.1 ou plus, que Killian installe par CurseForge pour suivre ses mises à jour ; le réglage SecurityCraft
-(§3) ; les deux scripts `ae_infinity_booster_rebind.js` de KubeJS, qui bloquaient le démarrage sur la copie.
+**Reste** : les deux scripts `ae_infinity_booster_rebind.js` de KubeJS, qui bloquaient le démarrage sur la copie. Killian a choisi de
+ne pas y toucher pour le moment. Erinium Rank 1.0.1 est installé et le partage SecurityCraft (§3) activé, `New World` compris.
 
 ## 1. Avant
 - Fermer le jeu et le lanceur.

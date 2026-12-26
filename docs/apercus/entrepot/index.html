@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>L'Entrepôt, idées à trier</title>
+<meta name="claude:search" content="Tableau de tri pour un système de stockage Minecraft à robots, rails et racks. On regarde une maquette 3D animée d'un robot magasinier, puis on répond à 8 questions et on trie 36 idées avec Prendre, Changer ou Non. Fond nuit, accents ambre. Les réponses sont enregistrées.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070713;--pan:#10121f;--line:#2a2d42;--ink:#eef0fa;--dim:#a3a9c2;--amb:#fb923c;--or:#fbbf24;--oui:#34d399;--non:#f87171;--chg:#7cc7f8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5vw,50px)}h2{font-size:clamp(23px,3vw,32px);margin-bottom:6px}
+h3{font-size:19px;margin:34px 0 10px}p{margin:8px 0;max-width:66ch;color:var(--dim)}
+#scene{position:relative;height:min(68vh,640px);min-height:420px;background:linear-gradient(#0b0a22,#1a1433 62%,#2a1c33);touch-action:pan-y;overflow:hidden}
+#scene canvas{display:block;width:100%;height:100%;cursor:grab}
+#top{position:absolute;left:0;right:0;top:0;padding:22px max(5vw,16px) 40px;pointer-events:none;background:linear-gradient(#070713e6,#07071300)}
+#top p{color:#d6d9ea;margin:6px 0 0;max-width:34ch}
+.lab[hidden]{display:none}.lab{position:absolute;left:0;top:0;font-size:13px;font-weight:500;color:#fff;background:#0b0a1fcc;padding:2px 8px;border-radius:4px;white-space:nowrap;pointer-events:none}
+#hud{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#etat{background:#0b0a1fdd;border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-weight:500}
+button{font:inherit;color:var(--ink);background:#181b2c;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:#5a6085}button:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#vit{display:flex;gap:6px}#vit button{white-space:nowrap}#vit button[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+.pal{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:14px;border:1px solid var(--line);border-radius:6px;overflow:hidden;text-align:center;font-size:14px}
+.pal div{padding:9px 4px;background:var(--pan);border-top:5px solid var(--c)}.pal b{display:block;font-size:17px}
+.q{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px 32px}
+.q h4,.i h4{margin:0;font-size:17px;line-height:1.35}.q p,.i p{margin:4px 0 0;font-size:15px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.opts button[aria-pressed=true]{border-color:var(--or);background:#2b2310}
+.rec{color:var(--or);font-size:13px;white-space:nowrap}
+textarea{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:#0b0d18;border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;min-height:46px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 28px}
+.i{border-top:1px solid var(--line);padding:15px 0 17px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.i .b{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.i button{padding:6px}
+.i[data-v=oui] button[data-v=oui]{background:#0d3b2c;border-color:var(--oui)}
+.i[data-v=changer] button[data-v=changer]{background:#0f3048;border-color:var(--chg)}
+.i[data-v=non] button[data-v=non]{background:#421a1f;border-color:var(--non)}
+.i[data-v=non] h4,.i[data-v=non] p{opacity:.55}
+#bar{position:sticky;bottom:0;background:#0d0e1af2;border-top:1px solid var(--line);padding:10px max(5vw,16px);z-index:3}
+#bar .in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+#bar span{font-weight:500}#save{color:var(--dim);font-weight:400!important;font-size:14px}
+.go{background:var(--amb);color:#1b0d02;border-color:var(--amb);font-weight:600}
+@media(max-width:720px){.q{grid-template-columns:minmax(0,1fr)}.pal{font-size:13px;grid-template-columns:repeat(4,1fr)}.lab.opt{display:none}#scene{height:560px}}
+</style></head><body>
+<div id="scene"><div id="top"><h1>L'Entrepôt</h1><p>Le robot, aux vitesses que je propose. Fais glisser pour tourner autour.</p></div>
+<div id="hud"><div id="etat" aria-live="off">Chargement de la maquette…</div><div id="vit" role="group" aria-label="Caméra et vitesse"></div></div></div>
+
+<section class="band"><div class="in">
+<h2>Les racks, du plus simple au plus grand</h2>
+<p>Quatre objets différents par rack. Le nombre est celui des piles dans un rack entier ; un coffre simple en contient 27.</p>
+<div class="pal" id="pal"></div>
+</div></section>
+
+<section class="band" style="background:#0c0c1c"><div class="in">
+<h2>Huit questions qui changent la construction</h2>
+<p>Choisis une réponse, ou écris la tienne.</p>
+<div id="qs"></div></div></section>
+
+<section class="band"><div class="in">
+<h2>Trente-six idées en plus</h2>
+<p>Prends, change ou refuse. Avec « Changer », écris comment tu la veux.</p>
+<p><button id="tout">Prendre toutes les recommandées</button></p>
+<div id="ids"></div>
+<h3>Une idée à toi, un oubli, une remarque</h3>
+<textarea id="libre" rows="4" aria-label="Remarque libre"></textarea>
+</div></section>
+
+<div id="bar"><div class="in"><span><span id="cpt"></span> <span id="save"></span></span><button class="go" id="copie">Copier mes réponses</button></div></div>
+
+<script>
+{
+const Q=[
+["q1","Le QIO de Mekanism, on le garde ?","Un seul disque contient 16 milliards d'objets. C'est AE2 en pire, et il est toujours dans le pack.",["Le retirer, garder le reste de Mekanism","Le garder tel quel","Le garder, mais très cher"]],
+["q2","La taille des racks te va ?","32 piles pour le premier, 384 pour l'émeraude. Toujours réglable ensuite.",["Oui, comme ça","Plus petits, plus de bâtiment","Plus grands"]],
+["q3","Que se passe-t-il si on casse un rack plein ?","",["Refusé tant qu'il n'est pas vide","Il garde son contenu, comme une boîte de Shulker","Tout tombe par terre"]],
+["q4","Peut-on se servir à la main sur la façade d'un rack ?","Comme avec les drawers.",["Oui, déposer et prendre une pile","Déposer seulement","Non, tout passe par les robots"]],
+["q5","Les robots consomment-ils de l'énergie ?","De la FE, celle de presque tous les mods techniques.",["Oui, et sans courant ils ralentissent","Oui, et sans courant ils s'arrêtent","Non, aucune énergie"]],
+["q6","Qui assemble un craft 3 × 3 ?","",["La Station, avec une animation","Le robot, pendant qu'il roule"]],
+["q7","Comment un objet arrive-t-il au terminal distant ?","Même dans une autre dimension.",["Un Messager (drone) l'apporte","Téléporté, mais contre beaucoup d'énergie","Pas d'échange à distance, seulement des commandes"]],
+["q8","L'Entrepôt travaille-t-il quand personne n'est à côté ?","",["Seulement avec l'Ancrage du Domaine","Toujours, il garde ses chunks chargés","Jamais"]]];
+const I=[
+["Rangement",[[1,1,"Casier","27 petites cases pour ce qui ne s'empile pas : armures, outils, livres enchantés."],[2,0,"Façades","Cacher un câble derrière n'importe quel bloc."],[3,1,"Plan en direct","Le Panneau montre l'Entrepôt vu de dessus, robots en mouvement."],[4,1,"Où est-ce ?","Clique sur un objet, son rack se met à briller."],[5,1,"Stock minimum","« Garde toujours 256 verres » : la fabrication se lance seule."],[6,1,"Case réservée","Une case verrouillée sur un objet, même vide."],[7,0,"Rack compacteur","9 lingots deviennent un bloc, et inversement."],[8,1,"Trop-plein","Au-delà d'une limite : vendre au Comptoir ou détruire."],[9,0,"Rangement de nuit","Les robots libres regroupent et rapprochent ce qui sert souvent."],[10,0,"Cuves","Un rack à fluides et un robot citerne."]]],
+["Robots",[[11,1,"Améliorations","Vitesse, soute, bras rapide."],[12,1,"Noms et couleurs","Chaque robot a son nom, sa couleur et le blason de l'Équipage."],[13,0,"Personnalité","Petits sons, regard qui te suit, salut au passage."],[14,0,"Monter dessus","S'asseoir sur un robot et visiter son Entrepôt."],[15,1,"Sens unique et feux","Pour régler la circulation des grands Entrepôts."],[16,1,"Monte-charge","Un rail vertical, pour changer d'étage sans longue pente."],[17,0,"Portes automatiques","Elles s'ouvrent devant un robot et se referment derrière."],[18,0,"Zones de robots","L'un ne fait que les machines, l'autre que le Hub."],[19,0,"Usure","Un robot se répare de temps en temps. Je te le déconseille."]]],
+["Fabrication",[[20,1,"Machines en parallèle","Quatre fours identiques se partagent la commande."],[21,1,"Dès que possible","Sans ingrédients, la demande attend et part toute seule."],[22,1,"Prévenir","Un message et un son quand c'est prêt, même loin de la base."],[23,0,"Acheter ce qui manque","L'ingrédient absent se commande au Comptoir, avec ton accord."],[24,0,"Bibliothèque de cartes","Copier une carte, la donner, la vendre à l'Étal."],[25,0,"Favoris","Relancer sa dernière fabrication d'un clic."],[26,0,"Déclenchement redstone","Une carte qui part sur un signal."]]],
+["Liens avec le reste du mod",[[27,1,"Contrats","Livrer un Contrat directement depuis l'Entrepôt."],[28,1,"Étal branché","Ta boutique se remplit seule."],[29,0,"Terminaux branchés","Achats et ventes automatiques passent par un Quai."],[30,1,"Chapitre des Chroniques","Des quêtes qui apprennent l'Entrepôt pas à pas."],[31,0,"Ruine d'Entrepôt","Un lieu à explorer, avec un vieux robot à réparer."],[32,0,"OC2R","Lire le stock et fabriquer depuis un ordinateur."]]],
+["Confort",[[33,1,"Mode construction","Un aperçu fantôme de ce qui est à portée d'un rail, et de ce qui manque."],[34,1,"Historique","Qui a pris quoi, et quand."],[35,0,"Statistiques","Ce qui entre, ce qui sort, ce qui va manquer."],[36,0,"Écran mural","Un grand affichage du stock ou des fabrications."]]]];
+const T=[["Normal",32,"#8d93a3"],["Cuivre",64,"#d98254"],["Fer",96,"#dfe3ea"],["Or",128,"#fbc531"],["Diamant",192,"#5fe3e0"],["Netherite",256,"#6b5a66"],["Émeraude",384,"#2fd07a"]];
+const $=i=>document.getElementById(i),R={},KEY="entrepot-tri";
+$("pal").innerHTML=T.map(t=>`<div style="--c:${t[2]}">${t[0]}<b>${t[1]}</b></div>`).join("");
+$("qs").innerHTML=Q.map(q=>`<div class="q" id="${q[0]}"><div><h4>${q[1]}</h4>${q[2]?`<p>${q[2]}</p>`:""}</div><div class="opts">${q[3].map((o,n)=>`<button data-n="${n}" aria-pressed="false"><span>${o}</span>${n?"":'<span class="rec">mon conseil</span>'}</button>`).join("")}<textarea id="${q[0]}-note" rows="1" placeholder="Ou ta réponse" aria-label="Ta réponse : ${q[1]}"></textarea></div></div>`).join("");
+$("ids").innerHTML=I.map(g=>`<h3>${g[0]}</h3><div class="grid">${g[1].map(i=>`<div class="i" id="i${i[0]}"><div><h4>${i[2]}${i[1]?' <span class="rec">recommandée</span>':""}</h4><p>${i[3]}</p></div><div><div class="b"><button data-v="oui" aria-pressed="false">Prendre</button><button data-v="changer" aria-pressed="false">Changer</button><button data-v="non" aria-pressed="false">Non</button></div><textarea id="i${i[0]}-note" rows="2" hidden style="margin-top:8px" placeholder="Comment tu la veux ?" aria-label="Changement : ${i[2]}"></textarea></div></div>`).join("")}</div>`).join("");
+const ideas=I.flatMap(g=>g[1]),total=Q.length+ideas.length;
+let db=null; const timers={},busy={};
+const status=t=>$("save").textContent=t;
+function paint(id){const r=R[id]||{},e=$(id);
+ if(id==="libre"){if(document.activeElement!==e)e.value=r.note||"";return count()}
+ if(!e)return; const n=$(id+"-note"); if(document.activeElement!==n)n.value=r.note||"";
+ if(id[0]==="q")e.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(r.choix===b.querySelector("span").textContent)));
+ else{e.dataset.v=r.choix||"";e.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(r.choix===b.dataset.v)));n.hidden=r.choix!=="changer"}
+ count()}
+function count(){const n=Object.entries(R).filter(([k,r])=>k!=="libre"&&(r.choix||r.note)).length;$("cpt").textContent=n+" réponse"+(n>1?"s":"")+" sur "+total+"."}
+function set(id,p){R[id]={choix:"",note:"",...R[id],...p,t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}
+ paint(id);clearTimeout(timers[id]);timers[id]=setTimeout(()=>push(id),400)}
+async function push(id){if(!db)return;if(busy[id]){busy[id]=2;return}busy[id]=1;status("Enregistrement…");
+ try{await db.doc("reponses/"+id).set({...R[id]});status("Enregistré.")}catch(e){status("Non enregistré en ligne : utilise « Copier mes réponses ».")}
+ const again=busy[id]===2;busy[id]=0;if(again)push(id)}
+document.addEventListener("click",e=>{const b=e.target.closest(".q button,.i button");if(!b)return;const q=b.closest(".q"),i=b.closest(".i");
+ if(q){const v=b.querySelector("span").textContent;set(q.id,{choix:R[q.id]?.choix===v?"":v})}
+ else{set(i.id,{choix:R[i.id]?.choix===b.dataset.v?"":b.dataset.v});if(R[i.id].choix==="changer")$(i.id+"-note").focus()}});
+document.addEventListener("input",e=>{const id=e.target.id;if(id==="libre")set("libre",{note:e.target.value});else if(id.endsWith("-note"))set(id.slice(0,-5),{note:e.target.value})});
+$("tout").onclick=()=>ideas.filter(i=>i[1]&&!R["i"+i[0]]?.choix).forEach(i=>set("i"+i[0],{choix:"oui"}));
+$("copie").onclick=async()=>{const t=[...Q.map(q=>[q[0],q[1]]),...ideas.map(i=>["i"+i[0],i[0]+". "+i[2]]),["libre","Remarque"]].filter(([k])=>R[k]&&(R[k].choix||R[k].note)).map(([k,n])=>`${n} : ${[R[k].choix,R[k].note].filter(Boolean).join(" / ")}`).join("\n");
+ try{await navigator.clipboard.writeText(t||"Aucune réponse");status("Copié. Colle-le dans la conversation.")}catch(e){status("Copie refusée par le navigateur.")}};
+const merge=o=>{for(const[k,v]of Object.entries(o||{}))if(v&&(!R[k]||(v.t||0)>(R[k].t||0))){R[k]={...v};paint(k)}};
+try{merge(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+merge(window.claude?.hot?.data?.r);window.claude?.hot?.snapshot?.(()=>({r:R}));count();
+(async()=>{try{db=await window.claude?.use?.("db")||null}catch(e){}
+ if(!db){status("Gardé dans ce navigateur.");return}
+ db.collection("reponses").onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());merge(o);
+  if(!s.metadata?.fromCache)for(const k in R)if((R[k].t||0)>(o[k]?.t||0)&&!busy[k]){clearTimeout(timers[k]);timers[k]=setTimeout(()=>push(k),400)}},()=>status("Gardé dans ce navigateur."));status("Enregistré au fur et à mesure.")})();
+window.TIERS=T;
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const box=document.getElementById("scene"),etat=document.getElementById("etat");
+let gl;try{gl=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){etat.textContent="La maquette 3D ne peut pas s'afficher ici. Le tri fonctionne quand même."}
+if(gl){
+const T=window.TIERS,S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,200);
+gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;box.prepend(gl.domElement);
+S.fog=new THREE.Fog(0x201731,30,72);
+S.add(new THREE.HemisphereLight(0xb9b4ff,0x2a1a18,.75));
+const sun=new THREE.DirectionalLight(0xffe2bd,.95);sun.position.set(-8,26,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-12,far:70});sun.shadow.bias=-.0008;S.add(sun);sun.target.position.set(7,4,2);S.add(sun.target);
+const tex=(f,n=32)=>{const c=document.createElement("canvas");c.width=c.height=n;f(c.getContext("2d"),n);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t};
+const mat=(o)=>new THREE.MeshLambertMaterial(o),flat=c=>mat({color:c});
+const add=(g,m,x,y,z,p=S)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cy=(r,h,q=r)=>new THREE.CylinderGeometry(r,q,h,12);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ITEMS=["#d9dde5","#fbc531","#5fe3e0","#2fd07a","#e0503f","#3d6fe0","#c98452","#a26bf0","#3a3d46","#e9d7a5"];
+// sol
+const sol=tex((g,n)=>{g.fillStyle="#2a2838";g.fillRect(0,0,n,n);for(let i=0;i<70;i++){g.fillStyle=rnd()<.5?"#2f2d3f":"#252331";g.fillRect(rnd()*n|0,rnd()*n|0,2,1)}g.fillStyle="#1f1d2b";g.fillRect(0,0,n,1);g.fillRect(0,0,1,n)});
+sol.wrapS=sol.wrapT=THREE.RepeatWrapping;sol.repeat.set(90,70);add(bx(90,1,70),mat({map:sol}),7,-.5,2);
+// racks : 14 colonnes, 16 niveaux, un palier toutes les deux colonnes
+const side=mat({color:0x2b2e3d}),B=bx(1,1,1),M4=new THREE.Matrix4();
+T.forEach((t,k)=>{for(let v=0;v<3;v++){const f=mat({map:tex(g=>{g.fillStyle=t[2];g.fillRect(0,0,32,32);g.fillStyle="#11131f";g.fillRect(2,2,28,28);
+  for(let q=0;q<4;q++){const x=3+(q%2)*14,y=3+(q>>1)*14;g.fillStyle="#222638";g.fillRect(x,y,12,12);if(rnd()<.93){const c=ITEMS[rnd()*ITEMS.length|0];g.fillStyle=c;if(rnd()<.5){g.fillRect(x+3,y+2,6,6)}else{g.fillRect(x+2,y+4,8,3);g.fillRect(x+4,y+2,4,6)}g.fillStyle="#ffffff66";g.fillRect(x+4,y+3,2,1);g.fillStyle="#eef0fa";g.fillRect(x+4,y+10,2+rnd()*5,1)}}})});
+ const c=[];for(let x=0;x<2;x++)for(let y=0;y<16;y++)if((x*5+y*7+k)%3===v)c.push([k*2+x,y+.5,-1]);
+ const m=new THREE.InstancedMesh(B,[side,side,side,side,f,side],c.length);c.forEach((p,i)=>m.setMatrixAt(i,M4.setPosition(...p)));m.castShadow=m.receiveShadow=true;S.add(m)}});
+// rails
+const steel=flat(0xb9bfce),tie=flat(0x4a3b34),amb=new THREE.MeshBasicMaterial({color:0xfb923c});
+const rail=(x,z,ax,ends)=>{const g=new THREE.Group();g.position.set(x,0,z);for(const s of[-.3,.3])add(bx(1,.07,.08),steel,0,.1,s,g);for(const s of[-.32,0,.32])add(bx(.14,.06,.86),tie,s,.03,0,g);if(ax)g.rotation.y=Math.PI/2;S.add(g)};
+for(let x=-1;x<15;x++)rail(x,0,0);for(let z=1;z<4;z++)rail(15,z,1);for(let x=2;x<15;x++)rail(x,4,0);
+for(const[x,z]of[[15,0],[15,4]]){add(bx(.96,.08,.96),flat(0x3a3f52),x,.05,z);add(cy(.3,.05),amb,x,.1,z)}
+// blocs
+const face=(f)=>tex(g=>{g.fillStyle="#1b1e2d";g.fillRect(0,0,32,32);g.fillStyle="#c9850a";g.fillRect(0,0,32,2);g.fillRect(0,30,32,2);g.fillRect(0,0,2,32);g.fillRect(30,0,2,32);f(g)});
+const bloc=(x,z,f,dir="z")=>{const m=mat({map:face(f)}),o=flat(0x262a3b),a=[o,o,mat({map:face(g=>{g.fillStyle="#30354a";g.fillRect(7,7,18,18)})}),o,o,o];a[dir==="z"?4:1]=m;return add(B,a,x,.5,z)};
+bloc(16,2,g=>{g.fillStyle="#34d399";g.fillRect(6,8,9,6);g.fillStyle="#38bdf8";g.fillRect(17,18,9,6);g.fillStyle="#fbbf24";g.fillRect(8,20,6,2);g.fillRect(18,10,6,2)},"x");
+bloc(4,3,g=>{for(let i=0;i<9;i++){g.fillStyle=i%2?"#fbbf24":"#4b526e";g.fillRect(6+(i%3)*7,6+(i/3|0)*7,6,6)}});
+bloc(8,3,g=>{g.fillStyle="#fb923c";g.fillRect(12,6,8,20);g.fillRect(6,12,20,8);g.fillStyle="#1b1e2d";g.fillRect(13,13,6,6)});
+bloc(12,3,g=>{g.fillStyle="#a855f7";g.fillRect(6,18,20,8);g.fillRect(13,6,6,8);g.fillRect(10,11,12,3)});
+bloc(-2,0,g=>{g.fillStyle="#38bdf8";g.fillRect(7,10,18,16)},"x");
+const four=add(B,[0,0,0,0,0,0].map(()=>mat({map:tex(g=>{g.fillStyle="#777a85";g.fillRect(0,0,32,32);g.fillStyle="#5c5f6a";for(let y=0;y<4;y++)for(let x=0;x<4;x++)g.fillRect(x*8+(y%2)*4,y*8+7,7,1)})})),8,.5,2);
+const feu=add(bx(.5,.3,.02),new THREE.MeshBasicMaterial({color:0xff7a2a}),8,1.02,2);feu.rotation.x=-Math.PI/2;feu.visible=false;
+// cable
+const cab=flat(0x2f6f8f);add(bx(.14,.14,2.6),cab,16,.07,.3);add(bx(2.2,.14,.14),cab,15,.07,-1);
+for(const[a,b]of[[4,8],[8,12]])add(bx(b-a-1,.14,.14),cab,(a+b)/2,.07,3);add(bx(3.2,.06,.14),cab,14,.03,2.75);
+// Porteur
+const hull=flat(0x232739),gold=flat(0xd99a22),pale=flat(0xe7e9f2),chrome=flat(0xaab2c5);
+class Porter{constructor(x,z,yaw,c){const g=this.g=new THREE.Group();g.position.set(x,.14,z);g.rotation.y=yaw;S.add(g);this.h=.72;this.arm=.12;this.ay=0;
+ add(bx(.86,.2,.7),hull,0,.18,0,g);add(bx(.9,.05,.74),gold,0,.3,0,g);for(const i of[-.28,.28])for(const j of[-.33,.33]){const w=add(cy(.1,.08),chrome,i,.09,j,g);w.rotation.x=Math.PI/2}
+ add(bx(.03,.07,.46),new THREE.MeshBasicMaterial({color:c}),.44,.19,0,g);
+ this.tray=new THREE.Group();this.tray.position.set(-.26,.33,0);g.add(this.tray);add(bx(.3,.03,.5),pale,0,.02,0,this.tray);
+ this.seg=[0,1,2,3,4].map(i=>add(cy(.15-i*.022,1),i%2?chrome:pale,.1,.5,0,g));
+ this.head=new THREE.Group();g.add(this.head);add(bx(.34,.26,.34),hull,0,0,0,this.head);add(bx(.36,.05,.36),gold,0,.1,0,this.head);
+ this.eye=add(bx(.02,.08,.2),new THREE.MeshBasicMaterial({color:c}),.175,0,0,this.head);
+ this.t1=add(cy(.085,1),chrome,0,0,0,this.head);this.t2=add(cy(.06,1),pale,0,0,0,this.head);this.t1.rotation.z=this.t2.rotation.z=Math.PI/2;
+ this.cup=add(cy(.12,.07,.09),amb,0,0,0,this.head);this.cup.rotation.z=Math.PI/2;
+ this.it=add(bx(.24,.24,.24),flat(0xffffff),0,0,0,S);this.it.visible=false;this.ou="";this.txt="";this.pose()}
+ pose(){const b=.3,L=this.h-b;this.seg.forEach((s,i)=>{const l=L/5;s.scale.y=l;s.position.y=b+l*(i+.5)});this.head.position.set(.1,this.h,0);this.head.rotation.y=this.ay-this.g.rotation.y;
+  const a=this.arm;this.t1.scale.y=a*.55;this.t1.position.x=.17+a*.275;this.t2.scale.y=a*.5;this.t2.position.x=.17+a*.72;this.cup.position.x=.17+a;
+  if(this.ou){this.g.updateMatrixWorld(true);const o=this.ou==="bras"?this.cup:this.tray;o.getWorldPosition(this.it.position);if(this.ou==="bras")this.it.position.add(new THREE.Vector3(Math.cos(this.ay)*.14,0,-Math.sin(this.ay)*.14));else this.it.position.y+=.16}}
+ *tw(d,f){let t=0;while(t<d){t+=yield;f(Math.min(1,t/d))}}
+ *go(x,z){const p=this.g.position,x0=p.x,z0=p.z,dx=x-x0,dz=z-z0,D=Math.hypot(dx,dz);if(D<.01)return;const yaw=Math.atan2(-dz,dx);yield*this.turn(yaw);this.txt="Roule";
+  const v=3,a=3.2,r=Math.min(v*v/a,D)/2,vm=Math.sqrt(2*a*r),ta=vm/a,tc=(D-2*r)/vm,d=2*ta+tc;let t=0;while(t<d){t+=yield;const u=Math.min(t,d),s=u<ta?a*u*u/2:u<ta+tc?r+vm*(u-ta):D-a*(d-u)*(d-u)/2;p.x=x0+dx*s/D;p.z=z0+dz*s/D}}
+ *turn(y){let y0=this.g.rotation.y,d=((y-y0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(d)<.02)return;if(Math.abs(d)>3.1){this.txt="Fait demi-tour"}else this.txt="S'arrête et pivote";const a0=this.ay;yield*this.tw(.15,()=>{});yield*this.tw(.6*Math.max(1,Math.abs(d)/1.6),k=>{k=k*k*(3-2*k);this.g.rotation.y=y0+d*k;this.ay=a0+d*k})}
+ *aim(y){const a0=this.ay,d=((y-a0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yield*this.tw(.35,k=>this.ay=a0+d*k*k*(3-2*k))}
+ *lift(h,t){const h0=this.h,d=Math.abs(h-h0);if(d<.03)return;this.txt=t;yield*this.tw(d/2+.3,k=>{k=k*k*(3-2*k);this.h=h0+(h-h0)*k})}
+ *reach(y,h,yaw,take,c){yield*this.aim(yaw);yield*this.lift(Math.max(.72,h),"Déploie le mât, niveau "+(y+1)+" sur 16");this.txt=take?"Étend le bras et prend l'objet":"Étend le bras et dépose l'objet";if(!take){this.ou="bras"}
+  yield*this.tw(.5,k=>this.arm=.12+.18*k*(2-k));if(take){this.it.material.color.set(c);this.it.visible=true;this.ou="bras"}else{this.it.visible=false;this.ou=""}yield*this.tw(.18,()=>{});yield*this.tw(.5,k=>this.arm=.3-.18*k);
+  yield*this.lift(.72,"Replie le mât");if(take){this.ou="soute"}yield*this.aim(this.g.rotation.y)}}
+const N=Math.PI/2,W=0;
+const A=new Porter(-1,0,0,0xfbbf24),C=new Porter(3,4,0,0x38bdf8);
+function*missA(){const cols=[[11,9],[4,14],[9,2],[1,6],[13,15],[6,11]];let i=0;for(;;){const[x,y]=cols[i%cols.length];yield*A.go(x,0);yield*A.reach(y,y+.5,N,true,ITEMS[(i*3+1)%ITEMS.length]);yield*A.go(15,0);yield*A.go(15,2);yield*A.reach(0,.6,W,false);yield*A.go(15,0);i++}}
+function*missC(){for(;;){yield*C.go(4,4);yield*C.reach(0,.6,N,true,"#c98452");yield*C.go(8,4);yield*C.reach(0,.6,N,false);feu.visible=true;yield*C.tw(3,()=>{});feu.visible=false;yield*C.reach(0,.6,N,true,"#fbc531");yield*C.go(12,4);yield*C.reach(0,.6,N,false);yield*C.tw(1,()=>{})}}
+const runs=[missA(),missC()];runs.forEach(r=>r.next());
+// etiquettes
+const L=[["16 racks de haut",[3,16.5,-1]],["Hub d'échange",[16,1.5,2]],["Station de craft",[4,1.5,3],1],["Coupleur sur un four",[8,1.6,3]],["Terminal de dépôt",[12,1.5,3],1],["Garage",[-2,1.5,0]]].map(([t,p,o])=>{const d=document.createElement("div");d.className="lab"+(o?" opt":"");d.textContent=t;box.insertBefore(d,document.getElementById("top"));return[d,new THREE.Vector3(...p)]});
+let az=.5,el=.27,W0=0,H0=0,dirty=true;const V=new THREE.Vector3();
+const size=()=>{W0=box.clientWidth;H0=box.clientHeight;gl.setSize(W0,H0,false);cam.aspect=W0/H0;cam.updateProjectionMatrix();dirty=true};new ResizeObserver(size).observe(box);size();
+let dr=null;gl.domElement.addEventListener("pointerdown",e=>{dr=[e.clientX,e.clientY,az,el];gl.domElement.setPointerCapture(e.pointerId)});
+gl.domElement.addEventListener("pointermove",e=>{if(!dr)return;az=Math.max(-1.1,Math.min(1.25,dr[2]-(e.clientX-dr[0])*.006));el=Math.max(.06,Math.min(1.1,dr[3]+(e.clientY-dr[1])*.005));dirty=true});
+for(const n of["pointerup","pointercancel"])gl.domElement.addEventListener(n,()=>dr=null);
+let sp=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1;const vit=document.getElementById("vit");
+let suivi=true;const fo=new THREE.Vector3(1,1.4,0);let fd=11;
+vit.innerHTML='<button data-c="1"></button>'+[[0,"Pause"],[1,"Réel"],[3,"× 3"]].map(([v,t])=>`<button data-s="${v}">${t}</button>`).join("");
+const pv=()=>{vit.firstChild.textContent=suivi?"Vue large":"Suivre";vit.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===sp)))};vit.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.c)suivi=!suivi;else sp=+b.dataset.s;dirty=true;pv()};pv();
+let vis=true;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(box);
+let last=0;function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!vis||(!sp&&!dirty))return;dirty=false;
+ if(sp){for(let k=0;k<sp;k++)runs.forEach(r=>r.next(dt));A.pose();C.pose();if(etat.textContent!==A.txt)etat.textContent=A.txt}
+ const as=Math.min(cam.aspect,1.5),k=sp?1-Math.exp(-dt*3.2):1,q=A.g.position;
+ const to=suivi?[q.x+.4,Math.max(1.1,A.h*.8),q.z*.7]:[7.2,7.5,1],D=suivi?(8.6+A.h*.62)*Math.max(1,1.15/as):40*Math.max(1,1.25/as);
+ fo.x+=(to[0]-fo.x)*k;fo.y+=(to[1]-fo.y)*k;fo.z+=(to[2]-fo.z)*k;fd+=(D-fd)*k;
+ const e2=suivi?el*.8:el;cam.position.set(fo.x+Math.sin(az)*Math.cos(e2)*fd,Math.max(.6,fo.y+Math.sin(e2)*fd),fo.z+Math.cos(az)*Math.cos(e2)*fd);cam.lookAt(fo);
+ gl.render(S,cam);for(const[d,p]of L){V.copy(p).project(cam);d.hidden=Math.abs(V.x)>1.05||Math.abs(V.y)>1||V.z>1;if(d.hidden)continue;d.style.transform=`translate(${Math.min(W0-d.offsetWidth-4,Math.max(4,(V.x*.5+.5)*W0-d.offsetWidth/2))}px,${(-V.y*.5+.5)*H0-d.offsetHeight}px)`}}
+if(!sp)etat.textContent="En pause";requestAnimationFrame(frame);window.__pas=n=>{for(let i=0;i<n*50;i++)runs.forEach(r=>r.next(.02));A.pose();C.pose();sp=0;pv();etat.textContent=A.txt;dirty=true};
+}}
+</script></body></html>

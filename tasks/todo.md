@@ -457,3 +457,8 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] Inventaire survie et créatif habillés, tiroir de boutons ; cases vides de l'Équipement spatial avec silhouette ; TAB plus riche avec
   la charge de chaque monde (remplace Server Tab Info) ; blasons : dossier de formes et couleur libre (cahier §13.7, §13.8, E3).
 - [ ] Killian : `/skz spawn regenerate` dans son monde pour voir le spawn corrigé.
+
+## L'Entrepôt — idée de Killian du 2026-12-27 (remplace AE2)
+- [x] Cahier écrit : `CAHIER_ENTREPOT.md` (brouillon, rien n'est codé), maquette 3D et page de tri `docs/apercus/entrepot/index.html`.
+- [ ] Killian : 8 questions et 36 idées à trier sur la page, puis validation du cahier.
+- [ ] Ensuite : reporter ses choix (S16, S17), ajouter M22 à M26 au cahier principal, écrire le plan de M22.

@@ -30,6 +30,8 @@ public final class WarehouseData extends SavedData {
     final List<Trip> queue = new ArrayList<>();
     /** Fabrications demandées, la prioritaire d'abord. */
     final List<Order> orders = new ArrayList<>();
+    /** Stocks minimums et objets interdits. */
+    final List<Rule> rules = new ArrayList<>();
     Ledger<ItemKey> ledger = new Ledger<>(ThreadLocalRandom.current().nextLong());
     LongSupplier clock = () -> 0;
 
@@ -58,6 +60,12 @@ public final class WarehouseData extends SavedData {
             Order o = Order.load((CompoundTag) t);
             if (o != null) {
                 d.orders.add(o);
+            }
+        }
+        for (Tag t : tag.getList("Rules", Tag.TAG_COMPOUND)) {
+            Rule r = Rule.load((CompoundTag) t);
+            if (r != null) {
+                d.rules.add(r);
             }
         }
         return d;
@@ -90,6 +98,9 @@ public final class WarehouseData extends SavedData {
         ListTag made = new ListTag();
         orders.forEach(o -> made.add(o.save()));
         tag.put("Orders", made);
+        ListTag set = new ListTag();
+        rules.forEach(r -> set.add(r.save()));
+        tag.put("Rules", set);
         return tag;
     }
 

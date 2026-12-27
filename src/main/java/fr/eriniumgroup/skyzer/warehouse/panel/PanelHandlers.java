@@ -12,6 +12,7 @@ import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.craft.Card;
 import fr.eriniumgroup.skyzer.warehouse.craft.CraftHandlers;
 import fr.eriniumgroup.skyzer.warehouse.craft.OrderFeed;
+import fr.eriniumgroup.skyzer.warehouse.craft.WishFeed;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
 import fr.eriniumgroup.skyzer.warehouse.net.BlockStatus;
@@ -29,9 +30,12 @@ import fr.eriniumgroup.skyzer.web.WebNet;
 import fr.eriniumgroup.skyzer.web.WebSessions;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -50,7 +54,7 @@ import java.util.function.BiConsumer;
 public final class PanelHandlers {
 
     public static final String SCREEN = "warehouse_panel";
-    private static final int NAME_LENGTH = 16;
+    private static final int NAME_LENGTH = 16, MAX_FOUND = 48;
 
     /** Ce qu'un joueur a déjà sous les yeux, partie par partie. */
     private static final class Seen {
@@ -61,6 +65,9 @@ public final class PanelHandlers {
         String chosen = "";
         /** Carte dont le devis est ouvert. */
         String card = "";
+        final WishFeed wish = new WishFeed();
+        /** Objets trouvés par la recherche et absents du stock. */
+        com.google.gson.JsonArray found = new com.google.gson.JsonArray();
         long mapVersion = -1;
         @Nullable FloorPlan plan;
 
@@ -107,6 +114,16 @@ public final class PanelHandlers {
             }
         });
         reg("choose", (p, c) -> c.seen.card = string(c.in, "id"));
+        reg("search", (p, c) -> c.seen.found = search(c.net, c.in));
+        reg("wish", (p, c) -> c.seen.wish.want(string(c.in, "item").isEmpty() ? null : OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item")), OrderFeed.count(c.in, "count")));
+        reg("make", (p, c) -> c.seen.wish.make(p, c.panel, (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok)));
+        reg("buy", (p, c) -> c.seen.wish.buy(p, c.panel, c.net, OrderFeed.count(c.in, "total"), (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok)));
+        reg("rule", (p, c) -> {
+            ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
+            if (k != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), flag(c.in, "banned"))) {
+                CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.rule.many"), false);
+            }
+        });
         reg("order", (p, c) -> {
             Card<ItemKey> card = OrderFeed.find(c.net, c.seen.card);
             WarehouseService.Asked a = card == null ? new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad")) : OrderFeed.order(p, c.panel, card, c.in);
@@ -153,6 +170,26 @@ public final class PanelHandlers {
         if (c.net != null) {
             c.net.garages.stream().filter(g -> g.storeId().toString().equals(id)).findFirst().ifPresent(body);
         }
+    }
+
+    /** Le client joint les objets dont le nom affiché contient le texte : ce n'est qu'un filtre, relu ici. */
+    private static com.google.gson.JsonArray search(@Nullable WarehouseNet net, JsonObject in) {
+        com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+        if (net == null || !(in.get("ids") instanceof com.google.gson.JsonArray ids)) {
+            return out;
+        }
+        for (JsonElement e : ids) {
+            ResourceLocation id = e instanceof JsonPrimitive v && v.isString() ? ResourceLocation.tryParse(v.getAsString()) : null;
+            net.minecraft.world.item.Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+            if (item != null && item != Items.AIR && out.size() < MAX_FOUND) {
+                ItemKey k = ItemKey.of(new net.minecraft.world.item.ItemStack(item));
+                JsonObject x = new JsonObject();
+                x.addProperty("token", k.token());
+                x.add("item", StockFeed.item(k));
+                out.add(x);
+            }
+        }
+        return out;
     }
 
     private static String string(JsonObject in, String k) {
@@ -236,6 +273,9 @@ public final class PanelHandlers {
             }
             seen.put(o, "cards", OrderFeed.cards(net));
             seen.put(o, "quote", CraftHandlers.whole(OrderFeed.quote(service, net, OrderFeed.find(net, seen.card))));
+            seen.put(o, "wish", CraftHandlers.whole(seen.wish.json(p, service, net)));
+            seen.put(o, "wanted", seen.found);
+            seen.put(o, "rules", OrderFeed.rules(service, net));
             seen.put(o, "orders", OrderFeed.orders(service, net, p));
             seen.put(o, "racks", seen.plan.racks());
             seen.put(o, "found", seen.plan.where(holding(net, StockFeed.find(net, seen.chosen))));

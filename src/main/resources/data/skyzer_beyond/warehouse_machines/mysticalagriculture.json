@@ -1,0 +1,8 @@
+[
+  {
+    "type": "mysticalagriculture:reprocessor",
+    "blocks": [
+      "mysticalagriculture:seed_reprocessor"
+    ]
+  }
+]

@@ -101,8 +101,10 @@ public final class WarehouseSetup {
             if (e.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
                 Compacting.forget();
                 Families.forget();
+                WarehouseService.recipesChanged();
             }
         });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.AddReloadListenerEvent e) -> e.addListener(new fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines()));
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             WarehouseService.stopped();
             PorterTracks.clear();

@@ -1,13 +1,13 @@
 (function () {
   'use strict';
-  var NS = 'http' + '://www.w3.org/2000/svg', T = 'warehouse.', said = null, hide = 0, tabs = null, tab = 'cards', chosen = '', stock, quote;
+  var NS = 'http' + '://www.w3.org/2000/svg', T = 'warehouse.', said = null, hide = 0, tabs = null, tab = 'cards', chosen = '', stock, quote, wish;
   function $(id) { return document.getElementById(id); }
   function s() { return Kit.state || {}; }
   function live() {
     var l = s().live || {}, bad = l.status !== 'ok', list = s().machines || [], box = $('machines');
     $('robot').className = said ? (said.ok ? 'said' : 'bad') : bad ? 'bad' : '';
     $('doing').textContent = said ? said.text : Kit.t(T + 'status.' + l.status);
-    document.body.className = (l.ready ? 'ready ' : '') + (l.machine ? '' : 'table');
+    document.body.className = (l.ready ? 'ready ' : '') + (l.machine === '*' ? 'table smart' : l.machine ? '' : 'table');
     // la machine : un clic passe à la suivante
     Orders.empty(box);
     var at = Math.max(0, list.map(function (m) { return m.id; }).indexOf(l.machine)), m = list[at];
@@ -57,7 +57,7 @@
     if (none) { $('empty').hidden = false; $('empty').textContent = Kit.t(T + none); $(tab).hidden = true; }
     live(); cards();
     Orders.list($('orders'), s().orders);
-    quote.draw(tab === 'cards' ? s().quote : null);
+    quote.draw(tab === 'cards' ? s().quote : null); wish.draw(tab === 'cards' ? s().wish : null);
   }
   function message(m) {
     said = m; live();
@@ -66,6 +66,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     stock = new Orders.Stock($('grid'), $('search'), $('empty'), function (k) { Kit.send('pick', { item: k }); });
     quote = new Orders.Quote($('quote'), function (n) { Kit.send('order', { count: n }); });
+    wish = new Orders.Wish($('wish'), function (action, data) { Kit.send(action, data); });
     $('search').addEventListener('input', live);
     $('clear').addEventListener('click', function () { Kit.send('clear', {}); });
     $('write').addEventListener('click', function () { Kit.send('write', {}); });
@@ -76,6 +77,7 @@
       if (p.message) { message(p.message); }
       if (p.cards || p.orders) { show(); return; }
       if (p.live || p.stock) { live(); }
+      if (p.wish) { wish.draw(tab === 'cards' ? s().wish : null); }
       if (p.quote) { quote.draw(tab === 'cards' ? s().quote : null); }
     });
   });

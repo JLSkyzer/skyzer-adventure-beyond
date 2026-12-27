@@ -1,0 +1,29 @@
+[
+  {
+    "type": "create:milling",
+    "blocks": [
+      "create:millstone"
+    ]
+  },
+  {
+    "type": "create:mixing",
+    "blocks": [
+      "create:basin"
+    ],
+    "tool": "create:mechanical_mixer"
+  },
+  {
+    "type": "create:compacting",
+    "blocks": [
+      "create:basin"
+    ],
+    "tool": "create:mechanical_press"
+  },
+  {
+    "type": "create:pressing",
+    "blocks": [
+      "create:depot"
+    ],
+    "tool": "create:mechanical_press"
+  }
+]

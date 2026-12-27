@@ -29,8 +29,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Icônes d'objets servies aux pages par {@code mod://skyzer_beyond/icon/<ns>/<chemin>[?nbt=<hash>]} : rendues par le
- * moteur d'objets du jeu (modèles moddés, enchantements, reflet compris) en PNG 64×64, avec un cache.
+ * Icônes d'objets servies aux pages par {@code mod://skyzer_beyond/icon/<ns>/<chemin>[?nbt=<hash>]} : PNG 64×64 dessinés depuis
+ * les modèles du jeu et des mods ({@link ItemRaster}), avec un cache.
  */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ItemIcons {
@@ -101,8 +101,7 @@ public final class ItemIcons {
                 stack = new ItemStack(item);
             }
             if (stack != null && !stack.isEmpty()) {
-                byte[] flat = flatTexture(stack.getItem());
-                out = flat != null ? flat : render(stack);
+                out = drawn(stack);
             }
         } catch (RuntimeException | IOException e) {
             LOG.warn("[web] icon {} not rendered", key, e);
@@ -116,6 +115,20 @@ public final class ItemIcons {
         }
         PNGS.put(key, out);
         return out;
+    }
+
+    /** Le modèle dessiné par le calcul ; pour les rares objets dessinés par du code, leur texture à plat, sinon le moteur du jeu. */
+    private static byte[] drawn(ItemStack stack) throws IOException {
+        try {
+            byte[] solid = ItemRaster.png(stack);
+            if (solid != null) {
+                return solid;
+            }
+        } catch (RuntimeException e) { // le modèle d'un autre mod
+            LOG.warn("[web] model of {} not drawn", stack, e);
+        }
+        byte[] flat = flatTexture(stack.getItem());
+        return flat != null ? flat : render(stack);
     }
 
     /**

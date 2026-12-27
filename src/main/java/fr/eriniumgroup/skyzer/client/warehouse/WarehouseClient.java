@@ -74,6 +74,7 @@ public final class WarehouseClient {
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             MenuScreens.register(WarehouseContent.HUB_MENU.get(), HubScreen::new);
+            fr.eriniumgroup.skyzer.client.web.WebScreenRegistry.register("warehouse_panel", fr.eriniumgroup.skyzer.client.exchange.ItemSearchScreen::new);
             MenuScreens.register(WarehouseContent.PORT_MENU.get(), PortScreen::new);
             MenuScreens.register(WarehouseContent.STATION_MENU.get(), StationScreen::new);
             MenuScreens.register(WarehouseContent.AUTOMATION_MENU.get(), AutomationScreen::new);

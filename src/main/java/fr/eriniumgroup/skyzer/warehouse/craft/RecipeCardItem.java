@@ -46,8 +46,13 @@ public final class RecipeCardItem extends Item {
             out.add(Texts.tr("warehouse.card.blank").copy().withStyle(ChatFormatting.GRAY));
             return;
         }
+        if (c.smart()) {
+            out.add(c.result().key().stack(1).getHoverName().copy().withStyle(ChatFormatting.GOLD));
+            out.add(Texts.tr("warehouse.card.smart").copy().withStyle(ChatFormatting.GRAY));
+            return;
+        }
         out.add(Component.literal(c.result().count() + " × ").append(c.result().key().stack(1).getHoverName()).withStyle(ChatFormatting.GOLD));
-        ResourceLocation id = ResourceLocation.tryParse(c.machine());
+        ResourceLocation id = ResourceLocation.tryParse(fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(c.machine()));
         Block b = c.grid() ? WarehouseContent.CRAFT_STATION.get() : id == null ? null : ForgeRegistries.BLOCKS.getValue(id);
         if (b != null) {
             out.add(b.getName().withStyle(ChatFormatting.GRAY));

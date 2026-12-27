@@ -86,7 +86,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     /** Identifiant du bloc de la machine ; vide s'il n'y en a pas. */
     public String machineId() {
         BlockEntity be = machine();
-        return be == null ? "" : String.valueOf(ForgeRegistries.BLOCKS.getKey(be.getBlockState().getBlock()));
+        return be == null ? "" : fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.id(level, be.getBlockPos());
     }
 
     @Override

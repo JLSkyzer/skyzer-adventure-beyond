@@ -67,7 +67,7 @@ public final class WarehouseCrash {
     private static final Logger LOG = LogManager.getLogger("skyzer-arret");
     private static final String FILM = System.getProperty("skyzer.film", "");
     /** {@code arret-plein} : coupe aussitôt, avec un Importeur plein à qui la reprise doit encore rendre une pile. */
-    private static final boolean FULL = "arret-plein".equals(FILM), ON = FULL || "arret".equals(FILM);
+    private static final boolean FULL = "arret-plein".equals(FILM), ALL_STEPS = "arret-etapes".equals(FILM), ON = FULL || ALL_STEPS || "arret".equals(FILM);
     private static final BlockPos BASE = new BlockPos(8, 0, 4);
     private static final int LENGTH = 30, HUB_X = 14, Y = 100;
     /** Exporteur et Importeur, chacun dans un chunk, avec un coffre dans le dos. */
@@ -75,12 +75,15 @@ public final class WarehouseCrash {
     /** Deux Stations, un Coupleur et son haut fourneau, le Terminal de dépôt. */
     private static final int PACK_X = 18, UNPACK_X = 25, MELT_X = 20, DONE_X = 22;
     private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT)),
-            BLOCK = ItemKey.of(new ItemStack(Items.IRON_BLOCK)), RAW = ItemKey.of(new ItemStack(Items.RAW_IRON)), COAL = ItemKey.of(new ItemStack(Items.COAL));
+            BLOCK = ItemKey.of(new ItemStack(Items.IRON_BLOCK)), RAW = ItemKey.of(new ItemStack(Items.RAW_IRON)), COAL = ItemKey.of(new ItemStack(Items.COAL)),
+            NUGGET = ItemKey.of(new ItemStack(Items.IRON_NUGGET)), CHAIN = ItemKey.of(new ItemStack(Items.CHAIN));
     private static final long IRONS = 6000, GOLDS = 1500, RAWS = 500;
 
     private static final Random RANDOM = new Random();
+    /** Un lancement sur deux ne fait que des demandes à étapes : au milieu des autres commandes, elles n'auraient pas le temps. */
+    private static final boolean STEPS = ALL_STEPS || RANDOM.nextBoolean();
     private static int ticks, end;
-    private static int chunkSaves, dataSaves;
+    private static int chunkSaves, dataSaves, wishes;
     /**
      * L'essai porte des piles d'un coffre à l'autre, sur deux chunks que Minecraft n'écrit pas au même instant : comme pour
      * un joueur, une coupure entre les deux écritures double ou perd ces piles. Cet écart-là se calcule, et s'ajoute à
@@ -212,6 +215,9 @@ public final class WarehouseCrash {
             long[] due = expected();
             long iron = TO_SAVED[0] - FROM_SAVED[0], gold = TO_SAVED[1] - FROM_SAVED[1];
             expect(due[0] + iron, due[1] + gold);
+            WarehouseService s = WarehouseService.get(server);
+            LOG.info("[arret] demandes à deux étapes : {} ({}), chaînes : {}, pépites : {}, en cours : {}", wishes, STEPS ? "oui" : "non", count(l, CHAIN), count(l, NUGGET),
+                    s.orders(s.net((HubBlockEntity) l.getBlockEntity(at(HUB_X, 0, 1)))).stream().map(o -> o.card.result().key().token() + " " + o.made + "/" + o.wanted() + " " + o.cause).toList());
             LOG.info("[arret] entre deux coffres : {} fer et {} or portés, écart attendu {} et {}", CARRIED[0], CARRIED[1], iron, gold);
             LogManager.shutdown();
             Runtime.getRuntime().halt(137);
@@ -229,6 +235,12 @@ public final class WarehouseCrash {
         if (!orders.isEmpty() && RANDOM.nextInt(25) == 0) {
             s.cancelOrder(net, orders.get(RANDOM.nextInt(orders.size())).id);
         }
+        if (STEPS) { // des pépites, puis des chaînes : l'Entrepôt trouve seul les deux étapes
+            if (orders.size() < 3) {
+                s.make(FakePlayerFactory.getMinecraft(l), hub, CHAIN, 1 + RANDOM.nextInt(20)).thenAccept(a -> wishes += a.count() > 0 ? 1 : 0);
+            }
+            return;
+        }
         if (orders.size() < 5) {
             Card<ItemKey> card = switch (RANDOM.nextInt(3)) {
                 case 0 -> Cards.table(l, Collections.nCopies(9, IRON));
@@ -241,7 +253,9 @@ public final class WarehouseCrash {
 
     /** Tout le fer, sous ses trois formes : fondre et assembler n'en changent pas le total. */
     private static long irons(ServerLevel l) {
-        return count(l, IRON) + 9 * count(l, BLOCK) + count(l, RAW);
+        // en neuvièmes de lingot : une chaîne vaut un lingot et deux pépites
+        long n = 9 * (count(l, IRON) + 9 * count(l, BLOCK) + count(l, RAW)) + count(l, NUGGET) + 11 * count(l, CHAIN);
+        return n % 9 == 0 ? n / 9 : -n;
     }
 
     /** Écrit un seul des trois chunks : les autres gardent leur retard. */

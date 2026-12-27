@@ -1,13 +1,17 @@
 (function () {
   'use strict';
-  var T = 'warehouse.', cells = {}, chosen = null, typing = false, byName = false, card = '', quote, tabs, hide = 0;
+  var T = 'warehouse.', cells = {}, chosen = null, typing = false, byName = false, card = '', quote, wish, tabs, hide = 0, held = null, asked = '', finding = 0;
   function $(id) { return document.getElementById(id); }
   function empty(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
   function state() { return Kit.state || {}; }
   /** Le stock, et ce qu'une carte sait fabriquer même s'il n'y en a plus. */
   function stock() {
     var s = Object.assign({}, state().stock);
-    cards().forEach(function (c) { if (!s[c.token]) { s[c.token] = { item: c.item, n: 0 }; } });
+    function add(c) { if (!s[c.token]) { s[c.token] = { item: c.item, n: 0 }; } }
+    cards().forEach(add); (state().rules || []).forEach(add);
+    if ($('search').value.trim()) { (state().wanted || []).forEach(add); }
+    // l'objet choisi reste là même quand la recherche change
+    if (chosen && s[chosen]) { held = { token: chosen, item: s[chosen].item }; } else if (chosen && held && held.token === chosen) { add(held); }
     return s;
   }
   function cards() { return state().cards || []; }
@@ -29,9 +33,12 @@
     var s = stock(), box = $('grid'), q = plain($('search').value.trim()), shown = 0;
     Object.keys(cells).forEach(function (k) { if (!s[k]) { cells[k].remove(); delete cells[k]; } });
     if (chosen && !s[chosen]) { choose(null); }
+    var rule = {}; (state().rules || []).forEach(function (r) { rule[r.token] = r; });
     var made = {}; cards().forEach(function (c) { made[c.token] = true; });
+    // le nom exact d'abord, puis ce qui commence pareil
+    function near(k) { var n = plain(s[k].item.name); return !q || n === q ? 0 : n.indexOf(q) === 0 ? 1 : 2; }
     var keys = Object.keys(s).sort(function (a, b) {
-      return (byName ? s[a].item.name.localeCompare(s[b].item.name) : s[b].n - s[a].n) || (a < b ? -1 : 1);
+      return near(a) - near(b) || (byName ? s[a].item.name.localeCompare(s[b].item.name) : s[b].n - s[a].n) || (a < b ? -1 : 1);
     });
     keys.forEach(function (k, i) {
       var e = s[k], c = cells[k];
@@ -44,7 +51,7 @@
       var on = !q || plain(e.item.name).indexOf(q) >= 0;
       c.style.display = on ? '' : 'none'; shown += on ? 1 : 0;
       c.lastChild.textContent = short(e.n);
-      c.className = 'cell' + (k === chosen ? ' on' : '') + (made[k] ? ' made' : '') + (e.n ? '' : ' none');
+      c.className = 'cell' + (k === chosen ? ' on' : '') + (made[k] ? ' made' : '') + (e.n ? '' : ' none') + (rule[k] ? (rule[k].banned ? ' banned' : ' kept') + (rule[k].low ? ' low' : '') : '');
     });
     box.hidden = !shown; $('empty').hidden = !!shown;
     $('empty').textContent = Kit.t(T + (keys.length ? 'ui.nothing' : 'ui.empty'));
@@ -52,10 +59,21 @@
     if (e) {
       var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: full(e.n) }));
       bar.appendChild(Kit.icon(e.item)); bar.appendChild(name);
+      if (e.n && !wished()) { bar.appendChild(button('order.make', '', function () { want(chosen); })); }
       if (e.n) { bar.appendChild(button('panel.show', cardsOf(chosen).length ? '' : 'seve', function () { Kit.send('show', { item: chosen }); })); }
     }
-    machines();
+    machines(); rules(rule[chosen]);
   }
+  function wished() { var w = (state().wish || [])[0]; return !!w && w.token === chosen; }
+  function want(k) { asked = k; Kit.send('wish', { item: k || '', count: 1 }); }
+  // garder un minimum, ne jamais utiliser
+  function rules(r) {
+    $('rule').hidden = !chosen;
+    if (document.activeElement !== $('min')) { $('min').value = r && r.min ? String(r.min) : ''; }
+    $('ban').classList.toggle('on', !!r && r.banned);
+  }
+  function rule(min, banned) { if (chosen) { Kit.send('rule', { item: chosen, min: min, banned: banned }); } }
+  function least() { return parseInt($('min').value.replace(/\D/g, ''), 10) || 0; }
   // plusieurs cartes pour le même objet : on choisit la machine
   function machines() {
     var box = $('by'), all = chosen ? cardsOf(chosen) : []; empty(box);
@@ -67,7 +85,8 @@
         b.addEventListener('click', function () { pickCard(c.id); machines(); }); box.appendChild(b);
       });
     }
-    quote.draw(card ? state().quote : null);
+    quote.draw(card && !wished() ? state().quote : null);
+    wish.draw(wished() ? state().wish : null);
   }
   function pickCard(id) { card = id; Kit.send('choose', { id: id }); }
   function message(m) {
@@ -75,7 +94,17 @@
     clearTimeout(hide); hide = setTimeout(function () { d.textContent = ''; }, 4000);
   }
   function sorted() { $('sort').textContent = byName ? 'A-Z' : '9-1'; $('sort').title = Kit.t(T + (byName ? 'panel.by_name' : 'panel.by_count')); }
-  function choose(k) { chosen = k; Kit.send('find', { item: k || '' }); if (k) { grid(); } }
+  function choose(k) {
+    var none = k && !(state().stock || {})[k] && !cardsOf(k).length;
+    chosen = k; Kit.send('find', { item: k || '' });
+    if (none) { want(k); } else if (asked) { want(''); }
+    if (k) { grid(); }
+  }
+  // la recherche regarde aussi les objets que l'Entrepôt n'a pas
+  function find() {
+    grid(); clearTimeout(finding);
+    finding = setTimeout(function () { Kit.send('search', { item: $('search').value.trim() }); }, 250);
+  }
 
   // ---- fabrications en cours
   function orders() {
@@ -179,8 +208,12 @@
     Plan.onPaint = function (r, on) { Kit.send('zone', { id: Plan.robot, floor: Plan.floor(), x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, on: on }); };
     Plan.start($('map'));
     quote = new Orders.Quote($('quote'), function (n) { Kit.send('order', { count: n }); });
+    wish = new Orders.Wish($('wish'), function (action, data) { Kit.send(action, data); });
+    $('min').addEventListener('keydown', function (k) { if (Kit.key(k) === 13) { $('min').blur(); } });
+    $('min').addEventListener('blur', function () { rule(least(), $('ban').classList.contains('on')); });
+    $('ban').addEventListener('click', function () { rule(least(), !$('ban').classList.contains('on')); });
     tabs = Orders.tabs('robots', orders);
-    $('search').addEventListener('input', grid);
+    $('search').addEventListener('input', find);
     $('sort').addEventListener('click', function () { byName = !byName; sorted(); grid(); });
     sorted();
     document.querySelectorAll('#views button').forEach(function (b) { b.addEventListener('click', function () { $('root').setAttribute('data-view', b.getAttribute('data-to')); views(); }); });
@@ -188,7 +221,7 @@
     Kit.onState(all);
     Kit.onPatch(function (p) {
       Plan.state = state();
-      if (p.stock || p.cards) { grid(); } else if (p.quote) { machines(); }
+      if (p.stock || p.cards || p.rules || p.wanted || p.wish) { grid(); } else if (p.quote) { machines(); }
       if (p.orders) { orders(); }
       if (p.message) { message(p.message); }
       if (p.energy !== undefined) { energy(); }

@@ -2641,6 +2641,91 @@
    ]
   },
   {
+   "id": "entrepot-seul",
+   "topic": "machines",
+   "title": "It finds the recipe",
+   "short": "Ask for the item, it does the rest",
+   "lead": "No card needed any more. The Warehouse knows the recipes and makes every part by itself.",
+   "cover": "media/entrepot-chemin.webp",
+   "caption": "A large cogwheel, starting from raw wood.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Ask for an item"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-combien.webp",
+     "alt": "The Panel shows the steps and what they take.",
+     "caption": "The Panel shows the steps and what they take."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open the Panel, search the item",
+       "d": "Even if it has never been in the Warehouse."
+      },
+      {
+       "t": "Say how many",
+       "d": "You see the steps before you start."
+      },
+      {
+       "t": "Craft",
+       "d": "Each machine takes its share."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "It uses the machines that have a Coupler, and the Crafting Stations. No machine, no recipe."
+    },
+    {
+     "k": "h2",
+     "t": "Always keep some"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-minimum.webp",
+     "alt": "64 sticks, always ready.",
+     "caption": "64 sticks, always ready."
+    },
+    {
+     "k": "text",
+     "t": "Pick an item, write how many to keep. When some are missing, it makes more."
+    },
+    {
+     "k": "h2",
+     "t": "Do not touch"
+    },
+    {
+     "k": "text",
+     "t": "Pick an item, then “Do not use”: no recipe will take it."
+    },
+    {
+     "k": "h2",
+     "t": "Something is missing"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "As soon as possible",
+       "cause": "Start anyway: it makes what it can and waits for the rest."
+      },
+      {
+       "msg": "Buy what is missing",
+       "cause": "Put your order Terminal against an Importer: the purchase goes straight to the racks."
+      },
+      {
+       "msg": "No machine here can make this",
+       "cause": "Add the machine with its Coupler, or write a card."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "The Watchtower",

@@ -22,6 +22,10 @@ commandes ordinaires de M25 et recalcule quand elles s'arrêtent. Aucun nouvel �
 - Minimum et interdit : `Rule`, par Entrepôt, réglés au Panneau.
 - Achat : `Purchases` et `WishFeed`. La livraison arrive au Terminal de commande du joueur collé à un Importeur. L'offre n'apparaît que si le
   Comptoir vend **tout** ce qui manque, et ne vaut que pour le prix affiché.
+- Ce qui manque est ce qu'il y a de plus simple à trouver : vendu au Comptoir, puis du jeu de base, puis d'un mod. Une forme compacte
+  (un bloc pour faire ses propres lingots) n'est jamais réclamée. Sans cela, une pioche demandait un bloc de fer ou du minerai de Lune.
+- Un terminal simple n'ouvre ses cases à aucune machine : un Importeur du même propriétaire vide un Terminal de commande, un Exporteur
+  remplit un Terminal d'expédition (S7.4, manquait à M24).
 
 ## Contraintes
 - Le souhait ne compte rien lui-même : ce qui est fait se lit dans ses commandes. Une coupure ne peut donc rien fausser.
@@ -57,30 +61,30 @@ commandes ordinaires de M25 et recalcule quand elles s'arrêtent. Aucun nouvel �
 ## Tâches
 
 ### 1. Le calcul
-- [ ] JUnit `PlannerTest` : objet en stock, rien à faire ; trois étapes dans l'ordre ; le chemin le plus court gagne ; à longueur
+- [x] JUnit `PlannerTest` : objet en stock, rien à faire ; trois étapes dans l'ordre ; le chemin le plus court gagne ; à longueur
   égale, l'ingrédient le plus abondant ; boucle lingot ↔ bloc ; stock partagé par deux branches ; objet interdit ; surplus d'une
   étape réutilisé ; ce qui manque est nommé ; 5 000 recettes sous 50 ms ; limite atteinte → `TOO_LONG`.
-- [ ] `Way`, `Planner`.
+- [x] `Way`, `Planner`.
 
 ### 2. Lire les recettes
-- [ ] GameTest : établi, four, tailleur de pierre lus ; une recette à variantes garde ses variantes.
-- [ ] `VanillaWays`, table des machines, puis les quatre mods. Essai dans la copie du pack : nombre de recettes lues par mod.
+- [x] GameTest : établi, four, tailleur de pierre lus ; une recette à variantes garde ses variantes.
+- [x] `VanillaWays`, table des machines, puis les quatre mods. Essai dans la copie du pack : nombre de recettes lues par mod.
 
 ### 3. Le souhait
-- [ ] GameTests : objet à trois étapes ; ingrédient retiré en route ; annulation (rien de perdu) ; redémarrage au milieu.
-- [ ] `Wish`, étapes rangées dans les racks, alerte seulement à la fin.
+- [x] GameTests : objet à trois étapes ; ingrédient retiré en route ; annulation (rien de perdu) ; redémarrage au milieu.
+- [x] `Wish`, étapes rangées dans les racks, alerte seulement à la fin.
 
 ### 4. Minimums et interdits
-- [ ] GameTests : le minimum lance une seule fabrication, s'arrête au seuil ; l'objet interdit n'est pas pris.
-- [ ] Réglage depuis le Panneau, objet par objet.
+- [x] GameTests : le minimum lance une seule fabrication, s'arrête au seuil ; l'objet interdit n'est pas pris.
+- [x] Réglage depuis le Panneau, objet par objet.
 
 ### 5. Acheter ce qui manque
-- [ ] GameTest : prix montré, refusé → rien ; accepté → un Messager livre à un Terminal de l'Entrepôt, la fabrication repart.
+- [x] GameTest : prix montré, refusé → rien ; accepté → un Messager livre à un Terminal de l'Entrepôt, la fabrication repart.
 
 ### 6. Écrans
-- [ ] Panneau : tout objet faisable se demande, même sans carte. L'arbre des étapes en images avant de valider.
-- [ ] Station d'automatisation : carte intelligente (un seul objet, pas de machine).
+- [x] Panneau : tout objet faisable se demande, même sans carte. L'arbre des étapes en images avant de valider.
+- [x] Station d'automatisation : carte intelligente (un seul objet, pas de machine).
 
 ### 7. Preuves
-- [ ] Arrêt brutal avec un souhait en cours. Copie du pack : objet à trois étapes sur deux mods (critère 85).
-- [ ] Wiki, **vidéo finale de l'étape 5**, ménage, note du réveil.
+- [x] Arrêt brutal avec un souhait en cours. Copie du pack : objet à trois étapes sur deux mods (critère 85).
+- [x] Wiki, **vidéo finale de l'étape 5**, ménage, note du réveil.

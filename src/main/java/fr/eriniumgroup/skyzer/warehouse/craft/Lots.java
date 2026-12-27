@@ -6,6 +6,9 @@ import java.util.Map;
 /** Combien de tours donner à chaque poste, et ce qui manque pour une commande. Règles pures. */
 public final class Lots {
 
+    /** Ticks de travail en dessous desquels un second poste coûte plus de trajet qu'il ne fait gagner. */
+    private static final int TRIP = 300;
+
     private Lots() {}
 
     /**
@@ -16,7 +19,17 @@ public final class Lots {
      * @param holds tours que ce poste peut recevoir d'un coup
      */
     public static long share(long left, int free, long holds) {
-        return left <= 0 || free <= 0 || holds <= 0 ? 0 : Math.min(holds, (left - 1) / free + 1);
+        return share(left, free, holds, 0);
+    }
+
+    /**
+     * La même chose, sans couper un petit travail en miettes : chaque poste de plus coûte une livraison et une récolte.
+     *
+     * @param pace ticks par tour de ce poste ; 0 si on ne le sait pas encore
+     */
+    public static long share(long left, int free, long holds, double pace) {
+        long worth = pace <= 0 ? 1 : (long) (TRIP / pace);
+        return left <= 0 || free <= 0 || holds <= 0 ? 0 : Math.min(holds, Math.max((left - 1) / free + 1, Math.min(left, worth)));
     }
 
     /** Tours que ce stock permet. */

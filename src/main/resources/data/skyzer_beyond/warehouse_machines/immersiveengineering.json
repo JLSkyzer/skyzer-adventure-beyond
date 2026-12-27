@@ -1,0 +1,77 @@
+[
+  {
+    "type": "immersiveengineering:crusher",
+    "blocks": [
+      "immersiveengineering:crusher"
+    ],
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ]
+  },
+  {
+    "type": "immersiveengineering:sawmill",
+    "blocks": [
+      "immersiveengineering:sawmill"
+    ],
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ]
+  },
+  {
+    "type": "immersiveengineering:alloy",
+    "blocks": [
+      "immersiveengineering:alloy_smelter"
+    ],
+    "inputs": [
+      "input0",
+      "input1"
+    ],
+    "outputs": [
+      "output"
+    ]
+  },
+  {
+    "type": "immersiveengineering:blast_furnace",
+    "blocks": [
+      "immersiveengineering:blast_furnace",
+      "immersiveengineering:advanced_blast_furnace"
+    ],
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ]
+  },
+  {
+    "type": "immersiveengineering:coke_oven",
+    "blocks": [
+      "immersiveengineering:coke_oven"
+    ],
+    "inputs": [
+      "input"
+    ],
+    "outputs": [
+      "output"
+    ]
+  },
+  {
+    "type": "immersiveengineering:arc_furnace",
+    "blocks": [
+      "immersiveengineering:arc_furnace"
+    ],
+    "inputs": [
+      "input",
+      "additives"
+    ],
+    "outputs": [
+      "output"
+    ]
+  }
+]

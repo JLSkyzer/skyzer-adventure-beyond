@@ -7,6 +7,7 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Étape 2 : prête**, même dossier, 125 Mo. Les premières prises, jetées, ont montré trois vrais défauts du jeu, tous corrigés.
 - **Étape 3 : prête**, même dossier, 135 Mo : le tri, l'Importeur et l'Exporteur, la Vigie, les façades, le mode construction.
 - **Étape 4 : prête**, même dossier : la Station de craft, le Coupleur sur des hauts fourneaux, les cartes de recette.
+- **Étape 5 : prête**, même dossier : tu demandes une grande roue dentée, il part du bois brut et trouve les sept étapes seul.
 
 ## Perte d'objets trouvée et corrigée cette nuit
 En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
@@ -66,6 +67,9 @@ survie, multijoueur.
   autres.
 - **Carte de recette** : elle se remplit dans la Station d'automatisation, à la main ou avec le « + » de JEI. À l'étape 5, elle ne
   sert plus que pour les recettes que l'Entrepôt ne trouve pas seul.
+- **Ce qui manque** (étape 5) : l'Entrepôt réclame d'abord ce que vend le Comptoir, puis des objets du jeu de base.
+- **Acheter ce qui manque** : le prix s'affiche, tu acceptes, un Messager livre. Il faut un Terminal de commande à toi, collé à un Importeur
+  à toi. L'offre n'apparaît que si le Comptoir vend tout ce qui manque.
 - **Machine cassée ou carte fausse** : la commande s'arrête, dit pourquoi, et rend les ingrédients.
 - **Pince qui coupe un câble sur une face** : pas faite, elle n'était pas dans le plan de l'étape.
 - **Porte et données** : une porte de Porteur laisse passer les données. Avant, elle coupait l'Entrepôt en deux.
@@ -84,6 +88,12 @@ survie, multijoueur.
 - Un Casier cassé, plein d'objets à données, pouvait déconnecter les joueurs. En créatif seulement, un Casier très lourd
   (plus de 32 Ko) déplacé dans l'inventaire perd son contenu : à déplacer en survie.
 - Et sept petits : livraison impossible retentée sans fin, seuil franchi avec un compacteur, calculs inutiles, clic à côté.
+
+## Défauts trouvés à l'étape 5, corrigés
+- **Icônes des pages** : les blocs s'affichaient comme un carré de texture plate, sur toutes nos pages. Ils ont maintenant leur vraie
+  icône, en volume, comme dans l'inventaire.
+- **Lenteur** : chaque petite étape était coupée entre deux Stations, donc deux fois plus de voyages. Un petit travail reste sur un poste.
+- **Achat** : un Importeur ne pouvait rien prendre dans un Terminal de commande.
 
 ## Défauts trouvés à l'étape 4, corrigés
 - **Regarder une recette dans JEI vidait nos écrans à cases** : au retour, la page avait disparu. Cela touchait toutes nos pages avec des

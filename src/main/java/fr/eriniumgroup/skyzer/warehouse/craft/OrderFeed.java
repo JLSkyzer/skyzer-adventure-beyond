@@ -13,6 +13,7 @@ import fr.eriniumgroup.skyzer.web.WebJson;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -32,15 +33,17 @@ public final class OrderFeed {
 
     /** Le bloc d'une machine, en image ; la Station pour la grille. */
     public static JsonObject machine(String id) {
-        ResourceLocation r = ResourceLocation.tryParse(id);
-        Block b = id.isEmpty() ? WarehouseContent.CRAFT_STATION.get() : r == null ? null : ForgeRegistries.BLOCKS.getValue(r);
-        return WebJson.item(new ItemStack(b == null || b == Blocks.AIR || b.asItem() == net.minecraft.world.item.Items.AIR ? Blocks.BARRIER : b));
+        ResourceLocation r = ResourceLocation.tryParse(fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(id));
+        Block b = id.equals(Card.SMART) ? WarehouseContent.AUTOMATION.get() : id.isEmpty() ? WarehouseContent.CRAFT_STATION.get() : r == null ? null : ForgeRegistries.BLOCKS.getValue(r);
+        return WebJson.item(new ItemStack(b == null || b == Blocks.AIR || b.asItem() == Items.AIR ? Blocks.BARRIER : b));
     }
 
     /** Machines collées à un Coupleur, la grille d'abord s'il y a une Station. */
     public static JsonArray machines(@Nullable WarehouseNet net) {
         JsonArray out = new JsonArray();
-        for (String id : ids(net)) {
+        TreeSet<String> all = ids(net);
+        all.add(Card.SMART);
+        for (String id : all) {
             JsonObject x = new JsonObject();
             x.addProperty("id", id);
             x.add("item", machine(id));
@@ -75,6 +78,7 @@ public final class OrderFeed {
         x.addProperty("n", w.card().gives().get(w.card().result().key()));
         x.add("machine", machine(w.card().machine()));
         x.addProperty("flagged", w.flagged());
+        x.addProperty("smart", w.card().smart());
         return x;
     }
 
@@ -88,7 +92,7 @@ public final class OrderFeed {
     /** Devis d'une carte : ingrédients pour un tour et ce qui est libre, postes qui savent la faire, durée connue d'un tour. */
     public static JsonObject quote(WarehouseService service, @Nullable WarehouseNet net, @Nullable Card<ItemKey> c) {
         JsonObject o = new JsonObject();
-        if (c == null) {
+        if (c == null || c.smart()) {
             return o;
         }
         Map<ItemKey, Long> have = net == null ? Map.of() : service.ingredients(net, c);
@@ -98,8 +102,8 @@ public final class OrderFeed {
         o.addProperty("can", Lots.possible(have, c.needs()));
         o.add("machine", machine(c.machine()));
         o.addProperty("places", able.size());
-        double pace = able.stream().mapToDouble(WorkBlockEntity::pace).filter(p -> p > 0).map(p -> 1 / p).sum();
-        o.addProperty("ticks", pace <= 0 ? -1 : Math.round(100 / pace) / 100.0);
+        double pace = pace(net, c);
+        o.addProperty("ticks", pace < 0 ? -1 : Math.round(100 * pace) / 100.0);
         JsonArray needs = new JsonArray();
         c.needs().forEach((k, n) -> {
             JsonObject x = new JsonObject();
@@ -112,9 +116,24 @@ public final class OrderFeed {
         return o;
     }
 
+    /** Ticks par tour avec tous les postes qui savent faire cette carte ; négatif si on ne le sait pas encore. */
+    static double pace(@Nullable WarehouseNet net, Card<ItemKey> c) {
+        double p = net == null ? 0 : net.works.stream().filter(w -> w.suits(c)).mapToDouble(WorkBlockEntity::pace).filter(x -> x > 0).map(x -> 1 / x).sum();
+        return p <= 0 ? -1 : 1 / p;
+    }
+
     public static JsonArray orders(WarehouseService service, @Nullable WarehouseNet net, ServerPlayer p) {
         JsonArray out = new JsonArray();
-        for (Order o : net == null ? List.<Order>of() : service.orders(net)) {
+        List<Order> all = net == null ? List.of() : service.orders(net);
+        for (Order o : all) {
+            if (o.group != null) {
+                continue;
+            }
+            // ce qui travaille pour elle : une étape avance, donc elle avance
+            List<Order> steps = all.stream().filter(s -> o.id.equals(s.group) && !s.cancelled && !s.done()).toList();
+            boolean moving = !o.paused && steps.stream().anyMatch(s -> s.cause == Cause.NONE || s.cause == Cause.BUSY);
+            Order held = moving ? o : steps.stream().filter(s -> s.cause.alarming()).findFirst().orElse(steps.stream().filter(s -> s.cause == Cause.MISSING && !lacks(service, net, s, steps).isEmpty()).findFirst().orElse(o));
+            Cause cause = moving && !o.cause.alarming() ? Cause.NONE : held.cause;
             JsonObject x = new JsonObject();
             x.addProperty("id", o.id.toString());
             x.add("item", StockFeed.item(o.card.result().key()));
@@ -124,18 +143,65 @@ public final class OrderFeed {
             x.addProperty("mine", o.player.equals(p.getUUID()));
             x.addProperty("paused", o.paused);
             x.addProperty("ending", o.cancelled || o.done());
-            x.addProperty("cause", o.cancelled || o.done() ? "none" : o.cause.id());
-            x.addProperty("alarm", o.cause.alarming() && !o.cancelled);
+            x.addProperty("cause", o.cancelled || o.done() ? "none" : cause.id());
+            x.addProperty("alarm", cause.alarming() && !o.cancelled);
+            x.addProperty("auto", o.quiet);
+            JsonArray chain = new JsonArray();
+            for (Order s : steps) {
+                JsonObject y = new JsonObject();
+                y.add("item", StockFeed.item(s.card.result().key()));
+                y.addProperty("made", Math.min(s.made, s.wanted()));
+                y.addProperty("n", s.wanted());
+                y.addProperty("on", net.works.stream().anyMatch(w -> s.id.equals(w.order())));
+                chain.add(y);
+            }
+            x.add("steps", chain);
             x.add("machine", machine(o.card.machine()));
             x.addProperty("places", net.works.stream().filter(w -> o.id.equals(w.order())).count());
             JsonArray missing = new JsonArray();
-            if (o.cause == Cause.MISSING) {
-                Lots.missing(service.ingredients(net, o.card), o.card.needs(), 1).forEach((k, n) -> missing.add(StockFeed.item(k)));
+            if (cause == Cause.MISSING) {
+                lacks(service, net, held, steps).forEach(k -> missing.add(StockFeed.item(k)));
             }
             x.add("missing", missing);
             out.add(x);
         }
         return out;
+    }
+
+    /** Ce qui manque à cette commande et qu'aucune étape n'est en train de faire. */
+    private static List<ItemKey> lacks(WarehouseService service, WarehouseNet net, Order o, List<Order> steps) {
+        return Lots.missing(service.ingredients(net, o.card), o.card.needs(), 1).keySet().stream().filter(k -> steps.stream().noneMatch(s -> s != o && s.card.gives().containsKey(k))).toList();
+    }
+
+    /** Stocks minimums et objets interdits de cet Entrepôt. */
+    public static JsonArray rules(WarehouseService service, @Nullable WarehouseNet net) {
+        JsonArray out = new JsonArray();
+        for (fr.eriniumgroup.skyzer.warehouse.Rule r : net == null ? List.<fr.eriniumgroup.skyzer.warehouse.Rule>of() : service.rules(net)) {
+            JsonObject x = new JsonObject();
+            x.addProperty("token", r.key().token());
+            x.add("item", StockFeed.item(r.key()));
+            x.addProperty("min", r.min());
+            x.addProperty("banned", r.banned());
+            x.addProperty("low", r.min() > net.stock().getOrDefault(r.key(), 0L));
+            out.add(x);
+        }
+        return out;
+    }
+
+    /**
+     * L'objet que désigne une page : un jeton du stock, d'une carte ou d'une règle, sinon l'identifiant d'un objet simple.
+     * {@code null} si rien de tel n'existe.
+     */
+    @Nullable
+    public static ItemKey wanted(WarehouseService service, @Nullable WarehouseNet net, String token) {
+        ItemKey k = StockFeed.find(net, token);
+        if (k == null && net != null) {
+            k = java.util.stream.Stream.concat(net.automations.stream().flatMap(a -> a.cards().stream()).map(w -> w.card().result().key()), service.rules(net).stream().map(fr.eriniumgroup.skyzer.warehouse.Rule::key))
+                    .filter(x -> x.token().equals(token)).findFirst().orElse(null);
+        }
+        ResourceLocation id = k != null ? null : ResourceLocation.tryParse(token);
+        net.minecraft.world.item.Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+        return item == null || item == Items.AIR ? k : ItemKey.of(new ItemStack(item));
     }
 
     // --- ce que la page demande ---
@@ -156,8 +222,11 @@ public final class OrderFeed {
     }
 
     public static WarehouseService.Asked order(ServerPlayer p, WarehouseBlockEntity from, Card<ItemKey> card, JsonObject in) {
-        long n = in.get("count") instanceof JsonPrimitive v && v.isNumber() ? v.getAsLong() : 0;
-        return WarehouseService.get(p.server).order(p, from, card, n);
+        return WarehouseService.get(p.server).order(p, from, card, count(in, "count"));
+    }
+
+    public static long count(JsonObject in, String k) {
+        return in.get(k) instanceof JsonPrimitive v && v.isNumber() ? v.getAsLong() : 0;
     }
 
     @Nullable

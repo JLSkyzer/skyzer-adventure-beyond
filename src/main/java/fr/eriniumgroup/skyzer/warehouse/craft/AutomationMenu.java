@@ -6,6 +6,8 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,8 +35,22 @@ public final class AutomationMenu extends GhostMenu {
         if (machine.isEmpty()) {
             return Cards.table(level, IntStream.range(0, Card.GRID).mapToObj(this::ghost).toList());
         }
+        if (machine.equals(Card.SMART)) {
+            ItemKey k = ghost(Card.GRID);
+            return k == null ? null : new Card<>(machine, List.of(), List.of(new Card.Part<>(k, 1)));
+        }
         Card<ItemKey> c = new Card<>(machine, parts(0), parts(Card.GRID));
         return c.valid(Cards.MAX_COUNT) ? c : null;
+    }
+
+    /** Carte intelligente : une seule image compte, où qu'on clique. */
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player p) {
+        boolean one = machine.equals(Card.SMART) && slot >= 0 && slot < ghosts.getSlots();
+        super.clicked(one ? Card.GRID : slot, button, type, p);
+        if (one && count(Card.GRID) > 1) {
+            setGhost(Card.GRID, ghost(Card.GRID).stack(1));
+        }
     }
 
     private List<Card.Part<ItemKey>> parts(int from) {

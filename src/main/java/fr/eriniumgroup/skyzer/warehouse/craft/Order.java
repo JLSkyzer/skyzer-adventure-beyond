@@ -21,6 +21,12 @@ public final class Order {
     /** Résultats déjà pris par un robot. */
     public long made;
     public boolean paused, cancelled;
+    /** Commande qui attend ce que celle-ci fabrique : une étape va dans les racks, et personne n'en est prévenu. */
+    @Nullable public UUID group;
+    /** Trouvée par l'Entrepôt : si elle se bloque, il cherche un autre chemin. */
+    public boolean smart;
+    /** Lancée par un stock minimum : elle finit dans les racks, sans alerte. */
+    public boolean quiet;
     /** Pas gardé : relu à chaque passage. */
     public Cause cause = Cause.NONE;
     public Cause told = Cause.NONE;
@@ -40,6 +46,9 @@ public final class Order {
         o.made = made;
         o.paused = paused;
         o.cancelled = cancelled;
+        o.group = group;
+        o.smart = smart;
+        o.quiet = quiet;
         o.cause = cause;
         o.told = told;
         return o;
@@ -52,6 +61,11 @@ public final class Order {
 
     public long wanted() {
         return runs * each();
+    }
+
+    /** Un joueur l'attend : elle va au Terminal de dépôt, et il est prévenu. */
+    public boolean awaited() {
+        return group == null && !quiet;
     }
 
     public boolean done() {
@@ -69,6 +83,11 @@ public final class Order {
         t.putLong("Made", made);
         t.putBoolean("Paused", paused);
         t.putBoolean("Cancelled", cancelled);
+        if (group != null) {
+            t.putUUID("Group", group);
+        }
+        t.putBoolean("Smart", smart);
+        t.putBoolean("Quiet", quiet);
         return t;
     }
 
@@ -83,6 +102,9 @@ public final class Order {
         o.made = t.getLong("Made");
         o.paused = t.getBoolean("Paused");
         o.cancelled = t.getBoolean("Cancelled");
+        o.group = t.hasUUID("Group") ? t.getUUID("Group") : null;
+        o.smart = t.getBoolean("Smart");
+        o.quiet = t.getBoolean("Quiet");
         return o;
     }
 }

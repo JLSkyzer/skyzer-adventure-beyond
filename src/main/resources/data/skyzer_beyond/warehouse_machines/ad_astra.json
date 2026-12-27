@@ -1,0 +1,26 @@
+[
+  {
+    "type": "ad_astra:compressing",
+    "blocks": [
+      "ad_astra:compressor"
+    ],
+    "inputs": [
+      "ingredient"
+    ],
+    "outputs": [
+      "result"
+    ]
+  },
+  {
+    "type": "ad_astra:alloying",
+    "blocks": [
+      "ad_astra:etrionic_blast_furnace"
+    ],
+    "inputs": [
+      "ingredients"
+    ],
+    "outputs": [
+      "result"
+    ]
+  }
+]

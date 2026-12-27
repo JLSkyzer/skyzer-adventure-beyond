@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.warehouse;
 import fr.eriniumgroup.skyzer.warehouse.craft.Card;
 import fr.eriniumgroup.skyzer.warehouse.craft.Order;
 import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Planner;
 import fr.eriniumgroup.skyzer.warehouse.garage.Duty;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
 import java.util.function.Predicate;
@@ -66,6 +67,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 /**
@@ -116,13 +118,15 @@ public final class WarehouseService {
     private final java.util.Set<UUID> debtors = new java.util.HashSet<>();
     private final ArrayDeque<Persisting> persisting = new ArrayDeque<>();
     private final WarehouseOrders orders;
+    private final WarehousePlans plans;
     private long versions;
 
     private WarehouseService(MinecraftServer server) {
         this.server = server;
         this.data = SkyzerData.get(server, "warehouse", WarehouseData::load, WarehouseData::new);
         this.data.clock = this::now;
-        this.orders = new WarehouseOrders(this, data);
+        this.plans = new WarehousePlans(server);
+        this.orders = new WarehouseOrders(this, data, plans);
     }
 
     public static WarehouseService get(MinecraftServer server) {
@@ -130,6 +134,12 @@ public final class WarehouseService {
             current = new WarehouseService(server);
         }
         return current;
+    }
+
+    static void recipesChanged() {
+        if (current != null) {
+            current.plans.forget();
+        }
     }
 
     static void stopped() {
@@ -555,6 +565,32 @@ public final class WarehouseService {
     /** Demande de fabriquer au moins {@code wanted} résultats de cette carte, depuis ce bloc. */
     public Asked order(ServerPlayer player, WarehouseBlockEntity from, Card<ItemKey> card, long wanted) {
         return orders.order(player, from, card, wanted);
+    }
+
+    /** Cherche comment en fabriquer {@code n} de plus, sans rien lancer. */
+    public CompletableFuture<Planner.Plan<ItemKey>> plan(WarehouseNet net, ItemKey key, long n) {
+        return plans.plan(net, key, n, free(net), orders.banned(net));
+    }
+
+    /** Fabrique {@code n} de cet objet par le chemin que l'Entrepôt trouve ; répond quand le calcul est fini. */
+    public CompletableFuture<Asked> make(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long n) {
+        return orders.make(player, from, key, n);
+    }
+
+    /** Ce qui n'est promis à personne. */
+    Map<ItemKey, Long> free(WarehouseNet net) {
+        Map<ItemKey, Long> m = new HashMap<>(net.stock());
+        promised(net).forEach((k, n) -> m.computeIfPresent(k, (x, had) -> had > n ? had - n : null));
+        return m;
+    }
+
+    public List<Rule> rules(WarehouseNet net) {
+        return orders.rules(net);
+    }
+
+    /** Garde toujours {@code min} de cet objet (0 : non), ou interdit de le prendre pour fabriquer ; faux s'il y a trop de règles. */
+    public boolean rule(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long min, boolean banned) {
+        return orders.rule(player, from, key, min, banned);
     }
 
     public List<Order> orders(WarehouseNet net) {

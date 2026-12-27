@@ -44,6 +44,7 @@ public final class CraftHandlers {
         final Map<String, String> parts = new HashMap<>();
         /** Carte ouverte dans la fenêtre de commande. */
         String chosen = "";
+        final WishFeed wish = new WishFeed();
 
         void put(JsonObject out, String key, JsonElement value) {
             String text = value.toString();
@@ -72,6 +73,10 @@ public final class CraftHandlers {
             reg(screen, "pick", (p, c) -> {
                 ItemKey k = StockFeed.find(c.net, OrderFeed.string(c.in, "item"));
                 GhostMenu m = (GhostMenu) c.menu;
+                if (m instanceof AutomationMenu a && a.machine.equals(Card.SMART)) {
+                    a.setGhost(Card.GRID, k == null ? ItemStack.EMPTY : k.stack(1));
+                    return;
+                }
                 m.setBrush(k == null || k.matches(m.brush()) ? ItemStack.EMPTY : k.stack(1));
             });
             reg(screen, "clear", (p, c) -> ((GhostMenu) c.menu).clearGhosts());
@@ -84,7 +89,10 @@ public final class CraftHandlers {
         reg(StationMenu.SCREEN, "order", (p, c) -> order(p, c, table(p, (StationMenu) c.menu)));
         reg(AutomationMenu.SCREEN, "machine", (p, c) -> {
             String id = OrderFeed.string(c.in, "id");
-            if (OrderFeed.ids(c.net).contains(id)) {
+            if (id.equals(Card.SMART) || OrderFeed.ids(c.net).contains(id)) {
+                if (id.equals(Card.SMART) != c.cards().machine.equals(Card.SMART)) {
+                    c.cards().clearGhosts();
+                }
                 c.cards().machine = id;
             }
         });
@@ -96,7 +104,14 @@ public final class CraftHandlers {
                 c.cards().clearGhosts();
             }
         });
-        reg(AutomationMenu.SCREEN, "choose", (p, c) -> c.seen.chosen = OrderFeed.string(c.in, "id"));
+        reg(AutomationMenu.SCREEN, "choose", (p, c) -> {
+            c.seen.chosen = OrderFeed.string(c.in, "id");
+            Card<ItemKey> card = OrderFeed.find(c.net, c.seen.chosen);
+            c.seen.wish.want(card != null && card.smart() ? card.result().key() : null, 1);
+        });
+        reg(AutomationMenu.SCREEN, "wish", (p, c) -> c.seen.wish.want(c.seen.wish.key(), OrderFeed.count(c.in, "count")));
+        reg(AutomationMenu.SCREEN, "make", (p, c) -> c.seen.wish.make(p, c.be, (text, ok) -> say(p, AutomationMenu.SCREEN, text, ok)));
+        reg(AutomationMenu.SCREEN, "buy", (p, c) -> c.seen.wish.buy(p, c.be, c.net, OrderFeed.count(c.in, "total"), (text, ok) -> say(p, AutomationMenu.SCREEN, text, ok)));
         reg(AutomationMenu.SCREEN, "order", (p, c) -> order(p, c, OrderFeed.find(c.net, c.seen.chosen)));
         reg(AutomationMenu.SCREEN, "copy", (p, c) -> own(c, w -> c.cards().show(w.card())));
         reg(AutomationMenu.SCREEN, "erase", (p, c) -> own(c, w -> c.station().erase(w.id())));
@@ -133,6 +148,11 @@ public final class CraftHandlers {
             return;
         }
         WarehouseNet net = net(p, be);
+        if (g instanceof AutomationMenu a && a.machine.equals(Card.SMART) && !m.out().isEmpty()) {
+            a.setGhost(Card.GRID, m.out().get(0).copyWithCount(1));
+            refresh(p, g, be);
+            return;
+        }
         if (g instanceof AutomationMenu a) {
             String id = m.machines().stream().filter(OrderFeed.ids(net)::contains).findFirst().orElse(null);
             if (id == null) {
@@ -244,7 +264,7 @@ public final class CraftHandlers {
             live.addProperty("machine", am == null ? "" : am.machine);
             Card<ItemKey> drawn = am == null ? null : am.card(p.level());
             live.addProperty("ready", drawn != null);
-            if (drawn != null && drawn.grid()) {
+            if (drawn != null && (drawn.grid() || drawn.smart())) {
                 live.add("result", StockFeed.item(drawn.result().key()));
                 live.addProperty("resultCount", drawn.result().count());
             }
@@ -253,6 +273,7 @@ public final class CraftHandlers {
             a.cards().forEach(w -> cards.add(OrderFeed.card(w)));
             seen.put(o, "cards", cards);
             seen.put(o, "quote", whole(OrderFeed.quote(service, net, OrderFeed.find(net, seen.chosen))));
+            seen.put(o, "wish", whole(seen.wish.json(p, service, net)));
         }
         seen.put(o, "live", live);
         return o;

@@ -1,0 +1,67 @@
+[
+  {
+    "type": "mekanism:crushing",
+    "blocks": [
+      "mekanism:crusher",
+      "mekanism:basic_crushing_factory",
+      "mekanism:advanced_crushing_factory",
+      "mekanism:elite_crushing_factory",
+      "mekanism:ultimate_crushing_factory"
+    ],
+    "inputs": [
+      "getInput"
+    ],
+    "outputs": [
+      "getOutputDefinition"
+    ]
+  },
+  {
+    "type": "mekanism:enriching",
+    "blocks": [
+      "mekanism:enrichment_chamber",
+      "mekanism:basic_enriching_factory",
+      "mekanism:advanced_enriching_factory",
+      "mekanism:elite_enriching_factory",
+      "mekanism:ultimate_enriching_factory"
+    ],
+    "inputs": [
+      "getInput"
+    ],
+    "outputs": [
+      "getOutputDefinition"
+    ]
+  },
+  {
+    "type": "mekanism:sawing",
+    "blocks": [
+      "mekanism:precision_sawmill",
+      "mekanism:basic_sawing_factory",
+      "mekanism:advanced_sawing_factory",
+      "mekanism:elite_sawing_factory",
+      "mekanism:ultimate_sawing_factory"
+    ],
+    "inputs": [
+      "getInput"
+    ],
+    "outputs": [
+      "getMainOutputDefinition"
+    ]
+  },
+  {
+    "type": "mekanism:combining",
+    "blocks": [
+      "mekanism:combiner",
+      "mekanism:basic_combining_factory",
+      "mekanism:advanced_combining_factory",
+      "mekanism:elite_combining_factory",
+      "mekanism:ultimate_combining_factory"
+    ],
+    "inputs": [
+      "getMainInput",
+      "getExtraInput"
+    ],
+    "outputs": [
+      "getOutputDefinition"
+    ]
+  }
+]

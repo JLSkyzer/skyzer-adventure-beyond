@@ -2641,6 +2641,91 @@
    ]
   },
   {
+   "id": "entrepot-seul",
+   "topic": "machines",
+   "title": "Il trouve la recette",
+   "short": "Demande l’objet, il s’occupe du reste",
+   "lead": "Plus besoin de carte. L’Entrepôt connaît les recettes et fabrique lui-même chaque pièce.",
+   "cover": "media/entrepot-chemin.webp",
+   "caption": "Une grande roue dentée, à partir de bois brut.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Demander un objet"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-combien.webp",
+     "alt": "Le Panneau montre les étapes et ce que ça prend.",
+     "caption": "Le Panneau montre les étapes et ce que ça prend."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre le Panneau, cherche l’objet",
+       "d": "Même s’il n’a jamais été dans l’Entrepôt."
+      },
+      {
+       "t": "Dis combien",
+       "d": "Tu vois les étapes avant de lancer."
+      },
+      {
+       "t": "Fabriquer",
+       "d": "Chaque machine prend sa part."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Il se sert des machines qui ont un Coupleur, et des Stations de craft. Une machine absente, une recette impossible."
+    },
+    {
+     "k": "h2",
+     "t": "Toujours en garder"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-minimum.webp",
+     "alt": "64 bâtons, toujours prêts.",
+     "caption": "64 bâtons, toujours prêts."
+    },
+    {
+     "k": "text",
+     "t": "Choisis un objet, écris le nombre à garder. Quand il en manque, il en refait."
+    },
+    {
+     "k": "h2",
+     "t": "Ne pas toucher"
+    },
+    {
+     "k": "text",
+     "t": "Choisis un objet, puis « Ne pas utiliser » : aucune recette ne s’en servira."
+    },
+    {
+     "k": "h2",
+     "t": "Il manque quelque chose"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Dès que possible",
+       "cause": "Lance quand même : il fait ce qu’il peut et attend le reste."
+      },
+      {
+       "msg": "Acheter ce qui manque",
+       "cause": "Colle ton Terminal de commande à un Importeur : l’achat arrive droit dans les racks."
+      },
+      {
+       "msg": "Aucune machine d’ici ne sait le faire",
+       "cause": "Ajoute la machine avec son Coupleur, ou écris une carte."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "La Vigie",

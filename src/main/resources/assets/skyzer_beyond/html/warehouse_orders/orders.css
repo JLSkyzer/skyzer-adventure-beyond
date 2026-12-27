@@ -33,3 +33,15 @@
 .act { flex: none; width: 1.5em; height: 1.5em; padding: .25em; border: 1px solid var(--border); cursor: pointer; display: block; }
 .act svg { display: block; width: 100%; height: 100%; fill: var(--text-bright); }
 .act:hover { border-color: var(--gold); } .act.stop:hover { border-color: var(--error); } .act.stop:hover svg { fill: var(--error); }
+.quote .found { display: flex; flex-direction: column; gap: .4em; }
+.way { display: flex; flex-wrap: wrap; gap: .25em 1.1em; }
+.step { position: relative; display: flex; align-items: center; gap: .3em; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.step .kit-icon { width: 1.9em; height: 1.9em; } .step .kit-icon.by { position: absolute; left: 1.1em; top: 1.05em; width: 1em; height: 1em; }
+.step b { font-weight: 600; font-size: .85em; }
+.step + .step::before { content: ''; position: absolute; left: -.8em; top: .6em; border: .35em solid transparent; border-left-color: var(--seve-light); }
+.quote .note { font-size: .9em; line-height: 1.25; }
+.quote .kit-btn.buy { color: var(--gold-light); border-color: var(--gold); }
+.quote .kit-btn[hidden] { display: none; }
+.chain { display: flex; flex-wrap: wrap; gap: .15em .5em; padding-top: .2em; }
+.chain span { display: flex; align-items: center; gap: .15em; font-size: .8em; opacity: .6; } .chain span.on { opacity: 1; color: var(--gold-light); }
+.chain .kit-icon { width: 1.4em; height: 1.4em; }

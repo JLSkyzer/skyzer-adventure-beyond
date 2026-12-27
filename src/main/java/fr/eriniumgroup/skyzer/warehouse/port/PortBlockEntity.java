@@ -3,6 +3,9 @@ package fr.eriniumgroup.skyzer.warehouse.port;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.crew.CrewIndex;
 import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
+import fr.eriniumgroup.skyzer.messenger.TerminalKind;
+import fr.eriniumgroup.skyzer.messenger.auto.AbstractAutoTerminalBlockEntity;
+import fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
@@ -167,6 +170,12 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
                 || be instanceof OwnedBlockEntity o && o.owner() != null && !Objects.equals(o.owner(), owner()) && !(owner() != null && CrewIndex.sameCrew(o.owner(), owner()));
     }
 
+    /** Vrai si ce port a le droit de se servir du bloc collé. */
+    public boolean allowed() {
+        BlockEntity be = neighbour();
+        return be != null && !foreign(be);
+    }
+
     /** Les deux moitiés d'un grand coffre sont le même inventaire. */
     private static BlockPos root(BlockEntity be) {
         BlockState s = be.getBlockState();
@@ -186,6 +195,10 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     @Nullable
     private IItemHandler inventory() {
         BlockEntity be = neighbour();
+        if (be instanceof AbstractTerminalBlockEntity t && !(t instanceof AbstractAutoTerminalBlockEntity)) {
+            // un terminal simple n'ouvre ses cases à aucune machine : seul un port du même propriétaire vide ses achats ou remplit ses envois
+            return t.isPublic() || t.kind() != (exporter() ? TerminalKind.SHIPPING : TerminalKind.ORDER) ? null : t.buffer();
+        }
         return be == null || be instanceof WarehouseBlockEntity ? null : be.getCapability(ForgeCapabilities.ITEM_HANDLER, to().getOpposite()).resolve().orElse(null);
     }
 

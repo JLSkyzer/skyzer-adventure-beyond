@@ -1,0 +1,32 @@
+[
+  {
+    "type": "minecraft:smelting",
+    "blocks": [
+      "minecraft:furnace",
+      "mysticalagriculture:inferium_furnace",
+      "mysticalagriculture:prudentium_furnace",
+      "mysticalagriculture:tertium_furnace",
+      "mysticalagriculture:imperium_furnace",
+      "mysticalagriculture:supremium_furnace",
+      "mysticalagriculture:awakened_supremium_furnace",
+      "mekanism:energized_smelter",
+      "mekanism:basic_smelting_factory",
+      "mekanism:advanced_smelting_factory",
+      "mekanism:elite_smelting_factory",
+      "mekanism:ultimate_smelting_factory"
+    ]
+  },
+  {
+    "type": "minecraft:blasting",
+    "blocks": [
+      "minecraft:blast_furnace",
+      "ad_astra:etrionic_blast_furnace"
+    ]
+  },
+  {
+    "type": "minecraft:smoking",
+    "blocks": [
+      "minecraft:smoker"
+    ]
+  }
+]

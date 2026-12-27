@@ -28,6 +28,9 @@ class LotsTest {
         assertEquals(3, Lots.share(10, 4, 64), "la part s'arrondit au-dessus : personne n'attend un reste");
         assertEquals(5, Lots.share(100, 1, 5), "jamais plus que la place du poste");
         assertEquals(0, Lots.share(0, 4, 64));
+        assertEquals(4, Lots.share(4, 2, 64, 20), "quelques secondes de travail : un seul poste, un seul voyage");
+        assertEquals(32, Lots.share(64, 2, 64, 20), "un gros travail se partage");
+        assertEquals(2, Lots.share(4, 2, 64, 200), "une machine lente se partage");
     }
 
     @Test

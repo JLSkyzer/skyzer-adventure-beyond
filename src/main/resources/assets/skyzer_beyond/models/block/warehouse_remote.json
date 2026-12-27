@@ -1,0 +1,209 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "skyzer_beyond:block/warehouse_plate",
+  "side": "skyzer_beyond:block/warehouse_remote_side",
+  "veil": "skyzer_beyond:block/warehouse_remote_veil",
+  "top": "skyzer_beyond:block/warehouse_remote_top",
+  "plate": "skyzer_beyond:block/warehouse_plate",
+  "gold": "skyzer_beyond:block/warehouse_gold",
+  "steel": "skyzer_beyond:block/warehouse_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    3,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      0,
+      0,
+      16,
+      3
+     ]
+    },
+    "up": {
+     "texture": "#top"
+    },
+    "down": {
+     "texture": "#plate",
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    3,
+    4
+   ],
+   "to": [
+    3,
+    14,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel"
+    },
+    "south": {
+     "texture": "#steel"
+    },
+    "west": {
+     "texture": "#side",
+     "uv": [
+      4,
+      3,
+      12,
+      14
+     ],
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#plate"
+    }
+   }
+  },
+  {
+   "from": [
+    13,
+    3,
+    4
+   ],
+   "to": [
+    16,
+    14,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel"
+    },
+    "south": {
+     "texture": "#steel"
+    },
+    "east": {
+     "texture": "#side",
+     "uv": [
+      4,
+      3,
+      12,
+      14
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#plate"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    14,
+    3.5
+   ],
+   "to": [
+    16,
+    16,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    7
+   ],
+   "to": [
+    13,
+    14,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#veil",
+     "uv": [
+      3,
+      2,
+      13,
+      13
+     ],
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    },
+    "south": {
+     "texture": "#veil",
+     "uv": [
+      3,
+      2,
+      13,
+      13
+     ],
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  }
+ ]
+}

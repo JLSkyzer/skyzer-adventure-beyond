@@ -19,7 +19,8 @@ const install = process.env.MC_INSTALL
     || path.join(process.env.USERPROFILE, 'curseforge', 'minecraft', 'Install');
 const java = require('./java17');
 const lire = id => JSON.parse(fs.readFileSync(path.join(install, 'versions', id, id + '.json'), 'utf8'));
-const forge = lire('forge-47.4.20');
+// MC_FORGE : une autre version de Forge déjà installée, pour un essai de compatibilité.
+const forge = lire('forge-' + (process.env.MC_FORGE || '47.4.20'));
 const base = lire(forge.inheritsFrom);
 
 const permis = regles => !regles || regles.reduce((ok, r) => {

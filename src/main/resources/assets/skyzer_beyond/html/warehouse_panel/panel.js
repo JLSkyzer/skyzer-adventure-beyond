@@ -28,6 +28,26 @@
     b.addEventListener('click', fn); return b;
   }
 
+  // ---- vu de loin : la puce, l'heure du dernier état connu, les autres puces à portée de main
+  function far() { return state().away; }
+  function hex(n) { return '#' + ('000000' + (n || 0).toString(16)).slice(-6); }
+  function away() {
+    var a = far(); $('away').hidden = !a; $('root').classList.toggle('away', !!a);
+    if (!a) { return; }
+    if ($('root').getAttribute('data-view') === 'plan') { $('root').setAttribute('data-view', 'stock'); views(); }
+    $('root').classList.toggle('asleep', a.asleep); $('root').classList.toggle('cut', !!a.why);
+    $('away').style.setProperty('--tint', hex(a.rgb));
+    document.querySelector('#away b').textContent = Kit.t(T + (a.why ? 'status.' + a.why : a.name ? 'away.plain' : 'chip.unnamed'), a.name);
+    document.querySelector('#away span').textContent = a.asleep ? Kit.t(T + (a.seen ? 'away.asleep' : 'status.asleep'),
+      new Date(a.seen).toLocaleTimeString(Kit.lang.replace('_', '-'), { hour: '2-digit', minute: '2-digit' })) : '';
+    var box = document.querySelector('#away nav'); empty(box);
+    a.chips.forEach(function (c) {
+      var b = Kit.el('button', { 'class': 'kit-btn', title: Kit.t(T + 'away.swap') }, Kit.el('i', { 'class': 'chip' }), Kit.el('span', { text: c.name || Kit.t(T + 'chip.unnamed') }));
+      b.style.setProperty('--tint', hex(c.rgb));
+      b.addEventListener('click', function () { choose(null); Kit.send('chip', { id: c.id }); }); box.appendChild(b);
+    });
+  }
+
   // ---- stock
   function grid() {
     var s = stock(), box = $('grid'), q = plain($('search').value.trim()), shown = 0;
@@ -60,7 +80,7 @@
       var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: full(e.n) }));
       bar.appendChild(Kit.icon(e.item)); bar.appendChild(name);
       if (e.n && !wished()) { bar.appendChild(button('order.make', '', function () { want(chosen); })); }
-      if (e.n) { bar.appendChild(button('panel.show', cardsOf(chosen).length ? '' : 'seve', function () { Kit.send('show', { item: chosen }); })); }
+      if (e.n && !far()) { bar.appendChild(button('panel.show', cardsOf(chosen).length ? '' : 'seve', function () { Kit.send('show', { item: chosen }); })); }
     }
     machines(); rules(rule[chosen]);
   }
@@ -68,7 +88,7 @@
   function want(k) { asked = k; Kit.send('wish', { item: k || '', count: 1 }); }
   // garder un minimum, ne jamais utiliser
   function rules(r) {
-    $('rule').hidden = !chosen;
+    $('rule').hidden = !chosen || !!far();
     if (document.activeElement !== $('min')) { $('min').value = r && r.min ? String(r.min) : ''; }
     $('ban').classList.toggle('on', !!r && r.banned);
   }
@@ -108,7 +128,7 @@
 
   // ---- fabrications en cours
   function orders() {
-    var list = state().orders || [], on = tabs.now() === 'orders';
+    var list = state().orders || [], on = !!far() || tabs.now() === 'orders';
     tabs.count('orders', list.length);
     $('robots').hidden = on; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length;
     Orders.list($('orders'), list);
@@ -201,7 +221,7 @@
     Plan.size();
   }
 
-  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); families(); $('tidy').classList.toggle('on', tidying()); }
+  function all() { Plan.state = state(); away(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); families(); $('tidy').classList.toggle('on', tidying()); }
   document.addEventListener('DOMContentLoaded', function () {
     Plan.onPick = pick; Plan.onAisle = families;
     $('tidy').addEventListener('click', function () { Kit.send('sort', { on: !tidying() }); });
@@ -221,6 +241,7 @@
     Kit.onState(all);
     Kit.onPatch(function (p) {
       Plan.state = state();
+      if (p.away) { away(); }
       if (p.stock || p.cards || p.rules || p.wanted || p.wish) { grid(); } else if (p.quote) { machines(); }
       if (p.orders) { orders(); }
       if (p.message) { message(p.message); }

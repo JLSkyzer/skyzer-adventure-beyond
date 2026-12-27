@@ -15,6 +15,9 @@ import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CAlert;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteMenu;
+import fr.eriniumgroup.skyzer.warehouse.remote.TabletItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import java.util.List;
@@ -71,6 +74,12 @@ public final class WarehouseClient {
         }
     }
 
+    private static final class RemoteScreen extends HybridWebScreen<RemoteMenu> {
+        RemoteScreen(RemoteMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title);
+        }
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             MenuScreens.register(WarehouseContent.HUB_MENU.get(), HubScreen::new);
@@ -79,6 +88,7 @@ public final class WarehouseClient {
             MenuScreens.register(WarehouseContent.STATION_MENU.get(), StationScreen::new);
             MenuScreens.register(WarehouseContent.AUTOMATION_MENU.get(), AutomationScreen::new);
             MenuScreens.register(WarehouseContent.OUTPUT_MENU.get(), OutputScreen::new);
+            MenuScreens.register(WarehouseContent.REMOTE_MENU.get(), RemoteScreen::new);
             ItemProperties.register(WarehouseContent.RECIPE_CARD.get(), SkyzerBeyond.id("written"), (stack, level, who, seed) -> RecipeCardItem.read(stack) == null ? 0 : 1);
             for (Block b : List.of(WarehouseContent.LOCKER.get(), WarehouseContent.COMPACTOR.get())) {
                 ItemProperties.register(b.asItem(), SkyzerBeyond.id("tier"), (stack, level, who, seed) -> ShelfItem.tier(stack).ordinal());
@@ -86,6 +96,10 @@ public final class WarehouseClient {
         }));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) m -> RackMeshes.reload()));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(WarehouseContent.CRAFT_STATION_BE.get(), CraftStationRenderer::new));
+        modBus.addListener((net.minecraftforge.client.event.RegisterColorHandlersEvent.Item e) -> {
+            e.register((s, layer) -> layer == 1 ? ChipItem.tint(s) : -1, WarehouseContent.CHIP.get());
+            e.register((s, layer) -> layer == 1 ? ChipItem.tint(TabletItem.chip(s)) : -1, WarehouseContent.TABLET.get());
+        });
         modBus.addListener(FacadeModel::wrap);
         modBus.addListener(FacadeModel::tint);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BuildView.KEY));

@@ -97,7 +97,7 @@ var Orders = (function () {
     }
     function button(text, fn) { var b = Kit.el('button', { 'class': 'kit-btn', text: text }); b.addEventListener('click', fn); return b; }
     function fill() {
-      var way = Kit.el('div', { 'class': 'way' }), needs = Kit.el('div', { 'class': 'needs' }), can = w.state === 'ok' || w.state === 'missing';
+      var way = Kit.el('div', { 'class': 'way' }), needs = Kit.el('div', { 'class': 'needs' }), can = w.state === 'ok' || w.state === 'missing' || w.state === 'asleep';
       empty(body);
       if (!can) { body.appendChild(Kit.el('div', { 'class': 'note' + (w.state === 'searching' ? '' : ' lack'), text: Kit.t(T + 'wish.' + w.state) })); }
       (can ? w.steps : []).forEach(function (s) {
@@ -112,7 +112,7 @@ var Orders = (function () {
         if (w.offer && w.offer.why) { body.appendChild(Kit.el('div', { 'class': 'note', text: w.offer.why })); }
       }
       go.classList.toggle('off', !can);
-      go.textContent = Kit.t(T + (w.state === 'missing' ? 'wish.wait' : 'order.make'));
+      go.textContent = Kit.t(T + (w.state === 'missing' ? 'wish.wait' : w.state === 'asleep' ? 'wish.asleep' : 'order.make'));
       go.title = w.state === 'missing' ? Kit.t(T + 'wish.wait.tip') : '';
       var price = w.offer && !w.offer.why ? w.offer.total : -1;
       buy.hidden = price < 0;
@@ -126,7 +126,7 @@ var Orders = (function () {
         input = Kit.el('input', { 'class': 'kit-input', maxlength: '5', value: String(amount) });
         input.addEventListener('input', function () { var n = parseInt(input.value.replace(/\D/g, ''), 10); if (n) { set(n); } });
         body = Kit.el('div', { 'class': 'found' });
-        go = button('', function () { if (w && amount === w.n && (w.state === 'ok' || w.state === 'missing')) { send('make', {}); } });
+        go = button('', function () { if (w && amount === w.n && (w.state === 'ok' || w.state === 'missing' || w.state === 'asleep')) { send('make', {}); } });
         go.classList.add('seve');
         buy = button('', function () { if (w && amount === w.n && w.offer && !w.offer.why) { send('buy', { total: w.offer.total }); } });
         buy.classList.add('buy');
@@ -182,8 +182,8 @@ var Orders = (function () {
         text.appendChild(chain);
       }
       if (!o.ending) {
-        if (i > 0) { row.appendChild(act('first', 'first', function () { Kit.send('first', { id: o.id }); })); }
-        row.appendChild(act(o.paused ? 'play' : 'pause', o.paused ? 'resume' : 'pause', function () { Kit.send('pause', { id: o.id, on: !o.paused }); }));
+        if (i > 0 && o.cause !== 'asleep') { row.appendChild(act('first', 'first', function () { Kit.send('first', { id: o.id }); })); }
+        if (o.cause !== 'asleep') { row.appendChild(act(o.paused ? 'play' : 'pause', o.paused ? 'resume' : 'pause', function () { Kit.send('pause', { id: o.id, on: !o.paused }); })); }
         row.appendChild(act('stop', 'stop', function () { Kit.send('stop', { id: o.id }); }));
       }
       box.appendChild(row);

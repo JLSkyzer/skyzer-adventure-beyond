@@ -8,6 +8,7 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Étape 3 : prête**, même dossier, 135 Mo : le tri, l'Importeur et l'Exporteur, la Vigie, les façades, le mode construction.
 - **Étape 4 : prête**, même dossier : la Station de craft, le Coupleur sur des hauts fourneaux, les cartes de recette.
 - **Étape 5 : prête**, même dossier : tu demandes une grande roue dentée, il part du bois brut et trouve les sept étapes seul.
+- **Étape 6 : prête**, même dossier, 73 Mo : la puce, la Tablette, le Terminal distant du campement, la demande faite pendant qu'il dort.
 
 ## Perte d'objets trouvée et corrigée cette nuit
 En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
@@ -20,7 +21,7 @@ Une seule secousse, à la pose des 1 002 racks d'un coup : 0,2 seconde.
 ## Wiki
 Trois pages de plus : « Agrandir l'Entrepôt », « Il range tout seul », « La Vigie ». Images du jeu, peu de texte.
 
-## Gnetum : oui, on peut le mettre
+## Gnetum : installé par toi, rien à faire
 Testé dans la copie du pack (version 2.5.2 pour Forge 1.20.1), mêmes scènes avec et sans. Télécharge-le sur CurseForge. Rien ne manque à
 l'écran : minicarte, étiquettes, barre d'objets, Hub.
 
@@ -71,6 +72,11 @@ survie, multijoueur.
 - **Acheter ce qui manque** : le prix s'affiche, tu acceptes, un Messager livre. Il faut un Terminal de commande à toi, collé à un Importeur
   à toi. L'offre n'apparaît que si le Comptoir vend tout ce qui manque.
 - **Machine cassée ou carte fausse** : la commande s'arrête, dit pourquoi, et rend les ingrédients.
+- **À distance** (étape 6) : une demande faite pendant que l'Entrepôt dort est notée ; elle part à son réveil, si toi, tu es connecté.
+  Rien ne garde les chunks chargés.
+- **Puce** : le nom et la couleur se changent au Terminal d'enregistrement. Une puce copiée ou perdue s'annule là-bas, d'un clic.
+- **Tablette** : elle montre le stock et commande, elle ne transporte aucun objet. On change sa puce depuis sa page.
+- **Terminal distant** : chaque envoi coûte de l'énergie, plus cher vers une autre dimension. Sans énergie, rien ne part.
 - **Pince qui coupe un câble sur une face** : pas faite, elle n'était pas dans le plan de l'étape.
 - **Porte et données** : une porte de Porteur laisse passer les données. Avant, elle coupait l'Entrepôt en deux.
 - **MCEF** : notre mod demande maintenant Erinium MCEF au lieu de l'officiel. Quand tu mettras notre jar dans le vrai pack, il
@@ -88,6 +94,20 @@ survie, multijoueur.
 - Un Casier cassé, plein d'objets à données, pouvait déconnecter les joueurs. En créatif seulement, un Casier très lourd
   (plus de 32 Ko) déplacé dans l'inventaire perd son contenu : à déplacer en survie.
 - Et sept petits : livraison impossible retentée sans fin, seuil franchi avec un compacteur, calculs inutiles, clic à côté.
+
+## Défauts trouvés à l'étape 6, corrigés
+- Puce liée en main, le Terminal d'enregistrement ne s'ouvrait pas : vu au premier film.
+- Après une coupure brutale, un envoi déjà parti pouvait être envoyé une seconde fois, et une dette du Terminal distant restait impayée.
+- Une reprise pouvait créer de l'énergie au Terminal distant au lieu de rendre l'objet.
+- De deux demandes faites pendant que l'Entrepôt dort, la seconde pouvait être oubliée à son réveil.
+- Une puce volée permettait de déposer dans l'Entrepôt d'un autre.
+- Un Terminal distant dont la puce est coupée pendant qu'il dort gardait sa place au quai pour toujours.
+
+## Captures EriPulse et Forge 47.4.23 (27/12, 14 h 30)
+- Rapports dans `C:\Users\killi\Downloads\EriPulse - Skyzer Adventure V2\`. Le serveur tombe à environ 5 ticks/s avec 8 faux joueurs dispersés :
+  des fonctions de datapack relisent toutes les données des joueurs. Même sujet que Stellarity.
+- Forge 47.4.23 : bon pour le pack. Serveur essayé en 47.4.23, jeu en 47.4.28 ; les erreurs du journal existaient déjà en 47.4.20.
+  Pour lancer la copie avec une autre version installée : `MC_FORGE=47.4.23`.
 
 ## Défauts trouvés à l'étape 5, corrigés
 - **Icônes des pages** : les blocs s'affichaient comme un carré de texture plate, sur toutes nos pages. Ils ont maintenant leur vraie

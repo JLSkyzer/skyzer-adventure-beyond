@@ -21,6 +21,8 @@
     "skyzer_beyond:warehouse_craft_station",
     "skyzer_beyond:warehouse_coupler",
     "skyzer_beyond:warehouse_output",
-    "skyzer_beyond:warehouse_automation"
+    "skyzer_beyond:warehouse_automation",
+    "skyzer_beyond:warehouse_registrar",
+    "skyzer_beyond:warehouse_remote"
   ]
 }

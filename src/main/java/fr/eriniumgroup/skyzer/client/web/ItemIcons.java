@@ -117,7 +117,7 @@ public final class ItemIcons {
         return out;
     }
 
-    /** Le modèle dessiné par le calcul ; pour les rares objets dessinés par du code, leur texture à plat, sinon le moteur du jeu. */
+    /** Dessiné par le calcul ; à défaut, la texture à plat de l'objet, sinon le moteur du jeu. */
     private static byte[] drawn(ItemStack stack) throws IOException {
         try {
             byte[] solid = ItemRaster.png(stack);

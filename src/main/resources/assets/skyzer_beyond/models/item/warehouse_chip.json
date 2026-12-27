@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "skyzer_beyond:item/warehouse_chip",
+  "layer1": "skyzer_beyond:item/warehouse_chip_tint"
+ }
+}

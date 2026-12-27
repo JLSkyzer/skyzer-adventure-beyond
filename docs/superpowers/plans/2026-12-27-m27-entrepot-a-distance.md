@@ -41,23 +41,23 @@ connu** gardé dans `warehouse.dat`, et les demandes attendent dans la même don
 ## Tâches
 
 ### 1. Enregistrer
-- [ ] GameTests : une puce vierge posée dans le Terminal est liée ; renommée, colorée ; révoquée, elle ne trouve plus rien ; un étranger ne
+- [x] GameTests : une puce vierge posée dans le Terminal est liée ; renommée, colorée ; révoquée, elle ne trouve plus rien ; un étranger ne
   peut ni lier ni révoquer.
-- [ ] `Link`, `ChipItem`, `RegistrarBlockEntity`, son écran (la liste des puces, un nom, une couleur, un bouton pour révoquer).
+- [x] `Link`, `ChipItem`, `RegistrarBlockEntity`, son écran (la liste des puces, un nom, une couleur, un bouton pour révoquer).
 
 ### 2. Tablette
-- [ ] GameTests : trois Entrepôts, trois puces, dont un dans une autre dimension (critère 89) ; aucun objet ne passe par elle (81).
-- [ ] `TabletItem`, son menu à une case, la page du Panneau sans le plan.
+- [ ] (essai à ajouter avec l'étape 7 ; seul l'envoi vers une autre dimension est essayé) GameTests : trois Entrepôts, trois puces, dont un dans une autre dimension (critère 89) ; aucun objet ne passe par elle (81).
+- [x] `TabletItem`, son menu à une case, la page du Panneau sans le plan.
 
 ### 3. Entrepôt endormi
-- [ ] JUnit : `Memory` et `Pending` relus tels quels. GameTest : chunk déchargé, le dernier état est montré avec son heure, la demande
+- [x] JUnit : `Memory` et `Pending` relus tels quels. GameTest : chunk déchargé, le dernier état est montré avec son heure, la demande
   part au réveil.
 
 ### 4. Terminal distant
-- [ ] JUnit `TeleportTest` : coût d'une pile, d'une pile entamée, d'objets non empilables, vers une autre dimension.
-- [ ] GameTests : énergie exacte débitée ; sans énergie, rien ne part (95) ; dépôt à distance rangé par un robot ; Terminal cassé en route.
-- [ ] `RemoteBlockEntity`, écran, transfert par le registre.
+- [x] JUnit `TeleportTest` : coût d'une pile, d'une pile entamée, d'objets non empilables, vers une autre dimension.
+- [x] GameTests : énergie exacte débitée ; sans énergie, rien ne part (95) ; dépôt à distance rangé par un robot ; Terminal cassé en route.
+- [x] `RemoteBlockEntity`, écran, transfert par le registre.
 
 ### 5. Preuves
-- [ ] Arrêt brutal avec des transferts en cours, entre deux dimensions.
-- [ ] Modèles, sons, recettes, wiki, **vidéo finale de l'étape 6**, ménage, note du réveil.
+- [x] Arrêt brutal avec des transferts en cours, entre deux dimensions.
+- [x] Modèles, sons, recettes, wiki, **vidéo finale de l'étape 6**, ménage, note du réveil.

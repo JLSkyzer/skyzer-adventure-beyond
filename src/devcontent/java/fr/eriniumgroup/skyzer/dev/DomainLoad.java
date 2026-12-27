@@ -80,12 +80,12 @@ public final class DomainLoad {
         });
     }
 
-    private static void command(ServerLevel level, String c) {
+    static void command(ServerLevel level, String c) {
         level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(), c);
     }
 
     /** Une petite base : une ligne d'entonnoirs pleins, une source d'eau, six vaches. */
-    private static void furnish(ServerLevel level, BlockPos o) {
+    static void furnish(ServerLevel level, BlockPos o) {
         for (int i = 0; i < 12; i++) {
             level.setBlock(o.offset(i - 6, 1, 6), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST), 3);
         }
@@ -101,7 +101,7 @@ public final class DomainLoad {
     }
 
     /** Chaque joueur marche, pose un bloc puis le casse : cinq actions par seconde, plus qu'un vrai bâtisseur. */
-    private static void live(ServerLevel level, List<ServerPlayer> players, int tick) {
+    static void live(ServerLevel level, List<ServerPlayer> players, int tick) {
         for (int i = 0; i < players.size(); i++) {
             ServerPlayer p = players.get(i);
             int k = (tick + i) % 8;

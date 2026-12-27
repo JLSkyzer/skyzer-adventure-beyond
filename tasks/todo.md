@@ -472,8 +472,10 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [ ] Mesure S13.3, client : images par seconde devant 512 racks.
 - [x] M25, étape 4, « Fabriquer » : Station de craft, Coupleur, Station d'automatisation, cartes, commandes, vidéo, wiki.
 - [x] M26, étape 5, « Intelligence » : l'Entrepôt trouve les étapes seul, minimums, interdits, achat au Comptoir, icônes en volume, vidéo, wiki.
-- [ ] M27, étape 6, « À distance » : code, pages, essais et film écrits à part (`build/m27`), à intégrer après M26.
+- [x] M27, étape 6, « À distance » : puces, Tablette, Terminal distant, Entrepôt endormi, coupures brutales exactes, vidéo, wiki.
 - [ ] M28, étape 7, « Finitions » : code, pages, essais et film écrits à part (`build/m28`), à intégrer après M27.
+  - [ ] Critère 89 : une Tablette, trois puces, trois Entrepôts dont un dans une autre dimension.
+  - [ ] Recherche « Coffre » : un objet du pack garde une case vide ; son nom sort dans le journal avec l'étape 7.
   - [ ] Demandé par Killian le 27/12 (appel vocal) : montrer des machines de Mekanism automatisées dans la vidéo de l'étape 7.
   - [ ] Demandé le 27/12 : dans la Station d'automatisation, la liste des machines reliées (au lieu d'un clic qui passe à la suivante) ; choisir une machine ouvre ses recettes dans JEI, « + » remplit la carte. Écrit dans `build/m28` le 27/12, essais en jeu à passer avec l'étape 7.
   - [ ] Demandé le 27/12 : carte intelligente, chercher parmi tous les objets du pack (aujourd'hui la Station ne cherche que dans le stock ; le Panneau et la Tablette cherchent partout). Écrit dans `build/m28` le 27/12, essais en jeu à passer avec l'étape 7.

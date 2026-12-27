@@ -56,7 +56,7 @@ final class WorldsScenario implements FilmScenario {
         return s;
     }
 
-    private static void create(Minecraft mc, String name) {
+    static void create(Minecraft mc, String name) {
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT);
         mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(System.nanoTime(), true, false), WorldPresets::createNormalWorldDimensions);
     }

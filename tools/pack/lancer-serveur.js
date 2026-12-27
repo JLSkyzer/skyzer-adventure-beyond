@@ -22,7 +22,7 @@ const commandes = path.join(dir, 'commandes.txt');
 fs.writeFileSync(commandes, '');
 const journal = fs.createWriteStream(path.join(dir, 'serveur-essais.log'));
 const serveur = spawn(java, [
-    '@user_jvm_args.txt', '@libraries/net/minecraftforge/forge/1.20.1-47.4.20/win_args.txt', 'nogui',
+    '@user_jvm_args.txt', `@libraries/net/minecraftforge/forge/1.20.1-${process.env.MC_FORGE || '47.4.20'}/win_args.txt`, 'nogui',
 ], { cwd: dir });
 console.log('serveur pid ' + serveur.pid);
 serveur.stdout.pipe(journal, { end: false });

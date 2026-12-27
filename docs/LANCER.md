@@ -44,3 +44,15 @@ Premier lancement d'un dossier : accepter l'EULA (`eula=true` dans `run-server/e
 - Copier les extraits de log qui prouvent un critère du §18 dans le rapport de fin de tâche.
 - Le pack complet (323 mods) : copier `build/libs/skyzer_beyond-<ver>.jar` (et le jar earlywindow) dans une
   **copie** de l'instance, jamais dans l'instance de Killian sans son accord.
+
+## Le client du pack sur le mini PC
+Une session SSH n'a pas de bureau : la fenêtre s'ouvre par une tâche planifiée dans la session ouverte. `tools/pack/client-distant.ps1` s'en
+charge, attend la fin du jeu et rend son code. Il se lance **par le lanceur partagé**, depuis le PC fixe :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\outils\lancer-minecraft.ps1" -Sensible -Projet skyzer_beyond -Machine minipc -Dossier "C:\srv\projet\skyzer_adventure_beyond" -Commande "powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack\client-distant.ps1 C:\srv\projet\skyzer-pack-test\client --xmx 10G -Dskyzer.film=<film>"
+```
+
+- Il lui faut `C:\srv\projet\skyzer-pack-test\client` (la copie du pack) et `...\install` (`libraries`, `assets`, `versions` de l'installation CurseForge,
+  jamais les comptes).
+- **10 Go de mémoire** : avec 8, le pack complet s'est arrêté au bout de dix minutes, mémoire pleine (constaté le 27/12/2026).

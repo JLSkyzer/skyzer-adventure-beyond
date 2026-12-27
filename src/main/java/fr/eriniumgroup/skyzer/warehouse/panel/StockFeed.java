@@ -25,12 +25,16 @@ public final class StockFeed {
 
     /** Différence depuis le dernier envoi : jeton → objet, quantité et part promise ; {@code null} s'il n'y en a plus. */
     public JsonObject diff(WarehouseService service, @Nullable WarehouseNet net) {
+        return net == null ? diff(Map.of(), Map.of()) : diff(net.stock(), service.promised(net));
+    }
+
+    /** Même chose pour un stock qu'on ne voit plus en direct. */
+    public JsonObject diff(Map<ItemKey, Long> stock, Map<ItemKey, Long> promised) {
         JsonObject out = new JsonObject();
         Map<String, long[]> now = new LinkedHashMap<>();
-        if (net != null) {
-            Map<ItemKey, Long> promised = service.promised(net);
+        if (!stock.isEmpty()) {
             int chars = 0;
-            List<Map.Entry<ItemKey, Long>> all = net.stock().entrySet().stream()
+            List<Map.Entry<ItemKey, Long>> all = stock.entrySet().stream()
                     .sorted(Map.Entry.<ItemKey, Long>comparingByValue().reversed().thenComparing(e -> e.getKey().token())).limit(MAX_TYPES).toList();
             for (Map.Entry<ItemKey, Long> e : all) {
                 String token = e.getKey().token();

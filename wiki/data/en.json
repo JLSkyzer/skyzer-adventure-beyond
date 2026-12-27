@@ -2726,6 +2726,120 @@
    ]
   },
   {
+   "id": "entrepot-loin",
+   "topic": "machines",
+   "title": "It follows you anywhere",
+   "short": "Your stock in your pocket, your items far away",
+   "lead": "One linked chip, and your Warehouse is on your Tablet. The Remote Terminal makes items travel.",
+   "cover": "media/entrepot-campement.webp",
+   "caption": "A camp linked to the base.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Link a chip"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-puce.webp",
+     "alt": "One chip per Warehouse, with its name and colour.",
+     "caption": "One chip per Warehouse, with its name and colour."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place the Registration Terminal",
+       "d": "A rail in front, a data cable."
+      },
+      {
+       "t": "Click it with a blank chip",
+       "d": "It is linked."
+      },
+      {
+       "t": "Open it to name the chip",
+       "d": "You can also cut it off: it shows nothing any more."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The Tablet"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-tablette.webp",
+     "alt": "Your stock, wherever you are.",
+     "caption": "Your stock, wherever you are."
+    },
+    {
+     "k": "text",
+     "t": "Right-click, then pick your chip. You see your stock and order crafts. No item goes through it."
+    },
+    {
+     "k": "h2",
+     "t": "Receive far from home"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-distant.webp",
+     "alt": "The Remote Terminal.",
+     "caption": "The Remote Terminal."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place the Remote Terminal, insert a chip",
+       "d": "Anywhere, even in another dimension."
+      },
+      {
+       "t": "Give it energy",
+       "d": "50,000 FE per stack, 200,000 to another dimension."
+      },
+      {
+       "t": "Ask",
+       "d": "Or put items at the bottom: they go and get stored."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "When nobody is near it"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-dort.webp",
+     "alt": "It is asleep: you see the last known stock.",
+     "caption": "It is asleep: you see the last known stock."
+    },
+    {
+     "k": "text",
+     "t": "Your requests are noted. They start when the Warehouse wakes up and you are online."
+    },
+    {
+     "k": "h2",
+     "t": "If nothing arrives"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Not enough energy",
+       "cause": "Nothing leaves, nothing is lost. It starts again as soon as there is some."
+      },
+      {
+       "msg": "No room left",
+       "cause": "Take what has arrived."
+      },
+      {
+       "msg": "You have no access",
+       "cause": "The chip gives no rights: you must be in the Crew."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "The Watchtower",

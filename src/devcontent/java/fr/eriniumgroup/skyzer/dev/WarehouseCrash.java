@@ -20,6 +20,10 @@ import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
+import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.Link;
+import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
@@ -59,7 +63,7 @@ import java.util.Random;
 /**
  * Arrêt brutal réel d'un Entrepôt au travail ({@code -Dskyzer.film=arret}, serveur dédié) : chaque lancement recompte tout,
  * fait travailler le robot en écrivant chunks et {@code SavedData} chacun de son côté, puis tue le programme sans prévenir
- * ({@code halt}). Deux Stations font et défont des blocs de fer, un Coupleur fond du minerai. Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
+ * ({@code halt}). Deux Stations font et défont des blocs de fer, un Coupleur fond du minerai, un Terminal distant posé dans le Nether reçoit et renvoie. Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
  */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID)
 public final class WarehouseCrash {
@@ -73,7 +77,7 @@ public final class WarehouseCrash {
     /** Exporteur et Importeur, chacun dans un chunk, avec un coffre dans le dos. */
     private static final int OUT_X = 5, IN_X = 26;
     /** Deux Stations, un Coupleur et son haut fourneau, le Terminal de dépôt. */
-    private static final int PACK_X = 18, UNPACK_X = 25, MELT_X = 20, DONE_X = 22;
+    private static final int PACK_X = 18, UNPACK_X = 25, MELT_X = 20, DONE_X = 22, DESK_X = 16;
     private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT)),
             BLOCK = ItemKey.of(new ItemStack(Items.IRON_BLOCK)), RAW = ItemKey.of(new ItemStack(Items.RAW_IRON)), COAL = ItemKey.of(new ItemStack(Items.COAL)),
             NUGGET = ItemKey.of(new ItemStack(Items.IRON_NUGGET)), CHAIN = ItemKey.of(new ItemStack(Items.CHAIN));
@@ -84,6 +88,8 @@ public final class WarehouseCrash {
     private static final boolean STEPS = ALL_STEPS || RANDOM.nextBoolean();
     private static int ticks, end;
     private static int chunkSaves, dataSaves, wishes;
+    /** Commandes retrouvées au lancement ({@code arret-etapes}) : rien d'autre n'est demandé tant qu'elles ne sont pas finies. */
+    private static java.util.Set<java.util.UUID> resumed;
     /**
      * L'essai porte des piles d'un coffre à l'autre, sur deux chunks que Minecraft n'écrit pas au même instant : comme pour
      * un joueur, une coupure entre les deux écritures double ou perd ces piles. Cet écart-là se calcule, et s'ajoute à
@@ -97,6 +103,10 @@ public final class WarehouseCrash {
 
     private static BlockPos at(int x, int y, int z) {
         return BASE.offset(x, Y + y, z);
+    }
+
+    private static RemoteBlockEntity remote(ServerLevel l) {
+        return (RemoteBlockEntity) l.getServer().getLevel(Level.NETHER).getBlockEntity(at(0, 0, 0));
     }
 
     private static BlockState facing(Block b, Direction d) {
@@ -142,6 +152,7 @@ public final class WarehouseCrash {
             for (int c = BASE.getX() >> 4; c <= BASE.getX() + LENGTH + 1 >> 4; c++) {
                 l.setChunkForced(c, BASE.getZ() >> 4, true);
             }
+            server.getLevel(Level.NETHER).setChunkForced(BASE.getX() >> 4, BASE.getZ() >> 4, true);
         } else if (ticks == 60 && !(l.getBlockEntity(at(0, 0, 0)) instanceof GarageBlockEntity)) {
             build(l);
             expect(IRONS + RAWS, GOLDS);
@@ -152,7 +163,7 @@ public final class WarehouseCrash {
             long[] due = expected();
             LOG.info("[arret] compte : fer {} sur {}, or {} sur {} : {}", iron, due[0], gold, due[1], iron == due[0] && gold == due[1] ? "EXACT" : "ÉCART");
             LOG.info("[arret] où : fer {} ; blocs {} ; brut {} ; or {}", where(l, IRON), where(l, BLOCK), where(l, RAW), where(l, GOLD));
-            end = ticks + (FULL ? 20 : 600 + RANDOM.nextInt(2000));
+            end = ticks + (FULL ? 20 : ALL_STEPS ? 9000 : 600 + RANDOM.nextInt(2000));
         } else if (ticks > 200) {
             work(server, l);
         }
@@ -173,6 +184,7 @@ public final class WarehouseCrash {
                 done.bin().setStackInSlot(i, ItemHandlerHelper.insertItem(hub.input(), done.bin().getStackInSlot(i), false));
             }
             craft(server, l, hub);
+            travel(server, l);
             // l'essai porte à l'Importeur ce que l'Exporteur a livré : la matière tourne sans fin
             ChestBlockEntity from = (ChestBlockEntity) l.getBlockEntity(at(OUT_X, 0, 2)), to = (ChestBlockEntity) l.getBlockEntity(at(IN_X, 0, 2));
             for (int i = 0; i < 27; i++) {
@@ -224,6 +236,19 @@ public final class WarehouseCrash {
         }
     }
 
+    /** Ce qui est arrivé dans le Nether repart, et le Terminal distant redemande. */
+    private static void travel(MinecraftServer server, ServerLevel l) {
+        RemoteBlockEntity r = remote(l);
+        r.setEnergy(RemoteBlockEntity.CAPACITY);
+        for (int i = 0; i < RemoteBlockEntity.SLOTS; i++) {
+            r.out().setStackInSlot(i, ItemHandlerHelper.insertItem(r.in(), r.out().getStackInSlot(i), false));
+        }
+        Link link = WarehouseService.get(server).links().of(r.chip().getStackInSlot(0));
+        if (link != null && RANDOM.nextInt(3) == 0) {
+            WarehouseService.get(server).links().fetch(FakePlayerFactory.getMinecraft(l), r, link, RANDOM.nextBoolean() ? IRON : GOLD, 1 + RANDOM.nextInt(400));
+        }
+    }
+
     /** Commandes sans fin, dont certaines sont annulées en route. */
     private static void craft(MinecraftServer server, ServerLevel l, HubBlockEntity hub) {
         WarehouseService s = WarehouseService.get(server);
@@ -232,6 +257,21 @@ public final class WarehouseCrash {
             return;
         }
         var orders = s.orders(net);
+        if (ALL_STEPS && resumed == null) {
+            resumed = new java.util.HashSet<>(orders.stream().map(o -> o.id).toList());
+            LOG.info("[arret] commandes reprises : {}", orders.stream().map(o -> o.card.result().key().token() + " " + o.made + "/" + o.wanted()).toList());
+        }
+        if (ALL_STEPS && !resumed.isEmpty()) {
+            if (orders.stream().noneMatch(o -> resumed.contains(o.id))) {
+                LOG.info("[arret] reprises toutes finies en {} s, chaînes : {}", (ticks - 200) / 20, count(l, CHAIN));
+                resumed.clear();
+                end = ticks + 600 + RANDOM.nextInt(2000);
+            }
+            return;
+        }
+        if (ALL_STEPS && end - ticks > 2600) {
+            end = ticks + 600 + RANDOM.nextInt(2000);
+        }
         if (!orders.isEmpty() && RANDOM.nextInt(25) == 0) {
             s.cancelOrder(net, orders.get(RANDOM.nextInt(orders.size())).id);
         }
@@ -260,6 +300,11 @@ public final class WarehouseCrash {
 
     /** Écrit un seul des trois chunks : les autres gardent leur retard. */
     private static void saveOneChunk(ServerLevel l) {
+        if (RANDOM.nextInt(3) == 0) {
+            l.getServer().getLevel(Level.NETHER).getChunkSource().save(false);
+            chunkSaves++;
+            return;
+        }
         List<LevelChunk> late = new ArrayList<>();
         int keep = (BASE.getX() >> 4) + RANDOM.nextInt(3);
         for (int c = BASE.getX() >> 4; c <= BASE.getX() + LENGTH + 1 >> 4; c++) {
@@ -288,6 +333,8 @@ public final class WarehouseCrash {
             n += l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.kept().getOrDefault(key, 0L) - b.owed(key) : 0;
             if (l.getBlockEntity(p) instanceof RackBlockEntity r) {
                 n += r.storage().count(key);
+            } else if (l.getBlockEntity(p) instanceof RegistrarBlockEntity d) {
+                n += d.content().getOrDefault(key, 0L);
             } else if (l.getBlockEntity(p) instanceof HubBlockEntity h) {
                 n += in(h.input(), key) + in(h.output(), key);
             } else if (l.getBlockEntity(p) instanceof PortBlockEntity b) {
@@ -304,6 +351,8 @@ public final class WarehouseCrash {
                 n += g.carried().getOrDefault(key, 0L);
             }
         }
+        RemoteBlockEntity far = remote(l);
+        n += in(far.in(), key) + in(far.out(), key) + far.kept().getOrDefault(key, 0L) - far.owed(key);
         for (var p : WarehouseService.get(l.getServer()).porters()) {
             n += p.cargo.getOrDefault(key, 0L);
         }
@@ -315,10 +364,11 @@ public final class WarehouseCrash {
 
     /** Le détail du compte, bloc par bloc : dit où regarder en cas d'écart. */
     private static String where(ServerLevel l, ItemKey key) {
-        StringBuilder t = new StringBuilder();
+        StringBuilder t = new StringBuilder("Nether " + in(remote(l).in(), key) + " + " + in(remote(l).out(), key) + " dû " + remote(l).owed(key) + ", ");
         for (BlockPos p : BlockPos.betweenClosed(at(0, 0, -1), at(LENGTH, 3, 2))) {
             long n = l.getBlockEntity(p) instanceof RackBlockEntity r ? r.storage().count(key) : l.getBlockEntity(p) instanceof HubBlockEntity h ? in(h.input(), key) + in(h.output(), key)
-                    : l.getBlockEntity(p) instanceof PortBlockEntity b ? in(b.buffer(), key) : l.getBlockEntity(p) instanceof ChestBlockEntity c ? c.countItem(key.item()) : 0;
+                    : l.getBlockEntity(p) instanceof PortBlockEntity b ? in(b.buffer(), key) : l.getBlockEntity(p) instanceof ChestBlockEntity c ? c.countItem(key.item())
+                    : l.getBlockEntity(p) instanceof RegistrarBlockEntity d ? d.content().getOrDefault(key, 0L) : 0;
             long due = l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.owed(key) : 0;
             long kept = l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.kept().getOrDefault(key, 0L) : 0;
             if (n != 0 || due != 0 || kept != 0) {
@@ -355,6 +405,12 @@ public final class WarehouseCrash {
         l.setBlock(at(MELT_X, 0, 2), Blocks.BLAST_FURNACE.defaultBlockState(), Block.UPDATE_ALL);
         l.setBlock(at(MELT_X, 0, 1), facing(WarehouseContent.COUPLER.get(), Direction.NORTH).setValue(CouplerBlock.TO, Direction.SOUTH), Block.UPDATE_ALL);
         l.setBlock(at(DONE_X, 0, 1), facing(WarehouseContent.OUTPUT.get(), Direction.NORTH), Block.UPDATE_ALL);
+        l.setBlock(at(DESK_X, 0, 1), facing(WarehouseContent.REGISTRAR.get(), Direction.NORTH), Block.UPDATE_ALL);
+        ServerLevel nether = l.getServer().getLevel(Level.NETHER);
+        nether.setBlock(at(0, 0, 0), facing(WarehouseContent.REMOTE.get(), Direction.NORTH), Block.UPDATE_ALL);
+        ItemStack chip = new ItemStack(WarehouseContent.CHIP.get());
+        ChipItem.write(chip, WarehouseService.get(l.getServer()).links().create((RegistrarBlockEntity) l.getBlockEntity(at(DESK_X, 0, 1))));
+        remote(l).chip().setStackInSlot(0, chip);
         PortBlockEntity out = (PortBlockEntity) l.getBlockEntity(at(OUT_X, 0, 1));
         out.choose(IRON.stack(1));
         out.choose(GOLD.stack(1));

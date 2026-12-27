@@ -38,6 +38,8 @@ public final class NetBuilder {
     private final long version;
     private final Map<BlockPos, WarehouseBlockEntity> blocks = new HashMap<>();
     private final LongSet frontier = new LongOpenHashSet();
+    /** Le réseau en cours touche un chunk non chargé. */
+    private boolean cut;
 
     private NetBuilder(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded) {
         this.level = level;
@@ -53,10 +55,11 @@ public final class NetBuilder {
         List<WarehouseNet> nets = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (BlockPos start : blocks.keySet()) {
-            if (seen.contains(start)) {
+            if (seen.contains(start) || !blocks.get(start).wired()) {
                 continue;
             }
             WarehouseNet net = new WarehouseNet(version);
+            cut = false;
             ArrayDeque<BlockPos> todo = new ArrayDeque<>(List.of(start));
             seen.add(start);
             while (!todo.isEmpty()) {
@@ -75,6 +78,7 @@ public final class NetBuilder {
             }
             rails(net);
             serve(net);
+            net.cut = cut;
             nets.add(net);
         }
         return new Result(nets, frontier);
@@ -86,6 +90,7 @@ public final class NetBuilder {
         }
         if (!level.isLoaded(p)) {
             frontier.add(ChunkPos.asLong(p));
+            cut = true;
             return false;
         }
         return true;

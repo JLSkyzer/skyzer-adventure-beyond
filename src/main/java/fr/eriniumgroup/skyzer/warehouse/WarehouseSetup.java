@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
 import fr.eriniumgroup.skyzer.warehouse.panel.PanelHandlers;
+import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarHandlers;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteHandlers;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.warehouse.craft.CouplerHandlers;
@@ -55,6 +57,10 @@ public final class WarehouseSetup {
         WebScreens.declare("warehouse_automation", "skyzer_beyond.warehouse.");
         WebScreens.declare("warehouse_output", "skyzer_beyond.warehouse.");
         WebScreens.declare("warehouse_coupler", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_registrar", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_remote", "skyzer_beyond.warehouse.");
+        RegistrarHandlers.register();
+        RemoteHandlers.register();
         CraftHandlers.register();
         CouplerHandlers.register();
         HubHandlers.register();
@@ -78,6 +84,7 @@ public final class WarehouseSetup {
                 CraftHandlers.tick(e.getServer());
                 CouplerHandlers.tick(e.getServer());
                 PanelHandlers.tick(e.getServer());
+                RemoteHandlers.tick(e.getServer());
             } catch (RuntimeException ex) {
                 SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse tick failed", ex);
             }
@@ -113,6 +120,7 @@ public final class WarehouseSetup {
             CraftHandlers.clear();
             CouplerHandlers.clear();
             PanelHandlers.clear();
+            RemoteHandlers.clear();
             LAST_TAKE.clear();
         });
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
@@ -122,6 +130,7 @@ public final class WarehouseSetup {
             CraftHandlers.forget(e.getEntity().getUUID());
             CouplerHandlers.forget(e.getEntity().getUUID());
             PanelHandlers.forget(e.getEntity().getUUID());
+            RemoteHandlers.forget(e.getEntity().getUUID());
             LAST_TAKE.remove(e.getEntity().getUUID());
         });
         MinecraftForge.EVENT_BUS.addListener(WarehouseSetup::onLeftClick);

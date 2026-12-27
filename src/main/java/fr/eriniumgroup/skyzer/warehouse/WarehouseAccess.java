@@ -26,6 +26,17 @@ public final class WarehouseAccess {
         return be.owner() == null || be.owner().equals(p.getUUID()) || CrewIndex.sameCrew(be.owner(), p.getUUID()) || Perms.isStaff(p);
     }
 
+    /** Même règle pour un Entrepôt endormi : rien n'est chargé, le lieu et le propriétaire suffisent. Refuser reste muet. */
+    static boolean may(ServerPlayer p, Level level, net.minecraft.core.BlockPos pos, @javax.annotation.Nullable java.util.UUID owner) {
+        if (!Guard.realPlayer(p)) {
+            return false;
+        }
+        if (DomainIndex.at(level.dimension(), pos) != null) {
+            return TerrainGuard.allows(level, pos, fr.eriniumgroup.skyzer.protection.guard.Actor.of(p), DomainAction.CONTAINER);
+        }
+        return owner == null || owner.equals(p.getUUID()) || CrewIndex.sameCrew(owner, p.getUUID()) || Perms.isStaff(p);
+    }
+
     /** Refus : un message et un son, pour lui seul. */
     public static void refuse(net.minecraft.server.level.ServerPlayer p, String key) {
         p.displayClientMessage(fr.eriniumgroup.skyzer.core.text.Texts.tr(key), true);

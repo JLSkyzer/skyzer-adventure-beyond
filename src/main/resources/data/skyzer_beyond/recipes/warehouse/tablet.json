@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GEG",
+    "PKP",
+    "GCG"
+  ],
+  "key": {
+    "G": {
+      "tag": "forge:ingots/gold"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "P": {
+      "tag": "forge:glass_panes"
+    },
+    "K": {
+      "item": "minecraft:ender_eye"
+    },
+    "C": {
+      "item": "skyzer_beyond:warehouse_chip"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_tablet"
+  }
+}

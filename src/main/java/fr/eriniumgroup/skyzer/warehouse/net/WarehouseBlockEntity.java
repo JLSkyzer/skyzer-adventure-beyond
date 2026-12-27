@@ -65,6 +65,11 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
         }
     }
 
+    /** Relié aux données par ses voisins ? Le Terminal distant ne l'est jamais : il ne connaît que sa puce. */
+    public boolean wired() {
+        return true;
+    }
+
     /** Un robot doit-il pouvoir venir devant ? */
     public boolean needsRail() {
         return true;
@@ -127,12 +132,17 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     /** Fait rentrer ce qui est gardé à part, autant que la place le permet. */
     public final void stow() {
         kept().forEach((k, n) -> {
-            long left = undo(k, -(n - settle(k, n)));
+            long left = stash(k, n - settle(k, n));
             if (left < n) {
                 kept.compute(k, (x, had) -> left == 0 ? null : left);
                 setChanged();
             }
         });
+    }
+
+    /** Range ce qui était gardé à part ; rend ce qui n'a toujours pas de place. */
+    protected long stash(ItemKey key, long n) {
+        return undo(key, -n);
     }
 
     /** Ce qui attend d'être rangé dans un rack. */

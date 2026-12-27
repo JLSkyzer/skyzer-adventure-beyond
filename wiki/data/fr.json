@@ -2726,6 +2726,120 @@
    ]
   },
   {
+   "id": "entrepot-loin",
+   "topic": "machines",
+   "title": "Il te suit partout",
+   "short": "Ton stock dans la poche, tes objets au loin",
+   "lead": "Une puce liée, et ton Entrepôt est au bout de la Tablette. Le Terminal distant, lui, fait voyager les objets.",
+   "cover": "media/entrepot-campement.webp",
+   "caption": "Un campement relié à la base.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Lier une puce"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-puce.webp",
+     "alt": "Une puce par Entrepôt, avec son nom et sa couleur.",
+     "caption": "Une puce par Entrepôt, avec son nom et sa couleur."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose le Terminal d’enregistrement",
+       "d": "Un rail devant, un câble de données."
+      },
+      {
+       "t": "Clique dessus avec une puce vierge",
+       "d": "Elle est liée."
+      },
+      {
+       "t": "Ouvre-le pour la nommer",
+       "d": "Tu peux aussi la couper : elle ne montre plus rien."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "La Tablette"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-tablette.webp",
+     "alt": "Ton stock, où que tu sois.",
+     "caption": "Ton stock, où que tu sois."
+    },
+    {
+     "k": "text",
+     "t": "Clic droit, puis choisis ta puce. Tu vois ton stock et tu fais fabriquer. Aucun objet n’y passe."
+    },
+    {
+     "k": "h2",
+     "t": "Recevoir loin de chez toi"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-distant.webp",
+     "alt": "Le Terminal distant.",
+     "caption": "Le Terminal distant."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose le Terminal distant, mets une puce",
+       "d": "N’importe où, même dans une autre dimension."
+      },
+      {
+       "t": "Donne-lui de l’énergie",
+       "d": "50 000 FE la pile, 200 000 vers une autre dimension."
+      },
+      {
+       "t": "Demande",
+       "d": "Ou pose des objets en bas : ils partent se ranger."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Quand personne n’est à côté"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-dort.webp",
+     "alt": "Il dort : tu vois le dernier stock connu.",
+     "caption": "Il dort : tu vois le dernier stock connu."
+    },
+    {
+     "k": "text",
+     "t": "Tes demandes sont notées. Elles partent quand l’Entrepôt se réveille et que tu es connecté."
+    },
+    {
+     "k": "h2",
+     "t": "Si rien n’arrive"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Pas assez d’énergie",
+       "cause": "Rien ne part, rien n’est perdu. Ça repart dès qu’il y en a."
+      },
+      {
+       "msg": "Plus de place",
+       "cause": "Vide ce qui est arrivé."
+      },
+      {
+       "msg": "Tu n’as pas accès",
+       "cause": "La puce ne donne aucun droit : il faut être de l’Équipage."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "La Vigie",

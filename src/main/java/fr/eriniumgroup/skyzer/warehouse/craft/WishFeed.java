@@ -64,6 +64,26 @@ public final class WishFeed {
         });
     }
 
+    public long count() {
+        return count;
+    }
+
+    /** L'Entrepôt dort : rien à calculer, la demande attendra son réveil. */
+    public JsonObject asleep() {
+        JsonObject o = new JsonObject();
+        if (key != null) {
+            o.add("item", StockFeed.item(key));
+            o.addProperty("token", key.token());
+            o.addProperty("n", count);
+            o.addProperty("state", "asleep");
+            o.add("steps", new JsonArray());
+            o.addProperty("ticks", 0);
+            o.add("taken", new JsonArray());
+            o.add("missing", new JsonArray());
+        }
+        return o;
+    }
+
     /** Vide si aucun objet n'est choisi. */
     public JsonObject json(ServerPlayer p, WarehouseService service, @Nullable WarehouseNet net) {
         JsonObject o = new JsonObject();

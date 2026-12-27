@@ -37,6 +37,8 @@ import fr.eriniumgroup.skyzer.warehouse.sort.Families;
 import fr.eriniumgroup.skyzer.warehouse.sort.Family;
 import fr.eriniumgroup.skyzer.warehouse.sort.Tidy;
 import fr.eriniumgroup.skyzer.warehouse.trip.Stop;
+import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -68,6 +70,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
 
 /**
@@ -119,6 +122,7 @@ public final class WarehouseService {
     private final ArrayDeque<Persisting> persisting = new ArrayDeque<>();
     private final WarehouseOrders orders;
     private final WarehousePlans plans;
+    private final WarehouseLinks links;
     private long versions;
 
     private WarehouseService(MinecraftServer server) {
@@ -127,6 +131,7 @@ public final class WarehouseService {
         this.data.clock = this::now;
         this.plans = new WarehousePlans(server);
         this.orders = new WarehouseOrders(this, data, plans);
+        this.links = new WarehouseLinks(server, this, data);
     }
 
     public static WarehouseService get(MinecraftServer server) {
@@ -157,6 +162,16 @@ public final class WarehouseService {
     @Nullable
     public Porter porter(UUID garage) {
         return data.porters.get(garage);
+    }
+
+    public WarehouseLinks links() {
+        return links;
+    }
+
+    /** Bloc chargé qui porte cet identifiant. */
+    @Nullable
+    public WarehouseBlockEntity store(UUID id) {
+        return stores.get(id);
     }
 
     public Ledger<ItemKey> ledger() {
@@ -222,6 +237,9 @@ public final class WarehouseService {
         d.blocks.put(be.getBlockPos(), be);
         d.dirty = true;
         reconcile(be);
+        if (be instanceof RemoteBlockEntity r) {
+            links.known(r);
+        }
         if (!be.debts().isEmpty()) {
             debtors.add(be.storeId());
         }
@@ -278,6 +296,7 @@ public final class WarehouseService {
     public void destroyed(WarehouseBlockEntity be) {
         be.kept().forEach((k, n) -> spill(be, k, n));
         orders.moved(be, net(be));
+        links.gone(be);
         forget(be);
         if (data.ledger.dropStore(be.storeId())) {
             data.setDirty();
@@ -350,6 +369,11 @@ public final class WarehouseService {
     /** Promis à une tournée qui viendra le prendre dans ce bloc. */
     private Map<ItemKey, Long> leaving(UUID store) {
         return booked(store, true);
+    }
+
+    /** Une fabrication demandée par ce joueur serait refusée pour l'instant. */
+    boolean busy(UUID player) {
+        return orders.busy(player);
     }
 
     public Map<ItemKey, Long> coming(UUID store) {
@@ -501,6 +525,20 @@ public final class WarehouseService {
 
     /** Demande {@code n} objets au Hub, au nom du joueur. Le stock est promis tout de suite. */
     public Asked ask(ServerPlayer player, HubBlockEntity hub, ItemKey key, long n) {
+        Asked a = bring(player.getUUID(), player.getGameProfile().getName(), hub, null, key, n, want -> hub.room(key, want, coming(hub.storeId())));
+        if (a.count() > 0) {
+            hub.asked(Families.of(key));
+        }
+        return a;
+    }
+
+    /** Demande {@code n} objets au quai d'un Terminal d'enregistrement, pour un Terminal distant. */
+    /** @param who {@code null} : un remboursement après une coupure, que personne n'a demandé */
+    Asked send(@Nullable UUID who, String name, RegistrarBlockEntity at, UUID remote, ItemKey key, long n) {
+        return bring(who, name, at, remote, key, n, want -> at.departureRoom(key, want, coming(at.storeId())));
+    }
+
+    private Asked bring(@Nullable UUID who, String name, WarehouseBlockEntity hub, @Nullable UUID remote, ItemKey key, long n, LongUnaryOperator room) {
         WarehouseNet net = net(hub);
         if (net == null || net.garages.isEmpty() || net.access(hub.storeId()).isEmpty()) {
             return new Asked(0, Texts.tr("warehouse.status." + hub.status().id()));
@@ -509,7 +547,7 @@ public final class WarehouseService {
         if (free <= 0) {
             return new Asked(0, Texts.tr("warehouse.hub.none"));
         }
-        long count = hub.room(key, Math.min(n, free), coming(hub.storeId()));
+        long count = room.applyAsLong(Math.min(n, free));
         if (count <= 0) {
             return new Asked(0, Texts.tr("warehouse.hub.full"));
         }
@@ -519,8 +557,9 @@ public final class WarehouseService {
             return new Asked(0, Texts.tr("warehouse.hub.unreachable"));
         }
         stops.add(new Stop(hub.storeId(), key, got, false));
-        hub.asked(Families.of(key));
-        data.queue.add(new Trip(UUID.randomUUID(), Trip.Kind.FETCH, player.getUUID(), player.getGameProfile().getName(), key, got, stops));
+        Trip t = who == null ? Trip.own(Trip.Kind.FETCH, stops) : new Trip(UUID.randomUUID(), Trip.Kind.FETCH, who, name, key, got, stops);
+        t.remote = remote;
+        data.queue.add(t);
         data.setDirty();
         return new Asked(got, got < n ? Texts.tr("warehouse.hub.partial", got) : Texts.tr("warehouse.hub.sent"));
     }
@@ -574,7 +613,11 @@ public final class WarehouseService {
 
     /** Fabrique {@code n} de cet objet par le chemin que l'Entrepôt trouve ; répond quand le calcul est fini. */
     public CompletableFuture<Asked> make(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long n) {
-        return orders.make(player, from, key, n);
+        return make(player.getUUID(), player.getGameProfile().getName(), from, key, n);
+    }
+
+    CompletableFuture<Asked> make(UUID who, String name, WarehouseBlockEntity from, ItemKey key, long n) {
+        return orders.make(who, name, from, key, n);
     }
 
     /** Ce qui n'est promis à personne. */
@@ -621,6 +664,11 @@ public final class WarehouseService {
             data.setDirty();
         }
         return done;
+    }
+
+    /** Un robot est-il déjà parti la faire ? */
+    public boolean busy(Trip t) {
+        return !data.queue.contains(t);
     }
 
     /** Demandes d'un Entrepôt, celle en cours d'abord. */
@@ -733,6 +781,7 @@ public final class WarehouseService {
         if (now % 5 == 0) {
             dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
         }
+        links.tick(now, dims.values().stream().flatMap(d -> d.nets.stream()).toList(), stores.values().stream());
         PorterTracks.tick(server, data.porters.values(), now);
     }
 
@@ -881,6 +930,9 @@ public final class WarehouseService {
         if (be == null) {
             t.stops.add(s); // déchargé entre-temps
             return;
+        }
+        if (be instanceof RegistrarBlockEntity r) {
+            r.deliverTo(s.take() ? null : t.remote);
         }
         if (s.take()) {
             long n = Math.min(s.count(), be.takeable(s.key()));
@@ -1137,7 +1189,7 @@ public final class WarehouseService {
         if (!has(crew, p)) {
             return null;
         }
-        for (WarehouseBlockEntity hub : Stream.concat(net.hubs.stream(), net.ports.stream()).toList()) {
+        for (WarehouseBlockEntity hub : Stream.of(net.hubs, net.ports, net.registrars).<WarehouseBlockEntity>flatMap(List::stream).toList()) {
             Map<ItemKey, Long> in = net.access(hub.storeId()).isEmpty() || net.later(List.of(hub.storeId(), p.id), now()) ? Map.of() : unclaimed(hub);
             if (in.isEmpty() || !hub.settled(now()) || othersCloser(p, net, crew, hub.storeId(), now())) {
                 continue;
@@ -1249,7 +1301,7 @@ public final class WarehouseService {
     private void finished(Trip t) {
         orders.finished(t);
         ServerPlayer player = t.player == null ? null : server.getPlayerList().getPlayer(t.player);
-        if (player != null && t.wanted != null) {
+        if (player != null && t.wanted != null && t.remote == null) {
             alert(player, true, Texts.tr("warehouse.alert.ready"), Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName()), t.wanted.stack(1));
         }
     }

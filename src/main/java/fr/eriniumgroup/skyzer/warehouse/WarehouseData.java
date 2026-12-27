@@ -6,6 +6,9 @@ import fr.eriniumgroup.skyzer.warehouse.journal.Op;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
 import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
+import fr.eriniumgroup.skyzer.warehouse.remote.Link;
+import fr.eriniumgroup.skyzer.warehouse.remote.Memory;
+import fr.eriniumgroup.skyzer.warehouse.remote.Pending;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -32,6 +35,13 @@ public final class WarehouseData extends SavedData {
     final List<Order> orders = new ArrayList<>();
     /** Stocks minimums et objets interdits. */
     final List<Rule> rules = new ArrayList<>();
+    /** Puces, par identifiant. */
+    final Map<UUID, Link> links = new LinkedHashMap<>();
+    /** Dernier état connu, par Terminal d'enregistrement. */
+    final Map<UUID, Memory> memories = new LinkedHashMap<>();
+    final List<Pending> pending = new ArrayList<>();
+    /** Terminaux distants posés quelque part, chargés ou non, et l'identifiant de leur puce. */
+    final Map<UUID, UUID> remotes = new java.util.LinkedHashMap<>();
     Ledger<ItemKey> ledger = new Ledger<>(ThreadLocalRandom.current().nextLong());
     LongSupplier clock = () -> 0;
 
@@ -68,6 +78,24 @@ public final class WarehouseData extends SavedData {
                 d.rules.add(r);
             }
         }
+        for (Tag t : tag.getList("Links", Tag.TAG_COMPOUND)) {
+            Link l = Link.load((CompoundTag) t);
+            if (l != null) {
+                d.links.put(l.id(), l);
+            }
+        }
+        for (Tag t : tag.getList("Memories", Tag.TAG_COMPOUND)) {
+            d.memories.put(((CompoundTag) t).getUUID("Store"), Memory.load((CompoundTag) t));
+        }
+        for (Tag t : tag.getList("Pending", Tag.TAG_COMPOUND)) {
+            Pending p = Pending.load((CompoundTag) t);
+            if (p != null) {
+                d.pending.add(p);
+            }
+        }
+        for (Tag t : tag.getList("Remotes", Tag.TAG_COMPOUND)) {
+            d.remotes.put(((CompoundTag) t).getUUID("Remote"), ((CompoundTag) t).getUUID("Chip"));
+        }
         return d;
     }
 
@@ -101,6 +129,27 @@ public final class WarehouseData extends SavedData {
         ListTag set = new ListTag();
         rules.forEach(r -> set.add(r.save()));
         tag.put("Rules", set);
+        ListTag chips = new ListTag();
+        links.values().forEach(l -> chips.add(l.save()));
+        tag.put("Links", chips);
+        ListTag known = new ListTag();
+        memories.forEach((s, m) -> {
+            CompoundTag t = m.save();
+            t.putUUID("Store", s);
+            known.add(t);
+        });
+        tag.put("Memories", known);
+        ListTag wait = new ListTag();
+        pending.forEach(p -> wait.add(p.save()));
+        tag.put("Pending", wait);
+        ListTag far = new ListTag();
+        remotes.forEach((r, chip) -> {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("Remote", r);
+            t.putUUID("Chip", chip);
+            far.add(t);
+        });
+        tag.put("Remotes", far);
         return tag;
     }
 

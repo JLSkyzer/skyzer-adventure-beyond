@@ -92,6 +92,11 @@ final class WarehouseOrders {
         return new WarehouseService.Asked(o.wanted(), Texts.tr("warehouse.order.sent"));
     }
 
+    /** Une demande de ce joueur serait refusée pour l'instant : recherche en cours, ou trop de commandes. */
+    boolean busy(UUID player) {
+        return searching.contains(player) || tooMany(player);
+    }
+
     private boolean tooMany(UUID player) {
         return data.orders.stream().filter(o -> o.awaited() && o.player.equals(player)).count() >= MAX_ORDERS;
     }
@@ -129,7 +134,7 @@ final class WarehouseOrders {
     // --- l'Entrepôt trouve tout seul ---
 
     /** Cherche un chemin vers cet objet et lance ses étapes ; ce qui manque est attendu. */
-    CompletableFuture<WarehouseService.Asked> make(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long wanted) {
+    CompletableFuture<WarehouseService.Asked> make(UUID who, String name, WarehouseBlockEntity from, ItemKey key, long wanted) {
         WarehouseNet net = service.net(from);
         if (net == null || net.garages.isEmpty()) {
             return answer(0, Texts.tr("warehouse.status." + from.status().id()));
@@ -137,20 +142,20 @@ final class WarehouseOrders {
         if (wanted <= 0) {
             return answer(0, Texts.tr("warehouse.order.bad"));
         }
-        if (tooMany(p.getUUID())) {
+        if (tooMany(who)) {
             return answer(0, Texts.tr("warehouse.order.many"));
         }
-        if (!searching.add(p.getUUID())) {
+        if (!searching.add(who)) {
             return answer(0, Texts.tr("warehouse.plan.busy"));
         }
         long n = Math.min(wanted, MAX_WANTED);
         UUID store = from.storeId();
         return service.plan(net, key, n).handle((plan, error) -> {
-            searching.remove(p.getUUID());
+            searching.remove(who);
             if (error != null || plan.steps().isEmpty()) {
                 return new WarehouseService.Asked(0, Texts.tr(error == null && plan.outcome() == Planner.Outcome.TOO_LONG ? "warehouse.plan.too_long" : "warehouse.plan.no_way"));
             }
-            Order head = launch(plan, UUID.randomUUID(), p.getUUID(), p.getGameProfile().getName(), store, n, false);
+            Order head = launch(plan, UUID.randomUUID(), who, name, store, n, false);
             return new WarehouseService.Asked(head.wanted(), Texts.tr(plan.outcome() == Planner.Outcome.OK ? "warehouse.order.sent" : "warehouse.plan.waits"));
         });
     }

@@ -33,6 +33,13 @@ import fr.eriniumgroup.skyzer.warehouse.rail.StraightRailBlock;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlock;
+import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlock;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteMenu;
+import fr.eriniumgroup.skyzer.warehouse.remote.TabletItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
@@ -89,6 +96,10 @@ public final class WarehouseContent {
     public static final RegistryObject<Block> COUPLER = block("warehouse_coupler", () -> new CouplerBlock(metal().noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> OUTPUT = block("warehouse_output", () -> new OutputBlock(metal()), WarehouseContent::item);
     public static final RegistryObject<Block> AUTOMATION = block("warehouse_automation", () -> new AutomationBlock(metal()), WarehouseContent::item);
+    public static final RegistryObject<Block> REGISTRAR = block("warehouse_registrar", () -> new RegistrarBlock(metal().noOcclusion().lightLevel(s -> 6)), WarehouseContent::item);
+    public static final RegistryObject<Block> REMOTE = block("warehouse_remote", () -> new RemoteBlock(metal().noOcclusion().lightLevel(s -> 9)), WarehouseContent::item);
+    public static final RegistryObject<Item> CHIP = ModRegistries.ITEMS.register("warehouse_chip", () -> new ChipItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> TABLET = ModRegistries.ITEMS.register("warehouse_tablet", () -> new TabletItem(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> RECIPE_CARD = ModRegistries.ITEMS.register("recipe_card", () -> new RecipeCardItem(new Item.Properties()));
 
     public static final RegistryObject<Item> MOTOR = upgrade("warehouse_motor", GarageUpgradeItem.Kind.SPEED), ARM = upgrade("warehouse_arm", GarageUpgradeItem.Kind.ARM);
@@ -125,6 +136,12 @@ public final class WarehouseContent {
             () -> BlockEntityType.Builder.of(OutputBlockEntity::new, OUTPUT.get()).build(null));
     public static final RegistryObject<BlockEntityType<AutomationBlockEntity>> AUTOMATION_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_automation",
             () -> BlockEntityType.Builder.of(AutomationBlockEntity::new, AUTOMATION.get()).build(null));
+    public static final RegistryObject<BlockEntityType<RegistrarBlockEntity>> REGISTRAR_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_registrar",
+            () -> BlockEntityType.Builder.of(RegistrarBlockEntity::new, REGISTRAR.get()).build(null));
+    public static final RegistryObject<BlockEntityType<RemoteBlockEntity>> REMOTE_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_remote",
+            () -> BlockEntityType.Builder.of(RemoteBlockEntity::new, REMOTE.get()).build(null));
+    public static final RegistryObject<MenuType<RemoteMenu>> REMOTE_MENU = ModRegistries.MENUS.register("warehouse_remote",
+            () -> IForgeMenuType.create((id, inv, buf) -> new RemoteMenu(id, inv, buf.readBlockPos(), null)));
     public static final RegistryObject<MenuType<StationMenu>> STATION_MENU = ModRegistries.MENUS.register("warehouse_craft",
             () -> IForgeMenuType.create((id, inv, buf) -> new StationMenu(id, inv, buf.readBlockPos())));
     public static final RegistryObject<MenuType<AutomationMenu>> AUTOMATION_MENU = ModRegistries.MENUS.register("warehouse_automation",
@@ -172,7 +189,7 @@ public final class WarehouseContent {
 
     /** Dans l'ordre de l'onglet créatif. */
     public static List<ItemLike> all() {
-        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), CRAFT_STATION.get(), COUPLER.get(), OUTPUT.get(), AUTOMATION.get(), RECIPE_CARD.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
+        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), CRAFT_STATION.get(), COUPLER.get(), OUTPUT.get(), AUTOMATION.get(), RECIPE_CARD.get(), REGISTRAR.get(), CHIP.get(), TABLET.get(), REMOTE.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
         RACKS.values().forEach(r -> out.add(r.get()));
         out.addAll(List.of(LOCKER.get(), COMPACTOR.get()));
         KITS.values().forEach(k -> out.add(k.get()));

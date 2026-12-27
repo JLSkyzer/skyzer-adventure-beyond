@@ -1,5 +1,15 @@
 package fr.eriniumgroup.skyzer.warehouse.panel;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseLinks;
+import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
+import fr.eriniumgroup.skyzer.warehouse.remote.Link;
+import fr.eriniumgroup.skyzer.warehouse.remote.Memory;
+import fr.eriniumgroup.skyzer.warehouse.remote.Pending;
+import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.remote.TabletItem;
+import java.util.function.Function;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -68,6 +78,10 @@ public final class PanelHandlers {
         final WishFeed wish = new WishFeed();
         /** Objets trouvés par la recherche et absents du stock. */
         com.google.gson.JsonArray found = new com.google.gson.JsonArray();
+        /** De loin : la puce regardée, {@code null} si le joueur n'y a plus accès d'ici. */
+        @Nullable Function<ServerPlayer, ItemStack> away;
+        /** Cette puce est dans une Tablette : on la change depuis la page. */
+        boolean tablet;
         long mapVersion = -1;
         @Nullable FloorPlan plan;
 
@@ -91,7 +105,6 @@ public final class PanelHandlers {
     public static void register() {
         reg("find", (p, c) -> {
             c.seen.chosen = string(c.in, "item");
-            refresh(p, c.panel, c.seen, true);
         });
         reg("show", (p, c) -> glow(p, holding(c.net, StockFeed.find(c.net, string(c.in, "item")))));
         reg("problem", (p, c) -> {
@@ -114,23 +127,39 @@ public final class PanelHandlers {
             }
         });
         reg("choose", (p, c) -> c.seen.card = string(c.in, "id"));
-        reg("search", (p, c) -> c.seen.found = search(c.net, c.in));
-        reg("wish", (p, c) -> c.seen.wish.want(string(c.in, "item").isEmpty() ? null : OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item")), OrderFeed.count(c.in, "count")));
-        reg("make", (p, c) -> c.seen.wish.make(p, c.panel, (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok)));
-        reg("buy", (p, c) -> c.seen.wish.buy(p, c.panel, c.net, OrderFeed.count(c.in, "total"), (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok)));
+        reg("search", (p, c) -> c.seen.found = search(c.net != null || c.at.link != null, c.in));
+        reg("wish", (p, c) -> c.seen.wish.want(wanted(p, c), OrderFeed.count(c.in, "count")));
+        reg("make", (p, c) -> {
+            if (c.panel != null) {
+                c.seen.wish.make(p, c.panel, (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok));
+            } else if (c.at.link != null && c.seen.wish.key() != null) {
+                WarehouseService.Asked a = WarehouseService.get(p.server).links().later(p, c.at.link, c.seen.wish.key(), c.seen.wish.count(), null);
+                CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0);
+            }
+        });
+        reg("buy", (p, c) -> {
+            if (c.panel != null) {
+                c.seen.wish.buy(p, c.panel, c.net, OrderFeed.count(c.in, "total"), (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok));
+            }
+        });
+        reg("chip", (p, c) -> swapChip(p, string(c.in, "id")));
         reg("rule", (p, c) -> {
             ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
-            if (k != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), flag(c.in, "banned"))) {
+            if (k != null && c.panel != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), flag(c.in, "banned"))) {
                 CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.rule.many"), false);
             }
         });
         reg("order", (p, c) -> {
             Card<ItemKey> card = OrderFeed.find(c.net, c.seen.card);
-            WarehouseService.Asked a = card == null ? new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad")) : OrderFeed.order(p, c.panel, card, c.in);
+            WarehouseService.Asked a = card == null || c.panel == null ? new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad")) : OrderFeed.order(p, c.panel, card, c.in);
             CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0);
         });
         for (String action : List.of("stop", "pause", "first")) {
-            reg(action, (p, c) -> OrderFeed.act(p, c.net, action, c.in));
+            reg(action, (p, c) -> {
+                if (!action.equals("stop") || !forget(p, string(c.in, "id"))) {
+                    OrderFeed.act(p, c.net, action, c.in);
+                }
+            });
         }
         reg("rename", (p, c) -> garage(c, g -> g.setNickname(SharedConstants.filterText(string(c.in, "name")).strip())));
         reg("zone", (p, c) -> garage(c, g -> {
@@ -144,17 +173,151 @@ public final class PanelHandlers {
         }));
     }
 
-    private record Ctx(PanelBlockEntity panel, @Nullable WarehouseNet net, Seen seen, JsonObject in) {}
+    /** @param panel Panneau, ou Terminal d'enregistrement vu de loin ; {@code null} s'il dort */
+    private record Ctx(@Nullable WarehouseBlockEntity panel, @Nullable WarehouseNet net, Seen seen, Place at, JsonObject in) {}
 
     private static void reg(String action, BiConsumer<ServerPlayer, Ctx> body) {
         WebActionRouter.register(SCREEN, action, (p, in) -> {
             Seen seen = SEEN.get(p.getUUID());
-            PanelBlockEntity panel = seen == null ? null : usable(p, seen.pos);
-            if (panel != null) {
-                body.accept(p, new Ctx(panel, WarehouseService.get(p.server).net(panel), seen, in));
-                refresh(p, panel, seen, true);
+            Place at = seen == null ? null : place(p, seen);
+            if (at != null && (seen.away == null || AWAY.contains(action))) {
+                body.accept(p, new Ctx(at.block, at.block == null ? null : WarehouseService.get(p.server).net(at.block), seen, at, in));
+                Place now = place(p, seen);
+                if (now != null) {
+                    refresh(p, now, seen, true);
+                }
             }
         });
+    }
+
+    /** L'objet que nomme la page : dans le stock, dans le dernier état connu, ou un objet simple du jeu. */
+    @Nullable
+    private static ItemKey wanted(ServerPlayer p, Ctx c) {
+        String token = string(c.in, "item");
+        return token.isEmpty() ? null : remembered(p, c.at).keySet().stream().filter(k -> k.token().equals(token)).findFirst()
+                .orElseGet(() -> OrderFeed.wanted(WarehouseService.get(p.server), c.net, token));
+    }
+
+    private static boolean forget(ServerPlayer p, String id) {
+        try {
+            return WarehouseService.get(p.server).links().forget(UUID.fromString(id), p.getUUID());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /** Ce qu'on peut faire de loin (S9.1) : voir et faire fabriquer. Le reste se règle sur place. */
+    private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "chip");
+
+    /** D'où ce joueur regarde : un Panneau, ou une puce ({@code away}) dans une Tablette ou un Terminal distant. */
+    private record Place(@Nullable WarehouseBlockEntity block, @Nullable Link link, String why) {}
+
+    /** {@code null} : il n'est plus devant, ou n'a plus sa Tablette en main ; la page se ferme. */
+    @Nullable
+    private static Place place(ServerPlayer p, Seen seen) {
+        if (seen.away == null) {
+            PanelBlockEntity panel = usable(p, seen.pos);
+            return panel == null ? null : new Place(panel, null, "");
+        }
+        ItemStack chip = Guard.realPlayer(p) ? seen.away.apply(p) : null;
+        if (chip == null) {
+            return null;
+        }
+        WarehouseLinks links = WarehouseService.get(p.server).links();
+        Link l = links.of(chip);
+        String why = chip.isEmpty() ? "no_chip" : ChipItem.id(chip) == null ? "blank" : l == null ? "revoked" : !links.may(p, l) ? "denied" : "";
+        return why.isEmpty() ? new Place(links.awake(l), l, "") : new Place(null, null, why);
+    }
+
+    /** La Tablette que le joueur tient. */
+    public static void openTablet(ServerPlayer p) {
+        openAway(p, q -> TabletItem.held(q).isEmpty() ? null : TabletItem.chip(TabletItem.held(q)), null);
+    }
+
+    /** Le Terminal distant devant lequel il est. */
+    public static void openRemote(ServerPlayer p, RemoteBlockEntity at) {
+        BlockPos pos = at.getBlockPos();
+        openAway(p, q -> Guard.near(q, q.level().dimension(), pos, 8.0) && q.level().getBlockEntity(pos) instanceof RemoteBlockEntity r && WarehouseAccess.may(q, r)
+                ? r.chip().getStackInSlot(0) : null, pos);
+    }
+
+    private static void openAway(ServerPlayer p, Function<ServerPlayer, ItemStack> chip, @Nullable BlockPos pos) {
+        Seen seen = new Seen(BlockPos.ZERO);
+        seen.away = chip;
+        seen.tablet = pos == null;
+        Place at = place(p, seen);
+        if (at != null) {
+            WebNet.open(p, SCREEN, state(p, at, seen, true), pos);
+            SEEN.put(p.getUUID(), seen);
+        }
+    }
+
+    /** Met dans la Tablette une puce que le joueur a sur lui ; l'ancienne prend sa place. */
+    private static void swapChip(ServerPlayer p, String id) {
+        ItemStack tablet = TabletItem.held(p);
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize() && !tablet.isEmpty(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (ChipItem.id(s) != null && ChipItem.id(s).toString().equals(id)) {
+                ItemStack old = TabletItem.chip(tablet);
+                TabletItem.setChip(tablet, s.split(1));
+                if (!old.isEmpty() && !inv.add(old)) {
+                    p.drop(old, false);
+                }
+                return;
+            }
+        }
+    }
+
+    /** L'en-tête de la page vue de loin : quel Entrepôt, dort-il, et les autres puces à portée de main. */
+    private static JsonObject away(ServerPlayer p, Place at, boolean tablet) {
+        WarehouseLinks links = WarehouseService.get(p.server).links();
+        JsonObject o = new JsonObject();
+        o.addProperty("why", at.why);
+        o.addProperty("name", at.link == null ? "" : at.link.name());
+        o.addProperty("rgb", at.link == null ? 0x64748B : at.link.rgb());
+        o.addProperty("asleep", at.link != null && at.block == null);
+        Memory old = at.link == null ? null : links.memory(at.link);
+        o.addProperty("seen", at.block != null || old == null ? 0 : old.at());
+        JsonArray chips = new JsonArray();
+        for (int i = 0; tablet && i < p.getInventory().getContainerSize(); i++) {
+            Link l = links.of(p.getInventory().getItem(i));
+            if (l != null) {
+                JsonObject x = new JsonObject();
+                x.addProperty("id", l.id().toString());
+                x.addProperty("name", l.name());
+                x.addProperty("rgb", l.rgb());
+                chips.add(x);
+            }
+        }
+        o.add("chips", chips);
+        return o;
+    }
+
+    /** Demandes de fabrication qui attendent le réveil, avant celles qui tournent. */
+    private static JsonArray waiting(ServerPlayer p, Place at, JsonArray running) {
+        JsonArray out = new JsonArray();
+        for (Pending x : at.link == null ? List.<Pending>of() : WarehouseService.get(p.server).links().pending(at.link.store())) {
+            if (x.remote() == null) {
+                JsonObject o = new JsonObject();
+                o.addProperty("id", x.id().toString());
+                o.add("item", StockFeed.item(x.key()));
+                o.addProperty("made", 0);
+                o.addProperty("n", x.count());
+                o.addProperty("cause", "asleep");
+                o.addProperty("name", x.name());
+                o.addProperty("mine", x.player().equals(p.getUUID()));
+                o.add("missing", new JsonArray());
+                out.add(o);
+            }
+        }
+        out.addAll(running);
+        return out;
+    }
+
+    private static Map<ItemKey, Long> remembered(ServerPlayer p, Place at) {
+        Memory old = at.link == null || at.block != null ? null : WarehouseService.get(p.server).links().memory(at.link);
+        return old == null ? Map.of() : old.stock();
     }
 
     /** Le Panneau ouvert, si le joueur y a toujours droit et s'il est resté devant. */
@@ -173,9 +336,9 @@ public final class PanelHandlers {
     }
 
     /** Le client joint les objets dont le nom affiché contient le texte : ce n'est qu'un filtre, relu ici. */
-    private static com.google.gson.JsonArray search(@Nullable WarehouseNet net, JsonObject in) {
+    private static com.google.gson.JsonArray search(boolean any, JsonObject in) {
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
-        if (net == null || !(in.get("ids") instanceof com.google.gson.JsonArray ids)) {
+        if (!any || !(in.get("ids") instanceof com.google.gson.JsonArray ids)) {
             return out;
         }
         for (JsonElement e : ids) {
@@ -222,7 +385,7 @@ public final class PanelHandlers {
 
     public static void open(ServerPlayer p, PanelBlockEntity panel) {
         Seen seen = new Seen(panel.getBlockPos());
-        JsonObject init = state(p, panel, seen, true);
+        JsonObject init = state(p, new Place(panel, null, ""), seen, true);
         WebNet.open(p, SCREEN, init, panel.getBlockPos());
         SEEN.put(p.getUUID(), seen);
     }
@@ -238,25 +401,41 @@ public final class PanelHandlers {
                 continue;
             }
             Seen seen = SEEN.get(id);
-            PanelBlockEntity panel = usable(p, seen.pos);
-            if (panel == null) {
+            Place at = place(p, seen);
+            if (at == null) {
                 WebNet.close(p, SCREEN);
                 SEEN.remove(id);
             } else {
-                refresh(p, panel, seen, server.getTickCount() % 20 == 0);
+                refresh(p, at, seen, server.getTickCount() % 20 == 0);
             }
         }
     }
 
-    private static void refresh(ServerPlayer p, PanelBlockEntity panel, Seen seen, boolean all) {
-        WebNet.patch(p, SCREEN, state(p, panel, seen, all));
+    private static void refresh(ServerPlayer p, Place at, Seen seen, boolean all) {
+        WebNet.patch(p, SCREEN, state(p, at, seen, all));
     }
 
     /** @param all faux : seulement ce qui bouge, les robots */
-    private static JsonObject state(ServerPlayer p, PanelBlockEntity panel, Seen seen, boolean all) {
+    private static JsonObject state(ServerPlayer p, Place at, Seen seen, boolean all) {
         WarehouseService service = WarehouseService.get(p.server);
-        WarehouseNet net = service.net(panel);
+        WarehouseNet net = at.block == null ? null : service.net(at.block);
         JsonObject o = new JsonObject();
+        if (seen.away != null) {
+            if (all) {
+                seen.put(o, "away", away(p, at, seen.tablet));
+                JsonObject stock = net == null ? seen.stock.diff(remembered(p, at), Map.of()) : seen.stock.diff(service, net);
+                if (stock.size() > 0) {
+                    o.add("stock", stock);
+                }
+                WarehouseNet live = net == null ? WarehouseNet.none() : net;
+                seen.put(o, "cards", OrderFeed.cards(live));
+                seen.put(o, "quote", CraftHandlers.whole(OrderFeed.quote(service, live, OrderFeed.find(live, seen.card))));
+                seen.put(o, "wish", CraftHandlers.whole(net == null && at.link != null ? seen.wish.asleep() : seen.wish.json(p, service, net)));
+                seen.put(o, "wanted", at.why.isEmpty() ? seen.found : new JsonArray());
+                seen.put(o, "orders", waiting(p, at, OrderFeed.orders(service, live, p)));
+            }
+            return o;
+        }
         if (net == null) {
             net = WarehouseNet.none();
         }

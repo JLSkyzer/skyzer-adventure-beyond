@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>L'Entrepôt, le film</title>
+<!-- Film 3D de présentation, calculé image par image. Ouvrir par le petit serveur : node rendre.mjs apercu
+     Ordre des fichiers : outils (textures, icônes), decor (plateau), acteurs (robot, joueur, drone),
+     ecrans (textes et fenêtres), moteur (rendu, contrôle, encodage), scenes-1 à 4 (les chapitres). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#070713;color:#eef0fa;font:16px Inter,sans-serif}
+canvas{display:block;width:100%;height:auto;max-height:92vh;object-fit:contain}
+#commandes{display:flex;gap:12px;align-items:center;padding:10px 16px}#commandes[hidden]{display:none}#barre{flex:1}
+button{font:inherit;color:inherit;background:#181b2c;border:1px solid #2a2d42;border-radius:6px;padding:8px 14px}
+</style></head><body>
+<canvas id="image"></canvas>
+<div id="commandes" hidden><button id="jouer">Lire</button><input id="barre" type="range" min="0" step="0.01" aria-label="Instant du film"><span id="heure"></span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="outils.js"></script><script src="decor.js"></script><script src="acteurs.js"></script><script src="ecrans.js"></script><script src="moteur.js"></script>
+<script src="scenes-1.js"></script><script src="scenes-2.js"></script><script src="scenes-3.js"></script><script src="scenes-4.js"></script>
+</body></html>

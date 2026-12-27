@@ -7,6 +7,7 @@ import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackStorage;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
+import fr.eriniumgroup.skyzer.warehouse.traffic.Traffic;
 import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
@@ -30,7 +31,8 @@ public final class WarehouseNet {
     public final List<RackBlockEntity> racks = new ArrayList<>();
     public final List<HubBlockEntity> hubs = new ArrayList<>();
     public final List<GarageBlockEntity> garages = new ArrayList<>();
-    public RailMap rails = new RailMap(java.util.Set.of(), Map.of());
+    public RailMap rails = new RailMap(java.util.Set.<Cell>of(), Map.of());
+    public final Traffic traffic = new Traffic();
     private final Map<UUID, List<Access>> access = new HashMap<>();
     private final Map<ItemKey, Long> stock = new HashMap<>();
     /** Change à chaque mouvement de stock : une page ouverte sait si elle doit se mettre à jour. */
@@ -39,6 +41,11 @@ public final class WarehouseNet {
 
     WarehouseNet(long version) {
         this.version = version;
+    }
+
+    /** Aucun Entrepôt : ce que montre un Panneau posé seul. */
+    public static WarehouseNet none() {
+        return new WarehouseNet(0);
     }
 
     void add(WarehouseBlockEntity be) {
@@ -63,11 +70,6 @@ public final class WarehouseNet {
 
     public List<Access> access(UUID store) {
         return access.getOrDefault(store, List.of());
-    }
-
-    /** Garage qui fait rouler le robot de cet Entrepôt : le premier dans l'ordre des positions, toujours le même. */
-    public GarageBlockEntity lead() {
-        return garages.stream().min(java.util.Comparator.comparing(GarageBlockEntity::getBlockPos)).orElse(null);
     }
 
     public Map<ItemKey, Long> stock() {

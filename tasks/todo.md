@@ -459,9 +459,11 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [ ] Killian : `/skz spawn regenerate` dans son monde pour voir le spawn corrigé.
 
 ## L'Entrepôt — idée de Killian du 2026-12-27 (remplace AE2)
-- [x] Cahier écrit : `CAHIER_ENTREPOT.md` (brouillon, rien n'est codé), maquette 3D et page de tri `docs/apercus/entrepot/index.html`.
+- [x] Cahier écrit : `CAHIER_ENTREPOT.md`, maquette 3D et page de tri `docs/apercus/entrepot/index.html`.
 - [x] Tri de Killian reporté dans le cahier : 32 idées prises, 4 refusées, paliers moddés au-dessus de l'émeraude (S4.2).
 - [x] QIO de Mekanism retiré du pack réel (`tools/pack/kubejs/sans_qio.js`, 10 recettes, essayé sur la copie).
-- [ ] Film 3D de présentation, demandé par Killian (`docs/apercus/entrepot/film/`).
-- [ ] Killian : valider le cahier en bloc, dont les matériaux des quatre paliers moddés.
-- [ ] Ensuite : ajouter M22 à M28 au cahier principal, écrire le plan de M22.
+- [x] Film 3D de présentation, demandé par Killian (`docs/apercus/entrepot/film/`).
+- [x] Cahier validé en bloc par Killian le 27/12 ; M22 à M28 au cahier principal, plan de M22 écrit.
+- Une vidéo finale par étape, demandée par Killian : `Videos/Skyzer Adventure Beyond/Entrepôt - étapes/`, hors rotation.
+- [ ] M22, étape 1 sur 7, « Premier trajet » : codé, sons compris ; reste l'arrêt brutal, le film et le wiki.
+- [ ] M23, étape 2 : plusieurs robots.

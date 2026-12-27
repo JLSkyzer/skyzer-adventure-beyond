@@ -1,0 +1,222 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "skyzer_beyond:block/warehouse_plate",
+  "gold": "skyzer_beyond:block/warehouse_gold",
+  "dark": "skyzer_beyond:block/warehouse_dark",
+  "light": "skyzer_beyond:block/warehouse_light",
+  "leaf": "skyzer_beyond:block/warehouse_door_upper",
+  "steel": "skyzer_beyond:block/warehouse_steel",
+  "wood": "skyzer_beyond:block/warehouse_sleeper"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    5.5
+   ],
+   "to": [
+    1.5,
+    16,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    14.5,
+    0,
+    5.5
+   ],
+   "to": [
+    16.0,
+    16,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    14,
+    5
+   ],
+   "to": [
+    16,
+    16,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    },
+    "up": {
+     "texture": "#gold"
+    },
+    "down": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    14.5,
+    4.9
+   ],
+   "to": [
+    10,
+    15.5,
+    4.9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#light",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    14.5,
+    11.1
+   ],
+   "to": [
+    10,
+    15.5,
+    11.1
+   ],
+   "faces": {
+    "south": {
+     "texture": "#light",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    0,
+    6.8
+   ],
+   "to": [
+    5.833333333333334,
+    14,
+    9.2
+   ],
+   "faces": {
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      3.6666666666666665,
+      2,
+      8,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      8,
+      2,
+      12.333333333333334,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  },
+  {
+   "from": [
+    10.166666666666666,
+    0,
+    6.8
+   ],
+   "to": [
+    14.5,
+    14,
+    9.2
+   ],
+   "faces": {
+    "south": {
+     "texture": "#leaf",
+     "uv": [
+      8,
+      2,
+      12.333333333333334,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#leaf",
+     "uv": [
+      3.6666666666666665,
+      2,
+      8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#dark"
+    },
+    "down": {
+     "texture": "#dark"
+    }
+   }
+  }
+ ]
+}

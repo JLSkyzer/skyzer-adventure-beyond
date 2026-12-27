@@ -69,6 +69,74 @@ class MotionTest {
         assertEquals(new Pose(0.5, 0, 0.5, 270, 0, 270, 0), back.last());
     }
 
+    /** Une pente se monte et se descend sans à-coup, sans jamais s'enfoncer dans le rail. */
+    @Test
+    void penteSansACoup() {
+        Map<Cell, RailMap.Shape> s = new java.util.HashMap<>();
+        for (int x = 0; x < 3; x++) {
+            s.put(new Cell(x, 0, 0), RailMap.Shape.FLAT);
+            s.put(new Cell(x + 5, 2, 0), RailMap.Shape.FLAT);
+        }
+        s.put(new Cell(3, 0, 0), RailMap.Shape.slope(3));
+        s.put(new Cell(4, 1, 0), RailMap.Shape.slope(3));
+        RailMap m = new RailMap(s, Map.of());
+        List<Cell> path = m.path(new Cell(0, 0, 0), new Cell(7, 2, 0));
+        for (boolean up : new boolean[] {true, false}) {
+            List<Cell> way = new java.util.ArrayList<>(path);
+            if (!up) {
+                java.util.Collections.reverse(way);
+            }
+            Motion go = new MotionPlanner(new Pose(way.get(0).x() + 0.5, way.get(0).y(), 0.5, up ? 270 : 90, 0, 270, 0), 1).roll(way, m).build(0);
+            Pose before = go.at(0);
+            float steep = 0;
+            for (double t = 0; t <= go.end(); t += 0.25) {
+                Pose p = go.at(t);
+                assertTrue(Math.abs(p.y() - before.y()) < 0.05, "saut à " + t);
+                double floor = Math.max(0, Math.min(2, p.x() - 3));
+                assertEquals(floor, p.y(), 0.21, "à x = " + p.x());
+                steep = Math.max(steep, Math.abs(go.climb(t)));
+                assertTrue(go.climb(t) * (up ? 1 : -1) > -1e-3);
+                before = p;
+            }
+            assertEquals(45, steep, 0.5);
+            assertEquals(up ? 2 : 0, go.last().y());
+        }
+    }
+
+    /** Dans un monte-charge : il entre, monte sans pivoter ni rouler, puis ressort. */
+    @Test
+    void monteCharge() {
+        Map<Cell, RailMap.Shape> s = new java.util.HashMap<>();
+        s.put(new Cell(0, 0, 0), RailMap.Shape.FLAT);
+        for (int y = 0; y < 4; y++) {
+            s.put(new Cell(1, y, 0), RailMap.Shape.LIFT);
+        }
+        s.put(new Cell(1, 3, 1), RailMap.Shape.FLAT);
+        RailMap m = new RailMap(s, Map.of());
+        Motion go = new MotionPlanner(new Pose(0.5, 0, 0.5, 270, 0, 270, 0), 1).roll(m.path(new Cell(0, 0, 0), new Cell(1, 3, 1)), m).build(0);
+        assertEquals(new Pose(1.5, 3, 1.5, 0, 0, 0, 0), go.last());
+        Pose before = go.at(0);
+        for (double t = 0; t <= go.end(); t += 0.25) {
+            Pose p = go.at(t);
+            boolean rises = Math.abs(p.y() - before.y()) > 1e-6, moves = Math.abs(p.x() - before.x()) + Math.abs(p.z() - before.z()) > 1e-6;
+            assertTrue(!rises || !moves && p.x() == 1.5 && p.z() == 0.5);
+            before = p;
+        }
+    }
+
+    /** Un moteur rapide n'accélère que la route, un bras rapide que le mât, la tête et le bras. */
+    @Test
+    void ameliorationsSeparees() {
+        List<Cell> path = List.of(new Cell(0, 0, 0), new Cell(1, 0, 0), new Cell(2, 0, 0), new Cell(3, 0, 0));
+        RailMap m = new RailMap(new HashSet<>(path), Map.of());
+        Pose from = new Pose(0.5, 0, 0.5, 270, 0, 270, 0);
+        double road = new MotionPlanner(from, 1).roll(path, m).build(0).end(), reach = new MotionPlanner(from, 1).mast(8, 0).extend().build(0).end();
+        assertEquals(road / 2, new MotionPlanner(from, 0.5, 1).roll(path, m).build(0).end(), 1);
+        assertEquals(road, new MotionPlanner(from, 1, 0.5).roll(path, m).build(0).end(), 1);
+        assertEquals(reach / 2, new MotionPlanner(from, 1, 0.5).mast(8, 0).extend().build(0).end(), 1);
+        assertEquals(reach, new MotionPlanner(from, 0.5, 1).mast(8, 0).extend().build(0).end(), 1);
+    }
+
     @Test
     void memeColonneSansReplierLeMat() {
         Motion up = new MotionPlanner(new Pose(1.5, 0, 0.5, 270, 6, 0, 1), 1).retract().mast(9, 0).extend().build(0);

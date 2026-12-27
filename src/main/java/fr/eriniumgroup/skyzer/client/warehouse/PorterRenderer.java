@@ -7,6 +7,7 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CPorters;
 import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
+import fr.eriniumgroup.skyzer.warehouse.rail.LiftBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -22,7 +24,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Dessine les robots en déroulant leur mouvement : aucune entité, aucune position envoyée en continu. Les objets passent
@@ -56,10 +60,13 @@ final class PorterRenderer {
             int high = LevelRenderer.getLightColor(level, BlockPos.containing(p.x(), p.y() + p.mast() + 0.5, p.z()));
             boolean blink = (now + t.id().hashCode() % 97) % 97 < 3;
             VertexConsumer vc = buffers.getBuffer(type);
+            platforms(level, p, pose, vc, cam, low);
             pose.pushPose();
             pose.translate(p.x() - cam.x, p.y() - cam.y, p.z() - cam.z);
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(-p.yaw()));
+            // l'avant est vers +Z : monter relève l'avant
+            pose.mulPose(Axis.XP.rotationDegrees(-t.motion().climb(now)));
             PorterModel.base(pose, vc, low);
             PorterModel.mast(pose, vc, high, p.mast());
             // la tête tourne autour du mât, un peu en avant du centre
@@ -72,6 +79,21 @@ final class PorterRenderer {
             pose.popPose();
         }
         buffers.endBatch();
+    }
+
+    /** Le plateau d'un monte-charge attend au niveau du robot dès que celui-ci approche, et monte avec lui. */
+    private static void platforms(ClientLevel level, Pose p, PoseStack pose, VertexConsumer vc, Vec3 cam, int light) {
+        Set<BlockPos> around = new HashSet<>(Set.of(BlockPos.containing(p.x(), p.y() + 0.01, p.z())));
+        Direction.Plane.HORIZONTAL.forEach(d -> around.add(BlockPos.containing(p.x() + d.getStepX() * 0.9, p.y() + 0.01, p.z() + d.getStepZ() * 0.9)));
+        for (BlockPos at : around) {
+            if (!(level.getBlockState(at).getBlock() instanceof LiftBlock)) {
+                continue;
+            }
+            pose.pushPose();
+            pose.translate(at.getX() + 0.5 - cam.x, p.y() - cam.y, at.getZ() + 0.5 - cam.z);
+            PorterModel.platform(pose, vc, light);
+            pose.popPose();
+        }
     }
 
     private static void items(Minecraft mc, ClientLevel level, S2CPorters.Track t, Pose p, double now, PoseStack pose, MultiBufferSource buffers,

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PRP",
+    "PTP",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "T": {
+      "item": "create:electron_tube"
+    },
+    "L": {
+      "item": "skyzer_beyond:warehouse_rail"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_door"
+  }
+}

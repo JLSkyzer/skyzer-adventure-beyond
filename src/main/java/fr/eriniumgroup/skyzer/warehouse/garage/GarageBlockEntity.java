@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.garage;
 
+import fr.eriniumgroup.skyzer.warehouse.panel.PanelHandlers;
+import java.util.Arrays;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -50,6 +52,10 @@ public final class GarageBlockEntity extends WarehouseBlockEntity {
     /** Charge rapportée par un Garage démonté, jusqu'à ce que son robot la reprenne. */
     private final Map<ItemKey, Long> carried = new LinkedHashMap<>();
 
+    private Duty duty = Duty.ANY;
+    private String nickname = "";
+    private final int[] upgrades = new int[GarageUpgradeItem.Kind.values().length];
+
     public GarageBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.GARAGE_BE.get(), pos, state);
     }
@@ -67,6 +73,39 @@ public final class GarageBlockEntity extends WarehouseBlockEntity {
         setChanged();
     }
 
+    public Duty duty() {
+        return duty;
+    }
+
+    public void setDuty(Duty d) {
+        duty = d;
+        setChanged();
+    }
+
+    /** Nom donné par le joueur ; vide tant qu'il n'en a pas. */
+    public String nickname() {
+        return nickname;
+    }
+
+    public void setNickname(String name) {
+        nickname = PanelHandlers.nickname(name);
+        setChanged();
+    }
+
+    public int level(GarageUpgradeItem.Kind kind) {
+        return upgrades[kind.ordinal()];
+    }
+
+    /** Pose une amélioration de plus ; faux s'il n'y a plus de place. */
+    public boolean upgrade(GarageUpgradeItem.Kind kind) {
+        if (level(kind) >= GarageUpgradeItem.MAX) {
+            return false;
+        }
+        upgrades[kind.ordinal()]++;
+        setChanged();
+        return true;
+    }
+
     /** Charge rapportée, que le robot reprend par des mouvements numérotés, comme dans n'importe quel bloc. */
     public Map<ItemKey, Long> carried() {
         return Map.copyOf(carried);
@@ -82,9 +121,10 @@ public final class GarageBlockEntity extends WarehouseBlockEntity {
             leaveCargo(WarehouseService.get(sl.getServer()).takeCargo(storeId()));
         }
         ItemStack s = new ItemStack(getBlockState().getBlock());
-        if (!carried.isEmpty() || energy() > 0) {
+        if (!carried.isEmpty() || energy() > 0 || !nickname.isEmpty() || Arrays.stream(upgrades).sum() > 0) {
             CompoundTag t = new CompoundTag();
             saveContent(t);
+            t.remove("Duty"); // les rails d'ici n'existent pas là-bas
             s.getOrCreateTag().put("BlockEntityTag", t);
         }
         return s;
@@ -125,11 +165,20 @@ public final class GarageBlockEntity extends WarehouseBlockEntity {
         ListTag l = new ListTag();
         carried.forEach((k, n) -> l.add(k.save(n)));
         tag.put("Cargo", l);
+        tag.put("Duty", duty.save());
+        tag.putString("Nickname", nickname);
+        tag.putIntArray("Upgrades", upgrades);
     }
 
     @Override
     protected void loadContent(CompoundTag tag) {
         battery.set(tag.getInt("Energy"));
+        duty = Duty.load(tag.getCompound("Duty"));
+        nickname = PanelHandlers.nickname(tag.getString("Nickname"));
+        int[] u = tag.getIntArray("Upgrades");
+        for (int i = 0; i < upgrades.length; i++) {
+            upgrades[i] = i < u.length ? Math.max(0, Math.min(GarageUpgradeItem.MAX, u[i])) : 0;
+        }
         carried.clear();
         for (Tag t : tag.getList("Cargo", Tag.TAG_COMPOUND)) {
             ItemKey k = ItemKey.load((CompoundTag) t);

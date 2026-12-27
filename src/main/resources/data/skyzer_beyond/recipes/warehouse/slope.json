@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "  R",
+    " RI",
+    "RII"
+  ],
+  "key": {
+    "R": {
+      "item": "skyzer_beyond:warehouse_rail"
+    },
+    "I": {
+      "tag": "forge:ingots/iron"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_slope",
+    "count": 3
+  }
+}

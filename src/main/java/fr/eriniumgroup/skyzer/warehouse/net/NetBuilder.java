@@ -4,8 +4,8 @@ import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
-import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
+import fr.eriniumgroup.skyzer.warehouse.rail.RailPiece;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Découpe les blocs chargés d'une dimension en Entrepôts. Ne lit jamais un chunk non chargé : elle note ceux qu'elle a
@@ -90,14 +91,16 @@ public final class NetBuilder {
     }
 
     private void rails(WarehouseNet net) {
-        Set<Cell> cells = new HashSet<>();
+        Map<Cell, RailMap.Shape> cells = new HashMap<>();
         Map<Cell, Cell> docks = new HashMap<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         for (GarageBlockEntity g : net.garages) {
             BlockPos door = g.getBlockPos().relative(g.getBlockState().getValue(GarageBlock.FACING));
-            if (readable(door) && isRail(door) && !TerrainGuard.crosses(level, g.getBlockPos(), door)) {
+            RailMap.Shape s = readable(door) ? RailPiece.at(level, door) : null;
+            if (s != null && RailMap.meets(WarehouseNet.cell(g.getBlockPos()), RailMap.Shape.FLAT, WarehouseNet.cell(door), s)
+                    && !TerrainGuard.crosses(level, g.getBlockPos(), door)) {
                 docks.put(WarehouseNet.cell(g.getBlockPos()), WarehouseNet.cell(door));
-                if (cells.add(WarehouseNet.cell(door))) {
+                if (cells.put(WarehouseNet.cell(door), s) == null) {
                     todo.add(door);
                 }
             }
@@ -105,23 +108,37 @@ public final class NetBuilder {
         while (!todo.isEmpty()) {
             BlockPos p = todo.poll();
             for (Direction d : Direction.Plane.HORIZONTAL) {
-                BlockPos n = p.relative(d);
-                if (readable(n) && isRail(n) && !TerrainGuard.crosses(level, p, n) && cells.add(WarehouseNet.cell(n))) {
-                    todo.add(n);
+                for (int dy = -1; dy <= 1; dy++) {
+                    follow(p, p.relative(d).above(dy), cells, todo);
                 }
             }
+            follow(p, p.above(), cells, todo);
+            follow(p, p.below(), cells, todo);
         }
         net.rails = new RailMap(cells, docks);
     }
 
-    private boolean isRail(BlockPos p) {
-        return level.getBlockState(p).getBlock() instanceof RailBlock;
+    private void follow(BlockPos from, BlockPos n, Map<Cell, RailMap.Shape> cells, ArrayDeque<BlockPos> todo) {
+        if (cells.containsKey(WarehouseNet.cell(n)) || !readable(n)) {
+            return;
+        }
+        RailMap.Shape s = RailPiece.at(level, n);
+        if (s != null && s.up() >= 0 && !free(n.above())) {
+            return; // le robot se cognerait la tête en montant
+        }
+        if (s != null && RailMap.meets(WarehouseNet.cell(from), cells.get(WarehouseNet.cell(from)), WarehouseNet.cell(n), s) && !TerrainGuard.crosses(level, from, n)) {
+            cells.put(WarehouseNet.cell(n), s);
+            todo.add(n);
+        }
     }
 
     /** Pour chaque rail, les blocs touchés par sa colonne libre, des quatre côtés où il n'y a pas de rail. */
     private void serve(WarehouseNet net) {
+        Set<Cell> round = new HashSet<>();
+        net.garages.stream().map(g -> WarehouseNet.cell(g.getBlockPos())).filter(net.rails::isDock).forEach(g -> round.addAll(net.rails.roundTrip(g)));
+        Set<UUID> noReturn = new HashSet<>();
         for (Cell c : net.rails.cells()) {
-            if (net.rails.isDock(c)) {
+            if (!net.rails.serves(c)) {
                 continue;
             }
             for (int h = 0; h <= WarehouseNet.MAX_LEVEL; h++) {
@@ -135,13 +152,18 @@ public final class NetBuilder {
                     }
                     WarehouseBlockEntity be = blocks.get(WarehouseNet.pos(c.step(d).up(h)));
                     if (be != null && !(be instanceof GarageBlockEntity) && net.stores.get(be.storeId()) == be) {
-                        net.addAccess(be.storeId(), new WarehouseNet.Access(c, d, h));
+                        if (round.contains(c)) {
+                            net.addAccess(be.storeId(), new WarehouseNet.Access(c, d, h));
+                        } else {
+                            noReturn.add(be.storeId());
+                        }
                     }
                 }
             }
         }
         for (WarehouseBlockEntity be : net.stores.values()) {
-            be.setStatus(status(net, be));
+            BlockStatus s = status(net, be);
+            be.setStatus(s == BlockStatus.OUT_OF_REACH && noReturn.contains(be.storeId()) ? BlockStatus.NO_RETURN : s);
         }
     }
 
@@ -151,18 +173,17 @@ public final class NetBuilder {
             return false;
         }
         BlockState s = level.getBlockState(p);
-        return !(s.getBlock() instanceof RailBlock) && s.getCollisionShape(level, p).isEmpty();
+        return !(s.getBlock() instanceof RailPiece) && s.getCollisionShape(level, p).isEmpty();
     }
 
     private BlockStatus status(WarehouseNet net, WarehouseBlockEntity be) {
         if (be instanceof GarageBlockEntity g) {
-            return !net.rails.isDock(WarehouseNet.cell(g.getBlockPos())) ? BlockStatus.NO_RAIL
-                    : net.lead() != g ? BlockStatus.SECOND_ROBOT : BlockStatus.OK;
+            return !net.rails.isDock(WarehouseNet.cell(g.getBlockPos())) ? BlockStatus.NO_RAIL : BlockStatus.OK;
         }
         if (net.garages.isEmpty()) {
             return BlockStatus.NO_DATA;
         }
-        if (!net.access(be.storeId()).isEmpty()) {
+        if (!be.needsRail() || !net.access(be.storeId()).isEmpty()) {
             return BlockStatus.OK;
         }
         return railBelow(be.getBlockPos()) ? BlockStatus.OUT_OF_REACH : BlockStatus.NO_RAIL;
@@ -176,7 +197,7 @@ public final class NetBuilder {
                 continue;
             }
             for (int i = 0; i < 32 && !level.isOutsideBuildHeight(m); i++, m.move(Direction.DOWN)) {
-                if (isRail(m)) {
+                if (RailPiece.at(level, m) != null) {
                     return true;
                 }
             }

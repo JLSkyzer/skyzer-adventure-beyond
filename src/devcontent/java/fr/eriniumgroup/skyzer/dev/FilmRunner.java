@@ -42,6 +42,7 @@ public final class FilmRunner {
     private static List<FilmStep> steps;
     private static boolean login;
     private static boolean toasts;
+    private static boolean parked;
     private static int index = -1;
     private static boolean actionJouee;
     private static long debutEtape;
@@ -69,6 +70,11 @@ public final class FilmRunner {
         }
         Minecraft mc = Minecraft.getInstance();
         if (e.phase == TickEvent.Phase.START) {
+            if (parked && mc.screen != null) {
+                var mouse = net.minecraft.client.MouseHandler.class;
+                net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(mouse, mc.mouseHandler, 1.0, "f_91507_");
+                net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(mouse, mc.mouseHandler, mc.getWindow().getScreenHeight() * 0.6, "f_91508_");
+            }
             if (!dansEtape) {
                 dansEtape = true;
                 try {
@@ -137,6 +143,7 @@ public final class FilmRunner {
                     steps = FilmScenarios.byId(ID).steps();
                     login = FilmScenarios.byId(ID).login();
                     toasts = FilmScenarios.byId(ID).toasts();
+                    parked = FilmScenarios.byId(ID).parkedMouse();
                     if (FilmScenarios.byId(ID).titre()) {
                         phase = Phase.SCENE;
                         return;
@@ -234,6 +241,17 @@ public final class FilmRunner {
             LOG.error("[film] termine.json non écrit", ex);
         }
         LOG.info("[film] bilan : {}", json.strip());
+        // des mods du pack laissent des fils ouverts après un échec : sans cela, le processus garderait le verrou des essais
+        Thread end = new Thread(() -> {
+            try {
+                Thread.sleep(90_000);
+            } catch (InterruptedException ex) {
+                return;
+            }
+            Runtime.getRuntime().halt(1);
+        }, "skyzer-film-end");
+        end.setDaemon(true);
+        end.start();
         mc.stop();
     }
 }

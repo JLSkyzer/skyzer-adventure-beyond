@@ -40,6 +40,22 @@
     "skyzer_beyond:warehouse_rail",
     "skyzer_beyond:warehouse_cable",
     "skyzer_beyond:warehouse_garage",
-    "skyzer_beyond:warehouse_hub"
+    "skyzer_beyond:warehouse_hub",
+    "skyzer_beyond:warehouse_rack_copper",
+    "skyzer_beyond:warehouse_rack_iron",
+    "skyzer_beyond:warehouse_rack_gold",
+    "skyzer_beyond:warehouse_rack_diamond",
+    "skyzer_beyond:warehouse_rack_netherite",
+    "skyzer_beyond:warehouse_rack_emerald",
+    "skyzer_beyond:warehouse_rack_seve",
+    "skyzer_beyond:warehouse_rack_engrenage",
+    "skyzer_beyond:warehouse_rack_etoiles",
+    "skyzer_beyond:warehouse_rack_fusion",
+    "skyzer_beyond:warehouse_slope",
+    "skyzer_beyond:warehouse_lift",
+    "skyzer_beyond:warehouse_door",
+    "skyzer_beyond:warehouse_one_way",
+    "skyzer_beyond:warehouse_signal",
+    "skyzer_beyond:warehouse_panel"
   ]
 }

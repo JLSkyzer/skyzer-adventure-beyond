@@ -65,7 +65,7 @@
   function live() {
     var l = (Kit.state && Kit.state.live) || {}, r = l.robot, bad = l.status !== 'ok' ? 'status.' + l.status : r && r.problem !== 'none' ? 'problem.' + r.problem : null;
     $('robot').className = said ? (said.ok ? 'said' : 'bad') : bad ? 'bad' : r && r.doing !== 'idle' ? 'busy' : '';
-    $('doing').textContent = said ? said.text : Kit.t(T + (bad || (r ? (r.slow ? 'robot.slow' : 'robot.' + r.doing) : 'status.no_data')));
+    $('doing').textContent = said ? said.text : Kit.t(T + (bad || (r ? (r.slow ? 'robot.slow' : 'robot.' + r.doing) : 'status.no_data'))) + (!said && r && r.total > 1 ? '  ' + r.busy + '/' + r.total : '');
     document.querySelector('.power i').style.width = (r ? r.energy : 0) + '%';
     var q = $('queue'); empty(q);
     (l.queue || []).forEach(function (x) {

@@ -35,6 +35,7 @@ telles dans les plans, regardent vers l'avant).
 | 22 | M19 | `2026-12-26-m19-domaines-protection.md` | E4.1-E4.3, E5, E10 | 64-66, 68, 71 | M12bis, M18 | 12 |
 | 23 | M20 | `2026-12-26-m20-domaines-vie.md` | E4.4-E4.6, E6, E7.2 | 67, 69, 70, 74 | M19 | 8 |
 | 24 | M21 | `2026-12-26-m21-retrait-ftb.md` | E2.1, E12 | 72, 73 | M20 | 4 |
+| 25 | M22 | `2026-12-27-m22-entrepot-premier-trajet.md` | `CAHIER_ENTREPOT.md` S1 à S7 | 75, 76, 78, 79, 80, 86, 88, 91, 92 | — | 8 |
 
 M18 à M21 : sections notées E, de `CAHIER_EQUIPAGES_DOMAINES.md`.
 

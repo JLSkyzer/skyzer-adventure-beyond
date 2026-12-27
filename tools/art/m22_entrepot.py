@@ -295,6 +295,7 @@ def models():
     item("warehouse_hub", "warehouse_hub")
 
 
-textures()
-models()
-print("ok")
+if __name__ == "__main__":
+    textures()
+    models()
+    print("ok")

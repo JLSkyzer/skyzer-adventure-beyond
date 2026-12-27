@@ -23,4 +23,9 @@ public interface FilmScenario {
     default boolean toasts() {
         return false;
     }
+
+    /** Vrai : la souris du jeu reste au bord gauche, pour qu'aucune infobulle ne vienne sur l'image. */
+    default boolean parkedMouse() {
+        return false;
+    }
 }

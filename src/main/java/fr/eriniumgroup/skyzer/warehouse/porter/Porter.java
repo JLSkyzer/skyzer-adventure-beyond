@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -22,7 +23,7 @@ import java.util.UUID;
 public final class Porter {
 
     /** Pourquoi il n'avance pas. */
-    public enum Problem { NONE, FULL, NO_PATH, UNLOADED, SECOND_ROBOT, HUB_FULL }
+    public enum Problem { NONE, FULL, NO_PATH, UNLOADED, HUB_FULL }
 
     /** Identifiant du Garage, donc du robot. */
     public final UUID id;
@@ -31,6 +32,10 @@ public final class Porter {
     @Nullable public Trip trip;
 
     public Motion motion;
+    /** Cases que le mouvement en cours doit encore parcourir, celle où il est comprise. */
+    public List<Cell> path; // jamais vide
+    /** Il voudrait partir, un autre robot passe d'abord. */
+    public boolean waiting;
     /** Dernier blocage annoncé : on ne le redit pas à chaque nouvel essai. Non sauvegardé. */
     public Problem told = Problem.NONE;
     /** Arrêt visé par le mouvement en cours : le geste se fait à la fin du mouvement. */
@@ -49,19 +54,34 @@ public final class Porter {
         this.id = id;
         this.dim = dim;
         this.motion = Motion.still(0, new Pose(at.x() + 0.5, at.y(), at.z() + 0.5, yaw, 0, yaw, 0));
+        this.path = List.of(at);
     }
 
-    public static Cell cellOf(Pose p) {
-        return new Cell(Mth.floor(p.x()), (int) Math.round(p.y()), Mth.floor(p.z()));
+    /** Case de son chemin où il se trouve à cet instant. */
+    public Cell here(long now) {
+        Pose p = motion.at(now);
+        Cell best = path.get(0);
+        double near = Double.POSITIVE_INFINITY;
+        for (Cell c : path) {
+            double d = Mth.square(c.x() + 0.5 - p.x()) + Mth.square(c.z() + 0.5 - p.z()) + Mth.square(c.y() + 0.25 - p.y());
+            if (d < near) {
+                near = d;
+                best = c;
+            }
+        }
+        return best;
     }
 
     /** Case où finit le mouvement en cours. */
     public Cell cell() {
-        return cellOf(motion.last());
+        return path.get(path.size() - 1);
     }
 
-    public void start(Motion m) {
+    /** @param along chemin suivi ; vide s'il reste sur sa case */
+    public void start(Motion m, List<Cell> along) {
+        path = along.isEmpty() ? List.of(cell()) : along;
         motion = m;
+        waiting = false;
         serial++;
     }
 
@@ -79,7 +99,7 @@ public final class Porter {
         t.putUUID("Id", id);
         t.putString("Dim", dim.location().toString());
         Pose p = motion.at(now);
-        Cell c = cellOf(p);
+        Cell c = here(now);
         t.putIntArray("Cell", new int[] {c.x(), c.y(), c.z()});
         t.putFloat("Yaw", Math.round(p.yaw() / 90F) * 90F);
         ListTag l = new ListTag();

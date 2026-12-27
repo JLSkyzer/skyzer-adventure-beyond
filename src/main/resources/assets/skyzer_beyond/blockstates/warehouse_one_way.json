@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "skyzer_beyond:block/warehouse_one_way"
+  },
+  "facing=east": {
+   "model": "skyzer_beyond:block/warehouse_one_way",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "skyzer_beyond:block/warehouse_one_way",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "skyzer_beyond:block/warehouse_one_way",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,149 @@
+(function () {
+  'use strict';
+  var T = 'warehouse.', cells = {}, chosen = null, typing = false, byName = false;
+  function $(id) { return document.getElementById(id); }
+  function empty(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
+  function state() { return Kit.state || {}; }
+  function stock() { return state().stock || {}; }
+  function full(n) { return Number(n).toLocaleString(Kit.lang.replace('_', '-')); }
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function short(n) {
+    if (n < 1000) { return String(n); }
+    var k = n < 1e6, v = n / (k ? 1e3 : 1e6), s = v < 10 ? String(Math.floor(v * 10) / 10) : String(Math.floor(v));
+    return (Kit.lang.indexOf('fr') === 0 ? s.replace('.', ',') : s) + (k ? 'k' : 'M');
+  }
+  function button(key, cls, fn) {
+    var b = Kit.el('button', { 'class': 'kit-btn ' + cls, text: Kit.t(T + key), title: Kit.t(T + key) });
+    b.addEventListener('click', fn); return b;
+  }
+
+  // ---- stock
+  function grid() {
+    var s = stock(), box = $('grid'), q = plain($('search').value.trim()), shown = 0;
+    Object.keys(cells).forEach(function (k) { if (!s[k]) { cells[k].remove(); delete cells[k]; } });
+    if (chosen && !s[chosen]) { choose(null); }
+    var keys = Object.keys(s).sort(function (a, b) {
+      return (byName ? s[a].item.name.localeCompare(s[b].item.name) : s[b].n - s[a].n) || (a < b ? -1 : 1);
+    });
+    keys.forEach(function (k, i) {
+      var e = s[k], c = cells[k];
+      if (!c) {
+        var img = Kit.icon(e.item); img.setAttribute('loading', 'lazy');
+        c = cells[k] = Kit.el('div', { 'class': 'cell' }, img, Kit.el('b', {}));
+        c.addEventListener('click', function () { choose(chosen === k ? null : k); });
+      }
+      if (box.children[i] !== c) { box.insertBefore(c, box.children[i] || null); }
+      var on = !q || plain(e.item.name).indexOf(q) >= 0;
+      c.style.display = on ? '' : 'none'; shown += on ? 1 : 0;
+      c.lastChild.textContent = short(e.n);
+      c.className = 'cell' + (k === chosen ? ' on' : '');
+    });
+    box.hidden = !shown; $('empty').hidden = !!shown;
+    $('empty').textContent = Kit.t(T + (keys.length ? 'ui.nothing' : 'ui.empty'));
+    var bar = $('chosen'), e = chosen && s[chosen]; empty(bar);
+    if (e) {
+      var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: full(e.n) }));
+      bar.appendChild(Kit.icon(e.item)); bar.appendChild(name);
+      bar.appendChild(button('panel.show', 'seve', function () { Kit.send('show', { item: chosen }); }));
+    }
+  }
+  function sorted() { $('sort').textContent = byName ? 'A-Z' : '9-1'; $('sort').title = Kit.t(T + (byName ? 'panel.by_name' : 'panel.by_count')); }
+  function choose(k) { chosen = k; Kit.send('find', { item: k || '' }); if (k) { grid(); } }
+
+  // ---- Porteurs
+  function pick(id) { Plan.robot = Plan.robot === id ? null : id; Plan.painting = false; typing = false; robots(); hint(); follow(); Plan.draw(); }
+  function follow() {
+    var r = (state().robots || []).filter(function (x) { return x.id === Plan.robot; })[0];
+    if (r && r.floor >= 0) { Plan.floor(r.floor); floors(); }
+  }
+  function name(r, i) { return r.name || Kit.t(T + 'panel.robot', i + 1); }
+  function row() { var d = Kit.el('div', { 'class': 'row' }); for (var i = 0; i < arguments.length; i++) { d.appendChild(arguments[i]); } return d; }
+  function level(key, n) {
+    var d = Kit.el('div', { 'class': 'up' }, Kit.el('span', { text: Kit.t(T + key) }));
+    for (var i = 0; i < 3; i++) { d.appendChild(Kit.el('i', { 'class': i < n ? 'on' : '' })); }
+    return d;
+  }
+  function settings(r, i) {
+    var input = Kit.el('input', { 'class': 'kit-input', maxlength: '16', value: r.name, placeholder: name(r, i) });
+    input.addEventListener('focus', function () { typing = true; });
+    input.addEventListener('blur', function () { typing = false; if (input.value !== r.name) { Kit.send('rename', { id: r.id, name: input.value }); } });
+    input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13) { input.blur(); } });
+    function job(k) {
+      return button('panel.' + k, r[k] ? 'on' : '', function () { Kit.send('jobs', { id: r.id, fetch: k === 'fetch' ? !r.fetch : r.fetch, store: k === 'store' ? !r.store : r.store }); });
+    }
+    return Kit.el('div', { 'class': 'set' }, input, row(job('fetch'), job('store')),
+      row(button('panel.everywhere', r.zone || Plan.painting ? '' : 'on', function () { Plan.painting = false; Kit.send('zone', { id: r.id, clear: true }); hint(); robots(); }),
+        button('panel.zone', Plan.painting || r.zone ? 'on' : '', function () { Plan.painting = !Plan.painting; $('root').setAttribute('data-view', 'plan'); views(); hint(); robots(); })),
+      level('panel.speed', r.speed), level('panel.arm', r.arm));
+  }
+  var last = '';
+  function robots() {
+    var list = state().robots || [];
+    // la place change tout le temps : la liste ne se redessine que si ce qu'elle montre a changé
+    var key = JSON.stringify([Plan.robot, Plan.painting, list.map(function (r) { return [r.id, r.name, r.doing, r.problem, r.slow, r.fetch, r.store, r.zone, r.speed, r.arm]; })]);
+    if (typing || key === last) { return; }
+    last = key;
+    var box = $('robots'), top = box.scrollTop; empty(box);
+    list.forEach(function (r, i) {
+      var stuck = r.problem !== 'none', on = r.id === Plan.robot;
+      var head = Kit.el('div', { 'class': 'top' }, Kit.el('span', { 'class': 'tag' }), Kit.el('span', { 'class': 'who', text: name(r, i) }));
+      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing' }[r.doing] || r.doing))) }));
+      head.addEventListener('click', function () { pick(r.id); });
+      var card = Kit.el('div', { 'class': 'robot' + (on ? ' on' : '') + (stuck ? ' stuck' : '') }, head, on ? settings(r, i) : null);
+      card.style.setProperty('--mine', Plan.colorOf(r.id));
+      box.appendChild(card);
+    });
+    if (!list.length) { box.appendChild(Kit.el('div', { text: Kit.t(T + 'status.no_data') })); }
+    box.scrollTop = top;
+  }
+  function problems() {
+    var box = $('problems'); empty(box);
+    (state().problems || []).forEach(function (p) {
+      var d = Kit.el('div', { 'class': 'bad' + (p.n ? ' go' : '') }, p.n ? Kit.el('b', { text: String(p.n) }) : null, Kit.el('span', { text: Kit.t(T + (p.n ? 'status.' : 'problem.') + p.id) }));
+      if (p.n) { d.title = Kit.t(T + 'panel.show'); d.addEventListener('click', function () { Kit.send('problem', { id: p.id }); }); }
+      box.appendChild(d);
+    });
+  }
+  function energy() {
+    var e = state().energy || 0;
+    document.querySelector('.gauge i').style.width = e + '%'; document.querySelector('#energy b').textContent = e + '\u00a0%';
+  }
+
+  // ---- plan
+  function floors() {
+    var box = $('floors'), all = (state().map || { floors: [] }).floors; empty(box);
+    if (all.length < 2) { return; }
+    all.forEach(function (y, i) {
+      var b = Kit.el('button', { 'class': 'kit-btn' + (i === Plan.floor() ? ' on' : ''), text: String(i), title: 'Y ' + y });
+      b.addEventListener('click', function () { Plan.floor(i); floors(); }); box.appendChild(b);
+    });
+  }
+  function hint() { $('plan').className = Plan.painting ? 'paint' : ''; $('hint').textContent = Plan.painting ? Kit.t(T + 'panel.paint') : ''; }
+  function views() {
+    var v = $('root').getAttribute('data-view');
+    document.querySelectorAll('#views button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-to') === v); });
+    Plan.size();
+  }
+
+  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); }
+  document.addEventListener('DOMContentLoaded', function () {
+    Plan.onPick = pick;
+    Plan.onPaint = function (r, on) { Kit.send('zone', { id: Plan.robot, floor: Plan.floor(), x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, on: on }); };
+    Plan.start($('map'));
+    $('search').addEventListener('input', grid);
+    $('sort').addEventListener('click', function () { byName = !byName; sorted(); grid(); });
+    sorted();
+    document.querySelectorAll('#views button').forEach(function (b) { b.addEventListener('click', function () { $('root').setAttribute('data-view', b.getAttribute('data-to')); views(); }); });
+    views();
+    Kit.onState(all);
+    Kit.onPatch(function (p) {
+      Plan.state = state();
+      if (p.stock) { grid(); }
+      if (p.energy !== undefined) { energy(); }
+      if (p.problems) { problems(); }
+      if (p.map) { floors(); }
+      if (p.robots) { robots(); }
+      Plan.changed();
+    });
+  });
+})();

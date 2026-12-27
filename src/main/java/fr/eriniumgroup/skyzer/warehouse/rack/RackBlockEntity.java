@@ -13,14 +13,41 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.Consumer;
+
 /** Contenu d'un rack. Aucune capability d'objets : seuls un robot ou une main le remplissent et le vident. */
 public final class RackBlockEntity extends WarehouseBlockEntity {
+
+    /** Client seulement : prévenu quand un rack arrive, change ou disparaît. */
+    private static Consumer<RackBlockEntity> view = be -> {};
 
     private final RackStorage<ItemKey> storage;
 
     public RackBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.RACK_BE.get(), pos, state);
         storage = new RackStorage<>(tier(state).stacks(), ItemKey::maxStack);
+    }
+
+    public static void setView(Consumer<RackBlockEntity> v) {
+        view = v;
+    }
+
+    private void show() {
+        if (level != null && level.isClientSide) {
+            view.accept(this);
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        show();
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        show();
     }
 
     private static RackTier tier(BlockState state) {
@@ -43,6 +70,7 @@ public final class RackBlockEntity extends WarehouseBlockEntity {
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
         storage.setStacksPerSlot(tier(state).stacks());
+        show();
     }
 
     private long changed(ItemKey key, long delta) {
@@ -135,5 +163,6 @@ public final class RackBlockEntity extends WarehouseBlockEntity {
                 storage.set(Math.floorMod(c.getByte("Slot"), RackStorage.SLOTS), k, c.getLong("Count"));
             }
         }
+        show();
     }
 }

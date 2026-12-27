@@ -23,12 +23,14 @@ final class PorterSounds {
     private static final double HEARING = 20;
     /** Un salut par passage, pas à chaque aller-retour. */
     private static final int GREET_EVERY = 600;
+    /** Durée du bruit de monte-charge : il se répète tant que le robot monte. */
+    private static final int HOIST = 40;
 
     private static final Map<UUID, PorterSounds> ALL = new HashMap<>();
 
     private Pose pose;
     private double roll, lift, turn;
-    private long greetedAt = Long.MIN_VALUE / 2;
+    private long greetedAt = Long.MIN_VALUE / 2, hoistedAt = greetedAt;
     /** Sens du dernier geste du bras : 1 il se tend, -1 il se replie, 0 replié. */
     private int reach;
     private boolean slow, audible;
@@ -58,7 +60,8 @@ final class PorterSounds {
         pose = to;
         slow = t.slow();
         roll = Math.abs(to.x() - from.x()) + Math.abs(to.z() - from.z());
-        lift = to.mast() - from.mast();
+        double rise = roll < 1e-4 ? to.y() - from.y() : 0; // dans un monte-charge
+        lift = to.mast() - from.mast() + rise;
         turn = Math.abs(Pose.turnBetween(from.yaw(), to.yaw())) + Math.abs(Pose.turnBetween(from.armYaw(), to.armYaw()));
         var player = Minecraft.getInstance().player;
         // un grand saut est un rattrapage après une coupure, pas un déplacement
@@ -70,6 +73,10 @@ final class PorterSounds {
         motorLoop = FollowingLoop.keep(motorLoop, WarehouseSounds.MOTOR.get(), SoundSource.BLOCKS, this::motor);
         if (Mth.floor(from.x()) != Mth.floor(to.x()) || Mth.floor(from.z()) != Mth.floor(to.z())) {
             play(level, feet(to), WarehouseSounds.JOINT.get());
+        }
+        if (rise != 0 && now - hoistedAt > HOIST) {
+            hoistedAt = now;
+            play(level, feet(to), WarehouseSounds.LIFT.get());
         }
         if (Mth.floor(from.mast()) != Mth.floor(to.mast())) {
             play(level, head(to), WarehouseSounds.NOTCH.get());

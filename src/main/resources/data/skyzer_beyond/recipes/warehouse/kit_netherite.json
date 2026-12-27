@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GMG",
+    "MCM",
+    "GMG"
+  ],
+  "key": {
+    "M": {
+      "tag": "forge:ingots/netherite"
+    },
+    "C": {
+      "item": "minecraft:iron_bars"
+    },
+    "G": {
+      "tag": "forge:ingots/gold"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_kit_netherite"
+  }
+}

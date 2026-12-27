@@ -18,6 +18,10 @@ import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import fr.eriniumgroup.skyzer.warehouse.rail.PorterDoorBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.SlopeBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.StraightRailBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -51,17 +55,17 @@ public final class WarehouseGameTests {
 
     private WarehouseGameTests() {}
 
-    private static void need(GameTestHelper h, boolean cond, String msg) {
+    static void need(GameTestHelper h, boolean cond, String msg) {
         if (!cond) {
             h.fail(msg);
         }
     }
 
-    private static WarehouseService svc(GameTestHelper h) {
+    static WarehouseService svc(GameTestHelper h) {
         return WarehouseService.get(h.getLevel().getServer());
     }
 
-    private static BlockState facing(Block b, Direction d) {
+    static BlockState facing(Block b, Direction d) {
         return b.defaultBlockState().setValue(WarehouseBlock.FACING, d);
     }
 
@@ -86,12 +90,12 @@ public final class WarehouseGameTests {
         g.setEnergy(g.capacity());
     }
 
-    private static BlockState joined(GameTestHelper h, BlockPos pos) {
+    static BlockState joined(GameTestHelper h, BlockPos pos) {
         return Block.updateFromNeighbourShapes(WarehouseContent.CABLE.get().defaultBlockState(), h.getLevel(), h.absolutePos(pos));
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends WarehouseBlockEntity> T be(GameTestHelper h, BlockPos pos) {
+    static <T extends WarehouseBlockEntity> T be(GameTestHelper h, BlockPos pos) {
         return (T) h.getBlockEntity(pos);
     }
 
@@ -102,7 +106,7 @@ public final class WarehouseGameTests {
         }
     }
 
-    private static long out(HubBlockEntity hub, ItemKey key) {
+    static long out(HubBlockEntity hub, ItemKey key) {
         long n = 0;
         for (int i = 0; i < HubBlockEntity.SLOTS; i++) {
             n += key.matches(hub.output().getStackInSlot(i)) ? hub.output().getStackInSlot(i).getCount() : 0;
@@ -329,5 +333,273 @@ public final class WarehouseGameTests {
         TestPlayers.leave(owner);
         TestPlayers.leave(other);
         h.succeed();
+    }
+
+    /** Critère 75 : du rack normal au rack de Fusion, kit après kit, sans rien perdre ; un kit qui saute un palier est refusé. */
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100)
+    public static void warehouse_kits_keep_the_content(GameTestHelper h) {
+        build(h, 1);
+        ServerPlayer p = TestPlayers.join(h, "wh_kit");
+        RackBlockEntity r = be(h, RACK);
+        r.setOwner(p);
+        need(h, r.handInsert(0, IRON, 512) == 512 && r.handInsert(3, GOLD, 7) == 7, "remplissage");
+        java.util.UUID id = r.storeId();
+        BlockPos at = h.absolutePos(RACK);
+        h.startSequence().thenIdle(5).thenExecute(() -> {
+            ServerPlayer other = TestPlayers.join(h, "wh_kit_autre");
+            need(h, !kit(h, other, at, RackTier.COPPER), "amélioré par un étranger");
+            TestPlayers.leave(other);
+            need(h, !kit(h, p, at, RackTier.IRON), "palier sauté");
+            for (RackTier t : RackTier.values()) {
+                need(h, t == RackTier.BASE || kit(h, p, at, t), "kit refusé : " + t);
+                RackBlockEntity now = be(h, RACK);
+                need(h, now == r && now.storeId().equals(id) && now.storage().count(0) == 512 && now.storage().count(3) == 7, "contenu changé au palier " + t);
+                need(h, now.room(IRON, Long.MAX_VALUE / 4) == 3L * t.stacks() * 64 - 512, "capacité du palier " + t);
+                need(h, h.getBlockState(RACK).getValue(WarehouseBlock.FACING) == Direction.SOUTH, "orientation perdue");
+            }
+        }).thenIdle(5).thenExecute(() -> {
+            need(h, svc(h).net(r) != null && svc(h).net(r).stock().getOrDefault(IRON, 0L) == 512, "stock recompté de travers");
+            TestPlayers.leave(p);
+        }).thenSucceed();
+    }
+
+    /** Vrai si le kit a été consommé. */
+    private static boolean kit(GameTestHelper h, ServerPlayer p, BlockPos at, RackTier tier) {
+        ItemStack kit = new ItemStack(WarehouseContent.kit(tier));
+        p.getAbilities().instabuild = false;
+        p.setItemInHand(InteractionHand.MAIN_HAND, kit);
+        kit.onItemUseFirst(new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.SOUTH, at, false)));
+        return kit.isEmpty();
+    }
+
+    static final BlockPos WEST = new BlockPos(0, 1, 2), EAST = new BlockPos(10, 1, 2), MIDDLE = new BlockPos(5, 1, 3);
+    static final net.minecraft.world.item.Item[] GOODS = {Items.IRON_INGOT, Items.GOLD_INGOT, Items.DIAMOND, Items.COAL, Items.REDSTONE, Items.OAK_LOG};
+
+    /** Garage, dépôt et rails du rez-de-chaussée, puis une pente, un monte-charge et une porte vers trois racks de plus en plus hauts. */
+    private static HubBlockEntity floors(GameTestHelper h) {
+        for (int x = 0; x < 11; x++) {
+            for (int z = 0; z < 5; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
+        for (BlockPos s : new BlockPos[] {new BlockPos(3, 1, 2), new BlockPos(4, 1, 2), new BlockPos(5, 4, 2), new BlockPos(6, 4, 2), new BlockPos(7, 4, 2)}) {
+            h.setBlock(s, Blocks.STONE);
+        }
+        h.setBlock(new BlockPos(1, 1, 2), WarehouseContent.RAIL.get());
+        h.setBlock(new BlockPos(3, 2, 2), WarehouseContent.RAIL.get());
+        h.setBlock(new BlockPos(2, 1, 2), WarehouseContent.SLOPE.get().defaultBlockState().setValue(SlopeBlock.FACING, Direction.EAST));
+        for (int y = 2; y <= 5; y++) {
+            h.setBlock(new BlockPos(4, y, 2), WarehouseContent.LIFT.get());
+        }
+        h.setBlock(new BlockPos(5, 5, 2), WarehouseContent.RAIL.get());
+        h.setBlock(new BlockPos(7, 5, 2), WarehouseContent.RAIL.get());
+        BlockState door = WarehouseContent.DOOR.get().defaultBlockState().setValue(PorterDoorBlock.FACING, Direction.EAST);
+        h.setBlock(DOOR, door);
+        h.setBlock(DOOR.above(), door.setValue(PorterDoorBlock.HALF, DoubleBlockHalf.UPPER));
+        h.setBlock(UP_HUB, facing(WarehouseContent.HUB.get(), Direction.SOUTH));
+        for (BlockPos r : FLOORS) {
+            h.setBlock(r, facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
+        }
+        for (BlockPos c : new BlockPos[] {new BlockPos(0, 1, 1), new BlockPos(2, 1, 1), new BlockPos(3, 1, 1), new BlockPos(4, 2, 1), new BlockPos(4, 3, 1),
+                new BlockPos(4, 4, 1), new BlockPos(4, 5, 1), new BlockPos(6, 5, 1)}) {
+            h.setBlock(c, joined(h, c));
+        }
+        h.setBlock(WEST, facing(WarehouseContent.GARAGE.get(), Direction.EAST));
+        GarageBlockEntity g = be(h, WEST);
+        g.setEnergy(g.capacity());
+        return be(h, UP_HUB);
+    }
+
+    private static final BlockPos UP_HUB = new BlockPos(1, 1, 1), DOOR = new BlockPos(6, 5, 2);
+    private static final BlockPos[] FLOORS = {new BlockPos(3, 2, 1), new BlockPos(5, 5, 1), new BlockPos(7, 5, 1)};
+
+    /** Le Porteur range à trois étages : il monte la pente, prend le monte-charge, passe la porte, et rentre chez lui. */
+    @GameTest(template = "empty11x3x5", timeoutTicks = 4000)
+    public static void warehouse_porter_reaches_every_floor(GameTestHelper h) {
+        HubBlockEntity hub = floors(h);
+        net.minecraft.world.item.Item[] kinds = {Items.IRON_INGOT, Items.GOLD_INGOT, Items.DIAMOND, Items.COAL, Items.REDSTONE, Items.OAK_LOG, Items.STICK, Items.APPLE,
+                Items.STRING, Items.BONE};
+        for (net.minecraft.world.item.Item i : kinds) {
+            need(h, ItemHandlerHelper.insertItem(hub.input(), new ItemStack(i, 64), false).isEmpty(), "dépôt plein");
+        }
+        int[] widest = {0};
+        double[] top = {0};
+        h.onEachTick(() -> {
+            Porter p = svc(h).porter(be(h, WEST).storeId());
+            var pose = p.motion.at(svc(h).now());
+            double x = pose.x() - h.absolutePos(BlockPos.ZERO).getX();
+            int slide = h.getBlockState(DOOR).getValue(PorterDoorBlock.SLIDE);
+            widest[0] = Math.max(widest[0], slide);
+            top[0] = Math.max(top[0], pose.y() - h.absolutePos(BlockPos.ZERO).getY());
+            need(h, x < 5.7 || x > 7.3 || slide == PorterDoorBlock.OPEN, "le Porteur traverse une porte ouverte à " + slide + " sur 3");
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    long n = 0;
+                    for (BlockPos r : FLOORS) {
+                        RackBlockEntity rack = be(h, r);
+                        for (net.minecraft.world.item.Item i : kinds) {
+                            n += rack.storage().count(ItemKey.of(new ItemStack(i)));
+                        }
+                    }
+                    h.assertTrue(n == 640, "rangement en cours : " + n);
+                })
+                .thenWaitUntil(() -> h.assertTrue(svc(h).porter(be(h, WEST).storeId()).cell().equals(WarehouseNet.cell(h.absolutePos(WEST))), "retour au Garage"))
+                .thenWaitUntil(() -> h.assertTrue(h.getBlockState(DOOR).getValue(PorterDoorBlock.SLIDE) == 0, "la porte se referme"))
+                .thenExecute(() -> {
+                    need(h, Math.abs(top[0] - 5) < 0.01, "monté seulement à " + top[0]);
+                    need(h, widest[0] == PorterDoorBlock.OPEN, "la porte ne s'est pas ouverte");
+                }).thenSucceed();
+    }
+
+    /** Un feu rouge retient le Porteur ; un sens unique sans retour interdit le rack, et le dit. */
+    @GameTest(template = "empty11x3x5", timeoutTicks = 1200)
+    public static void warehouse_signals_and_one_way_rails(GameTestHelper h) {
+        for (int x = 0; x < 6; x++) {
+            for (int z = 0; z < 5; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
+        BlockPos gate = new BlockPos(2, 1, 2), rack = new BlockPos(3, 1, 1), power = new BlockPos(2, 1, 3);
+        h.setBlock(new BlockPos(1, 1, 2), WarehouseContent.RAIL.get());
+        h.setBlock(new BlockPos(3, 1, 2), WarehouseContent.RAIL.get());
+        h.setBlock(gate, WarehouseContent.SIGNAL.get().defaultBlockState().setValue(StraightRailBlock.FACING, Direction.EAST));
+        h.setBlock(power, Blocks.REDSTONE_BLOCK);
+        h.setBlock(UP_HUB, facing(WarehouseContent.HUB.get(), Direction.SOUTH));
+        h.setBlock(rack, facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
+        for (BlockPos c : new BlockPos[] {new BlockPos(0, 1, 1), new BlockPos(2, 1, 1)}) {
+            h.setBlock(c, joined(h, c));
+        }
+        h.setBlock(WEST, facing(WarehouseContent.GARAGE.get(), Direction.EAST));
+        GarageBlockEntity g = be(h, WEST);
+        g.setEnergy(g.capacity());
+        HubBlockEntity hub = be(h, UP_HUB);
+        need(h, ItemHandlerHelper.insertItem(hub.input(), new ItemStack(Items.IRON_INGOT, 64), false).isEmpty(), "dépôt plein");
+        h.startSequence()
+                .thenIdle(200)
+                .thenExecute(() -> {
+                    need(h, h.getBlockState(gate).getValue(StraightRailBlock.RED), "le feu est resté vert");
+                    need(h, cargo(h, g, IRON) == 64, "le Porteur devrait attendre au feu, chargé");
+                    need(h, svc(h).porter(g.storeId()).waiting, "il ne dit pas qu'il attend");
+                    h.setBlock(power, Blocks.AIR);
+                })
+                .thenWaitUntil(() -> h.assertTrue(((RackBlockEntity) be(h, rack)).storage().count(IRON) == 64, "rangement en cours"))
+                .thenWaitUntil(() -> h.assertTrue(svc(h).porter(g.storeId()).cell().equals(WarehouseNet.cell(h.absolutePos(WEST))), "retour au Garage"))
+                .thenExecute(() -> h.setBlock(gate, WarehouseContent.ONE_WAY.get().defaultBlockState().setValue(StraightRailBlock.FACING, Direction.EAST)))
+                .thenIdle(5)
+                .thenExecute(() -> need(h, be(h, rack).status() == BlockStatus.NO_RETURN, "état annoncé : " + be(h, rack).status()))
+                .thenSucceed();
+    }
+
+    /** Une voie unique de neuf rails : un Garage à chaque bout, dix-huit racks d'un côté, un Hub au milieu de l'autre. */
+    static HubBlockEntity lane(GameTestHelper h) {
+        for (int x = 0; x < 11; x++) {
+            for (int z = 0; z < 5; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            }
+        }
+        for (int x = 1; x < 10; x++) {
+            h.setBlock(new BlockPos(x, 1, 1), facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
+            h.setBlock(new BlockPos(x, 2, 1), facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
+            h.setBlock(new BlockPos(x, 1, 2), WarehouseContent.RAIL.get());
+        }
+        h.setBlock(MIDDLE, facing(WarehouseContent.HUB.get(), Direction.NORTH));
+        for (int x = 0; x < 5; x++) {
+            h.setBlock(new BlockPos(x, 1, 3), joined(h, new BlockPos(x, 1, 3)));
+        }
+        for (int x : new int[] {0, 10}) {
+            h.setBlock(new BlockPos(x, 1, 1), joined(h, new BlockPos(x, 1, 1)));
+        }
+        h.setBlock(WEST, facing(WarehouseContent.GARAGE.get(), Direction.EAST));
+        h.setBlock(EAST, facing(WarehouseContent.GARAGE.get(), Direction.WEST));
+        for (BlockPos g : new BlockPos[] {WEST, EAST}) {
+            GarageBlockEntity garage = be(h, g);
+            garage.setEnergy(garage.capacity());
+        }
+        return be(h, MIDDLE);
+    }
+
+    static long inRacks(GameTestHelper h, ItemKey key) {
+        WarehouseNet n = svc(h).net(be(h, MIDDLE));
+        return n == null ? 0 : n.racks.stream().mapToLong(r -> r.storage().count(key)).sum();
+    }
+
+    /** Critère 87 en petit : deux Porteurs, une voie unique, un rangement puis des demandes, jamais l'un dans l'autre. */
+    @GameTest(template = "empty11x3x5", timeoutTicks = 4000)
+    public static void warehouse_two_porters_share_one_lane(GameTestHelper h) {
+        HubBlockEntity hub = lane(h);
+        ServerPlayer p = TestPlayers.join(h, "wh_voie");
+        for (net.minecraft.world.item.Item i : GOODS) {
+            need(h, ItemHandlerHelper.insertItem(hub.input(), new ItemStack(i, 64), false).isEmpty(), "dépôt plein");
+            need(h, ItemHandlerHelper.insertItem(hub.input(), new ItemStack(i, 64), false).isEmpty(), "dépôt plein");
+        }
+        boolean[] worked = {false, false};
+        double[] near = {99};
+        h.onEachTick(() -> {
+            Porter a = svc(h).porter(be(h, WEST).storeId()), b = svc(h).porter(be(h, EAST).storeId());
+            long now = svc(h).now();
+            near[0] = Math.min(near[0], Math.abs(a.motion.at(now).x() - b.motion.at(now).x()));
+            need(h, near[0] > 0.9, "deux Porteurs l'un dans l'autre : " + near[0]);
+            worked[0] |= !a.cargo.isEmpty();
+            worked[1] |= !b.cargo.isEmpty();
+            for (net.minecraft.world.item.Item i : GOODS) {
+                ItemKey k = ItemKey.of(new ItemStack(i));
+                long n = inRacks(h, k) + hub.takeable(k) + out(hub, k) + a.cargo.getOrDefault(k, 0L) + b.cargo.getOrDefault(k, 0L);
+                need(h, svc(h).net(hub) == null || n == 128, k + " : " + n + " au lieu de 128");
+            }
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    for (net.minecraft.world.item.Item i : GOODS) {
+                        h.assertTrue(inRacks(h, ItemKey.of(new ItemStack(i))) == 128, "rangement en cours");
+                    }
+                })
+                .thenExecute(() -> {
+                    need(h, worked[0] && worked[1], "un seul Porteur a travaillé");
+                    for (net.minecraft.world.item.Item i : GOODS) {
+                        need(h, svc(h).ask(p, hub, ItemKey.of(new ItemStack(i)), 100).count() == 100, "demande refusée");
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    for (net.minecraft.world.item.Item i : GOODS) {
+                        h.assertTrue(out(hub, ItemKey.of(new ItemStack(i))) == 100, "livraison en cours");
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    for (BlockPos g : new BlockPos[] {WEST, EAST}) {
+                        h.assertTrue(svc(h).porter(be(h, g).storeId()).cell().equals(WarehouseNet.cell(h.absolutePos(g))), "retour au Garage");
+                    }
+                })
+                .thenExecute(() -> {
+                    need(h, svc(h).net(hub).traffic.forced() == 0, "passage en force");
+                    SkyzerBeyond.LOGGER.info("[Essais] Entrepôt : deux Porteurs sur une voie en {} ticks, au plus près {} bloc", h.getTick(), near[0]);
+                    TestPlayers.leave(p);
+                }).thenSucceed();
+    }
+
+    /** Un Garage retiré pendant que son Porteur occupe la voie : elle est rendue, l'autre finit seul. */
+    @GameTest(template = "empty11x3x5", timeoutTicks = 3000)
+    public static void warehouse_lane_is_free_once_a_garage_goes(GameTestHelper h) {
+        HubBlockEntity hub = lane(h);
+        // le Hub et les racks restent reliés sans passer par le Garage de l'ouest
+        for (int z = 1; z < 4; z++) {
+            h.setBlock(new BlockPos(0, 2, z), joined(h, new BlockPos(0, 2, z)));
+        }
+        ItemKey iron = ItemKey.of(new ItemStack(Items.IRON_INGOT)), coal = ItemKey.of(new ItemStack(Items.COAL));
+        ItemHandlerHelper.insertItem(hub.input(), iron.stack(64), false);
+        ItemHandlerHelper.insertItem(hub.input(), coal.stack(64), false);
+        BlockPos[] gone = {null};
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    for (BlockPos g : new BlockPos[] {WEST, EAST}) {
+                        Porter r = svc(h).porter(be(h, g).storeId());
+                        gone[0] = r.path.size() > 2 && r.cargo.isEmpty() ? g : gone[0];
+                    }
+                    h.assertTrue(gone[0] != null, "aucun Porteur en route");
+                })
+                .thenExecute(() -> h.setBlock(gone[0], Blocks.AIR))
+                .thenWaitUntil(() -> h.assertTrue(inRacks(h, iron) == 64 && inRacks(h, coal) == 64, "rangement par le Porteur restant"))
+                .thenExecute(() -> need(h, svc(h).net(hub).traffic.forced() == 0, "passage en force"))
+                .thenSucceed();
     }
 }

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "foot=false": {
+   "model": "skyzer_beyond:block/warehouse_lift"
+  },
+  "foot=true": {
+   "model": "skyzer_beyond:block/warehouse_lift_foot"
+  }
+ }
+}

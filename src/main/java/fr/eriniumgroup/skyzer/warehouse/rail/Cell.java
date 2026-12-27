@@ -14,10 +14,10 @@ public record Cell(int x, int y, int z) {
         return new Cell(x, y + n, z);
     }
 
-    /** Direction vers une case voisine, ou -1. */
+    /** Direction vers une case voisine, même un étage plus haut ou plus bas ; -1 si elle n'est pas à côté. */
     public int dirTo(Cell o) {
         for (int d = 0; d < 4; d++) {
-            if (step(d).equals(o)) {
+            if (x + DX[d] == o.x && z + DZ[d] == o.z) {
                 return d;
             }
         }

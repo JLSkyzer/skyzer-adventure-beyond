@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "skyzer_beyond:block/warehouse_rack_emerald"
+  },
+  "facing=east": {
+   "model": "skyzer_beyond:block/warehouse_rack_emerald",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "skyzer_beyond:block/warehouse_rack_emerald",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "skyzer_beyond:block/warehouse_rack_emerald",
+   "y": 270
+  }
+ }
+}

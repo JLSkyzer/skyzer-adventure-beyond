@@ -84,6 +84,7 @@
     "defaultRequire": 0
   },
   "client": [
+    "BruteForceCullingMixin",
     "ServerTabInfoMixin",
     "XaeroMapMixin",
     "XaeroMinimapMixin"

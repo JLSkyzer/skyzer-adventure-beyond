@@ -57,6 +57,11 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
         }
     }
 
+    /** Un robot doit-il pouvoir venir devant ? */
+    public boolean needsRail() {
+        return true;
+    }
+
     /** Ce qu'un robot peut y prendre maintenant. */
     public abstract long takeable(ItemKey key);
 

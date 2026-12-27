@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R",
+    "A"
+  ],
+  "key": {
+    "R": {
+      "item": "skyzer_beyond:warehouse_rail"
+    },
+    "A": {
+      "item": "minecraft:arrow"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_one_way"
+  }
+}

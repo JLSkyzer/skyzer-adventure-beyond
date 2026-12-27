@@ -38,7 +38,7 @@ import java.util.Map;
  * Rail des robots. Il se raccorde seul à ses voisins : droit, angle, T, croix. Un câble de données peut passer dessous,
  * dans le même bloc.
  */
-public final class RailBlock extends Block implements DataNode {
+public final class RailBlock extends Block implements DataNode, RailPiece {
 
     public static final BooleanProperty CABLE = BooleanProperty.create("cable");
     /** Raccords des rails. */
@@ -69,23 +69,36 @@ public final class RailBlock extends Block implements DataNode {
     }
 
     @Override
+    public RailMap.Shape shape(BlockState state) {
+        return RailMap.Shape.FLAT;
+    }
+
+    @Override
     public boolean carriesData(BlockState state) {
         return state.getValue(CABLE);
     }
 
     /** Un robot passe-t-il de ce rail au bloc voisin ? Un Garage ne s'ouvre que par sa porte. */
-    public static boolean railTo(BlockGetter level, BlockPos neighbour, Direction d) {
-        BlockState s = level.getBlockState(neighbour);
-        return s.getBlock() instanceof RailBlock || s.getBlock() instanceof GarageBlock && s.getValue(GarageBlock.FACING) == d.getOpposite();
+    private static boolean railTo(BlockGetter level, BlockPos pos, Direction d) {
+        BlockState s = level.getBlockState(pos.relative(d));
+        return s.getBlock() instanceof GarageBlock ? s.getValue(GarageBlock.FACING) == d.getOpposite() : RailPiece.leads(level, pos, RailMap.Shape.FLAT, d);
     }
 
-    private static BlockState join(BlockState s, BlockGetter level, BlockPos neighbour, Direction d) {
-        return s.setValue(RAIL.get(d), railTo(level, neighbour, d)).setValue(WIRE.get(d), s.getValue(CABLE) && CableBlock.joins(level, neighbour));
+    private static BlockState join(BlockState s, BlockGetter level, BlockPos pos, Direction d) {
+        return s.setValue(RAIL.get(d), railTo(level, pos, d)).setValue(WIRE.get(d), s.getValue(CABLE) && CableBlock.joins(level, pos.relative(d)));
+    }
+
+    /** Une pente a changé juste sous le bord de ce rail. */
+    static void rejoin(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (s.getBlock() instanceof RailBlock) {
+            level.setBlock(pos, joinAll(s, level, pos), Block.UPDATE_ALL);
+        }
     }
 
     private static BlockState joinAll(BlockState s, BlockGetter level, BlockPos pos) {
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            s = join(s, level, pos.relative(d), d);
+            s = join(s, level, pos, d);
         }
         return s;
     }
@@ -102,7 +115,7 @@ public final class RailBlock extends Block implements DataNode {
         if (!state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
-        return d.getAxis().isVertical() ? state : join(state, level, at, d);
+        return d.getAxis().isVertical() ? state : join(state, level, pos, d);
     }
 
     @Override

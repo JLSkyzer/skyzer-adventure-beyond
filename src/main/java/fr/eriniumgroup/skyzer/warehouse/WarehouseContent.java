@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
+import fr.eriniumgroup.skyzer.warehouse.panel.PanelBlock;
+import fr.eriniumgroup.skyzer.warehouse.panel.PanelBlockEntity;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
@@ -10,11 +13,18 @@ import fr.eriniumgroup.skyzer.warehouse.net.CableBlock;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlock;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.RackKitItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
+import fr.eriniumgroup.skyzer.warehouse.rail.LiftBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.PorterDoorBlock;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.SlopeBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.StraightRailBlock;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -33,15 +43,30 @@ public final class WarehouseContent {
 
     private static final Map<RackTier, RegistryObject<Block>> RACKS = new EnumMap<>(RackTier.class);
 
+    private static final Map<RackTier, RegistryObject<Item>> KITS = new EnumMap<>(RackTier.class);
+
     static {
-        RACKS.put(RackTier.BASE, block("warehouse_rack", () -> new RackBlock(RackTier.BASE, metal()), b -> new RackItem((RackBlock) b, new Item.Properties())));
+        for (RackTier t : RackTier.values()) {
+            RACKS.put(t, block(t == RackTier.BASE ? "warehouse_rack" : "warehouse_rack_" + t.id(), () -> new RackBlock(t, metal()), b -> new RackItem((RackBlock) b, new Item.Properties())));
+            if (t != RackTier.BASE) {
+                KITS.put(t, ModRegistries.ITEMS.register("warehouse_kit_" + t.id(), () -> new RackKitItem(t, new Item.Properties().stacksTo(16))));
+            }
+        }
     }
 
     public static final RegistryObject<Block> CABLE = block("warehouse_cable", () -> new CableBlock(metal().strength(0.4F).noOcclusion().sound(WarehouseSounds.CABLE)), WarehouseContent::item);
     public static final RegistryObject<Block> RAIL = block("warehouse_rail", () -> new RailBlock(metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> SLOPE = block("warehouse_slope", () -> new SlopeBlock(metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> LIFT = block("warehouse_lift", () -> new LiftBlock(metal().noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> ONE_WAY = block("warehouse_one_way", () -> new StraightRailBlock(false, metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> SIGNAL = block("warehouse_signal", () -> new StraightRailBlock(true, metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> DOOR = block("warehouse_door", () -> new PorterDoorBlock(metal().noOcclusion()), b -> new DoubleHighBlockItem(b, new Item.Properties()));
     public static final RegistryObject<Block> GARAGE = block("warehouse_garage", () -> new GarageBlock(metal().noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> HUB = block("warehouse_hub", () -> new HubBlock(metal().noOcclusion().lightLevel(s -> 7)), WarehouseContent::item);
 
+    public static final RegistryObject<Block> PANEL = block("warehouse_panel", () -> new PanelBlock(metal().noOcclusion().lightLevel(s -> 5)), WarehouseContent::item);
+
+    public static final RegistryObject<Item> MOTOR = upgrade("warehouse_motor", GarageUpgradeItem.Kind.SPEED), ARM = upgrade("warehouse_arm", GarageUpgradeItem.Kind.ARM);
     public static final RegistryObject<Item> CABLE_ITEM = itemOf("warehouse_cable");
     public static final RegistryObject<Item> RAIL_ITEM = itemOf("warehouse_rail");
 
@@ -51,6 +76,9 @@ public final class WarehouseContent {
             () -> BlockEntityType.Builder.of(GarageBlockEntity::new, GARAGE.get()).build(null));
     public static final RegistryObject<BlockEntityType<HubBlockEntity>> HUB_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_hub",
             () -> BlockEntityType.Builder.of(HubBlockEntity::new, HUB.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<PanelBlockEntity>> PANEL_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_panel",
+            () -> BlockEntityType.Builder.of(PanelBlockEntity::new, PANEL.get()).build(null));
 
     public static final RegistryObject<MenuType<HubMenu>> HUB_MENU = ModRegistries.MENUS.register("warehouse_hub",
             () -> IForgeMenuType.create((id, inv, buf) -> new HubMenu(id, inv, buf.readBlockPos(), null)));
@@ -72,6 +100,10 @@ public final class WarehouseContent {
         return b;
     }
 
+    private static RegistryObject<Item> upgrade(String id, GarageUpgradeItem.Kind kind) {
+        return ModRegistries.ITEMS.register(id, () -> new GarageUpgradeItem(kind, new Item.Properties().stacksTo(16)));
+    }
+
     private static RegistryObject<Item> itemOf(String id) {
         return RegistryObject.create(fr.eriniumgroup.skyzer.SkyzerBeyond.id(id), net.minecraftforge.registries.ForgeRegistries.ITEMS);
     }
@@ -80,10 +112,16 @@ public final class WarehouseContent {
         return RACKS.get(tier).get();
     }
 
+    /** Kit qui mène à ce palier ; aucun pour le rack normal. */
+    public static Item kit(RackTier tier) {
+        return KITS.get(tier).get();
+    }
+
     /** Dans l'ordre de l'onglet créatif. */
-    public static List<Block> all() {
-        List<Block> out = new java.util.ArrayList<>(List.of(HUB.get(), GARAGE.get(), RAIL.get(), CABLE.get()));
+    public static List<ItemLike> all() {
+        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), PANEL.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
         RACKS.values().forEach(r -> out.add(r.get()));
+        KITS.values().forEach(k -> out.add(k.get()));
         return out;
     }
 

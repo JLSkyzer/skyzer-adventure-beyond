@@ -66,6 +66,15 @@ final class PorterModel {
         }
     }
 
+    /** Plateau du monte-charge : il porte le robot d'un étage à l'autre. */
+    static void platform(PoseStack pose, VertexConsumer vc, int light) {
+        box(pose, vc, light, Skin.DARK, .86F, .05F, .86F, 0, .025F, 0);
+        box(pose, vc, light, Skin.GOLD, .90F, .03F, .90F, 0, .02F, 0);
+        for (float s : new float[] {-.2813F, .2813F}) {
+            box(pose, vc, light, Skin.CHROME, .0625F, .06F, .90F, s, .075F, 0);
+        }
+    }
+
     /** Chariot : châssis bordé d'or, roues, phares, plateau de la soute à l'arrière. */
     static void base(PoseStack pose, VertexConsumer vc, int light) {
         pose.pushPose();

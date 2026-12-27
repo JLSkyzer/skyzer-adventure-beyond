@@ -40,6 +40,7 @@ public record S2CPorters(long serverTick, List<Track> tracks, List<UUID> removed
                 buf.writeFloat(p.mast());
                 buf.writeFloat(p.armYaw());
                 buf.writeFloat(p.arm());
+                buf.writeCollection(f.rise(), FriendlyByteBuf::writeVarInt);
             }
             buf.writeBoolean(t.slow);
             buf.writeItem(t.taken);
@@ -62,7 +63,7 @@ public record S2CPorters(long serverTick, List<Track> tracks, List<UUID> removed
                 int at = buf.readVarInt();
                 Ease ease = buf.readEnum(Ease.class);
                 frames.add(new Motion.Frame(at, new Pose(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(),
-                        buf.readFloat(), buf.readFloat()), ease));
+                        buf.readFloat(), buf.readFloat()), ease, buf.readList(FriendlyByteBuf::readVarInt)));
             }
             tracks.add(new Track(id, new Motion(start, frames), buf.readBoolean(), buf.readItem(), buf.readItem(), buf.readList(FriendlyByteBuf::readItem)));
         }

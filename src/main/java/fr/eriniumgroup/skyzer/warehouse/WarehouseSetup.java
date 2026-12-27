@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.panel.PanelHandlers;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubHandlers;
@@ -41,7 +42,9 @@ public final class WarehouseSetup {
         WarehouseContent.init();
         WebScreens.declare("warehouse_hub", "skyzer_beyond.warehouse.");
         PorterPackets.init();
+        WebScreens.declare(PanelHandlers.SCREEN, "skyzer_beyond.warehouse.");
         HubHandlers.register();
+        PanelHandlers.register();
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == ModRegistries.MAIN_TAB.getKey()) {
                 WarehouseContent.all().forEach(e::accept);
@@ -56,6 +59,7 @@ public final class WarehouseSetup {
             try {
                 WarehouseService.get(e.getServer()).tick();
                 HubHandlers.tick(e.getServer());
+                PanelHandlers.tick(e.getServer());
             } catch (RuntimeException ex) {
                 SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse tick failed", ex);
             }
@@ -79,11 +83,13 @@ public final class WarehouseSetup {
             WarehouseService.stopped();
             PorterTracks.clear();
             HubHandlers.clear();
+            PanelHandlers.clear();
             LAST_TAKE.clear();
         });
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             PorterTracks.forget(e.getEntity().getUUID());
             HubHandlers.forget(e.getEntity().getUUID());
+            PanelHandlers.forget(e.getEntity().getUUID());
             LAST_TAKE.remove(e.getEntity().getUUID());
         });
         MinecraftForge.EVENT_BUS.addListener(WarehouseSetup::onLeftClick);

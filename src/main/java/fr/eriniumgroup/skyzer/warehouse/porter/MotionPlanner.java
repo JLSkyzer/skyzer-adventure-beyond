@@ -12,27 +12,43 @@ import java.util.List;
  */
 public final class MotionPlanner {
 
+    /** Secondes par bloc de monte-charge. */
+    private static final double LIFT = 0.5;
     private static final double TURN = 0.6, MAST_PER_LEVEL = 0.5, MIN_MAST = 0.35, HEAD = 0.35, ARM = 0.5;
 
-    private final double slow;
+    /** Durée des gestes : 1 à pleine énergie sans amélioration, 4 sans courant. */
+    private final double roll, arm;
     private final List<Motion.Frame> frames = new ArrayList<>();
     private Pose pose;
     private double seconds;
 
-    /** @param slow 1 à pleine énergie, 4 sans courant */
     public MotionPlanner(Pose from, double slow) {
+        this(from, slow, slow);
+    }
+
+    /**
+     * @param roll multiplie la durée des déplacements
+     * @param arm  multiplie celle du mât, de la tête et du bras
+     */
+    public MotionPlanner(Pose from, double roll, double arm) {
         this.pose = from;
-        this.slow = slow;
+        this.roll = roll;
+        this.arm = arm;
         frames.add(new Motion.Frame(0, from, Ease.SMOOTH));
     }
 
     private void to(Pose next, double duration, Ease ease) {
+        to(next, duration, ease, List.of());
+    }
+
+    private void to(Pose next, double duration, Ease ease, List<Integer> rise) {
         if (next.equals(pose)) {
             return;
         }
-        seconds += duration * slow;
+        boolean moves = next.x() != pose.x() || next.y() != pose.y() || next.z() != pose.z() || next.yaw() != pose.yaw();
+        seconds += duration * (moves ? roll : arm);
         int last = frames.get(frames.size() - 1).tick();
-        frames.add(new Motion.Frame(Math.max(last + 1, (int) Math.round(seconds * 20)), next, ease));
+        frames.add(new Motion.Frame(Math.max(last + 1, (int) Math.round(seconds * 20)), next, ease, rise));
         pose = next;
     }
 
@@ -56,6 +72,14 @@ public final class MotionPlanner {
         while (i < path.size() - 1) {
             int dir = path.get(i).dirTo(path.get(i + 1));
             int j = i + 1;
+            if (dir < 0) {
+                while (j < path.size() - 1 && path.get(j).dirTo(path.get(j + 1)) < 0) {
+                    j++;
+                }
+                to(pose.at(pose.x(), rails.floor(path.get(j)), pose.z()), Math.abs(path.get(j).y() - path.get(i).y()) * LIFT, Ease.SMOOTH);
+                i = j;
+                continue;
+            }
             boolean backwards = rails.isDock(path.get(j));
             while (!backwards && j < path.size() - 1 && path.get(j).dirTo(path.get(j + 1)) == dir && !rails.isDock(path.get(j + 1))) {
                 j++;
@@ -65,16 +89,28 @@ public final class MotionPlanner {
                 to(pose.turned(yaw, yaw), TURN, Ease.SMOOTH);
             }
             Cell c = path.get(j);
-            to(pose.at(c.x() + 0.5, c.y(), c.z() + 0.5), Motion.rollSeconds(j - i), Ease.ROLL);
+            to(pose.at(c.x() + 0.5, rails.floor(c), c.z() + 0.5), Motion.rollSeconds(j - i), Ease.ROLL, rise(path.subList(i, j + 1), dir, rails));
             i = j;
         }
         return this;
     }
 
+    /** Relevé du sol, du centre de la première case au centre de la dernière. */
+    private static List<Integer> rise(List<Cell> run, int dir, RailMap rails) {
+        List<Integer> out = new ArrayList<>();
+        int base = (int) Math.round(rails.floor(run.get(0)) * 2);
+        for (Cell c : run) {
+            out.add((int) Math.round(rails.floor(c) * 2) - base);
+            out.add((c.y() + (rails.shape(c).up() == dir ? 1 : 0)) * 2 - base);
+        }
+        out.remove(out.size() - 1); // le bord de la dernière case n'est pas parcouru
+        return out.stream().allMatch(h -> h == 0) ? List.of() : List.copyOf(out);
+    }
+
     /** Finit d'arriver au centre d'une case voisine : la voie a changé devant ou sous le robot. */
-    public MotionPlanner settle(Cell c) {
+    public MotionPlanner settle(Cell c, double floor) {
         double d = Math.abs(c.x() + 0.5 - pose.x()) + Math.abs(c.z() + 0.5 - pose.z());
-        to(pose.at(c.x() + 0.5, c.y(), c.z() + 0.5), Motion.rollSeconds(d), Ease.ROLL);
+        to(pose.at(c.x() + 0.5, floor, c.z() + 0.5), Math.max(Motion.rollSeconds(d), Math.abs(floor - pose.y()) * LIFT), Ease.SMOOTH);
         return this;
     }
 

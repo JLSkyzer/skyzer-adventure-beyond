@@ -29,6 +29,8 @@ import java.util.function.Consumer;
  */
 public final class McefWebView implements WebView {
 
+    private static volatile int paints;
+
     private final Browser browser;
     private final String startUrl;
     private final Consumer<JsonObject> onMessage;
@@ -61,6 +63,11 @@ public final class McefWebView implements WebView {
     /** Navigateurs vivants (mesure §17). */
     public static int liveViews() {
         return McefHooks.liveViews();
+    }
+
+    /** Images peintes par Chromium depuis le lancement, toutes pages confondues (mesure §17). */
+    public static int paints() {
+        return paints;
     }
 
     String startUrl() {
@@ -208,6 +215,7 @@ public final class McefWebView implements WebView {
             super.onPaint(source, popup, dirty, buffer, width, height);
             if (!popup && width > 0 && height > 0) {
                 painted = true;
+                paints++;
             }
         }
     }

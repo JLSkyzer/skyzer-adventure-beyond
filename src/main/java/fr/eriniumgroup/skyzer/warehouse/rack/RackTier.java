@@ -18,6 +18,11 @@ public enum RackTier {
         return stacks;
     }
 
+    /** Palier juste en dessous : celui qu'un kit améliore. Le rack normal n'en a pas d'autre que lui-même. */
+    public RackTier below() {
+        return values()[Math.max(0, ordinal() - 1)];
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

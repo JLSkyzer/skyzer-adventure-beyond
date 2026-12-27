@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "T",
+    "R"
+  ],
+  "key": {
+    "R": {
+      "item": "skyzer_beyond:warehouse_rail"
+    },
+    "T": {
+      "item": "minecraft:redstone_torch"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_signal"
+  }
+}

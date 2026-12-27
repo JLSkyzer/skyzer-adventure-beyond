@@ -37,6 +37,21 @@ def corners(a, b, side):
     }[side]
 
 
+def turned(e, p):
+    """Rotation propre à une pièce, comme le jeu ; « rescale » l'étire pour remplir son bloc."""
+    r = e.get("rotation")
+    if not r:
+        return p
+    a = math.radians(r["angle"])
+    k = 1 / math.cos(a) if r.get("rescale") else 1
+    o, i = r["origin"], "xyz".index(r["axis"])
+    j, l = (i + 1) % 3, (i + 2) % 3
+    u, v = p[j] - o[j], p[l] - o[l]
+    q = list(p)
+    q[j], q[l] = o[j] + (u * math.cos(a) - v * math.sin(a)) * k, o[l] + (u * math.sin(a) + v * math.cos(a)) * k
+    return q
+
+
 def draw(img, zb, name, ry, off):
     m = json.loads((A / "models/block" / f"{name}.json").read_text("utf-8"))
     c, s = round(math.cos(math.radians(ry))), round(math.sin(math.radians(ry)))
@@ -45,7 +60,7 @@ def draw(img, zb, name, ry, off):
             pts, uv = corners(e["from"], e["to"], side)
             uv = face.get("uv", uv)
             out = []
-            for x, y, z in pts:
+            for x, y, z in (turned(e, q) for q in pts):
                 x, z = x - 8, z - 8
                 x, z = x * c - z * s, x * s + z * c
                 x, y, z = x + off[0] * 16, y - 8 + off[1] * 16, z + off[2] * 16

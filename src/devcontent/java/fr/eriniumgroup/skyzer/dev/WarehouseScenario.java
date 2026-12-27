@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.dev;
 
 import fr.eriniumgroup.skyzer.client.warehouse.ClientPorters;
+import fr.eriniumgroup.skyzer.client.warehouse.RackMeshes;
+import fr.eriniumgroup.skyzer.client.web.mcef.McefWebView;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
@@ -40,7 +42,7 @@ import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
 
 /** L'Entrepôt (M22) : un hall, 55 racks, un robot suivi par la caméra, un dépôt et une demande au Hub. */
-final class WarehouseScenario implements FilmScenario {
+class WarehouseScenario implements FilmScenario {
 
     private static final int HIGH = 5, FIRST = 2, LAST = 12, TURN = 14, LINE = 2, END = 5;
     private static final String[] STOCK = {"minecraft:cobblestone", "minecraft:oak_log", "minecraft:oak_planks", "minecraft:coal", "minecraft:redstone", "minecraft:copper_ingot",
@@ -50,21 +52,21 @@ final class WarehouseScenario implements FilmScenario {
             "create:cogwheel", "create:electron_tube", "botania:manasteel_ingot", "ad_astra:steel_ingot", "ae2:certus_quartz_crystal", "minecraft:paper", "minecraft:book", "minecraft:arrow",
             "minecraft:apple", "minecraft:honeycomb", "minecraft:clay_ball", "minecraft:wheat"};
 
-    private volatile BlockPos base;
+    protected volatile BlockPos base;
     private int number;
     private Vec3 eye, look;
     private long last;
 
-    /** Vrai : pas de film, seulement la mesure des racks cachés à tort par les mods d'affichage du pack. */
-    private final boolean probe;
+    /** {@code entrepot} : le film ; {@code -racks} : racks cachés à tort par le pack ; {@code -fps} : ce que coûte leur dessin. */
+    private final String id;
 
-    WarehouseScenario(boolean probe) {
-        this.probe = probe;
+    WarehouseScenario(String id) {
+        this.id = id;
     }
 
     @Override
     public String id() {
-        return probe ? "entrepot-racks" : "entrepot";
+        return id;
     }
 
     @Override
@@ -78,25 +80,30 @@ final class WarehouseScenario implements FilmScenario {
     }
 
     @Override
+    public boolean parkedMouse() {
+        return true;
+    }
+
+    @Override
     public boolean toasts() {
         return true;
     }
 
-    private void photo(List<FilmStep> s, String name) {
+    protected final void photo(List<FilmStep> s, String name) {
         MenusScenario.photo(s, "film-" + id(), ++number, name);
     }
 
     // --- décor ---
 
-    private BlockPos at(int x, int y, int z) {
+    protected final BlockPos at(int x, int y, int z) {
         return base.offset(x, y, z);
     }
 
-    private void set(ServerLevel l, int x, int y, int z, BlockState st) {
+    protected final void set(ServerLevel l, int x, int y, int z, BlockState st) {
         l.setBlock(at(x, y, z), st, Block.UPDATE_ALL);
     }
 
-    private static BlockState facing(Block b, Direction d) {
+    protected static BlockState facing(Block b, Direction d) {
         return b.defaultBlockState().setValue(WarehouseBlock.FACING, d);
     }
 
@@ -162,26 +169,26 @@ final class WarehouseScenario implements FilmScenario {
         g.setEnergy(g.capacity());
     }
 
-    private void server(Minecraft mc, java.util.function.BiConsumer<ServerLevel, ServerPlayer> r) {
+    protected final void server(Minecraft mc, java.util.function.BiConsumer<ServerLevel, ServerPlayer> r) {
         var srv = mc.getSingleplayerServer();
         srv.execute(() -> r.accept(srv.overworld(), srv.getPlayerList().getPlayers().get(0)));
     }
 
     // --- caméra ---
 
-    private void aim(Minecraft mc, Vec3 e, Vec3 to) {
+    protected final void aim(Minecraft mc, Vec3 e, Vec3 to) {
         Vec3 d = to.subtract(e);
         mc.player.getAbilities().flying = true;
         mc.player.setDeltaMovement(Vec3.ZERO);
         mc.player.absMoveTo(e.x, e.y - mc.player.getEyeHeight(), e.z, FilmKit.lacet(d.x, d.z), FilmKit.tangage(d.x, d.y, d.z));
     }
 
-    private Vec3 abs(double x, double y, double z) {
+    protected final Vec3 abs(double x, double y, double z) {
         return new Vec3(base.getX() + x, base.getY() + y, base.getZ() + z);
     }
 
     /** Travelling d'un point à un autre, départ et arrivée en douceur. */
-    private void move(List<FilmStep> s, String name, int ms, DoubleFunction<Vec3> e, DoubleFunction<Vec3> to) {
+    protected final void move(List<FilmStep> s, String name, int ms, DoubleFunction<Vec3> e, DoubleFunction<Vec3> to) {
         long[] start = new long[1];
         s.add(FilmStep.of(name, mc -> start[0] = System.nanoTime()).until(mc -> {
             double t = Mth.clamp((System.nanoTime() - start[0]) / 1e6 / ms, 0, 1), k = t * t * (3 - 2 * t);
@@ -191,17 +198,23 @@ final class WarehouseScenario implements FilmScenario {
     }
 
     /** Suit le robot jusqu'à ce que {@code done} soit vrai, 60 s au plus. */
-    private void follow(List<FilmStep> s, String name, double dx, double dy, double dz, Predicate<Minecraft> done) {
+    protected final void follow(List<FilmStep> s, String name, double dx, double dy, double dz, Predicate<Minecraft> done) {
+        follow(s, name, dx, dy, dz, () -> ClientPorters.tracks().values().stream().findFirst().orElse(null), true, done);
+    }
+
+    /** @param line suit le couloir : la caméra ne s'écarte que d'une part du chemin parcouru en profondeur */
+    protected final void follow(List<FilmStep> s, String name, double dx, double dy, double dz, java.util.function.Supplier<fr.eriniumgroup.skyzer.warehouse.net.S2CPorters.Track> who, boolean line,
+                                Predicate<Minecraft> done) {
         long[] start = new long[1];
         s.add(FilmStep.of(name, mc -> {
             start[0] = last = System.nanoTime();
             eye = null;
         }).until(mc -> {
-            var tracks = ClientPorters.tracks().values().iterator();
+            var track = who.get();
             long now = System.nanoTime();
-            if (tracks.hasNext()) {
-                Pose p = tracks.next().motion().at(ClientPorters.now(mc.level, mc.getFrameTime()));
-                Vec3 to = new Vec3(p.x(), p.y() + .7 + p.mast() * .85, p.z()), e = new Vec3(p.x() + dx, p.y() + dy + p.mast() * .8, base.getZ() + dz + Math.max(0, p.z() - base.getZ() - LINE - .5) * .9);
+            if (track != null) {
+                Pose p = track.motion().at(ClientPorters.now(mc.level, mc.getFrameTime()));
+                Vec3 to = new Vec3(p.x(), p.y() + .7 + p.mast() * .85, p.z()), e = new Vec3(p.x() + dx, p.y() + dy + p.mast() * .8, line ? base.getZ() + dz + Math.max(0, p.z() - base.getZ() - LINE - .5) * .9 : p.z() + dz);
                 double k = eye == null ? 1 : 1 - Math.exp(-(now - last) / 1e9 * 3.2);
                 eye = eye == null ? e : eye.lerp(e, k);
                 look = look == null || k == 1 ? to : look.lerp(to, Math.min(1, k * 1.8));
@@ -212,11 +225,19 @@ final class WarehouseScenario implements FilmScenario {
         }).hold(0));
     }
 
-    private boolean idle(Minecraft mc) {
+    /** Un monde qui refuse le joueur fait échouer le film tout de suite. */
+    private static boolean accepted(Minecraft mc) {
+        if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
+            throw new IllegalStateException("joueur refusé : " + mc.screen.getTitle().getString());
+        }
+        return true;
+    }
+
+    protected final boolean idle(Minecraft mc) {
         return WarehouseService.get(mc.getSingleplayerServer()).porters().stream().allMatch(p -> p.trip == null && p.cargo.isEmpty());
     }
 
-    private void view(List<FilmStep> s, String name, boolean free, int ms) {
+    protected final void view(List<FilmStep> s, String name, boolean free, int ms) {
         faire(s, name, mc -> {
             cmd(mc, "gamemode " + (free ? "spectator" : "creative"));
             mc.options.hideGui = free;
@@ -225,7 +246,7 @@ final class WarehouseScenario implements FilmScenario {
         }, ms);
     }
 
-    private void stand(List<FilmStep> s, String name, double x, double z, double tx, double ty, double tz, int ms) {
+    protected final void stand(List<FilmStep> s, String name, double x, double z, double tx, double ty, double tz, int ms) {
         faire(s, name, mc -> aim(mc, abs(x, 1.62, z), abs(tx, ty, tz)), ms);
     }
 
@@ -235,14 +256,78 @@ final class WarehouseScenario implements FilmScenario {
         souple(s, name, mc -> useBlock(mc, at(TURN, 0, END + 1)), FilmActions::painted, 15_000, 2500);
     }
 
-    private void probe(List<FilmStep> s) {
-        faire(s, "Coffres témoins", mc -> server(mc, (l, p) -> {
-            for (int x = 3; x <= 13; x++) {
-                set(l, x, 0, LINE + 1, Blocks.BARREL.defaultBlockState());
-                set(l, x, 1, LINE + 1, x % 2 == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.SOUTH) : Blocks.AIR.defaultBlockState());
+    /** Images par seconde au même endroit, avec et sans la façade des racks, sans la caméra du film sauf au dernier relevé. */
+    private void fps(List<FilmStep> s) {
+        faire(s, "Réglages du pack", mc -> {
+            mc.options.renderDistance().set(10);
+            FilmRunner.couper(true);
+        }, 6000);
+        for (String where : new String[] {"près", "loin"}) {
+            boolean near = where.equals("près");
+            for (boolean free : new boolean[] {false, true}) {
+                for (boolean racks : new boolean[] {true, false, true, false}) {
+                    view(s, "Vue", free, 100);
+                    faire(s, "Façades", mc -> facades(mc, racks), 100);
+                    stand(s, "Face au mur", 7.5, near ? 7 : 13.2, 7.5, near ? 2.5 : 2, 1.5, 1500);
+                    count(s, where + (free ? ", F1" : ", interface") + (racks ? ", avec racks" : ", sans racks"));
+                }
             }
-        }), 1500);
-        for (String mode : new String[] {"tous", "sans EntityCulling", "sans Brute Force"}) {
+            faire(s, "Façades", mc -> facades(mc, true), 500);
+            photo(s, "fps-" + (near ? "pres" : "loin"));
+        }
+        view(s, "Vue", false, 100);
+        stand(s, "Face au mur", 7.5, 7, 7.5, 2.5, 1.5, 1500);
+        faire(s, "Caméra du film", mc -> FilmRunner.couper(false), 500);
+        count(s, "près, interface, avec racks, film en cours");
+        faire(s, "Caméra coupée", mc -> FilmRunner.couper(true), 500);
+        for (int far : new int[] {10, 16}) {
+            faire(s, "Distance " + far, mc -> mc.options.renderDistance().set(far), 8000);
+            stand(s, "Devant le Hub", TURN + .5, END + 4.2, TURN + .5, .6, END + 1.5, 1500);
+            count(s, "devant le Hub fermé, distance " + far);
+            faire(s, "Un coffre", mc -> server(mc, (l, p) -> set(l, TURN + 2, 0, END + 2, Blocks.CHEST.defaultBlockState())), 500);
+            souple(s, "Coffre ouvert", mc -> useBlock(mc, at(TURN + 2, 0, END + 2)), mc -> mc.screen != null, 15_000, 1500);
+            count(s, "coffre ordinaire ouvert, distance " + far);
+            faire(s, "Coffre refermé", mc -> mc.player.closeContainer(), 500);
+            openHub(s, "Le Hub");
+            count(s, "Hub ouvert, distance " + far);
+            faire(s, "Caméra du film", mc -> FilmRunner.couper(false), 500);
+            count(s, "Hub ouvert, distance " + far + ", film en cours");
+            faire(s, "Écran refermé", mc -> {
+                FilmRunner.couper(true);
+                mc.player.closeContainer();
+            }, 500);
+        }
+    }
+
+    private void count(List<FilmStep> s, String what) {
+        long[] t = new long[3];
+        s.add(FilmStep.of("Mesure " + what, mc -> {
+            t[0] = System.nanoTime();
+            t[1] = 0;
+            t[2] = McefWebView.paints();
+        }).until(mc -> {
+            t[1]++;
+            double sec = (System.nanoTime() - t[0]) / 1e9;
+            if (sec < 6) {
+                return false;
+            }
+            org.apache.logging.log4j.LogManager.getLogger("skyzer-film").info("[film] fps {} : {}", what, String.format(java.util.Locale.ROOT, "%.0f (%.2f ms), %.1f peintures de page/s", t[1] / sec, sec * 1000 / t[1], (McefWebView.paints() - t[2]) / sec));
+            return true;
+        }).hold(0));
+    }
+
+    /** Retire ou remet nos façades : le reste de la scène ne change pas. */
+    private void facades(Minecraft mc, boolean on) {
+        RackMeshes.clear();
+        for (BlockPos q : BlockPos.betweenClosed(at(FIRST, 0, LINE - 1), at(LAST, HIGH, LINE - 1))) {
+            if (on && mc.level.getBlockEntity(q) instanceof RackBlockEntity be) {
+                RackMeshes.touch(be);
+            }
+        }
+    }
+
+    private void probe(List<FilmStep> s) {
+        for (String mode : new String[] {"tous", "sans EntityCulling", "sans Brute Force", "tous, encore"}) {
             faire(s, "Mode " + mode, mc -> {
                 try {
                     Class<?> ec = Class.forName("dev.tr7zw.entityculling.EntityCullingModBase");
@@ -254,10 +339,10 @@ final class WarehouseScenario implements FilmScenario {
                 }
             }, 1500);
             for (int i = 0; i < 6; i++) {
-                double x = new double[] {7.5, 6.5, 8.5, 7.5, 10.5, 4.5}[i];
+                double x = new double[] {7.5, 7.5, 8.2, 6.2, 10.5, 4.5}[i], z = i < 4 ? 4.6 : 5.2;
                 view(s, "Ailleurs", false, 100);
                 stand(s, "Dos tourné", x, 6.6, x, 1.7, 12, 700);
-                stand(s, mode + " x=" + x, x, 5.6, x - .25, 1.75, 2, 100);
+                stand(s, mode + " x=" + x, x, z, x - .25, 1.75, 2, 100);
                 for (int k = 0; k < 4; k++) {
                     faire(s, "Relevé", mc -> hidden(mc, mode + " x=" + x), 700);
                 }
@@ -313,17 +398,24 @@ final class WarehouseScenario implements FilmScenario {
         throw new IllegalStateException("curseur absent : " + name);
     }
 
-    private static void key(KeyMapping k) {
+    protected static void key(KeyMapping k) {
         KeyMapping.click(k.getKey());
     }
 
     @Override
     public List<FilmStep> steps() {
+        List<FilmStep> s = world();
+        story(s);
+        return s;
+    }
+
+    /** Un monde solo neuf, sans foule, et la caméra au-dessus d'un coin de ciel vide. */
+    private List<FilmStep> world() {
         List<FilmStep> s = new ArrayList<>();
         faire(s, "Écran titre", MenusScenario::lockWindow, 3000);
         faire(s, "Un monde solo neuf", MenusScenario::create, 2000);
         for (int i = 0; i < 6; i++) {
-            souple(s, "Création du monde", mc -> {}, mc -> mc.level != null && mc.player != null && MenusScenario.anchor(mc) != null, 80_000, 500, FilmActions::screenName);
+            souple(s, "Création du monde", WarehouseScenario::accepted, mc -> accepted(mc) && mc.level != null && mc.player != null && MenusScenario.anchor(mc) != null, 80_000, 500, FilmActions::screenName);
         }
         faire(s, "Entrée dans le monde", mc -> {}, 12_000);
         souple(s, "Page d'accueil refermée", mc -> {
@@ -335,16 +427,28 @@ final class WarehouseScenario implements FilmScenario {
             BlockPos a = MenusScenario.anchor(mc);
             base = new BlockPos(a.getX() + 600, 180, a.getZ() + 600);
             server(mc, (l, p) -> FilmWorld.calme(p, 5000));
+            // obtenus hors champ : le pack les fête par des particules devant la caméra
+            cmd(mc, "advancement grant @s only minecraft:story/smelt_iron");
+            cmd(mc, "advancement grant @s only minecraft:story/mine_diamond");
             cmd(mc, "gamemode spectator");
             mc.options.gamma().set(1.0);
             FilmActions.tpLook(mc, base.getX() + 7, base.getY() + 3, base.getZ() + 10, 180, 10);
             mc.options.hideGui = true;
         }, 8000);
+        return s;
+    }
+
+    protected void story(List<FilmStep> s) {
         faire(s, "Le hall", mc -> server(mc, (l, p) -> hall(l)), 4000);
         faire(s, "Les blocs", mc -> server(mc, this::warehouse), 6000);
-        if (probe) {
+        if (id.equals("entrepot-racks")) {
             probe(s);
-            return s;
+            return;
+        }
+        if (id.equals("entrepot-fps")) {
+            fps(s);
+            fps(s);
+            return;
         }
 
         move(s, "Vue d'ensemble", 7000, k -> abs(17 - 8 * k, 5.4 - 1.4 * k, 12.5 - .8 * k), k -> abs(8 - 1.5 * k, 2.2, 2));
@@ -442,6 +546,5 @@ final class WarehouseScenario implements FilmScenario {
             mc.options.hideGui = true;
         }, 300);
         follow(s, "La livraison finit quand même", -1.4, .9, 3.4, this::idle);
-        return s;
     }
 }

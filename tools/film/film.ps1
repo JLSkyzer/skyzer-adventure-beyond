@@ -186,7 +186,7 @@ Write-Host "[film] bilan : $(Get-Content $bilan -Raw)"
 $enc = Join-Path $racine 'build\film\MfEncoder.exe'
 if (-not (Test-Path $enc)) {
     $fw = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
-    $um = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\UnionMetadata' -Directory | Sort-Object Name | Select-Object -Last 1).FullName + '\Windows.winmd'
+    $um = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\UnionMetadata' -Directory | Where-Object Name -match '^10\.' | Sort-Object Name | Select-Object -Last 1).FullName + '\Windows.winmd'
     New-Item -ItemType Directory -Force (Split-Path $enc) | Out-Null
     & "$fw\csc.exe" /nologo /out:$enc "/r:$fw\System.Runtime.WindowsRuntime.dll" "/r:$fw\System.Runtime.dll" "/r:$fw\System.Threading.Tasks.dll" "/r:$fw\System.IO.dll" "/r:$um" (Join-Path $PSScriptRoot 'MfEncoder.cs')
 }

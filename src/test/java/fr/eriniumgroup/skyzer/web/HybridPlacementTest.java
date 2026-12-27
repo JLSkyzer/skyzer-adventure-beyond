@@ -28,6 +28,8 @@ class HybridPlacementTest {
                     fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalMenu.PANEL_HEIGHT,
                     fr.eriniumgroup.skyzer.messenger.auto.AutoTerminalMenu.SIDE_WIDTH},
             {BorneMenu.PANEL_WIDTH, BorneMenu.PANEL_HEIGHT, BorneMenu.SIDE_WIDTH},
+            {fr.eriniumgroup.skyzer.warehouse.hub.HubMenu.PANEL_WIDTH, fr.eriniumgroup.skyzer.warehouse.hub.HubMenu.PANEL_HEIGHT,
+                    fr.eriniumgroup.skyzer.warehouse.hub.HubMenu.SIDE_WIDTH},
             {ShopEditorMenu.PANEL_WIDTH, ShopEditorMenu.PANEL_HEIGHT, 0},
             {TrashMenu.PANEL_WIDTH, TrashMenu.PANEL_HEIGHT, 0},
             {InvseeMenu.PANEL_WIDTH, InvseeMenu.PANEL_HEIGHT, 0},
@@ -73,6 +75,15 @@ class HybridPlacementTest {
                     }
                 }
             }
+        }
+    }
+
+    /** Hub d'échange : les deux cadres commencent à la même hauteur, et le panneau peut descendre aussi bas que le cadre. */
+    @Test
+    void unPanneauAligneSuitLeCadre() {
+        for (int h = 240; h <= 540; h += 7) {
+            HybridPlacement p = HybridPlacement.of(640, h, 176, 238, 250, true);
+            assertTrue(Math.abs(p.side().y() - p.frameY()) <= 1 && p.side().y() + p.side().h() <= h && p.side().h() >= 237, "hauteur " + h);
         }
     }
 

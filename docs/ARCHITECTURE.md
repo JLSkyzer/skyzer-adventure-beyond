@@ -433,6 +433,12 @@ Règles à garder :
 - Droits : `WarehouseAccess.may(joueur, bloc)`, à l'ouverture **et** à chaque action.
 - Un rack plein garde son contenu en objet, sans limite de transport ; il n'entre dans aucun autre contenant.
 - Textures et modèles : `tools/art/m22_entrepot.py` ; aperçu sans lancer le jeu : `tools/art/voir_modeles.py`.
+- **Sons** : tous fabriqués par `tools/son/entrepot.py` (aucun échantillon), qui écrit aussi `sounds.json` et les sous-titres ;
+  ne pas les retoucher à la main. Un nouveau son s'ajoute dans `WarehouseSounds` et dans ce script.
+- Un son d'Entrepôt porte le préfixe `warehouse.` : `SoundVolumeMixin` lui applique le curseur « robots », ou le curseur
+  « alertes » s'il est dans `WarehouseSounds.ALERTS`. Curseurs dans Options → Musique et sons (`WarehouseVolumes`), valeurs
+  dans `WarehouseClientConfig`. Un bruit qui dure et se déplace passe par `client.sound.FollowingLoop`.
+- Prévenir un joueur : `WarehouseService.alert` (paquet `S2CAlert`, message court plus son), jamais la barre d'action.
 
 ### 3.18 Autres contrats entre plans
 | Contrat | Propriétaire | Consommateurs |

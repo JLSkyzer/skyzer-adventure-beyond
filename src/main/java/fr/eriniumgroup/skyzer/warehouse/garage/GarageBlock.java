@@ -62,7 +62,11 @@ public final class GarageBlock extends WarehouseBlock {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof GarageBlockEntity be) {
-            sp.displayClientMessage(WarehouseAccess.may(sp, be) ? WarehouseService.get(sp.server).describe(be) : Texts.tr("warehouse.denied"), true);
+            if (WarehouseAccess.may(sp, be)) {
+                sp.displayClientMessage(WarehouseService.get(sp.server).describe(be), true);
+            } else {
+                WarehouseAccess.refuse(sp, "warehouse.denied");
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

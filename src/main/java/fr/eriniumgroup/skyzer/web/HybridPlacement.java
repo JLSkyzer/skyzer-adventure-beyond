@@ -27,6 +27,11 @@ public record HybridPlacement(int frameX, int frameY, @Nullable Side side) {
      * gauche, réduit seulement si la fenêtre est trop étroite ; sa hauteur est bornée à la fenêtre (la page défile).
      */
     public static HybridPlacement of(int guiW, int guiH, int frameW, int frameH, int sideW) {
+        return of(guiW, guiH, frameW, frameH, sideW, false);
+    }
+
+    /** @param aligned le panneau commence à la hauteur du cadre */
+    public static HybridPlacement of(int guiW, int guiH, int frameW, int frameH, int sideW, boolean aligned) {
         int frameY = (guiH - frameH) / 2;
         if (sideW <= 0) {
             return new HybridPlacement((guiW - frameW) / 2, frameY, null);
@@ -35,7 +40,7 @@ public record HybridPlacement(int frameX, int frameY, @Nullable Side side) {
         double zoom = Math.min(1.0, Math.min(space / (double) sideW, (guiH - 2 * MARGIN) / (double) SIDE_MIN_CONTENT));
         int w = (int) Math.floor(sideW * zoom);
         int x = (guiW - (w + GAP + frameW)) / 2;
-        int y = Math.max(MARGIN, Math.min(frameY + GAP, guiH - MARGIN - (int) Math.round(SIDE_WANTED * zoom)));
-        return new HybridPlacement(x + w + GAP, frameY, new Side(x, y, w, guiH - MARGIN - y, zoom));
+        int y = aligned ? Math.max(1, frameY) : Math.max(MARGIN, Math.min(frameY + GAP, guiH - MARGIN - (int) Math.round(SIDE_WANTED * zoom)));
+        return new HybridPlacement(x + w + GAP, frameY, new Side(x, y, w, guiH - (aligned ? 1 : MARGIN) - y, zoom));
     }
 }

@@ -55,9 +55,16 @@ final class WarehouseScenario implements FilmScenario {
     private Vec3 eye, look;
     private long last;
 
+    /** Vrai : pas de film, seulement la mesure des racks cachés à tort par les mods d'affichage du pack. */
+    private final boolean probe;
+
+    WarehouseScenario(boolean probe) {
+        this.probe = probe;
+    }
+
     @Override
     public String id() {
-        return "entrepot";
+        return probe ? "entrepot-racks" : "entrepot";
     }
 
     @Override
@@ -70,8 +77,13 @@ final class WarehouseScenario implements FilmScenario {
         return true;
     }
 
+    @Override
+    public boolean toasts() {
+        return true;
+    }
+
     private void photo(List<FilmStep> s, String name) {
-        MenusScenario.photo(s, "film-entrepot", ++number, name);
+        MenusScenario.photo(s, "film-" + id(), ++number, name);
     }
 
     // --- décor ---
@@ -100,7 +112,7 @@ final class WarehouseScenario implements FilmScenario {
                         set(l, x, y, z, (post ? Blocks.STRIPPED_DARK_OAK_LOG : y == 0 || y == 7 ? Blocks.DEEPSLATE_TILES : Blocks.SMOOTH_STONE).defaultBlockState());
                     }
                 }
-                set(l, x, 8, z, (beam ? Blocks.STRIPPED_DARK_OAK_LOG : Math.floorMod(x, 5) == 3 && Math.floorMod(z, 4) == 1 ? Blocks.SEA_LANTERN : Blocks.DARK_OAK_PLANKS).defaultBlockState());
+                set(l, x, 8, z, (beam ? Blocks.STRIPPED_DARK_OAK_LOG : Math.floorMod(x, 5) >= 3 && Math.floorMod(z, 4) <= 1 ? Blocks.SEA_LANTERN : Blocks.DARK_OAK_PLANKS).defaultBlockState());
             }
         }
     }
@@ -109,9 +121,6 @@ final class WarehouseScenario implements FilmScenario {
         for (int x = FIRST; x <= LAST; x++) {
             for (int y = 0; y < HIGH; y++) {
                 set(l, x, y, LINE - 1, facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
-                if (x <= 4 && y < 2) {
-                    set(l, x, y, LINE + 1, facing(WarehouseContent.rack(RackTier.BASE), Direction.NORTH));
-                }
             }
         }
         set(l, 0, 0, LINE, facing(WarehouseContent.GARAGE.get(), Direction.EAST));
@@ -211,6 +220,8 @@ final class WarehouseScenario implements FilmScenario {
         faire(s, name, mc -> {
             cmd(mc, "gamemode " + (free ? "spectator" : "creative"));
             mc.options.hideGui = free;
+            mc.options.gamma().set(1.0);
+            mc.options.fov().set(free ? 55 : 70);
         }, ms);
     }
 
@@ -222,6 +233,84 @@ final class WarehouseScenario implements FilmScenario {
         view(s, "Devant le Hub", false, 500);
         stand(s, "Devant le Hub, posé", TURN + .5, END + 4.2, TURN + .5, .6, END + 1.5, 700);
         souple(s, name, mc -> useBlock(mc, at(TURN, 0, END + 1)), FilmActions::painted, 15_000, 2500);
+    }
+
+    private void probe(List<FilmStep> s) {
+        faire(s, "Coffres témoins", mc -> server(mc, (l, p) -> {
+            for (int x = 3; x <= 13; x++) {
+                set(l, x, 0, LINE + 1, Blocks.BARREL.defaultBlockState());
+                set(l, x, 1, LINE + 1, x % 2 == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, Direction.SOUTH) : Blocks.AIR.defaultBlockState());
+            }
+        }), 1500);
+        for (String mode : new String[] {"tous", "sans EntityCulling", "sans Brute Force"}) {
+            faire(s, "Mode " + mode, mc -> {
+                try {
+                    Class<?> ec = Class.forName("dev.tr7zw.entityculling.EntityCullingModBase");
+                    Object task = ec.getField("cullTask").get(ec.getField("instance").get(null));
+                    task.getClass().getField("disableBlockEntityCulling").setBoolean(task, mode.equals("sans EntityCulling"));
+                    Class.forName("rogo.renderingculling.api.Config").getMethod("setCullBlockEntity", boolean.class).invoke(null, !mode.equals("sans Brute Force"));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }, 1500);
+            for (int i = 0; i < 6; i++) {
+                double x = new double[] {7.5, 6.5, 8.5, 7.5, 10.5, 4.5}[i];
+                view(s, "Ailleurs", false, 100);
+                stand(s, "Dos tourné", x, 6.6, x, 1.7, 12, 700);
+                stand(s, mode + " x=" + x, x, 5.6, x - .25, 1.75, 2, 100);
+                for (int k = 0; k < 4; k++) {
+                    faire(s, "Relevé", mc -> hidden(mc, mode + " x=" + x), 700);
+                }
+                photo(s, mode.replace(' ', '-') + "-" + i);
+            }
+        }
+    }
+
+    /** Racks et coffres devant la caméra, par chunk : combien chaque mod en cache. */
+    private void hidden(Minecraft mc, String where) {
+        try {
+            var skip = Class.forName("rogo.renderingculling.api.CullingStateManager").getMethod("shouldSkipBlockEntity",
+                    net.minecraft.world.level.block.entity.BlockEntity.class, net.minecraft.world.phys.AABB.class, BlockPos.class);
+            var cullable = Class.forName("dev.tr7zw.entityculling.access.Cullable");
+            var n = new java.util.TreeMap<String, int[]>();
+            for (BlockPos q : BlockPos.betweenClosed(at(FIRST, 0, LINE - 1), at(LAST, HIGH, LINE + 1))) {
+                var be = mc.level.getBlockEntity(q);
+                if (!(be instanceof RackBlockEntity) && !(be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+                    continue;
+                }
+                int[] c = n.computeIfAbsent((be instanceof RackBlockEntity ? "rack" : "coffre") + " chunk " + (q.getX() >> 4), k -> new int[4]);
+                c[0]++;
+                c[1] += (boolean) cullable.getMethod("isCulled").invoke(be) ? 1 : 0;
+                c[2] += (boolean) cullable.getMethod("isOutOfCamera").invoke(be) ? 1 : 0;
+                c[3] += (boolean) skip.invoke(null, be, new net.minecraft.world.phys.AABB(be.getBlockPos()), be.getBlockPos()) ? 1 : 0;
+            }
+            var t = new StringBuilder();
+            n.forEach((k, c) -> t.append(" | ").append(k).append(" : ").append(c[0]).append(", EC ").append(c[1]).append(" (hors champ ").append(c[2]).append("), BF ").append(c[3]));
+            org.apache.logging.log4j.LogManager.getLogger("skyzer-film").info("[film] caché {}{}", where, t);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static net.minecraft.client.gui.components.OptionsList options(Minecraft mc) {
+        return mc.screen.children().stream().filter(net.minecraft.client.gui.components.OptionsList.class::isInstance)
+                .map(net.minecraft.client.gui.components.OptionsList.class::cast).findFirst().orElseThrow();
+    }
+
+    /** Clique dans le curseur à cette part de sa largeur, comme une souris. */
+    private static void slide(Minecraft mc, String key, double part) {
+        String name = net.minecraft.client.resources.language.I18n.get(key);
+        for (net.minecraft.client.gui.components.events.ContainerEventHandler row : new ArrayList<net.minecraft.client.gui.components.events.ContainerEventHandler>(options(mc).children())) {
+            for (var w : row.children()) {
+                if (w instanceof net.minecraft.client.gui.components.AbstractSliderButton b && b.getMessage().getString().startsWith(name)) {
+                    double x = b.getX() + 4 + part * (b.getWidth() - 8);
+                    mc.screen.mouseClicked(x, b.getY() + 10, 0);
+                    mc.screen.mouseReleased(x, b.getY() + 10, 0);
+                    return;
+                }
+            }
+        }
+        throw new IllegalStateException("curseur absent : " + name);
     }
 
     private static void key(KeyMapping k) {
@@ -247,11 +336,16 @@ final class WarehouseScenario implements FilmScenario {
             base = new BlockPos(a.getX() + 600, 180, a.getZ() + 600);
             server(mc, (l, p) -> FilmWorld.calme(p, 5000));
             cmd(mc, "gamemode spectator");
+            mc.options.gamma().set(1.0);
             FilmActions.tpLook(mc, base.getX() + 7, base.getY() + 3, base.getZ() + 10, 180, 10);
             mc.options.hideGui = true;
         }, 8000);
         faire(s, "Le hall", mc -> server(mc, (l, p) -> hall(l)), 4000);
         faire(s, "Les blocs", mc -> server(mc, this::warehouse), 6000);
+        if (probe) {
+            probe(s);
+            return s;
+        }
 
         move(s, "Vue d'ensemble", 7000, k -> abs(17 - 8 * k, 5.4 - 1.4 * k, 12.5 - .8 * k), k -> abs(8 - 1.5 * k, 2.2, 2));
         photo(s, "ensemble");
@@ -276,7 +370,7 @@ final class WarehouseScenario implements FilmScenario {
         photo(s, "depot");
         faire(s, "Écran refermé", mc -> mc.player.closeContainer(), 100);
         view(s, "Caméra libre", true, 100);
-        follow(s, "Il vient chercher et range", -2.2, 1.7, 6.4, this::idle);
+        follow(s, "Il vient chercher et range", -1.3, .95, 3.7, this::idle);
         photo(s, "range");
 
         openHub(s, "Le Hub, stock à jour");
@@ -290,7 +384,7 @@ final class WarehouseScenario implements FilmScenario {
         for (int i = 1; i <= 3; i++) {
             int limit = i;
             long[] from = new long[1];
-            follow(s, "Il va le prendre " + i, -2.2, 1.7, 5.8, mc -> {
+            follow(s, "Il va le prendre " + i, i == 2 ? 1.6 : -1.4, .9, 3.4, mc -> {
                 if (from[0] == 0) {
                     from[0] = System.nanoTime();
                 }
@@ -322,6 +416,32 @@ final class WarehouseScenario implements FilmScenario {
                 ItemKey.of(new ItemStack(Items.DIAMOND)), 64)), 500);
         move(s, "Au travail", 12_000, k -> abs(-2 + 13 * k, 6.6 - 1.6 * k, 12), k -> abs(6 + 3 * k, 1.8, 2.4));
         photo(s, "fin");
+
+        faire(s, "Garage à plat", mc -> server(mc, (l, p) -> {
+            ((GarageBlockEntity) l.getBlockEntity(at(0, 0, LINE))).setEnergy(0);
+            WarehouseService.get(p.server).ask(p, (fr.eriniumgroup.skyzer.warehouse.hub.HubBlockEntity) l.getBlockEntity(at(TURN, 0, END + 1)), ItemKey.of(new ItemStack(Items.IRON_INGOT)), 32);
+        }), 200);
+        view(s, "Près du Garage", true, 100);
+        move(s, "Au ralenti", 7000, k -> abs(3.6 + 3 * k, 1.4, 5.4), k -> abs(1.2 + 4 * k, .7, 2.5));
+        photo(s, "ralenti");
+        faire(s, "Musique et sons", mc -> {
+            mc.options.hideGui = false;
+            mc.setScreen(new net.minecraft.client.gui.screens.SoundOptionsScreen(null, mc.options));
+        }, 1200);
+        faire(s, "Les curseurs", mc -> options(mc).setScrollAmount(options(mc).getMaxScroll()), 1500);
+        photo(s, "curseurs");
+        faire(s, "Entrepôt à 25 %", mc -> slide(mc, "skyzer_beyond.warehouse.option.robots", 0.25), 1500);
+        photo(s, "curseurs-25");
+        faire(s, "Entrepôt coupé", mc -> slide(mc, "skyzer_beyond.warehouse.option.robots", 0), 1200);
+        photo(s, "curseurs-0");
+        faire(s, "Options refermées", mc -> keyOnScreen(mc, 256), 3000);
+        faire(s, "Volume lu dans le fichier", mc -> org.apache.logging.log4j.LogManager.getLogger("skyzer-film").info("[film] volume des robots : {}, des alertes : {}",
+                fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig.ROBOTS.get(), fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig.ALERTS.get()), 2000);
+        faire(s, "Volume rendu", mc -> {
+            fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig.ROBOTS.set(1.0);
+            mc.options.hideGui = true;
+        }, 300);
+        follow(s, "La livraison finit quand même", -1.4, .9, 3.4, this::idle);
         return s;
     }
 }

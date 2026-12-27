@@ -10,7 +10,9 @@ import fr.eriniumgroup.skyzer.warehouse.journal.Ledger;
 import fr.eriniumgroup.skyzer.warehouse.journal.Op;
 import fr.eriniumgroup.skyzer.warehouse.journal.OpId;
 import fr.eriniumgroup.skyzer.warehouse.net.NetBuilder;
+import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
 import fr.eriniumgroup.skyzer.warehouse.net.PorterTracks;
+import fr.eriniumgroup.skyzer.warehouse.net.S2CAlert;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
 import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
@@ -34,6 +36,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -582,6 +587,7 @@ public final class WarehouseService {
         }
         if (now >= p.retryAt) {
             decide(p, net, garage, now);
+            tellProblem(p, garage);
         }
     }
 
@@ -678,10 +684,10 @@ public final class WarehouseService {
             p.retryAt = now + RETRY; // il est devant : il attend que quelqu'un vide le retrait
             return;
         }
-        go(p, net, net.best(at, next.store()), next, now);
+        go(p, net, garage, net.best(at, next.store()), next, now);
     }
 
-    private void go(Porter p, WarehouseNet net, WarehouseNet.Access a, Stop stop, long now) {
+    private void go(Porter p, WarehouseNet net, GarageBlockEntity garage, WarehouseNet.Access a, Stop stop, long now) {
         List<Cell> path = net.rails.path(p.cell(), a.cell());
         if (path.isEmpty()) {
             p.problem = Porter.Problem.NO_PATH;
@@ -690,7 +696,7 @@ public final class WarehouseService {
         }
         long cost = (long) (path.size() - 1) * WarehouseConfig.energyPerBlock()
                 + (long) (Math.abs(a.level() - p.motion.last().mast())) * WarehouseConfig.energyPerLevel() + WarehouseConfig.energyPerGesture();
-        p.slow = !net.spend(cost);
+        pay(p, net, garage, cost);
         p.target = stop;
         p.start(new MotionPlanner(p.motion.last(), p.slow ? WarehouseConfig.slowFactor() : 1).retract().roll(path, net.rails)
                 .mast(a.level(), MotionPlanner.yaw(a.dir())).extend().build(now));
@@ -703,7 +709,7 @@ public final class WarehouseService {
             p.held = null;
             return;
         }
-        p.slow = !net.spend((long) Math.max(0, path.size() - 1) * WarehouseConfig.energyPerBlock());
+        pay(p, net, garage, (long) Math.max(0, path.size() - 1) * WarehouseConfig.energyPerBlock());
         p.start(new MotionPlanner(p.motion.last(), p.slow ? WarehouseConfig.slowFactor() : 1).retract().roll(path, net.rails).build(now));
     }
 
@@ -755,8 +761,38 @@ public final class WarehouseService {
     private void finished(Trip t) {
         ServerPlayer player = t.player == null ? null : server.getPlayerList().getPlayer(t.player);
         if (player != null && t.wanted != null) {
-            player.displayClientMessage(Texts.tr("warehouse.hub.ready", t.wantedCount, t.wanted.stack(1).getHoverName()), true);
+            alert(player, true, Texts.tr("warehouse.alert.ready"), Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName()), t.wanted.stack(1));
         }
+    }
+
+    private static void alert(ServerPlayer to, boolean ready, Component title, Component text, ItemStack icon) {
+        PorterPackets.CHANNEL.send(PacketDistributor.PLAYER.with(() -> to), new S2CAlert(ready, title, text, icon));
+    }
+
+    /** Un nouveau blocage s'entend une fois sur place, et prévient celui dont la demande attend. */
+    private void tellProblem(Porter p, GarageBlockEntity garage) {
+        if (p.problem == p.told) {
+            return;
+        }
+        p.told = p.problem;
+        if (p.problem == Porter.Problem.NONE || p.problem == Porter.Problem.UNLOADED || garage.getLevel() == null) {
+            return;
+        }
+        Pose at = p.motion.last();
+        garage.getLevel().playSound(null, at.x(), at.y() + at.mast() + 0.5, at.z(), WarehouseSounds.WAIT.get(), SoundSource.BLOCKS, 1F, 1F);
+        ServerPlayer player = p.trip == null || p.trip.player == null ? null : server.getPlayerList().getPlayer(p.trip.player);
+        if (player != null && p.trip.wanted != null) {
+            alert(player, false, Texts.tr("warehouse.alert.blocked"), Texts.tr("warehouse.problem." + p.problem.name().toLowerCase(java.util.Locale.ROOT)), p.trip.wanted.stack(1));
+        }
+    }
+
+    /** Débite le trajet ; sans assez de courant, le robot part au ralenti. Le Garage le fait entendre quand cela change. */
+    private void pay(Porter p, WarehouseNet net, GarageBlockEntity garage, long cost) {
+        boolean slow = !net.spend(cost);
+        if (slow != p.slow && garage.getLevel() != null) {
+            garage.getLevel().playSound(null, garage.getBlockPos(), (slow ? WarehouseSounds.GARAGE_STOP : WarehouseSounds.GARAGE_START).get(), SoundSource.BLOCKS, 1F, 1F);
+        }
+        p.slow = slow;
     }
 
     public Component describe(GarageBlockEntity g) {

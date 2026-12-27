@@ -6,21 +6,27 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.function.Consumer;
 
-/** Canal « warehouse » : mouvements des robots, envoyés aux joueurs proches. */
+/** Canal « warehouse » : mouvements des robots pour les joueurs proches, alertes pour celui qui a demandé. */
 public final class PorterPackets {
 
-    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("warehouse", "1");
+    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("warehouse", "2");
     public static final PacketRegistrar PACKETS = new PacketRegistrar(CHANNEL);
 
     private static volatile Consumer<S2CPorters> clientSink = m -> {};
+    private static volatile Consumer<S2CAlert> alertSink = m -> {};
 
     private PorterPackets() {}
 
     public static void init() {
         PACKETS.toClient(S2CPorters.class, S2CPorters::encode, S2CPorters::decode, m -> clientSink.accept(m));
+        PACKETS.toClient(S2CAlert.class, S2CAlert::encode, S2CAlert::decode, m -> alertSink.accept(m));
     }
 
     public static void setClientSink(Consumer<S2CPorters> sink) {
         clientSink = sink;
+    }
+
+    public static void setAlertSink(Consumer<S2CAlert> sink) {
+        alertSink = sink;
     }
 }

@@ -14,6 +14,7 @@ public final class SkyzerClientConfig {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         fr.eriniumgroup.skyzer.web.WebClientConfig.define(b);
         fr.eriniumgroup.skyzer.screens.ScreensClientConfig.define(b);
+        fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig.define(b);
         SPEC = b.build();
     }
 

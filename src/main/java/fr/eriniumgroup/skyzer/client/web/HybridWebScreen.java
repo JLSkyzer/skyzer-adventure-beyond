@@ -73,7 +73,7 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     }
 
     private HybridPlacement placement() {
-        return HybridPlacement.of(width, height, imageWidth, imageHeight, menu.sideWidth());
+        return HybridPlacement.of(width, height, imageWidth, imageHeight, menu.sideWidth(), menu.sideAligned());
     }
 
     /** Zones et panneau en pixels CSS : coordonnées d'interface divisées par l'échelle des pages (D6). */

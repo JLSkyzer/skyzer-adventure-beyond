@@ -1,5 +1,5 @@
-// Assemble des PNG numérotés en MP4 H.264 par l'encodeur de Windows, sans ffmpeg, et relit le résultat.
-//   MfEncoder.exe <dossier des f*.png> <sortie.mp4> <fps> <largeur> <hauteur> <débit en bit/s>
+// Assemble des images numérotées (PNG ou JPEG) en MP4 H.264, avec une piste son au besoin, par l'encodeur de Windows, sans ffmpeg, et relit le résultat.
+//   MfEncoder.exe <dossier des f*.png ou f*.jpg> <sortie.mp4> <fps> <largeur> <hauteur> <débit en bit/s> [son.wav]
 //   MfEncoder.exe --verifier <film.mp4> <dossier de sortie> <secondes...>
 // Les chemins doivent être absolus. tools/film/encoder.py le compile et l'appelle.
 using System;
@@ -37,7 +37,7 @@ public static class MfEncoder {
         Console.WriteLine(Verifier(a[1], a[2], t.ToArray()));
         return 0;
       }
-      Console.WriteLine(Run(a[0], a[1], double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(a[3]), int.Parse(a[4]), int.Parse(a[5])));
+      Console.WriteLine(Run(a[0], a[1], double.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(a[3]), int.Parse(a[4]), int.Parse(a[5]), a.Length > 6 ? a[6] : null));
       return 0;
     } catch (Exception e) { Console.Error.WriteLine(e); return 1; }
   }
@@ -48,8 +48,8 @@ public static class MfEncoder {
     return t.Result;
   }
 
-  public static string Run(string frames, string output, double fps, int width, int height, int bitrate) {
-    var files = Directory.GetFiles(frames, "f*.png").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+  public static string Run(string frames, string output, double fps, int width, int height, int bitrate, string sound) {
+    var files = Directory.GetFiles(frames, "f*.*").Where(f => f.EndsWith(".png") || f.EndsWith(".jpg")).OrderBy(f => f, StringComparer.Ordinal).ToArray();
     if (files.Length == 0) throw new Exception("aucune image dans " + frames);
     // FromSeconds arrondit à la milliseconde : 17 ms par image au lieu de 16,67.
     var dur = TimeSpan.FromTicks((long)Math.Round(TimeSpan.TicksPerSecond / fps));
@@ -58,13 +58,14 @@ public static class MfEncoder {
       var sf = Wait(StorageFile.GetFileFromPathAsync(f));
       comp.Clips.Add(Wait(MediaClip.CreateFromImageFileAsync(sf, dur)));
     }
+    if (sound != null) comp.BackgroundAudioTracks.Add(Wait(BackgroundAudioTrack.CreateFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(sound)))));
     var prof = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD720p);
     prof.Video.Width = (uint)width;
     prof.Video.Height = (uint)height;
     prof.Video.Bitrate = (uint)bitrate;
     prof.Video.FrameRate.Numerator = (uint)Math.Round(fps);
     prof.Video.FrameRate.Denominator = 1;
-    prof.Audio = null;
+    if (sound == null) prof.Audio = null;
     var dir = Path.GetDirectoryName(output);
     Directory.CreateDirectory(dir);
     if (File.Exists(output)) File.Delete(output);

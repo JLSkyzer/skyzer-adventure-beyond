@@ -39,6 +39,7 @@ public final class FilmCapture {
     private final long debutNs = System.nanoTime();
     private long derniereNs;
     private int numero;
+    private final FilmSoundtrack sons;
 
     public FilmCapture(Path dossier, String titre) throws IOException {
         this.dossier = dossier;
@@ -51,6 +52,7 @@ public final class FilmCapture {
                 }
             }
         }
+        sons = new FilmSoundtrack(dossier.resolve("sons.csv"), debutNs);
     }
 
     public int images() {
@@ -69,6 +71,7 @@ public final class FilmCapture {
         }
         long ecoule = (maintenant - debutNs) / 1_000_000_000L;
         int n = ++numero;
+        sons.image(n);
         try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             int l = image.getWidth();
             int h = image.getHeight();
@@ -134,6 +137,7 @@ public final class FilmCapture {
 
     /** Attend que toutes les images en file soient écrites. */
     public void fermer() {
+        sons.close();
         ecrivains.shutdown();
         try {
             ecrivains.awaitTermination(60, TimeUnit.SECONDS);

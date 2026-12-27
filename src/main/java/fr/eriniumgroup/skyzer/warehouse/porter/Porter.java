@@ -31,6 +31,8 @@ public final class Porter {
     @Nullable public Trip trip;
 
     public Motion motion;
+    /** Dernier blocage annoncé : on ne le redit pas à chaque nouvel essai. Non sauvegardé. */
+    public Problem told = Problem.NONE;
     /** Arrêt visé par le mouvement en cours : le geste se fait à la fin du mouvement. */
     @Nullable public Stop target;
     /** Objet que le bras vient de prendre : visible pendant qu'il se replie. */

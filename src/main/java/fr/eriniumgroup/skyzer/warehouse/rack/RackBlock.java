@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.rack;
 
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -9,7 +10,6 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -110,9 +110,9 @@ public final class RackBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof RackBlockEntity be) {
             if (!WarehouseAccess.may(sp, be)) {
-                sp.displayClientMessage(Texts.tr("warehouse.denied"), true);
+                WarehouseAccess.refuse(sp, "warehouse.denied");
             } else if (RackItem.hasContent(held)) {
-                sp.displayClientMessage(Texts.tr("warehouse.rack.nested"), true);
+                WarehouseAccess.refuse(sp, "warehouse.rack.nested");
             } else {
                 ItemKey key = ItemKey.of(held);
                 long n = WarehouseService.get(sp.server).handInsert(be, slot, key, held.getCount());
@@ -120,7 +120,7 @@ public final class RackBlock extends WarehouseBlock {
                     if (!sp.getAbilities().instabuild) {
                         held.shrink((int) n);
                     }
-                    level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.1F);
+                    level.playSound(null, pos, WarehouseSounds.RACK_IN.get(), SoundSource.BLOCKS, 1F, 1F);
                 } else {
                     sp.displayClientMessage(Texts.tr(be.storage().key(slot) == null || be.storage().key(slot).equals(key)
                             ? "warehouse.rack.full" : "warehouse.rack.other"), true);
@@ -146,16 +146,16 @@ public final class RackBlock extends WarehouseBlock {
             return;
         }
         if (!WarehouseAccess.may(p, be)) {
-            p.displayClientMessage(Texts.tr("warehouse.denied"), true);
+            WarehouseAccess.refuse(p, "warehouse.denied");
             return;
         }
         ItemKey key = be.storage().key(slot);
         long n = WarehouseService.get(p.server).handExtract(be, slot, key.maxStack());
         if (n > 0) {
             ItemHandlerHelper.giveItemToPlayer(p, key.stack(n));
-            p.level().playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.7F, 1.1F);
+            p.level().playSound(null, pos, WarehouseSounds.RACK_OUT.get(), SoundSource.BLOCKS, 1F, 1F);
         } else {
-            p.displayClientMessage(Texts.tr("warehouse.rack.reserved"), true);
+            WarehouseAccess.refuse(p, "warehouse.rack.reserved");
         }
     }
 

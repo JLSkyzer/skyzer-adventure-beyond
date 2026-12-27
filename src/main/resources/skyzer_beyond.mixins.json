@@ -44,6 +44,7 @@
     "client.ScrollWidgetMixin",
     "client.SelectionListMixin",
     "client.SlotHighlightMixin",
+    "client.SoundVolumeMixin",
     "client.StringWidgetMixin"
   ],
   "server": [

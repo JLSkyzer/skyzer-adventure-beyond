@@ -7,6 +7,7 @@ import com.google.gson.JsonPrimitive;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.BlockStatus;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 
@@ -60,6 +62,7 @@ public final class HubHandlers {
             if (key != null) {
                 WarehouseService.Asked a = WarehouseService.get(p.server).ask(p, c.hub(), key, n);
                 say(p, a.message(), a.count() > 0);
+                p.playNotifySound((a.count() > 0 ? WarehouseSounds.ORDER : WarehouseSounds.DENIED).get(), SoundSource.BLOCKS, 1F, 1F);
             }
             refresh(p, c.hub());
         });

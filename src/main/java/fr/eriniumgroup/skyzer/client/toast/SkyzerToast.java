@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.toast;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
@@ -7,22 +8,35 @@ import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /** Toast natif à la direction artistique du pack (partagé : Chroniques, Contrats, Codex, quotidien). */
 public final class SkyzerToast implements Toast {
 
     public enum Kind {
-        QUEST(0xFFFAC775), CONTRACT(0xFFFBBF24), CODEX(0xFFA855F7), DAILY(0xFF34D399);
+        QUEST(0xFFFAC775), CONTRACT(0xFFFBBF24), CODEX(0xFFA855F7), DAILY(0xFF34D399),
+        WAREHOUSE(0xFF34D399, WarehouseSounds.READY), WAREHOUSE_BLOCKED(0xFFFF7A45, WarehouseSounds.BLOCKED);
 
         final int accent;
+        private final Supplier<SoundEvent> sound;
 
         Kind(int accent) {
+            this(accent, () -> SoundEvents.AMETHYST_BLOCK_CHIME);
+        }
+
+        Kind(int accent, Supplier<SoundEvent> sound) {
             this.accent = accent;
+            this.sound = sound;
+        }
+
+        public SoundEvent sound() {
+            return sound.get();
         }
     }
 
@@ -55,7 +69,7 @@ public final class SkyzerToast implements Toast {
         if (!played) {
             played = true;
             toasts.getMinecraft().getSoundManager()
-                    .play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.0f));
+                    .play(SimpleSoundInstance.forUI(kind.sound(), 1.0f, 1.0f));
         }
         int w = width();
         int h = height();   // grandit avec le texte

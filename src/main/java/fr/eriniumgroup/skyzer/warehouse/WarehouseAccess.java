@@ -25,4 +25,10 @@ public final class WarehouseAccess {
         }
         return be.owner() == null || be.owner().equals(p.getUUID()) || CrewIndex.sameCrew(be.owner(), p.getUUID()) || Perms.isStaff(p);
     }
+
+    /** Refus : un message et un son, pour lui seul. */
+    public static void refuse(net.minecraft.server.level.ServerPlayer p, String key) {
+        p.displayClientMessage(fr.eriniumgroup.skyzer.core.text.Texts.tr(key), true);
+        p.playNotifySound(WarehouseSounds.DENIED.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1F, 1F);
+    }
 }

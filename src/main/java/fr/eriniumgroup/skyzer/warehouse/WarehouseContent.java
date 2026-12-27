@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -38,7 +37,7 @@ public final class WarehouseContent {
         RACKS.put(RackTier.BASE, block("warehouse_rack", () -> new RackBlock(RackTier.BASE, metal()), b -> new RackItem((RackBlock) b, new Item.Properties())));
     }
 
-    public static final RegistryObject<Block> CABLE = block("warehouse_cable", () -> new CableBlock(metal().strength(0.4F).noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> CABLE = block("warehouse_cable", () -> new CableBlock(metal().strength(0.4F).noOcclusion().sound(WarehouseSounds.CABLE)), WarehouseContent::item);
     public static final RegistryObject<Block> RAIL = block("warehouse_rail", () -> new RailBlock(metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> GARAGE = block("warehouse_garage", () -> new GarageBlock(metal().noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> HUB = block("warehouse_hub", () -> new HubBlock(metal().noOcclusion().lightLevel(s -> 7)), WarehouseContent::item);
@@ -60,7 +59,7 @@ public final class WarehouseContent {
 
     /** Cassable à la main, et toujours récupéré : un bloc de l'Entrepôt ne perd jamais ce qu'il contient. */
     private static BlockBehaviour.Properties metal() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.6F, 6F).sound(SoundType.METAL);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.6F, 6F).sound(WarehouseSounds.BLOCK);
     }
 
     private static BlockItem item(Block b) {
@@ -88,5 +87,8 @@ public final class WarehouseContent {
         return out;
     }
 
-    public static void init() {}
+    /** Charge aussi les sons : ils doivent être enregistrés pendant la construction du mod. */
+    public static void init() {
+        WarehouseSounds.init();
+    }
 }

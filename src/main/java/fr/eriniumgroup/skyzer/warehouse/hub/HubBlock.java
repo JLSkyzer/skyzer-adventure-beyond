@@ -1,7 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.hub;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
-import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
@@ -40,7 +39,7 @@ public final class HubBlock extends WarehouseBlock {
             if (WarehouseAccess.may(sp, be)) {
                 HubHandlers.open(sp, be);
             } else {
-                sp.displayClientMessage(Texts.tr("warehouse.denied"), true);
+                WarehouseAccess.refuse(sp, "warehouse.denied");
             }
         }
         return InteractionResult.CONSUME;

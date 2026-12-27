@@ -16,4 +16,9 @@ public interface HybridMenu {
     default int sideWidth() {
         return 0;
     }
+
+    /** Vrai : le panneau latéral commence à la hauteur du cadre au lieu de remonter pour montrer plus de contenu. */
+    default boolean sideAligned() {
+        return false;
+    }
 }

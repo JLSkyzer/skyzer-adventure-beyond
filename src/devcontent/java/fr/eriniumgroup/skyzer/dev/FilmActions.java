@@ -150,7 +150,7 @@ public final class FilmActions {
         var menu = mc.player.containerMenu;
         for (int i = 0; i < menu.slots.size(); i++) {
             var st = menu.slots.get(i).getItem();
-            if (!st.isEmpty() && i > 0 && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem()).toString().startsWith(idPrefix)) {
+            if (!st.isEmpty() && (i > 0 || !(menu.slots.get(0) instanceof net.minecraft.world.inventory.ResultSlot)) && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem()).toString().startsWith(idPrefix)) {
                 mc.gameMode.handleInventoryMouseClick(menu.containerId, i, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
             }
         }

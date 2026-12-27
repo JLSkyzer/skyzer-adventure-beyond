@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.rail;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
@@ -7,7 +8,6 @@ import fr.eriniumgroup.skyzer.warehouse.net.CableBlock;
 import fr.eriniumgroup.skyzer.warehouse.net.DataNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -118,7 +118,7 @@ public final class RailBlock extends Block implements DataNode {
         }
         if (!level.isClientSide) {
             level.setBlock(pos, joinAll(state.setValue(CABLE, true), level, pos), Block.UPDATE_ALL);
-            level.playSound(null, pos, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
+            level.playSound(null, pos, WarehouseSounds.LINK.get(), SoundSource.BLOCKS, 1F, 1F);
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
             }

@@ -61,5 +61,392 @@
         "stream": true
       }
     ]
+  },
+  "warehouse.porter.roll": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.roll",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/roll",
+        "volume": 0.5,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "warehouse.porter.joint": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.joint",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/joint1",
+        "volume": 0.3,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/joint2",
+        "volume": 0.3,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/joint3",
+        "volume": 0.3,
+        "attenuation_distance": 14
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/joint4",
+        "volume": 0.3,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "warehouse.porter.motor": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.motor",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/motor",
+        "volume": 0.22,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "warehouse.porter.notch": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.notch",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/notch1",
+        "volume": 0.3,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/notch2",
+        "volume": 0.3,
+        "attenuation_distance": 12
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/notch3",
+        "volume": 0.3,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "warehouse.porter.arm_out": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.arm_out",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/arm_out",
+        "volume": 0.3,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "warehouse.porter.arm_in": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.arm_in",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/arm_in",
+        "volume": 0.3,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "warehouse.porter.grab": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.grab",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/grab1",
+        "volume": 0.55
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/grab2",
+        "volume": 0.55
+      }
+    ]
+  },
+  "warehouse.porter.drop": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.drop",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/drop1",
+        "volume": 0.55
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/drop2",
+        "volume": 0.55
+      }
+    ]
+  },
+  "warehouse.porter.greet": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.greet",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/greet1",
+        "volume": 0.22
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/greet2",
+        "volume": 0.22
+      },
+      {
+        "name": "skyzer_beyond:warehouse/porter/greet3",
+        "volume": 0.22
+      }
+    ]
+  },
+  "warehouse.porter.wait": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.porter.wait",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/porter/wait",
+        "volume": 0.3
+      }
+    ]
+  },
+  "warehouse.block.place": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.block.place",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/block/place1",
+        "volume": 0.7
+      },
+      {
+        "name": "skyzer_beyond:warehouse/block/place2",
+        "volume": 0.7
+      }
+    ]
+  },
+  "warehouse.block.break": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.block.break",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/block/break1",
+        "volume": 0.7
+      },
+      {
+        "name": "skyzer_beyond:warehouse/block/break2",
+        "volume": 0.7
+      }
+    ]
+  },
+  "warehouse.block.step": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.block.step",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/block/step1",
+        "volume": 0.5
+      },
+      {
+        "name": "skyzer_beyond:warehouse/block/step2",
+        "volume": 0.5
+      },
+      {
+        "name": "skyzer_beyond:warehouse/block/step3",
+        "volume": 0.5
+      }
+    ]
+  },
+  "warehouse.block.hit": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.block.hit",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/block/hit1",
+        "volume": 0.6
+      },
+      {
+        "name": "skyzer_beyond:warehouse/block/hit2",
+        "volume": 0.6
+      }
+    ]
+  },
+  "warehouse.rack.in": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.rack.in",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/rack/in",
+        "volume": 0.6
+      }
+    ]
+  },
+  "warehouse.rack.out": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.rack.out",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/rack/out",
+        "volume": 0.6
+      }
+    ]
+  },
+  "warehouse.cable.link": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.cable.link",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/cable/link",
+        "volume": 0.45
+      }
+    ]
+  },
+  "warehouse.garage.start": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.garage.start",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/garage/start",
+        "volume": 0.45
+      }
+    ]
+  },
+  "warehouse.garage.stop": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.garage.stop",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/garage/stop",
+        "volume": 0.55
+      }
+    ]
+  },
+  "warehouse.denied": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.denied",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/denied",
+        "volume": 0.4
+      }
+    ]
+  },
+  "warehouse.order": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.order",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/order",
+        "volume": 0.35
+      }
+    ]
+  },
+  "warehouse.alert.ready": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.alert.ready",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/alert/ready",
+        "volume": 0.6
+      }
+    ]
+  },
+  "warehouse.alert.blocked": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.alert.blocked",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/alert/blocked",
+        "volume": 0.5
+      }
+    ]
+  },
+  "warehouse.locate": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.locate",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/locate",
+        "volume": 0.4,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "warehouse.lift": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.lift",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/lift",
+        "volume": 0.5
+      }
+    ]
+  },
+  "warehouse.door": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.door",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/door",
+        "volume": 0.5
+      }
+    ]
+  },
+  "warehouse.press": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.press",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/press",
+        "volume": 0.5
+      }
+    ]
+  },
+  "warehouse.craft": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.craft",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/craft",
+        "volume": 0.6
+      }
+    ]
+  },
+  "warehouse.fluid": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.fluid",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/fluid",
+        "volume": 0.35,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "warehouse.scan": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.scan",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/scan",
+        "volume": 0.35,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "warehouse.signal.on": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.signal.on",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/signal/on",
+        "volume": 0.4
+      }
+    ]
+  },
+  "warehouse.signal.off": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.signal.off",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/signal/off",
+        "volume": 0.4
+      }
+    ]
+  },
+  "warehouse.teleport": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.teleport",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/teleport",
+        "volume": 0.6,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "warehouse.coin": {
+    "subtitle": "skyzer_beyond.subtitle.warehouse.coin",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:warehouse/coin",
+        "volume": 0.4
+      }
+    ]
+  },
+  "messenger.hover": {
+    "subtitle": "skyzer_beyond.subtitle.messenger.hover",
+    "sounds": [
+      {
+        "name": "skyzer_beyond:messenger/hover",
+        "volume": 0.4,
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

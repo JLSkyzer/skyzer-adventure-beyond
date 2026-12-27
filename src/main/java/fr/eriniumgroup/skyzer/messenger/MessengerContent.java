@@ -36,5 +36,9 @@ public final class MessengerContent {
     private MessengerContent() {}
 
     /** Force le chargement de la classe (enregistrement). */
+    /** Hélices du Messager, en boucle tant qu'il passe à portée d'oreille (fabriqué par {@code tools/son/entrepot.py}). */
+    public static final RegistryObject<net.minecraft.sounds.SoundEvent> HOVER = ModRegistries.SOUNDS.register("messenger.hover",
+            () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(fr.eriniumgroup.skyzer.SkyzerBeyond.id("messenger.hover")));
+
     public static void init() {}
 }

@@ -25,7 +25,8 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
 
     public static final String SCREEN = "warehouse_hub";
     private static final int BIN = HubBlockEntity.SLOTS, OUT_END = 2 * BIN;
-    private static final int OUTPUT_Y = 32, INPUT_Y = 100, INV_Y = 168;
+    private static final int OUTPUT_Y = 29, INPUT_Y = 95, INV_Y = 157;
+    public static final int PANEL_WIDTH = 176, PANEL_HEIGHT = INV_Y + 81, SIDE_WIDTH = 250;
 
     private final BlockPos pos;
 
@@ -86,17 +87,22 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
 
     @Override
     public int panelWidth() {
-        return 176;
+        return PANEL_WIDTH;
     }
 
     @Override
     public int panelHeight() {
-        return INV_Y + 82;
+        return PANEL_HEIGHT;
     }
 
     @Override
     public int sideWidth() {
-        return 250;
+        return SIDE_WIDTH;
+    }
+
+    @Override
+    public boolean sideAligned() {
+        return true;
     }
 
     @Override

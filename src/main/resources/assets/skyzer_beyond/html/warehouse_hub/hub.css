@@ -6,7 +6,7 @@
 .bin.in i { background: #34d399; transform: rotate(180deg); }
 .bin b { font-weight: 600; }
 
-#side { position: absolute; width: 250px; height: 250px; padding: 8px 9px; font-size: 10px; display: flex; flex-direction: column; gap: 6px; }
+#side { position: absolute; width: 250px; height: 238px; padding: 8px 9px; font-size: 10px; display: flex; flex-direction: column; gap: 6px; }
 #side > * { flex: none; }
 #side { overflow: hidden !important; }
 #robot { display: flex; align-items: center; gap: 5px; line-height: 12px; color: var(--text-bright); }

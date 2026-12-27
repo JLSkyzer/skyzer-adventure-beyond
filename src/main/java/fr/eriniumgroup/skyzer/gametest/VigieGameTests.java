@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.gametest;
 
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
@@ -36,9 +38,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Vigie sans réseau AE2 : une source de stock factice. Pas de {@code @GameTestHolder} : la classe n'est enregistrée
- * (par {@code VigieSetup}) que si AE2 est chargé, d'où le {@code templateNamespace} écrit sur chaque test.
+ * Vigie devant une source de stock factice ; avec un vrai Entrepôt : {@link WarehousePortGameTests}.
  */
+@GameTestHolder(SkyzerBeyond.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class VigieGameTests {
 

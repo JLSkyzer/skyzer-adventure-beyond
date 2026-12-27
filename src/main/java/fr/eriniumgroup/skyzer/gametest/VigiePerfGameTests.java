@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
@@ -24,9 +25,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Coût du pas des Vigies (§17), hors coût propre d'AE2 (recalcul de son inventaire) qui se mesure en jeu par
- * {@code /forge tps}. Pas de {@code @GameTestHolder} : voir {@link VigieGameTests}.
+ * Coût du pas des Vigies (§17), hors relevé du stock de l'Entrepôt.
  */
+@GameTestHolder(SkyzerBeyond.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class VigiePerfGameTests {
 

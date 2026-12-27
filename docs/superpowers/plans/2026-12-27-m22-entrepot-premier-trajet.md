@@ -41,30 +41,30 @@ tenu des deux côtés, réconcilie les deux après un arrêt brutal. Le robot su
 ## Tâches
 
 ### 1. Journal contre l'arrêt brutal
-- [ ] `JournalCrashTest` : 3 blocs, un robot, opérations au hasard, sauvegardes indépendantes, coupure n'importe où, reprise ; total
+- [x] `JournalCrashTest` : 3 blocs, un robot, opérations au hasard, sauvegardes indépendantes, coupure n'importe où, reprise ; total
   par objet toujours égal. 5 000 parties. Un essai témoin sans journal doit, lui, échouer.
-- [ ] `Ledger`, `StoreLog`.
+- [x] `Ledger`, `StoreLog`.
 
 ### 2. Racks
-- [ ] `RackTier`, `RackStorage` (JUnit : 4 types, 5e refusé, capacité exacte, objets non empilables comptés en piles).
-- [ ] Bloc, entité, objet : contenu gardé à la casse, infobulle, pas d'emboîtement. Main sur la façade.
+- [x] `RackTier`, `RackStorage` (JUnit : 4 types, 5e refusé, capacité exacte, objets non empilables comptés en piles).
+- [x] Bloc, entité, objet : contenu gardé à la casse, infobulle, pas d'emboîtement. Main sur la façade.
 
 ### 3. Rails, câbles, réseau
-- [ ] `RailMap` : plus court chemin (le moins de virages à longueur égale), desserte par colonne. JUnit.
-- [ ] Rail (câble dessous possible), câble, `WarehouseNet` recalculé seulement après un changement.
+- [x] `RailMap` : plus court chemin (le moins de virages à longueur égale), desserte par colonne. JUnit.
+- [x] Rail (câble dessous possible), câble, `WarehouseNet` recalculé seulement après un changement.
 
 ### 4. Le robot
-- [ ] `MotionPlanner` : accélère, freine, s'arrête avant de pivoter, replie le mât avant de rouler. JUnit sur la continuité.
-- [ ] `TripPlanner`, réservations, `WarehouseService`, Garage, énergie.
+- [x] `MotionPlanner` : accélère, freine, s'arrête avant de pivoter, replie le mât avant de rouler. JUnit sur la continuité.
+- [x] `TripPlanner`, réservations, `WarehouseService`, Garage, énergie.
 
 ### 5. Hub
-- [ ] 27 cases de dépôt, 27 de retrait au nom du demandeur pendant 5 minutes, page de stock, recherche, demande, état.
+- [x] 27 cases de dépôt, 27 de retrait au nom du demandeur pendant 5 minutes, page de stock, recherche, demande, état.
 
 ### 6. Rendu
-- [ ] Modèle du robot, mât, bras, objet porté, façades des racks, blocs, recettes, langues.
+- [x] Modèle du robot, mât, bras, objet porté, façades des racks, blocs, recettes, langues.
 
 ### 7. Essais
-- [ ] GameTests : 75, 76, 78, 79, 80, 86, 88, 91, 92. Arrêt brutal réel du serveur d'essai. Pack complet.
+- [x] GameTests : 75, 76, 78, 79, 80, 86, 88, 91, 92. Arrêt brutal réel du serveur d'essai. Pack complet.
 
 ### 8. Fin de lot
-- [ ] Film en jeu, relecture des images, page de wiki, `docs/ARCHITECTURE.md`, `tasks/todo.md`, ménage.
+- [x] Film en jeu, relecture des images, page de wiki, `docs/ARCHITECTURE.md`, `tasks/todo.md`, ménage.

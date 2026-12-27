@@ -24,12 +24,12 @@ Un sous-agent qui lance Minecraft reçoit cette procédure dans son brief.
 | Commande | Dossier | Usage |
 |---|---|---|
 | `./gradlew runServer` | `run-server/` | serveur dédié (taper `stop` ou fermer pour arrêter). Pour le Sceau : `online-mode=false` dans `run-server/server.properties` |
-| `./gradlew runClient [-Ppseudo=Steve]` | `run/` | client ; MCEF et Chromium (copié de l'instance du pack) chargés automatiquement |
+| `./gradlew runClient [-Ppseudo=Steve]` | `run/` | client ; Erinium MCEF et Chromium (copié de `EriniumRoleplay\build\mcef-libraries`, sinon de l'instance du pack) chargés automatiquement |
 | `./gradlew runClient2 [-Ppseudo2=Dev2]` | `run-client2/` | second joueur (trade, PvP, Sceau) |
 | `./gradlew runGameTestServer` | `run-gametest/` | GameTests du mod puis arrêt ; code de sortie = nombre d'échecs |
 | `./gradlew runGameTestServer -Pessais=crew,domain` | | seulement les essais dont le lot ou le nom contient un de ces mots |
 | `./gradlew runData` | `run-data/` | générateurs de données → `src/generated/resources` |
-| `-PsansOptionnels` | | sans FTB Teams/Chunks, AE2, JEI : preuve que le mod démarre sans ses dépendances optionnelles |
+| `-PsansOptionnels` | | sans JEI ni les autres mods optionnels : preuve que le mod démarre sans ses dépendances optionnelles |
 | `-PwithOc2r` | | ajoute OC2R (périphérique des terminaux) |
 | `-PjvmXmx=4G` | | plafond du tas du jeu |
 | `./gradlew installEarlyWindow` | | copie le jar de l'écran de chargement dans `run/mods` (essais du §13) |

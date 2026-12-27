@@ -1,7 +1,7 @@
 package fr.eriniumgroup.skyzer.client.web.mcef;
 
-import com.cinemamod.mcef.MCEF;
-import com.cinemamod.mcef.MCEFClient;
+import fr.eriniumgroup.mcef.client.MCEF;
+import fr.eriniumgroup.mcef.client.MCEFClient;
 import fr.eriniumgroup.skyzer.client.web.WebFailure;
 import fr.eriniumgroup.skyzer.client.web.WebMessage;
 import fr.eriniumgroup.skyzer.client.web.WebPages;

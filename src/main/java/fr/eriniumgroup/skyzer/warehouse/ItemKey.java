@@ -34,6 +34,16 @@ public final class ItemKey {
         return ItemStack.isSameItemSameTags(template, stack) && template.areCapsCompatible(stack);
     }
 
+    public net.minecraft.world.item.Item item() {
+        return template.getItem();
+    }
+
+    /** Données de l'objet : ne pas les modifier sans les copier. */
+    @javax.annotation.Nullable
+    public CompoundTag tag() {
+        return template.getTag();
+    }
+
     public int maxStack() {
         return template.getMaxStackSize();
     }

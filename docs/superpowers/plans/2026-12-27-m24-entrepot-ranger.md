@@ -39,29 +39,29 @@ déplacement ; le service en fait une tournée ordinaire, la moins prioritaire d
 ## Tâches
 
 ### 1. Étagères
-- [ ] JUnit : Casier (27 objets, 54 au palier suivant, refuse ce qui s'empile), compacteur (81 pépites = 9 lingots = 1 bloc,
+- [x] JUnit : Casier (27 objets, 54 au palier suivant, refuse ce qui s'empile), compacteur (81 pépites = 9 lingots = 1 bloc,
   prise d'un lingot dans un bloc, reste exact), au hasard : somme en pépites constante.
-- [ ] `Shelf`, `LockerStorage`, `CompactStorage` ; le service et le Panneau passent de `RackStorage` à `Shelf`.
-- [ ] Blocs, façades, kits communs, recettes. GameTest : lingots déposés, blocs demandés, compte exact.
+- [x] `Shelf`, `LockerStorage`, `CompactStorage` ; le service et le Panneau passent de `RackStorage` à `Shelf`.
+- [x] Blocs, façades, kits communs, recettes. GameTest : lingots déposés, blocs demandés, compte exact.
 
 ### 2. Case réservée
-- [ ] Maj + clic droit, main vide, sur une case : cadenas. JUnit : une case verrouillée vide n'accepte que son objet.
+- [x] Maj + clic droit, main vide, sur une case : cadenas. JUnit : une case verrouillée vide n'accepte que son objet.
 
 ### 3. Tri par familles
-- [ ] JUnit : familles, couloirs d'un plan en T, 200 cases mélangées finissent par famille et le tri s'arrête (critère 93).
-- [ ] Le service lance le tri quand rien d'autre n'attend, et seulement si le tick moyen est sous 40 ms.
-- [ ] Panneau : couleur de famille sur le plan, choix à la main, bouton « Trier ».
+- [x] JUnit : familles, couloirs d'un plan en T, 200 cases mélangées finissent par famille et le tri s'arrête (critère 93).
+- [x] Le service lance le tri quand rien d'autre n'attend, et seulement si le tick moyen est sous 40 ms.
+- [x] Panneau : couleur de famille sur le plan, choix à la main, bouton « Trier ».
 
 ### 4. Importeur et Exporteur
-- [ ] GameTests : coffre vidé puis rangé ; coffre rempli jusqu'au seuil ; signal de redstone ; voisin d'un autre Domaine refusé.
-- [ ] Blocs, écran (filtre, seuil, marche), Étal, Terminaux et trop-plein.
+- [x] GameTests : coffre vidé puis rangé ; coffre rempli jusqu'au seuil ; signal de redstone ; voisin d'un autre Domaine refusé.
+- [x] Blocs, écran (filtre, seuil, marche), Étal, Terminaux et trop-plein.
 
 ### 5. Vigie
-- [ ] La Vigie existe sans AE2 et lit l'Entrepôt. GameTests repris (critères 90 et 94), recette, wiki.
+- [x] La Vigie existe sans AE2 et lit l'Entrepôt. GameTests repris (critères 90 et 94), recette, wiki.
 
 ### 6. Façades et mode construction
-- [ ] Façade : clic droit d'un bloc plein sur un câble ; rendu du bloc copié, rendu à la casse.
-- [ ] Mode construction : touche, colonnes desservies, blocs sans données en rouge, sans rail en orange.
+- [x] Façade : clic droit d'un bloc plein sur un câble ; rendu du bloc copié, rendu à la casse.
+- [x] Mode construction : touche, colonnes desservies, blocs sans données en rouge, sans rail en orange.
 
 ### 7. Fin de lot
 - [ ] Arrêt brutal, copie du pack, budget de tick, wiki, **vidéo finale de l'étape 3**, ménage.

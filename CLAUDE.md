@@ -23,8 +23,8 @@ contenu de monde (ruines, Gardiens, système Skyzer via Ad Astra), spawn protég
 - `mod_id` `skyzer_beyond`, package `fr.eriniumgroup.skyzer`. Deux jars : le mod + le jar de service
   `skyzer_beyond-earlywindow` (écran de chargement, §13).
 - Dépendances (détail et coordonnées Maven au §2.1) : Erinium Rank Renewed 1.0.1 (obligatoire),
-  MCEF 2.1.6 (client, obligatoire), Ad Astra 1.15.21, Botania, Create 6.0.8, Curios 5.14.1 (obligatoires),
-  FTB Teams, AE2, OC2R (optionnelles, chargées derrière `ModList.get().isLoaded`).
+  Erinium MCEF 1.1.0 (`erinium_mcef`, client, obligatoire ; notre fork, source `M:\srv\projet\erinium-mcef`), Ad Astra 1.15.21, Botania, Create 6.0.8, Curios 5.14.1 (obligatoires),
+  OC2R (optionnelle, chargée derrière `ModList.get().isLoaded`).
 - **Ad Astra est épinglé en 1.15.21** : les mixins des emplacements de combinaison spatiale ciblent ses
   classes internes.
 

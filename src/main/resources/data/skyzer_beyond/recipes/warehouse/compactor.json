@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IPI",
+    "BRB",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "B": {
+      "tag": "forge:storage_blocks/iron"
+    },
+    "R": {
+      "item": "skyzer_beyond:warehouse_rack"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_compactor"
+  }
+}

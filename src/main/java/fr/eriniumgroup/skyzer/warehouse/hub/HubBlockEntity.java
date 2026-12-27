@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.warehouse.hub;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.sort.Family;
+import fr.eriniumgroup.skyzer.warehouse.net.Bins;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -11,7 +13,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -47,6 +49,7 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
     /** Case de retrait → à qui elle est promise, et jusqu'à quel tick. */
     private final UUID[] promised = new UUID[SLOTS];
     private final long[] promisedUntil = new long[SLOTS];
+    private final Map<Family, Long> asked = new EnumMap<>(Family.class);
     /** Destinataire de la livraison en cours, posé par le service juste avant {@link #move}. */
     @Nullable private UUID recipient;
     private long recipientUntil;
@@ -73,29 +76,19 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
         return promised[slot] != null && now < promisedUntil[slot] && !promised[slot].equals(player);
     }
 
+    @Override
     public boolean settled(long now) {
         return now - touchedAt >= 40;
     }
 
-    /** Ce que le dépôt contient, par type. */
+    @Override
     public Map<ItemKey, Long> deposited() {
-        Map<ItemKey, Long> m = new LinkedHashMap<>();
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack s = input.getStackInSlot(i);
-            if (!s.isEmpty()) {
-                m.merge(ItemKey.of(s), (long) s.getCount(), Long::sum);
-            }
-        }
-        return m;
+        return Bins.content(input);
     }
 
     @Override
     public long takeable(ItemKey key) {
-        long n = 0;
-        for (int i = 0; i < SLOTS; i++) {
-            n += key.matches(input.getStackInSlot(i)) ? input.getStackInSlot(i).getCount() : 0;
-        }
-        return n;
+        return Bins.count(input, key);
     }
 
     @Override
@@ -105,77 +98,44 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
 
     /** Place au retrait une fois arrivé ce qui est déjà promis. */
     public long room(ItemKey key, long wanted, Map<ItemKey, Long> coming) {
-        int free = 0;
-        long partial = 0;
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack s = output.getStackInSlot(i);
-            free += s.isEmpty() ? 1 : 0;
-            partial += key.matches(s) ? Math.max(0, key.maxStack() - s.getCount()) : 0;
-        }
-        for (Map.Entry<ItemKey, Long> e : coming.entrySet()) {
-            long n = e.getValue();
-            if (e.getKey().equals(key)) {
-                long into = Math.min(n, partial);
-                partial -= into;
-                n -= into;
-            }
-            long slots = (n + e.getKey().maxStack() - 1) / e.getKey().maxStack();
-            free -= (int) slots;
-            partial += e.getKey().equals(key) ? slots * key.maxStack() - n : 0;
-        }
-        return Math.min(wanted, Math.max(0, partial + (long) Math.max(0, free) * key.maxStack()));
+        return Bins.room(output, key, wanted, coming);
     }
 
     @Override
     public long move(ItemKey key, long delta) {
-        return delta > 0 ? put(output, key, delta) : -delta - take(input, key, -delta);
+        return delta > 0 ? put(key, delta) : -delta - Bins.take(input, key, -delta);
     }
 
     @Override
     public long undo(ItemKey key, long delta) {
-        return delta > 0 ? delta - take(output, key, delta) : put(input, key, -delta);
+        return delta > 0 ? delta - Bins.take(output, key, delta) : Bins.put(input, key, -delta);
     }
 
-    private long put(Bin bin, ItemKey key, long n) {
+    /** Un objet passé du retrait au dépôt depuis la livraison est encore là : il paie d'abord. */
+    @Override
+    public void owe(ItemKey key, long n) {
+        long left = n - Bins.take(output, key, n);
+        super.owe(key, left - Bins.take(input, key, left));
+    }
+
+    /** Au retrait, les piles d'un destinataire ne se mêlent pas à celles d'un autre tant qu'il y a de la place. */
+    private long put(ItemKey key, long n) {
         long left = n;
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < SLOTS && left > 0; i++) {
-                ItemStack s = bin.getStackInSlot(i);
-                boolean same = !s.isEmpty() && key.matches(s) && (bin != output || java.util.Objects.equals(promised[i], recipient));
+                ItemStack s = output.getStackInSlot(i);
+                boolean same = !s.isEmpty() && key.matches(s) && java.util.Objects.equals(promised[i], recipient);
                 if (pass == 0 ? same && s.getCount() < key.maxStack() : s.isEmpty()) {
                     int add = (int) Math.min(left, key.maxStack() - s.getCount());
-                    bin.setStackInSlot(i, key.stack(s.getCount() + add));
-                    if (bin == output) {
-                        promised[i] = recipient;
-                        promisedUntil[i] = recipientUntil;
-                    }
+                    output.setStackInSlot(i, key.stack(s.getCount() + add));
+                    promised[i] = recipient;
+                    promisedUntil[i] = recipientUntil;
                     left -= add;
                 }
             }
         }
         // rien de libre pour ce destinataire : compléter les piles d'un autre plutôt que de refuser
-        for (int i = 0; i < SLOTS && left > 0; i++) {
-            ItemStack s = bin.getStackInSlot(i);
-            if (key.matches(s) && s.getCount() < key.maxStack()) {
-                int add = (int) Math.min(left, key.maxStack() - s.getCount());
-                bin.setStackInSlot(i, key.stack(s.getCount() + add));
-                left -= add;
-            }
-        }
-        return left;
-    }
-
-    private long take(Bin bin, ItemKey key, long n) {
-        long left = n;
-        for (int i = SLOTS - 1; i >= 0 && left > 0; i--) {
-            ItemStack s = bin.getStackInSlot(i);
-            if (key.matches(s)) {
-                int out = (int) Math.min(left, s.getCount());
-                bin.setStackInSlot(i, out == s.getCount() ? ItemStack.EMPTY : key.stack(s.getCount() - out));
-                left -= out;
-            }
-        }
-        return n - left;
+        return Bins.put(output, key, left);
     }
 
     void dropAll(Consumer<ItemStack> to) {
@@ -189,10 +149,23 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
         }
     }
 
+    /** Une demande de plus pour cette famille : le tri rapproche du Hub celles qu'on demande le plus. */
+    public void asked(Family f) {
+        asked.merge(f, 1L, Long::sum);
+        setChanged();
+    }
+
+    public long asks(Family f) {
+        return asked.getOrDefault(f, 0L);
+    }
+
     @Override
     protected void saveContent(CompoundTag tag) {
         tag.put("Input", input.serializeNBT());
         tag.put("Output", output.serializeNBT());
+        CompoundTag asks = new CompoundTag();
+        asked.forEach((f, n) -> asks.putLong(f.id(), n));
+        tag.put("Asked", asks);
         for (int i = 0; i < SLOTS; i++) {
             if (promised[i] != null && !output.getStackInSlot(i).isEmpty()) {
                 tag.putUUID("For" + i, promised[i]);
@@ -208,6 +181,9 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
         }
         input.deserializeNBT(tag.getCompound("Input"));
         output.deserializeNBT(tag.getCompound("Output"));
+        for (Family f : Family.values()) {
+            asked.put(f, tag.getCompound("Asked").getLong(f.id()));
+        }
         Arrays.fill(promised, null);
         for (int i = 0; i < SLOTS; i++) {
             if (tag.hasUUID("For" + i)) {

@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.warehouse.rail;
 
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
+import fr.eriniumgroup.skyzer.warehouse.net.DataNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,9 +37,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Porte automatique, haute de deux blocs, posée sur la voie : ses battants coulissent devant un robot et se referment derrière
- * lui. Un joueur l'ouvre d'un clic, s'il a droit à cet Entrepôt.
+ * lui. Comme tout bloc de l'Entrepôt, elle laisse passer les données : un mur percé d'une porte ne coupe pas le câble. Un joueur l'ouvre d'un clic, s'il a droit à cet Entrepôt.
  */
-public final class PorterDoorBlock extends HorizontalDirectionalBlock implements RailPiece {
+public final class PorterDoorBlock extends HorizontalDirectionalBlock implements DataNode, RailPiece {
 
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     /** Ouverture : 0 fermée, 3 grande ouverte. */

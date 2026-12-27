@@ -32,6 +32,3 @@ Killian, le 26/12/2026 : « trop de trucs à lire, trop d'infos d'un coup ». Un
 
 ## Staff
 Sujet `staff` : **chaque jalon livré met à jour commandes, permissions et fichiers**, relevés dans le code, FR et EN ensemble.
-
-La Vigie n'a pas de page depuis le 26/12/2026 : AE2 est sorti du pack et le bloc n'existe qu'avec lui. Son article est dans
-l'historique (`git log -- wiki/media/vigie.webp`), à remettre si AE2 revient.

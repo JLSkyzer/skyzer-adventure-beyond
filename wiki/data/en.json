@@ -2251,6 +2251,340 @@
    "staff": "On by default in config/skyzer_beyond-world.toml: space.enabled and city.enabled (restart after a change). Commands /skz city … (node skyzer_beyond.command.skz.city). Rewards and riddles: config/skyzer_beyond/city/ (see LISEZMOI.md). Settings: [city] section of the server file. Structures ship in the jar; a .schem with the same name in config/skyzer_beyond/schem/city/ replaces it. A placed quarter is never placed again."
   },
   {
+   "id": "entrepot",
+   "topic": "machines",
+   "title": "The Warehouse",
+   "short": "A robot stores and fetches your items",
+   "lead": "Your items sit in racks, in plain sight. A Porter on rails fetches them and brings them to you.",
+   "cover": "media/entrepot.webp",
+   "caption": "The Porter in front of its racks.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Build it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Stack racks along a rail",
+       "d": "Their front faces the rail. The Porter reaches 16 blocks high."
+      },
+      {
+       "t": "Put the Garage at one end",
+       "d": "Its door touches the rail. The Porter is inside."
+      },
+      {
+       "t": "Put the Hub against the rail",
+       "d": "That’s where you drop off and pick up."
+      },
+      {
+       "t": "Link everything with a cable",
+       "d": "Blocks that touch need no cable between them."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ask for an item"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-demande.webp",
+     "alt": "Click an item, choose how many, ask.",
+     "caption": "Click an item, choose how many, ask."
+    },
+    {
+     "k": "text",
+     "t": "Your order is kept for you for 5 minutes in Pick up, then anyone can take it. Whatever you put in Drop off is stored for you."
+    },
+    {
+     "k": "h2",
+     "t": "Take by hand"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-main.webp",
+     "alt": "Left click: one stack. Right click: put in.",
+     "caption": "Left click: one stack. Right click: put in."
+    },
+    {
+     "k": "text",
+     "t": "A rack has 4 slots, one item type per slot. Broken, it keeps everything inside: you can move it full."
+    },
+    {
+     "k": "h2",
+     "t": "Power it"
+    },
+    {
+     "k": "text",
+     "t": "The Garage takes any energy cable (FE). Without power the Porter keeps going, 4 times slower."
+    },
+    {
+     "k": "h2",
+     "t": "If a block does not work"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panne.webp",
+     "alt": "Look at the block: it tells you what is missing.",
+     "caption": "Look at the block: it tells you what is missing."
+    },
+    {
+     "k": "h2",
+     "t": "Set the sound"
+    },
+    {
+     "k": "text",
+     "t": "Options, Music & Sounds: one slider for the robots, one for the alerts."
+    }
+   ],
+   "staff": "Settings: [warehouse] section of the server file (energy, range, keep time). Transit and robots: world/skyzer_beyond/warehouse.dat, back it up with the world."
+  },
+  {
+   "id": "entrepot-agrandir",
+   "topic": "machines",
+   "title": "Growing the Warehouse",
+   "short": "More robots, more floors, more room",
+   "lead": "One more Garage and one more Porter comes to help. They give way to each other on their own.",
+   "cover": "media/entrepot-allee.webp",
+   "caption": "Two floors, one aisle, four Porters.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "More robots"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place another Garage",
+       "d": "Its door touches the rail, a cable links it."
+      },
+      {
+       "t": "That’s it",
+       "d": "Porters share the work and pass each other on their own."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "More room"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-paliers.webp",
+     "alt": "Eleven racks, from wood to Fusion.",
+     "caption": "Eleven racks, from wood to Fusion."
+    },
+    {
+     "k": "text",
+     "t": "A kit upgrades a placed, full rack: right-click it."
+    },
+    {
+     "k": "h2",
+     "t": "Floors"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-etage.webp",
+     "alt": "The sloped rail or the lift.",
+     "caption": "The sloped rail or the lift."
+    },
+    {
+     "k": "text",
+     "t": "The slope climbs one block per block. The lift stops at every height where a rail touches it. The automatic door opens in front of the Porter."
+    },
+    {
+     "k": "h2",
+     "t": "Give a Porter its own zone"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panneau.webp",
+     "alt": "On the Panel: “Its zone”, then drag on the map.",
+     "caption": "On the Panel: “Its zone”, then drag on the map."
+    },
+    {
+     "k": "text",
+     "t": "You also choose what it does: Deliver, Store, Sort."
+    },
+    {
+     "k": "h2",
+     "t": "Go faster"
+    },
+    {
+     "k": "text",
+     "t": "Fast motor and Fast arm: right-click the Garage. Three of each."
+    }
+   ]
+  },
+  {
+   "id": "entrepot-ranger",
+   "topic": "machines",
+   "title": "It tidies up by itself",
+   "short": "Sorting, linked chests, hidden cables",
+   "lead": "When it has nothing to do, the Porter groups your items by family. There is nothing to set.",
+   "cover": "media/entrepot-trie.webp",
+   "caption": "After sorting: every family has its corner.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Empty a chest into the Warehouse"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-importeur.webp",
+     "alt": "The Importer, against the chest.",
+     "caption": "The Importer, against the chest."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Put the Importer against the chest",
+       "d": "Or against a machine."
+      },
+      {
+       "t": "Link it",
+       "d": "A rail in front, a data cable."
+      },
+      {
+       "t": "Nothing chosen = everything",
+       "d": "Choose items to take only those."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Fill a chest"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Put the Exporter against the chest",
+       "d": "With a rail in front and a cable."
+      },
+      {
+       "t": "Choose the items",
+       "d": "Nothing chosen = nothing leaves."
+      },
+      {
+       "t": "“Keep in stock”",
+       "d": "It always leaves that many in the Warehouse."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Swords, books, ingots"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-casier.webp",
+     "alt": "The Locker, for what does not stack.",
+     "caption": "The Locker, for what does not stack."
+    },
+    {
+     "k": "text",
+     "t": "The Compacting Rack keeps nuggets, ingots and blocks together: put in ingots, ask for blocks."
+    },
+    {
+     "k": "h2",
+     "t": "Hide the cables"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-facade.webp",
+     "alt": "Right-click a cable with a full block.",
+     "caption": "Right-click a cable with a full block."
+    },
+    {
+     "k": "text",
+     "t": "Sneak + right-click, empty hand, to remove it. You get the block back."
+    },
+    {
+     "k": "h2",
+     "t": "See what is missing"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-construction.webp",
+     "alt": "J key, with a rack, a rail or a cable in hand.",
+     "caption": "J key, with a rack, a rail or a cable in hand."
+    },
+    {
+     "k": "text",
+     "t": "Red: no data. Orange: no rail. Blue: all good."
+    },
+    {
+     "k": "h2",
+     "t": "Stop sorting"
+    },
+    {
+     "k": "text",
+     "t": "“Sort” button on the Panel, for the whole Warehouse or for each Porter."
+    }
+   ]
+  },
+  {
+   "id": "vigie",
+   "topic": "machines",
+   "title": "The Watchtower",
+   "short": "A redstone signal from your stock",
+   "lead": "It counts an item of the Warehouse and turns redstone on when there is too much, or not enough.",
+   "cover": "media/vigie.webp",
+   "caption": "The lamp lights up above 128.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Set it up"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Link it to the Warehouse",
+       "d": "A data cable is enough, no rail needed."
+      },
+      {
+       "t": "Right-click",
+       "d": "“Add a condition”, then choose the item and the number."
+      },
+      {
+       "t": "Connect your redstone",
+       "d": "Signal 15 when the condition is met."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "A signal that follows the amount"
+    },
+    {
+     "k": "text",
+     "t": "“Analog” output: from 0 to 15 between two numbers you choose."
+    },
+    {
+     "k": "h2",
+     "t": "Several conditions"
+    },
+    {
+     "k": "text",
+     "t": "Up to 8. “All” or “Any”."
+    },
+    {
+     "k": "h2",
+     "t": "It says OFFLINE"
+    },
+    {
+     "k": "text",
+     "t": "It is not linked to any Warehouse, or that one belongs neither to you nor to your crew."
+    }
+   ]
+  },
+  {
    "id": "fusion",
    "topic": "machines",
    "title": "Fusion",

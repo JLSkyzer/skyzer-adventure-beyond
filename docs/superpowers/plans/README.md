@@ -36,6 +36,11 @@ telles dans les plans, regardent vers l'avant).
 | 23 | M20 | `2026-12-26-m20-domaines-vie.md` | E4.4-E4.6, E6, E7.2 | 67, 69, 70, 74 | M19 | 8 |
 | 24 | M21 | `2026-12-26-m21-retrait-ftb.md` | E2.1, E12 | 72, 73 | M20 | 4 |
 | 25 | M22 | `2026-12-27-m22-entrepot-premier-trajet.md` | `CAHIER_ENTREPOT.md` S1 à S7 | 75, 76, 78, 79, 80, 86, 88, 91, 92 | — | 8 |
+| 26 | M23 | `2026-12-27-m23-entrepot-plusieurs-robots.md` | `CAHIER_ENTREPOT.md` S4 à S8 | voir le plan | M22 | 7 |
+| 27 | M24 | `2026-12-27-m24-entrepot-ranger.md` | `CAHIER_ENTREPOT.md` S4.3 à S4.5, S5.2, S7.4, S10, S12.2 | 90, 93, 94 | M23 | 7 |
+| 28 | M25 | `2026-12-27-m25-entrepot-fabriquer.md` | `CAHIER_ENTREPOT.md` S7.3, S8.1 à S8.3, S8.5 | 82, 83, 84, 86 | M24 | 8 |
+| 29 | M26 | `2026-12-27-m26-entrepot-intelligence.md` | `CAHIER_ENTREPOT.md` S8.3 à S8.5 | 85, 86 | M25 | 7 |
+| 30 | M27 | `2026-12-27-m27-entrepot-a-distance.md` | `CAHIER_ENTREPOT.md` S9, S11 | 81, 89, 91, 95 | M26 | 5 |
 
 M18 à M21 : sections notées E, de `CAHIER_EQUIPAGES_DOMAINES.md`.
 

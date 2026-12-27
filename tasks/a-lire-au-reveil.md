@@ -2,6 +2,18 @@
 
 Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-moi juste lequel.
 
+## Vidéos de l'Entrepôt
+- **Étape 1 : prête**, dans `Vidéos\Skyzer Adventure Beyond\Entrepôt - étapes`. 139 Mo : à regarder sur le PC.
+- **Étape 2 : prête**, même dossier, 125 Mo. Les premières prises, jetées, ont montré trois vrais défauts du jeu, tous corrigés.
+- **Étape 3 : prête**, même dossier, 135 Mo : le tri, l'Importeur et l'Exporteur, la Vigie, les façades, le mode construction.
+
+## Perte d'objets trouvée et corrigée cette nuit
+En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
+le reste au sol. Il le garde maintenant en réserve et le range dès qu'il peut.
+
+## Wiki
+Trois pages de plus : « Agrandir l'Entrepôt », « Il range tout seul », « La Vigie ». Images du jeu, peu de texte.
+
 ## Gnetum : oui, on peut le mettre
 Testé dans la copie du pack (version 2.5.2 pour Forge 1.20.1), mêmes scènes avec et sans. Télécharge-le sur CurseForge. Rien ne manque à
 l'écran : minicarte, étiquettes, barre d'objets, Hub.
@@ -36,7 +48,36 @@ survie, multijoueur.
   rapide consomme plus. Elles suivent le Garage quand tu le déménages ; sa zone, non.
 - **Panneau** : le cahier voulait que tu voies une maquette avant. Je l'ai codé directement pour ne pas attendre : une seule page,
   le stock à gauche, le plan en direct au milieu, les Porteurs à droite. Dis-moi ce que tu veux changer.
+- **Tri** (étape 3) : les racks se rangent par famille, un couloir par famille ; un couloir trop long est coupé en deux.
+  Le Porteur ne trie que quand rien d'autre n'attend. Bouton « Trier » du Panneau pour tout arrêter, et « Trier » par Porteur.
+  On choisit la famille d'un couloir ; on ne renomme pas les familles.
+- **Rack compacteur** : il prend l'objet choisi à la main. Maj + clic droit, vide, pour le libérer.
+- **Importeur et Exporteur** : un filtre vide veut dire « tout » pour l'Importeur et « rien » pour l'Exporteur, pour qu'un
+  Exporteur oublié ne vide pas ton Entrepôt. « Garder en stock » n'existe que sur l'Exporteur.
+- **Vigie** : elle lit l'Entrepôt. Tout le code AE2 est supprimé, sa recette est refaite avec nos pièces.
+- **Façade** : clic droit avec un bloc plein sur un câble. Maj + clic droit, main vide, pour l'enlever. Le bloc est rendu.
+- **Mode construction** : touche J, un rack, un rail ou un câble en main. La touche est libre dans le pack.
+- **Pince qui coupe un câble sur une face** : pas faite, elle n'était pas dans le plan de l'étape.
+- **Porte et données** : une porte de Porteur laisse passer les données. Avant, elle coupait l'Entrepôt en deux.
+- **MCEF** : notre mod demande maintenant Erinium MCEF au lieu de l'officiel. Quand tu mettras notre jar dans le vrai pack, il
+  faudra échanger les deux MCEF en même temps. Je te dirai quand c'est prêt.
+- **Bord d'un Domaine** : un Entrepôt ne passe plus une limite de Domaine, dans aucun sens. Avant, un inconnu pouvait brancher
+  son Exporteur à ton câble depuis l'extérieur. Un Entrepôt à cheval sur la limite se coupe donc en deux.
 - **Écran mural** : remis à une étape suivante (il n'est pas dans la liste de l'étape 2).
+
+## Défauts trouvés en relisant l'étape 3, corrigés avant tout essai
+- Objets en double après un arrêt brutal du serveur, autour d'un Importeur, d'un Exporteur, **et du Hub depuis l'étape 1** : tu
+  retirais un objet juste livré, le serveur tombait, et les racks le reprenaient aussi. Un robot vient maintenant effacer le double.
+- « Où est-ce ? » et le mode construction ne dessinaient rien dans le pack.
+- Le vol à la limite d'un Domaine, ci-dessus.
+- Un port posé au bord d'un chunk chargeait le chunk voisin.
+- Un Casier cassé, plein d'objets à données, pouvait déconnecter les joueurs. En créatif seulement, un Casier très lourd
+  (plus de 32 Ko) déplacé dans l'inventaire perd son contenu : à déplacer en survie.
+- Et sept petits : livraison impossible retentée sans fin, seuil franchi avec un compacteur, calculs inutiles, clic à côté.
+
+## Erinium MCEF
+Le vrai pack garde l'ancien réglage de MCEF, avec l'adresse du site officiel. Notre MCEF l'aurait suivie et n'aurait pas trouvé ses fichiers.
+Corrigé dans `erinium-mcef` : **prends la version 1.1.1**, pas la 1.1.0.
 
 ## Questions pour toi
 (aucune pour l'instant)

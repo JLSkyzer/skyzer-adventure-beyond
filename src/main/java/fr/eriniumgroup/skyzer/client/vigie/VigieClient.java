@@ -2,7 +2,6 @@ package fr.eriniumgroup.skyzer.client.vigie;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.vigie.VigieContent;
-import fr.eriniumgroup.skyzer.vigie.VigieSetup;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -16,8 +15,6 @@ public final class VigieClient {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
-        if (VigieSetup.available()) {
-            e.registerBlockEntityRenderer(VigieContent.STOCK_WATCHER_BE.get(), VigieRenderer::new);
-        }
+        e.registerBlockEntityRenderer(VigieContent.STOCK_WATCHER_BE.get(), VigieRenderer::new);
     }
 }

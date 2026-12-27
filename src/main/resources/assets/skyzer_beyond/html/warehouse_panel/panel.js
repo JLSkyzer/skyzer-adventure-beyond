@@ -69,9 +69,9 @@
     input.addEventListener('blur', function () { typing = false; if (input.value !== r.name) { Kit.send('rename', { id: r.id, name: input.value }); } });
     input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13) { input.blur(); } });
     function job(k) {
-      return button('panel.' + k, r[k] ? 'on' : '', function () { Kit.send('jobs', { id: r.id, fetch: k === 'fetch' ? !r.fetch : r.fetch, store: k === 'store' ? !r.store : r.store }); });
+      return button('panel.' + k, r[k] ? 'on' : '', function () { Kit.send('jobs', { id: r.id, fetch: k === 'fetch' ? !r.fetch : r.fetch, store: k === 'store' ? !r.store : r.store, sort: k === 'sort' ? !r.sort : r.sort }); });
     }
-    return Kit.el('div', { 'class': 'set' }, input, row(job('fetch'), job('store')),
+    return Kit.el('div', { 'class': 'set' }, input, row(job('fetch'), job('store'), job('sort')),
       row(button('panel.everywhere', r.zone || Plan.painting ? '' : 'on', function () { Plan.painting = false; Kit.send('zone', { id: r.id, clear: true }); hint(); robots(); }),
         button('panel.zone', Plan.painting || r.zone ? 'on' : '', function () { Plan.painting = !Plan.painting; $('root').setAttribute('data-view', 'plan'); views(); hint(); robots(); })),
       level('panel.speed', r.speed), level('panel.arm', r.arm));
@@ -80,14 +80,14 @@
   function robots() {
     var list = state().robots || [];
     // la place change tout le temps : la liste ne se redessine que si ce qu'elle montre a changé
-    var key = JSON.stringify([Plan.robot, Plan.painting, list.map(function (r) { return [r.id, r.name, r.doing, r.problem, r.slow, r.fetch, r.store, r.zone, r.speed, r.arm]; })]);
+    var key = JSON.stringify([Plan.robot, Plan.painting, list.map(function (r) { return [r.id, r.name, r.doing, r.problem, r.slow, r.fetch, r.store, r.sort, r.zone, r.speed, r.arm]; })]);
     if (typing || key === last) { return; }
     last = key;
     var box = $('robots'), top = box.scrollTop; empty(box);
     list.forEach(function (r, i) {
       var stuck = r.problem !== 'none', on = r.id === Plan.robot;
       var head = Kit.el('div', { 'class': 'top' }, Kit.el('span', { 'class': 'tag' }), Kit.el('span', { 'class': 'who', text: name(r, i) }));
-      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing' }[r.doing] || r.doing))) }));
+      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing', sort: 'sorting', export: 'delivering' }[r.doing] || r.doing))) }));
       head.addEventListener('click', function () { pick(r.id); });
       var card = Kit.el('div', { 'class': 'robot' + (on ? ' on' : '') + (stuck ? ' stuck' : '') }, head, on ? settings(r, i) : null);
       card.style.setProperty('--mine', Plan.colorOf(r.id));
@@ -118,16 +118,29 @@
       b.addEventListener('click', function () { Plan.floor(i); floors(); }); box.appendChild(b);
     });
   }
-  function hint() { $('plan').className = Plan.painting ? 'paint' : ''; $('hint').textContent = Plan.painting ? Kit.t(T + 'panel.paint') : ''; }
+  var FAMILIES = ['ores', 'building', 'nature', 'food', 'tools', 'machines', 'magic', 'other'];
+  function families() {
+    var box = $('families'), mine = (state().racks || []).filter(function (r) { return r[6] === Plan.aisle; })[0]; empty(box);
+    if (!mine || Plan.painting) { return; }
+    FAMILIES.concat('').forEach(function (f, i) {
+      var on = f ? mine[8] && mine[7] === i : !mine[8];
+      var b = Kit.el('button', { 'class': 'kit-btn' + (on ? ' on' : '') }, f ? Kit.el('i', {}) : null, Kit.el('span', { text: Kit.t(T + 'family.' + (f || 'auto')) }));
+      b.style.setProperty('--mine', Plan.families[f ? i : mine[7]] || '#8fa3c4');
+      b.addEventListener('click', function () { Kit.send('family', { aisle: Plan.aisle, family: f }); }); box.appendChild(b);
+    });
+  }
+  function tidying() { return (state().robots || []).some(function (r) { return r.sort; }); }
+  function hint() { $('plan').className = Plan.painting ? 'paint' : ''; $('hint').textContent = Plan.painting ? Kit.t(T + 'panel.paint') : ''; families(); }
   function views() {
     var v = $('root').getAttribute('data-view');
     document.querySelectorAll('#views button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-to') === v); });
     Plan.size();
   }
 
-  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); }
+  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); families(); $('tidy').classList.toggle('on', tidying()); }
   document.addEventListener('DOMContentLoaded', function () {
-    Plan.onPick = pick;
+    Plan.onPick = pick; Plan.onAisle = families;
+    $('tidy').addEventListener('click', function () { Kit.send('sort', { on: !tidying() }); });
     Plan.onPaint = function (r, on) { Kit.send('zone', { id: Plan.robot, floor: Plan.floor(), x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, on: on }); };
     Plan.start($('map'));
     $('search').addEventListener('input', grid);
@@ -142,7 +155,8 @@
       if (p.energy !== undefined) { energy(); }
       if (p.problems) { problems(); }
       if (p.map) { floors(); }
-      if (p.robots) { robots(); }
+      if (p.racks) { families(); }
+      if (p.robots) { robots(); $('tidy').classList.toggle('on', tidying()); }
       Plan.changed();
     });
   });

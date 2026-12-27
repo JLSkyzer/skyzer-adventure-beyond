@@ -13,6 +13,10 @@
     "skyzer_beyond:warehouse_rack_seve",
     "skyzer_beyond:warehouse_rack_engrenage",
     "skyzer_beyond:warehouse_rack_etoiles",
-    "skyzer_beyond:warehouse_rack_fusion"
+    "skyzer_beyond:warehouse_rack_fusion",
+    "skyzer_beyond:warehouse_locker",
+    "skyzer_beyond:warehouse_compactor",
+    "skyzer_beyond:warehouse_importer",
+    "skyzer_beyond:warehouse_exporter"
   ]
 }

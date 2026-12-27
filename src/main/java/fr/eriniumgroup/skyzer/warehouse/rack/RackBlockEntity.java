@@ -2,24 +2,14 @@ package fr.eriniumgroup.skyzer.warehouse.rack;
 
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
-import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
-import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.function.Consumer;
-
-/** Contenu d'un rack. Aucune capability d'objets : seuls un robot ou une main le remplissent et le vident. */
-public final class RackBlockEntity extends WarehouseBlockEntity {
-
-    /** Client seulement : prévenu quand un rack arrive, change ou disparaît. */
-    private static Consumer<RackBlockEntity> view = be -> {};
+/** Rack : quatre cases, un objet par case. */
+public final class RackBlockEntity extends ShelfBlockEntity {
 
     private final RackStorage<ItemKey> storage;
 
@@ -28,128 +18,87 @@ public final class RackBlockEntity extends WarehouseBlockEntity {
         storage = new RackStorage<>(tier(state).stacks(), ItemKey::maxStack);
     }
 
-    public static void setView(Consumer<RackBlockEntity> v) {
-        view = v;
-    }
-
-    private void show() {
-        if (level != null && level.isClientSide) {
-            view.accept(this);
-        }
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        show();
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        show();
-    }
-
-    private static RackTier tier(BlockState state) {
-        return state.getBlock() instanceof RackBlock b ? b.tier() : RackTier.BASE;
-    }
-
-    /** Lecture seule hors de ce paquet : toute modification passe par {@link #change}. */
+    /** Lecture seule hors de ce paquet. */
     public RackStorage<ItemKey> storage() {
         return storage;
     }
 
-    void refreshTier() {
-        storage.setStacksPerSlot(tier(getBlockState()).stacks());
-        setChanged();
-        sync();
-    }
-
-    @SuppressWarnings("deprecation")
     @Override
-    public void setBlockState(BlockState state) {
-        super.setBlockState(state);
-        storage.setStacksPerSlot(tier(state).stacks());
-        show();
+    public Shelf<ItemKey> shelf() {
+        return storage;
     }
 
-    private long changed(ItemKey key, long delta) {
-        if (delta != 0) {
-            setChanged();
-            sync();
-            if (level instanceof ServerLevel sl) {
-                WarehouseService.get(sl.getServer()).stockChanged(this, key, delta);
-            }
+    @Override
+    protected void resize(RackTier tier) {
+        storage.setStacksPerSlot(tier.stacks());
+    }
+
+    @Override
+    public int cases() {
+        return RackStorage.SLOTS;
+    }
+
+    @Override
+    public int usedCases() {
+        int n = 0;
+        for (int i = 0; i < RackStorage.SLOTS; i++) {
+            n += storage.key(i) != null ? 1 : 0;
         }
-        return delta;
-    }
-
-    /** Main du joueur : une seule case. */
-    public long handInsert(int slot, ItemKey key, long n) {
-        return changed(key, storage.insert(slot, key, n));
-    }
-
-    public long handExtract(int slot, long n) {
-        ItemKey key = storage.key(slot);
-        return key == null ? 0 : -changed(key, -storage.extract(slot, n));
+        return n;
     }
 
     @Override
-    public long takeable(ItemKey key) {
-        return storage.count(key);
+    public ItemKey shownKey(int slot) {
+        return storage.key(slot);
     }
 
     @Override
-    public long room(ItemKey key, long wanted) {
-        return storage.copy().insert(key, wanted);
+    public long shownCount(int slot) {
+        return storage.count(slot);
     }
 
     @Override
-    public long move(ItemKey key, long delta) {
-        long done = delta > 0 ? changed(key, storage.insert(key, delta)) : changed(key, -storage.extract(key, -delta));
-        return Math.abs(delta) - Math.abs(done);
+    public boolean shownLocked(int slot) {
+        return storage.locked(slot);
     }
 
     @Override
-    public long undo(ItemKey key, long delta) {
-        if (delta > 0) {
-            return delta + changed(key, -storage.extract(key, delta));
+    public long tryHand(Shelf<ItemKey> into, int slot, ItemKey key, long n) {
+        return ((RackStorage<ItemKey>) into).insert(slot, key, n);
+    }
+
+    @Override
+    protected long takeHand(int slot, ItemKey key, long n) {
+        return storage.extract(slot, n);
+    }
+
+    @Override
+    public String toggle(int slot) {
+        if (!storage.toggleLock(slot)) {
+            return null;
         }
-        long left = storage.forceInsert(key, -delta);
-        changed(key, -delta - left);
-        return left;
-    }
-
-    /** L'objet qui emporte le contenu : sans données s'il est vide, pour s'empiler. */
-    public ItemStack asItem(Block block) {
-        ItemStack stack = new ItemStack(block);
-        if (!storage.isEmpty()) {
-            CompoundTag t = new CompoundTag();
-            saveContent(t);
-            stack.getOrCreateTag().put("BlockEntityTag", t);
-        }
-        return stack;
+        redraw();
+        return storage.locked(slot) ? "warehouse.rack.locked" : "warehouse.rack.unlocked";
     }
 
     @Override
-    protected void saveContent(CompoundTag tag) {
-        tag.put("Slots", save(storage));
-    }
-
-    private static ListTag save(RackStorage<ItemKey> s) {
+    protected void saveShelf(CompoundTag tag) {
         ListTag l = new ListTag();
         for (int i = 0; i < RackStorage.SLOTS; i++) {
-            if (s.key(i) != null) {
-                CompoundTag t = s.key(i).save(s.count(i));
+            if (storage.key(i) != null) {
+                CompoundTag t = storage.key(i).save(storage.count(i));
                 t.putByte("Slot", (byte) i);
+                if (storage.locked(i)) {
+                    t.putBoolean("Locked", true);
+                }
                 l.add(t);
             }
         }
-        return l;
+        tag.put("Slots", l);
     }
 
     @Override
-    protected void loadContent(CompoundTag tag) {
+    protected void loadShelf(CompoundTag tag) {
         if (!tag.contains("Slots")) {
             return;
         }
@@ -160,9 +109,8 @@ public final class RackBlockEntity extends WarehouseBlockEntity {
             CompoundTag c = (CompoundTag) t;
             ItemKey k = ItemKey.load(c);
             if (k != null) {
-                storage.set(Math.floorMod(c.getByte("Slot"), RackStorage.SLOTS), k, c.getLong("Count"));
+                storage.set(Math.floorMod(c.getByte("Slot"), RackStorage.SLOTS), k, c.getLong("Count"), c.getBoolean("Locked"));
             }
         }
-        show();
     }
 }

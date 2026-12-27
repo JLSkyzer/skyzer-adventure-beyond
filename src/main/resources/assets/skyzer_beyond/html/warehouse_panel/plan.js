@@ -3,7 +3,8 @@ var Plan = (function () {
   'use strict';
   var RACK = '#33406a', FULL = '#fbbf24', RAIL = '#8fa3c4', BED = '#18233c', GRID = 'rgba(70, 100, 160, .13)', FOUND = '#ff7a45';
   var canvas, g, W = 0, H = 0, view = { x: 0, z: 0, s: 16 }, touched = false, fitted = '', floor = 0, drag = null, seen = {}, asked = false;
-  var P = { colors: ['#38bdf8', '#34d399', '#e879f9', '#facc15', '#fb7185', '#a3e635', '#818cf8', '#2dd4bf'], state: null, robot: null, painting: false, onPaint: null, onPick: null };
+  var P = { colors: ['#38bdf8', '#34d399', '#e879f9', '#facc15', '#fb7185', '#a3e635', '#818cf8', '#2dd4bf'], families: ['#d08a5b', '#9aa6b8', '#5fcf73', '#f0807a', '#6aa8f7', '#3fd0bd', '#c58bfa', '#66738c'],
+    state: null, robot: null, aisle: null, painting: false, onPaint: null, onPick: null, onAisle: null };
 
   function s() { return P.state || {}; }
   function map() { return s().map || { floors: [], rails: [], blocks: [] }; }
@@ -65,11 +66,12 @@ var Plan = (function () {
 
   function racks(now) {
     (s().racks || []).filter(here(2)).forEach(function (r) {
-      box(r[0], r[1], .05, RACK);
+      box(r[0], r[1], .05, P.families[r[7]] || RACK);
       var h = r[5] ? r[4] / r[5] : 0, i = .18, w = 1 - 2 * i;
       g.fillStyle = '#131b31'; g.fillRect(px(r[0] + i), pz(r[1] + i), w * view.s, w * view.s);
       g.fillStyle = FULL; g.fillRect(px(r[0] + i), pz(r[1] + i + w * (1 - h)), w * view.s, w * h * view.s);
     });
+    if (P.aisle !== null) { (s().racks || []).filter(here(2)).forEach(function (r) { if (r[6] === P.aisle) { edge(r[0], r[1], .02, '#fff', Math.max(1, view.s * .08)); } }); }
     (s().found || []).filter(here(2)).forEach(function (r) { edge(r[0], r[1], -.04, FOUND, Math.max(2, view.s * (.1 + .05 * Math.sin(now / 200)))); });
   }
 
@@ -89,12 +91,17 @@ var Plan = (function () {
     });
   }
 
-  function hub(t) {
-    box(t[0], t[1], .04, t[3] ? '#4b2c1c' : '#123c44'); edge(t[0], t[1], .04, t[3] ? '#fb923c' : '#3ee6c4', Math.max(1, view.s * .07));
+  // 0 Hub, 1 Garage, 2 Importeur, 3 Exporteur : fond, trait, signe
+  var DOUBLE = [[-.26, 0], [-.08, -.2], [-.08, -.07], [.08, -.07], [.08, -.2], [.26, 0], [.08, .2], [.08, .07], [-.08, .07], [-.08, .2]];
+  var BOLT = [[.08, -.32], [-.2, .06], [-.02, .06], [-.08, .32], [.2, -.08], [.02, -.08]];
+  function arrow(d) { return [[0, .3], [-.24, .02], [-.09, .02], [-.09, -.28], [.09, -.28], [.09, .02], [.24, .02]].map(function (p) { return [p[0], p[1] * d]; }); }
+  var KIND = [['#123c44', '#3ee6c4', DOUBLE], ['#4b2c1c', '#fb923c', BOLT], ['#16345a', '#60a5fa', arrow(1)], ['#43204f', '#e879f9', arrow(-1)]];
+  function block(t) {
+    var k = KIND[t[3]];
+    box(t[0], t[1], .04, k[0]); edge(t[0], t[1], .04, k[1], Math.max(1, view.s * .07));
     if (view.s < 11) { return; }
-    var x = px(t[0] + .5), z = pz(t[1] + .5), u = view.s; g.fillStyle = t[3] ? '#fbbf24' : '#3ee6c4'; g.beginPath();
-    if (t[3]) { [[.08, -.32], [-.2, .06], [-.02, .06], [-.08, .32], [.2, -.08], [.02, -.08]].forEach(function (p) { g.lineTo(x + p[0] * u, z + p[1] * u); }); }
-    else { [[-.26, 0], [-.08, -.2], [-.08, -.07], [.08, -.07], [.08, -.2], [.26, 0], [.08, .2], [.08, .07], [-.08, .07], [-.08, .2]].forEach(function (p) { g.lineTo(x + p[0] * u, z + p[1] * u); }); }
+    var x = px(t[0] + .5), z = pz(t[1] + .5), u = view.s; g.fillStyle = k[1]; g.beginPath();
+    k[2].forEach(function (p) { g.lineTo(x + p[0] * u, z + p[1] * u); });
     g.fill();
   }
 
@@ -135,7 +142,7 @@ var Plan = (function () {
       for (var z = Math.ceil(view.z - H / 2 / view.s); pz(z) < H; z++) { g.moveTo(0, pz(z)); g.lineTo(W, pz(z)); }
       g.stroke();
     }
-    rails(); racks(now); zones(); map().blocks.filter(here(2)).forEach(hub);
+    rails(); racks(now); zones(); map().blocks.filter(here(2)).forEach(block);
     var moving = robots(now);
     if (drag && drag.zone) {
       var c = P.colorOf(P.robot), a = rect(drag);
@@ -190,6 +197,10 @@ var Plan = (function () {
       else if (d && !d.moved) {
         var hit = (s().robots || []).filter(function (r) { return r.floor === floor && Math.abs(r.x - d.at.x) < .7 && Math.abs(r.z - d.at.z) < .7; })[0];
         if (hit) { P.onPick(hit.id); }
+        else {
+          var x = Math.floor(d.at.x), z = Math.floor(d.at.z), rack = (s().racks || []).filter(function (r) { return r[0] === x && r[1] === z && r[2] === floor; })[0];
+          P.aisle = rack && rack[6] >= 0 && rack[6] !== P.aisle ? rack[6] : null; P.onAisle();
+        }
       }
       P.draw();
     });

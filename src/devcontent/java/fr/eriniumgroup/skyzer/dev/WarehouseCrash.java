@@ -6,7 +6,12 @@ import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.journal.Op;
+import fr.eriniumgroup.skyzer.warehouse.journal.OpId;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlock;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
@@ -17,13 +22,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -31,7 +40,12 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -44,15 +58,27 @@ import java.util.Random;
 public final class WarehouseCrash {
 
     private static final Logger LOG = LogManager.getLogger("skyzer-arret");
-    private static final boolean ON = "arret".equals(System.getProperty("skyzer.film"));
+    private static final String FILM = System.getProperty("skyzer.film", "");
+    /** {@code arret-plein} : coupe aussitôt, avec un Importeur plein à qui la reprise doit encore rendre une pile. */
+    private static final boolean FULL = "arret-plein".equals(FILM), ON = FULL || "arret".equals(FILM);
     private static final BlockPos BASE = new BlockPos(8, 0, 4);
     private static final int LENGTH = 30, HUB_X = 14, Y = 100;
+    /** Exporteur et Importeur, chacun dans un chunk, avec un coffre dans le dos. */
+    private static final int OUT_X = 5, IN_X = 26;
     private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT));
     private static final long IRONS = 6000, GOLDS = 1500;
 
     private static final Random RANDOM = new Random();
     private static int ticks, end;
     private static int chunkSaves, dataSaves;
+    /**
+     * L'essai porte des piles d'un coffre à l'autre, sur deux chunks que Minecraft n'écrit pas au même instant : comme pour
+     * un joueur, une coupure entre les deux écritures double ou perd ces piles. Cet écart-là se calcule, et s'ajoute à
+     * l'attendu du lancement suivant : tout autre écart vient de l'Entrepôt. Fer puis or : porté, connu du chunk de départ,
+     * connu du chunk d'arrivée.
+     */
+    private static final long[] CARRIED = new long[2], FROM_SAVED = new long[2], TO_SAVED = new long[2];
+    private static final Path EXPECTED = Path.of("arret-attendu.txt");
 
     private WarehouseCrash() {}
 
@@ -62,6 +88,33 @@ public final class WarehouseCrash {
 
     private static BlockState facing(Block b, Direction d) {
         return b.defaultBlockState().setValue(WarehouseBlock.FACING, d);
+    }
+
+    @SubscribeEvent
+    public static void onChunkSave(ChunkDataEvent.Save e) {
+        if (ON && e.getLevel() instanceof ServerLevel l && l.dimension() == Level.OVERWORLD) {
+            for (int x : new int[] {OUT_X, IN_X}) {
+                if (e.getChunk().getPos().equals(new ChunkPos(at(x, 0, 2)))) {
+                    System.arraycopy(CARRIED, 0, x == OUT_X ? FROM_SAVED : TO_SAVED, 0, 2);
+                }
+            }
+        }
+    }
+
+    private static long[] expected() {
+        try {
+            return Files.exists(EXPECTED) ? Arrays.stream(Files.readString(EXPECTED).trim().split(" ")).mapToLong(Long::parseLong).toArray() : new long[] {IRONS, GOLDS};
+        } catch (IOException x) {
+            throw new UncheckedIOException(x);
+        }
+    }
+
+    private static void expect(long iron, long gold) {
+        try {
+            Files.writeString(EXPECTED, iron + " " + gold);
+        } catch (IOException x) {
+            throw new UncheckedIOException(x);
+        }
     }
 
     @SubscribeEvent
@@ -78,12 +131,15 @@ public final class WarehouseCrash {
             }
         } else if (ticks == 60 && !(l.getBlockEntity(at(0, 0, 0)) instanceof GarageBlockEntity)) {
             build(l);
+            expect(IRONS, GOLDS);
             server.saveEverything(true, true, true);
             LOG.info("[arret] Entrepôt posé et sauvegardé");
         } else if (ticks == 200) {
             long iron = count(l, IRON), gold = count(l, GOLD);
-            LOG.info("[arret] compte : fer {} sur {}, or {} sur {} : {}", iron, IRONS, gold, GOLDS, iron == IRONS && gold == GOLDS ? "EXACT" : "ÉCART");
-            end = ticks + 600 + RANDOM.nextInt(2000);
+            long[] due = expected();
+            LOG.info("[arret] compte : fer {} sur {}, or {} sur {} : {}", iron, due[0], gold, due[1], iron == due[0] && gold == due[1] ? "EXACT" : "ÉCART");
+            LOG.info("[arret] où : fer {} ; or {}", where(l, IRON), where(l, GOLD));
+            end = ticks + (FULL ? 20 : 600 + RANDOM.nextInt(2000));
         } else if (ticks > 200) {
             work(server, l);
         }
@@ -99,6 +155,17 @@ public final class WarehouseCrash {
                     hub.output().setStackInSlot(i, ItemHandlerHelper.insertItem(hub.input(), s, false));
                 }
             }
+            // l'essai porte à l'Importeur ce que l'Exporteur a livré : la matière tourne sans fin
+            ChestBlockEntity from = (ChestBlockEntity) l.getBlockEntity(at(OUT_X, 0, 2)), to = (ChestBlockEntity) l.getBlockEntity(at(IN_X, 0, 2));
+            for (int i = 0; i < 27; i++) {
+                if (to.getItem(i).isEmpty() && RANDOM.nextInt(3) == 0) {
+                    ItemStack s = from.removeItemNoUpdate(i);
+                    CARRIED[0] += IRON.matches(s) ? s.getCount() : 0;
+                    CARRIED[1] += GOLD.matches(s) ? s.getCount() : 0;
+                    to.setItem(i, s);
+                    from.setChanged();
+                }
+            }
             if (RANDOM.nextInt(3) == 0) {
                 WarehouseService.get(server).ask(FakePlayerFactory.getMinecraft(l), hub, RANDOM.nextBoolean() ? IRON : GOLD, 1 + RANDOM.nextInt(900));
             }
@@ -110,9 +177,27 @@ public final class WarehouseCrash {
             server.overworld().getDataStorage().save();
             dataSaves++;
         }
+        if (ticks >= end && FULL) {
+            PortBlockEntity in = (PortBlockEntity) l.getBlockEntity(at(IN_X, 0, 1));
+            long iron = count(l, IRON), gold = count(l, GOLD);
+            for (int i = 0; i < PortBlockEntity.SLOTS; i++) {
+                in.buffer().setStackInSlot(i, (i < 4 ? GOLD : IRON).stack(64));
+            }
+            in.log().add(new Op<>(new OpId(77, 5), in.storeId(), IRON, -64));
+            in.setChanged();
+            expect(count(l, IRON) + 64, count(l, GOLD));
+            server.saveEverything(true, true, true);
+            LOG.info("[arret] coupure, Importeur plein : fer {} puis {}, or {} puis {}", iron, count(l, IRON), gold, count(l, GOLD));
+            LogManager.shutdown();
+            Runtime.getRuntime().halt(137);
+        }
         if (ticks >= end) {
             boolean busy = WarehouseService.get(server).porters().stream().anyMatch(p -> !p.cargo.isEmpty());
             LOG.info("[arret] coupure au tick {} : robot {}, {} chunks et {} données écrits à part, compte {} et {}", ticks, busy ? "chargé" : "vide", chunkSaves, dataSaves, count(l, IRON), count(l, GOLD));
+            long[] due = expected();
+            long iron = TO_SAVED[0] - FROM_SAVED[0], gold = TO_SAVED[1] - FROM_SAVED[1];
+            expect(due[0] + iron, due[1] + gold);
+            LOG.info("[arret] entre deux coffres : {} fer et {} or portés, écart attendu {} et {}", CARRIED[0], CARRIED[1], iron, gold);
             LogManager.shutdown();
             Runtime.getRuntime().halt(137);
         }
@@ -144,11 +229,16 @@ public final class WarehouseCrash {
 
     private static long count(ServerLevel l, ItemKey key) {
         long n = 0;
-        for (BlockPos p : BlockPos.betweenClosed(at(0, 0, -1), at(LENGTH, 3, 1))) {
+        for (BlockPos p : BlockPos.betweenClosed(at(0, 0, -1), at(LENGTH, 3, 2))) {
+            n += l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.kept().getOrDefault(key, 0L) - b.owed(key) : 0;
             if (l.getBlockEntity(p) instanceof RackBlockEntity r) {
                 n += r.storage().count(key);
             } else if (l.getBlockEntity(p) instanceof HubBlockEntity h) {
                 n += in(h.input(), key) + in(h.output(), key);
+            } else if (l.getBlockEntity(p) instanceof PortBlockEntity b) {
+                n += in(b.buffer(), key);
+            } else if (l.getBlockEntity(p) instanceof ChestBlockEntity c) {
+                n += c.countItem(key.item());
             } else if (l.getBlockEntity(p) instanceof GarageBlockEntity g) {
                 n += g.carried().getOrDefault(key, 0L);
             }
@@ -160,6 +250,27 @@ public final class WarehouseCrash {
             n += key.matches(i.getItem()) ? i.getItem().getCount() : 0;
         }
         return n;
+    }
+
+    /** Le détail du compte, bloc par bloc : dit où regarder en cas d'écart. */
+    private static String where(ServerLevel l, ItemKey key) {
+        StringBuilder t = new StringBuilder();
+        for (BlockPos p : BlockPos.betweenClosed(at(0, 0, -1), at(LENGTH, 3, 2))) {
+            long n = l.getBlockEntity(p) instanceof RackBlockEntity r ? r.storage().count(key) : l.getBlockEntity(p) instanceof HubBlockEntity h ? in(h.input(), key) + in(h.output(), key)
+                    : l.getBlockEntity(p) instanceof PortBlockEntity b ? in(b.buffer(), key) : l.getBlockEntity(p) instanceof ChestBlockEntity c ? c.countItem(key.item()) : 0;
+            long due = l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.owed(key) : 0;
+            long kept = l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.kept().getOrDefault(key, 0L) : 0;
+            if (n != 0 || due != 0 || kept != 0) {
+                t.append(p.getX()).append(' ').append(p.getY()).append(' ').append(p.getZ()).append(" = ").append(n).append(due == 0 ? "" : " dû " + due).append(kept == 0 ? "" : " à part " + kept).append(", ");
+            }
+        }
+        for (var p : WarehouseService.get(l.getServer()).porters()) {
+            t.append("robot ").append(p.cargo.getOrDefault(key, 0L));
+        }
+        for (ItemEntity i : l.getEntitiesOfClass(ItemEntity.class, new AABB(at(-40, -200, -40), at(LENGTH + 40, 100, 40)), i -> key.matches(i.getItem()))) {
+            t.append(", au sol ").append(i.getItem().getCount()).append(" en ").append(i.position());
+        }
+        return t.toString();
     }
 
     private static void build(ServerLevel l) {
@@ -174,6 +285,14 @@ public final class WarehouseCrash {
             l.setBlock(at(x, 0, 0), rail, Block.UPDATE_ALL);
         }
         l.setBlock(at(HUB_X, 0, 1), facing(WarehouseContent.HUB.get(), Direction.NORTH), Block.UPDATE_ALL);
+        for (int x : new int[] {OUT_X, IN_X}) {
+            l.setBlock(at(x, 0, 1), facing(x == OUT_X ? WarehouseContent.EXPORTER.get() : WarehouseContent.IMPORTER.get(), Direction.NORTH).setValue(PortBlock.TO, Direction.SOUTH), Block.UPDATE_ALL);
+            l.setBlock(at(x, 0, 2), Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        PortBlockEntity out = (PortBlockEntity) l.getBlockEntity(at(OUT_X, 0, 1));
+        out.choose(IRON.stack(1));
+        out.choose(GOLD.stack(1));
+        out.setKeep(300);
         for (int x : new int[] {2, 3, LENGTH - 2, LENGTH - 1}) {
             for (int y = 0; y < 3; y++) {
                 l.setBlock(at(x, y, -1), facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH), Block.UPDATE_ALL);

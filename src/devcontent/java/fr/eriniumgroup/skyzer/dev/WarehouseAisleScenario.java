@@ -55,7 +55,7 @@ final class WarehouseAisleScenario extends WarehouseScenario {
             "minecraft:amethyst_shard", "minecraft:blaze_rod", "minecraft:brick", "minecraft:obsidian", "minecraft:gunpowder", "minecraft:gold_ingot", "create:brass_ingot", "create:andesite_alloy",
             "create:cogwheel", "create:electron_tube", "botania:manasteel_ingot", "ad_astra:steel_ingot", "minecraft:book", "minecraft:arrow", "minecraft:apple", "minecraft:clay_ball", "minecraft:iron_ingot"};
     private static final BlockPos[] GARAGES = {new BlockPos(WEST - 1, 0, 2), new BlockPos(WEST - 1, 0, 5), new BlockPos(0, UP, 2), new BlockPos(EAST + 1, 0, 2)};
-    private static final BlockPos HUB = new BlockPos(27, 0, 5), PANEL = new BlockPos(7, 0, 8), KIT_RACK = new BlockPos(9, 0, 8);
+    private static final BlockPos HUB = new BlockPos(27, 0, 5), PANEL = new BlockPos(7, 0, 8), KIT_RACK = new BlockPos(11, 1, 4);
 
     WarehouseAisleScenario() {
         super("entrepot-2");
@@ -163,7 +163,7 @@ final class WarehouseAisleScenario extends WarehouseScenario {
         }
         set(l, PANEL.getX(), 0, 6, cable);
         set(l, PANEL.getX(), 0, 8, facing(WarehouseContent.PANEL.get(), Direction.SOUTH));
-        set(l, KIT_RACK.getX(), 0, 8, facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH));
+        rack(l, KIT_RACK.getX(), KIT_RACK.getY(), KIT_RACK.getZ(), Direction.SOUTH, RackTier.BASE);
         Direction[] out = {Direction.EAST, Direction.EAST, Direction.EAST, Direction.WEST};
         for (int i = 0; i < GARAGES.length; i++) {
             BlockPos g = GARAGES[i];
@@ -176,13 +176,20 @@ final class WarehouseAisleScenario extends WarehouseScenario {
                 l.setBlock(q, Block.updateFromNeighbourShapes(st, l, q), Block.UPDATE_ALL);
             }
         }
+        // lumière du hall : des blocs invisibles, là où aucun robot ne passe
+        for (BlockPos q : BlockPos.betweenClosed(at(-2, 0, 0), at(29, 9, 16))) {
+            BlockPos o = q.subtract(base);
+            if (Math.floorMod(o.getX(), 4) == 1 && Math.floorMod(o.getZ(), 4) == 3 && Math.floorMod(o.getY(), 4) == 3 && l.getBlockState(q).isAir()) {
+                l.setBlock(q, Blocks.LIGHT.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
         Random r = new Random(11);
         int[] next = {0};
         for (BlockPos q : BlockPos.betweenClosed(at(0, 0, 0), at(28, UP + 3, 9))) {
             if (l.getBlockEntity(q) instanceof WarehouseBlockEntity be) {
                 be.setOwner(p);
                 if (be instanceof RackBlockEntity rack) {
-                    int slots = q.equals(at(KIT_RACK.getX(), 0, KIT_RACK.getZ())) ? 4 : 1 + r.nextInt(4);
+                    int slots = q.equals(at(KIT_RACK.getX(), KIT_RACK.getY(), KIT_RACK.getZ())) ? 4 : 1 + r.nextInt(4);
                     for (int i = 0; i < slots; i++) {
                         ItemKey k = ItemKey.of(new ItemStack(FilmActions.item(STOCK[next[0]++ % STOCK.length])));
                         rack.handInsert(i, k, (1 + r.nextInt(6)) * (long) k.maxStack() + r.nextInt(k.maxStack()));
@@ -245,12 +252,15 @@ final class WarehouseAisleScenario extends WarehouseScenario {
         };
     }
 
-    /** Attend qu'un Porteur soit là, caméra posée, 40 s au plus. */
+    /** Attend qu'un Porteur soit là, caméra posée ; sans lui, le film échoue. */
     private void await(List<FilmStep> s, String name, Predicate<Pose> shows) {
         long[] from = new long[1];
         s.add(FilmStep.of(name, mc -> from[0] = System.nanoTime()).until(mc -> {
             double now = ClientPorters.now(mc.level, 0);
-            return System.nanoTime() - from[0] > 40e9 || ClientPorters.tracks().values().stream().anyMatch(t -> shows.test(t.motion().at(now)));
+            if (System.nanoTime() - from[0] > 60e9) {
+                throw new IllegalStateException(name + " : personne n'est venu en 60 s");
+            }
+            return ClientPorters.tracks().values().stream().anyMatch(t -> shows.test(t.motion().at(now)));
         }).hold(0));
     }
 
@@ -301,12 +311,12 @@ final class WarehouseAisleScenario extends WarehouseScenario {
         photo(s, "croisement");
 
         view(s, "Les kits", false, 300);
-        stand(s, "Devant un rack", 9.5, 11.2, 9.5, .7, 9, 900);
+        stand(s, "Devant un rack", 11.8, 8.1, 11.5, 1.5, 5, 900);
         RackTier[] tiers = RackTier.values();
         for (int i = 1; i < tiers.length; i++) {
             RackTier t = tiers[i];
             faire(s, "Kit " + t, mc -> hold(mc, new ItemStack(WarehouseContent.kit(t))), 450);
-            faire(s, "Posé", mc -> useBlock(mc, at(KIT_RACK.getX(), 0, KIT_RACK.getZ())), 550);
+            faire(s, "Posé", mc -> useBlock(mc, at(KIT_RACK.getX(), KIT_RACK.getY(), KIT_RACK.getZ())), 550);
             if (i == 1 || i == 5) {
                 photo(s, "kit-" + i);
             }
@@ -327,7 +337,7 @@ final class WarehouseAisleScenario extends WarehouseScenario {
         faire(s, "L'étage", mc -> page(mc, "[].slice.call(document.querySelectorAll('#floors button')).pop().click();"), 2500);
         photo(s, "panneau-etage");
         faire(s, "Un Porteur", mc -> page(mc, "document.querySelectorAll('.robot .top')[2].click();"), 1500);
-        faire(s, "Sa zone", mc -> page(mc, "var b=document.querySelectorAll('.robot.on .row .kit-btn');b[3].click();"), 1200);
+        faire(s, "Sa zone", mc -> page(mc, "var b=document.querySelectorAll('.robot.on .row .kit-btn');b[4].click();"), 1200);
         photo(s, "panneau-zone-avant");
         faire(s, "Tracée à la souris", mc -> page(mc, """
                 (function(){var c=document.getElementById('map'),r=c.getBoundingClientRect(),n=0;

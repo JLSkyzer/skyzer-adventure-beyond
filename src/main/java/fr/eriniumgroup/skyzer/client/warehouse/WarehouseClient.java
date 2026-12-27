@@ -5,11 +5,17 @@ import fr.eriniumgroup.skyzer.client.web.HybridWebScreen;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubMenu;
+import fr.eriniumgroup.skyzer.warehouse.port.PortMenu;
 import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CAlert;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import java.util.List;
+import net.minecraft.world.level.block.Block;
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -17,6 +23,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -34,10 +41,27 @@ public final class WarehouseClient {
         }
     }
 
+    /** Importeur et Exporteur, même principe. */
+    private static final class PortScreen extends HybridWebScreen<PortMenu> {
+        PortScreen(PortMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title);
+        }
+    }
+
     public static void init(IEventBus modBus) {
-        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> MenuScreens.register(WarehouseContent.HUB_MENU.get(), HubScreen::new)));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
+            MenuScreens.register(WarehouseContent.HUB_MENU.get(), HubScreen::new);
+            MenuScreens.register(WarehouseContent.PORT_MENU.get(), PortScreen::new);
+            for (Block b : List.of(WarehouseContent.LOCKER.get(), WarehouseContent.COMPACTOR.get())) {
+                ItemProperties.register(b.asItem(), SkyzerBeyond.id("tier"), (stack, level, who, seed) -> ShelfItem.tier(stack).ordinal());
+            }
+        }));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) m -> RackMeshes.reload()));
-        RackBlockEntity.setView(RackMeshes::touch);
+        modBus.addListener(FacadeModel::wrap);
+        modBus.addListener(FacadeModel::tint);
+        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BuildView.KEY));
+        modBus.addListener((RegisterGuiOverlaysEvent e) -> e.registerAboveAll("warehouse_build", BuildView::legend));
+        ShelfBlockEntity.setView(RackMeshes::touch);
         modBus.addListener((RegisterGuiOverlaysEvent e) -> e.registerAboveAll("warehouse_status", StatusOverlay::render));
         PorterPackets.setClientSink(m -> Minecraft.getInstance().execute(() -> ClientPorters.apply(m)));
         PorterPackets.setAlertSink(m -> Minecraft.getInstance().execute(() -> alert(m)));
@@ -45,18 +69,21 @@ public final class WarehouseClient {
         MinecraftForge.EVENT_BUS.addListener(PorterRenderer::onRender);
         MinecraftForge.EVENT_BUS.addListener(RackGlow::onRender);
         MinecraftForge.EVENT_BUS.addListener(RackMeshes::onRender);
+        MinecraftForge.EVENT_BUS.addListener(BuildView::onRender);
         MinecraftForge.EVENT_BUS.addListener(WarehouseVolumes::onInit);
         MinecraftForge.EVENT_BUS.addListener(WarehouseVolumes::onClose);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             var level = Minecraft.getInstance().level;
             if (e.phase == TickEvent.Phase.END && level != null && !Minecraft.getInstance().isPaused()) {
                 ClientPorters.tick(level);
+                BuildView.tick(Minecraft.getInstance());
             }
         });
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientPorters.clear();
             RackGlow.clear();
             RackMeshes.clear();
+            BuildView.clear();
         });
     }
 

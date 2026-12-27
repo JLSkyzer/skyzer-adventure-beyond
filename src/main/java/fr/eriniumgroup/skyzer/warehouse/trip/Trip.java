@@ -20,7 +20,11 @@ public final class Trip {
         /** Demande d'un joueur au Hub. */
         FETCH,
         /** Rangement du dépôt, ou d'une charge restée dans la soute. */
-        STORE
+        STORE,
+        /** Ce qu'un Exporteur attend. */
+        EXPORT,
+        /** Tri des racks, quand il n'y a rien d'autre à faire. */
+        SORT
     }
 
     public final UUID id;
@@ -43,8 +47,9 @@ public final class Trip {
         this.stops = new ArrayList<>(stops);
     }
 
-    public static Trip store(List<Stop> stops) {
-        return new Trip(UUID.randomUUID(), Kind.STORE, null, "", null, 0, stops);
+    /** Tournée sans joueur : rangement ou tri. */
+    public static Trip own(Kind kind, List<Stop> stops) {
+        return new Trip(UUID.randomUUID(), kind, null, "", null, 0, stops);
     }
 
     /** Il a trouvé moins que prévu : il posera moins. */

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PGP",
+    "ETE",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "tag": "forge:plates/iron"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "T": {
+      "item": "minecraft:comparator"
+    },
+    "C": {
+      "item": "skyzer_beyond:warehouse_cable"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:stock_watcher"
+  }
+}

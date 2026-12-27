@@ -1,53 +1,46 @@
 package fr.eriniumgroup.skyzer.vigie;
 
-import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.vigie.logic.Condition;
 import fr.eriniumgroup.skyzer.vigie.logic.OutputMode;
 import fr.eriniumgroup.skyzer.vigie.logic.QuantityFormat;
 import fr.eriniumgroup.skyzer.vigie.logic.VigieLogic;
 import fr.eriniumgroup.skyzer.vigie.logic.VigieSettings;
 import fr.eriniumgroup.skyzer.vigie.logic.WatchedItem;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNode;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
 
 /**
  * Vigie : lit le stock toutes les N ticks, calcule le signal et envoie au client ce que l'écran de face affiche.
- * Aucun type AE2 ici : le réseau passe par {@link GridLink}.
+ * Le stock est celui de l'Entrepôt qu'elle touche.
  *
- * <p>Le serveur garde sur disque les réglages, le nœud de grille et le dernier signal (pas de clignotement des machines
+ * <p>Le serveur garde sur disque les réglages et le dernier signal (pas de clignotement des machines
  * au rechargement d'un chunk). Les quantités ne sont jamais écrites.
  */
-public class VigieBlockEntity extends OwnedBlockEntity {
-
-    /** Posé par {@code compat.ae2.Ae2Vigie}. */
-    public static Function<VigieBlockEntity, GridLink> linkFactory;
+public class VigieBlockEntity extends WarehouseNode {
 
     private static final String SETTINGS = "Settings";
     private static final String SIGNAL = "Signal";
-    private static final String GRID = "Grid";
     private static final String ONLINE = "Online";
     private static final String DISABLED = "Disabled";
     private static final String COUNTS = "Counts";
 
     private static final long NEVER = -100_000L;
 
-    @Nullable private GridLink link;
-    private CompoundTag gridTag = new CompoundTag();
-    private boolean linkStarted;
+    /** Au chargement, les racks des chunks voisins arrivent un peu après : la Vigie garde sa sortie en attendant. */
+    private static final int WARM_UP = 40;
+
+    private final StockSource stock = new WarehouseStock(this);
+    private long bornAt = NEVER;
     @Nullable private StockSource testSource;
 
     private VigieSettings settings = VigieSettings.defaults().withInterval(VigieConfig.defaultIntervalTicks());
@@ -103,38 +96,18 @@ public class VigieBlockEntity extends OwnedBlockEntity {
     }
 
     public StockSource stockSource() {
-        if (testSource != null) {
-            return testSource;
-        }
-        GridLink l = link();
-        return l == null ? StockSource.OFFLINE : l.stock();
+        return testSource != null ? testSource : stock;
     }
 
-    /** Lien réseau, créé à la demande côté serveur seulement. */
-    @Nullable
-    public GridLink link() {
-        if (link == null && linkFactory != null && level != null && !level.isClientSide) {
-            link = linkFactory.apply(this);
-            link.load(gridTag);
-        }
-        return link;
-    }
-
-    /** Une action a changé le réseau (canal, énergie) : relire sans attendre l'intervalle. */
-    public void requestRefresh() {
-        refresh = true;
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        bornAt = level.getGameTime();
     }
 
     // ---------------------------------------------------------------- pas
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VigieBlockEntity be) {
-        if (!be.linkStarted) {
-            be.linkStarted = true;
-            GridLink l = be.link();
-            if (l != null) {
-                l.onFirstTick(be);
-            }
-        }
         be.step(level.getGameTime());
     }
 
@@ -163,7 +136,7 @@ public class VigieBlockEntity extends OwnedBlockEntity {
             return;
         }
         lastRead = now;
-        if (source.booting()) {
+        if (source.booting() || testSource == null && now - bornAt < WARM_UP) {
             refresh = true; // réessayer sans attendre un intervalle entier
             return;
         }
@@ -240,53 +213,6 @@ public class VigieBlockEntity extends OwnedBlockEntity {
         sync();
     }
 
-    private void sync() {
-        if (level != null && !level.isClientSide) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-        }
-    }
-
-    // ---------------------------------------------------------------- cycle de vie
-
-    @Override
-    public void setOwner(ServerPlayer p) {
-        super.setOwner(p);
-        GridLink l = link();
-        if (l != null) {
-            l.setOwner(p);
-        }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (link != null) {
-            link.onRemoved();
-        }
-    }
-
-    @Override
-    public void onChunkUnloaded() {
-        super.onChunkUnloaded();
-        if (link != null) {
-            link.onUnload();
-        }
-    }
-
-    @Override
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        if (!remove) {
-            GridLink l = link();
-            if (l != null) {
-                LazyOptional<T> found = l.capability(cap, side);
-                if (found.isPresent()) {
-                    return found;
-                }
-            }
-        }
-        return super.getCapability(cap, side);
-    }
-
     // ---------------------------------------------------------------- sauvegarde et synchronisation
 
     /** Réglages en NBT, ou rien s'ils sont ceux d'une Vigie neuve (les objets démontés s'empilent alors). */
@@ -307,12 +233,6 @@ public class VigieBlockEntity extends OwnedBlockEntity {
         super.saveAdditional(tag);
         writeSettings(tag);
         tag.putInt(SIGNAL, signal);
-        // par-dessus ce qui a été relu : un nœud pas encore créé n'écrit rien et ne doit pas effacer son propriétaire
-        CompoundTag grid = gridTag.copy();
-        if (link != null) {
-            link.save(grid);
-        }
-        tag.put(GRID, grid);
     }
 
     @Override
@@ -328,10 +248,6 @@ public class VigieBlockEntity extends OwnedBlockEntity {
         online = tag.getBoolean(ONLINE);
         disabled = tag.getBoolean(DISABLED);
         counts = tag.getLongArray(COUNTS);
-        gridTag = tag.getCompound(GRID).copy();
-        if (link != null) {
-            link.load(gridTag);
-        }
     }
 
     @Override

@@ -18,6 +18,7 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
+import fr.eriniumgroup.skyzer.warehouse.sort.Family;
 import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebNet;
@@ -85,7 +86,20 @@ public final class PanelHandlers {
             glow(p, c.net == null ? List.of() : c.net.stores.values().stream().filter(b -> b.status() != BlockStatus.OK && b.status().id().equals(id))
                     .map(WarehouseBlockEntity::getBlockPos).toList());
         });
-        reg("jobs", (p, c) -> garage(c, g -> g.setDuty(g.duty().withJobs(flag(c.in, "fetch"), flag(c.in, "store")))));
+        reg("jobs", (p, c) -> garage(c, g -> g.setDuty(g.duty().withJobs(flag(c.in, "fetch"), flag(c.in, "store"), flag(c.in, "sort")))));
+        reg("sort", (p, c) -> {
+            if (c.net != null) {
+                c.net.garages.forEach(g -> g.setDuty(g.duty().withJobs(g.duty().fetch(), g.duty().store(), flag(c.in, "on"))));
+            }
+        });
+        reg("family", (p, c) -> {
+            if (c.net != null) {
+                Family f = Family.byId(string(c.in, "family"));
+                int aisle = number(c.in, "aisle");
+                c.net.racks.stream().filter(r -> c.net.aisles().getOrDefault(r.storeId(), -1) == aisle).forEach(r -> r.setFamily(f, true));
+                c.net.rested.clear();
+            }
+        });
         reg("rename", (p, c) -> garage(c, g -> g.setNickname(SharedConstants.filterText(string(c.in, "name")).strip())));
         reg("zone", (p, c) -> garage(c, g -> {
             if (flag(c.in, "clear")) {
@@ -143,7 +157,7 @@ public final class PanelHandlers {
     }
 
     private static List<BlockPos> holding(@Nullable WarehouseNet net, @Nullable ItemKey key) {
-        return net == null || key == null ? List.of() : net.racks.stream().filter(r -> r.storage().count(key) > 0).map(r -> r.getBlockPos()).toList();
+        return net == null || key == null ? List.of() : net.racks.stream().filter(r -> r.shelf().count(key) > 0).map(r -> r.getBlockPos()).toList();
     }
 
     private static void glow(ServerPlayer p, List<BlockPos> blocks) {
@@ -236,12 +250,13 @@ public final class PanelHandlers {
             x.addProperty("z", Math.round(at.z() * 100) / 100.0);
             x.addProperty("floor", plan.below(at.y()));
             x.addProperty("yaw", Math.floorMod(Math.round(at.yaw()), 360));
-            x.addProperty("doing", r.waiting ? "waiting" : r.trip == null ? "idle" : r.trip.kind == Trip.Kind.FETCH ? "fetch" : "store");
+            x.addProperty("doing", r.waiting ? "waiting" : r.trip == null ? "idle" : r.trip.kind.name().toLowerCase(Locale.ROOT));
             x.addProperty("problem", r.problem.name().toLowerCase(Locale.ROOT));
             x.addProperty("slow", r.slow);
             x.addProperty("load", r.carrying());
             x.addProperty("fetch", g.duty().fetch());
             x.addProperty("store", g.duty().store());
+            x.addProperty("sort", g.duty().sort());
             x.addProperty("zone", g.duty().zone().size());
             x.addProperty("speed", g.level(GarageUpgradeItem.Kind.SPEED));
             x.addProperty("arm", g.level(GarageUpgradeItem.Kind.ARM));

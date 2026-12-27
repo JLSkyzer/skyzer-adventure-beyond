@@ -1,0 +1,446 @@
+package fr.eriniumgroup.skyzer.warehouse.port;
+
+import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
+import fr.eriniumgroup.skyzer.crew.CrewIndex;
+import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
+import fr.eriniumgroup.skyzer.warehouse.ItemKey;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
+import fr.eriniumgroup.skyzer.warehouse.net.Bins;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * Neuf cases entre un inventaire collé et les Porteurs. L'Importeur y tire ce qu'il trouve, un Porteur vient le ranger ;
+ * l'Exporteur y reçoit ce qu'un Porteur apporte, et le pousse.
+ */
+public final class PortBlockEntity extends WarehouseBlockEntity {
+
+    public static final int SLOTS = 9;
+    public static final long MAX_KEEP = 1_000_000_000L;
+    /** Objets déplacés par passage, et cases de l'inventaire collé regardées : un très grand inventaire se lit en plusieurs fois. */
+    private static final int MOVE = 64, SCAN = 128;
+    /** Un Porteur ne se déplace pas pour quelques objets : il attend un lot, ou ce temps en ticks. */
+    private static final int BATCH = 16, PATIENCE = 100;
+
+    private final ItemStackHandler buffer = new ItemStackHandler(SLOTS) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    /** Un exemplaire par case : l'objet choisi, jamais une vraie pile. */
+    private final ItemStackHandler filter = new ItemStackHandler(SLOTS) {
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+    };
+    private long keep;
+    private PortMode mode = PortMode.ALWAYS;
+    private PortState state = PortState.OK;
+    private int cursor;
+    /** Depuis quand le tampon attend un Porteur, et dernier service de l'Exporteur. */
+    private long waitingSince = -1, servedAt;
+    private LazyOptional<IItemHandler> intake = LazyOptional.empty();
+
+    public PortBlockEntity(BlockPos pos, BlockState state) {
+        super(WarehouseContent.PORT_BE.get(), pos, state);
+    }
+
+    public boolean exporter() {
+        return getBlockState().getBlock() instanceof PortBlock b && b.exporter();
+    }
+
+    public ItemStackHandler buffer() {
+        return buffer;
+    }
+
+    public ItemStackHandler filter() {
+        return filter;
+    }
+
+    public long keep() {
+        return keep;
+    }
+
+    public void setKeep(long n) {
+        keep = Math.max(0, Math.min(MAX_KEEP, n));
+        setChanged();
+    }
+
+    public PortMode mode() {
+        return mode;
+    }
+
+    public void setMode(PortMode m) {
+        mode = m;
+        setChanged();
+    }
+
+    public PortState state() {
+        return state;
+    }
+
+    // --- filtre ---
+
+    /** Types choisis ; pour l'Importeur, aucun choix veut dire tout. */
+    public Set<ItemKey> chosen() {
+        return new java.util.LinkedHashSet<>(Bins.content(filter).keySet());
+    }
+
+    private boolean filtered(ItemStack s) {
+        for (int i = 0; i < SLOTS; i++) {
+            if (!filter.getStackInSlot(i).isEmpty() && ItemStack.isSameItemSameTags(filter.getStackInSlot(i), s)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Un rack plein ne se range pas dans un rack : il reste où il est. */
+    private boolean pulls(ItemStack s) {
+        return !s.isEmpty() && !ShelfItem.hasContent(s) && (filtered(s) || chosen().isEmpty());
+    }
+
+    /** Ajoute un objet au filtre, dans la première case libre ; faux s'il y est déjà ou s'il n'y a plus de place. */
+    public boolean choose(ItemStack s) {
+        if (s.isEmpty() || filtered(s)) {
+            return false;
+        }
+        for (int i = 0; i < SLOTS; i++) {
+            if (filter.getStackInSlot(i).isEmpty()) {
+                filter.setStackInSlot(i, s.copyWithCount(1));
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // --- inventaire collé ---
+
+    public Direction to() {
+        return getBlockState().getValue(PortBlock.TO);
+    }
+
+    @Nullable
+    private BlockEntity neighbour() {
+        BlockPos at = worldPosition.relative(to());
+        // l'autre moitié d'un grand coffre peut être dans le chunk d'à côté : la lire le chargerait
+        return level == null || !level.isAreaLoaded(at, 1) ? null : level.getBlockEntity(at);
+    }
+
+    /** L'inventaire d'un autre joueur, ou de l'autre côté d'une limite de Domaine, n'est ni lu ni rempli. */
+    private boolean foreign(BlockEntity be) {
+        return TerrainGuard.crosses(level, worldPosition, be.getBlockPos()) || TerrainGuard.crosses(level, be.getBlockPos(), worldPosition)
+                || be instanceof OwnedBlockEntity o && o.owner() != null && !Objects.equals(o.owner(), owner()) && !(owner() != null && CrewIndex.sameCrew(o.owner(), owner()));
+    }
+
+    /** Les deux moitiés d'un grand coffre sont le même inventaire. */
+    private static BlockPos root(BlockEntity be) {
+        BlockState s = be.getBlockState();
+        return s.getBlock() instanceof ChestBlock && s.getValue(ChestBlock.TYPE) == ChestType.LEFT ? be.getBlockPos().relative(ChestBlock.getConnectedDirection(s)) : be.getBlockPos();
+    }
+
+    /** Un Importeur du même Entrepôt reprendrait aussitôt cet objet ici. */
+    private boolean loops(WarehouseNet net, BlockEntity target, ItemKey key) {
+        return net.ports.stream().anyMatch(p -> !p.exporter() && p.pulls(key.stack(1)) && p.neighbour() != null && root(p.neighbour()).equals(root(target)));
+    }
+
+    /** La redstone se lit jusqu'à deux blocs : au bord d'un chunk voisin déchargé, le port attend plutôt que de le charger. */
+    private boolean runs() {
+        return mode == PortMode.ALWAYS || level != null && level.isAreaLoaded(worldPosition, 2) && mode.runs(level.hasNeighborSignal(worldPosition));
+    }
+
+    @Nullable
+    private IItemHandler inventory() {
+        BlockEntity be = neighbour();
+        return be == null || be instanceof WarehouseBlockEntity ? null : be.getCapability(ForgeCapabilities.ITEM_HANDLER, to().getOpposite()).resolve().orElse(null);
+    }
+
+    private PortState check(WarehouseNet net, @Nullable IItemHandler h) {
+        BlockEntity be = neighbour();
+        return h == null ? PortState.NO_INVENTORY : foreign(be) ? PortState.FOREIGN : !runs() ? PortState.PAUSED
+                : exporter() && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
+    }
+
+    /** Un passage : tirer de l'inventaire, ou y pousser. */
+    public void work(WarehouseNet net) {
+        repay();
+        IItemHandler h = inventory();
+        state = check(net, h);
+        // en pause, l'Exporteur ne demande plus rien, mais ce qui lui est déjà livré part : sinon une Vigie, dont le signal
+        // s'éteint dès que le surplus quitte les racks, le laisserait bloqué ici
+        if (state != PortState.OK && !(exporter() && state == PortState.PAUSED)) {
+            return;
+        }
+        if (exporter()) {
+            push(net, h);
+        } else {
+            pull(h);
+            repay();
+        }
+    }
+
+    /** Ce qui repasse par le tampon paie aussi la dette, sans attendre un robot. */
+    private void repay() {
+        debts().forEach((k, n) -> settle(k, Bins.take(buffer, k, n)));
+    }
+
+    private void pull(IItemHandler h) {
+        int slots = h.getSlots(), left = MOVE;
+        for (int i = 0; i < Math.min(SCAN, slots) && left > 0; i++) {
+            cursor = (cursor + 1) % slots;
+            ItemStack s = h.getStackInSlot(cursor);
+            if (!pulls(s)) {
+                continue;
+            }
+            int n = (int) Bins.room(buffer, ItemKey.of(s), Math.min(left, s.getCount()), Map.of());
+            ItemStack out = n <= 0 ? ItemStack.EMPTY : h.extractItem(cursor, n, false);
+            if (!out.isEmpty()) {
+                left -= out.getCount();
+                ItemKey key = ItemKey.of(out);
+                long over = Bins.put(buffer, key, out.getCount());
+                if (over > 0) { // un inventaire a donné autre chose que ce qu'il montrait
+                    Block.popResource(level, worldPosition, key.stack(over));
+                }
+            }
+        }
+    }
+
+    private void push(WarehouseNet net, IItemHandler h) {
+        BlockEntity target = neighbour();
+        int left = MOVE;
+        boolean held = false, moved = false;
+        for (int i = 0; i < SLOTS && left > 0; i++) {
+            ItemStack s = buffer.getStackInSlot(i);
+            if (s.isEmpty() || !filtered(s) || loops(net, target, ItemKey.of(s))) {
+                continue;
+            }
+            int n = Math.min(left, s.getCount());
+            ItemStack rest = ItemHandlerHelper.insertItem(h, s.copyWithCount(n), false);
+            int gone = n - rest.getCount();
+            held |= gone == 0;
+            moved |= gone > 0;
+            left -= gone;
+            if (gone > 0) {
+                buffer.setStackInSlot(i, s.copyWithCount(s.getCount() - gone));
+            }
+        }
+        if (held && !moved && state == PortState.OK) {
+            state = PortState.BLOCKED;
+        }
+    }
+
+    /**
+     * Ce qu'un Porteur doit apporter : de quoi remplir l'inventaire collé, plus une pile d'avance.
+     *
+     * @param free stock disponible de chaque objet, sans ce qui est promis ailleurs
+     */
+    public Map<ItemKey, Long> wanted(WarehouseNet net, Map<ItemKey, Long> coming, java.util.function.ToLongFunction<ItemKey> free, long now) {
+        Map<ItemKey, Long> out = new LinkedHashMap<>();
+        IItemHandler h = exporter() ? inventory() : null;
+        if (check(net, h) != PortState.OK) {
+            return out;
+        }
+        Set<ItemKey> chosen = chosen();
+        Map<ItemKey, Long> promised = new LinkedHashMap<>(coming);
+        for (ItemKey k : chosen) {
+            long cap = (long) Math.max(1, SLOTS / chosen.size()) * k.maxStack();
+            long have = Bins.count(buffer, k) + coming.getOrDefault(k, 0L);
+            long n = Math.min(Math.min(cap, accepts(h, k, cap) + k.maxStack()) - have, free.applyAsLong(k) - keep);
+            n = n <= 0 || loops(net, neighbour(), k) ? 0 : Bins.room(buffer, k, n, promised);
+            if (n >= Math.min(BATCH, k.maxStack()) || n > 0 && have == 0 && now - servedAt >= PATIENCE) {
+                out.put(k, n);
+                promised.merge(k, n, Long::sum);
+            }
+        }
+        return out;
+    }
+
+    public void served(long now) {
+        servedAt = now;
+    }
+
+    private static long accepts(IItemHandler h, ItemKey key, long limit) {
+        long n = 0;
+        for (int i = 0; i < Math.min(SCAN, h.getSlots()) && n < limit; i++) {
+            ItemStack s = key.stack(key.maxStack());
+            n += s.getCount() - h.insertItem(i, s, true).getCount();
+        }
+        return Math.min(n, limit);
+    }
+
+    // --- dépôt : ce qu'un Porteur vient chercher ---
+
+    /** L'Importeur donne tout ; l'Exporteur rend ce qui n'est plus dans son filtre. */
+    @Override
+    public Map<ItemKey, Long> deposited() {
+        Map<ItemKey, Long> m = Bins.content(buffer);
+        if (exporter()) {
+            m.keySet().removeIf(k -> filtered(k.stack(1)));
+        }
+        if (m.isEmpty()) {
+            waitingSince = -1;
+        }
+        return m;
+    }
+
+    @Override
+    public boolean settled(long now) {
+        if (waitingSince < 0) {
+            waitingSince = now;
+        }
+        int used = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            used += buffer.getStackInSlot(i).isEmpty() ? 0 : 1;
+        }
+        if (used < SLOTS / 2 && now - waitingSince < PATIENCE) {
+            return false;
+        }
+        return true;
+    }
+
+    /** Un Porteur vient de se charger de ce lot : le suivant aura de nouveau le temps de se former. */
+    public void collected() {
+        waitingSince = -1;
+    }
+
+    @Override
+    public long takeable(ItemKey key) {
+        return Math.max(0, Bins.count(buffer, key) - owed(key));
+    }
+
+    @Override
+    public long room(ItemKey key, long wanted) {
+        return exporter() ? Bins.room(buffer, key, wanted, Map.of()) : 0;
+    }
+
+    @Override
+    public long move(ItemKey key, long delta) {
+        return delta > 0 ? Bins.put(buffer, key, delta) : -delta - Bins.take(buffer, key, -delta);
+    }
+
+    @Override
+    public long undo(ItemKey key, long delta) {
+        return delta > 0 ? delta - Bins.take(buffer, key, delta) : Bins.put(buffer, key, -delta);
+    }
+
+    void dropAll(Consumer<ItemStack> to) {
+        for (int i = 0; i < SLOTS; i++) {
+            if (!buffer.getStackInSlot(i).isEmpty()) {
+                to.accept(buffer.getStackInSlot(i));
+                buffer.setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    // --- tuyaux, entonnoirs et tapis poussent dans l'Importeur ---
+
+    private final class Intake implements IItemHandler {
+        @Override
+        public int getSlots() {
+            return SLOTS;
+        }
+
+        @NotNull
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return buffer.getStackInSlot(slot);
+        }
+
+        @NotNull
+        @Override
+        public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            return pulls(stack) && runs() ? buffer.insertItem(slot, stack, simulate) : stack;
+        }
+
+        @NotNull
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return buffer.getSlotLimit(slot);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            return pulls(stack);
+        }
+    }
+
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && !isRemoved() && !exporter()) {
+            if (!intake.isPresent()) {
+                Intake i = new Intake();
+                intake = LazyOptional.of(() -> i);
+            }
+            return intake.cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        intake.invalidate();
+    }
+
+    @Override
+    protected void saveContent(CompoundTag tag) {
+        tag.put("Buffer", buffer.serializeNBT());
+        tag.put("Filter", filter.serializeNBT());
+        tag.putLong("Keep", keep);
+        tag.putByte("Mode", (byte) mode.ordinal());
+    }
+
+    @Override
+    protected void loadContent(CompoundTag tag) {
+        if (!tag.contains("Buffer")) {
+            return;
+        }
+        buffer.deserializeNBT(tag.getCompound("Buffer"));
+        filter.deserializeNBT(tag.getCompound("Filter"));
+        keep = Math.max(0, Math.min(MAX_KEEP, tag.getLong("Keep")));
+        mode = PortMode.at(tag.getByte("Mode"));
+    }
+
+    /** Le client voit le contenu dans le menu ouvert, pas ici. */
+    @Override
+    protected void saveClient(CompoundTag tag) {}
+}

@@ -87,13 +87,7 @@ public final class PackTests {
                 // le bloc d'essai de la protection n'existe pas en production (écart E11) : ces essais ne peuvent pas tourner ici
                 .filter(n -> !(n.endsWith(".ProtectionGameTests") && fr.eriniumgroup.skyzer.protection.ProtectionContent.TEST_PROTECTED == null))
                 .forEach(PackTests::enregistrer);
-        // classes sans @GameTestHolder, que le mod enregistre par RegisterGameTestsEvent (jamais émis en production)
-        enregistrer("fr.eriniumgroup.skyzer.gametest.VigieGameTests");
-        enregistrer("fr.eriniumgroup.skyzer.gametest.VigiePerfGameTests");
         enregistrer("fr.eriniumgroup.skyzer.dev.DomainLoad");
-        if (ModList.get().isLoaded("ae2")) {
-            enregistrer("fr.eriniumgroup.skyzer.compat.ae2.Ae2VigieGameTests");
-        }
     }
 
     private static void enregistrer(String nom) {

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IHI",
+    "ECE",
+    "IRI"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:plates/iron"
+    },
+    "H": {
+      "item": "minecraft:dropper"
+    },
+    "E": {
+      "item": "create:electron_tube"
+    },
+    "C": {
+      "item": "create:andesite_casing"
+    },
+    "R": {
+      "item": "skyzer_beyond:warehouse_cable"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_exporter"
+  }
+}

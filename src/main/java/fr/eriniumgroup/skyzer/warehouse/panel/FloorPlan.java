@@ -4,8 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackStorage;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
 import net.minecraft.core.BlockPos;
@@ -71,7 +70,7 @@ public final class FloorPlan {
         return s.up() >= 0 ? 1 : s.lift() ? 2 : s.way() >= 0 ? 3 : s.door() ? 5 : s.axis() >= 0 ? 4 : 0;
     }
 
-    /** Rails [x, z, étage, genre, sens] et blocs [x, z, étage, genre] : 0 Hub, 1 Garage. */
+    /** Rails [x, z, étage, genre, sens] et blocs [x, z, étage, genre] : 0 Hub, 1 Garage, 2 Importeur, 3 Exporteur. */
     public JsonObject map() {
         JsonObject o = new JsonObject();
         JsonArray heights = new JsonArray(), rails = new JsonArray(), blocks = new JsonArray();
@@ -87,6 +86,7 @@ public final class FloorPlan {
             }
         }
         net.hubs.forEach(h -> atFloor(h, (c, f) -> blocks.add(row(c.x(), c.z(), f, 0))));
+        net.ports.forEach(p -> atFloor(p, (c, f) -> blocks.add(row(c.x(), c.z(), f, p.exporter() ? 3 : 2))));
         o.add("floors", heights);
         o.add("rails", rails);
         o.add("blocks", blocks);
@@ -99,24 +99,24 @@ public final class FloorPlan {
 
     private record Column(int x, int z, int floor) {}
 
-    /** Colonnes de racks : [x, z, étage, racks, cases prises, cases en tout]. */
+    /** Colonnes de racks : [x, z, étage, racks, cases prises, cases en tout, couloir, famille, choisie par un joueur]. */
     public JsonArray racks() {
         Map<Column, int[]> columns = new LinkedHashMap<>();
-        for (RackBlockEntity r : net.racks) {
-            int used = 0;
-            for (int i = 0; i < RackStorage.SLOTS; i++) {
-                used += r.storage().key(i) != null ? 1 : 0;
-            }
-            int taken = used;
+        for (ShelfBlockEntity r : net.racks) {
+            int taken = r.usedCases(), all = r.cases();
             atFloor(r, (c, f) -> {
-                int[] n = columns.computeIfAbsent(new Column(c.x(), c.z(), f), k -> new int[2]);
+                int[] n = columns.computeIfAbsent(new Column(c.x(), c.z(), f), k -> new int[6]);
                 n[0]++;
                 n[1] += taken;
+                n[2] += all;
+                n[3] = net.aisles().getOrDefault(r.storeId(), -1);
+                n[4] = r.family() == null ? -1 : r.family().ordinal();
+                n[5] = r.familyChosen() ? 1 : 0;
             });
         }
         JsonArray out = new JsonArray();
         columns.entrySet().stream().limit(MAX_TILES).forEach(e -> out.add(row(e.getKey().x(), e.getKey().z(), e.getKey().floor(), e.getValue()[0], e.getValue()[1],
-                e.getValue()[0] * RackStorage.SLOTS)));
+                e.getValue()[2], e.getValue()[3], e.getValue()[4], e.getValue()[5])));
         return out;
     }
 
@@ -147,7 +147,7 @@ public final class FloorPlan {
             return out;
         }
         Set<Cell> targets = new HashSet<>();
-        for (RackBlockEntity r : net.racks) {
+        for (ShelfBlockEntity r : net.racks) {
             BlockPos p = r.getBlockPos();
             boolean aimed = p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1;
             for (WarehouseNet.Access a : net.access(r.storeId())) {

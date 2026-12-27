@@ -1,0 +1,65 @@
+{
+ "parent": "skyzer_beyond:block/warehouse_compactor",
+ "overrides": [
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 1
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_copper"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 2
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_iron"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 3
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_gold"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 4
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_diamond"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 5
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_netherite"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 6
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_emerald"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 7
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_seve"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 8
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_engrenage"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 9
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_etoiles"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 10
+   },
+   "model": "skyzer_beyond:item/warehouse_compactor_fusion"
+  }
+ ]
+}

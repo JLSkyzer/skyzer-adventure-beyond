@@ -31,12 +31,12 @@ description='''${mod_description}'''
     ordering="AFTER"
     side="BOTH"
 
-# Navigateur de tous les écrans (MCEF 2.1.6 de CinemaMod ; 2.2+ est un autre fork, autre API). Client seulement.
+# Navigateur de tous les écrans : Erinium MCEF, notre fork de MCEF 2.1.6 (l'officiel est incompatible). Client seulement.
 [[dependencies.${mod_id}]]
-    modId="mcef"
+    modId="erinium_mcef"
     mandatory=true
-    versionRange="[2.1.6,2.2)"
-    ordering="NONE"
+    versionRange="[1.1.1,2)"
+    ordering="AFTER"
     side="CLIENT"
 
 # Épinglé : les mixins de l'Équipement spatial visent des classes internes de la 1.15.21.
@@ -87,13 +87,6 @@ description='''${mod_description}'''
     modId="ftbchunks"
     mandatory=false
     versionRange="[2001.3.8,)"
-    ordering="AFTER"
-    side="BOTH"
-
-[[dependencies.${mod_id}]]
-    modId="ae2"
-    mandatory=false
-    versionRange="[15.4.12,16)"
     ordering="AFTER"
     side="BOTH"
 

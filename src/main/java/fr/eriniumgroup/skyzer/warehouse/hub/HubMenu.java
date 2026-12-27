@@ -3,7 +3,7 @@ package fr.eriniumgroup.skyzer.warehouse.hub;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.web.HybridMenu;
 import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.core.BlockPos;
@@ -38,7 +38,7 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
 
         @Override
         public boolean mayPlace(ItemStack s) {
-            return !RackItem.hasContent(s) && super.mayPlace(s);
+            return !ShelfItem.hasContent(s) && super.mayPlace(s);
         }
 
         @Override

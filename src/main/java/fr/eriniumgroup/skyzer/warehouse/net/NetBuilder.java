@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -66,7 +67,7 @@ public final class NetBuilder {
                 }
                 for (Direction d : Direction.values()) {
                     BlockPos n = p.relative(d);
-                    if (!seen.contains(n) && readable(n) && CableBlock.joins(level, n) && !TerrainGuard.crosses(level, p, n)) {
+                    if (!seen.contains(n) && readable(n) && CableBlock.joins(level, n) && !apart(p, n)) {
                         seen.add(n);
                         todo.add(n);
                     }
@@ -90,6 +91,11 @@ public final class NetBuilder {
         return true;
     }
 
+    /** Une limite de Domaine passe entre ces blocs. Regardée dans les deux sens : un inconnu ne se branche pas du dehors. */
+    private boolean apart(BlockPos a, BlockPos b) {
+        return TerrainGuard.crosses(level, a, b) || TerrainGuard.crosses(level, b, a);
+    }
+
     private void rails(WarehouseNet net) {
         Map<Cell, RailMap.Shape> cells = new HashMap<>();
         Map<Cell, Cell> docks = new HashMap<>();
@@ -98,7 +104,7 @@ public final class NetBuilder {
             BlockPos door = g.getBlockPos().relative(g.getBlockState().getValue(GarageBlock.FACING));
             RailMap.Shape s = readable(door) ? RailPiece.at(level, door) : null;
             if (s != null && RailMap.meets(WarehouseNet.cell(g.getBlockPos()), RailMap.Shape.FLAT, WarehouseNet.cell(door), s)
-                    && !TerrainGuard.crosses(level, g.getBlockPos(), door)) {
+                    && !apart(g.getBlockPos(), door)) {
                 docks.put(WarehouseNet.cell(g.getBlockPos()), WarehouseNet.cell(door));
                 if (cells.put(WarehouseNet.cell(door), s) == null) {
                     todo.add(door);
@@ -123,10 +129,10 @@ public final class NetBuilder {
             return;
         }
         RailMap.Shape s = RailPiece.at(level, n);
-        if (s != null && s.up() >= 0 && !free(n.above())) {
+        if (s != null && s.up() >= 0 && !free(level, n.above())) {
             return; // le robot se cognerait la tête en montant
         }
-        if (s != null && RailMap.meets(WarehouseNet.cell(from), cells.get(WarehouseNet.cell(from)), WarehouseNet.cell(n), s) && !TerrainGuard.crosses(level, from, n)) {
+        if (s != null && RailMap.meets(WarehouseNet.cell(from), cells.get(WarehouseNet.cell(from)), WarehouseNet.cell(n), s) && !apart(from, n)) {
             cells.put(WarehouseNet.cell(n), s);
             todo.add(n);
         }
@@ -143,7 +149,7 @@ public final class NetBuilder {
             }
             for (int h = 0; h <= WarehouseNet.MAX_LEVEL; h++) {
                 BlockPos at = WarehouseNet.pos(c.up(h));
-                if (h > 0 && !free(at)) {
+                if (h > 0 && !free(level, at)) {
                     break;
                 }
                 for (int d = 0; d < 4; d++) {
@@ -168,7 +174,7 @@ public final class NetBuilder {
     }
 
     /** Le mât passe-t-il par ce bloc ? */
-    private boolean free(BlockPos p) {
+    public static boolean free(Level level, BlockPos p) {
         if (level.isOutsideBuildHeight(p)) {
             return false;
         }

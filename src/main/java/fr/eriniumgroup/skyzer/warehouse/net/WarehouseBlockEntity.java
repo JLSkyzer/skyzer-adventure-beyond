@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -24,6 +26,10 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
 
     private UUID storeId = UUID.randomUUID();
     private final StoreLog<ItemKey> log = new StoreLog<>();
+    /** Objets qu'une coupure a mis en double, à effacer de ce qui arrivera ici. */
+    private final Map<ItemKey, Long> owed = new LinkedHashMap<>();
+    /** Objets qu'une reprise rend à ce bloc sans qu'il ait la place : gardés à part, ils rentrent dès qu'elle se libère. */
+    private final Map<ItemKey, Long> kept = new LinkedHashMap<>();
     private BlockStatus status = BlockStatus.NO_DATA;
     private boolean registered;
 
@@ -43,6 +49,8 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     public final void renewId() {
         storeId = UUID.randomUUID();
         log.clear();
+        owed.clear();
+        kept.clear();
         setChanged();
     }
 
@@ -74,8 +82,72 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     /** Défait un mouvement après une coupure, au-delà de la capacité s'il le faut ; rend ce qui n'a pas de place. */
     public abstract long undo(ItemKey key, long delta);
 
+    /**
+     * Le chunk et le registre des robots ne s'écrivent pas ensemble. Après une coupure, un joueur ou un coffre collé peut avoir
+     * déjà les objets que les racks ont repris, ou les avoir gardés alors qu'un robot les porte : ils existent en double. Un
+     * robot rapportera ici autant d'objets des racks, et ils s'effaceront en arrivant.
+     */
+    public void owe(ItemKey key, long n) {
+        if (n > 0) {
+            owed.merge(key, n, Long::sum);
+            setChanged();
+        }
+    }
+
+    public final long owed(ItemKey key) {
+        return owed.getOrDefault(key, 0L);
+    }
+
+    public final Map<ItemKey, Long> debts() {
+        return Map.copyOf(owed);
+    }
+
+    /** Efface jusqu'à {@code n} objets dus ; rend ce qui a été effacé. */
+    protected final long settle(ItemKey key, long n) {
+        long paid = Math.max(0, Math.min(n, owed(key)));
+        if (paid > 0) {
+            owed.compute(key, (k, had) -> had == paid ? null : had - paid);
+            setChanged();
+        }
+        return paid;
+    }
+
+    /** Après une coupure, ce qui n'a pas de place ici : au sol, il disparaîtrait avant qu'un joueur ne le voie. */
+    public void keep(ItemKey key, long n) {
+        if (n > 0) {
+            kept.merge(key, n, Long::sum);
+            setChanged();
+        }
+    }
+
+    public final Map<ItemKey, Long> kept() {
+        return Map.copyOf(kept);
+    }
+
+    /** Fait rentrer ce qui est gardé à part, autant que la place le permet. */
+    public final void stow() {
+        kept().forEach((k, n) -> {
+            long left = undo(k, -(n - settle(k, n)));
+            if (left < n) {
+                kept.compute(k, (x, had) -> left == 0 ? null : left);
+                setChanged();
+            }
+        });
+    }
+
+    /** Ce qui attend d'être rangé dans un rack. */
+    public Map<ItemKey, Long> deposited() {
+        return Map.of();
+    }
+
+    /** Un Porteur peut-il venir maintenant, ou le dépôt est-il encore en cours ? */
+    public boolean settled(long now) {
+        return true;
+    }
+
     public final long apply(Op<ItemKey> op) {
-        long left = move(op.key(), op.delta());
+        // défaire ce mouvement plus tard reste juste : ce que le bloc n'aura pas redeviendra une dette
+        long left = move(op.key(), op.delta() - settle(op.key(), op.delta()));
         log.add(op);
         setChanged();
         return left;
@@ -130,6 +202,12 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
             l.add(saveOp(op));
         }
         tag.put("Log", l);
+        ListTag debts = new ListTag();
+        owed.forEach((k, n) -> debts.add(k.save(n)));
+        tag.put("Owed", debts);
+        ListTag extra = new ListTag();
+        kept.forEach((k, n) -> extra.add(k.save(n)));
+        tag.put("Kept", extra);
         saveContent(tag);
     }
 
@@ -148,10 +226,24 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
                 }
             }
         }
+        loadCounts(tag, "Owed", owed);
+        loadCounts(tag, "Kept", kept);
         if (tag.contains("Status")) {
             status = BlockStatus.values()[Math.floorMod(tag.getByte("Status"), BlockStatus.values().length)];
         }
         loadContent(tag);
+    }
+
+    private static void loadCounts(CompoundTag tag, String name, Map<ItemKey, Long> into) {
+        if (tag.contains(name)) {
+            into.clear();
+            for (Tag t : tag.getList(name, Tag.TAG_COMPOUND)) {
+                ItemKey k = ItemKey.load((CompoundTag) t);
+                if (k != null) {
+                    into.put(k, ((CompoundTag) t).getLong("Count"));
+                }
+            }
+        }
     }
 
     /** Contenu seul : aussi ce qu'emporte l'objet. */

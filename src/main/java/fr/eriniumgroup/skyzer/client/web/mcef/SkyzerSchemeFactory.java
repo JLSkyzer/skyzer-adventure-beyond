@@ -1,6 +1,6 @@
 package fr.eriniumgroup.skyzer.client.web.mcef;
 
-import com.cinemamod.mcef.ModScheme;
+import fr.eriniumgroup.mcef.client.ModScheme;
 import fr.eriniumgroup.skyzer.client.web.WebPages;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
@@ -10,7 +10,7 @@ import org.cef.network.CefRequest;
 
 /**
  * Fabrique du schéma {@code mod://} (D1) : sert le domaine {@code skyzer_beyond} (pages, icônes, avatars) et délègue
- * tout autre domaine à {@link ModScheme} de MCEF, pour que WebDisplays et les autres mods gardent leur comportement.
+ * tout autre domaine à {@link ModScheme} de MCEF, pour que les autres mods gardent leur comportement.
  */
 final class SkyzerSchemeFactory implements CefSchemeHandlerFactory {
 

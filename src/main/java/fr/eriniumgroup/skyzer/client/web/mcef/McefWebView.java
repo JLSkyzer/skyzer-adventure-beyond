@@ -1,7 +1,7 @@
 package fr.eriniumgroup.skyzer.client.web.mcef;
 
-import com.cinemamod.mcef.MCEF;
-import com.cinemamod.mcef.MCEFBrowser;
+import fr.eriniumgroup.mcef.client.MCEF;
+import fr.eriniumgroup.mcef.client.MCEFBrowser;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;

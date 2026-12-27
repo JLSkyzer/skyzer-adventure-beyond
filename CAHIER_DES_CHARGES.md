@@ -148,10 +148,10 @@ existe **dans le monde** (Ruines, Gardiens, Fusion, voyage vers la Cité Figée)
 |---|---|---|
 | Erinium Rank Renewed ≥ 1.0.1 (API 1.1.0) | **obligatoire** | toutes les permissions (`RankAPI.hasPermission`, `PermissionKey`) |
 | ~~FTB Teams~~ | retirée | remplacée par les **Équipages** (`CAHIER_EQUIPAGES_DOMAINES.md`, E3) ; FTB Teams et FTB Chunks quittent le pack en M21 |
-| AE2 | optionnelle | bloc « Vigie » (§14) ; module chargé seulement si AE2 est présent |
+| ~~AE2~~ | retirée | hors du pack depuis le 2026-12-26 ; la Vigie lit l'Entrepôt (`CAHIER_ENTREPOT.md` S10) et le code AE2 est supprimé |
 | OC2R | optionnelle | périphérique des terminaux (§7.6) |
 | Lootr | aucune (compat) | les fragments du Codex passent par des loot modifiers globaux, qui marchent avec Lootr |
-| **MCEF 2.1.6** (CinemaMod, Forge 1.20.1) | **obligatoire côté client** | tous les écrans (§14 bis). Même jar que le pack (`mcef-forge-2.1.6-1.20.1`) ; Gradle : `maven.modrinth:mcef:x91l6OKB` (comme OneForAllSurvival). Le serveur dédié n'en a pas besoin : déclarer `side="CLIENT"` dans `mods.toml` |
+| **Erinium MCEF 1.1.0** (`erinium_mcef`, notre fork de MCEF 2.1.6) | **obligatoire côté client** | tous les écrans (§14 bis). Remplace l'officiel, incompatible avec lui. Source `M:\srv\projet\erinium-mcef` ; Gradle : Maven local, sinon les Releases du dépôt. Le serveur dédié n'en a pas besoin : `side="CLIENT"` dans `mods.toml` |
 | **Ad Astra 1.15.21** | **obligatoire** | fusée tier 5, système solaire Skyzer, planète, lune, stations (§14 ter) |
 | **Botania** (1.20.1-456) | **obligatoire** | entrée de mana du Noyau de Fusion |
 | **Create 6.0.8** | **obligatoire** | entrée de rotation du Noyau de Fusion, recettes |
@@ -683,7 +683,7 @@ Cinzel pour les titres : vérifier sa licence (OFL attendue) avant de l'embarque
 ## 14 bis. Interfaces : tout par MCEF [décidé]
 
 ### Principe
-- **Tous les écrans ouverts** du mod sont des pages web affichées par **MCEF 2.1.6** : Sceau (login), accueil,
+- **Tous les écrans ouverts** du mod sont des pages web affichées par **Erinium MCEF** : Sceau (login), accueil,
   livre des Chroniques (et ses onglets Contrats, Ordres, Codex, Annuaire, Courrier, Connexion), Comptoir,
   éditeurs staff (catalogue, Chroniques), terminaux, Borne, trade, Étal, ordres d'achat, Relais postal, Vigie,
   Noyau de Fusion, kits, réglages.

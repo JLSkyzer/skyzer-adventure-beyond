@@ -86,7 +86,7 @@ import java.util.function.BooleanSupplier;
  * Préparation côté serveur des films (développement seulement, {@code -Pfilm} sur runServer) : {@code /skzfilm <étape>}
  * pose le décor, remplit les données par l'API du mod et pilote des joueurs seconds. Ces joueurs sont de vrais
  * {@link ServerPlayer} branchés sur un {@link EmbeddedChannel} (comme dans les GameTests). Une étape qui attend
- * quelque chose (pools, réseau AE2, verrou d'échange) est réessayée à chaque tick, puis accusée à {@link FilmAcks}.
+ * quelque chose (pools, verrou d'échange) est réessayée à chaque tick, puis accusée à {@link FilmAcks}.
  */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID)
 public final class FilmServer {
@@ -168,13 +168,6 @@ public final class FilmServer {
             case "contrats" -> () -> contracts(dev);
             case "panneaux" -> once(() -> panels(dev.serverLevel()));
             case "classements" -> () -> leaderboards(dev);
-            case "reseau" -> once(() -> network(dev));
-            case "lampe" -> once(() -> dev.serverLevel().setBlockAndUpdate(Lot4Plan.LAMPE,
-                    Blocks.REDSTONE_LAMP.defaultBlockState()));
-            case "stock" -> () -> Ae2Film.insert(dev.serverLevel(), Lot4Plan.COFFRE_ME, Map.of(
-                    Items.IRON_INGOT, 1500L, Items.GOLD_INGOT, 640L, Items.REDSTONE, 320L, Items.DIAMOND, 96L));
-            case "retrait" -> () -> Ae2Film.extract(dev.serverLevel(), Lot4Plan.COFFRE_ME, Items.IRON_INGOT, 1000);
-            case "depot" -> () -> Ae2Film.insert(dev.serverLevel(), Lot4Plan.COFFRE_ME, Map.of(Items.IRON_INGOT, 1000L));
             case "calme" -> once(() -> quiet(dev));
             case "butin" -> once(() -> loot(dev.serverLevel()));
             case "fragments" -> once(() -> remainingFragments(dev));
@@ -467,15 +460,5 @@ public final class FilmServer {
                 throw new IllegalStateException("cadre refusé : " + frame);
             }
         });
-    }
-
-    // ---------------------------------------------------------------- Vigie
-
-    private static void network(ServerPlayer dev) {
-        if (!ModList.get().isLoaded("ae2")) {
-            throw new IllegalStateException("AE2 absent : lancer avec -PsansOptionnels -PavecAe2");
-        }
-        Ae2Film.build(dev.serverLevel(), Lot4Plan.ENERGIE, Lot4Plan.COFFRE_ME);
-        hold(dev, new ItemStack(VigieContent.STOCK_WATCHER_ITEM.get()));
     }
 }

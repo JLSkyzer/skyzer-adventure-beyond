@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-/** Kit : fait passer un rack posé au palier suivant, sans le vider. Chaque kit demande le palier juste en dessous. */
+/** Kit : fait passer un rack, un Casier ou un compacteur posé au palier suivant, sans le vider. Chaque kit demande le palier juste en dessous. */
 public final class RackKitItem extends Item {
 
     private final RackTier tier;
@@ -36,18 +36,18 @@ public final class RackKitItem extends Item {
         Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof RackBlock rack) || ctx.getPlayer() == null || ctx.getPlayer().isSecondaryUseActive()) {
+        if (!(state.getBlock() instanceof ShelfBlock shelf) || ctx.getPlayer() == null || ctx.getPlayer().isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
-        if (!(ctx.getPlayer() instanceof ServerPlayer p) || !(level.getBlockEntity(pos) instanceof RackBlockEntity be)) {
+        if (!(ctx.getPlayer() instanceof ServerPlayer p) || !(level.getBlockEntity(pos) instanceof ShelfBlockEntity be)) {
             return InteractionResult.SUCCESS;
         }
         if (!WarehouseAccess.may(p, be)) {
             WarehouseAccess.refuse(p, "warehouse.denied");
-        } else if (rack.tier() != tier.below()) {
+        } else if (shelf.tier(state) != tier.below()) {
             p.displayClientMessage(Texts.tr("warehouse.kit.wrong", WarehouseContent.rack(tier.below()).getName()), true);
         } else {
-            RackBlock.upgrade(level, pos, state, tier);
+            ShelfBlock.upgrade(level, pos, state, tier);
             if (!p.getAbilities().instabuild) {
                 stack.shrink(1);
             }

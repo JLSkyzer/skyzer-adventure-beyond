@@ -57,7 +57,7 @@ public final class RailMap {
         }
 
         /** Le robot peut-il s'y arrêter pour servir un bloc ? */
-        boolean serves() {
+        public boolean serves() {
             return up < 0 && !lift && !door;
         }
     }

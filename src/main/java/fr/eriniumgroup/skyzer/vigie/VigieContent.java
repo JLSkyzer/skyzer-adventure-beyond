@@ -7,9 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.RegistryObject;
 
-/**
- * Registres de la Vigie. <b>Ne toucher à cette classe que si AE2 est chargé</b> : son chargement enregistre le bloc.
- */
+/** Registres de la Vigie. */
 public final class VigieContent {
 
     public static final RegistryObject<Block> STOCK_WATCHER = ModRegistries.BLOCKS.register("stock_watcher", VigieBlock::create);

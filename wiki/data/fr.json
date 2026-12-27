@@ -2251,6 +2251,340 @@
    "staff": "Actif par défaut : config/skyzer_beyond-world.toml, space.enabled et city.enabled (redémarrer après un changement). Commandes /skz city … (nœud skyzer_beyond.command.skz.city). Récompenses et énigmes : config/skyzer_beyond/city/ (notice LISEZMOI.md). Réglages : section [city] du fichier serveur. Les structures sont dans le jar ; un .schem de même nom dans config/skyzer_beyond/schem/city/ les remplace. Une fois posé, un quartier n’est jamais reposé."
   },
   {
+   "id": "entrepot",
+   "topic": "machines",
+   "title": "L’Entrepôt",
+   "short": "Un robot range et rapporte tes objets",
+   "lead": "Tes objets sont dans des racks, sous tes yeux. Un Porteur sur rails va les chercher et te les apporte.",
+   "cover": "media/entrepot.webp",
+   "caption": "Le Porteur devant ses racks.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Le monter"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Empile des racks le long d’un rail",
+       "d": "Leur façade regarde le rail. Le Porteur monte jusqu’à 16 blocs."
+      },
+      {
+       "t": "Mets le Garage à un bout",
+       "d": "Sa porte touche le rail. Le Porteur est dedans."
+      },
+      {
+       "t": "Mets le Hub contre le rail",
+       "d": "C’est là que tu déposes et que tu récupères."
+      },
+      {
+       "t": "Relie le tout par un câble",
+       "d": "Des blocs collés n’ont pas besoin de câble entre eux."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Demander un objet"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-demande.webp",
+     "alt": "Clique un objet, choisis combien, demande.",
+     "caption": "Clique un objet, choisis combien, demande."
+    },
+    {
+     "k": "text",
+     "t": "Ta demande t’est gardée 5 minutes dans le Retrait, puis tout le monde peut la prendre. Ce que tu mets dans le Dépôt est rangé tout seul."
+    },
+    {
+     "k": "h2",
+     "t": "Prendre à la main"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-main.webp",
+     "alt": "Clic gauche : une pile. Clic droit : déposer.",
+     "caption": "Clic gauche : une pile. Clic droit : déposer."
+    },
+    {
+     "k": "text",
+     "t": "Un rack a 4 cases, un type d’objet par case. Cassé, il garde tout son contenu : tu peux le déplacer plein."
+    },
+    {
+     "k": "h2",
+     "t": "L’alimenter"
+    },
+    {
+     "k": "text",
+     "t": "Le Garage se branche sur n’importe quel câble d’énergie (FE). Sans courant, le Porteur continue, 4 fois plus lentement."
+    },
+    {
+     "k": "h2",
+     "t": "Si un bloc ne marche pas"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panne.webp",
+     "alt": "Vise le bloc : il dit ce qui lui manque.",
+     "caption": "Vise le bloc : il dit ce qui lui manque."
+    },
+    {
+     "k": "h2",
+     "t": "Régler le son"
+    },
+    {
+     "k": "text",
+     "t": "Options, Musique et sons : un curseur pour les robots, un pour les alertes."
+    }
+   ],
+   "staff": "Réglages : section [warehouse] du fichier serveur (énergie, portée, durée de garde). Transit et robots : world/skyzer_beyond/warehouse.dat, à sauvegarder avec le monde."
+  },
+  {
+   "id": "entrepot-agrandir",
+   "topic": "machines",
+   "title": "Agrandir l’Entrepôt",
+   "short": "Plusieurs robots, plusieurs étages, plus de place",
+   "lead": "Un Garage de plus, et un Porteur de plus vient aider. Ils se laissent passer tout seuls.",
+   "cover": "media/entrepot-allee.webp",
+   "caption": "Deux étages, une allée, quatre Porteurs.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Plus de robots"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose un autre Garage",
+       "d": "Sa porte touche le rail, un câble le relie."
+      },
+      {
+       "t": "C’est tout",
+       "d": "Les Porteurs se partagent le travail et se croisent seuls."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Plus de place"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-paliers.webp",
+     "alt": "Onze racks, du bois à la Fusion.",
+     "caption": "Onze racks, du bois à la Fusion."
+    },
+    {
+     "k": "text",
+     "t": "Un kit améliore un rack déjà posé et plein : clic droit dessus."
+    },
+    {
+     "k": "h2",
+     "t": "Des étages"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-etage.webp",
+     "alt": "Le rail en pente ou le monte-charge.",
+     "caption": "Le rail en pente ou le monte-charge."
+    },
+    {
+     "k": "text",
+     "t": "La pente monte d’un bloc par bloc. Le monte-charge s’arrête à chaque hauteur où un rail le touche. La porte automatique s’ouvre devant le Porteur."
+    },
+    {
+     "k": "h2",
+     "t": "Donner une zone à un Porteur"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panneau.webp",
+     "alt": "Sur le Panneau : « Sa zone », puis glisse sur le plan.",
+     "caption": "Sur le Panneau : « Sa zone », puis glisse sur le plan."
+    },
+    {
+     "k": "text",
+     "t": "Tu choisis aussi ce qu’il fait : Livrer, Ranger, Trier."
+    },
+    {
+     "k": "h2",
+     "t": "Aller plus vite"
+    },
+    {
+     "k": "text",
+     "t": "Moteur rapide et Bras rapide : clic droit sur le Garage. Trois de chaque."
+    }
+   ]
+  },
+  {
+   "id": "entrepot-ranger",
+   "topic": "machines",
+   "title": "Il range tout seul",
+   "short": "Tri, coffres reliés, câbles cachés",
+   "lead": "Quand il n’a rien à faire, le Porteur regroupe tes objets par famille. Tu n’as rien à régler.",
+   "cover": "media/entrepot-trie.webp",
+   "caption": "Après le tri : chaque famille a son coin.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Vider un coffre dans l’Entrepôt"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-importeur.webp",
+     "alt": "L’Importeur, collé au coffre.",
+     "caption": "L’Importeur, collé au coffre."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Colle l’Importeur au coffre",
+       "d": "Ou à une machine."
+      },
+      {
+       "t": "Relie-le",
+       "d": "Un rail devant, un câble de données."
+      },
+      {
+       "t": "Rien de choisi = tout",
+       "d": "Choisis des objets pour ne prendre qu’eux."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Remplir un coffre"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Colle l’Exporteur au coffre",
+       "d": "Avec un rail devant et un câble."
+      },
+      {
+       "t": "Choisis les objets",
+       "d": "Rien de choisi = il ne sort rien."
+      },
+      {
+       "t": "« Garder en stock »",
+       "d": "Il laisse toujours ce nombre dans l’Entrepôt."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Épées, livres, lingots"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-casier.webp",
+     "alt": "Le Casier, pour ce qui ne s’empile pas.",
+     "caption": "Le Casier, pour ce qui ne s’empile pas."
+    },
+    {
+     "k": "text",
+     "t": "Le Rack compacteur garde pépites, lingots et blocs ensemble : dépose des lingots, demande des blocs."
+    },
+    {
+     "k": "h2",
+     "t": "Cacher les câbles"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-facade.webp",
+     "alt": "Clic droit sur un câble avec un bloc plein.",
+     "caption": "Clic droit sur un câble avec un bloc plein."
+    },
+    {
+     "k": "text",
+     "t": "Maj + clic droit, main vide, pour l’enlever. Le bloc t’est rendu."
+    },
+    {
+     "k": "h2",
+     "t": "Voir ce qui manque"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-construction.webp",
+     "alt": "Touche J, un rack, un rail ou un câble en main.",
+     "caption": "Touche J, un rack, un rail ou un câble en main."
+    },
+    {
+     "k": "text",
+     "t": "Rouge : pas de données. Orange : pas de rail. Bleu : tout va bien."
+    },
+    {
+     "k": "h2",
+     "t": "Arrêter le tri"
+    },
+    {
+     "k": "text",
+     "t": "Bouton « Trier » du Panneau, pour tout l’Entrepôt ou Porteur par Porteur."
+    }
+   ]
+  },
+  {
+   "id": "vigie",
+   "topic": "machines",
+   "title": "La Vigie",
+   "short": "Un signal de redstone selon ton stock",
+   "lead": "Elle compte un objet de l’Entrepôt et allume la redstone quand il y en a trop, ou pas assez.",
+   "cover": "media/vigie.webp",
+   "caption": "La lampe s’allume au-dessus de 128.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "La mettre en service"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Relie-la à l’Entrepôt",
+       "d": "Un câble de données suffit, pas besoin de rail."
+      },
+      {
+       "t": "Clic droit",
+       "d": "« Ajouter une condition », puis choisis l’objet et le nombre."
+      },
+      {
+       "t": "Branche ta redstone",
+       "d": "Signal 15 quand la condition est remplie."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Un signal qui suit la quantité"
+    },
+    {
+     "k": "text",
+     "t": "Sortie « Analogique » : de 0 à 15 entre deux nombres que tu choisis."
+    },
+    {
+     "k": "h2",
+     "t": "Plusieurs conditions"
+    },
+    {
+     "k": "text",
+     "t": "Jusqu’à 8. « Toutes » ou « Au moins une »."
+    },
+    {
+     "k": "h2",
+     "t": "Elle affiche HORS LIGNE"
+    },
+    {
+     "k": "text",
+     "t": "Elle n’est reliée à aucun Entrepôt, ou celui-ci n’est ni à toi ni à ton équipage."
+    }
+   ]
+  },
+  {
    "id": "fusion",
    "topic": "machines",
    "title": "La Fusion",

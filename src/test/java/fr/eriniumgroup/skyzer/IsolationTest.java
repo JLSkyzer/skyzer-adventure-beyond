@@ -40,7 +40,7 @@ class IsolationTest {
 
     @Test
     void mcefNestNommeQueDansClientWebMcef() throws IOException {
-        assertAucune("com/cinemamod/", RACINE + "client/web/mcef/");
+        assertAucune("fr/eriniumgroup/mcef/", RACINE + "client/web/mcef/");
         assertAucune("org/cef/", RACINE + "client/web/mcef/");
     }
 
@@ -51,7 +51,7 @@ class IsolationTest {
 
     @Test
     void lesModsOptionnelsNeSontNommesQueDansCompat() throws IOException {
-        assertAucune("appeng/", RACINE + "compat/ae2/", RACINE + "client/compat/ae2/");
+        assertAucune("appeng/");
         assertAucune("dev/ftb/mods/ftbteams/", RACINE + "compat/ftbteams/");
         assertAucune("dev/ftb/mods/ftbchunks/", RACINE + "compat/ftbchunks/");
         // un pont de mixin.bridge cite sa cible dans un texte : il ne charge rien si le mod est absent

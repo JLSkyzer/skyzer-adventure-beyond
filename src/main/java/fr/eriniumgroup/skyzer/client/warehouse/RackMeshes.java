@@ -8,8 +8,7 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.math.Axis;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackStorage;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -55,6 +54,7 @@ import java.util.function.Predicate;
  */
 public final class RackMeshes {
 
+    private static final net.minecraft.resources.ResourceLocation PADLOCK = fr.eriniumgroup.skyzer.SkyzerBeyond.id("textures/block/warehouse_padlock.png");
     private static final double DISTANCE = 48, TEXT_DISTANCE = 12;
     /** Entre deux vérifications de la lumière, en ticks. */
     private static final int LIGHT_EVERY = 10;
@@ -81,7 +81,7 @@ public final class RackMeshes {
     private RackMeshes() {}
 
     /** Un rack est arrivé, a changé ou a disparu. */
-    public static void touch(RackBlockEntity be) {
+    public static void touch(ShelfBlockEntity be) {
         ClientLevel now = Minecraft.getInstance().level;
         if (now == null || be.getLevel() != now) {
             return;
@@ -227,7 +227,7 @@ public final class RackMeshes {
     private static final class Panel {
         final BlockPos origin;
         final Direction front;
-        final Map<BlockPos, RackBlockEntity> racks = new LinkedHashMap<>();
+        final Map<BlockPos, ShelfBlockEntity> racks = new LinkedHashMap<>();
         final Map<RenderType, VertexBuffer> items = new LinkedHashMap<>(), texts = new LinkedHashMap<>();
         /** Objets qui se dessinent eux-mêmes ou bougent : ils restent dessinés à chaque image. */
         final Set<Spot> live = new HashSet<>();
@@ -280,14 +280,14 @@ public final class RackMeshes {
             List<Object> i = new ArrayList<>(), t = new ArrayList<>();
             AABB b = null;
             for (var e : racks.entrySet()) {
-                RackStorage<ItemKey> s = e.getValue().storage();
+                ShelfBlockEntity s = e.getValue();
                 b = b == null ? new AABB(e.getKey()) : b.minmax(new AABB(e.getKey()));
                 i.add(e.getKey());
                 i.add(light(e.getKey()));
                 t.add(e.getKey());
-                for (int k = 0; k < RackStorage.SLOTS; k++) {
-                    i.add(s.key(k) == null ? "" : s.key(k));
-                    t.add(s.key(k) == null ? "" : shortCount(s.count(k)));
+                for (int k = 0; k < ShelfBlockEntity.SHOWN; k++) {
+                    i.add(s.shownKey(k) == null ? "" : s.shownKey(k));
+                    t.add(s.shownKey(k) == null ? "" : (s.shownLocked(k) ? "*" : "") + shortCount(s.shownCount(k)));
                 }
             }
             box = b == null ? box : b;
@@ -313,11 +313,11 @@ public final class RackMeshes {
             var renderer = Minecraft.getInstance().getItemRenderer();
             RandomSource random = RandomSource.create(42);
             racks.forEach((pos, be) -> {
-                for (int k = 0; k < RackStorage.SLOTS; k++) {
-                    if (be.storage().key(k) == null) {
+                for (int k = 0; k < ShelfBlockEntity.SHOWN; k++) {
+                    if (be.shownKey(k) == null) {
                         continue;
                     }
-                    ItemStack stack = be.storage().key(k).stack(1);
+                    ItemStack stack = be.shownKey(k).stack(1);
                     BakedModel model = renderer.getModel(stack, level, null, 0);
                     if (model.isCustomRenderer() || stack.is(Items.CLOCK) || stack.is(Items.COMPASS) || stack.is(Items.RECOVERY_COMPASS)) {
                         live.add(new Spot(pos, k));
@@ -357,22 +357,22 @@ public final class RackMeshes {
         }
 
         /** Repère d'une case : +X à droite pour qui regarde la façade, +Z vers lui. */
-        private void toSlot(PoseStack pose, BlockPos rack, int slot) {
+        private void toSlot(PoseStack pose, BlockPos rack, ShelfBlockEntity be, int slot) {
             pose.translate(rack.getX() - origin.getX() + 0.5, rack.getY() - origin.getY() + 0.5, rack.getZ() - origin.getZ() + 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(-front.toYRot()));
-            pose.translate(slot % 2 == 0 ? -0.225 : 0.225, slot < 2 ? 0.225 : -0.225, 0);
+            pose.translate(be.wide(slot) ? 0 : slot % 2 == 0 ? -0.225 : 0.225, slot < 2 ? 0.225 : -0.225, 0);
         }
 
         void items(PoseStack pose, MultiBufferSource buffers, Predicate<Spot> which) {
             racks.forEach((pos, be) -> {
                 int light = light(pos);
-                for (int k = 0; k < RackStorage.SLOTS; k++) {
-                    ItemKey key = be.storage().key(k);
+                for (int k = 0; k < ShelfBlockEntity.SHOWN; k++) {
+                    ItemKey key = be.shownKey(k);
                     if (key == null || !which.test(new Spot(pos, k))) {
                         continue;
                     }
                     pose.pushPose();
-                    toSlot(pose, pos, k);
+                    toSlot(pose, pos, be, k);
                     pose.translate(0, 0.045, 0.405);
                     pose.scale(0.5F, 0.5F, 0.32F);
                     // FIXED montre l'objet de dos : on le retourne vers le joueur
@@ -384,22 +384,40 @@ public final class RackMeshes {
             });
         }
 
+        /** Cadenas d'une case réservée, au coin de sa niche. */
+        private void padlock(PoseStack pose, MultiBufferSource buffers, BlockPos rack, ShelfBlockEntity be, int slot) {
+            pose.pushPose();
+            toSlot(pose, rack, be, slot);
+            pose.translate(0.12, 0.12, 0.475);
+            Matrix4f m = pose.last().pose();
+            var vc = buffers.getBuffer(RenderType.text(PADLOCK));
+            float r = 0.055F;
+            vc.vertex(m, -r, -r, 0).color(-1).uv(0, 1).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vc.vertex(m, r, -r, 0).color(-1).uv(1, 1).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vc.vertex(m, r, r, 0).color(-1).uv(1, 0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            vc.vertex(m, -r, r, 0).color(-1).uv(0, 0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            pose.popPose();
+        }
+
         void texts(PoseStack pose, MultiBufferSource buffers) {
             Font font = Minecraft.getInstance().font;
             racks.forEach((pos, be) -> {
-                for (int k = 0; k < RackStorage.SLOTS; k++) {
-                    if (be.storage().key(k) == null) {
+                for (int k = 0; k < ShelfBlockEntity.SHOWN; k++) {
+                    if (be.shownKey(k) == null) {
                         continue;
                     }
-                    String n = shortCount(be.storage().count(k));
+                    String n = shortCount(be.shownCount(k));
                     pose.pushPose();
-                    toSlot(pose, pos, k);
+                    toSlot(pose, pos, be, k);
                     pose.translate(0, -0.108, 0.47);
                     float z = Math.min(0.0125F, 0.36F / Math.max(1, font.width(n)));
                     pose.scale(z, -z, z);
                     font.drawInBatch(n, -font.width(n) / 2F, 0, 0xFFFFE3B0, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0,
                             LightTexture.FULL_BRIGHT);
                     pose.popPose();
+                    if (be.shownLocked(k)) {
+                        padlock(pose, buffers, pos, be, k);
+                    }
                 }
             });
         }

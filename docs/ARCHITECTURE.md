@@ -491,12 +491,14 @@ Règles à garder :
 | M20 | `2026-12-26-m20-domaines-vie.md` | Domaines : entretien, améliorations, Parcelles, Xaero (E4.4-E4.6, E6, E7.2) |
 | M21 | `2026-12-26-m21-retrait-ftb.md` | retrait de FTB du pack (E2.1, E12) |
 | M22 | `2026-12-27-m22-entrepot-premier-trajet.md` | Entrepôt : racks, rails, câbles, Garage, Hub, premier robot |
+| M23 | `2026-12-27-m23-entrepot-plusieurs-robots.md` | Entrepôt : plusieurs Porteurs, étages, paliers, zones, Panneau |
+| M24 | `2026-12-27-m24-entrepot-ranger.md` | Entrepôt : Casier, compacteur, tri, ports, Vigie, façades, mode construction |
 
 L'ordre d'exécution est libre (§19) sauf dépendances : chaque plan les liste dans son en-tête. **Ordre recommandé**
 (aucun plan n'y consomme un contrat d'un plan placé après lui ; une classe partagée a **un** propriétaire, jamais
 « le premier plan exécuté ») :
 
-M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17 → M18 → M19 → M20 → M21 → M22
+M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17 → M18 → M19 → M20 → M21 → M22 → M23 → M24
 
 Raisons des écarts à l'ordre numérique : M12bis tôt (propriétaire de `SkyzerGeoEntity`, `TickThrottle`, zones,
 classements, `.schem`) ; M7 avant M6 (M6 ouvre ses onglets par `BookTabs`) ; M15 avant M14 (M14 réutilise

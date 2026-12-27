@@ -22,12 +22,16 @@ import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
 import fr.eriniumgroup.skyzer.warehouse.porter.MotionPlanner;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackStorage;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.Shelf;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
 import fr.eriniumgroup.skyzer.warehouse.rail.PorterDoorBlock;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
+import fr.eriniumgroup.skyzer.warehouse.sort.Families;
+import fr.eriniumgroup.skyzer.warehouse.sort.Family;
+import fr.eriniumgroup.skyzer.warehouse.sort.Tidy;
 import fr.eriniumgroup.skyzer.warehouse.trip.Stop;
 import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -70,6 +74,12 @@ public final class WarehouseService {
     /** Délai entre l'écriture d'un chunk et l'oubli de ses mouvements par le registre : le temps que le disque suive. */
     private static final int PERSIST_DELAY = 1200;
     private static final int RETRY = 60;
+    /** Une recherche qui n'a rien donné ne se refait pas avant ce temps, en ticks. */
+    private static final int SEARCH_AGAIN = 40;
+    /** Ticks entre deux passages d'un Importeur ou d'un Exporteur. */
+    private static final int PORT_EVERY = 8;
+    /** Le tri attend un serveur à l'aise : au-delà de cette durée de tick, en ms, les robots se reposent. */
+    private static final float SORT_TICK = 40;
     /** Une porte s'ouvre quand un robot n'en est plus qu'à ce nombre de cases, et reste ouverte ce nombre de ticks pour un joueur. */
     private static final int DOOR_AHEAD = 4, DOOR_HELD = 60;
 
@@ -99,6 +109,8 @@ public final class WarehouseService {
     private final WarehouseData data;
     private final Map<ResourceKey<Level>, Dim> dims = new HashMap<>();
     private final Map<UUID, WarehouseBlockEntity> stores = new HashMap<>();
+    /** Blocs chargés à qui une coupure a laissé une dette. */
+    private final java.util.Set<UUID> debtors = new java.util.HashSet<>();
     private final ArrayDeque<Persisting> persisting = new ArrayDeque<>();
     private long versions;
 
@@ -195,6 +207,9 @@ public final class WarehouseService {
         d.blocks.put(be.getBlockPos(), be);
         d.dirty = true;
         reconcile(be);
+        if (!be.debts().isEmpty()) {
+            debtors.add(be.storeId());
+        }
         if (be instanceof GarageBlockEntity g && !data.porters.containsKey(be.storeId())) {
             Direction front = g.getBlockState().getValue(GarageBlock.FACING);
             data.porters.put(g.storeId(), new Porter(g.storeId(), g.getLevel().dimension(), WarehouseNet.cell(g.getBlockPos()),
@@ -207,20 +222,26 @@ public final class WarehouseService {
     private void reconcile(WarehouseBlockEntity be) {
         for (Op<ItemKey> op : data.ledger.orphans(be.log())) {
             SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Warehouse: undoing {} x{} at {} (the robots never knew)", op.key(), op.delta(), be.getBlockPos());
-            spill(be, op.key(), be.revert(op));
+            long left = be.revert(op);
+            if (op.delta() < 0) {
+                be.keep(op.key(), left);
+            } else if (left > 0) {
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Warehouse: {} x{} already gone from {}", op.key(), left, be.getBlockPos());
+                be.owe(op.key(), left); // le rack les a repris : les faire tomber ici les doublerait
+            }
         }
         for (Op<ItemKey> op : data.ledger.missing(be.storeId(), be.log())) {
             SkyzerBeyond.LOGGER.warn("[skyzer_beyond] Warehouse: replaying {} x{} at {} (the block was older)", op.key(), op.delta(), be.getBlockPos());
             long left = be.apply(op);
             if (op.delta() > 0) {
-                spill(be, op.key(), left);
+                be.keep(op.key(), left);
             } else if (left > 0) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse: {} x{} missing at {}", op.key(), left, be.getBlockPos());
+                be.owe(op.key(), left); // le robot les a, et leur source ne sait pas encore qu'ils sont partis
             }
         }
     }
 
-    /** Ce qui n'a plus aucune place tombe devant le bloc plutôt que de disparaître. */
+    /** Le bloc disparaît : ce qu'il gardait à part tombe avec le reste. */
     private void spill(WarehouseBlockEntity be, ItemKey key, long n) {
         for (long left = n; left > 0; left -= key.maxStack()) {
             Block.popResource(be.getLevel(), be.getBlockPos(), key.stack(left));
@@ -241,6 +262,7 @@ public final class WarehouseService {
 
     public void destroyed(WarehouseBlockEntity be) {
         forget(be);
+        be.kept().forEach((k, n) -> spill(be, k, n));
         if (data.ledger.dropStore(be.storeId())) {
             data.setDirty();
         }
@@ -309,21 +331,20 @@ public final class WarehouseService {
         return Stream.concat(data.queue.stream(), data.porters.values().stream().map(p -> p.trip).filter(java.util.Objects::nonNull)).toList();
     }
 
-    private long reservedOut(UUID store, @Nullable ItemKey key) {
-        long n = 0;
-        for (Trip t : trips()) {
-            for (Stop s : t.stops) {
-                n += s.take() && s.store().equals(store) && s.key().equals(key) ? s.count() : 0;
-            }
-        }
-        return n;
+    /** Promis à une tournée qui viendra le prendre dans ce bloc. */
+    private Map<ItemKey, Long> leaving(UUID store) {
+        return booked(store, true);
     }
 
     private Map<ItemKey, Long> coming(UUID store) {
+        return booked(store, false);
+    }
+
+    private Map<ItemKey, Long> booked(UUID store, boolean take) {
         Map<ItemKey, Long> m = new LinkedHashMap<>();
         for (Trip t : trips()) {
             for (Stop s : t.stops) {
-                if (!s.take() && s.store().equals(store)) {
+                if (s.take() == take && s.store().equals(store)) {
                     m.merge(s.key(), s.count(), Long::sum);
                 }
             }
@@ -333,36 +354,45 @@ public final class WarehouseService {
 
     /** Tout ce qui est promis à une tournée, par type. */
     public Map<ItemKey, Long> promised(WarehouseNet net) {
-        Map<ItemKey, Long> m = new HashMap<>();
+        Map<ShelfBlockEntity, Map<ItemKey, Long>> out = new LinkedHashMap<>();
         for (Trip t : trips()) {
             for (Stop s : t.stops) {
-                if (s.take() && net.stores.get(s.store()) instanceof RackBlockEntity) {
-                    m.merge(s.key(), s.count(), Long::sum);
+                if (s.take() && net.stores.get(s.store()) instanceof ShelfBlockEntity r) {
+                    out.computeIfAbsent(r, k -> new HashMap<>()).merge(s.key(), s.count(), Long::sum);
                 }
             }
         }
+        Map<ItemKey, Long> m = new HashMap<>();
+        out.forEach((r, taken) -> {
+            // dans un compacteur, un lingot promis en est neuf de moins en pépites
+            Set<ItemKey> forms = new java.util.HashSet<>();
+            r.shelf().each((k, n) -> forms.add(k));
+            forms.forEach(k -> m.merge(k, r.shelf().count(k) - Math.max(0, r.shelf().free(k, taken)), Long::sum));
+        });
+        m.values().removeIf(n -> n <= 0);
         return m;
     }
 
     /** Racks tels qu'ils seront une fois arrivé ce qui est en route : on n'y promet pas deux fois la même place. */
     private final class Room {
         private final WarehouseNet net;
-        private final Map<UUID, RackStorage<ItemKey>> future = new HashMap<>();
-        private final Map<UUID, Map<ItemKey, Long>> coming = new HashMap<>();
-        private final List<RackBlockEntity> near;
+        private final Map<UUID, Shelf<ItemKey>> future = new HashMap<>();
+        private final Map<UUID, Map<ItemKey, Long>> coming = new HashMap<>(), leaving = new HashMap<>(), swapped = new HashMap<>();
+        private final List<ShelfBlockEntity> near;
 
         /** @param by robot qui rangera : il laisse les racks réservés à d'autres ; {@code null} : tous les racks */
         Room(WarehouseNet net, Cell from, @Nullable Porter by) {
             this.net = net;
             for (Trip t : trips()) {
                 for (Stop s : t.stops) {
-                    if (!s.take()) {
-                        coming.computeIfAbsent(s.store(), k -> new LinkedHashMap<>()).merge(s.key(), s.count(), Long::sum);
+                    (s.take() ? leaving : coming).computeIfAbsent(s.store(), k -> new LinkedHashMap<>()).merge(s.key(), s.count(), Long::sum);
+                    if (s.take() && t.kind == Trip.Kind.SORT) {
+                        swapped.computeIfAbsent(s.store(), k -> new LinkedHashMap<>()).merge(s.key(), s.count(), Long::sum);
                     }
                 }
             }
             Map<UUID, Double> cost = new HashMap<>();
-            for (RackBlockEntity r : net.racks) {
+            for (ShelfBlockEntity r : net.racks) {
                 WarehouseNet.Access a = net.best(from, r.storeId());
                 if (a != null && (by == null || has(crew(crew(net.garages, d -> d.does(Trip.Kind.STORE)), d -> d.covers(cells(net, r.storeId()))), by))) {
                     cost.put(r.storeId(), net.cost(from, a));
@@ -371,25 +401,33 @@ public final class WarehouseService {
             this.near = net.racks.stream().filter(r -> cost.containsKey(r.storeId())).sorted(Comparator.comparingDouble(r -> cost.get(r.storeId()))).toList();
         }
 
-        private RackStorage<ItemKey> of(RackBlockEntity r) {
+        private Shelf<ItemKey> of(ShelfBlockEntity r) {
             return future.computeIfAbsent(r.storeId(), k -> {
-                RackStorage<ItemKey> s = r.storage().copy();
+                Shelf<ItemKey> s = r.shelf().copy();
+                // le tri échange deux cases : celle qui se vide attend déjà l'autre objet
+                swapped.getOrDefault(k, Map.of()).forEach(s::extract);
                 coming.getOrDefault(k, Map.of()).forEach(s::insert);
                 return s;
             });
         }
 
-        /** Où ranger : d'abord avec le même objet, puis la case vide la plus proche. */
+        /** Promis ou attendu ici : le tri n'y touche pas. */
+        private boolean busy(ShelfBlockEntity r, ItemKey key) {
+            return leaving.getOrDefault(r.storeId(), Map.of()).containsKey(key) || coming.getOrDefault(r.storeId(), Map.of()).containsKey(key);
+        }
+
+        /** Où ranger : avec le même objet, puis où il est attendu, puis dans le couloir de sa famille, puis au plus proche. */
         List<Stop> place(ItemKey key, long n) {
             List<Stop> out = new ArrayList<>();
-            if (RackItem.hasContent(key.stack(1))) {
+            if (ShelfItem.hasContent(key.stack(1))) {
                 return out; // pas de rack plein dans un rack
             }
             long left = n;
-            for (int pass = 0; pass < 2 && left > 0; pass++) {
-                for (RackBlockEntity r : near) {
-                    RackStorage<ItemKey> s = of(r);
-                    if (pass == 0 && s.count(key) == 0) {
+            Family family = Families.of(key);
+            for (int pass = 0; pass < 4 && left > 0; pass++) {
+                for (ShelfBlockEntity r : near) {
+                    Shelf<ItemKey> s = of(r);
+                    if (pass == 0 && !s.holds(key) || pass == 1 && !s.wants(key) || pass == 2 && r.family() != family) {
                         continue;
                     }
                     long got = s.insert(key, left);
@@ -408,16 +446,19 @@ public final class WarehouseService {
 
     // --- main du joueur sur la façade ---
 
-    public long handInsert(RackBlockEntity r, int slot, ItemKey key, long n) {
-        RackStorage<ItemKey> future = r.storage().copy();
+    public long handInsert(ShelfBlockEntity r, int slot, ItemKey key, long n) {
+        Shelf<ItemKey> future = r.shelf().copy();
         Map<ItemKey, Long> coming = coming(r.storeId());
-        // la main ne prend pas la place promise à un robot : le plus grand dépôt après lequel tout ce qui arrive entre encore
-        long low = 0, high = future.copy().insert(slot, key, n);
+        // la main ne prend pas la place promise à un robot : le plus grand dépôt après lequel ce qui arrive entre autant qu'avant
+        Shelf<ItemKey> alone = future.copy();
+        Map<ItemKey, Long> fits = new HashMap<>();
+        coming.forEach((k, c) -> fits.put(k, alone.insert(k, c)));
+        long low = 0, high = r.tryHand(future.copy(), slot, key, n);
         while (low < high) {
             long mid = (low + high + 1) / 2;
-            RackStorage<ItemKey> s = future.copy();
-            s.insert(slot, key, mid);
-            if (coming.entrySet().stream().allMatch(e -> s.insert(e.getKey(), e.getValue()) == e.getValue())) {
+            Shelf<ItemKey> s = future.copy();
+            r.tryHand(s, slot, key, mid);
+            if (coming.entrySet().stream().allMatch(e -> s.insert(e.getKey(), e.getValue()) >= fits.get(e.getKey()))) {
                 low = mid;
             } else {
                 high = mid - 1;
@@ -426,12 +467,12 @@ public final class WarehouseService {
         return low == 0 ? 0 : r.handInsert(slot, key, low);
     }
 
-    public long handExtract(RackBlockEntity r, int slot, long n) {
-        ItemKey key = r.storage().key(slot);
+    public long handExtract(ShelfBlockEntity r, int slot, long n) {
+        ItemKey key = r.handKey(slot);
         if (key == null) {
             return 0;
         }
-        long free = r.storage().count(key) - reservedOut(r.storeId(), key);
+        long free = r.shelf().free(key, leaving(r.storeId()));
         return free <= 0 ? 0 : r.handExtract(slot, Math.min(n, free));
     }
 
@@ -451,13 +492,42 @@ public final class WarehouseService {
         if (count <= 0) {
             return new Asked(0, Texts.tr("warehouse.hub.full"));
         }
-        Cell from = net.access(hub.storeId()).get(0).cell();
-        List<RackBlockEntity> from2 = net.racks.stream().filter(r -> r.storage().count(key) > 0 && net.best(from, r.storeId()) != null)
+        List<Stop> stops = gather(net, net.access(hub.storeId()).get(0).cell(), key, count, List.of());
+        long got = stops.stream().mapToLong(Stop::count).sum();
+        if (got <= 0) {
+            return new Asked(0, Texts.tr("warehouse.hub.unreachable"));
+        }
+        stops.add(new Stop(hub.storeId(), key, got, false));
+        hub.asked(Families.of(key));
+        data.queue.add(new Trip(UUID.randomUUID(), Trip.Kind.FETCH, player.getUUID(), player.getGameProfile().getName(), key, got, stops));
+        data.setDirty();
+        return new Asked(got, got < n ? Texts.tr("warehouse.hub.partial", got) : Texts.tr("warehouse.hub.sent"));
+    }
+
+    /** Ce qui est promis dans ce bloc, avec les arrêts d'une tournée qu'on prépare. */
+    private Map<ItemKey, Long> leaving(UUID store, List<Stop> planned) {
+        Map<ItemKey, Long> m = leaving(store);
+        planned.stream().filter(s -> s.take() && s.store().equals(store)).forEach(s -> m.merge(s.key(), s.count(), Long::sum));
+        return m;
+    }
+
+    /** Ce qui reste libre de cet objet. Dans un compacteur, prendre des lingots enlève aussi des blocs. */
+    private long spare(WarehouseNet net, ItemKey key, List<Stop> planned) {
+        return net.racks.stream().filter(r -> r.shelf().count(key) > 0).mapToLong(r -> Math.max(0, r.shelf().free(key, leaving(r.storeId(), planned)))).sum();
+    }
+
+    /**
+     * Où prendre cet objet, au plus près de cette case ; moins que demandé si les racks n'ont plus tout.
+     *
+     * @param planned arrêts déjà prévus pour la même tournée
+     */
+    private List<Stop> gather(WarehouseNet net, Cell from, ItemKey key, long count, List<Stop> planned) {
+        List<ShelfBlockEntity> holders = net.racks.stream().filter(r -> r.shelf().count(key) > 0 && net.best(from, r.storeId()) != null)
                 .sorted(Comparator.comparingDouble(r -> net.cost(from, net.best(from, r.storeId())))).toList();
         List<Stop> stops = new ArrayList<>();
         long left = count;
-        for (RackBlockEntity r : from2) {
-            long take = Math.min(left, r.storage().count(key) - reservedOut(r.storeId(), key));
+        for (ShelfBlockEntity r : holders) {
+            long take = Math.min(left, r.shelf().free(key, leaving(r.storeId(), planned)));
             if (take > 0) {
                 stops.add(new Stop(r.storeId(), key, take, true));
                 left -= take;
@@ -466,14 +536,7 @@ public final class WarehouseService {
                 break;
             }
         }
-        long got = count - left;
-        if (got <= 0) {
-            return new Asked(0, Texts.tr("warehouse.hub.unreachable"));
-        }
-        stops.add(new Stop(hub.storeId(), key, got, false));
-        data.queue.add(new Trip(UUID.randomUUID(), Trip.Kind.FETCH, player.getUUID(), player.getGameProfile().getName(), key, got, stops));
-        data.setDirty();
-        return new Asked(got, got < n ? Texts.tr("warehouse.hub.partial", got) : Texts.tr("warehouse.hub.sent"));
+        return stops;
     }
 
     /** Annule une demande que le robot n'a pas encore commencée. */
@@ -575,6 +638,7 @@ public final class WarehouseService {
         }
         if (now % 100 == 0) {
             for (WarehouseBlockEntity be : stores.values()) {
+                be.stow();
                 if (be.log().prune(data.ledger)) {
                     be.setChanged();
                 }
@@ -585,6 +649,10 @@ public final class WarehouseService {
         }
         if (now % 2 == 0) {
             dims.forEach((k, d) -> doors(server.getLevel(k), d, now));
+        }
+        if (now % 2 == 0) {
+            dims.values().forEach(d -> d.nets.forEach(n -> n.ports.stream().filter(b -> Math.floorMod(b.getBlockPos().hashCode() + now / 2, PORT_EVERY / 2) == 0)
+                    .forEach(b -> b.work(n))));
         }
         if (now % 5 == 0) {
             dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
@@ -753,10 +821,13 @@ public final class WarehouseService {
         if (be instanceof HubBlockEntity hub) {
             hub.deliverTo(t.player, now + WarehouseConfig.pickupTicks());
         }
-        long n = be.room(s.key(), Math.min(s.count(), p.cargo.getOrDefault(s.key(), 0L)));
+        long want = Math.min(s.count(), p.cargo.getOrDefault(s.key(), 0L)), n = Math.min(want, be.owed(s.key()) + be.room(s.key(), want)); // ce qui est dû ne prend pas de place
         if (n > 0) {
             be.apply(data.ledger.begin(be.storeId(), s.key(), n));
             p.addCargo(s.key(), -n);
+            if (t.kind == Trip.Kind.SORT && be instanceof ShelfBlockEntity r && net(be) != null && net(be).home(r, Families.of(s.key()))) {
+                r.tidied(s.key(), now);
+            }
         }
         p.held = null;
         if (n < s.count() && be instanceof HubBlockEntity && p.cargo.getOrDefault(s.key(), 0L) > 0) {
@@ -776,12 +847,15 @@ public final class WarehouseService {
         p.netVersion = net.version;
         if (p.trip == null) {
             p.trip = nextTrip(p, net, at);
+            if (p.trip == null && p.cargo.isEmpty()) {
+                p.trip = sortTrip(p, net, at);
+            }
             if (p.trip != null) {
                 data.setDirty();
             }
         }
         if (p.trip == null) {
-            p.problem = p.cargo.isEmpty() ? Porter.Problem.NONE : Porter.Problem.FULL;
+            p.problem = p.cargo.isEmpty() ? Porter.Problem.NONE : net.racks.stream().anyMatch(r -> net.best(at, r.storeId()) != null) ? Porter.Problem.FULL : Porter.Problem.NO_PATH;
             p.retryAt = now + (p.cargo.isEmpty() ? 5 : RETRY);
             goHome(p, net, garage, now);
             return;
@@ -792,6 +866,10 @@ public final class WarehouseService {
             p.problem = unloaded ? Porter.Problem.UNLOADED : Porter.Problem.NO_PATH;
             p.retryAt = now + RETRY;
             net.traffic.content(p.id);
+            if (p.trip.kind != Trip.Kind.FETCH) {
+                p.trip = null; // personne ne l'attend : il cherchera autre chose, et rangera ce qu'il porte ailleurs
+                data.setDirty();
+            }
             return;
         }
         boolean hubFull = !next.take() && stores.get(next.store()) instanceof HubBlockEntity h && h.room(next.key(), 1) == 0;
@@ -852,7 +930,7 @@ public final class WarehouseService {
     /** Garages qui peuvent faire cette tournée : le bon travail, et tous ses racks dans leur zone. */
     private static List<GarageBlockEntity> crew(WarehouseNet net, Trip t) {
         List<GarageBlockEntity> does = crew(net.garages, d -> d.does(t.kind));
-        return crew(does, d -> t.stops.stream().filter(s -> net.stores.get(s.store()) instanceof RackBlockEntity).allMatch(s -> d.covers(cells(net, s.store()))));
+        return crew(does, d -> t.stops.stream().filter(s -> net.stores.get(s.store()) instanceof ShelfBlockEntity).allMatch(s -> d.covers(cells(net, s.store()))));
     }
 
     private void fold(Porter p, long now) {
@@ -917,7 +995,11 @@ public final class WarehouseService {
                     p.cargo.forEach((k, n) -> stops.addAll(room.place(k, n)));
                 }
             }
-            return stops.isEmpty() ? null : Trip.store(stops);
+            return stops.isEmpty() ? null : Trip.own(Trip.Kind.STORE, stops);
+        }
+        Trip debt = debtTrip(p, net);
+        if (debt != null) {
+            return debt;
         }
         for (Trip t : data.queue) {
             if (t.stops.isEmpty() || !net.stores.containsKey(t.stops.get(0).store())) {
@@ -929,13 +1011,51 @@ public final class WarehouseService {
                 return t;
             }
         }
+        Trip store = storeTrip(p, net);
+        return store != null ? store : exportTrip(p, net);
+    }
+
+    /** Après une coupure : rapporter des racks ce qu'un bloc a laissé partir en double, voir {@link WarehouseBlockEntity#owe}. */
+    @Nullable
+    private Trip debtTrip(Porter p, WarehouseNet net) {
+        for (UUID id : List.copyOf(debtors)) {
+            WarehouseBlockEntity be = stores.get(id);
+            if (be == null || be.debts().isEmpty()) {
+                debtors.remove(id);
+                continue;
+            }
+            if (!net.stores.containsKey(id) || net.access(id).isEmpty() || net.later(List.of("debt", id), now())) {
+                continue;
+            }
+            Map<ItemKey, Long> coming = coming(id);
+            List<Stop> stops = new ArrayList<>(), puts = new ArrayList<>();
+            be.debts().forEach((k, n) -> {
+                List<Stop> takes = gather(net, net.access(id).get(0).cell(), k, n - coming.getOrDefault(k, 0L), stops);
+                long got = takes.stream().mapToLong(Stop::count).sum();
+                if (got > 0) {
+                    stops.addAll(takes);
+                    puts.add(new Stop(id, k, got, false));
+                }
+            });
+            if (!stops.isEmpty()) {
+                stops.addAll(puts);
+                return Trip.own(Trip.Kind.STORE, stops);
+            }
+            net.postpone(List.of("debt", id), now() + SEARCH_AGAIN);
+        }
+        return null;
+    }
+
+    /** Vider un dépôt de Hub, un Importeur, ou un Exporteur dont le choix a changé. */
+    @Nullable
+    private Trip storeTrip(Porter p, WarehouseNet net) {
         List<GarageBlockEntity> crew = crew(net.garages, d -> d.does(Trip.Kind.STORE));
         if (!has(crew, p)) {
             return null;
         }
-        for (HubBlockEntity hub : net.hubs) {
-            Map<ItemKey, Long> in = net.access(hub.storeId()).isEmpty() || !hub.settled(now()) ? Map.of() : unclaimed(hub);
-            if (in.isEmpty() || othersCloser(p, net, crew, hub.storeId(), now())) {
+        for (WarehouseBlockEntity hub : Stream.concat(net.hubs.stream(), net.ports.stream()).toList()) {
+            Map<ItemKey, Long> in = net.access(hub.storeId()).isEmpty() || net.later(List.of(hub.storeId(), p.id), now()) ? Map.of() : unclaimed(hub);
+            if (in.isEmpty() || !hub.settled(now()) || othersCloser(p, net, crew, hub.storeId(), now())) {
                 continue;
             }
             // plusieurs robots se partagent un gros dépôt, type par type
@@ -952,10 +1072,72 @@ public final class WarehouseService {
                 }
             }
             if (!stops.isEmpty()) {
-                return Trip.store(stops);
+                if (hub instanceof PortBlockEntity port) {
+                    port.collected();
+                }
+                return Trip.own(Trip.Kind.STORE, stops);
             }
+            net.postpone(List.of(hub.storeId(), p.id), now() + SEARCH_AGAIN); // aucun rack de sa zone n'a de place
         }
         return null;
+    }
+
+    /** Garnir un Exporteur. */
+    @Nullable
+    private Trip exportTrip(Porter p, WarehouseNet net) {
+        List<GarageBlockEntity> crew = crew(net.garages, d -> d.does(Trip.Kind.EXPORT));
+        if (!has(crew, p) || net.ports.stream().noneMatch(PortBlockEntity::exporter)) {
+            return null;
+        }
+        long now = now();
+        Map<ItemKey, Long> promised = promised(net);
+        for (PortBlockEntity port : net.ports) {
+            if (!port.exporter() || net.access(port.storeId()).isEmpty() || net.later(port.storeId(), now)) {
+                continue;
+            }
+            Map<ItemKey, Long> want = port.wanted(net, coming(port.storeId()), k -> net.stock().getOrDefault(k, 0L) - promised.getOrDefault(k, 0L), now);
+            if (want.isEmpty()) {
+                net.postpone(port.storeId(), now + SEARCH_AGAIN);
+            }
+            if (want.isEmpty() || othersCloser(p, net, crew, port.storeId(), now)) {
+                continue;
+            }
+            Cell from = net.access(port.storeId()).get(0).cell();
+            List<Stop> stops = new ArrayList<>(), puts = new ArrayList<>();
+            want.forEach((k, n) -> {
+                List<Stop> takes = gather(net, from, k, Math.min(n, spare(net, k, stops) - port.keep()), stops);
+                long got = takes.stream().mapToLong(Stop::count).sum();
+                if (got > 0) {
+                    stops.addAll(takes);
+                    puts.add(new Stop(port.storeId(), k, got, false));
+                }
+            });
+            if (!stops.isEmpty()) {
+                port.served(now);
+                stops.addAll(puts);
+                return Trip.own(Trip.Kind.EXPORT, stops);
+            }
+            net.postpone(port.storeId(), now + SEARCH_AGAIN);
+        }
+        return null;
+    }
+
+    /** Rien d'autre à faire : remettre une case à sa place. */
+    @Nullable
+    private Trip sortTrip(Porter p, WarehouseNet net, Cell at) {
+        Duty duty = net.stores.get(p.id) instanceof GarageBlockEntity g ? g.duty() : Duty.ANY;
+        if (!duty.sort() || net.rested.getOrDefault(p.id, -1L) == net.revision || net.later(p.id, now()) || p.slow || server.getAverageTickTime() > SORT_TICK) {
+            return null;
+        }
+        long now = now();
+        Room room = new Room(net, at, null);
+        List<Stop> stops = Tidy.next(net, room::of, (r, k) -> room.busy(r, k) || r.justTidied(k, now),
+                r -> net.best(at, r.storeId()) != null && duty.covers(cells(net, r.storeId())), f -> net.hubs.stream().mapToLong(h -> h.asks(f)).sum());
+        if (stops.isEmpty()) {
+            net.rested.put(p.id, net.revision);
+            net.postpone(p.id, now + SEARCH_AGAIN);
+        }
+        return stops.isEmpty() ? null : Trip.own(Trip.Kind.SORT, stops);
     }
 
     private static boolean has(List<GarageBlockEntity> crew, Porter p) {
@@ -963,9 +1145,10 @@ public final class WarehouseService {
     }
 
     /** Ce qui est posé dans le dépôt et qu'aucun robot ne vient déjà chercher. */
-    private Map<ItemKey, Long> unclaimed(HubBlockEntity hub) {
+    private Map<ItemKey, Long> unclaimed(WarehouseBlockEntity hub) {
         Map<ItemKey, Long> m = hub.deposited();
-        m.replaceAll((k, n) -> n - reservedOut(hub.storeId(), k));
+        Map<ItemKey, Long> taken = leaving(hub.storeId());
+        m.replaceAll((k, n) -> n - taken.getOrDefault(k, 0L));
         m.values().removeIf(n -> n <= 0);
         return m;
     }

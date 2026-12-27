@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ITI",
+    "TRT",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "T": {
+      "item": "minecraft:iron_trapdoor"
+    },
+    "R": {
+      "item": "skyzer_beyond:warehouse_rack"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_locker"
+  }
+}

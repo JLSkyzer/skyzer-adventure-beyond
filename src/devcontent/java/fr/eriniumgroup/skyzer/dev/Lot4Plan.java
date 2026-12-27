@@ -14,10 +14,6 @@ final class Lot4Plan {
     static final BlockPos TABLEAU = new BlockPos(22, -59, 404);
     static final BlockPos PLAQUE = new BlockPos(25, -59, 404);
     static final BlockPos PANTHEON = new BlockPos(36, -59, 406);
-    static final BlockPos VIGIE = new BlockPos(52, -60, 404);
-    static final BlockPos LAMPE = VIGIE.above();
-    static final BlockPos COFFRE_ME = VIGIE.east();
-    static final BlockPos ENERGIE = VIGIE.east(2);
 
     private Lot4Plan() {}
 }

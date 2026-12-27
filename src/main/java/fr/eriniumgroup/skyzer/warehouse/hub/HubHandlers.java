@@ -163,7 +163,7 @@ public final class HubHandlers {
         Porter.Problem problem = trips.isEmpty() && service.full(net, hub) ? Porter.Problem.FULL
                 : porters.stream().map(r -> r.problem).filter(x -> x != Porter.Problem.NONE).findFirst().orElse(Porter.Problem.NONE);
         robot.addProperty("problem", problem.name().toLowerCase(Locale.ROOT));
-        robot.addProperty("doing", trips.isEmpty() ? "idle" : trips.stream().anyMatch(t -> t.kind == Trip.Kind.FETCH) ? "fetch" : "store");
+        robot.addProperty("doing", trips.isEmpty() ? "idle" : trips.stream().anyMatch(t -> t.kind == Trip.Kind.FETCH || t.kind == Trip.Kind.EXPORT) ? "fetch" : "store");
         robot.addProperty("busy", trips.size());
         robot.addProperty("total", porters.size());
         robot.addProperty("slow", porters.stream().anyMatch(r -> r.slow) || net.energy() < 1000);

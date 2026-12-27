@@ -24,6 +24,9 @@ import fr.eriniumgroup.skyzer.protection.zone.Zone;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
+import fr.eriniumgroup.skyzer.warehouse.net.NetBuilder;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -287,6 +290,30 @@ public final class DomainGameTests {
             DomainScreen.open(b, null);
             t.check(!DomainScreen.state(b, null).has("domain"), "écran d'un joueur sans terre");
             DomainScreen.forget(a.getUUID());
+        }
+        h.succeed();
+    }
+
+    /** Un câble collé à la limite ne branche pas l'Entrepôt d'un Domaine à celui d'un inconnu, dans aucun sens. */
+    @GameTest(template = T, batch = "domain_warehouse")
+    public static void entrepotCoupeALaLimite(GameTestHelper h) {
+        try (DomainCast t = new DomainCast(h)) {
+            ServerPlayer a = t.join("Wa", 0);
+            BlockPos at = t.land(), hub = at.offset(22, 0, 0), panel = at.offset(25, 0, 0);
+            Domain d = t.domain(a, at, false);
+            t.level.setBlock(hub, WarehouseContent.HUB.get().defaultBlockState(), 2);
+            t.level.setBlock(hub.east(), WarehouseContent.CABLE.get().defaultBlockState(), 2);
+            t.level.setBlock(hub.east(2), WarehouseContent.CABLE.get().defaultBlockState(), 2);
+            t.level.setBlock(panel, WarehouseContent.PANEL.get().defaultBlockState(), 2);
+            WarehouseBlockEntity in = (WarehouseBlockEntity) t.level.getBlockEntity(hub), out = (WarehouseBlockEntity) t.level.getBlockEntity(panel);
+            t.check(!t.may(t.join("Wb", 0), hub.east(), DomainAction.BUILD) && d.size() == 9, "la limite n'est pas où l'essai la croit");
+            t.check(NetBuilder.build(t.level, 1, List.of(in, out)).nets().size() == 2, "branché du dedans vers le dehors");
+            t.check(NetBuilder.build(t.level, 2, List.of(out, in)).nets().size() == 2, "branché du dehors vers le dedans");
+            t.ok(t.domains.remove(a, d));
+            t.check(NetBuilder.build(t.level, 3, List.of(in, out)).nets().size() == 1, "sans Domaine, un seul Entrepôt");
+            for (int x = 22; x <= 25; x++) {
+                t.level.removeBlock(at.offset(x, 0, 0), false);
+            }
         }
         h.succeed();
     }

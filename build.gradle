@@ -31,7 +31,6 @@ sourceSets {
 
 configurations {
     devcontentImplementation.extendsFrom implementation
-    // FilmServer prépare le réseau AE2 du film.
     devcontentCompileOnly.extendsFrom compileOnly
     // fmlloader, fmlearlydisplay, LWJGL et Gson, déjà résolus pour le mod.
     earlywindowCompileClasspath.extendsFrom compileClasspath
@@ -145,7 +144,10 @@ repositories {
     maven {
         name = 'EriniumLab'
         url = 'https://maven.eriniumlab.com/releases'
-        content { includeGroup 'fr.eriniumgroup' }
+        content {
+            includeGroup 'fr.eriniumgroup'
+            excludeModule 'fr.eriniumgroup', 'erinium_mcef'
+        }
     }
     maven {
         name = 'Modrinth'
@@ -156,6 +158,20 @@ repositories {
         name = 'CurseMaven'
         url = 'https://cursemaven.com'
         content { includeGroup 'curse.maven' }
+    }
+    // Erinium MCEF : dépôt Maven local s'il y est, sinon les Releases du dépôt. Des jars seuls, sans POM.
+    mavenLocal {
+        metadataSources { artifact() }
+        content { includeModule 'fr.eriniumgroup', 'erinium_mcef' }
+    }
+    ivy {
+        name = 'EriniumMcefReleases'
+        url = 'https://github.com/JLSkyzer/erinium-mcef/releases/download'
+        patternLayout {
+            artifact 'v[revision]/[artifact]-[revision](-[classifier]).[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeModule 'fr.eriniumgroup', 'erinium_mcef' }
     }
 }
 
@@ -203,15 +219,14 @@ dependencies {
     // GeckoLib : entités animées (Sentinelles, faune, Gardiens, PNJ).
     implementation fg.deobf(curse('geckolib', geckolib_file))
 
-    // MCEF 2.1.6 : obligatoire côté client, nommé dans client/web/mcef/ seulement. Absent du serveur dédié.
-    compileOnly fg.deobf("maven.modrinth:mcef:${mcef_version}")
+    // Erinium MCEF : obligatoire côté client, nommé dans client/web/mcef/ seulement. Absent du serveur dédié.
+    compileOnly fg.deobf("fr.eriniumgroup:erinium_mcef:${erinium_mcef_version}")
 
     // --- Optionnelles : chargées derrière ModList.get().isLoaded(...) (§2.1) ---
     compileOnly fg.deobf(curse('ftb-teams', ftbteams_file))
     compileOnly fg.deobf(curse('ftb-library', ftblibrary_file))
     compileOnly fg.deobf(curse('ftb-chunks', ftbchunks_file))
     compileOnly fg.deobf(curse('architectury', architectury_file))
-    compileOnly fg.deobf(curse('ae2', ae2_file))
     compileOnly fg.deobf(curse('jei', jei_file))
     compileOnly fg.deobf(curse('oc2r', oc2r_file))
     // Cartes de Xaero : Domaines colorés (compat/xaero et ses deux mixins seulement).
@@ -242,17 +257,8 @@ if (!project.hasProperty('sansOptionnels')) {
         runtimeOnly fg.deobf(curse('ftb-library', ftblibrary_file))
         runtimeOnly fg.deobf(curse('ftb-chunks', ftbchunks_file))
         runtimeOnly fg.deobf(curse('architectury', architectury_file))
-        runtimeOnly fg.deobf(curse('ae2', ae2_file))
-        runtimeOnly fg.deobf(curse('guideme', guideme_file))
         runtimeOnly fg.deobf(curse('jei', jei_file))
         runtimeOnly fg.deobf(curse('mezz-config', mezzconfig_file))
-    }
-}
-// `-PsansOptionnels -PavecAe2` : AE2 seul (Vigie), sans JEI ni FTB qui chargent les écrans (films).
-if (project.hasProperty('sansOptionnels') && project.hasProperty('avecAe2')) {
-    dependencies {
-        runtimeOnly fg.deobf(curse('ae2', ae2_file))
-        runtimeOnly fg.deobf(curse('guideme', guideme_file))
     }
 }
 // Lootr (butin du Codex) : à la demande tant qu'aucun lancement ne l'a vérifié.
@@ -272,11 +278,11 @@ if (project.hasProperty('withOc2r')) {
 // contient windows_amd64/), et `skip-download=true` est posé dans config/mcef/mcef.properties.
 if (lancementClient) {
     dependencies {
-        runtimeOnly fg.deobf("maven.modrinth:mcef:${mcef_version}")
+        runtimeOnly fg.deobf("fr.eriniumgroup:erinium_mcef:${erinium_mcef_version}")
     }
     def instancePack = 'C:/Users/killi/curseforge/minecraft/Instances/Skyzer Adventure V2'
     // Selon la version de MCEF, l'instance range Chromium à sa racine ou sous mods/mcef-libraries.
-    def mcefParDefaut = ["${instancePack}/mods/mcef-libraries", instancePack]
+    def mcefParDefaut = ["M:/srv/projet/EriniumRoleplay/build/mcef-libraries", "${instancePack}/mods/mcef-libraries"]
             .find { new File(it, 'windows_amd64/libcef.dll').isFile() } ?: instancePack
     def mcefSource = project.file(project.findProperty('mcefSource') ?: mcefParDefaut)
     def ensureMcefSkipDownload = tasks.register('ensureMcefSkipDownload') {
@@ -286,14 +292,14 @@ if (lancementClient) {
             ['run', 'run-client2'].each { dossier ->
                 def reglages = project.file("${dossier}/config/mcef/mcef.properties")
                 def lignes = reglages.isFile() ? reglages.readLines('UTF-8')
-                        : ['use-cache=true', 'download-mirror=https://mcef-download.cinemamod.com', 'user-agent=null']
+                        : ['use-cache=true', 'user-agent=null']
                 def autres = lignes.findAll { !it.trim().startsWith('skip-download') }
                 reglages.parentFile.mkdirs()
                 reglages.setText((autres + ['skip-download=true', '']).join(System.lineSeparator()), 'UTF-8')
             }
         }
     }
-    // MCEF 2.1.6 cherche Chromium dans ../build/mcef-libraries quand ../build existe (cas de run/).
+    // La bibliothèque cherche Chromium dans ../build/mcef-libraries quand ../build existe (cas de run/).
     def prepareMcefLibraries = tasks.register('prepareMcefLibraries', Sync) {
         group = 'build'
         description = "Recopie Chromium de l'instance du pack dans build/mcef-libraries."

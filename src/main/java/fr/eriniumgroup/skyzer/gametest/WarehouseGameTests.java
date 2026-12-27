@@ -14,7 +14,7 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -294,19 +294,19 @@ public final class WarehouseGameTests {
             need(h, r.handInsert(i, k, 100_000) == 8L * k.maxStack(), "capacité d'une case de " + k);
         }
         need(h, r.room(ItemKey.of(new ItemStack(Items.DIRT)), 1) == 0, "cinquième type accepté");
-        ItemStack item = r.asItem(r.getBlockState().getBlock());
-        need(h, RackItem.hasContent(item) && item.getMaxStackSize() == 1 && !item.getItem().canFitInsideContainerItems(), "rack plein en objet");
+        ItemStack item = r.asItem();
+        need(h, ShelfItem.hasContent(item) && item.getMaxStackSize() == 1 && !item.getItem().canFitInsideContainerItems(), "rack plein en objet");
         need(h, item.getTagElement("BlockEntityTag").toString().length() > 0 && !item.getTagElement("BlockEntityTag").contains("StoreId"), "identifiant emporté");
         ServerPlayer p = TestPlayers.join(h, "wh_rack");
         p.setItemInHand(InteractionHand.MAIN_HAND, item);
         h.setBlock(RACK, Blocks.AIR);
         BlockPos at = h.absolutePos(RACK);
         BlockPlaceContext ctx = new BlockPlaceContext(p, InteractionHand.MAIN_HAND, item, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at.below(), false));
-        need(h, ((RackItem) item.getItem()).place(ctx).consumesAction(), "pose refusée");
+        need(h, ((ShelfItem) item.getItem()).place(ctx).consumesAction(), "pose refusée");
         RackBlockEntity again = be(h, RACK);
         need(h, again.storage().count(ItemKey.of(new ItemStack(Items.DIAMOND))) == 512, "contenu perdu à la pose");
         need(h, again.storage().count(ItemKey.of(new ItemStack(Items.ENDER_PEARL))) == 128, "perles perdues à la pose");
-        ItemStack full = again.asItem(again.getBlockState().getBlock());
+        ItemStack full = again.asItem();
         HubMenu menu = new HubMenu(1, p.getInventory(), h.absolutePos(HUB), be(h, HUB));
         need(h, !menu.slots.get(HubBlockEntity.SLOTS).mayPlace(full), "rack plein accepté au dépôt");
         need(h, !menu.slots.get(0).mayPlace(IRON.stack(1)), "objet posé dans le retrait");
@@ -408,6 +408,26 @@ public final class WarehouseGameTests {
         GarageBlockEntity g = be(h, WEST);
         g.setEnergy(g.capacity());
         return be(h, UP_HUB);
+    }
+
+    /** Une porte dans un mur ne coupe pas les données : sans cela, la salle derrière serait un autre Entrepôt. */
+    @GameTest(template = "empty3x3x3", timeoutTicks = 40)
+    public static void warehouse_door_carries_data(GameTestHelper h) {
+        BlockPos hub = new BlockPos(0, 1, 1), panel = new BlockPos(2, 1, 1), door = new BlockPos(1, 1, 1);
+        h.setBlock(hub, facing(WarehouseContent.HUB.get(), Direction.WEST));
+        h.setBlock(panel, facing(WarehouseContent.PANEL.get(), Direction.EAST));
+        BlockState d = WarehouseContent.DOOR.get().defaultBlockState();
+        h.setBlock(door.below(), Blocks.STONE); // sans sol, la porte tombe
+        h.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    need(h, svc(h).net(be(h, hub)) != svc(h).net(be(h, panel)), "deux Entrepôts");
+                    h.setBlock(door, d);
+                    h.setBlock(door.above(), d.setValue(PorterDoorBlock.HALF, DoubleBlockHalf.UPPER));
+                })
+                .thenIdle(5)
+                .thenExecute(() -> need(h, svc(h).net(be(h, hub)) != null && svc(h).net(be(h, hub)) == svc(h).net(be(h, panel)), "la porte coupe les données"))
+                .thenSucceed();
     }
 
     private static final BlockPos UP_HUB = new BlockPos(1, 1, 1), DOOR = new BlockPos(6, 5, 2);
@@ -521,7 +541,7 @@ public final class WarehouseGameTests {
 
     static long inRacks(GameTestHelper h, ItemKey key) {
         WarehouseNet n = svc(h).net(be(h, MIDDLE));
-        return n == null ? 0 : n.racks.stream().mapToLong(r -> r.storage().count(key)).sum();
+        return n == null ? 0 : n.racks.stream().mapToLong(r -> r.shelf().count(key)).sum();
     }
 
     /** Critère 87 en petit : deux Porteurs, une voie unique, un rangement puis des demandes, jamais l'un dans l'autre. */

@@ -1,4 +1,4 @@
 /**
- * Vigie : bloc émetteur AE2 (§14). Le code qui nomme AE2 vit dans compat.ae2.
+ * Vigie : bloc émetteur relié à l'Entrepôt (S10).
  */
 package fr.eriniumgroup.skyzer.vigie;

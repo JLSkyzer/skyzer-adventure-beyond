@@ -193,7 +193,7 @@ public final class WarehousePanelGameTests {
         }
         need(h, g.level(GarageUpgradeItem.Kind.SPEED) == 3 && stack.getCount() == 2, "niveau " + g.level(GarageUpgradeItem.Kind.SPEED) + ", reste " + stack.getCount());
         g.setNickname("Gaston");
-        g.setDuty(g.duty().withJobs(false, true).withZone(java.util.Set.of(WarehouseNet.cell(at))));
+        g.setDuty(g.duty().withJobs(false, true, true).withZone(java.util.Set.of(WarehouseNet.cell(at))));
         var tag = g.asItem().getTagElement("BlockEntityTag");
         need(h, tag != null && !tag.contains("Duty"), "la zone d'ici est partie avec le Garage");
         g.setNickname("");

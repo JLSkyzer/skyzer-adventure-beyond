@@ -13,13 +13,14 @@ import java.util.Set;
 /**
  * Ce qu'on confie à un robot (S6.3).
  *
- * @param fetch demandes des joueurs
+ * @param fetch demandes des joueurs et Exporteurs
  * @param store rangement
+ * @param sort  tri des racks ; coupé partout, plus rien ne bouge tout seul
  * @param zone  rails devant ses racks réservés ; vide : tous les racks
  */
-public record Duty(boolean fetch, boolean store, Set<Cell> zone) {
+public record Duty(boolean fetch, boolean store, boolean sort, Set<Cell> zone) {
 
-    public static final Duty ANY = new Duty(true, true, Set.of());
+    public static final Duty ANY = new Duty(true, true, true, Set.of());
     /** Une zone dessinée à la main ne dépasse jamais cette taille. */
     public static final int MAX_ZONE = 4096;
 
@@ -28,7 +29,7 @@ public record Duty(boolean fetch, boolean store, Set<Cell> zone) {
     }
 
     public boolean does(Trip.Kind kind) {
-        return kind == Trip.Kind.FETCH ? fetch : store;
+        return kind == Trip.Kind.FETCH || kind == Trip.Kind.EXPORT ? fetch : kind == Trip.Kind.STORE ? store : sort;
     }
 
     /** S'occupe-t-il d'un rack qu'on sert depuis l'une de ces cases ? */
@@ -36,12 +37,12 @@ public record Duty(boolean fetch, boolean store, Set<Cell> zone) {
         return zone.isEmpty() || access.stream().anyMatch(zone::contains);
     }
 
-    public Duty withJobs(boolean f, boolean s) {
-        return new Duty(f, s, zone);
+    public Duty withJobs(boolean f, boolean s, boolean t) {
+        return new Duty(f, s, t, zone);
     }
 
     public Duty withZone(Set<Cell> cells) {
-        return new Duty(fetch, store, cells);
+        return new Duty(fetch, store, sort, cells);
     }
 
     /** Ajoute ou retire des cases ; tout retirer rend le robot à tout l'Entrepôt. */
@@ -59,6 +60,7 @@ public record Duty(boolean fetch, boolean store, Set<Cell> zone) {
         CompoundTag t = new CompoundTag();
         t.putBoolean("Fetch", fetch);
         t.putBoolean("Store", store);
+        t.putBoolean("Sort", sort);
         t.putLongArray("Zone", zone.stream().mapToLong(c -> BlockPos.asLong(c.x(), c.y(), c.z())).toArray());
         return t;
     }
@@ -69,6 +71,6 @@ public record Duty(boolean fetch, boolean store, Set<Cell> zone) {
         }
         Set<Cell> z = new HashSet<>();
         Arrays.stream(t.getLongArray("Zone")).limit(MAX_ZONE).forEach(l -> z.add(new Cell(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l))));
-        return new Duty(t.getBoolean("Fetch"), t.getBoolean("Store"), z);
+        return new Duty(t.getBoolean("Fetch"), t.getBoolean("Store"), !t.contains("Sort") || t.getBoolean("Sort"), z);
     }
 }

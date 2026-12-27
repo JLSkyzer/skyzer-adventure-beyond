@@ -4,6 +4,8 @@ import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.protection.Ownership;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import fr.eriniumgroup.skyzer.warehouse.net.DataNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,8 +31,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-/** Vigie : émet de la redstone selon le stock d'un réseau AE2, écran sur la face avant. Protégée (§9.6). */
-public final class VigieBlock extends ProtectedBlock {
+/** Vigie : émet de la redstone selon le stock d'un Entrepôt, écran sur la face avant. Protégée (§9.6). */
+public final class VigieBlock extends ProtectedBlock implements DataNode {
 
     /** Face qui porte l'écran, tournée vers le joueur à la pose. */
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -70,6 +72,21 @@ public final class VigieBlock extends ProtectedBlock {
     }
 
     @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
+        super.onPlace(state, level, pos, old, moving);
+        WarehouseService.changed(level, pos);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
+        if (!now.is(this) && level.getBlockEntity(pos) instanceof VigieBlockEntity be) {
+            be.destroyed();
+        }
+        super.onRemove(state, level, pos, now, moving);
+        WarehouseService.changed(level, pos);
+    }
+
+    @Override
     public boolean isSignalSource(BlockState state) {
         return true;
     }
@@ -79,7 +96,7 @@ public final class VigieBlock extends ProtectedBlock {
         return level.getBlockEntity(pos) instanceof VigieBlockEntity be ? be.signal() : 0;
     }
 
-    /** L'objet démonté ne garde que les réglages : ni nœud de grille ni signal. */
+    /** L'objet démonté ne garde que les réglages : pas le signal. */
     @Override
     protected ItemStack dismantleDrop(ServerLevel level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
         ItemStack stack = new ItemStack(this);
@@ -104,9 +121,6 @@ public final class VigieBlock extends ProtectedBlock {
         } else if (!Ownership.canManage(sp, be)) {
             sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.not_owner"));
         } else {
-            if (be.stockSource().foreign()) {
-                sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.foreign_network"));
-            }
             VigieHandlers.open(sp, be);
         }
         return InteractionResult.CONSUME;

@@ -13,8 +13,8 @@ import static fr.eriniumgroup.skyzer.dev.FilmActions.*;
 
 /**
  * M6, M8 et M11 en jeu : échange avec un second joueur, Étals, annuaire, ordres, Relais postal ; Contrats, Tableau,
- * Plaque, classements, rapport ; Vigie sur un réseau AE2. Les données viennent de {@link FilmServer} ({@code /skzfilm}).
- * Commande : {@code film.ps1 -Jalon lot4 -ArgsGradle '-PsansOptionnels -PavecAe2'}.
+ * Plaque, classements, rapport. Les données viennent de {@link FilmServer} ({@code /skzfilm}).
+ * Commande : {@code film.ps1 -Jalon lot4 -ArgsGradle '-PsansOptionnels'}.
  */
 final class Lot4Scenario implements FilmScenario {
 
@@ -88,11 +88,6 @@ final class Lot4Scenario implements FilmScenario {
         fermer(s);
     }
 
-    private static boolean lampe(Minecraft mc, boolean allumee) {
-        var state = mc.level.getBlockState(Lot4Plan.LAMPE);
-        return state.hasProperty(RedstoneLampBlock.LIT) && state.getValue(RedstoneLampBlock.LIT) == allumee;
-    }
-
     @Override
     public List<FilmStep> steps() {
         List<FilmStep> s = new ArrayList<>();
@@ -107,7 +102,6 @@ final class Lot4Scenario implements FilmScenario {
         etals(s);
         courrierEtOrdres(s);
         contrats(s);
-        vigie(s);
         return s;
     }
 
@@ -193,31 +187,5 @@ final class Lot4Scenario implements FilmScenario {
         fermer(s);
         s.add(etape("/skz contracts report", mc -> cmd(mc, "skz contracts report")).hold(1500));
         tchat(s, "Le rapport des pools", 4000);
-    }
-
-    private static void vigie(List<FilmStep> s) {
-        aller(s, "M11 : la Vigie", 52.5, 401.5, 0, 30);
-        serveur(s, "Un réseau AE2 : énergie créative et ME Chest", "reseau", 1500);
-        s.add(etape("Poser la Vigie sur le réseau", mc -> {
-            mc.player.getInventory().selected = 0;
-            placeOnTop(mc, Lot4Plan.VIGIE.below());
-        }).until(mc -> blockIs(mc, Lot4Plan.VIGIE, "skyzer_beyond:stock_watcher")).hold(1500));
-        serveur(s, "Une lampe sur la Vigie", "lampe", 800);
-        serveur(s, "Du stock dans le réseau", "stock", 1500);
-        bloc(s, "Réglages de la Vigie", Lot4Plan.VIGIE, 3500);
-        js(s, "Ajouter une condition", click("#editor .kit-btn.seve"), 3000);
-        js(s, "Choisir le lingot de fer", "(function(){var r=Array.prototype.filter.call("
-                + "document.querySelectorAll('#results .res'),function(e){return /(fer|iron)/i.test(e.textContent);})[0];"
-                + "if(r){r.click();}})()", 1500);
-        js(s, "Seuil : plus de 1 000", fill(".cond input.num", "1000"), 1500);
-        js(s, "Enregistrer", click("#save"), 3500);
-        fermer(s);
-        s.add(etape("1 500 fers en stock : la lampe s'allume", mc -> {}).until(mc -> lampe(mc, true)).hold(4000));
-        serveur(s, "On retire 1 000 fers", "retrait", 300);
-        s.add(etape("500 fers : la lampe s'éteint", mc -> {}).until(mc -> lampe(mc, false)).hold(3500));
-        serveur(s, "On les remet", "depot", 300);
-        s.add(etape("La lampe se rallume", mc -> {}).until(mc -> lampe(mc, true)).hold(3500));
-        bloc(s, "Signal et quantité en direct", Lot4Plan.VIGIE, 5000);
-        fermer(s);
     }
 }

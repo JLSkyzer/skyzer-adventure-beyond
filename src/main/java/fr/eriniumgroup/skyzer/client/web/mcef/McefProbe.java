@@ -1,8 +1,8 @@
 package fr.eriniumgroup.skyzer.client.web.mcef;
 
-import com.cinemamod.mcef.MCEF;
+import fr.eriniumgroup.mcef.client.MCEF;
 
-/** Seul accès de {@code WebAvailability} à MCEF ; appelé seulement une fois {@code isLoaded("mcef")} vérifié. */
+/** Seul accès de {@code WebAvailability} à MCEF ; appelé seulement une fois {@code isLoaded("erinium_mcef")} vérifié. */
 public final class McefProbe {
 
     private McefProbe() {}

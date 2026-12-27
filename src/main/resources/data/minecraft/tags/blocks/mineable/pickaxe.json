@@ -39,6 +39,7 @@
     "skyzer_beyond:warehouse_rack",
     "skyzer_beyond:warehouse_rail",
     "skyzer_beyond:warehouse_cable",
+    "skyzer_beyond:warehouse_facade",
     "skyzer_beyond:warehouse_garage",
     "skyzer_beyond:warehouse_hub",
     "skyzer_beyond:warehouse_rack_copper",
@@ -56,6 +57,10 @@
     "skyzer_beyond:warehouse_door",
     "skyzer_beyond:warehouse_one_way",
     "skyzer_beyond:warehouse_signal",
-    "skyzer_beyond:warehouse_panel"
+    "skyzer_beyond:warehouse_panel",
+    "skyzer_beyond:warehouse_locker",
+    "skyzer_beyond:warehouse_compactor",
+    "skyzer_beyond:warehouse_importer",
+    "skyzer_beyond:warehouse_exporter"
   ]
 }

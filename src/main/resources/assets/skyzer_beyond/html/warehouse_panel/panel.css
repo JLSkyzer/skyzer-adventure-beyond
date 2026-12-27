@@ -29,6 +29,14 @@ section { min-width: 0; min-height: 0; display: flex; flex-direction: column; ga
 #floors button.on { border-color: var(--gold); color: var(--gold-light); background: rgba(255, 122, 69, .16); }
 #hint { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 4px 12px; background: rgba(8, 12, 20, .9); color: var(--text-bright); white-space: nowrap; font-size: 12px; }
 #hint:empty { display: none; }
+#tidy { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; }
+#tidy svg { width: 13px; height: 13px; fill: currentColor; }
+#tidy.on { border-color: var(--gold); color: var(--gold-light); background: rgba(255, 122, 69, .16); }
+#plan.paint #tidy { display: none; }
+#families { position: absolute; left: 46px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+#families button { display: flex; align-items: center; gap: 6px; padding: 4px 9px !important; font-size: 12px; background: rgba(8, 12, 20, .92); }
+#families i { width: 11px; height: 11px; background: var(--mine); }
+#families button.on { border-color: var(--mine); color: #fff; }
 
 #energy { flex: none; display: flex; align-items: center; gap: 8px; }
 #energy svg { width: 15px; height: 15px; fill: #fbbf24; flex: none; }

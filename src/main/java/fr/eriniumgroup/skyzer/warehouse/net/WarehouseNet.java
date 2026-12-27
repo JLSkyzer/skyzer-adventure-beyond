@@ -3,8 +3,10 @@ package fr.eriniumgroup.skyzer.warehouse.net;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackStorage;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.sort.Aisles;
+import fr.eriniumgroup.skyzer.warehouse.sort.Family;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
 import fr.eriniumgroup.skyzer.warehouse.traffic.Traffic;
@@ -28,15 +30,24 @@ public final class WarehouseNet {
 
     public final long version;
     public final Map<UUID, WarehouseBlockEntity> stores = new LinkedHashMap<>();
-    public final List<RackBlockEntity> racks = new ArrayList<>();
+    public final List<ShelfBlockEntity> racks = new ArrayList<>();
     public final List<HubBlockEntity> hubs = new ArrayList<>();
     public final List<GarageBlockEntity> garages = new ArrayList<>();
+    public final List<PortBlockEntity> ports = new ArrayList<>();
     public RailMap rails = new RailMap(java.util.Set.<Cell>of(), Map.of());
     public final Traffic traffic = new Traffic();
     private final Map<UUID, List<Access>> access = new HashMap<>();
     private final Map<ItemKey, Long> stock = new HashMap<>();
     /** Change à chaque mouvement de stock : une page ouverte sait si elle doit se mettre à jour. */
     public long revision;
+    /** Porteurs qui n'ont rien trouvé à trier, et l'état du stock à ce moment : ils ne cherchent plus tant que rien ne bouge. */
+    public final Map<UUID, Long> rested = new HashMap<>();
+    /** Couloirs de chaque famille, au dernier passage du tri. */
+    public Map<fr.eriniumgroup.skyzer.warehouse.sort.Family, List<Integer>> homes = Map.of();
+    private final Map<Object, Long> later = new HashMap<>();
+    @javax.annotation.Nullable private Map<UUID, Integer> aisles;
+    @javax.annotation.Nullable private Map<net.minecraft.world.item.Item, Long> totals;
+    private long totalsAt;
     private final Map<Cell, Map<Cell, Double>> distances = new HashMap<>();
 
     WarehouseNet(long version) {
@@ -50,17 +61,15 @@ public final class WarehouseNet {
 
     void add(WarehouseBlockEntity be) {
         stores.put(be.storeId(), be);
-        if (be instanceof RackBlockEntity r) {
+        if (be instanceof ShelfBlockEntity r) {
             racks.add(r);
-            for (int i = 0; i < RackStorage.SLOTS; i++) {
-                if (r.storage().key(i) != null) {
-                    stock.merge(r.storage().key(i), r.storage().count(i), Long::sum);
-                }
-            }
+            r.shelf().each((k, n) -> stock.merge(k, n, Long::sum));
         } else if (be instanceof HubBlockEntity h) {
             hubs.add(h);
         } else if (be instanceof GarageBlockEntity g) {
             garages.add(g);
+        } else if (be instanceof PortBlockEntity p) {
+            ports.add(p);
         }
     }
 
@@ -76,12 +85,36 @@ public final class WarehouseNet {
         return stock;
     }
 
+    /** Quantité de cet objet, toutes variantes confondues. */
+    public long total(net.minecraft.world.item.Item item) {
+        if (totals == null || totalsAt != revision) {
+            totals = new HashMap<>();
+            stock.forEach((k, n) -> totals.merge(k.item(), n, Long::sum));
+            totalsAt = revision;
+        }
+        return totals.getOrDefault(item, 0L);
+    }
+
     public void stockChanged(ItemKey key, long delta) {
         revision++;
         stock.merge(key, delta, Long::sum);
         if (stock.get(key) <= 0) {
             stock.remove(key);
         }
+    }
+
+    /** Une recherche faite pour ce bloc, ce robot ou les deux n'a rien donné : la refaire à cet instant seulement. */
+    public void postpone(Object who, long until) {
+        later.put(who, until);
+    }
+
+    public boolean later(Object who, long now) {
+        return now < later.getOrDefault(who, 0L);
+    }
+
+    /** Ce bloc est-il dans un couloir de cette famille ? Un couloir partagé en a plusieurs. */
+    public boolean home(ShelfBlockEntity r, fr.eriniumgroup.skyzer.warehouse.sort.Family f) {
+        return aisles().containsKey(r.storeId()) && homes.getOrDefault(f, List.of()).contains(aisles().get(r.storeId()));
     }
 
     public long energy() {
@@ -106,6 +139,33 @@ public final class WarehouseNet {
             }
         }
         return true;
+    }
+
+    /** Couloir de chaque bloc de rangement, du plus proche au plus loin du Hub. Même plan, mêmes couloirs. */
+    public Map<UUID, Integer> aisles() {
+        if (aisles == null) {
+            aisles = new HashMap<>();
+            Cell from = hubs.stream().flatMap(h -> access(h.storeId()).stream()).map(Access::cell).findFirst().orElse(null);
+            if (from != null) {
+                List<List<Cell>> all = new ArrayList<>(Aisles.of(rails, Family.values().length));
+                Map<List<Cell>, Double> far = new java.util.IdentityHashMap<>();
+                all.forEach(a -> far.put(a, a.stream().mapToDouble(c -> seconds(from, c)).min().orElse(0)));
+                all.sort(java.util.Comparator.comparingDouble(far::get));
+                Map<Cell, Integer> at = new HashMap<>();
+                for (int i = 0; i < all.size(); i++) {
+                    for (Cell c : all.get(i)) {
+                        at.put(c, i);
+                    }
+                }
+                for (ShelfBlockEntity r : racks) {
+                    Access a = best(from, r.storeId());
+                    if (a != null && at.containsKey(a.cell())) {
+                        aisles.put(r.storeId(), at.get(a.cell()));
+                    }
+                }
+            }
+        }
+        return aisles;
     }
 
     /** Secondes de roulage entre deux cases ; infini si elles ne sont pas reliées. */

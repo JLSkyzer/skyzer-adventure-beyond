@@ -74,6 +74,8 @@ def draw(img, zb, name, ry, off):
                 continue  # face arrière
             x0, x1 = int(max(0, q[:, 0].min())), int(min(W - 1, q[:, 0].max() + 1))
             y0, y1 = int(max(0, q[:, 1].min())), int(min(W - 1, q[:, 1].max() + 1))
+            if x1 < x0 or y1 < y0:
+                continue  # hors de la vignette
             X, Y = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
             dx, dy = X + .5 - o[0], Y + .5 - o[1]
             u, v = (dx * ev[1] - dy * ev[0]) / det, (dy * eu[0] - dx * eu[1]) / det

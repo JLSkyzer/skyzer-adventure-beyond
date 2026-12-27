@@ -96,15 +96,16 @@ class Film:
         im = Image.new('RGB', (self.W, self.H), '#0B0F1A'); im.paste(self.fond, (0, 32)); d = ImageDraw.Draw(im); W, H = self.W, self.H
         d.text((W / 2, H / 2 - 26), titre, font=self.f_titre, fill='#FFC9A8', anchor='mm'); d.line((W / 2 - 150, H / 2 + 20, W / 2 + 150, H / 2 + 20), fill='#FF7A45', width=2)
         d.text((W / 2, H / 2 + 54), sous, font=self.f, fill='#E8EEFC', anchor='mm'); self._ajoute(im, int(s * IPS)); self._son(None, int(s * IPS) * 1000 / IPS)
-    def passage(self, nom, garde=9e9, saute=0., texte=None, fin=False, encore=False):
+    def passage(self, nom, garde=9e9, saute=0., texte=None, fin=False, encore=False, vitesse=1):
         """L'étape suivante qui porte ce nom. garde : secondes ; saute : au début ; fin : garder la fin plutôt que le début ;
-        encore : reprendre la même étape que l'appel précédent."""
+        encore : reprendre la même étape que l'appel précédent ; vitesse : 8 = huit fois plus vite, garde compte alors des
+        secondes du film monté, et le son reste à sa vitesse."""
         i = next(k for k in range(self.rang + (0 if encore else 1), len(self.etapes)) if self.etapes[k][1] == nom); self.rang = i
         a = self.etapes[i][0] + saute * 1000; b = self.etapes[i + 1][0] if i + 1 < len(self.etapes) else self.images[-1][0]
-        if fin: a = max(a, b - garde * 1000)
-        b = min(b, a + garde * 1000); n = int((b - a) / 1000 * IPS); k = 0
+        if fin: a = max(a, b - garde * 1000 * vitesse)
+        b = min(b, a + garde * 1000 * vitesse); n = int((b - a) / 1000 * IPS / vitesse); k = 0
         for j in range(n):
-            t = a + j * 1000 / IPS
+            t = a + j * 1000 / IPS * vitesse
             while k + 1 < len(self.images) and self.images[k + 1][0] <= t: k += 1
             im = Image.new('RGB', (self.W, self.H), '#0B0F1A'); im.paste(Image.open(self.images[k][1]).convert('RGB').crop((0, 0, self.W, self.G)), (0, 0)); d = ImageDraw.Draw(im)
             d.line((0, self.G, self.W, self.G), fill='#2C3850', width=1); d.polygon([(34, 745), (41, 752), (34, 759), (27, 752)], fill='#FF7A45'); d.text((56, 752), texte or nom, font=self.f_gras, fill='#E8EEFC', anchor='lm'); self._ajoute(im)

@@ -3,6 +3,9 @@ package fr.eriniumgroup.skyzer.warehouse.net;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -12,6 +15,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Câble de données : fin, six directions. */
 public final class CableBlock extends PipeBlock implements DataNode {
@@ -42,6 +46,12 @@ public final class CableBlock extends PipeBlock implements DataNode {
             s = s.setValue(PROPERTY_BY_DIRECTION.get(d), joins(ctx.getLevel(), ctx.getClickedPos().relative(d)));
         }
         return s;
+    }
+
+    /** Un bloc plein posé dessus devient une façade. */
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        return FacadeBlock.cover(level, pos, player, hand, hit);
     }
 
     /** Un rail se pose par-dessus : le câble reste sous lui. */

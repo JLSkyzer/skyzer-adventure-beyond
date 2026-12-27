@@ -9,10 +9,19 @@ import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubBlock;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubMenu;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlock;
+import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.port.PortMenu;
 import fr.eriniumgroup.skyzer.warehouse.net.CableBlock;
+import fr.eriniumgroup.skyzer.warehouse.net.FacadeBlock;
+import fr.eriniumgroup.skyzer.warehouse.net.FacadeBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlock;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlock;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.SpecialShelfBlock;
+import fr.eriniumgroup.skyzer.warehouse.rack.LockerBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.CompactorBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackKitItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import fr.eriniumgroup.skyzer.warehouse.rail.LiftBlock;
@@ -47,14 +56,20 @@ public final class WarehouseContent {
 
     static {
         for (RackTier t : RackTier.values()) {
-            RACKS.put(t, block(t == RackTier.BASE ? "warehouse_rack" : "warehouse_rack_" + t.id(), () -> new RackBlock(t, metal()), b -> new RackItem((RackBlock) b, new Item.Properties())));
+            RACKS.put(t, block(t == RackTier.BASE ? "warehouse_rack" : "warehouse_rack_" + t.id(), () -> new RackBlock(t, metal()), WarehouseContent::shelf));
             if (t != RackTier.BASE) {
                 KITS.put(t, ModRegistries.ITEMS.register("warehouse_kit_" + t.id(), () -> new RackKitItem(t, new Item.Properties().stacksTo(16))));
             }
         }
     }
 
+    public static final RegistryObject<Block> LOCKER = block("warehouse_locker", () -> new SpecialShelfBlock(SpecialShelfBlock.Kind.LOCKER, metal()), WarehouseContent::shelf);
+    public static final RegistryObject<Block> COMPACTOR = block("warehouse_compactor", () -> new SpecialShelfBlock(SpecialShelfBlock.Kind.COMPACTOR, metal()), WarehouseContent::shelf);
     public static final RegistryObject<Block> CABLE = block("warehouse_cable", () -> new CableBlock(metal().strength(0.4F).noOcclusion().sound(WarehouseSounds.CABLE)), WarehouseContent::item);
+    /** Câble derrière une façade : sans objet à lui, il rend le câble et le bloc. */
+    public static final RegistryObject<Block> FACADE = ModRegistries.BLOCKS.register("warehouse_facade", () -> new FacadeBlock(metal().noLootTable()));
+    public static final RegistryObject<BlockEntityType<FacadeBlockEntity>> FACADE_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_facade",
+            () -> BlockEntityType.Builder.of(FacadeBlockEntity::new, FACADE.get()).build(null));
     public static final RegistryObject<Block> RAIL = block("warehouse_rail", () -> new RailBlock(metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> SLOPE = block("warehouse_slope", () -> new SlopeBlock(metal().strength(0.7F).noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> LIFT = block("warehouse_lift", () -> new LiftBlock(metal().noOcclusion()), WarehouseContent::item);
@@ -66,12 +81,19 @@ public final class WarehouseContent {
 
     public static final RegistryObject<Block> PANEL = block("warehouse_panel", () -> new PanelBlock(metal().noOcclusion().lightLevel(s -> 5)), WarehouseContent::item);
 
+    public static final RegistryObject<Block> IMPORTER = block("warehouse_importer", () -> new PortBlock(false, metal().noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> EXPORTER = block("warehouse_exporter", () -> new PortBlock(true, metal().noOcclusion()), WarehouseContent::item);
+
     public static final RegistryObject<Item> MOTOR = upgrade("warehouse_motor", GarageUpgradeItem.Kind.SPEED), ARM = upgrade("warehouse_arm", GarageUpgradeItem.Kind.ARM);
     public static final RegistryObject<Item> CABLE_ITEM = itemOf("warehouse_cable");
     public static final RegistryObject<Item> RAIL_ITEM = itemOf("warehouse_rail");
 
     public static final RegistryObject<BlockEntityType<RackBlockEntity>> RACK_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_rack",
             () -> BlockEntityType.Builder.of(RackBlockEntity::new, RACKS.values().stream().map(RegistryObject::get).toArray(Block[]::new)).build(null));
+    public static final RegistryObject<BlockEntityType<LockerBlockEntity>> LOCKER_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_locker",
+            () -> BlockEntityType.Builder.of(LockerBlockEntity::new, LOCKER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<CompactorBlockEntity>> COMPACTOR_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_compactor",
+            () -> BlockEntityType.Builder.of(CompactorBlockEntity::new, COMPACTOR.get()).build(null));
     public static final RegistryObject<BlockEntityType<GarageBlockEntity>> GARAGE_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_garage",
             () -> BlockEntityType.Builder.of(GarageBlockEntity::new, GARAGE.get()).build(null));
     public static final RegistryObject<BlockEntityType<HubBlockEntity>> HUB_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_hub",
@@ -83,11 +105,20 @@ public final class WarehouseContent {
     public static final RegistryObject<MenuType<HubMenu>> HUB_MENU = ModRegistries.MENUS.register("warehouse_hub",
             () -> IForgeMenuType.create((id, inv, buf) -> new HubMenu(id, inv, buf.readBlockPos(), null)));
 
+    public static final RegistryObject<BlockEntityType<PortBlockEntity>> PORT_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_port",
+            () -> BlockEntityType.Builder.of(PortBlockEntity::new, IMPORTER.get(), EXPORTER.get()).build(null));
+    public static final RegistryObject<MenuType<PortMenu>> PORT_MENU = ModRegistries.MENUS.register("warehouse_port",
+            () -> IForgeMenuType.create((id, inv, buf) -> new PortMenu(id, inv, buf.readBlockPos(), null)));
+
     private WarehouseContent() {}
 
     /** Cassable à la main, et toujours récupéré : un bloc de l'Entrepôt ne perd jamais ce qu'il contient. */
     private static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.6F, 6F).sound(WarehouseSounds.BLOCK);
+    }
+
+    private static Item shelf(Block b) {
+        return new ShelfItem((ShelfBlock) b, new Item.Properties());
     }
 
     private static BlockItem item(Block b) {
@@ -119,8 +150,9 @@ public final class WarehouseContent {
 
     /** Dans l'ordre de l'onglet créatif. */
     public static List<ItemLike> all() {
-        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), PANEL.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
+        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
         RACKS.values().forEach(r -> out.add(r.get()));
+        out.addAll(List.of(LOCKER.get(), COMPACTOR.get()));
         KITS.values().forEach(k -> out.add(k.get()));
         return out;
     }

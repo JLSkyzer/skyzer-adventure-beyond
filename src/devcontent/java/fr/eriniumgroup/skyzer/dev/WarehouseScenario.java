@@ -169,9 +169,22 @@ class WarehouseScenario implements FilmScenario {
         g.setEnergy(g.capacity());
     }
 
+    /** Ce qui a cassé côté serveur : l'étape suivante fait échouer le film au lieu de filmer un décor en panne. */
+    private static volatile RuntimeException broken;
+
     protected final void server(Minecraft mc, java.util.function.BiConsumer<ServerLevel, ServerPlayer> r) {
         var srv = mc.getSingleplayerServer();
-        srv.execute(() -> r.accept(srv.overworld(), srv.getPlayerList().getPlayers().get(0)));
+        if (broken != null) {
+            throw new IllegalStateException("étape précédente : " + broken.getMessage(), broken);
+        }
+        srv.execute(() -> {
+            try {
+                r.accept(srv.overworld(), srv.getPlayerList().getPlayers().get(0));
+            } catch (RuntimeException ex) {
+                broken = ex;
+                throw ex;
+            }
+        });
     }
 
     // --- caméra ---
@@ -226,7 +239,7 @@ class WarehouseScenario implements FilmScenario {
     }
 
     /** Un monde qui refuse le joueur fait échouer le film tout de suite. */
-    private static boolean accepted(Minecraft mc) {
+    static boolean accepted(Minecraft mc) {
         if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
             throw new IllegalStateException("joueur refusé : " + mc.screen.getTitle().getString());
         }

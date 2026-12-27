@@ -38,6 +38,7 @@ public final class SkyzerServerConfig {
         fr.eriniumgroup.skyzer.space.city.CityConfig.define(b);
         fr.eriniumgroup.skyzer.crew.CrewConfig.define(b);
         fr.eriniumgroup.skyzer.domain.DomainConfig.define(b);
+        fr.eriniumgroup.skyzer.warehouse.WarehouseConfig.define(b);
         SPEC = b.build();
     }
 

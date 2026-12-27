@@ -1,0 +1,132 @@
+package fr.eriniumgroup.skyzer.warehouse.hub;
+
+import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
+import fr.eriniumgroup.skyzer.warehouse.rack.RackItem;
+import fr.eriniumgroup.skyzer.web.HybridMenu;
+import fr.eriniumgroup.skyzer.web.WebSlotZone;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Menu du Hub : dépôt (27), retrait (27), inventaire. La page montre le stock et la file à côté. */
+public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
+
+    public static final String SCREEN = "warehouse_hub";
+    private static final int BIN = HubBlockEntity.SLOTS, OUT_END = 2 * BIN;
+    private static final int OUTPUT_Y = 32, INPUT_Y = 100, INV_Y = 168;
+
+    private final BlockPos pos;
+
+    /** Un maj-clic modifie la pile en place : sans ce rappel le bloc ne serait pas marqué modifié. */
+    private static class BinSlot extends SlotItemHandler {
+        BinSlot(IItemHandlerModifiable h, int i, int x, int y) {
+            super(h, i, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack s) {
+            return !RackItem.hasContent(s) && super.mayPlace(s);
+        }
+
+        @Override
+        public void setChanged() {
+            ((IItemHandlerModifiable) getItemHandler()).setStackInSlot(getSlotIndex(), getItem());
+        }
+    }
+
+    public HubMenu(int id, Inventory inv, BlockPos pos, @Nullable HubBlockEntity be) {
+        super(WarehouseContent.HUB_MENU.get(), id);
+        this.pos = pos;
+        IItemHandlerModifiable out = be == null ? new ItemStackHandler(BIN) : be.output();
+        IItemHandlerModifiable in = be == null ? new ItemStackHandler(BIN) : be.input();
+        for (int i = 0; i < BIN; i++) {
+            addSlot(new BinSlot(out, i, 8 + i % 9 * 18, OUTPUT_Y + i / 9 * 18) {
+                @Override
+                public boolean mayPlace(ItemStack s) {
+                    return false;
+                }
+
+                @Override
+                public boolean mayPickup(Player p) {
+                    return be == null || !be.keptFrom(getSlotIndex(), p.getUUID(), p.level().getGameTime());
+                }
+            });
+        }
+        for (int i = 0; i < BIN; i++) {
+            addSlot(new BinSlot(in, i, 8 + i % 9 * 18, INPUT_Y + i / 9 * 18));
+        }
+        for (int i = 0; i < 27; i++) {
+            addSlot(new Slot(inv, 9 + i, 8 + i % 9 * 18, INV_Y + i / 9 * 18));
+        }
+        for (int i = 0; i < 9; i++) {
+            addSlot(new Slot(inv, i, 8 + i * 18, INV_Y + 58));
+        }
+    }
+
+    public BlockPos pos() {
+        return pos;
+    }
+
+    @Override
+    public String webScreen() {
+        return SCREEN;
+    }
+
+    @Override
+    public int panelWidth() {
+        return 176;
+    }
+
+    @Override
+    public int panelHeight() {
+        return INV_Y + 82;
+    }
+
+    @Override
+    public int sideWidth() {
+        return 250;
+    }
+
+    @Override
+    public List<WebSlotZone> zones() {
+        return List.of(new WebSlotZone("output", 7, OUTPUT_Y - 1, 9, 3), new WebSlotZone("input", 7, INPUT_Y - 1, 9, 3),
+                new WebSlotZone("inventory", 7, INV_Y - 1, 9, 3), new WebSlotZone("hotbar", 7, INV_Y + 57, 9, 1));
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player p, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem() || !slot.mayPickup(p)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack s = slot.getItem();
+        ItemStack before = s.copy();
+        if (!(index < OUT_END ? moveItemStackTo(s, OUT_END, slots.size(), true) : moveItemStackTo(s, BIN, OUT_END, false))) {
+            return ItemStack.EMPTY;
+        }
+        if (s.isEmpty()) {
+            slot.setByPlayer(ItemStack.EMPTY);
+        } else {
+            slot.setChanged();
+        }
+        return before;
+    }
+
+    @Override
+    public boolean stillValid(Player p) {
+        return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
+                && p.level().getBlockEntity(pos) instanceof HubBlockEntity be && WarehouseAccess.may(sp, be);
+    }
+}

@@ -1,0 +1,111 @@
+package fr.eriniumgroup.skyzer.warehouse;
+
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
+import fr.eriniumgroup.skyzer.warehouse.hub.HubHandlers;
+import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
+import fr.eriniumgroup.skyzer.warehouse.net.PorterTracks;
+import fr.eriniumgroup.skyzer.warehouse.rack.RackBlock;
+import fr.eriniumgroup.skyzer.web.WebScreens;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ChunkDataEvent;
+import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Branchement de l'Entrepôt (cahier : {@code CAHIER_ENTREPOT.md}). */
+public final class WarehouseSetup {
+
+    /** Un clic maintenu ne vide pas un rack en une seconde. */
+    private static final int TAKE_DELAY = 5;
+    private static final Map<UUID, Long> LAST_TAKE = new HashMap<>();
+
+    private WarehouseSetup() {}
+
+    public static void init(IEventBus modBus) {
+        WarehouseContent.init();
+        WebScreens.declare("warehouse_hub", "skyzer_beyond.warehouse.");
+        PorterPackets.init();
+        HubHandlers.register();
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == ModRegistries.MAIN_TAB.getKey()) {
+                WarehouseContent.all().forEach(e::accept);
+            }
+        });
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> fr.eriniumgroup.skyzer.client.warehouse.WarehouseClient.init(modBus));
+
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
+            if (e.phase != TickEvent.Phase.END || !WarehouseConfig.enabled()) {
+                return;
+            }
+            try {
+                WarehouseService.get(e.getServer()).tick();
+                HubHandlers.tick(e.getServer());
+            } catch (RuntimeException ex) {
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse tick failed", ex);
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {
+            if (e.getLevel() instanceof ServerLevel sl) {
+                WarehouseService.get(sl.getServer()).neighbourhood(sl, e.getPos());
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
+            if (e.getLevel() instanceof ServerLevel sl && e.getChunk() instanceof LevelChunk c) {
+                WarehouseService.get(sl.getServer()).chunkLoaded(sl, c.getPos().toLong());
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ChunkDataEvent.Save e) -> {
+            if (e.getLevel() instanceof ServerLevel sl && e.getChunk() instanceof LevelChunk c) {
+                WarehouseService.get(sl.getServer()).chunkSaved(c);
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            WarehouseService.stopped();
+            PorterTracks.clear();
+            HubHandlers.clear();
+            LAST_TAKE.clear();
+        });
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            PorterTracks.forget(e.getEntity().getUUID());
+            HubHandlers.forget(e.getEntity().getUUID());
+            LAST_TAKE.remove(e.getEntity().getUUID());
+        });
+        MinecraftForge.EVENT_BUS.addListener(WarehouseSetup::onLeftClick);
+    }
+
+    /** Clic gauche sur une case remplie : prendre une pile au lieu de casser le rack. Accroupi, on casse. */
+    private static void onLeftClick(PlayerInteractEvent.LeftClickBlock e) {
+        var p = e.getEntity();
+        if (p.isShiftKeyDown() || p.isSpectator() || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof RackBlock)) {
+            return;
+        }
+        int slot = RackBlock.aimedSlot(p, e.getPos());
+        if (slot < 0) {
+            return;
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        long now = e.getLevel().getGameTime();
+        if (p instanceof ServerPlayer sp && e.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START
+                && now - LAST_TAKE.getOrDefault(sp.getUUID(), -100L) >= TAKE_DELAY) {
+            LAST_TAKE.put(sp.getUUID(), now);
+            RackBlock.takeByHand(sp, e.getPos(), slot);
+        }
+    }
+}

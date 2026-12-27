@@ -71,6 +71,13 @@ public final class MotionPlanner {
         return this;
     }
 
+    /** Finit d'arriver au centre d'une case voisine : la voie a changé devant ou sous le robot. */
+    public MotionPlanner settle(Cell c) {
+        double d = Math.abs(c.x() + 0.5 - pose.x()) + Math.abs(c.z() + 0.5 - pose.z());
+        to(pose.at(c.x() + 0.5, c.y(), c.z() + 0.5), Motion.rollSeconds(d), Ease.ROLL);
+        return this;
+    }
+
     /** Lève ou baisse le mât en tournant la tête. */
     public MotionPlanner mast(float level, float headYaw) {
         double up = Math.abs(level - pose.mast()) * MAST_PER_LEVEL;

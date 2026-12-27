@@ -57,6 +57,7 @@ public final class SkyzerBeyond {
         fr.eriniumgroup.skyzer.space.city.CitySetup.init(modBus);
         fr.eriniumgroup.skyzer.crew.CrewSetup.init(modBus);
         fr.eriniumgroup.skyzer.domain.DomainSetup.init(modBus);
+        fr.eriniumgroup.skyzer.warehouse.WarehouseSetup.init(modBus);
         LOGGER.info("Skyzer Adventure Beyond: loading (mod bus {})", modBus.getClass().getSimpleName());
     }
 

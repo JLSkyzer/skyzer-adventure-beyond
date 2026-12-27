@@ -1,0 +1,234 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "true"
+     },
+     {
+      "north": "true",
+      "west": "true"
+     },
+     {
+      "south": "true",
+      "east": "true"
+     },
+     {
+      "south": "true",
+      "west": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_plate"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "true"
+     },
+     {
+      "north": "true",
+      "west": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_arm"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "true"
+     },
+     {
+      "south": "true",
+      "east": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "south": "true",
+      "east": "true"
+     },
+     {
+      "south": "true",
+      "west": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "west": "true"
+     },
+     {
+      "south": "true",
+      "west": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_arm",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "false",
+      "west": "false"
+     },
+     {
+      "south": "true",
+      "east": "false",
+      "west": "false"
+     },
+     {
+      "north": "false",
+      "east": "false",
+      "south": "false",
+      "west": "false"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_half"
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "false",
+      "west": "false"
+     },
+     {
+      "south": "true",
+      "east": "false",
+      "west": "false"
+     },
+     {
+      "north": "false",
+      "east": "false",
+      "south": "false",
+      "west": "false"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_half",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "true",
+      "north": "false",
+      "south": "false"
+     },
+     {
+      "west": "true",
+      "north": "false",
+      "south": "false"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_half",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "OR": [
+     {
+      "east": "true",
+      "north": "false",
+      "south": "false"
+     },
+     {
+      "west": "true",
+      "north": "false",
+      "south": "false"
+     }
+    ]
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_half",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cable": "true"
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_cable_core"
+   }
+  },
+  {
+   "when": {
+    "cable_north": "true"
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_cable_arm"
+   }
+  },
+  {
+   "when": {
+    "cable_east": "true"
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_cable_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cable_south": "true"
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_cable_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cable_west": "true"
+   },
+   "apply": {
+    "model": "skyzer_beyond:block/warehouse_rail_cable_arm",
+    "y": 270
+   }
+  }
+ ]
+}

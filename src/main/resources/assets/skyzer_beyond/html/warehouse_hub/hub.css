@@ -1,0 +1,47 @@
+/* Hub d'échange : à gauche les deux bacs, à côté le stock en images. Unités d'interface du jeu. */
+#panel { position: absolute; padding: 0; }
+#panel .kit-title { margin: 0; padding: 0; border: 0; line-height: 14px; letter-spacing: .08em; white-space: nowrap; }
+.bin { display: flex; align-items: center; gap: 4px; line-height: 9px; color: var(--text-bright); }
+.bin i { width: 7px; height: 7px; clip-path: polygon(50% 0, 100% 55%, 68% 55%, 68% 100%, 32% 100%, 32% 55%, 0 55%); background: #38bdf8; }
+.bin.in i { background: #34d399; transform: rotate(180deg); }
+.bin b { font-weight: 600; }
+
+#side { position: absolute; width: 250px; height: 250px; padding: 8px 9px; font-size: 10px; display: flex; flex-direction: column; gap: 6px; }
+#side > * { flex: none; }
+#side { overflow: hidden !important; }
+#robot { display: flex; align-items: center; gap: 5px; line-height: 12px; color: var(--text-bright); }
+#doing { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lamp { width: 6px; height: 6px; background: #34d399; transform: rotate(45deg); margin: 0 2px; }
+#robot.busy .lamp { background: #fbbf24; }
+#robot.said #doing { color: #34d399; }
+#robot.bad .lamp { background: var(--error); }
+#robot.bad #doing { color: #ffb4a8; }
+.power { width: 44px; height: 6px; background: #010409; border: 1px solid var(--border); }
+.power i { display: block; height: 100%; background: #fb923c; }
+#search { padding: 3px 6px; font-size: 10px; line-height: 13px; }
+#grid { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; align-content: start; padding-right: 2px; }
+#grid[hidden], #empty[hidden] { display: none; }
+.cell { position: relative; height: 27px; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; display: flex; justify-content: center; padding-top: 1px; }
+.cell:hover { border-color: var(--gold); }
+.cell.on { border-color: var(--gold-light); background: rgba(255, 122, 69, .16); }
+.cell .kit-icon { width: 17px; height: 17px; pointer-events: none; }
+.cell b { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 7.5px; line-height: 8px; font-weight: 600; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.cell.gone b { color: var(--text); }
+#empty { flex: 1 1 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 30px; line-height: 1.4; }
+#ask { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-top: 1px solid var(--border); padding-top: 6px; }
+#ask:empty { display: none; }
+#ask .kit-icon { width: 20px; height: 20px; }
+#ask .nm { flex: 1 1 calc(100% - 28px); min-width: 0; color: var(--gold-light); line-height: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ask .nm small { display: block; font-size: 8px; line-height: 9px; color: var(--text); }
+#ask .kit-btn { padding: 2px 6px; font-size: 10px; line-height: 13px; }
+#ask input { flex: 1; min-width: 46px; padding: 2px 4px; font-size: 10px; line-height: 13px; text-align: right; }
+#queue { display: flex; flex-direction: column; gap: 2px; max-height: 41px; overflow-y: auto; }
+#queue:empty { display: none; }
+.req { display: flex; align-items: center; gap: 5px; height: 19px; padding: 0 5px; background: rgba(22, 27, 34, .8); border-left: 2px solid var(--border); }
+.req.active { border-left-color: #fbbf24; }
+.req .kit-icon { width: 14px; height: 14px; }
+.req .n { color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.req .who { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.req .t { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+.req .x { width: 13px; height: 13px; line-height: 11px; text-align: center; border: 1px solid var(--border); color: var(--text); cursor: pointer; }
+.req .x:hover { border-color: var(--error); color: var(--error); }

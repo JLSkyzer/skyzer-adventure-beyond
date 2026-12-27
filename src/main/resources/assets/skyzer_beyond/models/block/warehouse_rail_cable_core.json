@@ -1,0 +1,39 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "skyzer_beyond:block/warehouse_cable",
+  "wire": "skyzer_beyond:block/warehouse_cable",
+  "core": "skyzer_beyond:block/warehouse_cable_core"
+ },
+ "elements": [
+  {
+   "from": [
+    5.5,
+    0.1,
+    5.5
+   ],
+   "to": [
+    10.5,
+    2,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#core"
+    },
+    "south": {
+     "texture": "#core"
+    },
+    "east": {
+     "texture": "#core"
+    },
+    "west": {
+     "texture": "#core"
+    },
+    "up": {
+     "texture": "#core"
+    }
+   }
+  }
+ ]
+}

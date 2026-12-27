@@ -27,11 +27,14 @@ public final class FilmCapture {
 
     private static final Logger LOG = LogManager.getLogger("skyzer-film");
     private static final int BANDEAU = 64;
-    private static final long INTERVALLE_NS = 100_000_000L;
+    /** {@code -Dskyzer.film.fps=25} pour un plan où quelque chose bouge ; les images sont alors en JPEG, plus vite écrites. */
+    private static final int FPS = Integer.getInteger("skyzer.film.fps", 10);
+    private static final boolean JPEG = FPS > 10;
+    private static final long INTERVALLE_NS = 1_000_000_000L / FPS;
 
     private final Path dossier;
     private final String titre;
-    private final ThreadPoolExecutor ecrivains = new ThreadPoolExecutor(3, 3, 0L, TimeUnit.MILLISECONDS,
+    private final ThreadPoolExecutor ecrivains = new ThreadPoolExecutor(JPEG ? 6 : 3, JPEG ? 6 : 3, 0L, TimeUnit.MILLISECONDS,
             new ArrayBlockingQueue<>(24), new ThreadPoolExecutor.CallerRunsPolicy());
     private final long debutNs = System.nanoTime();
     private long derniereNs;
@@ -43,7 +46,7 @@ public final class FilmCapture {
         Files.createDirectories(dossier);
         try (var s = Files.list(dossier)) {
             for (Path p : (Iterable<Path>) s::iterator) {
-                if (p.getFileName().toString().endsWith(".png")) {
+                if (p.getFileName().toString().matches("f\\d+\\.(png|jpg)")) {
                     Files.delete(p);
                 }
             }
@@ -75,7 +78,7 @@ public final class FilmCapture {
                     pixels[y * l + x] = image.getPixelRGBA(x, y);
                 }
             }
-            Path fichier = dossier.resolve(String.format("f%05d.png", n));
+            Path fichier = dossier.resolve(String.format(JPEG ? "f%05d.jpg" : "f%05d.png", n));
             ecrivains.execute(() -> ecrire(fichier, pixels, l, h, legende, valeurs, ecoule));
         }
     }
@@ -110,7 +113,20 @@ public final class FilmCapture {
             g.dispose();
         }
         try {
-            ImageIO.write(img, "png", fichier.toFile());
+            if (!JPEG) {
+                ImageIO.write(img, "png", fichier.toFile());
+                return;
+            }
+            var w = ImageIO.getImageWritersByFormatName("jpg").next();
+            try (var out = ImageIO.createImageOutputStream(fichier.toFile())) {
+                var p = w.getDefaultWriteParam();
+                p.setCompressionMode(javax.imageio.ImageWriteParam.MODE_EXPLICIT);
+                p.setCompressionQuality(0.94F);
+                w.setOutput(out);
+                w.write(null, new javax.imageio.IIOImage(img, null, null), p);
+            } finally {
+                w.dispose();
+            }
         } catch (IOException ex) {
             LOG.error("[film] image non écrite : {}", fichier, ex);
         }

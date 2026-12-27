@@ -69,6 +69,34 @@ public final class RailMap {
 
     private record Visit(State state, double cost) {}
 
+    /** Durée de roulage depuis {@code from} jusqu'à chaque case atteignable, en secondes. */
+    public Map<Cell, Double> secondsFrom(Cell from) {
+        Map<Cell, Double> out = new HashMap<>();
+        if (!cells.contains(from)) {
+            return out;
+        }
+        Map<State, Double> best = new HashMap<>();
+        PriorityQueue<Visit> queue = new PriorityQueue<>(java.util.Comparator.comparingDouble(Visit::cost));
+        queue.add(new Visit(new State(from, -1), 0));
+        while (!queue.isEmpty()) {
+            Visit v = queue.poll();
+            if (v.cost() > best.getOrDefault(v.state(), 0.0)) {
+                continue;
+            }
+            out.putIfAbsent(v.state().cell(), v.cost());
+            for (Cell n : neighbours(v.state().cell())) {
+                int d = v.state().cell().dirTo(n);
+                State next = new State(n, d);
+                double cost = v.cost() + STEP + (v.state().dir() >= 0 && v.state().dir() != d ? TURN : 0);
+                if (cost < best.getOrDefault(next, Double.MAX_VALUE)) {
+                    best.put(next, cost);
+                    queue.add(new Visit(next, cost));
+                }
+            }
+        }
+        return out;
+    }
+
     /** Chemin le plus rapide, les deux bouts compris ; vide s'il n'y en a pas. */
     public List<Cell> path(Cell from, Cell to) {
         if (!cells.contains(from) || !cells.contains(to)) {

@@ -1,0 +1,186 @@
+package fr.eriniumgroup.skyzer.warehouse.net;
+
+import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
+import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
+import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
+import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
+import fr.eriniumgroup.skyzer.warehouse.rail.RailMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Découpe les blocs chargés d'une dimension en Entrepôts. Ne lit jamais un chunk non chargé : elle note ceux qu'elle a
+ * touchés du doigt, dont l'arrivée relancera le calcul.
+ */
+public final class NetBuilder {
+
+    /** @param frontier chunks non chargés au bord d'un câble ou d'un rail */
+    public record Result(List<WarehouseNet> nets, LongSet frontier) {}
+
+    private final ServerLevel level;
+    private final long version;
+    private final Map<BlockPos, WarehouseBlockEntity> blocks = new HashMap<>();
+    private final LongSet frontier = new LongOpenHashSet();
+
+    private NetBuilder(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded) {
+        this.level = level;
+        this.version = version;
+        loaded.forEach(be -> blocks.put(be.getBlockPos(), be));
+    }
+
+    public static Result build(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded) {
+        return new NetBuilder(level, version, loaded).run();
+    }
+
+    private Result run() {
+        List<WarehouseNet> nets = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (BlockPos start : blocks.keySet()) {
+            if (seen.contains(start)) {
+                continue;
+            }
+            WarehouseNet net = new WarehouseNet(version);
+            ArrayDeque<BlockPos> todo = new ArrayDeque<>(List.of(start));
+            seen.add(start);
+            while (!todo.isEmpty()) {
+                BlockPos p = todo.poll();
+                WarehouseBlockEntity be = blocks.get(p);
+                if (be != null) {
+                    net.add(be);
+                }
+                for (Direction d : Direction.values()) {
+                    BlockPos n = p.relative(d);
+                    if (!seen.contains(n) && readable(n) && CableBlock.joins(level, n) && !TerrainGuard.crosses(level, p, n)) {
+                        seen.add(n);
+                        todo.add(n);
+                    }
+                }
+            }
+            rails(net);
+            serve(net);
+            nets.add(net);
+        }
+        return new Result(nets, frontier);
+    }
+
+    private boolean readable(BlockPos p) {
+        if (level.isOutsideBuildHeight(p)) {
+            return false;
+        }
+        if (!level.isLoaded(p)) {
+            frontier.add(ChunkPos.asLong(p));
+            return false;
+        }
+        return true;
+    }
+
+    private void rails(WarehouseNet net) {
+        Set<Cell> cells = new HashSet<>();
+        Map<Cell, Cell> docks = new HashMap<>();
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+        for (GarageBlockEntity g : net.garages) {
+            BlockPos door = g.getBlockPos().relative(g.getBlockState().getValue(GarageBlock.FACING));
+            if (readable(door) && isRail(door) && !TerrainGuard.crosses(level, g.getBlockPos(), door)) {
+                docks.put(WarehouseNet.cell(g.getBlockPos()), WarehouseNet.cell(door));
+                if (cells.add(WarehouseNet.cell(door))) {
+                    todo.add(door);
+                }
+            }
+        }
+        while (!todo.isEmpty()) {
+            BlockPos p = todo.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                BlockPos n = p.relative(d);
+                if (readable(n) && isRail(n) && !TerrainGuard.crosses(level, p, n) && cells.add(WarehouseNet.cell(n))) {
+                    todo.add(n);
+                }
+            }
+        }
+        net.rails = new RailMap(cells, docks);
+    }
+
+    private boolean isRail(BlockPos p) {
+        return level.getBlockState(p).getBlock() instanceof RailBlock;
+    }
+
+    /** Pour chaque rail, les blocs touchés par sa colonne libre, des quatre côtés où il n'y a pas de rail. */
+    private void serve(WarehouseNet net) {
+        for (Cell c : net.rails.cells()) {
+            if (net.rails.isDock(c)) {
+                continue;
+            }
+            for (int h = 0; h <= WarehouseNet.MAX_LEVEL; h++) {
+                BlockPos at = WarehouseNet.pos(c.up(h));
+                if (h > 0 && !free(at)) {
+                    break;
+                }
+                for (int d = 0; d < 4; d++) {
+                    if (net.rails.has(c.step(d))) {
+                        continue;
+                    }
+                    WarehouseBlockEntity be = blocks.get(WarehouseNet.pos(c.step(d).up(h)));
+                    if (be != null && !(be instanceof GarageBlockEntity) && net.stores.get(be.storeId()) == be) {
+                        net.addAccess(be.storeId(), new WarehouseNet.Access(c, d, h));
+                    }
+                }
+            }
+        }
+        for (WarehouseBlockEntity be : net.stores.values()) {
+            be.setStatus(status(net, be));
+        }
+    }
+
+    /** Le mât passe-t-il par ce bloc ? */
+    private boolean free(BlockPos p) {
+        if (level.isOutsideBuildHeight(p)) {
+            return false;
+        }
+        BlockState s = level.getBlockState(p);
+        return !(s.getBlock() instanceof RailBlock) && s.getCollisionShape(level, p).isEmpty();
+    }
+
+    private BlockStatus status(WarehouseNet net, WarehouseBlockEntity be) {
+        if (be instanceof GarageBlockEntity g) {
+            return !net.rails.isDock(WarehouseNet.cell(g.getBlockPos())) ? BlockStatus.NO_RAIL
+                    : net.lead() != g ? BlockStatus.SECOND_ROBOT : BlockStatus.OK;
+        }
+        if (net.garages.isEmpty()) {
+            return BlockStatus.NO_DATA;
+        }
+        if (!net.access(be.storeId()).isEmpty()) {
+            return BlockStatus.OK;
+        }
+        return railBelow(be.getBlockPos()) ? BlockStatus.OUT_OF_REACH : BlockStatus.NO_RAIL;
+    }
+
+    /** Un rail longe la colonne, mais trop bas ou derrière un obstacle. */
+    private boolean railBelow(BlockPos p) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos.MutableBlockPos m = p.relative(d).mutable();
+            if (!level.isLoaded(m)) {
+                continue;
+            }
+            for (int i = 0; i < 32 && !level.isOutsideBuildHeight(m); i++, m.move(Direction.DOWN)) {
+                if (isRail(m)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}

@@ -409,6 +409,31 @@ Client :
   (Domaines colorés), `mixin.bridge` (Create, Botania, Mekanism… ; tous `require = 0` : une version inattendue coûte un pont, pas
   le démarrage).
 
+### 3.21 Entrepôt — plan M22 (`CAHIER_ENTREPOT.md`)
+
+Paquet `warehouse` (serveur) et `client.warehouse` (dessin). **Le serveur calcule, le client dessine** : un robot n'est pas
+une entité, c'est un `Porter` dans la sauvegarde `warehouse` ; le client reçoit son trajet daté et l'interpole.
+
+| Classe | Rôle |
+|---|---|
+| `ItemKey` | un type d'objet (id + NBT) ; `token()` est son nom vers les pages |
+| `WarehouseService` | registre des blocs, réseaux, réservations, demandes, pas des robots |
+| `net.WarehouseNet` / `NetBuilder` | réseau de données, recalculé seulement après un changement de bloc |
+| `rail.RailMap` | rails et desserte par colonne (16 blocs de haut) |
+| `porter.MotionPlanner` | mouvement pur : freiner, pivoter à l'arrêt, replier le mât avant de rouler |
+| `trip.Trip` | tournée : prendre, poser, dans l'ordre du trajet |
+| `journal.Ledger` / `StoreLog` | mouvements numérotés, écrits des deux côtés |
+
+Règles à garder :
+- **Un objet n'est qu'à un endroit.** Tout passage entre un bloc et un robot est un mouvement numéroté, noté dans la
+  sauvegarde des robots **et** dans le bloc. Au chargement du chunk, le côté en retard rejoue ce qui lui manque. Un
+  mouvement ne s'oublie qu'une fois connu des deux fichiers **sur le disque**.
+- Un nouveau bloc de stockage hérite de `WarehouseBlockEntity` et passe par ce journal, jamais par un transfert direct.
+- Une main ou une demande ne prend jamais un objet ou une place promis (`WarehouseService.handExtract`, `handInsert`).
+- Droits : `WarehouseAccess.may(joueur, bloc)`, à l'ouverture **et** à chaque action.
+- Un rack plein garde son contenu en objet, sans limite de transport ; il n'entre dans aucun autre contenant.
+- Textures et modèles : `tools/art/m22_entrepot.py` ; aperçu sans lancer le jeu : `tools/art/voir_modeles.py`.
+
 ### 3.18 Autres contrats entre plans
 | Contrat | Propriétaire | Consommateurs |
 |---|---|---|
@@ -459,12 +484,13 @@ Client :
 | M19 | `2026-12-26-m19-domaines-protection.md` | Domaines : acquérir et protéger (E4.1-E4.3, E5, E10) |
 | M20 | `2026-12-26-m20-domaines-vie.md` | Domaines : entretien, améliorations, Parcelles, Xaero (E4.4-E4.6, E6, E7.2) |
 | M21 | `2026-12-26-m21-retrait-ftb.md` | retrait de FTB du pack (E2.1, E12) |
+| M22 | `2026-12-27-m22-entrepot-premier-trajet.md` | Entrepôt : racks, rails, câbles, Garage, Hub, premier robot |
 
 L'ordre d'exécution est libre (§19) sauf dépendances : chaque plan les liste dans son en-tête. **Ordre recommandé**
 (aucun plan n'y consomme un contrat d'un plan placé après lui ; une classe partagée a **un** propriétaire, jamais
 « le premier plan exécuté ») :
 
-M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17 → M18 → M19 → M20 → M21
+M0a → M0b → M1 → M2 → M3 → M12bis → M4 → M5 → M7 → M6 → M8 → M9 → M10 → M11 → M12 → M13 → M15 → M14 → M16 → M17 → M18 → M19 → M20 → M21 → M22
 
 Raisons des écarts à l'ordre numérique : M12bis tôt (propriétaire de `SkyzerGeoEntity`, `TickThrottle`, zones,
 classements, `.schem`) ; M7 avant M6 (M6 ouvre ses onglets par `BookTabs`) ; M15 avant M14 (M14 réutilise

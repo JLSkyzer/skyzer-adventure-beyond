@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "skyzer_beyond:warehouse_rack",
+    "skyzer_beyond:warehouse_garage",
+    "skyzer_beyond:warehouse_hub"
+  ]
+}

@@ -403,10 +403,18 @@ wiki à remettre.
 
 ---
 
-## S11. Droits et protection `[proposé]`
+## S11. Droits et protection
 
-- Un Entrepôt appartient au joueur ou à l'Équipage du Domaine où il est. Hors Domaine : au poseur et à son Équipage.
-- Quatre droits réglables par rang : **voir**, **déposer et prendre**, **fabriquer**, **gérer** (cartes, puces, racks).
+- Un Entrepôt appartient au joueur ou à l'Équipage du Domaine où il est. Hors Domaine : au poseur et à son Équipage. `[proposé]`
+- **Propriétaire sans Équipage : liste blanche.** Il choisit les joueurs qui ont accès, les autres sont refusés. `[décidé le 27/12]`
+- **Propriétaire dans un Équipage : les permissions des rangs**, réglées dans la page de l'Équipage. `[décidé le 27/12]`
+- Cinq droits, donnés à un joueur de la liste ou à un rang : **voir**, **déposer**, **prendre**, **fabriquer**, **gérer** (cartes,
+  puces, racks, liste). Déposer et prendre sont séparés, pour qu'une recrue puisse aider sans se servir. `[proposé]`
+- Départ : Recrue voit et dépose ; Équipier dépose, prend et fabrique ; Second et Capitaine ont tout. Un joueur ajouté à la liste voit,
+  dépose et prend. Les Équipages déjà créés reçoivent ces réglages. `[proposé]`
+- Ces droits sont séparés de « déposer » et « retirer » de l'Équipage, qui concernent l'argent de la caisse.
+- Entré dans un Équipage, le propriétaire garde sa liste, en sommeil : elle resservira s'il le quitte. `[proposé]`
+- Le serveur vérifie chaque action, y compris par la Tablette et le Terminal distant, et à la main sur la façade d'un rack.
 - Rails et câbles ne franchissent pas la frontière d'un Domaine étranger, même quand les blocs se touchent.
 - Un tuyau étranger ne tire rien d'un Exporteur : règle existante « vol par la frontière » (E5.3).
 - Entrées, sorties et fabrications écrites au journal des actions (§6.3).
@@ -505,6 +513,8 @@ choix du chemin, capacités) sans type Minecraft, testées en JUnit. Lecteurs de
 | M26 | Intelligence | carte intelligente, lecteurs de recettes, stock minimum, dès que possible, achat au Comptoir | « je veux ça », et ça se fabrique |
 | M27 | À distance | puces, Tablette, Terminal distant, téléportation | ta base au bout des doigts |
 | M28 | Finitions | Cuves, écran mural, statistiques, historique, monter sur un robot, Contrats, Étal, Chroniques, OC2R | tout est relié au reste du mod |
+| M29 | Confort | panier du Hub, « racks pleins », « jusqu'à N », droits (S11), machine manquante, filtres souples, gyrophare, résumé au retour (S17) | on s'en sert sans se poser de questions |
+| M30 | Create | machines de Create, entrée et sortie séparées, recettes au hasard, pages de wiki par machine | tes lignes Create travaillent pour l'Entrepôt |
 
 Chaque jalon finit par une vidéo. **M22 est court exprès** : si le robot n'est pas beau à regarder, on corrige avant de
 bâtir dessus.
@@ -536,3 +546,20 @@ quatre idées refusées ci-dessous.
 **Idées prises** (32) : toutes celles de la page de tri, dont deux modifiées. Le trop-plein devient l'Importeur et
 l'Exporteur (S7.4) ; les alertes ont leurs curseurs de son (S8.5).
 **Idées refusées** (4) : usure des robots, bibliothèque de cartes, déclenchement d'une carte par redstone, ruine d'Entrepôt.
+
+---
+
+## S17. Confort `[décidé le 27/12]`
+
+Idées de la relecture du 27/12, prises par Killian. **Refusé** : retirer des objets depuis la Tablette.
+
+1. **Panier du Hub** : cocher plusieurs objets et leurs quantités, une seule demande, une seule tournée quand un Porteur suffit. Le
+   panier s'enregistre sous un nom (« départ en mine ») et se redemande d'un clic.
+2. **« Racks pleins »** : état propre à l'Importeur, jauge de remplissage au Panneau, alerte à 90 %.
+3. **« Jusqu'à N »** : l'Exporteur garde N objets dans l'inventaire collé ; l'Importeur s'arrête quand l'Entrepôt en a N.
+4. **Droits** : liste blanche ou rangs de l'Équipage (S11).
+5. **Machine manquante** : quand aucune machine reliée ne sait faire l'objet, montrer l'image de celle qu'il faut poser.
+6. **Filtres** : « ignorer l'usure » et « tout sauf », sur les deux ports.
+7. **Gyrophare** du Garage : éteint quand tout va bien, orange si une tâche attend, rouge si elle est bloquée.
+8. **Résumé au retour** : à la connexion, ce qui a été fabriqué, ce qui est bloqué, ce qui sera bientôt vide.
+9. **Terminal de dépôt le plus proche du joueur** qui commande, et il brille à l'arrivée. `[proposé]`

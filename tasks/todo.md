@@ -474,3 +474,14 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] M26, étape 5, « Intelligence » : l'Entrepôt trouve les étapes seul, minimums, interdits, achat au Comptoir, icônes en volume, vidéo, wiki.
 - [ ] M27, étape 6, « À distance » : code, pages, essais et film écrits à part (`build/m27`), à intégrer après M26.
 - [ ] M28, étape 7, « Finitions » : code, pages, essais et film écrits à part (`build/m28`), à intégrer après M27.
+  - [ ] Demandé par Killian le 27/12 (appel vocal) : montrer des machines de Mekanism automatisées dans la vidéo de l'étape 7.
+  - [ ] Demandé le 27/12 : dans la Station d'automatisation, la liste des machines reliées (au lieu d'un clic qui passe à la suivante) ; choisir une machine ouvre ses recettes dans JEI, « + » remplit la carte.
+  - [ ] Demandé le 27/12 : carte intelligente, chercher parmi tous les objets du pack (aujourd'hui la Station ne cherche que dans le stock ; le Panneau et la Tablette cherchent partout).
+  - [ ] Défauts trouvés par la relecture du 27/12, à corriger à l'étape 7 : la récolte des machines passe avant les demandes des joueurs (`WarehouseService.nextTrip`, contraire à S6.3) ; le stock envoyé s'arrête aux 1 500 types les plus nombreux, les objets rares disparaissent du Hub (`StockFeed.MAX_TYPES`).
+  - [ ] Promis `[décidé]` et absents, à faire à l'étape 7 : favoris à relancer d'un clic (S7.1) ; nom, couleur et blason d'Équipage sur le Porteur (S6).
+- [ ] M29, étape 8, « Confort » (S17 et S11 du cahier, idées toutes prises par Killian le 27/12) : plan à écrire, puis code, essais, wiki, vidéo. Avant d'ouvrir le serveur à des Équipages : les droits. Gardées pour plus tard, pas encore montrées en détail : carte des bouchons, colonne à vider.
+- [ ] M30, étape 9, « Create » (demandée par Killian le 27/12, appel vocal) : rendre l'Entrepôt compatible avec les machines de Create, puis une page de wiki par type de machine (la monter, la relier, l'automatiser) et une vidéo. Après l'étape 8.
+  - [ ] Essais en jeu de ce qui est seulement déclaré (`data/.../warehouse_machines/create.json`, aucun essai) : meule, bassin + mélangeur, bassin + presse, dépôt + presse.
+  - [ ] Entrée et sortie séparées, un Coupleur à chaque bout : roues de concassage, scie, ventilateur (lavage, hantise, cuisson), établis mécaniques, chaîne d'assemblage.
+  - [ ] Bras déployeur (deux entrées : dépôt et main) ; bec verseur, vidangeur et recettes à fluide avec les Cuves de l'étape 7 ; recettes à chaud (brûleur).
+  - [ ] Résultats au hasard (précisé par Killian le 27/12) : lire la chance de la recette, prévoir le nombre moyen d'essais et sa matière, l'afficher avant de lancer (« environ 8 essais »), relancer jusqu'au compte demandé ; un essai raté n'est ni une panne ni « rien n'est sorti ». S'arrêter en le disant si la matière manque. Ranger les ratés et les sous-produits. Carte intelligente : lire les types ajoutés quand la machine est reconnue.

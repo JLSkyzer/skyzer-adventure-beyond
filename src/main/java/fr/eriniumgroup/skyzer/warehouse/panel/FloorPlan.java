@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.warehouse.panel;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.warehouse.craft.CouplerBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
@@ -70,7 +71,7 @@ public final class FloorPlan {
         return s.up() >= 0 ? 1 : s.lift() ? 2 : s.way() >= 0 ? 3 : s.door() ? 5 : s.axis() >= 0 ? 4 : 0;
     }
 
-    /** Rails [x, z, étage, genre, sens] et blocs [x, z, étage, genre] : 0 Hub, 1 Garage, 2 Importeur, 3 Exporteur. */
+    /** Rails [x, z, étage, genre, sens] et blocs [x, z, étage, genre] : 0 Hub, 1 Garage, 2 Importeur, 3 Exporteur, 4 Station, 5 Coupleur, 6 Terminal. */
     public JsonObject map() {
         JsonObject o = new JsonObject();
         JsonArray heights = new JsonArray(), rails = new JsonArray(), blocks = new JsonArray();
@@ -87,6 +88,8 @@ public final class FloorPlan {
         }
         net.hubs.forEach(h -> atFloor(h, (c, f) -> blocks.add(row(c.x(), c.z(), f, 0))));
         net.ports.forEach(p -> atFloor(p, (c, f) -> blocks.add(row(c.x(), c.z(), f, p.exporter() ? 3 : 2))));
+        net.works.forEach(w -> atFloor(w, (c, f) -> blocks.add(row(c.x(), c.z(), f, w instanceof CouplerBlockEntity ? 5 : 4))));
+        net.outputs.forEach(t -> atFloor(t, (c, f) -> blocks.add(row(c.x(), c.z(), f, 6))));
         o.add("floors", heights);
         o.add("rails", rails);
         o.add("blocks", blocks);

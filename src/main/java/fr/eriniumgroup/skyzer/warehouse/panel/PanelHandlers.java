@@ -8,6 +8,10 @@ import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.warehouse.craft.Card;
+import fr.eriniumgroup.skyzer.warehouse.craft.CraftHandlers;
+import fr.eriniumgroup.skyzer.warehouse.craft.OrderFeed;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
 import fr.eriniumgroup.skyzer.warehouse.net.BlockStatus;
@@ -55,6 +59,8 @@ public final class PanelHandlers {
         final Map<String, String> parts = new HashMap<>();
         /** Objet choisi dans le stock : ses racks sont marqués sur le plan. */
         String chosen = "";
+        /** Carte dont le devis est ouvert. */
+        String card = "";
         long mapVersion = -1;
         @Nullable FloorPlan plan;
 
@@ -100,6 +106,15 @@ public final class PanelHandlers {
                 c.net.rested.clear();
             }
         });
+        reg("choose", (p, c) -> c.seen.card = string(c.in, "id"));
+        reg("order", (p, c) -> {
+            Card<ItemKey> card = OrderFeed.find(c.net, c.seen.card);
+            WarehouseService.Asked a = card == null ? new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad")) : OrderFeed.order(p, c.panel, card, c.in);
+            CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0);
+        });
+        for (String action : List.of("stop", "pause", "first")) {
+            reg(action, (p, c) -> OrderFeed.act(p, c.net, action, c.in));
+        }
         reg("rename", (p, c) -> garage(c, g -> g.setNickname(SharedConstants.filterText(string(c.in, "name")).strip())));
         reg("zone", (p, c) -> garage(c, g -> {
             if (flag(c.in, "clear")) {
@@ -219,6 +234,9 @@ public final class PanelHandlers {
             if (stock.size() > 0) {
                 o.add("stock", stock);
             }
+            seen.put(o, "cards", OrderFeed.cards(net));
+            seen.put(o, "quote", CraftHandlers.whole(OrderFeed.quote(service, net, OrderFeed.find(net, seen.card))));
+            seen.put(o, "orders", OrderFeed.orders(service, net, p));
             seen.put(o, "racks", seen.plan.racks());
             seen.put(o, "found", seen.plan.where(holding(net, StockFeed.find(net, seen.chosen))));
             seen.put(o, "zones", zones(net, seen.plan));

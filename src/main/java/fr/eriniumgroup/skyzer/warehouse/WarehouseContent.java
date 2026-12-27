@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
+import fr.eriniumgroup.skyzer.warehouse.craft.*;
 import fr.eriniumgroup.skyzer.warehouse.panel.PanelBlock;
 import fr.eriniumgroup.skyzer.warehouse.panel.PanelBlockEntity;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
@@ -84,6 +85,12 @@ public final class WarehouseContent {
     public static final RegistryObject<Block> IMPORTER = block("warehouse_importer", () -> new PortBlock(false, metal().noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> EXPORTER = block("warehouse_exporter", () -> new PortBlock(true, metal().noOcclusion()), WarehouseContent::item);
 
+    public static final RegistryObject<Block> CRAFT_STATION = block("warehouse_craft_station", () -> new CraftStationBlock(metal().noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> COUPLER = block("warehouse_coupler", () -> new CouplerBlock(metal().noOcclusion()), WarehouseContent::item);
+    public static final RegistryObject<Block> OUTPUT = block("warehouse_output", () -> new OutputBlock(metal()), WarehouseContent::item);
+    public static final RegistryObject<Block> AUTOMATION = block("warehouse_automation", () -> new AutomationBlock(metal()), WarehouseContent::item);
+    public static final RegistryObject<Item> RECIPE_CARD = ModRegistries.ITEMS.register("recipe_card", () -> new RecipeCardItem(new Item.Properties()));
+
     public static final RegistryObject<Item> MOTOR = upgrade("warehouse_motor", GarageUpgradeItem.Kind.SPEED), ARM = upgrade("warehouse_arm", GarageUpgradeItem.Kind.ARM);
     public static final RegistryObject<Item> CABLE_ITEM = itemOf("warehouse_cable");
     public static final RegistryObject<Item> RAIL_ITEM = itemOf("warehouse_rail");
@@ -109,6 +116,21 @@ public final class WarehouseContent {
             () -> BlockEntityType.Builder.of(PortBlockEntity::new, IMPORTER.get(), EXPORTER.get()).build(null));
     public static final RegistryObject<MenuType<PortMenu>> PORT_MENU = ModRegistries.MENUS.register("warehouse_port",
             () -> IForgeMenuType.create((id, inv, buf) -> new PortMenu(id, inv, buf.readBlockPos(), null)));
+
+    public static final RegistryObject<BlockEntityType<CraftStationBlockEntity>> CRAFT_STATION_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_craft_station",
+            () -> BlockEntityType.Builder.of(CraftStationBlockEntity::new, CRAFT_STATION.get()).build(null));
+    public static final RegistryObject<BlockEntityType<CouplerBlockEntity>> COUPLER_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_coupler",
+            () -> BlockEntityType.Builder.of(CouplerBlockEntity::new, COUPLER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<OutputBlockEntity>> OUTPUT_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_output",
+            () -> BlockEntityType.Builder.of(OutputBlockEntity::new, OUTPUT.get()).build(null));
+    public static final RegistryObject<BlockEntityType<AutomationBlockEntity>> AUTOMATION_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_automation",
+            () -> BlockEntityType.Builder.of(AutomationBlockEntity::new, AUTOMATION.get()).build(null));
+    public static final RegistryObject<MenuType<StationMenu>> STATION_MENU = ModRegistries.MENUS.register("warehouse_craft",
+            () -> IForgeMenuType.create((id, inv, buf) -> new StationMenu(id, inv, buf.readBlockPos())));
+    public static final RegistryObject<MenuType<AutomationMenu>> AUTOMATION_MENU = ModRegistries.MENUS.register("warehouse_automation",
+            () -> IForgeMenuType.create((id, inv, buf) -> new AutomationMenu(id, inv, buf.readBlockPos())));
+    public static final RegistryObject<MenuType<OutputMenu>> OUTPUT_MENU = ModRegistries.MENUS.register("warehouse_output",
+            () -> IForgeMenuType.create((id, inv, buf) -> new OutputMenu(id, inv, buf.readBlockPos(), null)));
 
     private WarehouseContent() {}
 
@@ -150,7 +172,7 @@ public final class WarehouseContent {
 
     /** Dans l'ordre de l'onglet créatif. */
     public static List<ItemLike> all() {
-        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
+        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), CRAFT_STATION.get(), COUPLER.get(), OUTPUT.get(), AUTOMATION.get(), RECIPE_CARD.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
         RACKS.values().forEach(r -> out.add(r.get()));
         out.addAll(List.of(LOCKER.get(), COMPACTOR.get()));
         KITS.values().forEach(k -> out.add(k.get()));

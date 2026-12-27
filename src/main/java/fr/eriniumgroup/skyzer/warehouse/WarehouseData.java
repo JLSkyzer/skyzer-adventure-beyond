@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.craft.Order;
 import fr.eriniumgroup.skyzer.warehouse.journal.Ledger;
 import fr.eriniumgroup.skyzer.warehouse.journal.Op;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
@@ -27,6 +28,8 @@ public final class WarehouseData extends SavedData {
     final Map<UUID, Porter> porters = new LinkedHashMap<>();
     /** Demandes en attente d'un robot, la plus ancienne d'abord. */
     final List<Trip> queue = new ArrayList<>();
+    /** Fabrications demandées, la prioritaire d'abord. */
+    final List<Order> orders = new ArrayList<>();
     Ledger<ItemKey> ledger = new Ledger<>(ThreadLocalRandom.current().nextLong());
     LongSupplier clock = () -> 0;
 
@@ -50,6 +53,12 @@ public final class WarehouseData extends SavedData {
         }
         for (Tag t : tag.getList("Queue", Tag.TAG_COMPOUND)) {
             d.queue.add(Trip.load((CompoundTag) t));
+        }
+        for (Tag t : tag.getList("Orders", Tag.TAG_COMPOUND)) {
+            Order o = Order.load((CompoundTag) t);
+            if (o != null) {
+                d.orders.add(o);
+            }
         }
         return d;
     }
@@ -78,6 +87,9 @@ public final class WarehouseData extends SavedData {
         ListTag q = new ListTag();
         queue.forEach(t -> q.add(t.save()));
         tag.put("Queue", q);
+        ListTag made = new ListTag();
+        orders.forEach(o -> made.add(o.save()));
+        tag.put("Orders", made);
         return tag;
     }
 

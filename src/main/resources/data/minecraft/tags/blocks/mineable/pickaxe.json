@@ -61,6 +61,10 @@
     "skyzer_beyond:warehouse_locker",
     "skyzer_beyond:warehouse_compactor",
     "skyzer_beyond:warehouse_importer",
-    "skyzer_beyond:warehouse_exporter"
+    "skyzer_beyond:warehouse_exporter",
+    "skyzer_beyond:warehouse_craft_station",
+    "skyzer_beyond:warehouse_coupler",
+    "skyzer_beyond:warehouse_output",
+    "skyzer_beyond:warehouse_automation"
   ]
 }

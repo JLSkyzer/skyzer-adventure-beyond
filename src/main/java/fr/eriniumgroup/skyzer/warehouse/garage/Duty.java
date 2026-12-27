@@ -29,7 +29,11 @@ public record Duty(boolean fetch, boolean store, boolean sort, Set<Cell> zone) {
     }
 
     public boolean does(Trip.Kind kind) {
-        return kind == Trip.Kind.FETCH || kind == Trip.Kind.EXPORT ? fetch : kind == Trip.Kind.STORE ? store : sort;
+        return switch (kind) {
+            case FETCH, EXPORT, SUPPLY -> fetch;
+            case STORE, HARVEST -> store;
+            case SORT -> sort;
+        };
     }
 
     /** S'occupe-t-il d'un rack qu'on sert depuis l'une de ces cases ? */

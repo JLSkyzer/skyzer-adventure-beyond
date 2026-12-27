@@ -1,10 +1,17 @@
 (function () {
   'use strict';
-  var T = 'warehouse.', cells = {}, chosen = null, typing = false, byName = false;
+  var T = 'warehouse.', cells = {}, chosen = null, typing = false, byName = false, card = '', quote, tabs, hide = 0;
   function $(id) { return document.getElementById(id); }
   function empty(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
   function state() { return Kit.state || {}; }
-  function stock() { return state().stock || {}; }
+  /** Le stock, et ce qu'une carte sait fabriquer même s'il n'y en a plus. */
+  function stock() {
+    var s = Object.assign({}, state().stock);
+    cards().forEach(function (c) { if (!s[c.token]) { s[c.token] = { item: c.item, n: 0 }; } });
+    return s;
+  }
+  function cards() { return state().cards || []; }
+  function cardsOf(k) { return cards().filter(function (c) { return c.token === k; }); }
   function full(n) { return Number(n).toLocaleString(Kit.lang.replace('_', '-')); }
   function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function short(n) {
@@ -22,6 +29,7 @@
     var s = stock(), box = $('grid'), q = plain($('search').value.trim()), shown = 0;
     Object.keys(cells).forEach(function (k) { if (!s[k]) { cells[k].remove(); delete cells[k]; } });
     if (chosen && !s[chosen]) { choose(null); }
+    var made = {}; cards().forEach(function (c) { made[c.token] = true; });
     var keys = Object.keys(s).sort(function (a, b) {
       return (byName ? s[a].item.name.localeCompare(s[b].item.name) : s[b].n - s[a].n) || (a < b ? -1 : 1);
     });
@@ -36,7 +44,7 @@
       var on = !q || plain(e.item.name).indexOf(q) >= 0;
       c.style.display = on ? '' : 'none'; shown += on ? 1 : 0;
       c.lastChild.textContent = short(e.n);
-      c.className = 'cell' + (k === chosen ? ' on' : '');
+      c.className = 'cell' + (k === chosen ? ' on' : '') + (made[k] ? ' made' : '') + (e.n ? '' : ' none');
     });
     box.hidden = !shown; $('empty').hidden = !!shown;
     $('empty').textContent = Kit.t(T + (keys.length ? 'ui.nothing' : 'ui.empty'));
@@ -44,11 +52,38 @@
     if (e) {
       var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: full(e.n) }));
       bar.appendChild(Kit.icon(e.item)); bar.appendChild(name);
-      bar.appendChild(button('panel.show', 'seve', function () { Kit.send('show', { item: chosen }); }));
+      if (e.n) { bar.appendChild(button('panel.show', cardsOf(chosen).length ? '' : 'seve', function () { Kit.send('show', { item: chosen }); })); }
     }
+    machines();
+  }
+  // plusieurs cartes pour le même objet : on choisit la machine
+  function machines() {
+    var box = $('by'), all = chosen ? cardsOf(chosen) : []; empty(box);
+    if (all.length && !all.some(function (c) { return c.id === card; })) { pickCard(all[0].id); }
+    if (!all.length && card) { pickCard(''); }
+    if (all.length > 1) {
+      all.forEach(function (c) {
+        var b = Kit.el('button', { 'class': c.id === card ? 'on' : '', title: c.machine.name }, Kit.icon(c.machine));
+        b.addEventListener('click', function () { pickCard(c.id); machines(); }); box.appendChild(b);
+      });
+    }
+    quote.draw(card ? state().quote : null);
+  }
+  function pickCard(id) { card = id; Kit.send('choose', { id: id }); }
+  function message(m) {
+    var d = $('said'); d.textContent = m.text; d.className = m.ok ? '' : 'no';
+    clearTimeout(hide); hide = setTimeout(function () { d.textContent = ''; }, 4000);
   }
   function sorted() { $('sort').textContent = byName ? 'A-Z' : '9-1'; $('sort').title = Kit.t(T + (byName ? 'panel.by_name' : 'panel.by_count')); }
   function choose(k) { chosen = k; Kit.send('find', { item: k || '' }); if (k) { grid(); } }
+
+  // ---- fabrications en cours
+  function orders() {
+    var list = state().orders || [], on = tabs.now() === 'orders';
+    tabs.count('orders', list.length);
+    $('robots').hidden = on; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length;
+    Orders.list($('orders'), list);
+  }
 
   // ---- Porteurs
   function pick(id) { Plan.robot = Plan.robot === id ? null : id; Plan.painting = false; typing = false; robots(); hint(); follow(); Plan.draw(); }
@@ -87,7 +122,7 @@
     list.forEach(function (r, i) {
       var stuck = r.problem !== 'none', on = r.id === Plan.robot;
       var head = Kit.el('div', { 'class': 'top' }, Kit.el('span', { 'class': 'tag' }), Kit.el('span', { 'class': 'who', text: name(r, i) }));
-      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing', sort: 'sorting', export: 'delivering' }[r.doing] || r.doing))) }));
+      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing', sort: 'sorting', export: 'delivering', supply: 'supplying', harvest: 'harvesting' }[r.doing] || r.doing))) }));
       head.addEventListener('click', function () { pick(r.id); });
       var card = Kit.el('div', { 'class': 'robot' + (on ? ' on' : '') + (stuck ? ' stuck' : '') }, head, on ? settings(r, i) : null);
       card.style.setProperty('--mine', Plan.colorOf(r.id));
@@ -137,12 +172,14 @@
     Plan.size();
   }
 
-  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); families(); $('tidy').classList.toggle('on', tidying()); }
+  function all() { Plan.state = state(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); families(); $('tidy').classList.toggle('on', tidying()); }
   document.addEventListener('DOMContentLoaded', function () {
     Plan.onPick = pick; Plan.onAisle = families;
     $('tidy').addEventListener('click', function () { Kit.send('sort', { on: !tidying() }); });
     Plan.onPaint = function (r, on) { Kit.send('zone', { id: Plan.robot, floor: Plan.floor(), x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, on: on }); };
     Plan.start($('map'));
+    quote = new Orders.Quote($('quote'), function (n) { Kit.send('order', { count: n }); });
+    tabs = Orders.tabs('robots', orders);
     $('search').addEventListener('input', grid);
     $('sort').addEventListener('click', function () { byName = !byName; sorted(); grid(); });
     sorted();
@@ -151,7 +188,9 @@
     Kit.onState(all);
     Kit.onPatch(function (p) {
       Plan.state = state();
-      if (p.stock) { grid(); }
+      if (p.stock || p.cards) { grid(); } else if (p.quote) { machines(); }
+      if (p.orders) { orders(); }
+      if (p.message) { message(p.message); }
       if (p.energy !== undefined) { energy(); }
       if (p.problems) { problems(); }
       if (p.map) { floors(); }

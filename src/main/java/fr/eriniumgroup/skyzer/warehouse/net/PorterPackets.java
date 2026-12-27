@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 /** Canal « warehouse » : mouvements des robots pour les joueurs proches, alertes pour celui qui a demandé. */
 public final class PorterPackets {
 
-    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("warehouse", "3");
+    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("warehouse", "4");
     public static final PacketRegistrar PACKETS = new PacketRegistrar(CHANNEL);
 
     private static volatile Consumer<S2CPorters> clientSink = m -> {};
@@ -22,6 +22,8 @@ public final class PorterPackets {
     public static void init() {
         PACKETS.toClient(S2CPorters.class, S2CPorters::encode, S2CPorters::decode, m -> clientSink.accept(m));
         PACKETS.toClient(S2CAlert.class, S2CAlert::encode, S2CAlert::decode, m -> alertSink.accept(m));
+        PACKETS.toServer(fr.eriniumgroup.skyzer.warehouse.craft.C2SFillCard.class, fr.eriniumgroup.skyzer.warehouse.craft.C2SFillCard::encode, fr.eriniumgroup.skyzer.warehouse.craft.C2SFillCard::decode,
+                (m, p) -> fr.eriniumgroup.skyzer.warehouse.craft.CraftHandlers.fill(p, m));
         PACKETS.toClient(S2CGlow.class, S2CGlow::encode, S2CGlow::decode, m -> glowSink.accept(m));
     }
 

@@ -5,7 +5,12 @@ import fr.eriniumgroup.skyzer.client.web.HybridWebScreen;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseClientConfig;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubMenu;
+import fr.eriniumgroup.skyzer.warehouse.craft.AutomationMenu;
+import fr.eriniumgroup.skyzer.warehouse.craft.OutputMenu;
+import fr.eriniumgroup.skyzer.warehouse.craft.RecipeCardItem;
+import fr.eriniumgroup.skyzer.warehouse.craft.StationMenu;
 import fr.eriniumgroup.skyzer.warehouse.port.PortMenu;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CAlert;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
@@ -48,15 +53,38 @@ public final class WarehouseClient {
         }
     }
 
+    private static final class StationScreen extends HybridWebScreen<StationMenu> {
+        StationScreen(StationMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title);
+        }
+    }
+
+    private static final class AutomationScreen extends HybridWebScreen<AutomationMenu> {
+        AutomationScreen(AutomationMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title);
+        }
+    }
+
+    private static final class OutputScreen extends HybridWebScreen<OutputMenu> {
+        OutputScreen(OutputMenu menu, Inventory inv, Component title) {
+            super(menu, inv, title);
+        }
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {
             MenuScreens.register(WarehouseContent.HUB_MENU.get(), HubScreen::new);
             MenuScreens.register(WarehouseContent.PORT_MENU.get(), PortScreen::new);
+            MenuScreens.register(WarehouseContent.STATION_MENU.get(), StationScreen::new);
+            MenuScreens.register(WarehouseContent.AUTOMATION_MENU.get(), AutomationScreen::new);
+            MenuScreens.register(WarehouseContent.OUTPUT_MENU.get(), OutputScreen::new);
+            ItemProperties.register(WarehouseContent.RECIPE_CARD.get(), SkyzerBeyond.id("written"), (stack, level, who, seed) -> RecipeCardItem.read(stack) == null ? 0 : 1);
             for (Block b : List.of(WarehouseContent.LOCKER.get(), WarehouseContent.COMPACTOR.get())) {
                 ItemProperties.register(b.asItem(), SkyzerBeyond.id("tier"), (stack, level, who, seed) -> ShelfItem.tier(stack).ordinal());
             }
         }));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) m -> RackMeshes.reload()));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(WarehouseContent.CRAFT_STATION_BE.get(), CraftStationRenderer::new));
         modBus.addListener(FacadeModel::wrap);
         modBus.addListener(FacadeModel::tint);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BuildView.KEY));

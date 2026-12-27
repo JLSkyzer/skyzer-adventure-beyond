@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.warehouse;
 import fr.eriniumgroup.skyzer.warehouse.panel.PanelHandlers;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
+import fr.eriniumgroup.skyzer.warehouse.craft.CouplerHandlers;
+import fr.eriniumgroup.skyzer.warehouse.craft.CraftHandlers;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubHandlers;
 import fr.eriniumgroup.skyzer.warehouse.net.PorterPackets;
 import fr.eriniumgroup.skyzer.warehouse.net.PorterTracks;
@@ -49,6 +51,12 @@ public final class WarehouseSetup {
         PorterPackets.init();
         WebScreens.declare("warehouse_panel", "skyzer_beyond.warehouse.");
         WebScreens.declare("warehouse_port", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_craft", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_automation", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_output", "skyzer_beyond.warehouse.");
+        WebScreens.declare("warehouse_coupler", "skyzer_beyond.warehouse.");
+        CraftHandlers.register();
+        CouplerHandlers.register();
         HubHandlers.register();
         PortHandlers.register();
         PanelHandlers.register();
@@ -67,6 +75,8 @@ public final class WarehouseSetup {
                 WarehouseService.get(e.getServer()).tick();
                 HubHandlers.tick(e.getServer());
                 PortHandlers.tick(e.getServer());
+                CraftHandlers.tick(e.getServer());
+                CouplerHandlers.tick(e.getServer());
                 PanelHandlers.tick(e.getServer());
             } catch (RuntimeException ex) {
                 SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse tick failed", ex);
@@ -98,6 +108,8 @@ public final class WarehouseSetup {
             PorterTracks.clear();
             HubHandlers.clear();
             PortHandlers.clear();
+            CraftHandlers.clear();
+            CouplerHandlers.clear();
             PanelHandlers.clear();
             LAST_TAKE.clear();
         });
@@ -105,6 +117,8 @@ public final class WarehouseSetup {
             PorterTracks.forget(e.getEntity().getUUID());
             HubHandlers.forget(e.getEntity().getUUID());
             PortHandlers.forget(e.getEntity().getUUID());
+            CraftHandlers.forget(e.getEntity().getUUID());
+            CouplerHandlers.forget(e.getEntity().getUUID());
             PanelHandlers.forget(e.getEntity().getUUID());
             LAST_TAKE.remove(e.getEntity().getUUID());
         });

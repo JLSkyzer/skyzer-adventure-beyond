@@ -12,6 +12,8 @@ import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
@@ -44,6 +46,22 @@ public final class SkyzerJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(FusionContent.CORE.get()), FusionRecipeCategory.TYPE);
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        registration.addRecipeTransferHandler(new CardTransfer.Station(), mezz.jei.api.constants.RecipeTypes.CRAFTING);
+        registration.addUniversalRecipeTransferHandler(new CardTransfer.Automation(registration.getJeiHelpers(), registration.getTransferHelper()));
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        CardTransfer.Automation.runtime = runtime;
+    }
+
+    @Override
+    public void onRuntimeUnavailable() {
+        CardTransfer.Automation.runtime = null;
     }
 
     @Override

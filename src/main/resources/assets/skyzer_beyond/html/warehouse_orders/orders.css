@@ -1,0 +1,35 @@
+/* Devis et commandes : tout est en em, les pages en unités du jeu et le Panneau s'en servent tels quels. */
+.quote { display: flex; flex-direction: column; gap: .4em; }
+.quote[hidden], .orders:empty { display: none; }
+.quote .line { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+.needs { display: flex; flex-wrap: wrap; gap: .3em; }
+.need { display: flex; align-items: center; gap: .3em; padding: .1em .4em; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.need .kit-icon { width: 1.5em; height: 1.5em; }
+.need b { font-weight: 600; font-size: .85em; }
+.need.lack { border-color: rgba(239, 68, 68, .55); }
+.lack, .need.lack b { color: #ffb4a8; }
+.quote .bar { display: flex; gap: .3em; }
+.quote .bar .kit-btn { padding: .2em .6em !important; font-size: 1em; line-height: 1.3; }
+.quote .bar .kit-btn.seve { flex: 1; }
+.quote .bar .kit-btn.off { opacity: .45; }
+.quote .bar .kit-input { flex: 1 0 3.9em; width: 3.9em; min-width: 0; padding: .2em .4em; font-size: 1em; line-height: 1.3; text-align: right; }
+.quote .info { flex: none; display: flex; align-items: center; gap: .4em; color: var(--text-bright); }
+.quote .info .kit-icon { width: 1.4em; height: 1.4em; }
+.quote .info em { font-style: normal; color: var(--gold-light); }
+#tabs { display: flex; gap: 3px; }
+#tabs button { flex: 1; min-width: 0; font: inherit; font-size: .9em; line-height: 1.45; padding: 1px 0; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+#tabs button.on { color: var(--gold-light); border-bottom-color: var(--gold); }
+#tabs button[data-n]:not([data-n=""])::after { content: attr(data-n); margin-left: .5em; padding: 0 .4em; color: #04140f; background: var(--seve-light); }
+.orders { display: flex; flex-direction: column; gap: .3em; overflow-y: auto; overflow-x: hidden; }
+.order { flex: none; position: relative; display: flex; align-items: center; gap: .5em; padding: .3em .4em .5em; background: rgba(22, 27, 34, .8); border-left: 2px solid var(--seve); }
+.order.wait { border-left-color: #fbbf24; } .order.alarm { border-left-color: var(--error); } .order.paused { border-left-color: var(--border); opacity: .75; }
+.order > .kit-icon { width: 2em; height: 2em; }
+.order .what { flex: 1; min-width: 0; line-height: 1.15; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+.order small { display: flex; align-items: center; gap: .3em; font-size: .82em; color: var(--text); }
+.order.alarm small { color: #ffb4a8; }
+.order small .kit-icon { width: 1.4em; height: 1.4em; }
+.order .gauge { position: absolute; left: 0; right: 0; bottom: 0; height: .25em; background: #010409; border: 0; }
+.order .gauge i { display: block; height: 100%; background: var(--seve-light); }
+.act { flex: none; width: 1.5em; height: 1.5em; padding: .25em; border: 1px solid var(--border); cursor: pointer; display: block; }
+.act svg { display: block; width: 100%; height: 100%; fill: var(--text-bright); }
+.act:hover { border-color: var(--gold); } .act.stop:hover { border-color: var(--error); } .act.stop:hover svg { fill: var(--error); }

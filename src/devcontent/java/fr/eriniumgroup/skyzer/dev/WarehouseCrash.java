@@ -4,6 +4,11 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import fr.eriniumgroup.skyzer.warehouse.craft.Card;
+import fr.eriniumgroup.skyzer.warehouse.craft.Cards;
+import fr.eriniumgroup.skyzer.warehouse.craft.CouplerBlock;
+import fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.hub.HubBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.journal.Op;
@@ -26,6 +31,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -45,6 +51,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -52,7 +59,7 @@ import java.util.Random;
 /**
  * Arrêt brutal réel d'un Entrepôt au travail ({@code -Dskyzer.film=arret}, serveur dédié) : chaque lancement recompte tout,
  * fait travailler le robot en écrivant chunks et {@code SavedData} chacun de son côté, puis tue le programme sans prévenir
- * ({@code halt}). Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
+ * ({@code halt}). Deux Stations font et défont des blocs de fer, un Coupleur fond du minerai. Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
  */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID)
 public final class WarehouseCrash {
@@ -65,8 +72,11 @@ public final class WarehouseCrash {
     private static final int LENGTH = 30, HUB_X = 14, Y = 100;
     /** Exporteur et Importeur, chacun dans un chunk, avec un coffre dans le dos. */
     private static final int OUT_X = 5, IN_X = 26;
-    private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT));
-    private static final long IRONS = 6000, GOLDS = 1500;
+    /** Deux Stations, un Coupleur et son haut fourneau, le Terminal de dépôt. */
+    private static final int PACK_X = 18, UNPACK_X = 25, MELT_X = 20, DONE_X = 22;
+    private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT)),
+            BLOCK = ItemKey.of(new ItemStack(Items.IRON_BLOCK)), RAW = ItemKey.of(new ItemStack(Items.RAW_IRON)), COAL = ItemKey.of(new ItemStack(Items.COAL));
+    private static final long IRONS = 6000, GOLDS = 1500, RAWS = 500;
 
     private static final Random RANDOM = new Random();
     private static int ticks, end;
@@ -103,7 +113,7 @@ public final class WarehouseCrash {
 
     private static long[] expected() {
         try {
-            return Files.exists(EXPECTED) ? Arrays.stream(Files.readString(EXPECTED).trim().split(" ")).mapToLong(Long::parseLong).toArray() : new long[] {IRONS, GOLDS};
+            return Files.exists(EXPECTED) ? Arrays.stream(Files.readString(EXPECTED).trim().split(" ")).mapToLong(Long::parseLong).toArray() : new long[] {IRONS + RAWS, GOLDS};
         } catch (IOException x) {
             throw new UncheckedIOException(x);
         }
@@ -131,14 +141,14 @@ public final class WarehouseCrash {
             }
         } else if (ticks == 60 && !(l.getBlockEntity(at(0, 0, 0)) instanceof GarageBlockEntity)) {
             build(l);
-            expect(IRONS, GOLDS);
+            expect(IRONS + RAWS, GOLDS);
             server.saveEverything(true, true, true);
             LOG.info("[arret] Entrepôt posé et sauvegardé");
         } else if (ticks == 200) {
-            long iron = count(l, IRON), gold = count(l, GOLD);
+            long iron = irons(l), gold = count(l, GOLD);
             long[] due = expected();
             LOG.info("[arret] compte : fer {} sur {}, or {} sur {} : {}", iron, due[0], gold, due[1], iron == due[0] && gold == due[1] ? "EXACT" : "ÉCART");
-            LOG.info("[arret] où : fer {} ; or {}", where(l, IRON), where(l, GOLD));
+            LOG.info("[arret] où : fer {} ; blocs {} ; brut {} ; or {}", where(l, IRON), where(l, BLOCK), where(l, RAW), where(l, GOLD));
             end = ticks + (FULL ? 20 : 600 + RANDOM.nextInt(2000));
         } else if (ticks > 200) {
             work(server, l);
@@ -155,6 +165,11 @@ public final class WarehouseCrash {
                     hub.output().setStackInSlot(i, ItemHandlerHelper.insertItem(hub.input(), s, false));
                 }
             }
+            OutputBlockEntity done = (OutputBlockEntity) l.getBlockEntity(at(DONE_X, 0, 1));
+            for (int i = 0; i < OutputBlockEntity.SLOTS; i++) {
+                done.bin().setStackInSlot(i, ItemHandlerHelper.insertItem(hub.input(), done.bin().getStackInSlot(i), false));
+            }
+            craft(server, l, hub);
             // l'essai porte à l'Importeur ce que l'Exporteur a livré : la matière tourne sans fin
             ChestBlockEntity from = (ChestBlockEntity) l.getBlockEntity(at(OUT_X, 0, 2)), to = (ChestBlockEntity) l.getBlockEntity(at(IN_X, 0, 2));
             for (int i = 0; i < 27; i++) {
@@ -179,21 +194,21 @@ public final class WarehouseCrash {
         }
         if (ticks >= end && FULL) {
             PortBlockEntity in = (PortBlockEntity) l.getBlockEntity(at(IN_X, 0, 1));
-            long iron = count(l, IRON), gold = count(l, GOLD);
+            long iron = irons(l), gold = count(l, GOLD);
             for (int i = 0; i < PortBlockEntity.SLOTS; i++) {
                 in.buffer().setStackInSlot(i, (i < 4 ? GOLD : IRON).stack(64));
             }
             in.log().add(new Op<>(new OpId(77, 5), in.storeId(), IRON, -64));
             in.setChanged();
-            expect(count(l, IRON) + 64, count(l, GOLD));
+            expect(irons(l) + 64, count(l, GOLD));
             server.saveEverything(true, true, true);
-            LOG.info("[arret] coupure, Importeur plein : fer {} puis {}, or {} puis {}", iron, count(l, IRON), gold, count(l, GOLD));
+            LOG.info("[arret] coupure, Importeur plein : fer {} puis {}, or {} puis {}", iron, irons(l), gold, count(l, GOLD));
             LogManager.shutdown();
             Runtime.getRuntime().halt(137);
         }
         if (ticks >= end) {
             boolean busy = WarehouseService.get(server).porters().stream().anyMatch(p -> !p.cargo.isEmpty());
-            LOG.info("[arret] coupure au tick {} : robot {}, {} chunks et {} données écrits à part, compte {} et {}", ticks, busy ? "chargé" : "vide", chunkSaves, dataSaves, count(l, IRON), count(l, GOLD));
+            LOG.info("[arret] coupure au tick {} : robot {}, {} chunks et {} données écrits à part, compte {} et {}", ticks, busy ? "chargé" : "vide", chunkSaves, dataSaves, irons(l), count(l, GOLD));
             long[] due = expected();
             long iron = TO_SAVED[0] - FROM_SAVED[0], gold = TO_SAVED[1] - FROM_SAVED[1];
             expect(due[0] + iron, due[1] + gold);
@@ -201,6 +216,32 @@ public final class WarehouseCrash {
             LogManager.shutdown();
             Runtime.getRuntime().halt(137);
         }
+    }
+
+    /** Commandes sans fin, dont certaines sont annulées en route. */
+    private static void craft(MinecraftServer server, ServerLevel l, HubBlockEntity hub) {
+        WarehouseService s = WarehouseService.get(server);
+        var net = s.net(hub);
+        if (net == null) {
+            return;
+        }
+        var orders = s.orders(net);
+        if (!orders.isEmpty() && RANDOM.nextInt(25) == 0) {
+            s.cancelOrder(net, orders.get(RANDOM.nextInt(orders.size())).id);
+        }
+        if (orders.size() < 5) {
+            Card<ItemKey> card = switch (RANDOM.nextInt(3)) {
+                case 0 -> Cards.table(l, Collections.nCopies(9, IRON));
+                case 1 -> Cards.table(l, Arrays.asList(BLOCK, null, null, null, null, null, null, null, null));
+                default -> new Card<>("minecraft:blast_furnace", List.of(new Card.Part<>(RAW, 1)), List.of(new Card.Part<>(IRON, 1)));
+            };
+            s.order(FakePlayerFactory.getMinecraft(l), hub, card, 1 + RANDOM.nextInt(120));
+        }
+    }
+
+    /** Tout le fer, sous ses trois formes : fondre et assembler n'en changent pas le total. */
+    private static long irons(ServerLevel l) {
+        return count(l, IRON) + 9 * count(l, BLOCK) + count(l, RAW);
     }
 
     /** Écrit un seul des trois chunks : les autres gardent leur retard. */
@@ -237,6 +278,12 @@ public final class WarehouseCrash {
                 n += in(h.input(), key) + in(h.output(), key);
             } else if (l.getBlockEntity(p) instanceof PortBlockEntity b) {
                 n += in(b.buffer(), key);
+            } else if (l.getBlockEntity(p) instanceof WorkBlockEntity w) {
+                n += w.inside(key);
+            } else if (l.getBlockEntity(p) instanceof OutputBlockEntity o) {
+                n += in(o.bin(), key);
+            } else if (l.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity f) {
+                n += f.countItem(key.item());
             } else if (l.getBlockEntity(p) instanceof ChestBlockEntity c) {
                 n += c.countItem(key.item());
             } else if (l.getBlockEntity(p) instanceof GarageBlockEntity g) {
@@ -289,6 +336,11 @@ public final class WarehouseCrash {
             l.setBlock(at(x, 0, 1), facing(x == OUT_X ? WarehouseContent.EXPORTER.get() : WarehouseContent.IMPORTER.get(), Direction.NORTH).setValue(PortBlock.TO, Direction.SOUTH), Block.UPDATE_ALL);
             l.setBlock(at(x, 0, 2), Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
         }
+        l.setBlock(at(PACK_X, 0, 1), facing(WarehouseContent.CRAFT_STATION.get(), Direction.NORTH), Block.UPDATE_ALL);
+        l.setBlock(at(UNPACK_X, 0, 1), facing(WarehouseContent.CRAFT_STATION.get(), Direction.NORTH), Block.UPDATE_ALL);
+        l.setBlock(at(MELT_X, 0, 2), Blocks.BLAST_FURNACE.defaultBlockState(), Block.UPDATE_ALL);
+        l.setBlock(at(MELT_X, 0, 1), facing(WarehouseContent.COUPLER.get(), Direction.NORTH).setValue(CouplerBlock.TO, Direction.SOUTH), Block.UPDATE_ALL);
+        l.setBlock(at(DONE_X, 0, 1), facing(WarehouseContent.OUTPUT.get(), Direction.NORTH), Block.UPDATE_ALL);
         PortBlockEntity out = (PortBlockEntity) l.getBlockEntity(at(OUT_X, 0, 1));
         out.choose(IRON.stack(1));
         out.choose(GOLD.stack(1));
@@ -310,6 +362,8 @@ public final class WarehouseCrash {
                 gold -= r.handInsert(1, GOLD, Math.min(gold, 400));
             }
         }
+        ((RackBlockEntity) l.getBlockEntity(at(3, 2, -1))).handInsert(2, RAW, RAWS);
+        ((RackBlockEntity) l.getBlockEntity(at(LENGTH - 1, 2, -1))).handInsert(2, COAL, 512);
         if (iron + gold > 0) {
             throw new IllegalStateException("stock de départ incomplet : " + iron + " fer, " + gold + " or");
         }

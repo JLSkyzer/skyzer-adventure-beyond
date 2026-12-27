@@ -193,8 +193,9 @@ def lists():
         p.write_bytes(raw.encode("utf-8"))
 
 
-textures()
-models()
-recipes()
-lists()
-print("ok")
+if __name__ == "__main__":
+    textures()
+    models()
+    recipes()
+    lists()
+    print("ok")

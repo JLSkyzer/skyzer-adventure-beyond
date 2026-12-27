@@ -64,4 +64,4 @@ déplacement ; le service en fait une tournée ordinaire, la moins prioritaire d
 - [x] Mode construction : touche, colonnes desservies, blocs sans données en rouge, sans rail en orange.
 
 ### 7. Fin de lot
-- [ ] Arrêt brutal, copie du pack, budget de tick, wiki, **vidéo finale de l'étape 3**, ménage.
+- [x] Arrêt brutal, copie du pack, budget de tick, wiki, **vidéo finale de l'étape 3**, ménage.

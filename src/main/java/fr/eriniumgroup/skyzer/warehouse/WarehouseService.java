@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.craft.Card;
+import fr.eriniumgroup.skyzer.warehouse.craft.Order;
+import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.garage.Duty;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
 import java.util.function.Predicate;
@@ -112,12 +115,14 @@ public final class WarehouseService {
     /** Blocs chargés à qui une coupure a laissé une dette. */
     private final java.util.Set<UUID> debtors = new java.util.HashSet<>();
     private final ArrayDeque<Persisting> persisting = new ArrayDeque<>();
+    private final WarehouseOrders orders;
     private long versions;
 
     private WarehouseService(MinecraftServer server) {
         this.server = server;
         this.data = SkyzerData.get(server, "warehouse", WarehouseData::load, WarehouseData::new);
         this.data.clock = this::now;
+        this.orders = new WarehouseOrders(this, data);
     }
 
     public static WarehouseService get(MinecraftServer server) {
@@ -261,8 +266,9 @@ public final class WarehouseService {
     }
 
     public void destroyed(WarehouseBlockEntity be) {
-        forget(be);
         be.kept().forEach((k, n) -> spill(be, k, n));
+        orders.moved(be, net(be));
+        forget(be);
         if (data.ledger.dropStore(be.storeId())) {
             data.setDirty();
         }
@@ -327,7 +333,7 @@ public final class WarehouseService {
 
     // --- réservations ---
 
-    private List<Trip> trips() {
+    public List<Trip> trips() {
         return Stream.concat(data.queue.stream(), data.porters.values().stream().map(p -> p.trip).filter(java.util.Objects::nonNull)).toList();
     }
 
@@ -336,7 +342,7 @@ public final class WarehouseService {
         return booked(store, true);
     }
 
-    private Map<ItemKey, Long> coming(UUID store) {
+    public Map<ItemKey, Long> coming(UUID store) {
         return booked(store, false);
     }
 
@@ -374,7 +380,7 @@ public final class WarehouseService {
     }
 
     /** Racks tels qu'ils seront une fois arrivé ce qui est en route : on n'y promet pas deux fois la même place. */
-    private final class Room {
+    final class Room {
         private final WarehouseNet net;
         private final Map<UUID, Shelf<ItemKey>> future = new HashMap<>();
         private final Map<UUID, Map<ItemKey, Long>> coming = new HashMap<>(), leaving = new HashMap<>(), swapped = new HashMap<>();
@@ -442,6 +448,11 @@ public final class WarehouseService {
             }
             return out;
         }
+    }
+
+    /** Tous les racks, au plus près de cette case. */
+    Room room(WarehouseNet net, Cell from) {
+        return new Room(net, from, null);
     }
 
     // --- main du joueur sur la façade ---
@@ -512,7 +523,7 @@ public final class WarehouseService {
     }
 
     /** Ce qui reste libre de cet objet. Dans un compacteur, prendre des lingots enlève aussi des blocs. */
-    private long spare(WarehouseNet net, ItemKey key, List<Stop> planned) {
+    long spare(WarehouseNet net, ItemKey key, List<Stop> planned) {
         return net.racks.stream().filter(r -> r.shelf().count(key) > 0).mapToLong(r -> Math.max(0, r.shelf().free(key, leaving(r.storeId(), planned)))).sum();
     }
 
@@ -521,7 +532,7 @@ public final class WarehouseService {
      *
      * @param planned arrêts déjà prévus pour la même tournée
      */
-    private List<Stop> gather(WarehouseNet net, Cell from, ItemKey key, long count, List<Stop> planned) {
+    List<Stop> gather(WarehouseNet net, Cell from, ItemKey key, long count, List<Stop> planned) {
         List<ShelfBlockEntity> holders = net.racks.stream().filter(r -> r.shelf().count(key) > 0 && net.best(from, r.storeId()) != null)
                 .sorted(Comparator.comparingDouble(r -> net.cost(from, net.best(from, r.storeId())))).toList();
         List<Stop> stops = new ArrayList<>();
@@ -537,6 +548,34 @@ public final class WarehouseService {
             }
         }
         return stops;
+    }
+
+    // --- fabrications ---
+
+    /** Demande de fabriquer au moins {@code wanted} résultats de cette carte, depuis ce bloc. */
+    public Asked order(ServerPlayer player, WarehouseBlockEntity from, Card<ItemKey> card, long wanted) {
+        return orders.order(player, from, card, wanted);
+    }
+
+    public List<Order> orders(WarehouseNet net) {
+        return orders.of(net);
+    }
+
+    public boolean cancelOrder(WarehouseNet net, UUID id) {
+        return orders.cancel(net, id);
+    }
+
+    public boolean pauseOrder(WarehouseNet net, UUID id, boolean on) {
+        return orders.pause(net, id, on);
+    }
+
+    public boolean orderFirst(WarehouseNet net, UUID id) {
+        return orders.first(net, id);
+    }
+
+    /** Ingrédients libres pour cette carte. */
+    public Map<ItemKey, Long> ingredients(WarehouseNet net, Card<ItemKey> card) {
+        return orders.stock(net, card);
     }
 
     /** Annule une demande que le robot n'a pas encore commencée. */
@@ -654,6 +693,7 @@ public final class WarehouseService {
             dims.values().forEach(d -> d.nets.forEach(n -> n.ports.stream().filter(b -> Math.floorMod(b.getBlockPos().hashCode() + now / 2, PORT_EVERY / 2) == 0)
                     .forEach(b -> b.work(n))));
         }
+        dims.values().forEach(d -> d.nets.forEach(n -> orders.tick(n, now)));
         if (now % 5 == 0) {
             dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
         }
@@ -810,6 +850,9 @@ public final class WarehouseService {
             long n = Math.min(s.count(), be.takeable(s.key()));
             p.held = n > 0 ? s.key() : null;
             if (n > 0) {
+                if (be instanceof WorkBlockEntity w) {
+                    orders.taking(t, w, s.key(), n);
+                }
                 be.apply(data.ledger.begin(be.storeId(), s.key(), -n));
                 p.addCargo(s.key(), n);
             }
@@ -966,7 +1009,7 @@ public final class WarehouseService {
     }
 
     /** Un autre robot est mieux placé pour ce travail : on le lui laisse. */
-    private boolean othersCloser(Porter p, WarehouseNet net, List<GarageBlockEntity> crew, UUID store, long now) {
+    boolean othersCloser(Porter p, WarehouseNet net, List<GarageBlockEntity> crew, UUID store, long now) {
         if (net.access(store).isEmpty()) {
             return false;
         }
@@ -1000,6 +1043,11 @@ public final class WarehouseService {
         Trip debt = debtTrip(p, net);
         if (debt != null) {
             return debt;
+        }
+        List<GarageBlockEntity> pickers = crew(net.garages, d -> d.does(Trip.Kind.HARVEST));
+        Trip made = net.works.isEmpty() || !has(pickers, p) ? null : orders.harvest(p, net, pickers);
+        if (made != null) {
+            return made;
         }
         for (Trip t : data.queue) {
             if (t.stops.isEmpty() || !net.stores.containsKey(t.stops.get(0).store())) {
@@ -1145,7 +1193,7 @@ public final class WarehouseService {
     }
 
     /** Ce qui est posé dans le dépôt et qu'aucun robot ne vient déjà chercher. */
-    private Map<ItemKey, Long> unclaimed(WarehouseBlockEntity hub) {
+    Map<ItemKey, Long> unclaimed(WarehouseBlockEntity hub) {
         Map<ItemKey, Long> m = hub.deposited();
         Map<ItemKey, Long> taken = leaving(hub.storeId());
         m.replaceAll((k, n) -> n - taken.getOrDefault(k, 0L));
@@ -1163,9 +1211,18 @@ public final class WarehouseService {
     }
 
     private void finished(Trip t) {
+        orders.finished(t);
         ServerPlayer player = t.player == null ? null : server.getPlayerList().getPlayer(t.player);
         if (player != null && t.wanted != null) {
             alert(player, true, Texts.tr("warehouse.alert.ready"), Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName()), t.wanted.stack(1));
+        }
+    }
+
+    /** Prévient ce joueur s'il est connecté. */
+    void alert(UUID to, boolean ready, Component title, Component text, ItemStack icon) {
+        ServerPlayer p = server.getPlayerList().getPlayer(to);
+        if (p != null) {
+            alert(p, ready, title, text, icon);
         }
     }
 

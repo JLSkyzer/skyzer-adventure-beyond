@@ -48,39 +48,39 @@ lot de tours ; des tournées ordinaires apportent les ingrédients et remportent
 ## Tâches
 
 ### 1. Règles
-- [ ] JUnit `LotsTest` : 64 tours sur 4 fours → 16 chacun ; stock pour 10 tours sur 64 → 10 lancés, manque annoncé ; reste jamais
+- [x] JUnit `LotsTest` : 64 tours sur 4 fours → 16 chacun ; stock pour 10 tours sur 64 → 10 lancés, manque annoncé ; reste jamais
   négatif ; au hasard, somme des lots = tours demandés.
-- [ ] `Card`, `Lots`, `Order`, aller-retour d'enregistrement.
+- [x] `Card`, `Lots`, `Order`, aller-retour d'enregistrement.
 
 ### 2. Terminal de dépôt
-- [ ] Bloc, menu de 27 cases en sortie seule, écran sur le modèle du Hub. GameTest : dépôt refusé à la main et par tuyau, plein →
+- [x] Bloc, menu de 27 cases en sortie seule, écran sur le modèle du Hub. GameTest : dépôt refusé à la main et par tuyau, plein →
   le reste va dans les racks et l'écran le dit.
 
 ### 3. Station de craft
-- [ ] GameTests : 64 planches → 16 établis comptés au Terminal ; gâteau : 3 seaux vides reviennent ; recette supprimée → la
+- [x] GameTests : 64 planches → 16 établis comptés au Terminal ; gâteau : 3 seaux vides reviennent ; recette supprimée → la
   commande se bloque avec sa cause, ingrédients rendus.
-- [ ] Bloc et modèle, assemblage visible (les objets posés sur la table, un geste, le résultat), son.
+- [x] Bloc et modèle, assemblage visible (les objets posés sur la table, un geste, le résultat), son.
 
 ### 4. Commandes
-- [ ] GameTests : deux commandes sur un stock insuffisant ; pause, priorité, annulation (rien de perdu) ; Station cassée en route.
-- [ ] Service : lots, tournées, alertes « prêt » et « bloqué », réglage pour couper le message.
+- [x] GameTests : deux commandes sur un stock insuffisant ; pause, priorité, annulation (rien de perdu) ; Station cassée en route.
+- [x] Service : lots, tournées, alertes « prêt » et « bloqué », réglage pour couper le message.
 
 ### 5. Coupleur
-- [ ] GameTests : four vanilla reconnu sans réglage (entrée, feu, sortie) ; 4 fours se partagent 64 minerais ; carte fausse :
+- [x] GameTests : four vanilla reconnu sans réglage (entrée, feu, sortie) ; 4 fours se partagent 64 minerais ; carte fausse :
   rien de créé, carte « à vérifier », ingrédients rendus ; charbon ingrédient et combustible.
-- [ ] Bloc, détection, correction à la main, combustible choisi. Causes : refusé, sortie pleine, rien ne sort, machine absente.
+- [x] Bloc, détection, correction à la main, combustible choisi. Causes : refusé, sortie pleine, rien ne sort, machine absente.
 
 ### 6. Station d'automatisation et cartes
-- [ ] Clic avec une carte : elle entre ; bouton pour la reprendre. Écriture : objets choisis dans la page ou **bouton + de JEI**
+- [x] Clic avec une carte : elle entre ; bouton pour la reprendre. Écriture : objets choisis dans la page ou **bouton + de JEI**
   (`IUniversalRecipeTransferHandler`), qui remplit entrées, sorties et machine.
-- [ ] Refus d'un paquet forgé : carte vide, quantité nulle ou énorme, objet inconnu, station d'un autre joueur.
+- [x] Refus d'un paquet forgé : carte vide, quantité nulle ou énorme, objet inconnu, station d'un autre joueur.
 
 ### 7. Écrans
-- [ ] Station : stock à gauche, grille au milieu, résultat à droite. Panneau : objets fabricables même à zéro, fenêtre de commande
+- [x] Station : stock à gauche, grille au milieu, résultat à droite. Panneau : objets fabricables même à zéro, fenêtre de commande
   (quantité, ingrédients pris et manquants, postes, durée), onglet « En cours ».
-- [ ] Essai du critère 82 : Maj + clic, touches 1 à 9, lâcher, double clic, paquets forgés.
+- [x] Essai du critère 82 : Maj + clic, touches 1 à 9, lâcher, double clic, paquets forgés.
 
 ### 8. Fin de lot
-- [ ] Arrêt brutal avec Station et Coupleur au travail, tous les cycles exacts.
-- [ ] Copie du pack : haut fourneau, broyeur de Mekanism, concasseur d'Immersive Engineering (critère 83).
-- [ ] Wiki, **vidéo finale de l'étape 4**, ménage, note du réveil.
+- [x] Arrêt brutal avec Station et Coupleur au travail, tous les cycles exacts.
+- [x] Copie du pack : haut fourneau, broyeur de Mekanism, concasseur d'Immersive Engineering (critère 83).
+- [x] Wiki, **vidéo finale de l'étape 4**, ménage, note du réveil.

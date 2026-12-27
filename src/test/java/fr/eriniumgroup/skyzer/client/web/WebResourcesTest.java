@@ -204,6 +204,9 @@ class WebResourcesTest {
                 } else if (screen.equals("chronicles")) {
                     // canevas partagé du livre et de l'éditeur : pas un écran
                     prefixes = List.of("skyzer_beyond.web.kit.", "skyzer_beyond.chronicles.ui.", "skyzer_beyond.book.");
+                } else if (screen.equals("warehouse_orders")) {
+                    // liste des commandes partagée par quatre écrans de l'Entrepôt : pas un écran
+                    prefixes = List.of("skyzer_beyond.web.kit.", "skyzer_beyond.warehouse.");
                 } else {
                     assertTrue(declared.containsKey(screen), "écran sans WebScreens.declare littéral : " + screen);
                     prefixes = WebScreens.prefixesFor(screen, declared.get(screen));
@@ -244,6 +247,18 @@ class WebResourcesTest {
             inCss.add(c.group(1));
         }
         assertEquals(inJs, inCss, "cadres de frames.css et de Kit.AVATAR_FRAMES différents");
+    }
+
+    /** Chaque sorte de trajet d'un Porteur a son mot dans le Panneau : la page le compose, aucune autre règle ne le voit. */
+    @Test
+    void chaqueTrajetASonMot() throws IOException {
+        String js = read(HTML.resolve("warehouse_panel/panel.js"));
+        String lang = read(HTML.resolve("../lang/fr_fr.json").normalize());
+        for (fr.eriniumgroup.skyzer.warehouse.trip.Trip.Kind k : fr.eriniumgroup.skyzer.warehouse.trip.Trip.Kind.values()) {
+            Matcher m = Pattern.compile("[{ ]" + k.name().toLowerCase(java.util.Locale.ROOT) + ": '([a-z]+)'").matcher(js);
+            assertTrue(m.find(), "trajet sans mot : " + k);
+            assertTrue(lang.contains("\"skyzer_beyond.warehouse.panel." + m.group(1) + "\""), "texte absent : " + m.group(1));
+        }
     }
 
     @Test

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.dev;
 
+import org.apache.logging.log4j.LogManager;
 import fr.eriniumgroup.skyzer.client.warehouse.ClientPorters;
 import fr.eriniumgroup.skyzer.client.warehouse.RackMeshes;
 import fr.eriniumgroup.skyzer.client.web.mcef.McefWebView;
@@ -210,9 +211,16 @@ class WarehouseScenario implements FilmScenario {
         }).hold(0));
     }
 
-    /** Suit le robot jusqu'à ce que {@code done} soit vrai, 60 s au plus. */
+    /** Suit un robot chargé jusqu'à ce que {@code done} soit vrai, 60 s au plus ; il le garde tant qu'il porte quelque chose. */
     protected final void follow(List<FilmStep> s, String name, double dx, double dy, double dz, Predicate<Minecraft> done) {
-        follow(s, name, dx, dy, dz, () -> ClientPorters.tracks().values().stream().findFirst().orElse(null), true, done);
+        java.util.UUID[] kept = {null};
+        follow(s, name, dx, dy, dz, () -> {
+            var all = ClientPorters.tracks().values();
+            if (all.stream().noneMatch(t -> t.id().equals(kept[0]) && !t.cargo().isEmpty())) {
+                all.stream().filter(t -> !t.cargo().isEmpty()).findFirst().ifPresent(t -> kept[0] = t.id());
+            }
+            return all.stream().filter(t -> t.id().equals(kept[0])).findFirst().orElseGet(() -> all.stream().findFirst().orElse(null));
+        }, true, done);
     }
 
     /** @param line suit le couloir : la caméra ne s'écarte que d'une part du chemin parcouru en profondeur */
@@ -267,6 +275,51 @@ class WarehouseScenario implements FilmScenario {
         view(s, "Devant le Hub", false, 500);
         stand(s, "Devant le Hub, posé", TURN + .5, END + 4.2, TURN + .5, .6, END + 1.5, 700);
         souple(s, name, mc -> useBlock(mc, at(TURN, 0, END + 1)), FilmActions::painted, 15_000, 2500);
+    }
+
+    // --- communs aux films de l'Entrepôt ---
+
+    protected final void rail(ServerLevel l, int x, int z) {
+        set(l, x, 0, z, WarehouseContent.RAIL.get().defaultBlockState().setValue(RailBlock.CABLE, true));
+    }
+
+    protected final void put(ServerLevel l, BlockPos p, BlockState s) {
+        set(l, p.getX(), p.getY(), p.getZ(), s);
+    }
+
+    @SuppressWarnings("unchecked")
+    protected final <T> T tile(ServerLevel l, BlockPos p) {
+        return (T) l.getBlockEntity(at(p.getX(), p.getY(), p.getZ()));
+    }
+
+    protected static ItemKey key(String id) {
+        return ItemKey.of(new ItemStack(FilmActions.item(id)));
+    }
+
+    protected final void hold(List<FilmStep> s, String name, Item item, int n, int ms) {
+        faire(s, name, mc -> server(mc, (l, p) -> p.getInventory().setItem(p.getInventory().selected, new ItemStack(item, n))), ms);
+    }
+
+    protected final void use(List<FilmStep> s, String name, int x, int y, int z, int ms) {
+        faire(s, name, mc -> useBlock(mc, at(x, y, z)), ms);
+    }
+
+    /** Attend, caméra posée, que le monde soit comme on veut ; au-delà de {@code seconds}, le film échoue ou continue. */
+    protected final void until(List<FilmStep> s, String name, int seconds, boolean must, Predicate<Minecraft> done) {
+        long[] from = new long[1];
+        s.add(FilmStep.of(name, mc -> from[0] = System.nanoTime()).until(mc -> {
+            if (done.test(mc)) {
+                return true;
+            }
+            if (System.nanoTime() - from[0] > seconds * 1e9) {
+                LogManager.getLogger("skyzer-film").warn("[film] {} : pas fini en {} s", name, seconds);
+                if (must) {
+                    throw new IllegalStateException(name + " : rien en " + seconds + " s");
+                }
+                return true;
+            }
+            return false;
+        }).hold(0));
     }
 
     /** Images par seconde au même endroit, avec et sans la façade des racks, sans la caméra du film sauf au dernier relevé. */

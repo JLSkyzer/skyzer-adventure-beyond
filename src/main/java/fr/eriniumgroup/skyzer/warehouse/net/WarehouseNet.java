@@ -34,6 +34,10 @@ public final class WarehouseNet {
     public final List<HubBlockEntity> hubs = new ArrayList<>();
     public final List<GarageBlockEntity> garages = new ArrayList<>();
     public final List<PortBlockEntity> ports = new ArrayList<>();
+    /** Postes de travail et Terminaux de dépôt. */
+    public final List<fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity> works = new ArrayList<>();
+    public final List<fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity> outputs = new ArrayList<>();
+    public final List<fr.eriniumgroup.skyzer.warehouse.craft.AutomationBlockEntity> automations = new ArrayList<>();
     public RailMap rails = new RailMap(java.util.Set.<Cell>of(), Map.of());
     public final Traffic traffic = new Traffic();
     private final Map<UUID, List<Access>> access = new HashMap<>();
@@ -70,6 +74,12 @@ public final class WarehouseNet {
             garages.add(g);
         } else if (be instanceof PortBlockEntity p) {
             ports.add(p);
+        } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity w) {
+            works.add(w);
+        } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity o) {
+            outputs.add(o);
+        } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.craft.AutomationBlockEntity a) {
+            automations.add(a);
         }
     }
 

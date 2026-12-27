@@ -6,10 +6,15 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Étape 1 : prête**, dans `Vidéos\Skyzer Adventure Beyond\Entrepôt - étapes`. 139 Mo : à regarder sur le PC.
 - **Étape 2 : prête**, même dossier, 125 Mo. Les premières prises, jetées, ont montré trois vrais défauts du jeu, tous corrigés.
 - **Étape 3 : prête**, même dossier, 135 Mo : le tri, l'Importeur et l'Exporteur, la Vigie, les façades, le mode construction.
+- **Étape 4 : prête**, même dossier : la Station de craft, le Coupleur sur des hauts fourneaux, les cartes de recette.
 
 ## Perte d'objets trouvée et corrigée cette nuit
 En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
 le reste au sol. Il le garde maintenant en réserve et le range dès qu'il peut.
+
+## Un très grand Entrepôt ne fait pas ramer le serveur
+1 002 racks et 20 Porteurs au travail : 0,21 ms par tick en moyenne, tout le jeu compris, sur les 50 disponibles. L'objectif du cahier était 0,5.
+Une seule secousse, à la pose des 1 002 racks d'un coup : 0,2 seconde.
 
 ## Wiki
 Trois pages de plus : « Agrandir l'Entrepôt », « Il range tout seul », « La Vigie ». Images du jeu, peu de texte.
@@ -57,6 +62,11 @@ survie, multijoueur.
 - **Vigie** : elle lit l'Entrepôt. Tout le code AE2 est supprimé, sa recette est refaite avec nos pièces.
 - **Façade** : clic droit avec un bloc plein sur un câble. Maj + clic droit, main vide, pour l'enlever. Le bloc est rendu.
 - **Mode construction** : touche J, un rack, un rail ou un câble en main. La touche est libre dans le pack.
+- **Machine qui pousse seule ses résultats** (étape 4) : pose un deuxième Coupleur du côté où elle pousse. Un seul suffit pour les
+  autres.
+- **Carte de recette** : elle se remplit dans la Station d'automatisation, à la main ou avec le « + » de JEI. À l'étape 5, elle ne
+  sert plus que pour les recettes que l'Entrepôt ne trouve pas seul.
+- **Machine cassée ou carte fausse** : la commande s'arrête, dit pourquoi, et rend les ingrédients.
 - **Pince qui coupe un câble sur une face** : pas faite, elle n'était pas dans le plan de l'étape.
 - **Porte et données** : une porte de Porteur laisse passer les données. Avant, elle coupait l'Entrepôt en deux.
 - **MCEF** : notre mod demande maintenant Erinium MCEF au lieu de l'officiel. Quand tu mettras notre jar dans le vrai pack, il
@@ -75,6 +85,14 @@ survie, multijoueur.
   (plus de 32 Ko) déplacé dans l'inventaire perd son contenu : à déplacer en survie.
 - Et sept petits : livraison impossible retentée sans fin, seuil franchi avec un compacteur, calculs inutiles, clic à côté.
 
+## Défauts trouvés à l'étape 4, corrigés
+- **Regarder une recette dans JEI vidait nos écrans à cases** : au retour, la page avait disparu. Cela touchait toutes nos pages avec des
+  cases (Borne, Terminal, courrier, Échange, Fusion, Stations). Le « + » de JEI est vérifié dans le pack : établi, haut fourneau, Mekanism.
+- **Les fourneaux s'allumaient en retard** : le charbon venait dans un second voyage. Il part maintenant avec le premier minerai, et une
+  petite commande sert plusieurs machines en une seule tournée.
+- **Un robot par lingot** : un Porteur venait pour chaque lingot sorti du four. Il attend maintenant un lot de 16, la fin du travail, ou
+  20 secondes.
+
 ## Erinium MCEF
 Le vrai pack garde l'ancien réglage de MCEF, avec l'adresse du site officiel. Notre MCEF l'aurait suivie et n'aurait pas trouvé ses fichiers.
 Corrigé dans `erinium-mcef` : **prends la version 1.1.1**, pas la 1.1.0.
@@ -83,5 +101,9 @@ Corrigé dans `erinium-mcef` : **prends la version 1.1.1**, pas la 1.1.0.
 (aucune pour l'instant)
 
 ## Attention
-- **Ne mets pas encore EriPerf** dans le vrai pack : avec Immersive Petroleum, 1 création de monde sur 4 a refusé le joueur. Le correctif est
-  en cours côté EriPerf ; je le testerai en créant plusieurs mondes de suite.
+- **Plantage en créant plusieurs mondes de suite : c'est « Brute force Rendering Culling »** (0.5.12), avec Embeddium. Même essai, six mondes
+  par série : avec lui, 3 séries sur 3 plantent ; sans lui, 12 mondes sur 12 passent. **Je conseille de l'enlever du pack.** Je n'ai pas
+  touché au vrai pack.
+- **EriPerf n'y est pour rien** : le plantage arrive aussi sans lui. Dans la copie, la version 0.1.1 a passé 12 mondes sur 12, joueur accepté
+  à chaque fois. Tu peux la mettre.
+- Après ce plantage, la fenêtre reste figée au lieu de se fermer : le jeu attend un verrou de la carte de Xaero.

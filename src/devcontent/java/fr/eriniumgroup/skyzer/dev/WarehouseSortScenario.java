@@ -23,7 +23,6 @@ import fr.eriniumgroup.skyzer.warehouse.port.PortMode;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
-import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,7 +43,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import java.util.function.Predicate;
 
 import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
@@ -85,19 +83,6 @@ final class WarehouseSortScenario extends WarehouseScenario {
                 }
             }
         }
-    }
-
-    private void rail(ServerLevel l, int x, int z) {
-        set(l, x, 0, z, WarehouseContent.RAIL.get().defaultBlockState().setValue(RailBlock.CABLE, true));
-    }
-
-    private void put(ServerLevel l, BlockPos p, BlockState s) {
-        set(l, p.getX(), p.getY(), p.getZ(), s);
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> T tile(ServerLevel l, BlockPos p) {
-        return (T) l.getBlockEntity(at(p.getX(), p.getY(), p.getZ()));
     }
 
     private void warehouse(ServerLevel l, ServerPlayer p) {
@@ -186,10 +171,6 @@ final class WarehouseSortScenario extends WarehouseScenario {
                 Optional.empty(), 0, 1000, 20));
     }
 
-    private static ItemKey key(String id) {
-        return ItemKey.of(new ItemStack(FilmActions.item(id)));
-    }
-
     private void fill(ServerLevel l) {
         ChestBlockEntity c = tile(l, IN.south());
         for (int i = 0; i < 9; i++) {
@@ -208,32 +189,6 @@ final class WarehouseSortScenario extends WarehouseScenario {
         if (net == null || net.garages.size() != GARAGES.length || off != bad) {
             throw new IllegalStateException("entrepôt mal relié");
         }
-    }
-
-    private void hold(List<FilmStep> s, String name, Item item, int n, int ms) {
-        faire(s, name, mc -> server(mc, (l, p) -> p.getInventory().setItem(p.getInventory().selected, new ItemStack(item, n))), ms);
-    }
-
-    private void use(List<FilmStep> s, String name, int x, int y, int z, int ms) {
-        faire(s, name, mc -> useBlock(mc, at(x, y, z)), ms);
-    }
-
-    /** Attend, caméra posée, que le monde soit comme on veut ; au-delà de {@code seconds}, le film échoue ou continue. */
-    private void until(List<FilmStep> s, String name, int seconds, boolean must, Predicate<Minecraft> done) {
-        long[] from = new long[1];
-        s.add(FilmStep.of(name, mc -> from[0] = System.nanoTime()).until(mc -> {
-            if (done.test(mc)) {
-                return true;
-            }
-            if (System.nanoTime() - from[0] > seconds * 1e9) {
-                LogManager.getLogger("skyzer-film").warn("[film] {} : pas fini en {} s", name, seconds);
-                if (must) {
-                    throw new IllegalStateException(name + " : rien en " + seconds + " s");
-                }
-                return true;
-            }
-            return false;
-        }).hold(0));
     }
 
     private void openPanel(List<FilmStep> s, String name) {

@@ -26,6 +26,30 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     private boolean opened;
     private boolean pressStartedInZone;
 
+    /**
+     * Écran caché par celui d'un autre mod (recettes de JEI) alors que son menu reste ouvert : sa page vit et reçoit toujours
+     * l'état, on y revient telle quelle.
+     */
+    @javax.annotation.Nullable private static HybridWebScreen<?> covered;
+
+    @javax.annotation.Nullable
+    static HybridWebScreen<?> covered() {
+        return covered;
+    }
+
+    private boolean menuOpen() {
+        var player = Minecraft.getInstance().player;
+        return player != null && player.containerMenu == menu;
+    }
+
+    /** Le menu s'est fermé pendant que l'écran était caché : personne d'autre ne fermera sa page. */
+    static void tickCovered() {
+        if (covered != null && (Minecraft.getInstance().screen == null || !covered.menuOpen())) {
+            covered.host.close();
+            covered = null;
+        }
+    }
+
     protected HybridWebScreen(M menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.screenId = menu.webScreen();
@@ -46,6 +70,9 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
     @Override
     protected void init() {
         super.init();
+        if (covered == this) {
+            covered = null;
+        }
         leftPos = placement().frameX();
         topPos = placement().frameY();
         int pw = minecraft.getWindow().getWidth(), ph = minecraft.getWindow().getHeight();
@@ -264,7 +291,11 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public void removed() {
-        host.close();
+        if (menuOpen()) {
+            covered = this;
+        } else {
+            host.close();
+        }
         super.removed();
     }
 }

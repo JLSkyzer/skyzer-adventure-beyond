@@ -16,6 +16,11 @@ public final class ClientWebSetup {
 
     public static void init(IEventBus modBus) {
         CrestImages.init();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.TickEvent.ClientTickEvent e) -> {
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+                HybridWebScreen.tickCovered();
+            }
+        });
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new SettingsScreen(parent)));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> {

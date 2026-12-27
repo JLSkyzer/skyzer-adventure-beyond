@@ -468,8 +468,9 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] M22, étape 1 sur 7, « Premier trajet » : code, sons, arrêts brutaux, vidéo, wiki.
 - [x] M23, étape 2, « Toute une allée » : plusieurs Porteurs, étages, paliers, Panneau, vidéo, wiki.
 - [x] M24, étape 3, « Il range tout seul » : Casier, compacteur, tri, ports, Vigie, façades, mode construction, vidéo, wiki.
-- [ ] Mesures S13.3 (critère 97) : `build/budget.sh`, puis images par seconde devant 512 racks.
-- [ ] M25, étape 4, « Fabriquer » : code, pages, essais et film écrits à part (`build/m25`), à intégrer.
+- [x] Mesure S13.3, serveur : 1 002 racks, 20 Porteurs, 0,214 ms par tick en moyenne au travail contre 0,067 sans Entrepôt (PC fixe, 27/12).
+- [ ] Mesure S13.3, client : images par seconde devant 512 racks.
+- [x] M25, étape 4, « Fabriquer » : Station de craft, Coupleur, Station d'automatisation, cartes, commandes, vidéo, wiki.
 - [ ] M26, étape 5, « Intelligence » : code, pages, essais et film écrits à part (`build/m26`), à intégrer après M25.
-- [ ] M27, étape 6, « À distance » : plan écrit.
-- [ ] M28, étape 7, « Finitions ».
+- [ ] M27, étape 6, « À distance » : code, pages, essais et film écrits à part (`build/m27`), à intégrer après M26.
+- [ ] M28, étape 7, « Finitions » : code, pages, essais et film écrits à part (`build/m28`), à intégrer après M27.

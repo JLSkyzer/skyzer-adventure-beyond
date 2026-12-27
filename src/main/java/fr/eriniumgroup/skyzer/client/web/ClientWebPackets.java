@@ -40,8 +40,9 @@ public final class ClientWebPackets implements WebClientSink {
                 return;
             }
             // Un écran hybride est déjà ouvert par le menu : il reçoit son état, on n'en ouvre pas un second.
-            if (mc.screen instanceof WebStateScreen s && s.screenId().equals(m.screen())) {
-                s.onState(init);
+            Optional<WebStateScreen> open = current(m.screen());
+            if (open.isPresent()) {
+                open.get().onState(init);
                 return;
             }
             Screen screen = WebScreenRegistry.create(m.screen(), init, m.pos());
@@ -71,6 +72,6 @@ public final class ClientWebPackets implements WebClientSink {
         if (Minecraft.getInstance().screen instanceof WebStateScreen s && s.screenId().equals(screen)) {
             return Optional.of(s);
         }
-        return Optional.empty();
+        return Optional.<WebStateScreen>ofNullable(HybridWebScreen.covered()).filter(s -> s.screenId().equals(screen));
     }
 }

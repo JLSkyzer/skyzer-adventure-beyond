@@ -88,6 +88,7 @@ public final class PackTests {
                 .filter(n -> !(n.endsWith(".ProtectionGameTests") && fr.eriniumgroup.skyzer.protection.ProtectionContent.TEST_PROTECTED == null))
                 .forEach(PackTests::enregistrer);
         enregistrer("fr.eriniumgroup.skyzer.dev.DomainLoad");
+        enregistrer("fr.eriniumgroup.skyzer.gametest.WarehousePackMachines");
     }
 
     private static void enregistrer(String nom) {

@@ -65,4 +65,4 @@ l'**algorithme du banquier** :
 - [x] Stock et « où est-ce ? », plan en direct, robots et problèmes. Page MCEF, vue dans le navigateur puis en jeu.
 
 ### 6. Fin de lot
-- [ ] Arrêt brutal à plusieurs robots, copie du pack, budget de tick, wiki, **vidéo finale de l'étape 2**, ménage.
+- [x] Arrêt brutal à plusieurs robots, copie du pack, budget de tick, wiki, **vidéo finale de l'étape 2**, ménage.

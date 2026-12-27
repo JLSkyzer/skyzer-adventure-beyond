@@ -1,0 +1,376 @@
+package fr.eriniumgroup.skyzer.warehouse;
+
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.warehouse.craft.Card;
+import fr.eriniumgroup.skyzer.warehouse.craft.Cards;
+import fr.eriniumgroup.skyzer.warehouse.craft.Cause;
+import fr.eriniumgroup.skyzer.warehouse.craft.CouplerBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.craft.Lots;
+import fr.eriniumgroup.skyzer.warehouse.craft.Order;
+import fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
+import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
+import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
+import fr.eriniumgroup.skyzer.warehouse.trip.Stop;
+import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Les fabrications d'un Entrepôt (S8.5) : partager chaque commande entre les postes libres, faire apporter les ingrédients et
+ * remporter ce qui sort. Rien n'est retenu ici : tout se relit dans les commandes, les postes et les tournées.
+ */
+final class WarehouseOrders {
+
+    static final int WORK_EVERY = 4, PLAN_EVERY = 10;
+    /** Commandes en cours par joueur, et résultats par commande. */
+    static final int MAX_ORDERS = 32;
+    /** Objets d'une tournée qui sert plusieurs postes ; au-delà, plusieurs Porteurs se partagent le travail. */
+    static final int ROUND = 128;
+    static final long MAX_WANTED = 100_000;
+
+    private final WarehouseService service;
+    private final WarehouseData data;
+
+    WarehouseOrders(WarehouseService service, WarehouseData data) {
+        this.service = service;
+        this.data = data;
+    }
+
+    /** Commandes de cet Entrepôt, la prioritaire d'abord. */
+    List<Order> of(WarehouseNet net) {
+        return data.orders.stream().filter(o -> net.stores.containsKey(o.store)).toList();
+    }
+
+    @Nullable
+    private Order find(@Nullable UUID id) {
+        return id == null ? null : data.orders.stream().filter(o -> o.id.equals(id)).findFirst().orElse(null);
+    }
+
+    // --- demandes d'un joueur ---
+
+    /** Demande de fabriquer au moins {@code wanted} résultats de cette carte. */
+    WarehouseService.Asked order(ServerPlayer p, WarehouseBlockEntity from, Card<ItemKey> card, long wanted) {
+        WarehouseNet net = service.net(from);
+        if (net == null || net.garages.isEmpty()) {
+            return new WarehouseService.Asked(0, Texts.tr("warehouse.status." + from.status().id()));
+        }
+        if (!card.valid(Cards.MAX_COUNT) || wanted <= 0) {
+            return new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad"));
+        }
+        if (data.orders.stream().filter(o -> o.player.equals(p.getUUID())).count() >= MAX_ORDERS) {
+            return new WarehouseService.Asked(0, Texts.tr("warehouse.order.many"));
+        }
+        if (net.works.stream().noneMatch(w -> w.suits(card))) {
+            return new WarehouseService.Asked(0, Texts.tr("warehouse.cause.no_place"));
+        }
+        Order o = new Order(UUID.randomUUID(), p.getUUID(), p.getGameProfile().getName(), from.storeId(), card, card.runsFor(Math.min(wanted, MAX_WANTED)));
+        data.orders.add(o);
+        data.setDirty();
+        return new WarehouseService.Asked(o.wanted(), Texts.tr("warehouse.order.sent"));
+    }
+
+    boolean cancel(WarehouseNet net, UUID id) {
+        return edit(net, id, o -> o.cancelled = true);
+    }
+
+    boolean pause(WarehouseNet net, UUID id, boolean on) {
+        return edit(net, id, o -> o.paused = on);
+    }
+
+    boolean first(WarehouseNet net, UUID id) {
+        return edit(net, id, o -> {
+            data.orders.remove(o);
+            data.orders.add(0, o);
+        });
+    }
+
+    private boolean edit(WarehouseNet net, UUID id, java.util.function.Consumer<Order> change) {
+        Order o = find(id);
+        if (o == null || !net.stores.containsKey(o.store)) {
+            return false;
+        }
+        change.accept(o);
+        data.setDirty();
+        return true;
+    }
+
+    /** Le bloc où la commande a été passée disparaît : un voisin du même Entrepôt la garde. */
+    void moved(WarehouseBlockEntity gone, @Nullable WarehouseNet net) {
+        for (int i = 0; i < data.orders.size(); i++) {
+            Order o = data.orders.get(i);
+            if (o.store.equals(gone.storeId())) {
+                UUID to = net == null ? null : net.stores.keySet().stream().filter(id -> !id.equals(gone.storeId())).findFirst().orElse(null);
+                if (to == null) {
+                    data.orders.remove(i--);
+                } else {
+                    data.orders.set(i, o.at(to));
+                }
+                data.setDirty();
+            }
+        }
+    }
+
+    // --- battement ---
+
+    void tick(WarehouseNet net, long now) {
+        if (net.works.isEmpty() && of(net).isEmpty()) { // sans poste, une commande doit encore dire ce qui la retient
+            return;
+        }
+        for (WorkBlockEntity w : net.works) {
+            if (Math.floorMod(w.getBlockPos().hashCode() + now, WORK_EVERY) == 0) {
+                w.work(net, now);
+            }
+        }
+        if (now % PLAN_EVERY == 0) {
+            plan(net, now);
+        }
+    }
+
+    private void plan(WarehouseNet net, long now) {
+        for (WorkBlockEntity w : net.works) {
+            Order o = find(w.order());
+            if (w.ticket() == null) {
+                continue;
+            }
+            if (o == null || o.cancelled) {
+                w.release();
+            } else if (w.cause() == Cause.NO_MACHINE || w.cause() == Cause.NO_RECIPE || w.cause() == Cause.NO_OUTPUT) {
+                if (w.cause() == Cause.NO_OUTPUT) {
+                    net.automations.forEach(a -> a.flag(o.card, true));
+                }
+                o.cause = w.cause();
+                w.release();
+            } else {
+                w.trim(service.coming(w.storeId()));
+            }
+        }
+        for (Order o : of(net)) {
+            Cause c = advance(net, o);
+            if (c == null) {
+                data.orders.remove(o);
+                data.setDirty();
+                continue;
+            }
+            o.cause = c;
+            if (c != o.told) {
+                o.told = c;
+                if (c.alarming()) {
+                    service.alert(o.player, false, Texts.tr("warehouse.alert.blocked"), Texts.tr("warehouse.cause." + c.id()), o.card.result().key().stack(1));
+                }
+            }
+        }
+        for (WorkBlockEntity w : net.works) {
+            if (w instanceof CouplerBlockEntity c && c.fuel() != null && !net.access(c.storeId()).isEmpty()) {
+                long n = c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.fuel(), 0L), now);
+                supply(net, c, Map.of(c.fuel(), Math.min(n, service.spare(net, c.fuel(), List.of()))), null);
+            }
+        }
+    }
+
+    /** Fait avancer une commande ; rend ce qui la retient, ou {@code null} quand elle est finie. */
+    @Nullable
+    private Cause advance(WarehouseNet net, Order o) {
+        long held = net.works.stream().mapToLong(w -> w.held(o)).sum();
+        boolean moving = service.trips().stream().anyMatch(t -> o.id.equals(t.order));
+        boolean engaged = net.works.stream().anyMatch(w -> o.id.equals(w.order()));
+        if (o.cancelled || o.done()) {
+            // ce qui est encore en route arrive et se range : la commande ne s'efface qu'après
+            return moving || engaged ? Cause.NONE : null;
+        }
+        long left = Lots.left(o.wanted(), o.made, held, o.each());
+        if (o.paused) {
+            return Cause.PAUSED;
+        }
+        if (left <= 0) {
+            return net.works.stream().filter(w -> o.id.equals(w.order())).map(WorkBlockEntity::cause).filter(c -> c != Cause.NONE).findFirst().orElse(Cause.NONE);
+        }
+        List<WorkBlockEntity> able = net.works.stream().filter(w -> w.suits(o.card) && !net.access(w.storeId()).isEmpty()).toList();
+        if (able.isEmpty()) {
+            return o.cause == Cause.NO_MACHINE ? o.cause : Cause.NO_PLACE;
+        }
+        able = able.stream().filter(w -> !(w instanceof CouplerBlockEntity c && c.failed(o.id))).toList();
+        if (able.isEmpty()) {
+            return Cause.NO_OUTPUT;
+        }
+        if (o.cause == Cause.NO_RECIPE && !recipe(net, o)) {
+            return Cause.NO_RECIPE;
+        }
+        List<WorkBlockEntity> free = able.stream().filter(WorkBlockEntity::free).toList();
+        if (free.isEmpty()) {
+            return engaged ? Cause.NONE : Cause.BUSY;
+        }
+        int places = free.size();
+        for (WorkBlockEntity w : free) {
+            long runs = Math.min(Lots.share(left, places--, w.holds(o.card)), Lots.possible(stock(net, o.card), o.card.needs()));
+            runs = launch(net, w, o, runs);
+            left -= runs;
+            engaged |= runs > 0;
+        }
+        return engaged ? Cause.NONE : Cause.MISSING;
+    }
+
+    private static boolean recipe(WarehouseNet net, Order o) {
+        Card<ItemKey> now = Cards.table(net.works.get(0).getLevel(), o.card.inputs().stream().map(p -> p == null ? null : p.key()).toList());
+        return now != null && now.result().equals(o.card.result());
+    }
+
+    /** Ce qui reste libre de chaque ingrédient. */
+    Map<ItemKey, Long> stock(WarehouseNet net, Card<ItemKey> card) {
+        Map<ItemKey, Long> m = new LinkedHashMap<>();
+        card.needs().keySet().forEach(k -> m.put(k, service.spare(net, k, List.of())));
+        return m;
+    }
+
+    /** Confie des tours à ce poste et envoie chercher leurs ingrédients ; rend les tours vraiment lancés. */
+    private long launch(WarehouseNet net, WorkBlockEntity w, Order o, long runs) {
+        long n = runs;
+        while (n > 0) {
+            Map<ItemKey, Long> want = new LinkedHashMap<>();
+            for (Map.Entry<ItemKey, Long> e : o.card.needs().entrySet()) {
+                want.put(e.getKey(), e.getValue() * n);
+            }
+            Map<ItemKey, Long> got = reach(net, w, want);
+            long can = Lots.possible(got, o.card.needs());
+            if (can >= n) {
+                w.assign(o.id, o.card, n);
+                supply(net, w, withFuel(net, w, want), o.id);
+                return n;
+            }
+            n = can; // une partie du stock n'est pas joignable d'ici
+        }
+        return 0;
+    }
+
+    /** Le combustible part avec le premier lot : une machine froide n'attend pas un second voyage. */
+    private Map<ItemKey, Long> withFuel(WarehouseNet net, WorkBlockEntity w, Map<ItemKey, Long> want) {
+        if (!(w instanceof CouplerBlockEntity c) || c.fuel() == null || want.containsKey(c.fuel())) {
+            return want;
+        }
+        Map<ItemKey, Long> all = new LinkedHashMap<>();
+        all.put(c.fuel(), Math.min(c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.fuel(), 0L), service.now()), service.spare(net, c.fuel(), List.of())));
+        all.putAll(want);
+        return all;
+    }
+
+    private Map<ItemKey, Long> reach(WarehouseNet net, WorkBlockEntity w, Map<ItemKey, Long> want) {
+        Map<ItemKey, Long> got = new HashMap<>();
+        List<Stop> stops = new ArrayList<>();
+        want.forEach((k, n) -> {
+            List<Stop> takes = service.gather(net, net.access(w.storeId()).get(0).cell(), k, n, stops);
+            stops.addAll(takes);
+            got.put(k, takes.stream().mapToLong(Stop::count).sum());
+        });
+        return got;
+    }
+
+    private void supply(WarehouseNet net, WorkBlockEntity w, Map<ItemKey, Long> want, @Nullable UUID order) {
+        List<Stop> stops = new ArrayList<>(), puts = new ArrayList<>();
+        want.forEach((k, n) -> {
+            List<Stop> takes = n <= 0 ? List.of() : service.gather(net, net.access(w.storeId()).get(0).cell(), k, n, stops);
+            long got = takes.stream().mapToLong(Stop::count).sum();
+            if (got > 0) {
+                stops.addAll(takes);
+                puts.add(new Stop(w.storeId(), k, got, false));
+            }
+        });
+        if (stops.isEmpty()) {
+            return;
+        }
+        stops.addAll(puts);
+        Trip waiting = order == null ? null : data.queue.stream().filter(t -> t.kind == Trip.Kind.SUPPLY && order.equals(t.order) && Trip.items(t.stops) + Trip.items(stops) <= ROUND
+                && t.stops.stream().allMatch(s -> net.stores.containsKey(s.store()))).findFirst().orElse(null);
+        if (waiting != null) { // les petits lots d'une commande : une seule tournée sert tous les postes, dans l'ordre du trajet
+            Cell from = net.access(stops.get(0).store()).get(0).cell();
+            waiting.join(stops, Comparator.comparingDouble(s -> net.best(from, s.store()) == null ? Double.MAX_VALUE : net.cost(from, net.best(from, s.store()))));
+        } else {
+            data.queue.add(Trip.craft(Trip.Kind.SUPPLY, stops, order));
+        }
+        data.setDirty();
+    }
+
+    // --- récolte ---
+
+    /** Vider le bac d'un poste : le résultat au Terminal de dépôt, le reste dans les racks. */
+    @Nullable
+    Trip harvest(Porter p, WarehouseNet net, List<GarageBlockEntity> crew) {
+        long now = service.now();
+        for (WorkBlockEntity w : net.works) {
+            Map<ItemKey, Long> in = net.access(w.storeId()).isEmpty() || net.later(List.of(w.storeId(), p.id), now) ? Map.of() : service.unclaimed(w);
+            if (in.isEmpty() || !w.settled(now) || service.othersCloser(p, net, crew, w.storeId(), now)) {
+                continue;
+            }
+            Order o = find(w.order());
+            List<Stop> stops = new ArrayList<>();
+            WarehouseService.Room room = service.room(net, net.access(w.storeId()).get(0).cell());
+            in.forEach((k, n) -> {
+                List<Stop> puts = new ArrayList<>();
+                if (o != null && !o.cancelled && k.equals(o.card.result().key())) {
+                    puts.addAll(outputs(net, w, k, n));
+                }
+                long placed = puts.stream().mapToLong(Stop::count).sum();
+                if (placed < n) {
+                    puts.addAll(room.place(k, n - placed));
+                }
+                long total = puts.stream().mapToLong(Stop::count).sum();
+                if (total > 0) {
+                    stops.add(new Stop(w.storeId(), k, total, true));
+                    stops.addAll(puts);
+                }
+            });
+            if (!stops.isEmpty()) {
+                w.claimed(now);
+                return Trip.craft(Trip.Kind.HARVEST, stops, w.order());
+            }
+            net.postpone(List.of(w.storeId(), p.id), now + 40);
+        }
+        return null;
+    }
+
+    private List<Stop> outputs(WarehouseNet net, WorkBlockEntity w, ItemKey key, long n) {
+        List<Stop> out = new ArrayList<>();
+        long left = n;
+        var from = net.access(w.storeId()).get(0).cell();
+        for (OutputBlockEntity t : net.outputs.stream().filter(t -> net.best(from, t.storeId()) != null)
+                .sorted(Comparator.comparingDouble(t -> net.cost(from, net.best(from, t.storeId())))).toList()) {
+            long fits = left <= 0 ? 0 : t.room(key, left, service.coming(t.storeId()));
+            if (fits > 0) {
+                out.add(new Stop(t.storeId(), key, fits, false));
+                left -= fits;
+            }
+        }
+        return out;
+    }
+
+    /** Un robot prend dans un poste, juste avant que le bac ne change : seul endroit où une commande avance. */
+    void taking(Trip t, WorkBlockEntity w, ItemKey key, long n) {
+        Order o = t.order != null && t.order.equals(w.order()) ? find(t.order) : null;
+        if (o != null) {
+            long got = w.taken(key, n);
+            o.made += got;
+            WarehouseNet net = got > 0 ? service.net(w) : null;
+            if (net != null) {
+                net.automations.forEach(a -> a.flag(o.card, false));
+            }
+        }
+    }
+
+    /** Une tournée de récolte est finie : si c'était la dernière, le joueur est prévenu. */
+    void finished(Trip t) {
+        Order o = t.kind == Trip.Kind.HARVEST ? find(t.order) : null;
+        if (o != null && !o.cancelled && o.done() && service.trips().stream().noneMatch(x -> x != t && x.kind == Trip.Kind.HARVEST && o.id.equals(x.order))) {
+            service.alert(o.player, true, Texts.tr("warehouse.alert.made"), Texts.tr("warehouse.alert.items", o.wanted(), o.card.result().key().stack(1).getHoverName()), o.card.result().key().stack(1));
+        }
+    }
+}

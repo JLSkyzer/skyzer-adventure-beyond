@@ -1,0 +1,56 @@
+package fr.eriniumgroup.skyzer.warehouse.craft;
+
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.warehouse.ItemKey;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/** Carte de recette : vierge, ou écrite par la Station d'automatisation. */
+public final class RecipeCardItem extends Item {
+
+    private static final String TAG = "Recipe";
+
+    public RecipeCardItem(Properties p) {
+        super(p);
+    }
+
+    public static ItemStack written(Card<ItemKey> c) {
+        ItemStack s = new ItemStack(WarehouseContent.RECIPE_CARD.get());
+        s.getOrCreateTag().put(TAG, Cards.save(c));
+        return s;
+    }
+
+    /** {@code null} si la carte est vierge ou illisible. */
+    @Nullable
+    public static Card<ItemKey> read(ItemStack s) {
+        CompoundTag t = s.getTagElement(TAG);
+        return t == null ? null : Cards.load(t);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack s, @Nullable Level level, List<Component> out, TooltipFlag flag) {
+        Card<ItemKey> c = read(s);
+        if (c == null) {
+            out.add(Texts.tr("warehouse.card.blank").copy().withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        out.add(Component.literal(c.result().count() + " × ").append(c.result().key().stack(1).getHoverName()).withStyle(ChatFormatting.GOLD));
+        ResourceLocation id = ResourceLocation.tryParse(c.machine());
+        Block b = c.grid() ? WarehouseContent.CRAFT_STATION.get() : id == null ? null : ForgeRegistries.BLOCKS.getValue(id);
+        if (b != null) {
+            out.add(b.getName().withStyle(ChatFormatting.GRAY));
+        }
+    }
+}

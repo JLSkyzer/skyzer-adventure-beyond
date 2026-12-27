@@ -23,6 +23,10 @@ public final class Trip {
         STORE,
         /** Ce qu'un Exporteur attend. */
         EXPORT,
+        /** Ingrédients d'une fabrication. */
+        SUPPLY,
+        /** Ce qui sort d'un poste de travail. */
+        HARVEST,
         /** Tri des racks, quand il n'y a rien d'autre à faire. */
         SORT
     }
@@ -36,6 +40,8 @@ public final class Trip {
     @Nullable public final ItemKey wanted;
     public final long wantedCount;
     public final List<Stop> stops;
+    /** Fabrication servie par cette tournée. */
+    @Nullable public UUID order;
 
     public Trip(UUID id, Kind kind, @Nullable UUID player, String playerName, @Nullable ItemKey wanted, long wantedCount, List<Stop> stops) {
         this.id = id;
@@ -50,6 +56,12 @@ public final class Trip {
     /** Tournée sans joueur : rangement ou tri. */
     public static Trip own(Kind kind, List<Stop> stops) {
         return new Trip(UUID.randomUUID(), kind, null, "", null, 0, stops);
+    }
+
+    public static Trip craft(Kind kind, List<Stop> stops, @Nullable UUID order) {
+        Trip t = own(kind, stops);
+        t.order = order;
+        return t;
     }
 
     /** Il a trouvé moins que prévu : il posera moins. */
@@ -67,6 +79,34 @@ public final class Trip {
                 }
             }
         }
+    }
+
+    /** Objets à prendre. */
+    public static long items(List<Stop> stops) {
+        return stops.stream().filter(Stop::take).mapToLong(Stop::count).sum();
+    }
+
+    /** Ajoute les arrêts d'une autre tournée avant le départ : on prend tout, puis on sert dans l'ordre donné. */
+    public void join(List<Stop> more, java.util.Comparator<Stop> way) {
+        List<Stop> takes = new ArrayList<>(), puts = new ArrayList<>();
+        for (List<Stop> l : List.of(stops, more)) {
+            for (Stop s : l) {
+                List<Stop> to = s.take() ? takes : puts;
+                int same = 0;
+                while (same < to.size() && !(to.get(same).store().equals(s.store()) && to.get(same).key().equals(s.key()))) {
+                    same++;
+                }
+                if (same < to.size()) {
+                    to.set(same, s.withCount(to.get(same).count() + s.count()));
+                } else {
+                    to.add(s);
+                }
+            }
+        }
+        puts.sort(way);
+        stops.clear();
+        stops.addAll(takes);
+        stops.addAll(puts);
     }
 
     /** Plus aucune destination : inutile d'aller chercher. */
@@ -90,6 +130,9 @@ public final class Trip {
         ListTag l = new ListTag();
         stops.forEach(s -> l.add(s.save()));
         t.put("Stops", l);
+        if (order != null) {
+            t.putUUID("Order", order);
+        }
         return t;
     }
 
@@ -102,7 +145,9 @@ public final class Trip {
             }
         }
         CompoundTag w = t.getCompound("Wanted");
-        return new Trip(t.getUUID("Id"), Kind.valueOf(t.getString("Kind")), t.hasUUID("Player") ? t.getUUID("Player") : null, t.getString("Name"),
+        Trip trip = new Trip(t.getUUID("Id"), Kind.valueOf(t.getString("Kind")), t.hasUUID("Player") ? t.getUUID("Player") : null, t.getString("Name"),
                 w.isEmpty() ? null : ItemKey.load(w), w.getLong("Count"), stops);
+        trip.order = t.hasUUID("Order") ? t.getUUID("Order") : null;
+        return trip;
     }
 }

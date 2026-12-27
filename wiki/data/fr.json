@@ -2529,6 +2529,118 @@
    ]
   },
   {
+   "id": "entrepot-fabriquer",
+   "topic": "machines",
+   "title": "Il fabrique pour toi",
+   "short": "Une recette, un nombre, et c’est prêt",
+   "lead": "Dessine la recette, dis combien. Les Porteurs apportent les ingrédients et te gardent le résultat.",
+   "cover": "media/entrepot-atelier.webp",
+   "caption": "L’atelier, le long du rail.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Fabriquer un objet"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-station.webp",
+     "alt": "Choisis tes objets, puis « Fabriquer ».",
+     "caption": "Choisis tes objets, puis « Fabriquer »."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose la Station de craft",
+       "d": "Un rail devant, un câble de données."
+      },
+      {
+       "t": "Pose le Terminal de dépôt",
+       "d": "Tout ce qui est fabriqué t’y attend."
+      },
+      {
+       "t": "Dessine, choisis combien",
+       "d": "Plusieurs Stations se partagent le travail."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Utiliser une machine"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-fourneaux.webp",
+     "alt": "Un Coupleur par machine : elles travaillent ensemble.",
+     "caption": "Un Coupleur par machine : elles travaillent ensemble."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Colle un Coupleur à la machine",
+       "d": "Il trouve seul l’entrée, la sortie et le combustible."
+      },
+      {
+       "t": "Mets des cartes vierges dans la Station d’automatisation",
+       "d": "Clic droit avec les cartes en main."
+      },
+      {
+       "t": "Écris la recette",
+       "d": "À la main, ou avec le + de JEI. Une carte sert autant de fois que tu veux."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "L’énergie de la machine reste à amener par toi. Une machine qui jette son résultat devant elle (le concasseur d’Immersive Engineering) : pose un second Coupleur devant sa sortie."
+    },
+    {
+     "k": "h2",
+     "t": "Il manque un ingrédient"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-attend.webp",
+     "alt": "La commande attend et dit ce qui manque.",
+     "caption": "La commande attend et dit ce qui manque."
+    },
+    {
+     "k": "text",
+     "t": "Dès que l’ingrédient arrive dans l’Entrepôt, ça repart tout seul."
+    },
+    {
+     "k": "h2",
+     "t": "Suivre, arrêter"
+    },
+    {
+     "k": "text",
+     "t": "Panneau, « En cours » : pause, passer devant, annuler. Annulé, tout ce qui n’est pas encore transformé retourne dans les racks."
+    },
+    {
+     "k": "h2",
+     "t": "Si rien ne sort"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Rien ne sort de la machine",
+       "cause": "Elle n’a pas de courant, ou la carte est fausse. Rien n’est perdu, rien n’est créé."
+      },
+      {
+       "msg": "La machine refuse un ingrédient",
+       "cause": "Ouvre le Coupleur et corrige le rôle de la case."
+      },
+      {
+       "msg": "Aucune machine pour cette recette",
+       "cause": "Colle un Coupleur à cette machine, et relie-le."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "La Vigie",

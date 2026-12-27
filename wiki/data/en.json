@@ -2529,6 +2529,118 @@
    ]
   },
   {
+   "id": "entrepot-fabriquer",
+   "topic": "machines",
+   "title": "It crafts for you",
+   "short": "A recipe, a number, and it’s done",
+   "lead": "Draw the recipe, say how many. The Porters bring the ingredients and keep the result for you.",
+   "cover": "media/entrepot-atelier.webp",
+   "caption": "The workshop, along the rail.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Craft an item"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-station.webp",
+     "alt": "Pick your items, then “Craft”.",
+     "caption": "Pick your items, then “Craft”."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place the Crafting Station",
+       "d": "A rail in front, a data cable."
+      },
+      {
+       "t": "Place the Output Terminal",
+       "d": "Everything that is made waits for you there."
+      },
+      {
+       "t": "Draw, choose how many",
+       "d": "Several Stations share the work."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Use a machine"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-fourneaux.webp",
+     "alt": "One Coupler per machine: they work together.",
+     "caption": "One Coupler per machine: they work together."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place a Coupler against the machine",
+       "d": "It finds the input, output and fuel slots by itself."
+      },
+      {
+       "t": "Put blank cards in the Automation Station",
+       "d": "Right-click with the cards in hand."
+      },
+      {
+       "t": "Write the recipe",
+       "d": "By hand, or with JEI’s +. A card can be used as often as you like."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "You still have to power the machine. For a machine that throws its result in front of it (Immersive Engineering’s crusher), place a second Coupler at its output."
+    },
+    {
+     "k": "h2",
+     "t": "An ingredient is missing"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-attend.webp",
+     "alt": "The order waits and says what is missing.",
+     "caption": "The order waits and says what is missing."
+    },
+    {
+     "k": "text",
+     "t": "As soon as the ingredient reaches the Warehouse, it starts again by itself."
+    },
+    {
+     "k": "h2",
+     "t": "Follow, stop"
+    },
+    {
+     "k": "text",
+     "t": "Panel, “Running”: pause, move to the front, cancel. Once cancelled, everything not yet transformed goes back to the racks."
+    },
+    {
+     "k": "h2",
+     "t": "If nothing comes out"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Nothing comes out of the machine",
+       "cause": "It has no power, or the card is wrong. Nothing is lost, nothing is created."
+      },
+      {
+       "msg": "The machine refuses an ingredient",
+       "cause": "Open the Coupler and correct the slot’s role."
+      },
+      {
+       "msg": "No machine for this recipe",
+       "cause": "Place a Coupler against that machine, and connect it."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "The Watchtower",

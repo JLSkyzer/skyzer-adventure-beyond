@@ -61,8 +61,8 @@ final class WarehousePlanScenario extends WarehouseCraftScenario {
         faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
         find(s, WHEEL, 1500);
         photo(s, "chemin");
-        faire(s, "Le chemin", mc -> {}, 2500);
-        faire(s, "Combien", mc -> amount(mc, 16), 2500);
+        faire(s, "Le chemin", mc -> {}, 7000);
+        faire(s, "Combien", mc -> amount(mc, 16), 5000);
         photo(s, "chemin-16");
         faire(s, "Fabriquer", WarehouseCraftScenario::go, 1500);
         faire(s, "En cours", mc -> tab(mc, "order.running"), 3000);

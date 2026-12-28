@@ -280,6 +280,7 @@ final class WarehouseFinishScenario extends WarehouseCraftScenario {
         faire(s, "Fabriquer la TNT", WarehouseCraftScenario::go, 1500);
         faire(s, "Les étapes de la TNT", mc -> tab(mc, "order.running"), 2500);
         faire(s, "En favori", mc -> act(mc, ".rows .row::" + name(TNT), ".card .flag"), 2000);
+        faire(s, "La page Favoris", mc -> tab(mc, "panel.favs"), 2500);
         photo(s, "favori");
         close(s);
         follow(s, "Aux couleurs de l'Équipage", .4, 1.9, 4.4, this::inFront, true, mc -> held());

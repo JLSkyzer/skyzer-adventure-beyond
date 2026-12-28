@@ -7,7 +7,10 @@
 
   Frame.page({
     name: 'warehouse.title.craft', art: 'mod://skyzer_beyond/kit/art/atelier.webp', ui: { at: 'make' },
-    state(s, ui, patch) { if (patch && patch.message) { Frame.say(patch.message.text, !patch.message.ok); } },
+    state(s, ui, patch) {
+      if (patch && patch.filled) { ui.at = 'make'; } // recette posée depuis JEI
+      if (patch && patch.message) { Frame.say(patch.message.text, !patch.message.ok); }
+    },
     view(s, ui) {
       const live = s.live || {}, orders = s.orders || [], bad = live.status !== 'ok', stock = s.stock || {}, alarm = orders.some(o => o.alarm);
       const v = {

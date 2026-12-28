@@ -498,4 +498,6 @@ Règle : rien dans le mod avant sa validation de la maquette. Le menu Échap ne 
 - [x] **Validée par Killian le 2026-12-28.** Copie gardée dans `docs/maquettes/interfaces/`. Artifact à supprimer seulement s'il le demande.
 - [x] Cadre commun `kit/frame.js` + `frame.css` (contrat : `docs/INTERFACES.md`), les 40 écrans en jeu portés, vouvoiement partout, clés mortes retirées.
 - [x] JUnit verts, GameTests 680/680, premier passage en jeu de tous les écrans (film `interfaces`, 112 vues relues).
-- [ ] Deuxième passage après corrections, tailles et échelles (`interfaces-tailles`), JEI, wiki, vidéo.
+- [x] Deuxième passage : tailles et échelles, JEI, films de l’Entrepôt, noms français de 276 lieux ; GameTests 680/680.
+- [ ] Images du wiki et vidéo finale.
+- [ ] Rumeurs : le premier qui ouvre le tableau de la journée fige le serveur environ 1 s (recherche de Ruine sur le fil du serveur, mesuré le 2026-12-28) ; la faire en tâche de fond.

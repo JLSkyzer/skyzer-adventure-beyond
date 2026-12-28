@@ -2,6 +2,8 @@ package fr.eriniumgroup.skyzer.contracts;
 
 import fr.eriniumgroup.skyzer.contracts.model.Contract;
 import fr.eriniumgroup.skyzer.contracts.model.TargetKind;
+import fr.eriniumgroup.skyzer.core.text.PlaceNames;
+import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,19 +27,10 @@ public final class ContractTargets {
         return switch (kind) {
             case ITEM -> Component.translatable(BuiltInRegistries.ITEM.get(id).getDescriptionId());
             case ENTITY -> Component.translatable(BuiltInRegistries.ENTITY_TYPE.get(id).getDescriptionId());
-            // les dimensions et les structures n'ont pas de traduction standard : l'identifiant mis au propre
-            case BIOME -> place("biome", id);
-            case DIMENSION -> place("dimension", id);
-            case STRUCTURE -> place("structure", id);
+            case BIOME -> Component.translatableWithFallback(Util.makeDescriptionId("biome", id), PlaceNames.pretty(id));
+            case DIMENSION -> PlaceNames.dimension(id);
+            case STRUCTURE -> PlaceNames.structure(id);
         };
-    }
-
-    private static MutableComponent place(String prefix, ResourceLocation id) {
-        String pretty = id.getPath().substring(id.getPath().lastIndexOf('/') + 1).replace('_', ' ');
-        if (!pretty.isEmpty()) {
-            pretty = Character.toUpperCase(pretty.charAt(0)) + pretty.substring(1);
-        }
-        return Component.translatableWithFallback(prefix + "." + id.getNamespace() + "." + id.getPath(), pretty);
     }
 
     /** « Récolter : Lingot de fer » et ses variantes. */

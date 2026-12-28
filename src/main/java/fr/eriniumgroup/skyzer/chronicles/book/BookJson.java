@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.chronicles.book;
 
+import fr.eriniumgroup.skyzer.core.text.PlaceNames;
 import net.minecraft.tags.ItemTags;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -317,7 +318,7 @@ public final class BookJson {
     }
 
     private static Component tag(Optional<ResourceLocation> tag) {
-        return Component.literal(tag.map(BookJson::pretty).orElse(""));
+        return Component.literal(tag.map(PlaceNames::pretty).orElse(""));
     }
 
     private static Component target(ServerPlayer p, Objective o) {
@@ -345,10 +346,10 @@ public final class BookJson {
                     .orElseGet(() -> tag(b.biomeTag()));
         }
         if (o instanceof VisitDimensionObjective d) {
-            return Component.translatableWithFallback("skyzer_beyond.dimension." + d.dimension().toString().replace(':', '.'), pretty(d.dimension()));
+            return PlaceNames.dimension(d.dimension());
         }
         if (o instanceof VisitStructureObjective s) {
-            return s.structure().<Component>map(id -> Component.literal(pretty(id))).orElseGet(() -> tag(s.structureTag()));
+            return s.structure().<Component>map(PlaceNames::structure).orElseGet(() -> tag(s.structureTag()));
         }
         if (o instanceof AdvancementObjective a) {
             Advancement adv = p.server.getAdvancements().getAdvancement(a.advancement());
@@ -356,11 +357,6 @@ public final class BookJson {
                     : Component.literal(a.advancement().toString());
         }
         return Component.empty();
-    }
-
-    /** « minecraft:ancient_city » se lit « ancient city » : ces noms n'ont pas de traduction dans le jeu. */
-    private static String pretty(ResourceLocation id) {
-        return id.getPath().substring(id.getPath().lastIndexOf('/') + 1).replace('_', ' ');
     }
 
     private static Component blockName(Optional<ResourceLocation> block, Optional<ResourceLocation> tag) {

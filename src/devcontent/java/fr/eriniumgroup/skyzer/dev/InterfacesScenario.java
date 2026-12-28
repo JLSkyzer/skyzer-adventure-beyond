@@ -107,6 +107,8 @@ final class InterfacesScenario extends WarehouseCreateScenario {
             crews.join(b, crew.id());
         }
         crews.deposit(p, 500_000, "");
+        crews.withdraw(p, 24_000, "Rails du deuxième étage");
+        crews.deposit(p, 86_500, "Vente de lingots");
     }
 
     private static void pockets(ServerPlayer p) {
@@ -200,7 +202,9 @@ final class InterfacesScenario extends WarehouseCreateScenario {
                 open(s, "Borne " + tag, BORNE, 2.2);
                 nav(s, "borne-" + tag, 1);
                 close(s);
-                screen(s, "combinaison-" + tag, 1, (l, p) -> SpaceEquipmentMenu.open(p));
+                souple(s, "poubelle-" + tag, mc -> cmd(mc, "trash"), FilmActions::painted, 12_000, 2200);
+                pages(s, "poubelle-" + tag, 1);
+                faire(s, "Refermé", mc -> mc.player.closeContainer(), 400);
             }
         }
     }
@@ -288,7 +292,11 @@ final class InterfacesScenario extends WarehouseCreateScenario {
             LOG.info("[film] Parcelle : {}", DomainPlots.create(domains, p, d, at(-3, -1, 7), at(8, 7, 16), "La Boutique").text().getString());
             d.plots().values().stream().findFirst().ifPresent(q -> DomainPlots.offer(domains, p, d, q, Plot.Offer.RENT, 5_000, 4, 10_000));
         });
-        WarpService.get().put(new Warp("marche", TeleportTarget.of(p), new ItemStack(Items.EMERALD), Optional.empty(), Map.of(), 1_000, true));
+        String[] places = {"spawn", "marche", "observatoire", "jardins", "palais", "taverne"};
+        int[] trip = {0, 1_000, 2_500, 2_500, 4_000, 0};
+        for (int i = 0; i < places.length; i++) {
+            WarpService.get().put(new Warp(places[i], TeleportTarget.of(p), new ItemStack(Items.EMERALD), Optional.empty(), Map.of(), trip[i], true));
+        }
         stall.link(Direction.SOUTH);
         put(l, PLAQUE, ContractsContent.PLAQUE_ORDRE.get().defaultBlockState());
         // la Vigie, reliée au rail par le coin libre de la salle
@@ -315,8 +323,11 @@ final class InterfacesScenario extends WarehouseCreateScenario {
 
     /** Ouvre un écran par le serveur, le photographie, puis chacune de ses {@code entries} sous-pages. */
     private void screen(List<FilmStep> s, String name, int entries, BiConsumer<ServerLevel, ServerPlayer> how) {
-        faire(s, "Discussion vidée", mc -> mc.gui.getChat().clearMessages(false), 50);
+        faire(s, "Discussion vidée", InterfacesScenario::quiet, 50);
         souple(s, name, mc -> server(mc, (l, p) -> {
+            if (p.isSpectator()) {
+                p.setGameMode(net.minecraft.world.level.GameType.CREATIVE); // ces écrans se refusent à un spectateur
+            }
             long t = System.nanoTime();
             how.accept(l, p);
             LOG.info("[film] {} ouvert en {} ms", name, (System.nanoTime() - t) / 1_000_000);
@@ -333,8 +344,28 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         view(s, "Debout", false, 200);
     }
 
+    private static void quiet(Minecraft mc) {
+        mc.gui.getChat().clearMessages(false);
+        mc.getToasts().clear();
+    }
+
+    /** La carte du Domaine : deux terres libres choisies à la souris, puis le tracé d'une Parcelle. */
+    private void map(List<FilmStep> s) {
+        souple(s, "La carte", mc -> server(mc, (l, p) -> DomainScreen.open(p, DomainService.get(p.server).homesOf(p.getUUID()).stream().findFirst().orElse(null))), FilmActions::painted, 12_000, 2200);
+        faire(s, "Deux terres", mc -> page(mc, "(function(){var c=document.getElementById('map'),b=c.getBoundingClientRect(),n=0,go=function(t,x,y){c.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:x,clientY:y}))};"
+                + "for(var d=0;d<220&&n<2;d+=14){var x=b.left+b.width/2+d,y=b.top+b.height/2;go('mousemove',x,y);if(c.style.cursor==='pointer'){go('mousedown',x,y);go('mouseup',x,y);n++;d+=14}}})()"), 1000);
+        photo(s, "domaine-terres");
+        faire(s, "Parcelles", mc -> page(mc, "document.querySelectorAll('.ents button')[3].click()"), 900);
+        faire(s, "Nouvelle Parcelle", mc -> page(mc, "[].slice.call(document.querySelectorAll('button')).filter(function(e){return e.textContent==='Nouvelle Parcelle'})[0].click()"), 900);
+        photo(s, "domaine-tracer");
+        faire(s, "Carte refermée", mc -> mc.player.closeContainer(), 400);
+    }
+
     private void pages(List<FilmStep> s, String name, int entries) {
-        faire(s, name + ", cases", InterfacesScenario::cells, 50);
+        faire(s, name + ", cases", mc -> {
+            quiet(mc);
+            cells(mc);
+        }, 50);
         photo(s, name);
         for (int i = 1; i < entries; i++) {
             nav(s, name + "-" + i, i);
@@ -350,7 +381,8 @@ final class InterfacesScenario extends WarehouseCreateScenario {
     }
 
     private void cards(List<FilmStep> s) {
-        screen(s, "domaine", 6, (l, p) -> DomainScreen.open(p, null));
+        screen(s, "domaine", 5, (l, p) -> DomainScreen.open(p, DomainService.get(p.server).homesOf(p.getUUID()).stream().findFirst().orElse(null)));
+        map(s);
         screen(s, "parcelle", 1, (l, p) -> PlotScreen.open(p));
         clicked(s, "vigie", WATCHER, 2.2, 1);
         screen(s, "taverne", 1, (l, p) -> TavernScreen.open(p, p.blockPosition()));
@@ -366,9 +398,9 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         clicked(s, "ordre", PLAQUE, 2.2, 1);
         screen(s, "achats", 3, (l, p) -> OrderWebActions.open(p));
         screen(s, "etals", 1, (l, p) -> DirectoryWebActions.open(p));
-        screen(s, "courrier", 3, (l, p) -> MailScreens.open(p));
+        screen(s, "courrier", 2, (l, p) -> MailScreens.open(p));
         souple(s, "Les options", mc -> mc.setScreen(new SettingsScreen(null)), FilmActions::painted, 12_000, 2200);
-        pages(s, "options", 4);
+        pages(s, "options", 1);
         faire(s, "Options refermées", mc -> mc.setScreen(null), 400);
     }
 
@@ -377,9 +409,9 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         screen(s, "comptoir-editeur", 2, (l, p) -> ShopEditorHandlers.open(p, null));
         clicked(s, "etal", STALL, 2.2, 3);
         clicked(s, "terminal", ORDER, 2.2, 3);
-        clicked(s, "expedition", SHIP, 2.2, 3);
+        clicked(s, "expedition", SHIP, 2.2, 2);
         clicked(s, "terminal-auto", AUTO_ORDER, 2.2, 3);
-        clicked(s, "expedition-auto", AUTO_SHIP, 2.2, 3);
+        clicked(s, "expedition-auto", AUTO_SHIP, 2.2, 2);
     }
 
     private void machines(List<FilmStep> s) {
@@ -406,13 +438,13 @@ final class InterfacesScenario extends WarehouseCreateScenario {
     }
 
     private void store(List<FilmStep> s) {
-        clicked(s, "panneau", PANEL, 2.6, 8);
+        clicked(s, "panneau", PANEL, 2.6, 7);
         clicked(s, "hub", HUB, 2.6, 4);
         clicked(s, "port", PORT, -1.4, 1);
         clicked(s, "enregistreur", DESK, 2.6, 1);
-        clicked(s, "terminal-distant", REMOTE, 2.2, 4);
+        clicked(s, "terminal-distant", REMOTE, 2.2, 2);
         clicked(s, "cartes", CARDS, 2.6, 3);
-        clicked(s, "station", new BlockPos(TABLE_1, 0, WORK + 1), 2.6, 3);
-        clicked(s, "sortie", new BlockPos(OUT, 0, WORK + 1), 2.6, 3);
+        clicked(s, "station", new BlockPos(TABLE_1, 0, WORK + 1), 2.6, 2);
+        clicked(s, "sortie", new BlockPos(OUT, 0, WORK + 1), 2.6, 1);
     }
 }

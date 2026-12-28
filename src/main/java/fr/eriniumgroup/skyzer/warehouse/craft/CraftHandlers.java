@@ -161,7 +161,7 @@ public final class CraftHandlers {
         WarehouseNet net = net(p, be);
         if (g instanceof AutomationMenu a && a.machine.equals(Card.SMART) && !m.out().isEmpty()) {
             a.setGhost(Card.GRID, m.out().get(0).copyWithCount(1));
-            refresh(p, g, be);
+            filled(p, g, be);
             return;
         }
         if (g instanceof AutomationMenu a) {
@@ -175,7 +175,7 @@ public final class CraftHandlers {
             }
             a.machine = id;
             if (!id.isEmpty() && exact(p, a, net, m)) {
-                refresh(p, g, be);
+                filled(p, g, be);
                 return;
             }
         }
@@ -188,7 +188,15 @@ public final class CraftHandlers {
                 g.setGhost(Card.GRID + i, best(net, List.of(m.out().get(i))));
             }
         }
+        filled(p, g, be);
+    }
+
+    /** La page montre la recette posée, quelle que soit la sous-page d'où le joueur est parti consulter JEI. */
+    private static void filled(ServerPlayer p, GhostMenu g, WarehouseBlockEntity be) {
         refresh(p, g, be);
+        JsonObject o = new JsonObject();
+        o.addProperty("filled", p.level().getGameTime());
+        WebNet.patch(p, ((fr.eriniumgroup.skyzer.web.HybridMenu) g).webScreen(), o);
     }
 
     /** La recette que JEI montre, retrouvée dans le carnet : ses quantités, ses fluides et ses résultats sont ceux du serveur. */

@@ -76,6 +76,7 @@
       if (!ui.at) { ui.at = cards.length ? 'cards' : 'write'; }
       // une carte est toujours ouverte : la première, ou la voisine de celle qui vient de partir
       if (!cards.some(c => c.id === ui.card) && (cards.length || ui.card)) { choose(ui, cards.length ? cards[0].id : ''); }
+      if (patch && patch.filled) { ui.at = 'write'; } // recette posée depuis JEI
       if (patch && patch.message) { Frame.say(patch.message.text, !patch.message.ok); }
     },
     view(s, ui) {

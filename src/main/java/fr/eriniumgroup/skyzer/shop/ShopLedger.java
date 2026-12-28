@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,10 +31,14 @@ public final class ShopLedger extends SavedData {
 
     /** Valeur de stock qui marque « illimité » malgré un stock dans le catalogue. */
     static final long UNLIMITED = -1;
+    static final int MAX_RESTOCK_DAYS = 30;
 
     private final Map<String, Long> stock = new HashMap<>();
     private String day = "";
     private final Map<UUID, Map<String, Integer>> bought = new HashMap<>();
+    private final Map<UUID, Map<String, Integer>> sold = new HashMap<>();
+    /** Dernier jour dont le réassort est fait. */
+    private String restockDay = "";
     private final Set<GlobalPos> comptoirs = new LinkedHashSet<>();
     private final Map<UUID, Deque<OrderRecord>> orders = new HashMap<>();
 
@@ -41,8 +46,10 @@ public final class ShopLedger extends SavedData {
     void resetForTests() {
         stock.clear();
         bought.clear();
+        sold.clear();
         orders.clear();
         day = "";
+        restockDay = "";
         setDirty();
     }
 
@@ -62,13 +69,28 @@ public final class ShopLedger extends SavedData {
         setDirty();
     }
 
-    // --- achats du jour ---
+    /** Jours de réassort dus depuis le dernier passage, {@value #MAX_RESTOCK_DAYS} au plus ; les marque comme faits. */
+    int restockDays(LocalDate today) {
+        if (today.toString().equals(restockDay)) {
+            return 0;
+        }
+        long days = restockDay.isEmpty() ? 0 : ChronoUnit.DAYS.between(LocalDate.parse(restockDay), today);
+        if (days < 0) {
+            return 0; // horloge du serveur reculée
+        }
+        restockDay = today.toString();
+        setDirty();
+        return (int) Math.min(days, MAX_RESTOCK_DAYS);
+    }
+
+    // --- achats et ventes du jour ---
 
     private void rollDay(LocalDate today) {
         String d = today.toString();
         if (!d.equals(day)) {
             day = d;
             bought.clear();
+            sold.clear();
             setDirty();
         }
     }
@@ -76,6 +98,17 @@ public final class ShopLedger extends SavedData {
     int boughtToday(LocalDate today, UUID player, String articleId) {
         rollDay(today);
         return bought.getOrDefault(player, Map.of()).getOrDefault(articleId, 0);
+    }
+
+    int soldToday(LocalDate today, UUID player, String articleId) {
+        rollDay(today);
+        return sold.getOrDefault(player, Map.of()).getOrDefault(articleId, 0);
+    }
+
+    void addSold(LocalDate today, UUID player, String articleId, int n) {
+        rollDay(today);
+        sold.computeIfAbsent(player, k -> new HashMap<>()).merge(articleId, n, Integer::sum);
+        setDirty();
     }
 
     void addBought(LocalDate today, UUID player, String articleId, int delta) {
@@ -153,15 +186,9 @@ public final class ShopLedger extends SavedData {
         stock.forEach(st::putLong);
         tag.put("Stock", st);
         tag.putString("Day", day);
-        ListTag b = new ListTag();
-        bought.forEach((player, m) -> m.forEach((article, n) -> {
-            CompoundTag e = new CompoundTag();
-            e.putUUID("Player", player);
-            e.putString("Article", article);
-            e.putInt("N", n);
-            b.add(e);
-        }));
-        tag.put("Bought", b);
+        tag.put("Bought", saveCounts(bought));
+        tag.put("Sold", saveCounts(sold));
+        tag.putString("RestockDay", restockDay);
         ListTag c = new ListTag();
         for (GlobalPos p : comptoirs) {
             CompoundTag e = new CompoundTag();
@@ -180,6 +207,27 @@ public final class ShopLedger extends SavedData {
         return tag;
     }
 
+    private static ListTag saveCounts(Map<UUID, Map<String, Integer>> counts) {
+        ListTag b = new ListTag();
+        counts.forEach((player, m) -> m.forEach((article, n) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Player", player);
+            e.putString("Article", article);
+            e.putInt("N", n);
+            b.add(e);
+        }));
+        return b;
+    }
+
+    private static void loadCounts(ListTag b, Map<UUID, Map<String, Integer>> into) {
+        for (int i = 0; i < b.size(); i++) {
+            CompoundTag e = b.getCompound(i);
+            if (e.hasUUID("Player")) {
+                into.computeIfAbsent(e.getUUID("Player"), k -> new HashMap<>()).put(e.getString("Article"), e.getInt("N"));
+            }
+        }
+    }
+
     public static ShopLedger load(CompoundTag tag) {
         ShopLedger s = new ShopLedger();
         CompoundTag st = tag.getCompound("Stock");
@@ -187,13 +235,9 @@ public final class ShopLedger extends SavedData {
             s.stock.put(k, st.getLong(k));
         }
         s.day = tag.getString("Day");
-        ListTag b = tag.getList("Bought", Tag.TAG_COMPOUND);
-        for (int i = 0; i < b.size(); i++) {
-            CompoundTag e = b.getCompound(i);
-            if (e.hasUUID("Player")) {
-                s.bought.computeIfAbsent(e.getUUID("Player"), k -> new HashMap<>()).put(e.getString("Article"), e.getInt("N"));
-            }
-        }
+        loadCounts(tag.getList("Bought", Tag.TAG_COMPOUND), s.bought);
+        loadCounts(tag.getList("Sold", Tag.TAG_COMPOUND), s.sold);
+        s.restockDay = tag.getString("RestockDay");
         ListTag c = tag.getList("Comptoirs", Tag.TAG_COMPOUND);
         for (int i = 0; i < c.size(); i++) {
             CompoundTag e = c.getCompound(i);

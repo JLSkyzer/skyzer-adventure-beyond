@@ -130,11 +130,12 @@ public final class OrderWebActions {
                 }
             }
         }
+        boolean can = in.get("can") instanceof JsonPrimitive c && c.isBoolean() && c.getAsBoolean();
         List<BuyOrder> found = OrderData.get(p.server).all().stream()
                 .filter(o -> mine ? o.buyer().equals(p.getUUID()) : o.expiresAt() > now && !o.template().isEmpty())
                 .filter(o -> mine || text.isEmpty() || matches(o, text, ids))
-                .sorted(Comparator.comparingLong(BuyOrder::unitPriceCents).reversed()
-                        .thenComparingLong(BuyOrder::createdAt))
+                .filter(o -> mine || !can || !o.buyer().equals(p.getUUID()) && have(p, o) > 0)
+                .sorted(order(str(in, "sort")))
                 .toList();
         int pages = Math.max(1, (found.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         int page = Math.max(0, Math.min(num(in, "page"), pages - 1));
@@ -163,6 +164,18 @@ public final class OrderWebActions {
             o.add("message", m);
         }
         return o;
+    }
+
+    private static long have(ServerPlayer p, BuyOrder o) {
+        return ExchangeDelivery.countMatching(p.getInventory(), o.template(), o.matchNbt());
+    }
+
+    private static Comparator<BuyOrder> order(String sort) {
+        return switch (sort) {
+            case "new" -> Comparator.comparingLong(BuyOrder::createdAt).reversed();
+            case "ends" -> Comparator.comparingLong(BuyOrder::expiresAt);
+            default -> Comparator.comparingLong(BuyOrder::unitPriceCents).reversed().thenComparingLong(BuyOrder::createdAt);
+        };
     }
 
     /** Objets proposés à la création d'un ordre. */
@@ -201,7 +214,7 @@ public final class OrderWebActions {
         boolean mine = b.buyer().equals(p.getUUID());
         j.addProperty("mine", mine);
         if (!mine) {
-            j.addProperty("have", ExchangeDelivery.countMatching(p.getInventory(), b.template(), b.matchNbt()));
+            j.addProperty("have", have(p, b));
         }
         j.addProperty("hoursLeft", Math.max(0, (b.expiresAt() - now) / 3_600_000L));
         return j;

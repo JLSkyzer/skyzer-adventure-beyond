@@ -29,7 +29,9 @@
    "priceText": "32,00 ⟡",
    "mode": "sell",
    "lots": 12,
-   "priceCents": 3200
+   "priceCents": 3200,
+   "doneItems": 320,
+   "doneCents": 64000
   },
   {
    "index": 1,
@@ -44,7 +46,9 @@
    "priceText": "60,00 ⟡",
    "mode": "sell",
    "lots": 5,
-   "priceCents": 6000
+   "priceCents": 6000,
+   "doneItems": 128,
+   "doneCents": 12000
   },
   {
    "index": 2,
@@ -59,7 +63,9 @@
    "priceText": "480,00 ⟡",
    "mode": "sell",
    "lots": 1,
-   "priceCents": 48000
+   "priceCents": 48000,
+   "doneItems": 1,
+   "doneCents": 48000
   },
   {
    "index": 3,
@@ -74,7 +80,9 @@
    "priceText": "18,50 ⟡",
    "mode": "sell",
    "lots": 40,
-   "priceCents": 1850
+   "priceCents": 1850,
+   "doneItems": 640,
+   "doneCents": 18500
   },
   {
    "index": 4,
@@ -89,7 +97,9 @@
    "priceText": "24,00 ⟡",
    "mode": "sell",
    "lots": 0,
-   "priceCents": 2400
+   "priceCents": 2400,
+   "doneItems": 24,
+   "doneCents": 7200
   },
   {
    "index": 5,
@@ -106,7 +116,10 @@
    "lots": 64,
    "funds": true,
    "have": 7,
-   "priceCents": 3600
+   "priceCents": 3600,
+   "doneItems": 0,
+   "doneCents": 0,
+   "left": 192
   },
   {
    "index": 6,
@@ -123,7 +136,10 @@
    "lots": 3,
    "funds": true,
    "have": 20,
-   "priceCents": 4000
+   "priceCents": 4000,
+   "doneItems": 320,
+   "doneCents": 64000,
+   "left": 192
   },
   {
    "index": 7,
@@ -140,7 +156,10 @@
    "lots": 9,
    "funds": false,
    "have": 12,
-   "priceCents": 11000
+   "priceCents": 11000,
+   "doneItems": 128,
+   "doneCents": 12000,
+   "left": 192
   }
  ],
  "faces": [
@@ -310,5 +329,105 @@
   }
  ],
  "maxLot": 576,
- "balanceCents": 1248000
+ "balanceCents": 1248000,
+ "budgetCents": 100000,
+ "spentCents": 18400,
+ "deals": [
+  {
+   "minutes": 4,
+   "who": {
+    "$text": {
+     "text": "Nayra"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "n": 32,
+   "cents": 6400
+  },
+  {
+   "minutes": 26,
+   "who": {
+    "$text": {
+     "text": "Tomlin"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:diamond_pickaxe",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "cents": 48000
+  },
+  {
+   "minutes": 95,
+   "who": {
+    "$text": {
+     "text": "Orsane"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:coal",
+     "count": 1
+    }
+   },
+   "n": -64,
+   "cents": 1800
+  },
+  {
+   "minutes": 180,
+   "who": {
+    "$text": {
+     "text": "Nayra"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   },
+   "n": 64,
+   "cents": 6000
+  },
+  {
+   "minutes": 1500,
+   "who": {
+    "$text": {
+     "text": "Vesk"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_planks",
+     "count": 1
+    }
+   },
+   "n": 128,
+   "cents": 3700
+  },
+  {
+   "minutes": 2900,
+   "who": {
+    "$text": {
+     "text": "Tomlin"
+    }
+   },
+   "item": {
+    "$item": {
+     "id": "minecraft:golden_carrot",
+     "count": 1
+    }
+   },
+   "n": 16,
+   "cents": 4800
+  }
+ ]
 }

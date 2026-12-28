@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 
 /**
@@ -66,6 +67,20 @@ public final class ComptoirHandlers {
         }));
         WebActionRouter.register(SCREEN, "checkout", (p, in) -> at(p, pos -> push(p, checkout(p))));
         WebActionRouter.register(SCREEN, "sell_list", (p, in) -> at(p, pos -> push(p, sellState(p, null, false))));
+        WebActionRouter.register(SCREEN, "sell_quote", (p, in) -> at(p, pos -> {
+            ShopService s = ShopService.get(p.server);
+            String id = str(in, "id", 64);
+            int count = intIn(in, "count", 1, MAX_QUANTITY, 1);
+            s.catalog().article(id).filter(a -> s.visibleTo(p.getUUID(), a)).ifPresent(a -> {
+                JsonObject q = new JsonObject();
+                q.addProperty("id", id);
+                q.addProperty("count", count);
+                q.addProperty("cents", s.buybackQuote(a, count, now(p)));
+                JsonObject o = new JsonObject();
+                o.add("quote", q);
+                WebNet.patch(p, SCREEN, o);
+            });
+        }));
         WebActionRouter.register(SCREEN, "sell", (p, in) -> at(p, pos -> push(p, sell(p, in))));
         WebActionRouter.register(SCREEN, "orders", (p, in) -> at(p, pos -> push(p, ordersState(p, intIn(in, "page", 0, 999, 0)))));
     }
@@ -203,6 +218,7 @@ public final class ComptoirHandlers {
         ShopService s = ShopService.get(p.server);
         PurchaseResult r = s.purchase(p.getUUID(), ShopCarts.get(p.getUUID()), new PlayerInventorySink(p), OrderChannel.COMPTOIR);
         if (r.ok()) {
+            EconomyService.get(p.server).handled(p, -r.totalCents());
             ShopCarts.clear(p.getUUID());
         }
         return cartState(p, r.message(), r.ok());
@@ -235,6 +251,11 @@ public final class ComptoirHandlers {
             lo.add("item", WebJson.item(CatalogJson.stack(a)));
             lo.addProperty("count", e.getValue());
             lo.addProperty("unit", s.buybackUnitPrice(a, now(p)));
+            OptionalInt left = s.sellLeft(p.getUUID(), a);
+            int max = Math.min(e.getValue(), Math.min(MAX_QUANTITY, left.orElse(MAX_QUANTITY)));
+            left.ifPresent(n -> lo.addProperty("left", n));
+            lo.addProperty("max", max);
+            lo.addProperty("total", s.buybackQuote(a, max, now(p)));
             lo.addProperty("trend", CatalogJson.trendName(s.trend(a, now(p))));
             lines.add(lo);
         }
@@ -301,8 +322,9 @@ public final class ComptoirHandlers {
             new PlayerInventorySink(p).accept(r.rejected());
         }
         inv.setChanged();
+        EconomyService.get(p.server).handled(p, r.creditedCents());
         if (r.sold().isEmpty()) {
-            return sellState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr("shop.error.nothing_to_sell"), false);
+            return sellState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr(r.limited() ? "shop.error.sell_limit" : "shop.error.nothing_to_sell"), false);
         }
         int count = r.sold().stream().mapToInt(l -> l.count()).sum();
         return sellState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr("shop.sell.ok", count,

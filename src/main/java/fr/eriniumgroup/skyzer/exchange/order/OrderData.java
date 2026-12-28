@@ -19,7 +19,7 @@ public final class OrderData extends SavedData {
     private final Map<UUID, BuyOrder> orders = new LinkedHashMap<>();
 
     public static OrderData get(MinecraftServer server) {
-        return SkyzerData.get(server, "skyzer_beyond_exchange_orders", OrderData::load, OrderData::new);
+        return SkyzerData.getDoubled(server, "skyzer_beyond_exchange_orders", OrderData::load, OrderData::new, OrderData::new);
     }
 
     public BuyOrder get(UUID id) {

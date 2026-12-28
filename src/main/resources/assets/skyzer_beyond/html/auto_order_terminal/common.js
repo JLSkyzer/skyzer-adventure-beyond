@@ -4,7 +4,7 @@
   'use strict';
   const { h, price, kv, lab, step, bar } = Frame, t = (k, ...a) => Kit.t('messenger.auto.' + k, ...a);
   const STATUS = 'messenger.auto.status.', FACE = 'messenger.auto.face.', BLOCK = 'mod://skyzer_beyond/icon/skyzer_beyond/', MAX = 1000000;
-  const BAD = /no_energy|insufficient_funds|no_comptoir|output_blocked|order_refused|queue_full|computer_disabled|too_large|unreadable_output|suspended/;
+  const BAD = /no_energy|insufficient_funds|no_comptoir|output_blocked|order_refused|queue_full|computer_disabled|below_cost|daily_limit|too_large|unreadable_output|suspended/;
   const a = { draft: null, saved: '', owner: false };
 
   window.Auto = {

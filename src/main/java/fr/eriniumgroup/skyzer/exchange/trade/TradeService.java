@@ -343,6 +343,8 @@ public final class TradeService {
         if (fromB > 0) {
             eco.transfer(b.getUUID(), a.getUUID(), fromB, TxType.TRADE, ref);
         }
+        eco.handled(a, fromB - fromA);
+        eco.handled(b, fromA - fromB);
         List<ItemStack> carriedA = takeCarried(a, s);
         List<ItemStack> carriedB = takeCarried(b, s);
         Map<UUID, List<ItemStack>> escrow = close(s);
@@ -350,8 +352,8 @@ public final class TradeService {
         b.closeContainer();
         List<ItemStack> toA = join(escrow.get(b.getUUID()), carriedA);
         List<ItemStack> toB = join(escrow.get(a.getUUID()), carriedB);
-        mark(a, s.id(), true, deliver(a, toA, s, "exchange.trade.mail_received"), toB);
-        mark(b, s.id(), true, deliver(b, toB, s, "exchange.trade.mail_received"), toA);
+        mark(a, s.id(), true, deliver(a, toA, s, "exchange.trade.mail_received"), toB, fromA - fromB);
+        mark(b, s.id(), true, deliver(b, toB, s, "exchange.trade.mail_received"), toA, fromB - fromA);
         a.sendSystemMessage(Texts.tr("exchange.trade.done", b.getGameProfile().getName()));
         b.sendSystemMessage(Texts.tr("exchange.trade.done", a.getGameProfile().getName()));
     }
@@ -443,7 +445,7 @@ public final class TradeService {
                 }
                 return;
             }
-            mark(p, s.id(), false, deliver(p, items, s, "exchange.trade.mail_cancelled"), List.of());
+            mark(p, s.id(), false, deliver(p, items, s, "exchange.trade.mail_cancelled"), List.of(), 0);
             if (reason != CancelReason.DISCONNECT || p != cause) {
                 p.sendSystemMessage(Texts.tr("exchange.trade.cancelled"));
             }
@@ -468,7 +470,7 @@ public final class TradeService {
     // ---------------------------------------------------------------- reprise après arrêt brutal
 
     private static void mark(Player p, UUID session, boolean concluded, List<ItemStack> overflow,
-                             List<ItemStack> partner) {
+                             List<ItemStack> partner, long partnerCents) {
         CompoundTag root = p.getPersistentData();
         CompoundTag kept = root.getCompound(Player.PERSISTED_NBT_TAG);
         ListTag list = kept.getList(MARKS, Tag.TAG_COMPOUND);
@@ -477,6 +479,7 @@ public final class TradeService {
         mark.putBoolean("Concluded", concluded);
         mark.put("Overflow", save(overflow));
         mark.put("Partner", save(partner));
+        mark.putLong("PartnerCents", partnerCents);
         list.add(mark);
         while (list.size() > MARKS_MAX) {
             list.remove(0);
@@ -516,7 +519,7 @@ public final class TradeService {
                 if (mark.getUUID("Id").equals(session)) {
                     return new TradeRecovery.Mark<>(mark.getBoolean("Concluded"),
                             load(mark.getList("Overflow", Tag.TAG_COMPOUND)),
-                            load(mark.getList("Partner", Tag.TAG_COMPOUND)));
+                            load(mark.getList("Partner", Tag.TAG_COMPOUND)), mark.getLong("PartnerCents"));
                 }
             }
         } catch (IOException | RuntimeException e) {
@@ -527,7 +530,7 @@ public final class TradeService {
 
     /**
      * Toute garde sans séance ouverte (arrêt brutal) est réglée au courrier, d'après les fichiers des deux participants
-     * ({@link TradeRecovery}). L'argent, sauvegardé avec le monde, n'est pas rejoué.
+     * ({@link TradeRecovery}). L'argent de celui dont le fichier porte l'échange est réglé à sa connexion ({@link EconomyService#touch}).
      */
     public void recover() {
         TradeEscrowData data = TradeEscrowData.get(server);
@@ -543,6 +546,14 @@ public final class TradeService {
                     marks.put(owner, mark);
                 }
             }
+            TradeRecovery.money(escrow.keySet(), marks).forEach((owner, cents) -> {
+                EconomyService eco = EconomyService.get(server);
+                if (cents > 0) {
+                    eco.credit(owner, cents, TxType.TRADE, "trade:" + session + ":recovery");
+                } else {
+                    eco.debit(owner, Math.min(-cents, eco.balance(owner)), TxType.TRADE, "trade:" + session + ":recovery");
+                }
+            });
             TradeRecovery.plan(escrow, marks).forEach((owner, items) -> ExchangeDelivery.toMail(server, owner, items,
                     MailKind.SYSTEM, Texts.tr("exchange.trade.mail_interrupted"), "", 0));
         }

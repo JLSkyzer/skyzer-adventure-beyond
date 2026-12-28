@@ -530,6 +530,10 @@
        "Also in the mod settings screen (mod list, Config)."
       ],
       [
+       "screens.messengerArrivals",
+       "A word on screen when a Messenger arrives."
+      ],
+      [
        "screens.enabled, debugSummary (server)",
        "False: the server gives nothing to the Skyzer F3 card."
       ]
@@ -1209,6 +1213,23 @@
     },
     {
      "k": "h2",
+     "t": "Good to know"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "256 a day",
+       "l": "What you can sell of one article. The Sell page shows what is left."
+      },
+      {
+       "v": "+20% a day",
+       "l": "A sold-out article comes back little by little. Players’ sales help too."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Order from home"
     },
     {
@@ -1250,6 +1271,23 @@
       {
        "v": "300 s",
        "l": "Longest trip, plus 60 s across dimensions."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Together"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Shared with the Crew",
+       "l": "Messengers page of a terminal: members with the vault right can use it too, each with their own money."
+      },
+      {
+       "v": "Messenger arrived",
+       "l": "A word on screen when it lands, wherever you are."
       }
      ]
     },
@@ -1346,6 +1384,27 @@
     {
      "k": "text",
      "t": "/stalls opens the directory: search by item, owner, price, dimension and radius. Nothing can be bought there: go to the stall."
+    },
+    {
+     "k": "h2",
+     "t": "Running your stall"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Buying per day",
+       "l": "1,000 ⟡ spent a day at most. You can change it in the settings."
+      },
+      {
+       "v": "Wanted at most",
+       "l": "A buying offer can stop at a number you choose."
+      },
+      {
+       "v": "Past sales",
+       "l": "The last 50 sales, with who and how much."
+      }
+     ]
     },
     {
      "k": "h2",
@@ -3332,7 +3391,7 @@
     },
     {
      "k": "text",
-     "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The article’s card shows the trend (▼ falling, ▲ recovering). A large sale is paid at the average of the price before and after."
+     "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The article’s card shows the trend (▼ falling, ▲ recovering). In a large sale each item is paid at the price of the moment: selling in several goes changes nothing."
     },
     {
      "k": "h2",
@@ -4263,6 +4322,26 @@
        "Staff"
       ],
       [
+       "/eco search <yyyy-mm-dd> [player] [page]",
+       "One day’s transactions, everyone’s or one player’s.",
+       "Staff"
+      ],
+      [
+       "/eco stats [days]",
+       "Money created and destroyed over the period, by source.",
+       "Staff"
+      ],
+      [
+       "/eco orders|trips [player]",
+       "Current buy orders and trips, with their identifier.",
+       "Staff"
+      ],
+      [
+       "/eco cancel order|trip <id>",
+       "Cancels and refunds an order or a trip.",
+       "Staff"
+      ],
+      [
        "/seal password",
        "Changes your own password (screen); an error message if the Seal is inactive.",
        "Everyone"
@@ -5081,6 +5160,21 @@
        "/eco history",
        "skyzer_beyond.command.eco.history",
        "Staff (op 2)"
+      ],
+      [
+       "/eco stats",
+       "skyzer_beyond.command.eco.stats",
+       "Staff (OP 2)"
+      ],
+      [
+       "/eco search",
+       "skyzer_beyond.command.eco.history",
+       "Staff (OP 2)"
+      ],
+      [
+       "/eco orders, trips, cancel",
+       "skyzer_beyond.command.eco.cancel",
+       "Staff (OP 2)"
       ],
       [
        "/seal (password)",
@@ -6098,6 +6192,11 @@
        "market",
        "{referenceVolume, recoveryPercentPerHour, floorPercent, disabled}",
        "Living market of this article; missing field = server setting."
+      ],
+      [
+       "market.restockPerDay, dailySellLimit",
+       "integers",
+       "For this article: units coming back each day, and sales per player and per day."
       ]
      ]
     },
@@ -6199,6 +6298,11 @@
        "Days the money journal is kept (0: forever)."
       ],
       [
+       "economy.minPayCents / payDelaySeconds",
+       "100 / 2",
+       "Smallest transfer between players; delay between two transfers."
+      ],
+      [
        "economy.values.*",
        "see the file",
        "Value in cents of the 9 denominations; inconsistent set: defaults and a log error."
@@ -6267,6 +6371,11 @@
        "shop.enabled / pageSize / maxCartLines / ordersHistory",
        "true / 12 / 32 / 50",
        "Counter active; articles per page; cart lines; orders kept."
+      ],
+      [
+       "shop.dailyRestockPercent / salesReturnPercent / dailySellLimit",
+       "20 / 50 / 256",
+       "Share of a limited stock that comes back every day; share of players’ sales put back in stock; sales per article, per player and per day (0: no limit)."
       ],
       [
        "spawn.enabled, centerX, centerZ, searchRadius",
@@ -6442,6 +6551,11 @@
        "exchange.stall.maxOffers / maxLotSize / maxLotsPerPurchase / nameMaxLength",
        "12 / 576 / 64 / 32",
        "Stall limits."
+      ],
+      [
+       "exchange.stall.dailyBudgetCents",
+       "100000",
+       "What a stall may spend buying per day until its owner changes it (0: no limit)."
       ],
       [
        "exchange.orders.expiryDays / maxPerPlayer / maxQuantity",

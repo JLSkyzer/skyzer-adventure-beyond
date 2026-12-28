@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.mail.relay;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.exchange.common.ExchangeDelivery;
+import fr.eriniumgroup.skyzer.mail.Mail;
 import fr.eriniumgroup.skyzer.mail.MailKind;
 import fr.eriniumgroup.skyzer.mail.MailService;
 import fr.eriniumgroup.skyzer.web.HybridMenu;
@@ -136,7 +137,7 @@ public final class MailMenu extends AbstractContainerMenu implements HybridMenu 
             MailWebActions.push(p, this);
             return;
         }
-        ItemStack out = mail.takeItem(p.getUUID(), selected, index, Math.min(room, seen.getCount()));
+        ItemStack out = MailTaken.take(p, selected, index, Math.min(room, seen.getCount()));
         if (out.isEmpty()) {
             return;
         }
@@ -147,6 +148,36 @@ public final class MailMenu extends AbstractContainerMenu implements HybridMenu 
         message = null;
         broadcastChanges();
         MailWebActions.push(p, this);
+    }
+
+    /** Tout l'argent et tous les objets de la boîte, jusqu'à ce que l'inventaire soit plein. */
+    void takeAll(ServerPlayer p) {
+        MailService mail = MailService.get(p.server);
+        String result = "all_taken";
+        for (Mail m : mail.inbox(p.getUUID())) {
+            if (m.cents() > 0 && "balance_full".equals(MailWebActions.takeCents(p, m.id()))) {
+                result = "balance_full";
+            }
+            int index = 0;
+            for (Mail now = m; now != null && index < now.items().size(); now = mail.get(p.getUUID(), m.id()).orElse(null)) {
+                ItemStack seen = now.items().get(index);
+                int room = Math.min(ExchangeDelivery.roomFor(p.getInventory(), seen), seen.getCount());
+                if (room < seen.getCount()) {
+                    index++;
+                    result = "inventory_full";
+                }
+                if (room > 0) {
+                    ExchangeDelivery.give(p, MailTaken.take(p, m.id(), room < seen.getCount() ? index - 1 : index, room), MailKind.DELIVERY, Texts.tr("mail.overflow"), "mail:" + m.id());
+                }
+            }
+            if (mail.get(p.getUUID(), m.id()).filter(x -> x.items().isEmpty() && x.cents() == 0).isPresent()) {
+                mail.markRead(p.getUUID(), m.id());
+            }
+        }
+        if (selected != null && mail.get(p.getUUID(), selected).isEmpty()) {
+            select(null);
+        }
+        message = result;
     }
 
     @Override

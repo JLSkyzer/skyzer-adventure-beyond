@@ -128,7 +128,8 @@
   /* Bouton neutre : { on, off, tip, bad } */
   function chip(label, fn, o) {
     const c = o || {};
-    return h('button', { class: 'chip' + (c.on ? ' on' : '') + (c.bad ? ' bad' : '') + (c.cls ? ' ' + c.cls : ''), disabled: c.off, tip: c.tip, key: c.key, on: { click: fn } }, label);
+    const id = 'c' + label, twice = c.sure && sure === id;
+    return h('button', { class: 'chip' + (c.on ? ' on' : '') + (c.bad ? ' bad' : '') + (c.cls ? ' ' + c.cls : ''), disabled: c.off, tip: c.tip, key: c.key, on: { click: c.sure ? () => ask(id, fn) : fn } }, twice ? tr(K + 'sure') : label);
   }
   const chips = (...items) => h('div', { class: 'qs' }, items);
   const toggle = (on, fn, o) => h('button', { class: 'tog' + (on ? ' on' : ''), disabled: !fn, tip: (o || {}).tip, role: 'switch', 'aria-checked': on ? 'true' : 'false', on: { click: fn } });

@@ -36,7 +36,7 @@ public final class StallSales extends SavedData {
     private final Map<UUID, Summary> pending = new HashMap<>();
 
     public static StallSales get(MinecraftServer server) {
-        return SkyzerData.get(server, "skyzer_beyond_exchange_stall_sales", StallSales::load, StallSales::new);
+        return SkyzerData.getDoubled(server, "skyzer_beyond_exchange_stall_sales", StallSales::load, StallSales::new, StallSales::new);
     }
 
     /** @param items nombre d'objets vendus par l'Étal, négatif pour un rachat. */

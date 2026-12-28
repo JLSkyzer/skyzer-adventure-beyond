@@ -39,7 +39,7 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
     private MinecraftServer server;
 
     public static LivingMarket get(MinecraftServer server) {
-        LivingMarket m = SkyzerData.get(server, "market", LivingMarket::load, LivingMarket::new);
+        LivingMarket m = SkyzerData.getDoubled(server, "market", LivingMarket::load, LivingMarket::new, LivingMarket::new);
         m.server = server;
         return m;
     }

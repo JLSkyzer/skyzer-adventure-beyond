@@ -102,6 +102,7 @@ public final class OrderService {
         }
         List<ItemStack> taken = ExchangeDelivery.takeMatching(p.getInventory(), o.template(), o.matchNbt(), n);
         eco.credit(p.getUUID(), pay.getAsLong(), TxType.ORDER, "order:" + id);
+        eco.handled(p, pay.getAsLong());
         UUID mail = mail(p.server, o, ExchangeDelivery.split(taken));
         BuyOrder after = o.filled(n, pay.getAsLong(), mail);
         if (after.remaining() <= 0) {
@@ -134,6 +135,17 @@ public final class OrderService {
             return Result.BAD_REQUEST;
         }
         return refund(p.server, o, "order:" + id + ":cancel") ? Result.OK : Result.OVERFLOW;
+    }
+
+    /** Annulation par le staff : le joueur récupère l'argent bloqué et l'apprend par courrier. */
+    public static boolean cancelByStaff(MinecraftServer server, UUID id) {
+        BuyOrder o = OrderData.get(server).get(id);
+        if (o == null || !refund(server, o, "order:" + id + ":staff")) {
+            return false;
+        }
+        ExchangeDelivery.toMail(server, o.buyer(), List.of(), MailKind.SYSTEM,
+                Texts.tr("exchange.orders.mail_cancelled", o.template().getHoverName()), "", 0);
+        return true;
     }
 
     /** L'ordre n'est retiré que si l'argent restant a bien été rendu. */

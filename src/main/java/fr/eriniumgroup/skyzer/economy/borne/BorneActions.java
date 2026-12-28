@@ -24,7 +24,8 @@ public final class BorneActions {
     public static final String SCREEN = "borne";
     /** Codes de message de résultat : clés {@code skyzer_beyond.economy.borne.msg.<code>}. */
     public static final List<String> MESSAGES = List.of("deposited", "withdrawn", "transferred", "invalid_amount",
-            "not_representable", "insufficient_funds", "no_space", "unknown_player", "nothing_to_deposit");
+            "not_representable", "insufficient_funds", "no_space", "unknown_player", "nothing_to_deposit", "self", "too_small",
+            "too_fast", "overflow");
 
     private BorneActions() {}
 
@@ -44,7 +45,7 @@ public final class BorneActions {
     }
 
     private static Optional<BorneMenu> menu(ServerPlayer p) {
-        if (!Guard.realPlayer(p) || !(p.containerMenu instanceof BorneMenu m)) {
+        if (!EconomyConfig.enabled() || !Guard.realPlayer(p) || !(p.containerMenu instanceof BorneMenu m)) {
             return Optional.empty();
         }
         Optional<BlockPos> pos = WebSessions.pos(p);
@@ -68,6 +69,7 @@ public final class BorneActions {
             return;
         }
         var r = BorneOps.depositAll(EconomyService.get(p.server), p.getUUID(), p.getInventory(), 36, ref(m.get()));
+        EconomyService.get(p.server).handled(p, r.cents());
         p.containerMenu.broadcastChanges();
         if (r.cents() == 0) {
             push(p, 0, "nothing_to_deposit");
@@ -87,6 +89,9 @@ public final class BorneActions {
             return;
         }
         var r = BorneOps.withdraw(EconomyService.get(p.server), p.getUUID(), cents.getAsLong(), p.getInventory(), 36, ref(m.get()));
+        if (r == BorneOps.WithdrawResult.OK) {
+            EconomyService.get(p.server).handled(p, -cents.getAsLong());
+        }
         p.containerMenu.broadcastChanges();
         switch (r) {
             case OK -> push(p, 0, "withdrawn", Money.format(cents.getAsLong(), Money.locale(p)));
@@ -110,14 +115,19 @@ public final class BorneActions {
             push(p, 0, "unknown_player");
             return;
         }
+        String no = PaymentService.refusal(p.server, p.getUUID(), target.get(), cents.getAsLong());
+        if (no != null) {
+            push(p, 0, no, Money.format(EconomyConfig.MIN_PAY_CENTS.get(), Money.locale(p)));
+            return;
+        }
         int bp = EconomyConfig.payTaxBasisPoints();
-        TxResult r = PaymentService.pay(p.server, p.getUUID(), target.get(), cents.getAsLong(), bp, ref(m.get()));
+        TxResult r = PaymentService.send(p, target.get(), cents.getAsLong(), ref(m.get()));
         if (r.ok()) {
             push(p, 0, "transferred", Money.format(cents.getAsLong(), Money.locale(p)), e.nameOf(target.get()));
         } else if (e.balance(p.getUUID()) < cents.getAsLong() + PaymentMath.tax(cents.getAsLong(), bp)) {
             push(p, 0, "insufficient_funds");
         } else {
-            push(p, 0, "invalid_amount");
+            push(p, 0, "overflow");
         }
     }
 

@@ -95,7 +95,8 @@ public final class MarketGameTests {
         try {
             Article a = shop.catalog().article("fer").orElseThrow();
             long hour = MarketConfig.marketHourTicks();
-            need(h, sellIron(h, UUID.randomUUID(), 1000, T0) == 150_000, "1 000 fer au multiplicateur moyen");
+            long paid = sellIron(h, UUID.randomUUID(), 1000, T0);
+            need(h, Math.abs(paid - 138_629) <= 30, "1 000 fer, chacun à son prix : " + paid);
             LivingMarket m = LivingMarket.get(server(h));
             need(h, m.multiplierBp(a, T0) == 5000, "multiplicateur après la vente : " + m.multiplierBp(a, T0));
             need(h, m.quote(a, 1, T0) == 99, "prix unitaire après la vente : " + m.quote(a, 1, T0));

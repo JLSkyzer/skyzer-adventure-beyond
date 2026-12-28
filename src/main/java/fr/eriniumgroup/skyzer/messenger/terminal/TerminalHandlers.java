@@ -2,8 +2,11 @@ package fr.eriniumgroup.skyzer.messenger.terminal;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.crew.CrewIndex;
+import fr.eriniumgroup.skyzer.crew.CrewRight;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.messenger.OrderResult;
 import fr.eriniumgroup.skyzer.messenger.ShipResult;
@@ -81,6 +84,8 @@ public final class TerminalHandlers {
         reg(ORDER, "status", c -> push(c, withStatus(c, base(c, "status"))));
         reg(ORDER, "computer", c -> push(c, withStatus(c, computer(c))));
         reg(SHIPPING, "computer", c -> push(c, withStatus(c, computer(c))));
+        reg(ORDER, "share", c -> push(c, withStatus(c, share(c))));
+        reg(SHIPPING, "share", c -> push(c, withStatus(c, share(c))));
         reg(SHIPPING, "state", c -> push(c, shipState(c, null, false)));
         reg(SHIPPING, "status", c -> push(c, withStatus(c, base(c, "status"))));
         reg(SHIPPING, "ship", c -> push(c, ship(c)));
@@ -114,7 +119,8 @@ public final class TerminalHandlers {
         if (be.owner() == null) {
             return be.kind() == fr.eriniumgroup.skyzer.messenger.TerminalKind.ORDER;
         }
-        return be.owner().equals(p.getUUID());
+        return be.owner().equals(p.getUUID())
+                || be.shared() && CrewIndex.sameCrew(be.owner(), p.getUUID()) && CrewIndex.can(p.getUUID(), CrewRight.WITHDRAW);
     }
 
     public static void open(ServerPlayer p, BlockPos pos, AbstractTerminalBlockEntity be) {
@@ -133,7 +139,7 @@ public final class TerminalHandlers {
         Component title = Component.translatable(shipping ? "block.skyzer_beyond.shipping_terminal" : "block.skyzer_beyond.terminal_commande");
         WebNet.openMenu(p, new SimpleMenuProvider((id, inv, pl) -> {
             TerminalMenu menu = new TerminalMenu(id, inv, pos, shipping, buffer, buffer ? be.buffer() : null,
-                    buffer ? be.upgrades() : null);
+                    !buffer ? null : p.getUUID().equals(be.owner()) ? be.upgrades() : new ShownItems(be.upgrades()));
             if (buffer) {
                 menu.onUpgradeSync(be::pushCaps);
             }
@@ -157,6 +163,8 @@ public final class TerminalHandlers {
         o.addProperty("hasBuffer", !be.isPublic());
         o.addProperty("isOwner", p.getUUID().equals(be.owner()));
         o.addProperty("computer", be.allowComputer());
+        o.addProperty("shared", be.shared());
+        o.addProperty("inCrew", CrewIndex.of(p.getUUID()) != null);
         return o;
     }
 
@@ -164,6 +172,13 @@ public final class TerminalHandlers {
         if (c.p().getUUID().equals(c.be().owner()) && c.in().has("allow") && c.in().get("allow").isJsonPrimitive()
                 && c.in().get("allow").getAsJsonPrimitive().isBoolean()) {
             c.be().setAllowComputer(c.in().get("allow").getAsBoolean());
+        }
+        return base(c, "status");
+    }
+
+    private static JsonObject share(Ctx c) {
+        if (c.p().getUUID().equals(c.be().owner()) && c.in().get("allow") instanceof JsonPrimitive v && v.isBoolean()) {
+            c.be().setShared(v.getAsBoolean());
         }
         return base(c, "status");
     }
@@ -295,14 +310,13 @@ public final class TerminalHandlers {
     private static void cargo(JsonObject out, ServerPlayer p, AbstractTerminalBlockEntity be) {
         ShopService s = ShopService.get(p.server);
         Map<String, JsonObject> byArticle = new LinkedHashMap<>();
-        long estimate = 0;
         ItemStackHandler buf = be.buffer();
         for (int i = 0; i < buf.getSlots(); i++) {
             ItemStack st = buf.getStackInSlot(i);
             if (st.isEmpty()) {
                 continue;
             }
-            Optional<Article> a = s.buybackArticle(st);
+            Optional<Article> a = s.buybackFor(p.getUUID(), st);
             if (a.isEmpty()) {
                 continue;
             }
@@ -317,10 +331,18 @@ public final class TerminalHandlers {
                 return o;
             });
             lo.addProperty("count", lo.get("count").getAsInt() + st.getCount());
-            estimate += unit * st.getCount();
         }
+        long estimate = 0;
         JsonArray lines = new JsonArray();
-        byArticle.values().forEach(lines::add);
+        for (Map.Entry<String, JsonObject> e : byArticle.entrySet()) {
+            Article a = s.catalog().article(e.getKey()).orElseThrow();
+            int count = e.getValue().get("count").getAsInt(), max = Math.min(count, s.sellLeft(p.getUUID(), a).orElse(count));
+            long total = s.buybackQuote(a, max, now(p));
+            e.getValue().addProperty("max", max);
+            e.getValue().addProperty("total", total);
+            estimate += total;
+            lines.add(e.getValue());
+        }
         out.add("lines", lines);
         out.addProperty("estimate", estimate);
     }
@@ -329,7 +351,7 @@ public final class TerminalHandlers {
         if (!(c.be() instanceof ShippingTerminalBlockEntity be)) {
             return shipState(c, null, false);
         }
-        ShipResult r = be.shipBuffer();
+        ShipResult r = be.shipBuffer(c.p().getUUID());
         return shipState(c, r.message(), r.ok());
     }
 

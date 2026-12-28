@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.economy.borne;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.economy.EconomyConfig;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.protection.Ownership;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
@@ -80,6 +82,10 @@ public final class BorneBlock extends ProtectedBlock {
         }
         if (!(player instanceof ServerPlayer sp) || !Guard.realPlayer(sp)) {
             return InteractionResult.FAIL;
+        }
+        if (!EconomyConfig.enabled()) {
+            sp.displayClientMessage(Texts.tr("economy.error.disabled"), true);
+            return InteractionResult.CONSUME;
         }
         WebNet.openMenu(sp, new SimpleMenuProvider((id, inv, pl) -> new BorneMenu(id, inv, pos), Component.translatable("block.skyzer_beyond.borne")),
                 buf -> buf.writeBlockPos(pos), "borne", BorneState.of(sp, 0, null), pos);

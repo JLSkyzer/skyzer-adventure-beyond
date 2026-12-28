@@ -22,6 +22,8 @@ import fr.eriniumgroup.skyzer.messenger.flight.InterDimRule;
 import fr.eriniumgroup.skyzer.messenger.flight.Leg;
 import fr.eriniumgroup.skyzer.messenger.flight.LegKind;
 import fr.eriniumgroup.skyzer.messenger.flight.Waypoint;
+import fr.eriniumgroup.skyzer.messenger.net.MessengerNet;
+import fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.shop.CartLine;
 import fr.eriniumgroup.skyzer.shop.OrderChannel;
 import fr.eriniumgroup.skyzer.shop.OrderLine;
@@ -44,7 +46,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.ArrayDeque;
@@ -107,13 +111,14 @@ public final class MessengerService extends SavedData {
     private final Set<UUID> suspended = new HashSet<>();
     /** Terminaux absents qui ont encore une file ou des livraisons : depuis quel instant. */
     private final Map<UUID, Long> orphanedSince = new HashMap<>();
+    private final CargoJournal journal = new CargoJournal();
     private MinecraftServer server;
 
     private static long stepNanos;
     private static long stepCount;
 
     public static MessengerService get(MinecraftServer server) {
-        MessengerService s = SkyzerData.get(server, "messenger", MessengerService::load, MessengerService::new);
+        MessengerService s = SkyzerData.getDoubled(server, "messenger", MessengerService::load, MessengerService::new, MessengerService::new);
         s.server = server;
         return s;
     }
@@ -142,6 +147,99 @@ public final class MessengerService extends SavedData {
         setDirty();
     }
 
+    // --- staff ---
+
+    /** Un voyage et son propriétaire. */
+    public record OwnedTrip(UUID owner, FlightStatus status) {}
+
+    /** Voyages en l'air et en file, tous propriétaires confondus ({@code null}) ou d'un seul. */
+    public List<OwnedTrip> trips(@Nullable UUID owner, long now) {
+        List<OwnedTrip> out = new ArrayList<>();
+        for (Flight f : flights.values()) {
+            if (owner == null || f.owner.equals(owner)) {
+                out.add(new OwnedTrip(f.owner, statusOfFlight(f, now)));
+            }
+        }
+        queues.forEach((terminal, q) -> q.stream().filter(j -> owner == null || j.owner().equals(owner)).forEach(j -> {
+            TerminalRef t = terminals.get(terminal);
+            out.add(new OwnedTrip(j.owner(), new FlightStatus(j.id(), j.kind(), FlightPhase.QUEUED, 0, t == null ? "" : approx(t.pos().pos()),
+                    t == null ? "" : t.pos().dimension().location().toString(), 0, 0, 0, copies(j.goods()), null, j.orderId())));
+        }));
+        return out;
+    }
+
+    /**
+     * Annule un voyage : ce qui n'est pas encore acheté ou vendu est remboursé, port compris ; les objets à bord vont au
+     * Relais postal du propriétaire.
+     */
+    public boolean cancelTrip(UUID id) {
+        Flight f = flights.get(id);
+        if (f != null) {
+            boolean out = f.phase == FlightPhase.OUTBOUND;
+            removeFlight(f);
+            cancelled(f.kind, f.owner, f.orderId, out ? f.reservation : null, out && f.kind == FlightKind.SALE ? f.feeCents : 0,
+                    out && f.kind == FlightKind.PURCHASE ? List.of() : f.cargo);
+            return true;
+        }
+        for (Deque<QueuedJob> q : queues.values()) {
+            for (QueuedJob j : q) {
+                if (j.id().equals(id)) {
+                    q.remove(j);
+                    setDirty();
+                    cancelled(j.kind(), j.owner(), j.orderId(), j.reservation(), j.kind() == FlightKind.SALE ? j.feeCents() : 0, j.cargo());
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void cancelled(FlightKind kind, UUID owner, String orderId, @Nullable Reservation r, long fee, List<ItemStack> goods) {
+        long back = fee;
+        if (fee > 0) {
+            EconomyService.get(server).credit(owner, fee, TxType.FEE, "refund:" + orderId);
+        }
+        if (r != null) {
+            ShopService.get(server).refund(r);
+            back += r.itemsCents() + r.feeCents();
+            if (othersOf(orderId, new UUID(0, 0)) > 0) {
+                ShopService.get(server).setOrderStatus(owner, orderId, OrderStatus.IN_FLIGHT);
+            }
+        } else {
+            settled(kind, owner, orderId, OrderStatus.MAILED, null);
+        }
+        MailService.get(server).deliver(owner, Mail.create(MailKind.TERMINAL_LOST, "Skyzer",
+                Texts.tr("messenger.mail.cancelled", Money.format(back, Locale.ENGLISH)), "", copies(goods), 0));
+    }
+
+    // --- reprise après un arrêt brutal ---
+
+    /** À appeler dès que des objets passent du tampon d'un terminal aux Messagers, ou l'inverse. */
+    public void moved(AbstractTerminalBlockEntity be, List<ItemStack> goods, int sign) {
+        journal.moved(be, goods, sign);
+        setDirty();
+    }
+
+    /** Un terminal vient d'être chargé : le remet d'accord avec les Messagers. */
+    public void reconcile(AbstractTerminalBlockEntity be) {
+        List<ItemStack> spare = journal.reconcile(be);
+        if (!spare.isEmpty() && be.owner() != null) {
+            addPending(be.terminalId(), new PendingBatch("", be.owner(), FlightKind.SALE, spare));
+        }
+    }
+
+    public void chunkSaved(LevelChunk chunk) {
+        journal.chunkSaved(chunk, server.overworld().getGameTime());
+    }
+
+    @Override
+    public void setDirty(boolean dirty) {
+        if (!dirty) {
+            journal.written();
+        }
+        super.setDirty(dirty);
+    }
+
     // --- mesure (Task 12) ---
 
     public static long stepNanosTotal() {
@@ -168,7 +266,8 @@ public final class MessengerService extends SavedData {
      * sinon {@link #retireTerminal} les solde après le délai {@code removedTerminalGraceSeconds}.
      */
     public void markTerminalRemoved(UUID terminalId) {
-        if (terminals.remove(terminalId) != null) {
+        boolean dropped = journal.drop(terminalId);
+        if (terminals.remove(terminalId) != null || dropped) {
             setDirty();
         }
     }
@@ -596,6 +695,15 @@ public final class MessengerService extends SavedData {
         return out;
     }
 
+    /** Ce que ce joueur a déjà envoyé au Comptoir et qui n'y est pas encore vendu. */
+    public List<ItemStack> beingSold(UUID owner) {
+        List<ItemStack> out = new ArrayList<>();
+        queues.values().forEach(q -> q.stream().filter(j -> j.kind() == FlightKind.SALE && j.owner().equals(owner)).forEach(j -> out.addAll(j.cargo())));
+        byOwner.getOrDefault(owner, List.of()).stream().filter(f -> f.kind == FlightKind.SALE && f.phase == FlightPhase.OUTBOUND)
+                .forEach(f -> out.addAll(f.cargo));
+        return out;
+    }
+
     /** Jambe courante de chaque vol en l'air (aller ou retour), par identifiant de vol : source des trajectoires envoyées aux clients. */
     public Map<UUID, fr.eriniumgroup.skyzer.messenger.flight.Leg> airLegs() {
         Map<UUID, fr.eriniumgroup.skyzer.messenger.flight.Leg> out = new HashMap<>(flights.size() * 2);
@@ -651,6 +759,9 @@ public final class MessengerService extends SavedData {
             if (advance(f, now, st, comptoirs)) {
                 removeFlight(f);
             }
+        }
+        if (journal.tick(now)) {
+            setDirty();
         }
         retireOrphans(now);
         launchPass(now, st, comptoirs);
@@ -825,8 +936,11 @@ public final class MessengerService extends SavedData {
             SaleResult r = ShopService.get(server).sell(f.owner, f.cargo, end, OrderChannel.TERMINAL);
             f.cargo = new ArrayList<>(r.rejected());
             TerminalRef from = terminals.get(f.terminalId);
-            if (r.sold().isEmpty() && !r.rejected().isEmpty() && from != null && from.kind() == TerminalKind.AUTO_SHIPPING) {
+            if (r.sold().isEmpty() && !r.rejected().isEmpty() && !r.limited() && from != null && from.kind() == TerminalKind.AUTO_SHIPPING) {
                 suspended.add(f.terminalId); // sinon la cargaison refusée repart sans fin, port débité à chaque tour
+            }
+            if (r.creditedCents() > 0 && (from == null || from.kind() == TerminalKind.SHIPPING)) {
+                MessengerNet.arrived(server, f.owner, Texts.tr("messenger.arrival.sale"), r.sold(), r.creditedCents());
             }
             for (ArrivalListener l : LISTENERS) {
                 l.onSaleArrived(f.terminalId, f.owner, r, end);
@@ -856,6 +970,9 @@ public final class MessengerService extends SavedData {
             return;
         }
         addPending(t.id(), new PendingBatch(f.orderId, f.owner, f.kind, goods));
+        if (t.kind() == TerminalKind.ORDER || t.kind() == TerminalKind.SHIPPING) {
+            MessengerNet.arrived(server, f.owner, Texts.tr(f.kind == FlightKind.PURCHASE ? "messenger.arrival.delivery" : "messenger.arrival.returned"), goods);
+        }
         settled(f.kind, f.owner, f.orderId, OrderStatus.AWAITING_PICKUP, f.id);
     }
 
@@ -878,9 +995,13 @@ public final class MessengerService extends SavedData {
             if (!(be instanceof TerminalBuffer tb) || !t.id().equals(tb.terminalId())) {
                 continue;
             }
+            List<ItemStack> landed = new ArrayList<>();
             for (PendingBatch b : new ArrayList<>(e.getValue())) {
                 for (int i = 0; i < b.stacks.size(); ) {
                     ItemStack left = tb.insertDelivery(b.stacks.get(i).copy());
+                    if (left.getCount() < b.stacks.get(i).getCount()) {
+                        landed.add(b.stacks.get(i).copyWithCount(b.stacks.get(i).getCount() - left.getCount()));
+                    }
                     if (left.isEmpty()) {
                         b.stacks.remove(i);
                         setDirty();
@@ -896,6 +1017,9 @@ public final class MessengerService extends SavedData {
                     e.getValue().remove(b);
                     settled(b.kind, b.owner, b.orderId, OrderStatus.DELIVERED, null);
                 }
+            }
+            if (!landed.isEmpty() && be instanceof AbstractTerminalBlockEntity terminal) {
+                moved(terminal, landed, 1);
             }
             if (e.getValue().isEmpty()) {
                 pending.remove(e.getKey());
@@ -968,11 +1092,13 @@ public final class MessengerService extends SavedData {
             os.add(e);
         });
         tag.put("Orphans", os);
+        journal.save(tag);
         return tag;
     }
 
     public static MessengerService load(CompoundTag tag) {
         MessengerService s = new MessengerService();
+        s.journal.load(tag);
         ListTag ts = tag.getList("Terminals", Tag.TAG_COMPOUND);
         for (int i = 0; i < ts.size(); i++) {
             TerminalRef t = TerminalRef.fromTag(ts.getCompound(i));

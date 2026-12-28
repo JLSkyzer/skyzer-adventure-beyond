@@ -2,23 +2,23 @@
 (function () {
   'use strict';
   const { h, price, icon, kv, lab, gap, none, head, row, rows, chip, chips, tile, grid, flag, field, find, step } = Frame, t = (k, ...a) => Kit.t('exchange.orders.' + k, ...a);
-  const GOOD = /\.(created|filled|cancelled)$/, MAX = 9999999;
+  const GOOD = /\.(created|filled|cancelled)$/, MAX = 9999999, SORTS = ['price', 'new', 'ends'];
   let typing = 0;
 
   const cents = text => parseInt(String(text).replace(/\D/g, ''), 10) || 0; // « 2,80 ⟡ » : toujours deux décimales
   /* Montant tapé, en centimes ; null si ce n'en est pas un. */
   function typed(text) { const m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(String(text || '').replace(/[\s\u00a0\u202f]/g, '')); return m ? parseInt(m[1], 10) * 100 + parseInt(((m[2] || '') + '00').slice(0, 2), 10) : null; }
   const life = n => n >= 48 ? t('days_left', Math.floor(n / 24)) : t('hours_left', n);
-  const query = (s, ui, more) => Object.assign({ view: ui.at, text: ui.at === 'mine' ? '' : ui.f['q_' + ui.at] || '', page: s ? s.page : 0 }, more);
+  const query = (s, ui, more) => Object.assign({ view: ui.at, text: ui.at === 'mine' ? '' : ui.f['q_' + ui.at] || '', page: s ? s.page : 0, can: ui.at === 'all' && !!ui.can, sort: ui.sort }, more);
   const ask = (ui, more) => { clearTimeout(typing); Kit.send('list', query(null, ui, more)); };
   const search = ui => () => { clearTimeout(typing); typing = setTimeout(() => ask(ui), 350); };
   const pager = (s, ui) => Frame.pager(s.page, s.pages, p => ask(ui, { page: p }));
 
   function all(s, ui, v, list) {
     const o = list.find(x => x.id === ui.sel) || list.find(x => x.have > 0) || list[0], text = ui.f.q_all, mark = list.some(x => x.have > 0);
-    v.tools = [pager(s, ui), find('q_all', t('find'), search(ui))];
+    v.tools = [chip(t('can'), () => { ui.can = !ui.can; ask(ui); Frame.redraw(); }, { on: !!ui.can, tip: t('can_tip') }), chip(t('sort_' + ui.sort), () => { ui.sort = SORTS[(SORTS.indexOf(ui.sort) + 1) % SORTS.length]; ask(ui); Frame.redraw(); }, { tip: t('sort_tip') }), pager(s, ui), find('q_all', t('find'), search(ui))];
     v.body = list.length ? rows(list.map(x => row({ key: x.id, icon: icon(x.item, 'm'), name: x.item.name, sub: x.mine ? t('yours', x.remaining) : t('wants', x.buyer, x.remaining), right: [price(x.unitText), mark ? h('i', { class: x.have > 0 ? 'due' : '', style: { width: '7px' } }) : null], on: x === o, do: () => { ui.sel = x.id; Frame.redraw(); } })))
-      : none(text ? t('no_match') : t('empty'), text ? null : t('empty_sub'));
+      : none(text ? t('no_match') : ui.can ? t('can_none') : t('empty'), text || ui.can ? null : t('empty_sub'));
     if (o && o.mine) { own(s, ui, v, o); } else if (o) {
       const most = Math.min(o.have, o.remaining), n = Math.max(1, Math.min(most, ui.n[o.id] || most)), set = x => { ui.n[o.id] = x; Frame.redraw(); };
       v.cardKey = o.id;
@@ -59,7 +59,7 @@
   }
 
   Frame.page({
-    name: 'book.tab.orders', art: 'mod://skyzer_beyond/pause/img/orders.webp', ui: { n: {}, qty: 64 }, ready: s => !!(s && s.orders),
+    name: 'book.tab.orders', art: 'mod://skyzer_beyond/pause/img/orders.webp', ui: { n: {}, qty: 64, sort: 'price' }, ready: s => !!(s && s.orders),
     state(s, ui) {
       if (!ui.at) { ui.at = s.view === 'mine' ? 'mine' : 'all'; }
       if (!s.message) { return; }

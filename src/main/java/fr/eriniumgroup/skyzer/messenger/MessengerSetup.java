@@ -6,9 +6,12 @@ import fr.eriniumgroup.skyzer.messenger.terminal.TerminalHandlers;
 import fr.eriniumgroup.skyzer.messenger.terminal.TerminalMenu;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkDataEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /** Branchement des Messagers : simulation toutes les {@code stepIntervalTicks}, commandes. */
@@ -52,6 +55,11 @@ public final class MessengerSetup {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MessengerCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) ->
                 fr.eriniumgroup.skyzer.messenger.net.FlightTrackSender.forget(e.getEntity().getUUID()));
+        MinecraftForge.EVENT_BUS.addListener((ChunkDataEvent.Save e) -> {
+            if (e.getLevel() instanceof ServerLevel sl && e.getChunk() instanceof LevelChunk c) {
+                MessengerService.get(sl.getServer()).chunkSaved(c);
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END || !MessengerConfig.enabled()) {
                 return;

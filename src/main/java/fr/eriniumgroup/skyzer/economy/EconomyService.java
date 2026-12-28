@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.economy;
 
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.journal.TransactionJournal;
@@ -9,6 +10,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.time.Instant;
@@ -22,12 +24,15 @@ import java.util.function.Predicate;
 public final class EconomyService extends SavedData {
 
     public static final int HISTORY = 50;
+    private static final String HANDLED = "skyzer_money_total";
 
     private static final class Account {
         String name;
         long cents;
         /** Compte commun (Caisse d'Équipage) : hors classements et recherches de joueurs. */
         boolean shared;
+        /** Total de ce qui a changé de mains contre des objets de l'inventaire ; le même est dans le fichier du joueur. */
+        long handled;
         final Deque<TxRecord> history = new ArrayDeque<>();
 
         Account(String name) {
@@ -39,7 +44,7 @@ public final class EconomyService extends SavedData {
     private MinecraftServer server;
 
     public static EconomyService get(MinecraftServer server) {
-        EconomyService s = SkyzerData.get(server, "economy", EconomyService::load, EconomyService::new);
+        EconomyService s = SkyzerData.getDoubled(server, "economy", EconomyService::load, EconomyService::new, EconomyService::new);
         s.server = server;
         return s;
     }
@@ -111,16 +116,72 @@ public final class EconomyService extends SavedData {
         UUID id = p.getUUID();
         boolean isNew = !accounts.containsKey(id);
         Account a = acct(id);
+        reconcile(p, a, isNew);
         if (!a.name.equals(p.getGameProfile().getName())) {
             a.name = p.getGameProfile().getName();
             setDirty();
         }
+        // Pseudo repris par un autre compte : l'ancien ne doit plus recevoir les virements qui lui sont adressés.
+        accounts.forEach((other, x) -> {
+            if (!other.equals(id) && !x.shared && x.name.equalsIgnoreCase(a.name)) {
+                x.name = other.toString().substring(0, 8);
+                setDirty();
+            }
+        });
         if (isNew) {
             setDirty();
             long start = EconomyConfig.STARTING_CENTS.get();
             if (start > 0) {
                 credit(id, start, TxType.REWARD, "starting_balance");
             }
+        }
+    }
+
+    /**
+     * À appeler dans le même tick que tout argent gagné ({@code delta > 0}) ou payé contre des objets de l'inventaire. Le
+     * fichier d'un joueur et les comptes ne sont pas écrits au même instant : ce total, présent des deux côtés, dit après un
+     * arrêt brutal lequel des deux ignore un mouvement.
+     */
+    public void handled(ServerPlayer p, long delta) {
+        requireServerThread();
+        if (delta != 0) {
+            Account a = acct(p.getUUID());
+            a.handled += delta;
+            mark(p, a.handled);
+            setDirty();
+        }
+    }
+
+    private static void mark(ServerPlayer p, long total) {
+        CompoundTag kept = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        kept.putLong(HANDLED, total);
+        p.getPersistentData().put(Player.PERSISTED_NBT_TAG, kept);
+    }
+
+    /** L'inventaire fait foi : le compte suit ce que le fichier du joueur a retenu. */
+    private void reconcile(ServerPlayer p, Account a, boolean isNew) {
+        CompoundTag kept = p.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        if (!kept.contains(HANDLED, Tag.TAG_LONG)) {
+            if (a.handled != 0) {
+                mark(p, a.handled);
+            }
+            return;
+        }
+        long diff = kept.getLong(HANDLED) - a.handled;
+        if (diff == 0) {
+            return;
+        }
+        a.handled += diff;
+        setDirty();
+        if (isNew) {
+            return;
+        }
+        SkyzerBeyond.LOGGER.warn("[skyzer_beyond] account of {} brought back in line with its inventory: {} cents", p.getGameProfile().getName(), diff);
+        long fix = diff > 0 ? Math.min(diff, Money.MAX_CENTS - a.cents) : Math.min(-diff, a.cents);
+        if (diff > 0) {
+            credit(p.getUUID(), fix, TxType.ADMIN, "recovery");
+        } else {
+            debit(p.getUUID(), fix, TxType.ADMIN, "recovery");
         }
     }
 
@@ -231,6 +292,7 @@ public final class EconomyService extends SavedData {
             c.putUUID("uuid", e.getKey());
             c.putString("name", e.getValue().name);
             c.putLong("cents", e.getValue().cents);
+            c.putLong("handled", e.getValue().handled);
             if (e.getValue().shared) {
                 c.putBoolean("shared", true);
             }
@@ -259,6 +321,7 @@ public final class EconomyService extends SavedData {
             Account a = new Account(c.getString("name"));
             a.cents = Math.max(0, c.getLong("cents"));
             a.shared = c.getBoolean("shared");
+            a.handled = c.getLong("handled");
             for (Tag ht : c.getList("history", Tag.TAG_COMPOUND)) {
                 CompoundTag h = (CompoundTag) ht;
                 try {

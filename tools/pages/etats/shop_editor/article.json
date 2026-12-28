@@ -219,7 +219,10 @@
   "marketRef": 2000,
   "marketRecovery": 5,
   "marketFloor": 40,
-  "marketDisabled": false
+  "marketDisabled": false,
+  "left": 64,
+  "restock": 20,
+  "sellLimit": 128
  },
  "catalogVersion": 4
 }

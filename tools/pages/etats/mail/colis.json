@@ -120,5 +120,7 @@
   "stacks": 31,
   "crewInvite": false,
   "canDelete": false
- }
+ },
+ "loot": true,
+ "old": true
 }

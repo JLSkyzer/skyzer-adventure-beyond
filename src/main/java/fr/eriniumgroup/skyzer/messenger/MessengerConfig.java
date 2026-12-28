@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.messenger;
 
 import java.util.List;
+import fr.eriniumgroup.skyzer.economy.EconomyConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Réglages des Messagers (section {@code messenger} du fichier serveur). */
@@ -65,7 +66,7 @@ public final class MessengerConfig {
 
     public static boolean enabled() {
         try {
-            return ENABLED.get();
+            return ENABLED.get() && EconomyConfig.enabled();
         } catch (RuntimeException e) {
             return true;
         }

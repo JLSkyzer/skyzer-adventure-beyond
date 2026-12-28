@@ -18,14 +18,19 @@ import fr.eriniumgroup.skyzer.web.WebSessions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /** Écran {@code stall} : vue du visiteur et vue du propriétaire. La position vient de la session, jamais de la page. */
 public final class StallWebActions {
@@ -41,6 +46,7 @@ public final class StallWebActions {
         WebActionRouter.register(SCREEN, "link", (p, in) -> manage(p).ifPresent(be -> link(p, be, in)));
         WebActionRouter.register(SCREEN, "add_offer", (p, in) -> manage(p).ifPresent(be -> addOffer(p, be, in)));
         WebActionRouter.register(SCREEN, "remove_offer", (p, in) -> manage(p).ifPresent(be -> removeOffer(p, be, in)));
+        WebActionRouter.register(SCREEN, "budget", (p, in) -> manage(p).ifPresent(be -> budget(p, be, in)));
         WebActionRouter.register(SCREEN, "buy", (p, in) -> at(p).ifPresent(be -> deal(p, be, in, false)));
         WebActionRouter.register(SCREEN, "sell", (p, in) -> at(p).ifPresent(be -> deal(p, be, in, true)));
         WebActionRouter.register(SCREEN, "refresh", (p, in) -> at(p).ifPresent(be -> push(p, be, null)));
@@ -95,6 +101,18 @@ public final class StallWebActions {
         push(p, be, null);
     }
 
+    /** Budget de rachat par jour ; vide : sans limite. */
+    private static void budget(ServerPlayer p, StallBlockEntity be, JsonObject in) {
+        String text = str(in, "budget", 32).strip();
+        var cents = text.isEmpty() ? OptionalLong.of(0) : Money.parse(text);
+        if (cents.isEmpty() || cents.getAsLong() < 0) {
+            push(p, be, "invalid_price");
+            return;
+        }
+        be.budget(cents.getAsLong());
+        push(p, be, null);
+    }
+
     private static void link(ServerPlayer p, StallBlockEntity be, JsonObject in) {
         Direction face = Direction.byName(str(in, "face", 8));
         if (face != null) {
@@ -144,7 +162,12 @@ public final class StallWebActions {
             return;
         }
         OfferMode mode = str(in, "mode", 8).equals("buy") ? OfferMode.BUY : OfferMode.SELL;
-        be.addOffer(new StallOffer(template, matchNbt, lot, price.getAsLong(), mode));
+        int max = in.has("max") && mode == OfferMode.BUY ? integer(in, "max") : StallOffer.NO_LIMIT;
+        if (max != StallOffer.NO_LIMIT && max < lot) {
+            push(p, be, "invalid_max");
+            return;
+        }
+        be.addOffer(new StallOffer(template, matchNbt, lot, price.getAsLong(), mode, max, 0, 0));
         push(p, be, null);
     }
 
@@ -180,7 +203,7 @@ public final class StallWebActions {
         o.addProperty("maxLots", ExchangeConfig.stallMaxLots());
         JsonArray offers = new JsonArray();
         for (int i = 0; i < be.offers().size(); i++) {
-            offers.add(offer(p, be, i, eco));
+            offers.add(offer(p, be, i, eco, manage));
         }
         o.add("offers", offers);
         if (manage) {
@@ -198,6 +221,21 @@ public final class StallWebActions {
             }
             o.add("storage", storage(be));
             o.addProperty("maxLot", ExchangeConfig.stallMaxLot());
+            o.addProperty("budgetCents", be.budget());
+            o.addProperty("spentCents", be.spentToday());
+            JsonArray deals = new JsonArray();
+            for (StallDeal d : be.deals()) {
+                JsonObject j = new JsonObject();
+                j.addProperty("minutes", Math.max(0, (System.currentTimeMillis() - d.at()) / 60_000));
+                j.add("who", WebJson.text(Component.literal(d.visitor())));
+                ResourceLocation id = ResourceLocation.tryParse(d.item());
+                Item item = id == null ? Items.AIR : ForgeRegistries.ITEMS.getValue(id);
+                j.add("item", WebJson.item(new ItemStack(item == null || item == Items.AIR ? Items.BARRIER : item)));
+                j.addProperty("n", d.items());
+                j.addProperty("cents", d.cents());
+                deals.add(j);
+            }
+            o.add("deals", deals);
         }
         if (message != null) {
             JsonObject m = new JsonObject();
@@ -207,7 +245,7 @@ public final class StallWebActions {
         return o;
     }
 
-    private static JsonObject offer(ServerPlayer p, StallBlockEntity be, int index, EconomyService eco) {
+    private static JsonObject offer(ServerPlayer p, StallBlockEntity be, int index, EconomyService eco, boolean manage) {
         StallOffer offer = be.offers().get(index);
         JsonObject j = new JsonObject();
         j.addProperty("index", index);
@@ -217,10 +255,22 @@ public final class StallWebActions {
         j.addProperty("priceText", Money.format(offer.pricePerLotCents(), Money.locale(p)));
         j.addProperty("priceCents", offer.pricePerLotCents());
         j.addProperty("mode", offer.mode().name().toLowerCase(Locale.ROOT));
+        if (manage) {
+            j.addProperty("doneItems", offer.doneItems());
+            j.addProperty("doneCents", offer.doneCents());
+        }
         if (offer.mode() == OfferMode.SELL) {
             j.addProperty("lots", ExchangeMath.lotsAvailable(be.stockOf(offer), offer.lotSize()));
         } else {
-            j.addProperty("lots", be.spaceLotsOf(offer, ExchangeConfig.stallMaxLots()));
+            long budget = be.budgetLeft() / offer.pricePerLotCents();
+            int wanted = offer.lotsWanted();
+            j.addProperty("lots", (int) Math.min(Math.min(budget, wanted), be.spaceLotsOf(offer, ExchangeConfig.stallMaxLots())));
+            if (wanted < 1 || budget < 1) {
+                j.addProperty("stop", wanted < 1 ? "enough" : "budget_out");
+            }
+            if (offer.left() != StallOffer.NO_LIMIT) {
+                j.addProperty("left", offer.left());
+            }
             // Disponibilité seulement : le solde du propriétaire n'est jamais envoyé.
             j.addProperty("funds", be.owner() != null && eco.balance(be.owner()) >= offer.pricePerLotCents());
             j.addProperty("have", ExchangeDelivery.countMatching(p.getInventory(), offer.template(), offer.matchNbt()));

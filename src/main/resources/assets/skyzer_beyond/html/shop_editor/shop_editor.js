@@ -4,7 +4,7 @@
   'use strict';
   const { h, price, icon, kv, lab, gap, none, head, row, rows, tile, grid, chip, chips, flag, field, slots } = Frame, t = (k, ...a) => Kit.t('shop.editor.' + k, ...a);
   const MSG = 'shop.editor.msg.', REP = 'shop.editor.', REPS = ['', 'seve', 'engrenage', 'etoiles'];
-  const BLANK = { id: '', match: 'strict', buy: '', sell: '', stock: '', limit: '', repOrder: '', repTier: '0', category: '', order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false, marketRef: '', marketRecovery: '', marketFloor: '', marketDisabled: false };
+  const BLANK = { id: '', match: 'strict', buy: '', sell: '', stock: '', limit: '', repOrder: '', repTier: '0', category: '', order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false, marketRef: '', marketRecovery: '', marketFloor: '', marketDisabled: false, restock: '', sellLimit: '' };
   const q = { text: '', category: '', page: 0 };
   let form = null, kept = '', origin = '', item = null, cats = null, keptCats = '', asked = null, version;
 
@@ -48,7 +48,7 @@
     if (!form) { return; }
     const cat = (s.categories || []).find(c => c.id === form.category);
     v.cardKey = origin;
-    v.card = [top(s, named()), essentials(), gap(), kv(t('category'), cat ? cat.name : '–'), form.repOrder ? kv(t('rep_order'), Kit.t(REP + form.repOrder) + ' ' + form.repTier) : null];
+    v.card = [top(s, named()), essentials(), gap(), s.article && s.article.id === origin && s.article.left !== undefined ? kv(t('left'), String(s.article.left)) : null, kv(t('category'), cat ? cat.name : '–'), form.repOrder ? kv(t('rep_order'), Kit.t(REP + form.repOrder) + ' ' + form.repTier) : null];
     actions(s, ui, v);
   }
 
@@ -66,6 +66,7 @@
       h('div', { class: 'all' }, lab(t('rep_order')), picks('repOrder', REPS.map(r => [r, r ? Kit.t(REP + r) : t('rep_none')]))),
       cell(t('match'), picks('match', [['id', t('match_id')], ['strict', t('match_strict')]]), true),
       cell(t('accepts'), h('div', { class: 'picks' }, chip(t('damaged'), () => put({ acceptDamaged: !form.acceptDamaged }), { on: form.acceptDamaged }), chip(t('enchanted'), () => put({ acceptEnchanted: !form.acceptEnchanted }), { on: form.acceptEnchanted })), true),
+      cell(t('restock'), input('restock', 7, t('auto'))), cell(t('sell_limit'), input('sellLimit', 7, t('auto'))),
       cell(t('market_ref'), input('marketRef', 10, t('auto'))), cell(t('market_recovery'), input('marketRecovery', 3, t('auto'))), cell(t('market_floor'), input('marketFloor', 3, t('auto'))),
       cell(t('market_off'), chip(t('market_disabled'), () => put({ marketDisabled: !form.marketDisabled }), { on: form.marketDisabled })));
     v.cardKey = 'f' + origin;

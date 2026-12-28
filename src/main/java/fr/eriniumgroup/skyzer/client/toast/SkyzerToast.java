@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 public final class SkyzerToast implements Toast {
 
     public enum Kind {
-        QUEST(0xFFFAC775), CONTRACT(0xFFFBBF24), CODEX(0xFFA855F7), DAILY(0xFF34D399),
+        QUEST(0xFFFAC775), CONTRACT(0xFFFBBF24), CODEX(0xFFA855F7), DAILY(0xFF34D399), MESSENGER(0xFF22D3EE),
         WAREHOUSE(0xFF34D399, WarehouseSounds.READY), WAREHOUSE_BLOCKED(0xFFFF7A45, WarehouseSounds.BLOCKED);
 
         final int accent;

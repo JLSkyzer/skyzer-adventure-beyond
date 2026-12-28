@@ -22,7 +22,17 @@ public final class EconomyConfig {
 
     private EconomyConfig() {}
 
-    public static ForgeConfigSpec.IntValue JOURNAL_DAYS;
+    public static ForgeConfigSpec.IntValue JOURNAL_DAYS, PAY_DELAY_SECONDS;
+    public static ForgeConfigSpec.LongValue MIN_PAY_CENTS;
+
+    /** Faux : ni virement, ni Borne, ni Comptoir, ni Messager, ni échange. */
+    public static boolean enabled() {
+        try {
+            return ENABLED.get();
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
 
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("economy");
@@ -30,6 +40,8 @@ public final class EconomyConfig {
         STARTING_CENTS = b.comment("Starting balance (cents).").defineInRange("startingCents", 0L, 0L, Money.MAX_CENTS);
         PAY_TAX_PERCENT = b.comment("Tax on /pay (percent), destroyed.").defineInRange("payTaxPercent", 0.0, 0.0, 100.0);
         JOURNAL_DAYS = b.comment("Days the money journal is kept on disk (0: forever). Old files are removed at startup.").defineInRange("journalDays", 365, 0, 36_500);
+        MIN_PAY_CENTS = b.comment("Smallest transfer between players (cents).").defineInRange("minPayCents", 100L, 1L, Money.MAX_CENTS);
+        PAY_DELAY_SECONDS = b.comment("Delay between two transfers of the same player (seconds, 0: none).").defineInRange("payDelaySeconds", 2, 0, 3600);
         b.push("values");
         for (int i = 0; i < NAMES.length; i++) {
             VALUES[i] = b.comment("Value in cents of " + NAMES[i]).defineInRange(NAMES[i], CurrencyMath.DEFAULT_VALUES[i], 1L, Money.MAX_CENTS);

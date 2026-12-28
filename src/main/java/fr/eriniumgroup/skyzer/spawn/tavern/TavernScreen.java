@@ -90,6 +90,7 @@ public final class TavernScreen {
             p.sendSystemMessage(Texts.tr("spawn.taverne.not_enough_money"));
             return false;
         }
+        EconomyService.get(p.server).handled(p, -e.priceCents() * count);
         ItemStack stack = TavernItem.stack(e.drink() ? SpawnBlocks.TAVERN_DRINK.get() : SpawnBlocks.TAVERN_MEAL.get(), e, count);
         ItemDelivery.giveOrMail(p, List.of(stack), MailKind.REWARD, Component.translatable("skyzer_beyond.spawn.taverne.mail_subject"), "tavern:" + e.id());
         return true;

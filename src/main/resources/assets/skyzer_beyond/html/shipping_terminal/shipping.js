@@ -18,10 +18,10 @@
         lead: Term.band(t('buffer_ship'), t('upgrades'), 2) };
       if (ui.at !== 'ship') {
         v.body = Term.flights(st.flights);
-        v.card = Term.card(st, 'shipping_terminal', t('service'), s.isOwner ? Term.computer(t('computer'), s.computer, () => Kit.send('computer', { allow: !s.computer })) : null);
+        v.card = Term.card(st, 'shipping_terminal', t('service'), Term.owner(s));
         return v;
       }
-      v.body = at.lines.length ? rows(at.lines.map(l => row({ key: l.id, icon: icon(l.item, 'm'), name: l.name || l.item.name, sub: [l.count + ' × ', price(l.unit)], right: price(l.unit * l.count) }))) : none(t('ship_empty'), t('ship_tip'));
+      v.body = at.lines.length ? rows(at.lines.map(l => row({ key: l.id, icon: icon(l.item, 'm'), name: l.name || l.item.name, sub: l.max < l.count ? t('ship_limit', l.max, l.count) : [l.count + ' × ', price(l.unit)], right: price(l.total) }))) : none(t('ship_empty'), t('ship_tip'));
       v.card = [h('h3', { class: 'tt', text: t('sale') }), h('div', { class: 'gap' }), kv(t('estimate'), price(at.estimate), t('estimate_tip')), off ? null : kv(t('fee'), price(s.fee)), at.lines.length && !off ? kv(t('gain'), h('span', { class: left < 0 ? 'bad' : '' }, price(left))) : null];
       v.go = { label: off ? t('no_link') : t('ship'), note: at.lines.length && !off ? h('span', {}, '≈ ', price(at.estimate)) : null, off: off || !at.lines.length, do: () => Kit.send('ship', {}) };
       return v;

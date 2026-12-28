@@ -7,17 +7,24 @@ import java.math.BigInteger;
 /**
  * Calcul pur du marché vivant (§8) : aucun état global, aucun type de jeu. Le volume vendu par tout le serveur est rangé
  * en seaux horaires sur une fenêtre glissante ; la cible vaut {@code max(plancher, ref / (ref + volume))}. Une vente fait
- * tomber le multiplicateur tout de suite et se paie au multiplicateur moyen avant / après (fractionner ne rapporte pas
- * plus) ; la remontée est lente, d'au plus {@code recoveryBpPerHour} par heure écoulée.
+ * tomber le multiplicateur tout de suite et chaque objet se paie à son propre cours : vendre d'un coup ou un par un
+ * rapporte pareil ; la remontée est lente, d'au plus {@code recoveryBpPerHour} par heure écoulée.
  */
 public final class MarketMath {
 
+    /** Sous ce volume, le calcul tient dans un {@code long}. */
+    private static final long EASY = 100_000_000_000_000L;
+    /** Au-delà de ce nombre d'objets, ils sont payés par paquets. */
+    private static final int SLICES = 4096;
     private static final BigInteger MAX = BigInteger.valueOf(Long.MAX_VALUE);
 
     private MarketMath() {}
 
     public static int target(long referenceVolume, long volume, int floorBp) {
         long ref = Math.max(1, referenceVolume);
+        if (ref <= EASY && volume <= EASY) {
+            return (int) Math.max(floorBp, MarketState.FULL * ref / (ref + Math.max(0, volume)));
+        }
         BigInteger t = BigInteger.valueOf(MarketState.FULL).multiply(BigInteger.valueOf(ref))
                 .divide(BigInteger.valueOf(ref).add(BigInteger.valueOf(Math.max(0, volume))));
         return Math.max(floorBp, t.intValue());
@@ -83,9 +90,28 @@ public final class MarketMath {
         int i = (int) Math.floorMod(hour, (long) b.length);
         b[i] = saturatedAdd(b[i], Math.max(0, count));
         int after = Math.min(before, target(p.referenceVolume(), volume(new MarketState(before, hour, b, 0)), p.floorBp()));
-        long total = base.multiply(BigInteger.valueOf((long) before + after))
+        long total = BigInteger.valueOf(Math.max(0, unitCents)).multiply(paid(volume(a), Math.max(0, count), before, after, p))
                 .divide(BigInteger.valueOf(2L * MarketState.FULL)).min(MAX).longValue();
         return new SaleQuote(total, new MarketState(after, hour, b, after < before ? hour : a.lastDropHour()));
+    }
+
+    /** Somme, objet par objet, des multiplicateurs avant et après lui. */
+    private static BigInteger paid(long volume, long count, int before, int after, MarketParams p) {
+        long slice = Math.max(1, (count + SLICES - 1) / SLICES);
+        BigInteger sum = BigInteger.ZERO;
+        int m = before;
+        for (long done = 0; done < count; ) {
+            if (m == after) {
+                // le cours ne bougera plus
+                return sum.add(BigInteger.valueOf(count - done).multiply(BigInteger.valueOf(2L * m)));
+            }
+            long n = Math.min(slice, count - done);
+            done += n;
+            int next = Math.min(m, target(p.referenceVolume(), saturatedAdd(volume, done), p.floorBp()));
+            sum = sum.add(BigInteger.valueOf(n).multiply(BigInteger.valueOf((long) m + next)));
+            m = next;
+        }
+        return sum;
     }
 
     /** ▼ baisse dans l'heure courante, ▲ remontée en cours (sous la cible), = sinon. */

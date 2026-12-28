@@ -7,14 +7,22 @@ import fr.eriniumgroup.skyzer.messenger.TerminalRef;
 import fr.eriniumgroup.skyzer.messenger.TerminalCaps;
 import fr.eriniumgroup.skyzer.messenger.upgrade.MessengerUpgrades;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.ItemKey;
+import fr.eriniumgroup.skyzer.warehouse.journal.Op;
+import fr.eriniumgroup.skyzer.warehouse.journal.StoreLog;
+import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.UUID;
@@ -32,6 +40,9 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
     private UUID terminalId;
     private boolean publicFlag;
     private boolean allowComputer;
+    private boolean shared;
+    /** Mouvements avec les Messagers déjà faits par ce tampon, enregistrés avec lui. */
+    private final StoreLog<ItemKey> log = new StoreLog<>();
     private final ItemStackHandler buffer;
 
     private ItemStackHandler newBuffer(int size) {
@@ -98,6 +109,37 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             allowComputer = allow;
             setChanged();
         }
+    }
+
+    /** Ouvert aux membres de l'Équipage du propriétaire ? Non par défaut. */
+    public boolean shared() {
+        return shared;
+    }
+
+    public void setShared(boolean share) {
+        if (shared != share) {
+            shared = share;
+            setChanged();
+        }
+    }
+
+    public StoreLog<ItemKey> log() {
+        return log;
+    }
+
+    /** Retire jusqu'à {@code n} objets de ce type (reprise après un arrêt brutal). @return ce qui n'y était pas */
+    public long removeGoods(ItemKey key, long n) {
+        return removeFrom(buffer, key, n);
+    }
+
+    protected static long removeFrom(IItemHandler h, ItemKey key, long n) {
+        long left = n;
+        for (int i = 0; i < h.getSlots() && left > 0; i++) {
+            if (key.matches(h.getStackInSlot(i))) {
+                left -= h.extractItem(i, (int) Math.min(left, h.getStackInSlot(i).getCount()), false).getCount();
+            }
+        }
+        return left;
     }
 
     public ItemStackHandler upgrades() {
@@ -179,6 +221,14 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
     public void onLoad() {
         super.onLoad();
         refreshRegistration();
+        if (level instanceof ServerLevel sl) {
+            // au tick suivant : le chunk et ses autres blocs sont alors tous là
+            sl.getServer().tell(new TickTask(sl.getServer().getTickCount(), () -> {
+                if (!isRemoved() && level == sl) {
+                    MessengerService.get(sl.getServer()).reconcile(this);
+                }
+            }));
+        }
     }
 
     /**
@@ -203,6 +253,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
             MessengerService.get(sl.getServer()).retireTerminal(terminalId());
         }
         terminalId = UUID.randomUUID();
+        log.clear();
         resetForNewOwner();
         setChanged();
     }
@@ -210,6 +261,7 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
     /** Remet à leur valeur par défaut les réglages propres au propriétaire. */
     protected void resetForNewOwner() {
         allowComputer = false;
+        shared = false;
     }
 
     @Override
@@ -222,6 +274,10 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         tag.put("Buffer", buffer.serializeNBT());
         tag.putBoolean("AllowComputer", allowComputer);
         tag.put("Upgrades", upgrades.serializeNBT());
+        tag.putBoolean("Shared", shared);
+        ListTag ops = new ListTag();
+        log.all().forEach(op -> ops.add(WarehouseBlockEntity.saveOp(op)));
+        tag.put("Cargo", ops);
     }
 
     @Override
@@ -233,6 +289,14 @@ public abstract class AbstractTerminalBlockEntity extends OwnedBlockEntity imple
         }
         publicFlag = tag.getBoolean("Public");
         allowComputer = tag.getBoolean("AllowComputer");
+        shared = tag.getBoolean("Shared");
+        log.clear();
+        for (Tag t : tag.getList("Cargo", Tag.TAG_COMPOUND)) {
+            Op<ItemKey> op = terminalId == null ? null : WarehouseBlockEntity.loadOp((CompoundTag) t, terminalId);
+            if (op != null) {
+                log.add(op);
+            }
+        }
         if (tag.contains("Buffer")) {
             buffer.deserializeNBT(tag.getCompound("Buffer"));
         }

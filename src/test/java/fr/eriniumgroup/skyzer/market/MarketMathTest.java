@@ -23,21 +23,23 @@ class MarketMathTest {
     }
 
     @Test
-    void venteDeMilleAuMultiplicateurMoyen() {
+    void venteDeMillePayeeObjetParObjet() {
         SaleQuote q = MarketMath.sale(MarketState.fresh(12, 0), 1000, 200, 0, P);
-        assertEquals(150_000, q.totalCents());
+        // 200 × 1000 × ln 2, et non la moyenne du premier et du dernier prix (150 000)
+        assertEquals(138_629, q.totalCents(), 30);
         assertEquals(5000, q.after().multiplierBp());
     }
 
     @Test
     void venteMassiveTombeAuPlancher() {
         SaleQuote q = MarketMath.sale(MarketState.fresh(12, 0), 10_000, 200, 0, P);
-        assertEquals(1_300_000, q.totalCents());
+        // 200 × (1000 × ln(1/0,3) + 0,3 × 7667)
+        assertEquals(700_800, q.totalCents(), 300);
         assertEquals(3000, q.after().multiplierBp());
     }
 
     @Test
-    void fractionnerNeRapportePasPlus() {
+    void fractionnerRapportePareil() {
         MarketState s = MarketState.fresh(12, 0);
         long total = 0;
         for (int i = 0; i < 10; i++) {
@@ -45,7 +47,8 @@ class MarketMathTest {
             total += q.totalCents();
             s = q.after();
         }
-        assertTrue(total <= 150_000, "fractionné : " + total);
+        long whole = MarketMath.sale(MarketState.fresh(12, 0), 1000, 200, 0, P).totalCents();
+        assertTrue(total <= whole && total > whole - 10, "fractionné : " + total + ", d'un coup : " + whole);
         assertEquals(5000, s.multiplierBp());
     }
 

@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.TxResult;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.shop.catalog.Article;
+import fr.eriniumgroup.skyzer.shop.catalog.ArticleMarket;
 import fr.eriniumgroup.skyzer.shop.catalog.CatalogLoader;
 import fr.eriniumgroup.skyzer.shop.catalog.CatalogPage;
 import fr.eriniumgroup.skyzer.shop.catalog.LoadReport;
@@ -18,6 +19,7 @@ import fr.eriniumgroup.skyzer.shop.catalog.ShopCatalog;
 import fr.eriniumgroup.skyzer.shop.catalog.ShopQuery;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
@@ -30,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
@@ -116,7 +119,37 @@ public final class ShopService {
     }
 
     private ShopLedger ledger() {
-        return SkyzerData.get(server, "shop", ShopLedger::load, ShopLedger::new);
+        ShopLedger l = SkyzerData.getDoubled(server, "shop", ShopLedger::load, ShopLedger::new, ShopLedger::new);
+        if (!catalog.articles().isEmpty()) {
+            restock(l, l.restockDays(today()));
+        }
+        return l;
+    }
+
+    /** Réassort de {@code days} jours, tout de suite. */
+    public void restock(int days) {
+        restock(ledger(), days);
+    }
+
+    /** Le stock limité revient peu à peu, jamais au-delà de celui du catalogue. */
+    private void restock(ShopLedger l, int days) {
+        for (Article a : days <= 0 ? List.<Article>of() : catalog.articles()) {
+            Long left = l.stockOverride(a.id());
+            if (left == null || left < 0 || a.stock().isEmpty() || left >= a.stock().getAsLong()) {
+                continue;
+            }
+            long full = a.stock().getAsLong();
+            long perDay = a.market().map(ArticleMarket::restockPerDay).orElse(OptionalInt.empty())
+                    .orElse((int) Math.min(ArticleMarket.MAX_PER_DAY, (full * ShopConfig.restockPercent() + 99) / 100));
+            if (perDay > 0) {
+                putStock(l, a, left + perDay * days);
+            }
+        }
+    }
+
+    /** Stock plein : l'article suit de nouveau le catalogue. */
+    private static void putStock(ShopLedger l, Article a, long n) {
+        l.setStockOverride(a.id(), a.stock().isPresent() && n >= a.stock().getAsLong() ? null : (Long) n);
     }
 
     private EconomyService eco() {
@@ -166,11 +199,30 @@ public final class ShopService {
     }
 
     /** Achats encore permis aujourd'hui pour ce joueur ; vide si l'article n'a pas de limite par jour. */
-    public java.util.OptionalInt dailyLeft(UUID player, Article a) {
+    public OptionalInt dailyLeft(UUID player, Article a) {
         if (a.dailyLimit().isEmpty()) {
-            return java.util.OptionalInt.empty();
+            return OptionalInt.empty();
         }
-        return java.util.OptionalInt.of(Math.max(0, a.dailyLimit().getAsInt() - ledger().boughtToday(today(), player, a.id())));
+        return OptionalInt.of(Math.max(0, a.dailyLimit().getAsInt() - ledger().boughtToday(today(), player, a.id())));
+    }
+
+    /** Objets de cet article qu'un joueur peut vendre par jour ; 0 = sans limite. */
+    private int sellLimit(Article a) {
+        // Les GameTests vendent par milliers : le réglage global ne vaut pas pour eux.
+        return a.market().map(ArticleMarket::dailySellLimit).orElse(OptionalInt.empty())
+                .orElse(server instanceof GameTestServer ? 0 : ShopConfig.dailySellLimit());
+    }
+
+    /** Ventes encore permises aujourd'hui à ce joueur ; vide si l'article n'a pas de limite. */
+    public OptionalInt sellLeft(UUID seller, Article a) {
+        int limit = sellLimit(a);
+        return limit <= 0 || seller == null ? OptionalInt.empty()
+                : OptionalInt.of(Math.max(0, limit - ledger().soldToday(today(), seller, a.id())));
+    }
+
+    /** Ce que rapporteraient {@code count} objets de cet article, baisse du cours comprise. */
+    public long buybackQuote(Article a, int count, long nowTick) {
+        return a.sellable() && count > 0 ? Math.max(0, pricer.quote(catalog.buyback(a), count, nowTick)) : 0;
     }
 
     public void setStock(String articleId, OptionalLong remaining) {
@@ -389,7 +441,7 @@ public final class ShopService {
             catalog.article(l.articleId()).ifPresent(a -> {
                 OptionalLong stock = remainingStock(a);
                 if (stock.isPresent()) {
-                    ledger.setStockOverride(a.id(), stock.getAsLong() + l.count());
+                    putStock(ledger, a, stock.getAsLong() + l.count());
                 }
             });
             ledger.addBought(day, r.buyer(), l.articleId(), -l.count());
@@ -422,6 +474,37 @@ public final class ShopService {
 
     /** Rachète les objets acceptés ; les autres reviennent dans {@code rejected}. N'enlève rien à personne : l'appelant retire. */
     public SaleResult sell(UUID seller, List<ItemStack> goods, long nowTick, OrderChannel channel) {
+        SaleResult plan = estimate(seller, goods, nowTick);
+        if (plan.sold().isEmpty()) {
+            return plan;
+        }
+        String id = newOrderId();
+        if (plan.creditedCents() > 0) {
+            TxResult r = eco().credit(seller, plan.creditedCents(), TxType.SHOP_SELL, "sell:" + id);
+            if (!r.ok()) {
+                List<ItemStack> all = new ArrayList<>();
+                goods.forEach(s -> all.add(s.copy()));
+                return new SaleResult(0, all, List.of(), false);
+            }
+        }
+        ShopLedger ledger = ledger();
+        for (OrderLine l : plan.sold()) {
+            Article a = catalog.article(l.articleId()).orElseThrow();
+            pricer.commit(catalog.buyback(a), l.count(), nowTick);
+            ledger.addSold(today(), seller, a.id(), l.count());
+            Long left = ledger.stockOverride(a.id());
+            if (left != null && left >= 0 && a.stock().isPresent() && left < a.stock().getAsLong()) {
+                putStock(ledger, a, left + ((long) l.count() * ShopConfig.salesReturnPercent() + 99) / 100);
+            }
+        }
+        ledger.addOrder(seller, new OrderRecord(id, System.currentTimeMillis(), channel, true, plan.sold(), plan.creditedCents(), 0,
+                OrderStatus.SOLD), ShopConfig.ordersHistory());
+        return plan;
+    }
+
+    /** Ce que donnerait {@link #sell} maintenant, sans rien vendre. */
+    public SaleResult estimate(UUID seller, List<ItemStack> goods, long nowTick) {
+        boolean limited = false;
         Map<String, Integer> counts = new LinkedHashMap<>();
         Map<String, Article> articles = new LinkedHashMap<>();
         Map<String, List<ItemStack>> stacks = new LinkedHashMap<>();
@@ -435,9 +518,17 @@ public final class ShopService {
                 rejected.add(s.copy());
                 continue;
             }
-            articles.put(a.get().id(), a.get());
-            counts.merge(a.get().id(), s.getCount(), Integer::sum);
-            stacks.computeIfAbsent(a.get().id(), k -> new ArrayList<>()).add(s.copy());
+            int have = counts.getOrDefault(a.get().id(), 0);
+            int take = Math.min(s.getCount(), sellLeft(seller, a.get()).orElse(Integer.MAX_VALUE) - have);
+            if (take < s.getCount()) {
+                limited = true;
+                rejected.add(s.copyWithCount(s.getCount() - take));
+            }
+            if (take > 0) {
+                articles.put(a.get().id(), a.get());
+                counts.put(a.get().id(), have + take);
+                stacks.computeIfAbsent(a.get().id(), k -> new ArrayList<>()).add(s.copyWithCount(take));
+            }
         }
         long credited = 0;
         List<OrderLine> sold = new ArrayList<>();
@@ -445,32 +536,15 @@ public final class ShopService {
             Article listed = articles.get(e.getKey());
             Article a = catalog.buyback(listed);
             long cents = pricer.quote(a, e.getValue(), nowTick);
-            // plafonné à rien (objet vendu gratuitement) : le joueur garde ses objets
-            if (cents < 0 || cents > Money.MAX_CENTS - credited || (cents == 0 && a != listed)) {
+            // rien à gagner (cours trop bas pour un centime, ou objet vendu gratuitement) : le joueur garde ses objets
+            if (cents < 0 || cents > Money.MAX_CENTS - credited || (cents == 0 && (a != listed || listed.sellPrice().orElse(0) > 0))) {
                 rejected.addAll(stacks.get(e.getKey()));
                 continue;
             }
             credited += cents;
             sold.add(new OrderLine(a.id(), a.item(), e.getValue(), cents));
         }
-        if (sold.isEmpty()) {
-            return new SaleResult(0, rejected, List.of());
-        }
-        String id = newOrderId();
-        if (credited > 0) {
-            TxResult r = eco().credit(seller, credited, TxType.SHOP_SELL, "sell:" + id);
-            if (!r.ok()) {
-                List<ItemStack> all = new ArrayList<>();
-                goods.forEach(s -> all.add(s.copy()));
-                return new SaleResult(0, all, List.of());
-            }
-        }
-        for (OrderLine l : sold) {
-            pricer.commit(catalog.buyback(articles.get(l.articleId())), l.count(), nowTick);
-        }
-        ledger().addOrder(seller, new OrderRecord(id, System.currentTimeMillis(), channel, true, sold, credited, 0,
-                OrderStatus.SOLD), ShopConfig.ordersHistory());
-        return new SaleResult(credited, rejected, sold);
+        return new SaleResult(credited, rejected, sold, limited);
     }
 
     // --- Comptoirs posés, historique ---

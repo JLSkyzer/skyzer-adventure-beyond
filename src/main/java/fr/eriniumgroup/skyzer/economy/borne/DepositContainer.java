@@ -21,7 +21,7 @@ public final class DepositContainer extends SimpleContainer {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack s) {
-        if (!Currency.isCurrency(s)) {
+        if (!Currency.isCurrency(s) || !EconomyConfig.enabled()) {
             return false;
         }
         if (player == null) {
@@ -38,6 +38,7 @@ public final class DepositContainer extends SimpleContainer {
         }
         TxResult r = EconomyService.get(player.server).credit(player.getUUID(), Currency.valueOf(stack), TxType.DEPOSIT, ref);
         if (r.ok()) {
+            EconomyService.get(player.server).handled(player, Currency.valueOf(stack));
             super.setItem(slot, ItemStack.EMPTY);
         } else {
             super.setItem(slot, stack); // refusé : la pile reste à la vue, le joueur la reprend

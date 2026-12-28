@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.messenger.terminal;
 
 import fr.eriniumgroup.skyzer.messenger.MessengerContent;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
+import fr.eriniumgroup.skyzer.shop.SaleResult;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.messenger.MessengerService;
 import fr.eriniumgroup.skyzer.messenger.ShipResult;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Terminal d'expédition : le joueur y dépose ce que le Comptoir lui rachète ({@link ShopService#buybackFor}) ; les
@@ -29,8 +31,16 @@ public final class ShippingTerminalBlockEntity extends AbstractTerminalBlockEnti
         return TerminalKind.SHIPPING;
     }
 
-    /** Vide le tampon vers un voyage ; en cas de refus (frais, file pleine), tout est remis dans le tampon. */
     public ShipResult shipBuffer() {
+        return shipBuffer(owner());
+    }
+
+    /**
+     * Vide le tampon vers un voyage ; en cas de refus (frais, file pleine), tout est remis dans le tampon.
+     *
+     * @param seller paie le port et reçoit l'argent
+     */
+    public ShipResult shipBuffer(UUID seller) {
         if (!(level instanceof ServerLevel sl) || owner() == null) {
             return new ShipResult(false, "", 0, Component.translatable("skyzer_beyond.messenger.error.disabled"));
         }
@@ -42,8 +52,15 @@ public final class ShippingTerminalBlockEntity extends AbstractTerminalBlockEnti
                 buffer().setStackInSlot(i, ItemStack.EMPTY);
             }
         }
-        ShipResult r = MessengerService.get(sl.getServer()).ship(terminalId(), owner(), taken);
-        if (!r.ok()) {
+        SaleResult sale = ShopService.get(sl.getServer()).estimate(seller, taken, sl.getServer().overworld().getGameTime());
+        if (sale.sold().isEmpty() && sale.limited()) {
+            taken.forEach(this::insertDelivery);
+            return new ShipResult(false, "", 0, Component.translatable("skyzer_beyond.shop.error.sell_limit"));
+        }
+        ShipResult r = MessengerService.get(sl.getServer()).ship(terminalId(), seller, taken);
+        if (r.ok()) {
+            MessengerService.get(sl.getServer()).moved(this, taken, -1);
+        } else {
             taken.forEach(this::insertDelivery);
         }
         return r;

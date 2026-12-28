@@ -49,6 +49,15 @@ public final class MailWebActions {
                 m.select(null);
             }
         });
+        on("take_all", (m, c) -> m.takeAll(c.p));
+        on("delete_read", (m, c) -> {
+            MailService mail = MailService.get(c.p.server);
+            mail.deleteRead(c.p.getUUID());
+            if (m.selected() != null && mail.get(c.p.getUUID(), m.selected()).isEmpty()) {
+                m.select(null);
+            }
+            m.message("read_deleted");
+        });
         on("join_crew", (m, c) -> {
             UUID id = uuid(c.in);
             Crew crew = id == null ? null : MailService.get(c.p.server).get(c.p.getUUID(), id).map(x -> invitingCrew(c.p, x)).orElse(null);
@@ -80,7 +89,7 @@ public final class MailWebActions {
     }
 
     @Nullable
-    private static String takeCents(ServerPlayer p, @Nullable UUID id) {
+    static String takeCents(ServerPlayer p, @Nullable UUID id) {
         MailService mail = MailService.get(p.server);
         Mail m = id == null ? null : mail.get(p.getUUID(), id).orElse(null);
         if (m == null || m.cents() <= 0) {
@@ -130,6 +139,8 @@ public final class MailWebActions {
         o.addProperty("count", box.size());
         o.addProperty("capacity", PostalConfig.capacity());
         o.addProperty("maxLength", PostalConfig.messageMax());
+        o.addProperty("loot", box.stream().anyMatch(m -> m.cents() > 0 || !m.items().isEmpty()));
+        o.addProperty("old", box.stream().anyMatch(m -> m.cents() == 0 && m.items().isEmpty() && mail.isRead(p.getUUID(), m.id())));
         JsonArray list = new JsonArray();
         for (Mail m : box.subList(Math.min(box.size(), page * PAGE_SIZE), Math.min(box.size(), (page + 1) * PAGE_SIZE))) {
             JsonObject j = new JsonObject();

@@ -530,6 +530,10 @@
        "Aussi dans l’écran des réglages du mod (Liste des mods, Config)."
       ],
       [
+       "screens.messengerArrivals",
+       "Un mot à l’écran quand un Messager arrive."
+      ],
+      [
        "screens.enabled, debugSummary (serveur)",
        "Faux : le serveur ne donne rien à la carte Skyzer du F3."
       ]
@@ -1209,6 +1213,23 @@
     },
     {
      "k": "h2",
+     "t": "Bon à savoir"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "256 par jour",
+       "l": "Ce que tu peux vendre d’un même article. La page Vendre dit ce qu’il te reste."
+      },
+      {
+       "v": "+20 % par jour",
+       "l": "Un article en rupture revient petit à petit. Les ventes des joueurs aident aussi."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Commander depuis chez toi"
     },
     {
@@ -1250,6 +1271,23 @@
       {
        "v": "300 s",
        "l": "Durée maximale d’un trajet, plus 60 s entre dimensions."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "À plusieurs"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Partagé avec l’Équipage",
+       "l": "Page Messagers d’un terminal : les membres qui ont le droit de la caisse s’en servent aussi, chacun avec son argent."
+      },
+      {
+       "v": "Messager arrivé",
+       "l": "Un mot à l’écran quand il arrive, où que tu sois."
       }
      ]
     },
@@ -1349,11 +1387,32 @@
     },
     {
      "k": "h2",
+     "t": "Tenir son Étal"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Rachats par jour",
+       "l": "1 000 ⟡ dépensés au plus par jour. Ça se change dans les réglages."
+      },
+      {
+       "v": "Maximum voulu",
+       "l": "Un rachat peut s’arrêter à un nombre choisi."
+      },
+      {
+       "v": "Ventes passées",
+       "l": "Les 50 dernières ventes, avec qui et combien."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Ordres d’achat"
     },
     {
      "k": "text",
-     "t": "/orders (ou « Ordres d’achat » à la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « À l’identique », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et « À l’identique ». Les Étals suivent la même règle (« Exactement cet objet »)."
+     "t": "/orders (ou « Ordres d’achat » à la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « À l’identique », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et « À l’identique ». Les Étals suivent la même règle (« Exactement cet objet »). « J’en ai » ne montre que les demandes que tu peux livrer."
     },
     {
      "k": "h2",
@@ -3332,7 +3391,7 @@
     },
     {
      "k": "text",
-     "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. La fiche de l'article affiche la tendance (▼ en baisse, ▲ en remontée). Une grosse vente est payée à la moyenne du prix avant et après."
+     "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. La fiche de l'article affiche la tendance (▼ en baisse, ▲ en remontée). Dans une grosse vente, chaque objet est payé au prix du moment : vendre en plusieurs fois ne change rien."
     },
     {
      "k": "h2",
@@ -4263,6 +4322,26 @@
        "Staff"
       ],
       [
+       "/eco search <aaaa-mm-jj> [joueur] [page]",
+       "Les opérations d’un jour, de tout le monde ou d’un joueur.",
+       "Staff"
+      ],
+      [
+       "/eco stats [jours]",
+       "L’argent créé et détruit sur la période, par origine.",
+       "Staff"
+      ],
+      [
+       "/eco orders|trips [joueur]",
+       "Les ordres d’achat et les voyages en cours, avec leur identifiant.",
+       "Staff"
+      ],
+      [
+       "/eco cancel order|trip <id>",
+       "Annule et rembourse un ordre ou un voyage.",
+       "Staff"
+      ],
+      [
        "/seal password",
        "Change son mot de passe (écran) ; message d'erreur si le Sceau est inactif.",
        "Tous"
@@ -5080,6 +5159,21 @@
       [
        "/eco history",
        "skyzer_beyond.command.eco.history",
+       "Staff (OP 2)"
+      ],
+      [
+       "/eco stats",
+       "skyzer_beyond.command.eco.stats",
+       "Staff (OP 2)"
+      ],
+      [
+       "/eco search",
+       "skyzer_beyond.command.eco.history",
+       "Staff (OP 2)"
+      ],
+      [
+       "/eco orders, trips, cancel",
+       "skyzer_beyond.command.eco.cancel",
        "Staff (OP 2)"
       ],
       [
@@ -6098,6 +6192,11 @@
        "market",
        "{referenceVolume, recoveryPercentPerHour, floorPercent, disabled}",
        "Marché vivant de cet article ; champ absent = réglage du serveur."
+      ],
+      [
+       "market.restockPerDay, dailySellLimit",
+       "entiers",
+       "Pour cet article : unités qui reviennent par jour, et ventes par joueur et par jour."
       ]
      ]
     },
@@ -6199,6 +6298,11 @@
        "Jours de garde du journal d'argent (0 : pour toujours)."
       ],
       [
+       "economy.minPayCents / payDelaySeconds",
+       "100 / 2",
+       "Plus petit virement entre joueurs ; délai entre deux virements."
+      ],
+      [
        "economy.values.*",
        "voir le fichier",
        "Valeur en centimes des 9 coupures ; jeu incohérent : valeurs par défaut et erreur au journal."
@@ -6267,6 +6371,11 @@
        "shop.enabled / pageSize / maxCartLines / ordersHistory",
        "true / 12 / 32 / 50",
        "Comptoir actif ; articles par page ; lignes du panier ; commandes gardées."
+      ],
+      [
+       "shop.dailyRestockPercent / salesReturnPercent / dailySellLimit",
+       "20 / 50 / 256",
+       "Part du stock limité qui revient chaque jour ; part des ventes des joueurs remise en stock ; ventes par article, par joueur et par jour (0 : sans limite)."
       ],
       [
        "spawn.enabled, centerX, centerZ, searchRadius",
@@ -6442,6 +6551,11 @@
        "exchange.stall.maxOffers / maxLotSize / maxLotsPerPurchase / nameMaxLength",
        "12 / 576 / 64 / 32",
        "Limites d’un Étal."
+      ],
+      [
+       "exchange.stall.dailyBudgetCents",
+       "100000",
+       "Rachats d’un Étal par jour, tant que son propriétaire ne change rien (0 : sans limite)."
       ],
       [
        "exchange.orders.expiryDays / maxPerPlayer / maxQuantity",

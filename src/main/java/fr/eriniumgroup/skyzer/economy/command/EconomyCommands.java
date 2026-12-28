@@ -32,7 +32,7 @@ public final class EconomyCommands {
 
     private static final int PAGE = 10;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.systemDefault());
-    private static final SuggestionProvider<CommandSourceStack> NAMES = (c, b) ->
+    static final SuggestionProvider<CommandSourceStack> NAMES = (c, b) ->
             SharedSuggestionProvider.suggest(EconomyService.get(c.getSource().getServer()).knownNames(), b);
 
     private EconomyCommands() {}
@@ -117,7 +117,7 @@ public final class EconomyCommands {
         }
         var server = c.getSource().getServer();
         int bp = EconomyConfig.payTaxBasisPoints();
-        TxResult r = PaymentService.pay(server, p.getUUID(), to.get(), m.getAsLong(), bp, "pay");
+        TxResult r = PaymentService.send(p, to.get(), m.getAsLong(), "pay");
         if (!r.ok()) {
             c.getSource().sendFailure(r.error());
             return 0;

@@ -9,17 +9,26 @@
   const tone = x => /refunded/.test(x) ? 'bad' : /delivered|sold/.test(x) ? 'good' : 'warm';
   const orders = page => Kit.send('orders', { page: page });
 
+  /* Le cours baisse à chaque objet : seul le serveur sait ce que rapporte une quantité. */
+  let quotes = {}, asking = 0;
+  function quote(l, n) {
+    if (n === l.max) { return l.total; }
+    const key = l.id + '/' + n;
+    if (quotes[key] === undefined) { clearTimeout(asking); asking = setTimeout(() => Kit.send('sell_quote', { id: l.id, count: n }), 120); }
+    return quotes[key];
+  }
+
   function sell(s, ui, v) {
     const all = at.sell || [], l = all.find(x => x.id === ui.mine) || all[0];
     v.title = t('shop.ui.tab_sell');
     if (!l) { v.body = at.sell ? none(t('shop.ui.sell_empty')) : null; return; }
-    const n = Math.max(1, Math.min(ui.out || l.count, l.count));
+    const n = Math.max(1, Math.min(ui.out || l.max, l.max)), cents = l.max ? quote(l, n) : 0;
     v.body = grid(4, all.map(x => tile({ key: x.id, icon: held(x.item, x.count), name: nameOf(x), note: [trend(x.trend), price(x.unit)], on: x === l, do: () => { ui.mine = x.id; ui.out = 0; ui.say = null; Frame.redraw(); } })));
     v.cardKey = l.id;
     v.card = [head({ icon: icon(l.item, 'l'), title: nameOf(l), sub: t('shop.ui.you_have', l.count) }), kv(t('shop.ui.each'), price(l.unit)), kv(t('shop.ui.sort_trend'), h('span', { class: l.trend === 'up' ? 'good' : l.trend === 'down' ? 'bad' : '' }, Kit.t(TREND + (l.trend || 'flat')))), gap(),
-      count(n, l.count, x => { ui.out = x; Frame.redraw(); })];
-    if (all.length > 1) { v.alts = [{ label: t('shop.ui.sell_all'), sure: true, do: () => Kit.send('sell', { lines: all.map(x => ({ id: x.id, count: x.count })) }) }]; }
-    v.go = { label: t('shop.ui.sell_n', n), note: h('span', { tip: t('shop.ui.about') }, '≈ ', price(l.unit * n)), do: () => Kit.send('sell', { lines: [{ id: l.id, count: n }] }) };
+      l.left === undefined ? null : kv(t('shop.ui.sell_left'), h('span', { class: l.left ? '' : 'bad' }, String(l.left))), count(n, Math.max(1, l.max), x => { ui.out = x; Frame.redraw(); })];
+    if (all.length > 1) { v.alts = [{ label: t('shop.ui.sell_all'), sure: true, do: () => Kit.send('sell', { lines: all.filter(x => x.max).map(x => ({ id: x.id, count: x.max })) }) }]; }
+    v.go = { label: l.max ? t('shop.ui.sell_n', n) : t('shop.ui.sell_full'), off: !l.max, note: l.max ? cents === undefined ? '…' : price(cents) : null, do: () => Kit.send('sell', { lines: [{ id: l.id, count: n }] }) };
   }
 
   function history(s, ui, v) {
@@ -36,8 +45,8 @@
   Frame.page({
     name: 'shop.ui.title', art: 'mod://skyzer_beyond/kit/art/comptoir.webp', obj: true, ui: { at: 'all' },
     state(s, ui, patch) {
-      if (patch) { if (patch.catalogVersion !== undefined) { shop.renew(); if (ui.at === 'sell') { Kit.send('sell_list', {}); } } return; }
-      if (s.sell) { at.sell = s.sell; }
+      if (patch) { if (patch.quote) { quotes[patch.quote.id + '/' + patch.quote.count] = patch.quote.cents; } if (patch.catalogVersion !== undefined) { shop.renew(); if (ui.at === 'sell') { Kit.send('sell_list', {}); } } return; }
+      if (s.sell) { at.sell = s.sell; quotes = {}; }
       if (s.orders) { at.orders = s.orders; }
       shop.state(s, ui);
     },

@@ -56,7 +56,10 @@
    },
    "count": 192,
    "unit": 120,
-   "trend": "up"
+   "trend": "up",
+   "max": 96,
+   "total": 10713,
+   "left": 96
   },
   {
    "id": "or",
@@ -69,7 +72,10 @@
    },
    "count": 23,
    "unit": 280,
-   "trend": "down"
+   "trend": "down",
+   "max": 23,
+   "total": 5989,
+   "left": 143
   },
   {
    "id": "redstone",
@@ -82,7 +88,9 @@
    },
    "count": 320,
    "unit": 50,
-   "trend": "down"
+   "trend": "down",
+   "max": 320,
+   "total": 14880
   },
   {
    "id": "charbon",
@@ -95,7 +103,9 @@
    },
    "count": 64,
    "unit": 30,
-   "trend": "flat"
+   "trend": "flat",
+   "max": 64,
+   "total": 1785
   },
   {
    "id": "quartz",
@@ -108,7 +118,9 @@
    },
    "count": 41,
    "unit": 70,
-   "trend": "up"
+   "trend": "up",
+   "max": 41,
+   "total": 2669
   },
   {
    "id": "perle",
@@ -121,7 +133,9 @@
    },
    "count": 3,
    "unit": 700,
-   "trend": "down"
+   "trend": "down",
+   "max": 3,
+   "total": 1953
   }
  ],
  "orders": {

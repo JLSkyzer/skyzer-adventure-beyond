@@ -9,11 +9,19 @@ import java.util.OptionalLong;
 
 /**
  * Réglages du marché vivant propres à un article (§8), tous facultatifs :
- * {@code "market": {"referenceVolume": 4000, "recoveryPercentPerHour": 25, "floorPercent": 40, "disabled": false}}.
+ * {@code "market": {"referenceVolume": 4000, "recoveryPercentPerHour": 25, "floorPercent": 40, "disabled": false,
+ * "restockPerDay": 10, "dailySellLimit": 64}}.
  * Absent = réglage global du serveur.
  */
 public record ArticleMarket(OptionalLong referenceVolume, OptionalInt recoveryPercentPerHour, OptionalInt floorPercent,
-                            boolean disabled) {
+                            boolean disabled, OptionalInt restockPerDay, OptionalInt dailySellLimit) {
+
+    public static final int MAX_PER_DAY = 1_000_000;
+
+    /** Sans réassort ni limite de vente propres. */
+    public ArticleMarket(OptionalLong referenceVolume, OptionalInt recoveryPercentPerHour, OptionalInt floorPercent, boolean disabled) {
+        this(referenceVolume, recoveryPercentPerHour, floorPercent, disabled, OptionalInt.empty(), OptionalInt.empty());
+    }
 
     public static final long MAX_REFERENCE = 1_000_000_000L;
 
@@ -27,7 +35,9 @@ public record ArticleMarket(OptionalLong referenceVolume, OptionalInt recoveryPe
                     .forGetter(ArticleMarket::referenceVolume),
             optInt("recoveryPercentPerHour", 1, 100).forGetter(ArticleMarket::recoveryPercentPerHour),
             optInt("floorPercent", 0, 100).forGetter(ArticleMarket::floorPercent),
-            Codec.BOOL.optionalFieldOf("disabled", false).forGetter(ArticleMarket::disabled)
+            Codec.BOOL.optionalFieldOf("disabled", false).forGetter(ArticleMarket::disabled),
+            optInt("restockPerDay", 0, MAX_PER_DAY).forGetter(ArticleMarket::restockPerDay),
+            optInt("dailySellLimit", 0, MAX_PER_DAY).forGetter(ArticleMarket::dailySellLimit)
     ).apply(i, ArticleMarket::new));
 
     private static com.mojang.serialization.MapCodec<OptionalInt> optInt(String field, int min, int max) {
@@ -38,6 +48,7 @@ public record ArticleMarket(OptionalLong referenceVolume, OptionalInt recoveryPe
 
     /** Rien n'est surchargé : inutile de l'écrire dans le catalogue. */
     public boolean isDefault() {
-        return referenceVolume.isEmpty() && recoveryPercentPerHour.isEmpty() && floorPercent.isEmpty() && !disabled;
+        return referenceVolume.isEmpty() && recoveryPercentPerHour.isEmpty() && floorPercent.isEmpty() && !disabled
+                && restockPerDay.isEmpty() && dailySellLimit.isEmpty();
     }
 }

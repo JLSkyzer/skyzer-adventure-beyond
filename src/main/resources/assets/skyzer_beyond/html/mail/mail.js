@@ -10,7 +10,7 @@
 
   function box(s, ui, v) {
     const m = s.selected, line = m && s.mails.find(x => x.id === m.id), kind = line ? line.kind : 'system';
-    v.tools = Frame.pager(s.page, s.pages, p => Kit.send('list', { page: p }));
+    v.tools = [s.loot ? chip(t('take_all'), () => Kit.send('take_all', {})) : null, s.old ? chip(t('delete_read'), () => Kit.send('delete_read', {}), { sure: true }) : null, Frame.pager(s.page, s.pages, p => Kit.send('list', { page: p }))];
     v.body = !s.mails.length ? none(t('empty'), t('empty_sub')) : h('div', { class: 'post' },
       h('div', { class: 'rows', key: 'p' + s.page }, s.mails.map(x => row({ key: x.id, icon: image(x.kind, 'm'), name: x.subject, sub: Frame.ago(x.minutes), due: !x.read, on: !!m && x.id === m.id, right: [x.items ? h('img', { class: 'ic', src: 'mod://skyzer_beyond/icon/minecraft/barrel', alt: '' }) : null, x.money ? h('i', { class: 'ec' }) : null], do: () => Kit.send('select', { id: x.id }) }))),
       m && m.body ? h('div', { class: 'panel txt', key: 't' + m.id, text: m.body }) : null);

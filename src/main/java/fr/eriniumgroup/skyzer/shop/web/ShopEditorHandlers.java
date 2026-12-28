@@ -238,10 +238,8 @@ public final class ShopEditorHandlers {
         if (a.sellPrice().isPresent()) {
             o.addProperty("sell", a.sellPrice().getAsLong());
         }
-        OptionalLong stock = s.remainingStock(a);
-        if (stock.isPresent()) {
-            o.addProperty("stock", stock.getAsLong());
-        }
+        a.stock().ifPresent(n -> o.addProperty("stock", n));
+        s.remainingStock(a).ifPresent(n -> o.addProperty("left", n));
         if (a.dailyLimit().isPresent()) {
             o.addProperty("limit", a.dailyLimit().getAsInt());
         }
@@ -262,6 +260,8 @@ public final class ShopEditorHandlers {
             m.recoveryPercentPerHour().ifPresent(v -> o.addProperty("marketRecovery", v));
             m.floorPercent().ifPresent(v -> o.addProperty("marketFloor", v));
             o.addProperty("marketDisabled", m.disabled());
+            m.restockPerDay().ifPresent(v -> o.addProperty("restock", v));
+            m.dailySellLimit().ifPresent(v -> o.addProperty("sellLimit", v));
         });
         return o;
     }
@@ -326,10 +326,14 @@ public final class ShopEditorHandlers {
             OptionalLong ref = optLong(payload, "marketRef", 1, ArticleMarket.MAX_REFERENCE);
             OptionalLong recovery = optLong(payload, "marketRecovery", 1, 100);
             OptionalLong floor = optLong(payload, "marketFloor", 0, 100);
+            OptionalLong restock = optLong(payload, "restock", 0, ArticleMarket.MAX_PER_DAY);
+            OptionalLong sellLimit = optLong(payload, "sellLimit", 0, ArticleMarket.MAX_PER_DAY);
             market = new ArticleMarket(ref,
                     recovery.isPresent() ? OptionalInt.of((int) recovery.getAsLong()) : OptionalInt.empty(),
                     floor.isPresent() ? OptionalInt.of((int) floor.getAsLong()) : OptionalInt.empty(),
-                    bool(payload, "marketDisabled"));
+                    bool(payload, "marketDisabled"),
+                    restock.isPresent() ? OptionalInt.of((int) restock.getAsLong()) : OptionalInt.empty(),
+                    sellLimit.isPresent() ? OptionalInt.of((int) sellLimit.getAsLong()) : OptionalInt.empty());
         } catch (NumberFormatException e) {
             return Result.no(e.getMessage() != null && e.getMessage().equals("price") ? "invalid_price" : "invalid_number");
         }
@@ -345,6 +349,8 @@ public final class ShopEditorHandlers {
         if (s.catalog().wouldProfit(a)) {
             return Result.no("sell_above_buy");
         }
+        // un autre champ modifié ne remplit pas un stock entamé
+        boolean newStock = s.catalog().article(id).map(old -> !old.stock().equals(stock)).orElse(true);
         try {
             CatalogWriter.saveArticle(DataDir.of("shop"), a);
         } catch (IOException e) {
@@ -352,7 +358,9 @@ public final class ShopEditorHandlers {
             return Result.no("io_error");
         }
         s.reload();
-        s.setStock(id, stock);
+        if (newStock) {
+            s.setStock(id, stock);
+        }
         SkyzerBeyond.LOGGER.info("[skyzer_beyond] Counter: article '{}' saved by {}", id, actor);
         return Result.ok("saved");
     }

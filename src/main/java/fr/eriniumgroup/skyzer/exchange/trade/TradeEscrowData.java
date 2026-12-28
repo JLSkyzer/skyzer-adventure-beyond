@@ -27,7 +27,7 @@ public final class TradeEscrowData extends SavedData {
     private final Map<UUID, Map<UUID, NonNullList<ItemStack>>> sessions = new LinkedHashMap<>();
 
     public static TradeEscrowData get(MinecraftServer server) {
-        return SkyzerData.get(server, "skyzer_beyond_exchange_escrow", TradeEscrowData::load, TradeEscrowData::new);
+        return SkyzerData.getDoubled(server, "skyzer_beyond_exchange_escrow", TradeEscrowData::load, TradeEscrowData::new, TradeEscrowData::new);
     }
 
     /** La liste vivante d'un joueur dans une séance, créée au besoin. */

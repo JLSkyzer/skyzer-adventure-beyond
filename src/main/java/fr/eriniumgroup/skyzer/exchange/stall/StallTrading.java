@@ -29,7 +29,7 @@ import java.util.UUID;
 public final class StallTrading {
 
     public enum Result {
-        OK, CHANGED, BAD_REQUEST, OWN_STALL, NO_STORAGE, NO_STOCK, NO_FUNDS, OWNER_NO_FUNDS, NO_ITEMS, STORAGE_FULL, OVERFLOW
+        OK, CHANGED, BAD_REQUEST, OWN_STALL, NO_STORAGE, NO_STOCK, NO_FUNDS, OWNER_NO_FUNDS, NO_ITEMS, STORAGE_FULL, OVERFLOW, QUOTA, BUDGET
     }
 
     private StallTrading() {}
@@ -92,10 +92,12 @@ public final class StallTrading {
             cents -= refund;
             SkyzerBeyond.LOGGER.warn("[skyzer_beyond] {}: the storage returned {} items out of {}", ref(be), got, need);
         }
+        eco.handled(p, -cents);
         if (got == 0) {
             return Result.NO_STOCK;
         }
         ExchangeDelivery.giveAll(p, taken, MailKind.DELIVERY, Texts.tr("exchange.stall.mail_purchase"), ref(be));
+        be.dealt(index, p.getGameProfile().getName(), got, cents);
         StallSales.record(p, be, offer, got, cents);
         be.publish();
         return Result.OK;
@@ -111,6 +113,12 @@ public final class StallTrading {
         OptionalLong total = ExchangeMath.total(lots, offer.pricePerLotCents());
         if (total.isEmpty()) {
             return Result.BAD_REQUEST;
+        }
+        if (lots > offer.lotsWanted()) {
+            return Result.QUOTA;
+        }
+        if (total.getAsLong() > be.budgetLeft()) {
+            return Result.BUDGET;
         }
         IItemHandler storage = be.linkedHandler().orElse(null);
         if (storage == null) {
@@ -146,12 +154,14 @@ public final class StallTrading {
         long paid = inserted >= need ? cents : cents * inserted / need;
         if (paid > 0) {
             eco.transfer(owner, p.getUUID(), paid, TxType.ETAL, ref(be));
+            eco.handled(p, paid);
         }
         ExchangeDelivery.giveAll(p, refused, MailKind.DELIVERY, Texts.tr("exchange.stall.mail_returned"), ref(be));
         p.containerMenu.broadcastChanges();
         if (inserted == 0) {
             return Result.STORAGE_FULL;
         }
+        be.dealt(index, p.getGameProfile().getName(), -inserted, paid);
         StallSales.record(p, be, offer, -inserted, paid);
         be.publish();
         return Result.OK;

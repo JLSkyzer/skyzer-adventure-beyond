@@ -6,6 +6,7 @@ import fr.eriniumgroup.skyzer.mail.relay.PostalConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -25,9 +26,18 @@ public final class MailService extends SavedData {
 
     private final Map<UUID, List<Mail>> boxes = new HashMap<>();
     private final Map<UUID, Set<UUID>> read = new HashMap<>();
+    /** Ce que chacun a pris et que son fichier de joueur ne porte pas encore. Voir {@code mail.relay.MailTaken}. */
+    private final Map<UUID, List<Taken>> taken = new HashMap<>();
+    private final Map<UUID, Long> seqs = new HashMap<>();
+    /** Numéros du dernier enregistrement lancé, et de celui d'avant : seul ce dernier est à coup sûr sur le disque. */
+    private Map<UUID, Long> frozen = Map.of();
+    private Map<UUID, Long> onDisk = Map.of();
+
+    /** Une pile sortie d'un courrier ; {@code seq} croît pour chaque destinataire. */
+    public record Taken(long seq, UUID mail, ItemStack stack) {}
 
     public static MailService get(MinecraftServer server) {
-        return SkyzerData.get(server, "mail", MailService::load, MailService::new);
+        return SkyzerData.getDoubled(server, "mail", MailService::load, MailService::new, MailService::new);
     }
 
     /**
@@ -125,6 +135,88 @@ public final class MailService extends SavedData {
         return true;
     }
 
+    /** Enregistre une pile sortie d'un courrier et rend son numéro. */
+    public long noteTaken(UUID owner, UUID mailId, ItemStack stack) {
+        long seq = seqs.merge(owner, 1L, Long::sum);
+        taken.computeIfAbsent(owner, k -> new ArrayList<>()).add(new Taken(seq, mailId, stack.copy()));
+        setDirty();
+        return seq;
+    }
+
+    public long seq(UUID owner) {
+        return seqs.getOrDefault(owner, 0L);
+    }
+
+    public void raiseSeq(UUID owner, long seq) {
+        if (seq > seq(owner)) {
+            seqs.put(owner, seq);
+            setDirty();
+        }
+    }
+
+    /** Numéro au-delà duquel le fichier des courriers peut encore ignorer une prise. */
+    public long seqOnDisk(UUID owner) {
+        return onDisk.getOrDefault(owner, 0L);
+    }
+
+    /** Le fichier du joueur porte ses prises jusqu'à {@code seq} : celles-là sont oubliées, les autres rendues. */
+    public List<Taken> settle(UUID owner, long seq) {
+        List<Taken> l = taken.remove(owner);
+        if (l == null) {
+            return List.of();
+        }
+        setDirty();
+        return l.stream().filter(t -> t.seq() > seq).toList();
+    }
+
+    /** Comme {@link #settle}, mais garde celles que le fichier du joueur ignore. */
+    public void confirm(UUID owner, long seq) {
+        List<Taken> l = taken.get(owner);
+        if (l != null && l.removeIf(t -> t.seq() <= seq)) {
+            if (l.isEmpty()) {
+                taken.remove(owner);
+            }
+            setDirty();
+        }
+    }
+
+    /** Retire d'un courrier une pile que son destinataire possède déjà. */
+    public void removeLike(UUID owner, UUID mailId, ItemStack stack) {
+        int left = stack.getCount();
+        while (left > 0) {
+            List<ItemStack> items = get(owner, mailId).map(Mail::items).orElse(List.of());
+            int i = 0;
+            while (i < items.size() && !ItemStack.isSameItemSameTags(items.get(i), stack)) {
+                i++;
+            }
+            if (i == items.size()) {
+                return;
+            }
+            left -= takeItem(owner, mailId, i, left).getCount();
+        }
+    }
+
+    @Override
+    public void setDirty(boolean dirty) {
+        super.setDirty(dirty);
+        if (!dirty) {
+            onDisk = frozen;
+            frozen = Map.copyOf(seqs);
+        }
+    }
+
+    /** L'avis du jeu, non lu, de cet expéditeur et de ce sujet. */
+    public Optional<Mail> unreadNotice(UUID owner, String senderName, String subjectKey) {
+        return boxes.getOrDefault(owner, List.of()).stream().filter(m -> m.kind() == MailKind.SYSTEM && m.senderName().equals(senderName)
+                && !isRead(owner, m.id()) && m.subject().getContents() instanceof TranslatableContents c && c.getKey().equals(subjectKey)).findFirst();
+    }
+
+    /** Supprime les courriers lus qui ne contiennent plus rien. */
+    public int deleteRead(UUID owner) {
+        List<UUID> old = boxes.getOrDefault(owner, List.of()).stream().map(Mail::id).filter(id -> isRead(owner, id)).toList();
+        return (int) old.stream().filter(id -> delete(owner, id)).count();
+    }
+
     /** Rend l'argent joint et le remet à zéro. L'appelant crédite dans le même appel. */
     public long takeCents(UUID owner, UUID mailId) {
         Mail m = get(owner, mailId).orElse(null);
@@ -214,7 +306,42 @@ public final class MailService extends SavedData {
             owners.add(o);
         }
         tag.put("Boxes", owners);
+        ListTag takes = new ListTag();
+        seqs.forEach((owner, seq) -> {
+            CompoundTag o = new CompoundTag();
+            o.putUUID("Owner", owner);
+            o.putLong("Seq", seq);
+            ListTag l = new ListTag();
+            for (Taken t : taken.getOrDefault(owner, List.of())) {
+                l.add(saveTaken(t));
+            }
+            o.put("Taken", l);
+            takes.add(o);
+        });
+        tag.put("Takes", takes);
         return tag;
+    }
+
+    public static CompoundTag saveTaken(Taken t) {
+        CompoundTag c = new CompoundTag();
+        c.putLong("Seq", t.seq());
+        c.putUUID("Mail", t.mail());
+        // le nombre à part : dans une pile sauvée, il tient sur un octet
+        c.putInt("N", t.stack().getCount());
+        c.put("Item", t.stack().copyWithCount(1).save(new CompoundTag()));
+        return c;
+    }
+
+    public static List<Taken> loadTaken(ListTag list) {
+        List<Taken> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag c = list.getCompound(i);
+            ItemStack stack = ItemStack.of(c.getCompound("Item"));
+            if (!stack.isEmpty() && c.hasUUID("Mail")) {
+                out.add(new Taken(c.getLong("Seq"), c.getUUID("Mail"), stack.copyWithCount(c.getInt("N"))));
+            }
+        }
+        return out;
     }
 
     public static MailService load(CompoundTag tag) {
@@ -236,6 +363,17 @@ public final class MailService extends SavedData {
             }
             s.read.put(owner, rd);
         }
+        ListTag takes = tag.getList("Takes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < takes.size(); i++) {
+            CompoundTag o = takes.getCompound(i);
+            s.seqs.put(o.getUUID("Owner"), o.getLong("Seq"));
+            List<Taken> l = loadTaken(o.getList("Taken", Tag.TAG_COMPOUND));
+            if (!l.isEmpty()) {
+                s.taken.put(o.getUUID("Owner"), new ArrayList<>(l));
+            }
+        }
+        s.frozen = Map.copyOf(s.seqs);
+        s.onDisk = s.frozen;
         return s;
     }
 }

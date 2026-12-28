@@ -23,5 +23,8 @@
 
   window.Term = { band: band, flights: flights, card: card, nav: nav,
     /* Pilotage par ordinateur : le propriétaire seul le règle, le serveur revérifie. */
-    computer: (label, on, fn) => h('div', { class: 'last' }, flag(label, on, fn)) };
+    computer: (label, on, fn) => h('div', { class: 'last' }, flag(label, on, fn)),
+    /* Les réglages du propriétaire : ordinateur, et partage s'il a un Équipage. */
+    owner: s => !s.isOwner ? null : h('div', { class: 'last' }, s.inCrew || s.shared ? flag(Kit.t('messenger.terminal.share'), s.shared, () => Kit.send('share', { allow: !s.shared }), Kit.t('messenger.terminal.share_tip')) : null,
+      flag(Kit.t('messenger.terminal.computer'), s.computer, () => Kit.send('computer', { allow: !s.computer }))) };
 })();

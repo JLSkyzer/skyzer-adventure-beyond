@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.exchange;
 
+import fr.eriniumgroup.skyzer.economy.EconomyConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Section {@code exchange} du fichier serveur : trade, Étals, ordres d'achat, annuaire (§9). */
@@ -8,7 +9,7 @@ public final class ExchangeConfig {
     private static ForgeConfigSpec.BooleanValue enabled, crossDimension;
     private static ForgeConfigSpec.IntValue maxDistance, requestSeconds, slots, relockTicks, maxOffers, maxLot, maxLots,
             nameMax, expiryDays, maxPerPlayer, maxQuantity, pageSize, maxRadius;
-    private static ForgeConfigSpec.LongValue maxUnitPrice;
+    private static ForgeConfigSpec.LongValue maxUnitPrice, dailyBudget;
 
     private ExchangeConfig() {}
 
@@ -31,6 +32,8 @@ public final class ExchangeConfig {
         maxLot = b.defineInRange("maxLotSize", 576, 1, 2304);
         maxLots = b.defineInRange("maxLotsPerPurchase", 64, 1, 64);
         nameMax = b.defineInRange("nameMaxLength", 32, 1, 64);
+        dailyBudget = b.comment("What a Stall may spend per day buying from visitors, in cents, until its owner changes it (0: no limit).")
+                .defineInRange("dailyBudgetCents", 100_000L, 0L, 1_000_000_000_000L);
         b.pop();
         b.push("orders");
         expiryDays = b.defineInRange("expiryDays", 7, 1, 365);
@@ -54,7 +57,7 @@ public final class ExchangeConfig {
     }
 
     public static boolean enabled() {
-        return value(enabled, true);
+        return value(enabled, true) && EconomyConfig.enabled();
     }
 
     public static long maxUnitPrice() {
@@ -91,6 +94,10 @@ public final class ExchangeConfig {
 
     public static int stallMaxLots() {
         return value(maxLots, 64);
+    }
+
+    public static long stallDailyBudget() {
+        return value(dailyBudget, 100_000L);
     }
 
     public static int stallNameMax() {

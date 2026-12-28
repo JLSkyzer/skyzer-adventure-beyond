@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.exchange.stall;
 
+import fr.eriniumgroup.skyzer.exchange.ExchangeConfig;
 import fr.eriniumgroup.skyzer.exchange.ExchangeContent;
 import fr.eriniumgroup.skyzer.exchange.common.ExchangeMath;
 import fr.eriniumgroup.skyzer.exchange.common.ItemMatcher;
@@ -24,6 +25,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -43,9 +45,54 @@ public final class StallBlockEntity extends OwnedBlockEntity {
     private long revision = ThreadLocalRandom.current().nextInt(1, 1 << 30);
     @Nullable
     private List<Long> published;
+    private static final int MAX_DEALS = 50;
+    private final List<StallDeal> deals = new ArrayList<>();
+    /** -1 : le réglage du serveur. */
+    private long budget = -1;
+    private long spent, spentDay;
 
     public StallBlockEntity(BlockPos pos, BlockState state) {
         super(ExchangeContent.STALL_BE.get(), pos, state);
+    }
+
+    /** Ventes passées, la plus récente d'abord. */
+    public List<StallDeal> deals() {
+        return Collections.unmodifiableList(deals);
+    }
+
+    /** Dépense permise par jour pour les rachats, en centimes ; 0 = sans limite. */
+    public long budget() {
+        return budget < 0 ? ExchangeConfig.stallDailyBudget() : budget;
+    }
+
+    void budget(long cents) {
+        budget = cents;
+        setChanged();
+    }
+
+    public long spentToday() {
+        return spentDay == LocalDate.now().toEpochDay() ? spent : 0;
+    }
+
+    /** Ce que les rachats peuvent encore coûter aujourd'hui. */
+    long budgetLeft() {
+        return budget() == 0 ? Long.MAX_VALUE : Math.max(0, budget() - spentToday());
+    }
+
+    /** Une vente vient de se faire ({@code items} négatif : un rachat). Les prix n'ont pas bougé : même version. */
+    void dealt(int index, String visitor, long items, long cents) {
+        StallOffer o = offers.get(index);
+        offers.set(index, o.dealt(Math.abs(items), cents));
+        if (items < 0) {
+            spent = spentToday() + cents;
+            spentDay = LocalDate.now().toEpochDay();
+        }
+        deals.add(0, new StallDeal(System.currentTimeMillis(), visitor,
+                String.valueOf(ForgeRegistries.ITEMS.getKey(o.template().getItem())), items, cents));
+        if (deals.size() > MAX_DEALS) {
+            deals.remove(deals.size() - 1);
+        }
+        setChanged();
     }
 
     public String name() {
@@ -91,6 +138,9 @@ public final class StallBlockEntity extends OwnedBlockEntity {
             name = "";
             linkFace = null;
             offers.clear();
+            deals.clear();
+            budget = -1;
+            spent = 0;
         }
         super.setOwner(p);
         changed();
@@ -204,6 +254,12 @@ public final class StallBlockEntity extends OwnedBlockEntity {
         ListTag list = new ListTag();
         offers.forEach(o -> list.add(o.save()));
         tag.put("Offers", list);
+        ListTag past = new ListTag();
+        deals.forEach(d -> past.add(d.save()));
+        tag.put("Deals", past);
+        tag.putLong("Budget", budget);
+        tag.putLong("Spent", spent);
+        tag.putLong("SpentDay", spentDay);
     }
 
     @Override
@@ -211,6 +267,13 @@ public final class StallBlockEntity extends OwnedBlockEntity {
         super.load(tag);
         name = tag.getString("Name");
         linkFace = Direction.byName(tag.getString("LinkFace"));
+        budget = tag.contains("Budget") ? tag.getLong("Budget") : -1;
+        spent = tag.getLong("Spent");
+        spentDay = tag.getLong("SpentDay");
+        deals.clear();
+        for (Tag t : tag.getList("Deals", Tag.TAG_COMPOUND)) {
+            deals.add(StallDeal.load((CompoundTag) t));
+        }
         offers.clear();
         for (Tag t : tag.getList("Offers", Tag.TAG_COMPOUND)) {
             StallOffer o = StallOffer.load((CompoundTag) t);

@@ -27,6 +27,9 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Zones protégées** : un feu allumé juste à côté pouvait apparaître un instant dedans, sans rien brûler. C'est bouché.
 - **Pas pris en charge** : le papier de verre dans la main du déployeur, qui s'use. Le joueur le pose lui-même.
 
+- **Essais** : 680 sur 680. **Ménage** : environ 11 Go libérés (images brutes des films et copies des vidéos déjà rangées).
+- **Reste à mesurer** : les images par seconde devant 512 racks.
+
 ## Étape 8, « Confort » : à savoir
 - **Qui a le droit** : sans Équipage, ta liste, avec cinq droits par joueur. En Équipage, les rangs décident, dans la page de l'Équipage.
 - **Plus strict qu'avant** : un invité ou un allié de ton Domaine n'utilise plus ton Entrepôt s'il n'est ni sur ta liste, ni dans ton Équipage.

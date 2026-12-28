@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.messenger;
 
 import com.mojang.datafixers.util.Either;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -972,6 +974,9 @@ public final class MessengerService extends SavedData {
         addPending(t.id(), new PendingBatch(f.orderId, f.owner, f.kind, goods));
         if (t.kind() == TerminalKind.ORDER || t.kind() == TerminalKind.SHIPPING) {
             MessengerNet.arrived(server, f.owner, Texts.tr(f.kind == FlightKind.PURCHASE ? "messenger.arrival.delivery" : "messenger.arrival.returned"), goods);
+        }
+        if (f.kind == FlightKind.PURCHASE) {
+            QuestEvents.fire(server, f.owner, QuestEvent.MESSENGER_RECEIVED);
         }
         settled(f.kind, f.owner, f.orderId, OrderStatus.AWAITING_PICKUP, f.id);
     }

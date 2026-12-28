@@ -7,7 +7,8 @@ import java.util.Optional;
 /** Un objectif de quête. Les identifiants de registre sont résolus à l'usage, jamais à la lecture. */
 public sealed interface Objective permits ItemObjective, CraftObjective, KillObjective, VisitBiomeObjective,
         VisitDimensionObjective, VisitStructureObjective, PlaceObjective, BreakObjective, AdvancementObjective,
-        XpLevelObjective, CheckboxObjective, CommandObjective {
+        XpLevelObjective, CheckboxObjective, CommandObjective, EventObjective, FluidObjective, EnergyObjective, ZoneObjective,
+        StatObjective {
 
     ObjectiveType type();
 

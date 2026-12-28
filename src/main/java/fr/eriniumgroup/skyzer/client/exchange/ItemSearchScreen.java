@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Pages {@code etals} et {@code orders} : le serveur ignore la langue du joueur, le client joint donc à la recherche les
+ * Pages {@code etals}, {@code orders} et {@code chronicles_editor} : le serveur ignore la langue du joueur, le client joint donc à la recherche les
  * objets dont le nom affiché contient le texte. Ce n'est qu'un filtre, le serveur reste maître des résultats.
  */
 public final class ItemSearchScreen extends PageWebScreen {
@@ -29,7 +29,7 @@ public final class ItemSearchScreen extends PageWebScreen {
 
     @Override
     public void onPageMessage(String action, JsonObject payload) {
-        join(action.equals("search") ? "item" : "text", payload);
+        join(action.equals("search") ? "item" : action.equals("items.search") ? "query" : "text", payload);
         super.onPageMessage(action, payload);
     }
 

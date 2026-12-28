@@ -10,7 +10,7 @@ chronicles/
   chapters/<chapitre>/chapter.json     un chapitre (le dossier porte son id)
   chapters/<chapitre>/quests/<id>.json une quête par fichier (le fichier porte son id)
   reward_tables/<id>.json              tables de récompenses tirées au hasard
-  .trash/                              ce que l'éditeur en jeu a supprimé
+  .trash/                              ce que l'éditeur en jeu a supprimé (il sait le restaurer)
 ```
 
 Seuls les `.json` sont lus. UTF-8 (BOM accepté), JSON strict : ni commentaire ni virgule finale.
@@ -18,6 +18,10 @@ Seuls les `.json` sont lus. UTF-8 (BOM accepté), JSON strict : ni commentaire n
 Recharger : `/skz chronicles reload` (permission `skyzer_beyond.command.skz.chronicles.reload`, OP ou console). La
 commande affiche le nombre de groupes, chapitres, quêtes et tables, puis les erreurs et avertissements : lisez-les.
 Éditeur en jeu : `/skz chronicles editor` (il réécrit les fichiers ; rechargez après une retouche à la main).
+Où en est un joueur, même absent : `/skz chronicles info <joueur> [quête]`.
+
+Mises à jour du mod : un fichier livré que vous n'avez pas touché est remplacé par sa nouvelle version ; retouché, il
+est gardé ; supprimé, il ne revient pas.
 
 ## Règles d'écriture
 
@@ -27,7 +31,7 @@ commande affiche le nombre de groupes, chapitres, quêtes et tables, puis les er
 - Un fichier invalide est ignoré (signalé, jamais écrasé) ; les autres chargent.
 - Un **champ inconnu** (faute de frappe : `cout` au lieu de `count`) est ignoré sans erreur : le défaut s'applique.
 - Un id d'objet, d'entité, de biome... inexistant **ne provoque pas d'erreur au chargement** : l'objectif n'avance
-  jamais. Vérifiez les ids (en jeu : F3 + H affiche l'id des objets). Sans `namespace:`, c'est `minecraft:`.
+  jamais. L'éditeur en jeu le signale et propose des noms proches (F3 + H affiche l'id des objets). Sans `namespace:`, c'est `minecraft:`.
 - Les tags s'écrivent **sans** `#` (`"tag": "minecraft:logs"`).
 
 ### Textes (`title`, `description`, `label`)
@@ -35,6 +39,10 @@ commande affiche le nombre de groupes, chapitres, quêtes et tables, puis les er
 Trois formes : `{"fr_fr": "…", "en_us": "…"}` (à utiliser), `"ma.cle.de.traduction"` ou `{"key": "ma.cle"}`.
 **Une simple chaîne est une clé de traduction**, pas un texte libre. Maximum 4 000 caractères par langue
 (l'éditeur en jeu limite à 96 pour un titre, 2 000 pour une description).
+
+Une description accepte `**gras**`, `*italique*`, des lignes `- liste`, `[texte](quest:id)`, `[texte](wiki:fiche)` et,
+seule sur sa ligne, une image du mod : `![](img:nom)` parmi `chronicles`, `codex`, `contracts`, `daily`, `domain`,
+`etals`, `mail`, `orders`.
 
 ### Icône
 
@@ -98,7 +106,8 @@ Un dossier de `chapters/` sans `chapter.json` est ignoré.
 | `size` | non | 0.5 à 3 | 1 |
 | `color` | non | `#RRGGBB` (fond) | `#1D9E75` |
 | `border_color` | non | `#RRGGBB` (bord) | `#ff7a45` |
-| `dependencies` | non | `{"mode": "all" ou "any", "quests": [ids]}`, 32 ids au plus | aucune (`all`) |
+| `dependencies` | non | `{"mode": "all", "any" ou "count", "quests": [ids], "count": N}`, 32 ids au plus | aucune (`all`) |
+| `draft` | non | `true` : brouillon, invisible pour les joueurs | `false` |
 | `hidden_until_unlocked` | non | invisible tant que verrouillée | `false` |
 | `optional` | non | n'est plus mise en avant comme quête suggérée | `false` |
 | `repeatable` | non | recommençable | `false` |
@@ -122,8 +131,9 @@ Un dossier de `chapters/` sans `chapter.json` est ignoré.
 
 La quête suivante : `"dependencies": { "mode": "all", "quests": ["mine_01_fer"] }`.
 
-- `all` : toutes les dépendances finies ; `any` : au moins une. Les liens sont dessinés tout seuls.
-- Une dépendance vers un id inexistant est ignorée (avertissement). Un **cycle** (A attend B qui attend A) laisse
+- `all` : toutes les dépendances finies ; `any` : au moins une ; `count` : au moins `count` d'entre elles. Les liens
+  sont dessinés tout seuls.
+- Une dépendance vers un id inexistant garde la quête verrouillée (avertissement). Un **cycle** (A attend B qui attend A) laisse
   les quêtes bloquées à jamais (avertissement).
 - Les dépendances peuvent viser une quête d'un autre chapitre (le trait n'est alors pas dessiné).
 - Une quête répétable repart de zéro après son délai. Pour les objectifs d'état (posséder, niveau, progrès,
@@ -138,18 +148,27 @@ Tous acceptent `"id"` (facultatif, identifiant) et `"label"` (texte facultatif ;
 
 | `type` | champs | compte quoi |
 |---|---|---|
-| `item` | `item` \| `tag` ; `count` ; `consume` (`false`) ; `nbt` (SNBT en chaîne) ; `strict_nbt` (`false` : le NBT demandé doit être inclus ; `true` : identique) | `consume: false` : posséder (inventaire) ; `true` : livrer via le bouton du livre (objets retirés) |
+| `item` | `item` \| `tag` ; `count` ; `consume` (`false`) ; `nbt` (SNBT en chaîne) ; `strict_nbt` (`false` : le NBT demandé doit être inclus ; `true` : identique) | `consume: false` : posséder (inventaire ; le meilleur total vu reste acquis) ; `true` : livrer via le bouton du livre (objets retirés) |
 | `craft` | `item` \| `tag` ; `count` ; `include_smelting` (`true`) | fabriquer (et cuire) |
 | `kill` | `entity` \| `entity_tag` ; `count` | entités tuées par le joueur lui-même |
-| `place` | `block` \| `block_tag` ; `count` | blocs posés |
+| `place` | `block` \| `block_tag` ; `count` | blocs posés, y compris avant la quête |
 | `break` | `block` \| `block_tag` ; `count` | blocs cassés |
 | `visit_dimension` | `dimension` (requis) | être dans la dimension |
 | `visit_biome` | `biome` \| `biome_tag` | être dans le biome |
 | `visit_structure` | `structure` \| `structure_tag` | être dans une pièce de la structure |
 | `advancement` | `advancement` (requis) | progrès (advancement) obtenu |
 | `xp_level` | `level` (requis, 1 à 10000) | niveau d'expérience atteint |
+| `event` | `event` (requis, liste ci-dessous) ; `count` | une action dans le mod |
+| `fluid` | `fluid` \| `fluid_tag` ; `amount` (mB, défaut 1000) | fluide porté (seaux, réservoirs) |
+| `energy` | `amount` (requis, FE) | énergie portée |
+| `zone` | `dimension`, `x`, `y`, `z` (requis) ; `radius` (1 à 512, défaut 8) | être à cet endroit |
+| `stat` | `stat` (requis, ex. `minecraft:jump`), `value` (requis) | statistique du joueur |
 | `checkbox` | aucun | le joueur coche la case dans le livre |
 | `command` | aucun | validé par `/skz chronicles complete <joueurs> <quête> [id ou rang de l'objectif, à partir de 0]` |
+
+Événements : `borne_used`, `shop_sold`, `shop_bought`, `contract_done`, `daily_claimed`, `crew_joined`,
+`domain_created`, `codex_read`, `ruin_found`, `ruin_restored`, `mini_boss_defeated`, `guardian_defeated`,
+`messenger_received`, `stall_opened`, `trade_done`, `city_quarter`, `city_boss`.
 
 <!-- test: objectives -->
 ```json
@@ -165,6 +184,11 @@ Tous acceptent `"id"` (facultatif, identifiant) et `"label"` (texte facultatif ;
   { "type": "visit_structure", "structure_tag": "minecraft:village" },
   { "type": "advancement", "advancement": "minecraft:story/mine_diamond" },
   { "type": "xp_level", "level": 30 },
+  { "type": "event", "event": "contract_done", "count": 3 },
+  { "type": "fluid", "fluid": "minecraft:lava", "amount": 4000 },
+  { "type": "energy", "amount": 100000 },
+  { "type": "zone", "dimension": "minecraft:overworld", "x": 0, "y": 80, "z": 0, "radius": 16 },
+  { "type": "stat", "stat": "minecraft:jump", "value": 500 },
   { "type": "checkbox", "id": "lu", "label": { "fr_fr": "J'ai lu", "en_us": "I read it" } },
   { "type": "command", "id": "valide_par_pnj" }
 ]
@@ -181,10 +205,11 @@ Valables aussi dans les kits, les tables, la connexion quotidienne, le Codex et 
 | `type` | champs |
 |---|---|
 | `item` | `item`, `count` (1 à 6400, requis), `nbt` (SNBT, facultatif) |
-| `eclats` | `cents` (requis, 100 = 1 Éclat) |
+| `eclats` | `cents` (requis, 100 = 1 Éclat) ; `crew` (`true` : versé dans la Caisse de l'Équipage, une seule fois) |
 | `xp` | `points` (0 à 1000000) et/ou `levels` (0 à 1000) ; au moins un > 0 |
 | `loot_table` | `table`, `rolls` (1 à 16, défaut 1) |
 | `reward_table` | `table` (id d'une table de `reward_tables/`), `rolls` (1 à 16, défaut 1) |
+| `choice` | `table` : le joueur choisit lui-même un lot de cette table (quêtes seulement) |
 | `command` | `command` (256 caractères au plus ; `{player}`, `{uuid}` ; exécutée par le serveur, niveau 4) |
 | `reputation` | `order` (`seve`, `engrenage`, `etoiles`), `amount` (1 à 1000000) |
 | `title` | `id` (titre défini dans `titles/`) |
@@ -199,6 +224,7 @@ Valables aussi dans les kits, les tables, la connexion quotidienne, le Codex et 
   { "type": "xp", "levels": 2 },
   { "type": "loot_table", "table": "minecraft:chests/simple_dungeon" },
   { "type": "reward_table", "table": "cache_mine", "rolls": 2 },
+  { "type": "choice", "table": "cache_mine" },
   { "type": "command", "command": "say {player} a fini" },
   { "type": "reputation", "order": "seve", "amount": 50 },
   { "type": "title", "id": "allie_seve" },

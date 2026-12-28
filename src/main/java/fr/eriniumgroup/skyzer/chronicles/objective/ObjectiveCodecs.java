@@ -18,6 +18,9 @@ public final class ObjectiveCodecs {
     public static final long MAX_COUNT = 1_000_000L;
     public static final int MAX_LEVEL = 10_000;
 
+    /** Énergie et statistiques montent bien plus haut qu'un nombre d'objets. */
+    private static final long MAX_LARGE = 1_000_000_000_000L;
+    private static final Codec<Integer> COORDINATE = Codec.intRange(-30_000_000, 30_000_000);
     private static final Codec<Long> COUNT = ChronicleCodecs.longRange(1, MAX_COUNT);
 
     private static MapCodec<Optional<String>> id() {
@@ -115,6 +118,36 @@ public final class ObjectiveCodecs {
             id().forGetter(CommandObjective::id), label().forGetter(CommandObjective::label))
             .apply(i, CommandObjective::new)).codec();
 
+    private static final Codec<EventObjective> EVENT = RecordCodecBuilder.<EventObjective>mapCodec(i -> i.group(
+            id().forGetter(EventObjective::id), label().forGetter(EventObjective::label),
+            QuestEvent.CODEC.fieldOf("event").forGetter(EventObjective::event), count().forGetter(EventObjective::count))
+            .apply(i, EventObjective::new)).codec();
+
+    private static final Codec<FluidObjective> FLUID = RecordCodecBuilder.<FluidObjective>mapCodec(i -> i.group(
+            id().forGetter(FluidObjective::id), label().forGetter(FluidObjective::label),
+            rl("fluid").forGetter(FluidObjective::fluid), rl("fluid_tag").forGetter(FluidObjective::fluidTag),
+            ChronicleCodecs.def(COUNT, "amount", 1000L).forGetter(FluidObjective::amount)).apply(i, FluidObjective::new))
+            .flatXmap(o -> oneOf(o, o.fluid(), o.fluidTag(), "fluid, fluid_tag"), DataResult::success).codec();
+
+    private static final Codec<EnergyObjective> ENERGY = RecordCodecBuilder.<EnergyObjective>mapCodec(i -> i.group(
+            id().forGetter(EnergyObjective::id), label().forGetter(EnergyObjective::label),
+            ChronicleCodecs.longRange(1, MAX_LARGE).fieldOf("amount").forGetter(EnergyObjective::amount))
+            .apply(i, EnergyObjective::new)).codec();
+
+    private static final Codec<ZoneObjective> ZONE = RecordCodecBuilder.<ZoneObjective>mapCodec(i -> i.group(
+            id().forGetter(ZoneObjective::id), label().forGetter(ZoneObjective::label),
+            ResourceLocation.CODEC.fieldOf("dimension").forGetter(ZoneObjective::dimension),
+            COORDINATE.fieldOf("x").forGetter(ZoneObjective::x), COORDINATE.fieldOf("y").forGetter(ZoneObjective::y),
+            COORDINATE.fieldOf("z").forGetter(ZoneObjective::z),
+            ChronicleCodecs.def(Codec.intRange(1, 512), "radius", 8).forGetter(ZoneObjective::radius))
+            .apply(i, ZoneObjective::new)).codec();
+
+    private static final Codec<StatObjective> STAT = RecordCodecBuilder.<StatObjective>mapCodec(i -> i.group(
+            id().forGetter(StatObjective::id), label().forGetter(StatObjective::label),
+            ResourceLocation.CODEC.fieldOf("stat").forGetter(StatObjective::stat),
+            ChronicleCodecs.longRange(1, MAX_LARGE).fieldOf("value").forGetter(StatObjective::value))
+            .apply(i, StatObjective::new)).codec();
+
     public static final Codec<Objective> CODEC = Codec.STRING.dispatch("type", o -> o.type().serializedName(),
             ObjectiveCodecs::codecOf);
 
@@ -143,6 +176,11 @@ public final class ObjectiveCodecs {
                     case XP_LEVEL -> XP_LEVEL;
                     case CHECKBOX -> CHECKBOX;
                     case COMMAND -> COMMAND;
+                    case EVENT -> EVENT;
+                    case FLUID -> FLUID;
+                    case ENERGY -> ENERGY;
+                    case ZONE -> ZONE;
+                    case STAT -> STAT;
                 };
             }
         }

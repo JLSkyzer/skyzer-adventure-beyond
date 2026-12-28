@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.space.city.boss;
 
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.relic.RelicContent;
 import fr.eriniumgroup.skyzer.relic.RelicType;
@@ -36,6 +38,7 @@ public final class FinalBoss {
             return;
         }
         QuarterRewards.completeQuest(p, QUEST);
+        QuestEvents.fire(p, QuestEvent.CITY_BOSS);
         CityNetwork.toast(p, Texts.tr("city.toast.boss"), net.minecraft.network.chat.Component.translatable("entity.skyzer_beyond.echo_of_rupture"),
                 first ? new ItemStack(RelicContent.item(RelicType.ECHO_CROWN)) : ItemStack.EMPTY);
         if (first) {

@@ -1,11 +1,15 @@
 package fr.eriniumgroup.skyzer.client.chronicles;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import fr.eriniumgroup.skyzer.client.exchange.ItemSearchScreen;
+import fr.eriniumgroup.skyzer.client.web.WebScreenRegistry;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebSetup;
 import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -22,6 +26,9 @@ public final class ChroniclesKeys {
 
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(OPEN_BOOK));
+        modBus.addListener((RegisterGuiOverlaysEvent e) -> e.registerAboveAll("followed_quest", FollowOverlay::render));
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> FollowOverlay.clear());
+        WebScreenRegistry.register("chronicles_editor", ItemSearchScreen::new);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) {
                 return;

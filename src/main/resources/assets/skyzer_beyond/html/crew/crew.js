@@ -130,7 +130,7 @@
         can ? [lab(t('crest')), maker(s)] : null];
       const name = ui.f.newName || c.name, tag = ui.f.newTag || c.tag, renamed = name !== c.name || tag !== c.tag, drawn = JSON.stringify(pick) !== JSON.stringify(c.crest);
       v.card = [h('h3', { class: 'tt', text: name }), h('div', { class: 'sub', text: '[' + tag + ']' }), gap(), can ? [lab(t('name')), field('newName', { start: c.name, max: 24 }), gap(), lab(t('tag')), field('newTag', { start: c.tag, max: 5 })] : null,
-        c.me.captain ? [gap(), lab(t('dissolve_name')), field('dissolve', { hint: c.name, max: 24 })] : null];
+        c.me.captain ? [gap(), lab(t('dissolve_name')), field('dissolve', { hint: c.name, max: 24 })] : null, c.me.unclaimed ? h('p', { class: 'warm', text: t('quests_left', c.me.unclaimed) }) : null];
       v.alts = [c.me.captain ? { label: t('dissolve'), bad: true, sure: true, off: ui.f.dissolve !== c.name, do: () => Kit.send('dissolve', { name: ui.f.dissolve }) } : { label: t('leave'), bad: true, sure: true, do: send('leave') }];
       if (can) { v.go = { label: t('save'), off: !renamed && !drawn, do: () => { if (renamed) { Kit.send('rename', { name: name, tag: tag }); delete ui.f.newName; delete ui.f.newTag; } if (drawn) { Kit.send('crest', pick); } } }; }
       v.art = bigCrest(can ? pick : c.crest, can);

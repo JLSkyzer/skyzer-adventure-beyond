@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.authlib.GameProfile;
+import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
+import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.contracts.ContractTargets;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
@@ -272,6 +274,7 @@ public final class CrewScreen {
         if (left != CrewRules.UNLIMITED) {
             self.addProperty("left", Money.format(left, locale));
         }
+        self.addProperty("unclaimed", ChroniclesConfig.enabled() ? ChroniclesService.get(p.server).unclaimedCount(p.getUUID()) : 0);
         j.add("me", self);
 
         PlayerRecords records = PlayerRecords.get(p.server);

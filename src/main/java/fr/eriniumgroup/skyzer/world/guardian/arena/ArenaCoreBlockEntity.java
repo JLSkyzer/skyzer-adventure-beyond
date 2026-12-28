@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.world.guardian.arena;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -202,6 +204,7 @@ public final class ArenaCoreBlockEntity extends OwnedBlockEntity {
             String name = p != null ? p.getGameProfile().getName() : server.getServer().getProfileCache() == null ? "?"
                     : server.getServer().getProfileCache().get(id).map(g -> g.getName()).orElse("?");
             registry.recordVictory(order, id, name, now);
+            QuestEvents.fire(p, QuestEvent.GUARDIAN_DEFEATED);
         }
         setState(server, ArenaState.COOLDOWN, server.getGameTime() + GuardianConfig.REARM_DELAY_TICKS.get());
         announce(server, Texts.tr("guardian.defeated", dead.getDisplayName()));

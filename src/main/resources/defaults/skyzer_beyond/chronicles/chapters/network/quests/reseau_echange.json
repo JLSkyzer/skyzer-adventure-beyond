@@ -1,0 +1,36 @@
+{
+  "id": "reseau_echange",
+  "title": {
+    "fr_fr": "D'une main à l'autre",
+    "en_us": "Hand to Hand"
+  },
+  "description": {
+    "fr_fr": "Échange avec un joueur, en toute sécurité.\n\n[Échanger entre joueurs](wiki:echanges)",
+    "en_us": "Trade with a player, safely.\n\n[Trade with other players](wiki:echanges)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:bill_100"
+  },
+  "x": 6,
+  "y": 2,
+  "shape": "square",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "reseau_equipage"
+    ]
+  },
+  "optional": true,
+  "objectives": [
+    {
+      "type": "event",
+      "event": "trade_done"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 1000
+    }
+  ]
+}

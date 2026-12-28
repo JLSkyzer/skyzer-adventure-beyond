@@ -51,6 +51,20 @@ class QuestRulesTest {
     }
 
     @Test
+    void nombreChoisiDeDependances() {
+        Quest q = Quest.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{\"id\":\"q\",\"title\":\"t\",\"description\":\"d\","
+                + "\"icon\":{\"item\":\"minecraft:book\"},\"x\":0,\"y\":0,\"objectives\":[{\"type\":\"checkbox\"}],"
+                + "\"dependencies\":{\"mode\":\"count\",\"count\":2,\"quests\":[\"a\",\"b\",\"c\"]}}")).result().orElseThrow();
+        assertFalse(QuestRules.dependenciesMet(q, "b"::equals));
+        assertTrue(QuestRules.dependenciesMet(q, id -> !id.equals("b")));
+    }
+
+    @Test
+    void brouillonJamaisVisible() {
+        assertEquals(QuestStatus.HIDDEN, QuestRules.status(quest("\"draft\":true,", "all"), null, id -> true, 0));
+    }
+
+    @Test
     void cacheeTantQueVerrouillee() {
         Quest hidden = quest("\"hidden_until_unlocked\":true,", "all", "a");
         assertEquals(QuestStatus.HIDDEN, QuestRules.status(hidden, null, id -> false, 0));

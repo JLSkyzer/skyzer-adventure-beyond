@@ -62,7 +62,7 @@ public record RewardTableReward(String table, int rolls) implements Reward {
         RandomSource random = player.getRandom();
         for (int i = 0; i < rolls; i++) {
             long ticket = Math.floorMod(random.nextLong(), total);
-            RewardGranter.grant(player, pick(t.entries(), ticket).rewards(), ctx.ref() + "/table:" + table);
+            RewardGranter.apply(player, pick(t.entries(), ticket).rewards(), ctx.child("/table:" + table));
         }
     }
 

@@ -31,6 +31,7 @@ import fr.eriniumgroup.skyzer.gametest.ChronicleTestData;
 import fr.eriniumgroup.skyzer.gametest.Reflect;
 import fr.eriniumgroup.skyzer.gametest.TaczGuns;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
+import fr.eriniumgroup.skyzer.mail.MailService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -474,11 +475,14 @@ public final class CrewGameTests {
             s.completeCommandObjective(b, "gt_pendant", null);
             t.check(s.claim(a, "gt_pendant") == ClaimResult.OK && s.claim(b, "gt_pendant") == ClaimResult.OK, "réclamation commune");
             s.completeCommandObjective(a, "gt_jamais", null);
-            // partir : ce qu'on a réclamé reste fini, le reste redevient ce qu'il était
+            // partir : ce qu'on a réclamé reste fini
             t.ok(t.crews.leave(b));
             t.check(s.status(b.getUUID(), "gt_pendant") == QuestStatus.COMPLETE, "quête réclamée perdue au départ");
             t.check(s.claim(b, "gt_pendant") == ClaimResult.ALREADY_CLAIMED, "seconde récompense au départ");
-            t.check(s.status(b.getUUID(), "gt_jamais") != QuestStatus.COMPLETE && s.status(b.getUUID(), "gt_avant") != QuestStatus.COMPLETE, "progression emportée");
+            t.check(s.status(b.getUUID(), "gt_avant") != QuestStatus.COMPLETE, "progression emportée");
+            // fini mais pas réclamé : la récompense part au courrier, une seule fois
+            t.check(MailService.get(b.server).inbox(b.getUUID()).stream().filter(m -> m.cents() > 0).count() == 1, "récompense oubliée au départ");
+            t.check(s.claim(b, "gt_jamais") == ClaimResult.ALREADY_CLAIMED, "récompense envoyée et encore réclamable");
             // revenir ne rouvre rien
             t.enter(a, b);
             t.check(s.claimAll(b) == 0, "revenir rend des récompenses");

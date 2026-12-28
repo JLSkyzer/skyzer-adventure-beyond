@@ -76,3 +76,15 @@ chronicles/chapters/warehouse/quests/entrepot_station.json
 chronicles/chapters/warehouse/quests/entrepot_tank.json
 chronicles/chapters/warehouse/quests/entrepot_screen.json
 chronicles/chapters/warehouse/quests/entrepot_away.json
+chronicles/chapters/network/chapter.json
+chronicles/chapters/network/quests/reseau_borne.json
+chronicles/chapters/network/quests/reseau_vente.json
+chronicles/chapters/network/quests/reseau_achat.json
+chronicles/chapters/network/quests/reseau_messager.json
+chronicles/chapters/network/quests/reseau_etal.json
+chronicles/chapters/network/quests/reseau_jour.json
+chronicles/chapters/network/quests/reseau_contrat.json
+chronicles/chapters/network/quests/reseau_ruine.json
+chronicles/chapters/network/quests/reseau_equipage.json
+chronicles/chapters/network/quests/reseau_domaine.json
+chronicles/chapters/network/quests/reseau_echange.json

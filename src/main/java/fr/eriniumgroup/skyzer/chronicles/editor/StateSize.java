@@ -36,11 +36,11 @@ public final class StateSize {
             size += length(RewardTable.CODEC, t);
         }
         for (Quest q : defs.quests().values()) {
-            // liste « toutes les quêtes » de l'éditeur : identifiant, chapitre, titre
-            size += 80 + q.title().toJson().toString().length();
+            // liste « toutes les quêtes » de l'éditeur et sommaire du livre : identifiant, chapitre, titre, statut, besoins
+            size += 150 + q.title().toJson().toString().length() + 25 * q.dependencies().quests().size();
             if (chapter.equals(defs.chapterOfQuest().get(q.id()))) {
                 size += length(Quest.CODEC, q) + 400 + 200 * (q.objectives().size() + q.rewards().size())
-                        + 70 * q.dependencies().quests().size();
+                        + 300 * q.dependencies().quests().size();
             }
         }
         return size;

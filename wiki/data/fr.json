@@ -534,6 +534,10 @@
        "Un mot à l’écran quand un Messager arrive."
       ],
       [
+       "screens.followedQuest",
+       "La quête suivie, à gauche de l’écran."
+      ],
+      [
        "screens.enabled, debugSummary (serveur)",
        "Faux : le serveur ne donne rien à la carte Skyzer du F3."
       ]
@@ -1472,11 +1476,36 @@
     },
     {
      "k": "h2",
+     "t": "Bien s’en servir"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Suivre",
+       "l": "Un rappel de la quête reste à gauche de ton écran."
+      },
+      {
+       "v": "Clic sur l’objet",
+       "l": "La recette s’ouvre."
+      },
+      {
+       "v": "À faire, À réclamer",
+       "l": "Deux filtres et une recherche, dans tout le livre."
+      },
+      {
+       "v": "Un lot au choix",
+       "l": "Certaines quêtes te laissent choisir ta récompense."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Ce qu’une quête peut demander"
     },
     {
      "k": "text",
-     "t": "Les objectifs suivis : réunir ou livrer un objet, fabriquer (et cuire), vaincre une créature, atteindre un biome, une dimension ou une structure, poser ou briser un bloc, obtenir un progrès, atteindre un niveau d'expérience, cocher une case, ou une validation envoyée par une commande. Un objet à « livrer » est retiré de l'inventaire par le bouton Livrer ; un objet à « réunir » reste à toi."
+     "t": "Réunir ou livrer un objet, porter un fluide ou de l'énergie, fabriquer (et cuire), vaincre une créature, aller dans un biome, une dimension, une structure ou un lieu précis, poser ou briser un bloc, obtenir un progrès, atteindre un niveau ou une statistique, faire une action du serveur (vendre, poser une Balise, lire un Fragment…), cocher une case, ou une validation envoyée par une commande. Un objet à « livrer » est retiré de l'inventaire par le bouton Livrer ; un objet à « réunir » reste à toi, et ton meilleur total est gardé même si tu le dépenses. Ce que tu as posé avant la quête compte aussi."
     },
     {
      "k": "h2",
@@ -1484,7 +1513,7 @@
     },
     {
      "k": "text",
-     "t": "Une quête cachée n'apparaît qu'une fois débloquée. Une quête répétable repart après son délai (60 secondes au moins) ; un objet à réunir, un niveau, un progrès ou un lieu déjà utilisé doit d'abord ne plus être vrai (le poser, redescendre, partir) avant de recompter. L'Acte II s'ouvre en entrant dans le Nether, l'Acte III en arrivant dans l'espace, pour toute l'équipe. Avec FTB Teams, l'équipe avance ensemble et chaque membre réclame sa récompense une fois ; changer d'équipe ne la redonne pas. Pour une quête répétable, les récompenses se comptent par équipe, sans jamais en réclamer plus d'une par délai. Si une récompense n'existe plus, rien n'est réclamé : prévenir le staff."
+     "t": "Une quête cachée n'apparaît qu'une fois débloquée. Une quête répétable repart après son délai (60 secondes au moins) ; un objet à réunir, un niveau, un progrès ou un lieu déjà utilisé doit d'abord ne plus être vrai (le poser, redescendre, partir) avant de recompter. L'Acte II s'ouvre en entrant dans le Nether, l'Acte III en arrivant dans l'espace, pour toute l'équipe. Avec FTB Teams, l'équipe avance ensemble et chaque membre réclame sa récompense une fois ; changer d'équipe ne la redonne pas. Pour une quête répétable, les récompenses se comptent par équipe, sans jamais en réclamer plus d'une par délai. Si une récompense n'existe plus, rien n'est réclamé : prévenir le staff. Quitter ton Équipage n'efface rien : les récompenses pas encore réclamées partent dans ton courrier."
     },
     {
      "k": "problems",
@@ -1496,6 +1525,14 @@
       {
        "msg": "Mon objet n'est pas retiré",
        "cause": "Seuls les objectifs « Livrer » consomment ; l'armure portée n'est jamais prise."
+      },
+      {
+       "msg": "Il ne reste que des objets nommés, enchantés ou particuliers.",
+       "cause": "Le bouton Livrer ne les prend jamais sans te demander : « Donner quand même »."
+      },
+      {
+       "msg": "Quête encore cachée",
+       "cause": "Une quête attend quelque chose que tu n'as pas encore découvert. Avance dans les autres."
       }
      ]
     }
@@ -4697,12 +4734,17 @@
       ],
       [
        "/skz chronicles editor",
-       "Ouvre l'éditeur : groupes, chapitres, quêtes (liens tracés à la souris), objectifs, récompenses, tables. Il faut aussi skyzer_beyond.chronicles.edit ou être staff.",
+       "Ouvre l'éditeur : groupes, chapitres, quêtes (liens tracés à la souris ou cherchés dans tous les chapitres), objectifs, récompenses, tables. Une nouvelle quête reste en brouillon jusqu'à « Publier ». On peut dupliquer, changer de chapitre, défaire et restaurer depuis la corbeille. Il faut aussi skyzer_beyond.chronicles.edit ou être staff.",
        "Staff"
       ],
       [
        "/skz chronicles reload",
        "Relit config/skyzer_beyond/chronicles/ ; affiche le compte, les erreurs et les avertissements.",
+       "Staff"
+      ],
+      [
+       "/skz chronicles info <joueur> [quête]",
+       "Où en est un joueur, même absent : Acte, quêtes finies, récompenses à réclamer ; avec une quête, chaque objectif et ce qui manque.",
        "Staff"
       ],
       [
@@ -5547,7 +5589,7 @@
        "Tous"
       ],
       [
-       "/skz chronicles editor, reload, complete, force, reset, setact",
+       "/skz chronicles editor, reload, info, complete, force, reset, setact",
        "skyzer_beyond.command.skz.chronicles.<sous-commande>",
        "Staff (OP 2)"
       ],
@@ -6009,7 +6051,7 @@
       ],
       [
        "config/skyzer_beyond/chronicles/.trash/",
-       "Ce que l'éditeur supprime y est déplacé, jamais effacé.",
+       "Ce que l'éditeur supprime y est déplacé, jamais effacé ; l'éditeur sait le restaurer.",
        "—"
       ],
       [
@@ -6777,7 +6819,7 @@
     },
     {
      "k": "text",
-     "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle n'est qu'un avertissement. Les fichiers du prologue de démonstration sont recopiés au démarrage s'ils sont supprimés. Récompenses : item, eclats (cents), xp, loot_table, command, reward_table (table, rolls). Une quête répétable a un délai d'au moins 60 s (plus court dans un fichier : relevé, avec un avertissement). L'avancement d'un objectif suit son id ; sans id, son type et sa cible : le réordonner ne le perd pas, changer sa cible le remet à zéro (l'éditeur donne un id à l'enregistrement). Après un rechargement, une quête dont les objectifs sont déjà atteints se termine. Une table utilisée ne se supprime pas ; un chapitre trop gros pour être affiché est refusé par l'éditeur."
+     "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle garde la quête verrouillée (avertissement au journal). Un fichier livré avec le mod et jamais retouché suit les mises à jour ; retouché, il est gardé ; supprimé, il ne revient pas. Récompenses : item, eclats (cents, et crew: true pour la Caisse de l'Équipage), xp, loot_table, command, reward_table (table, rolls), choice (table : le joueur choisit). Tout est détaillé dans chronicles/LISEZMOI.md. Une quête répétable a un délai d'au moins 60 s (plus court dans un fichier : relevé, avec un avertissement). L'avancement d'un objectif suit son id ; sans id, son type et sa cible : le réordonner ne le perd pas, changer sa cible le remet à zéro (l'éditeur donne un id à l'enregistrement). Après un rechargement, une quête dont les objectifs sont déjà atteints se termine. Une table utilisée ne se supprime pas ; un chapitre trop gros pour être affiché est refusé par l'éditeur."
     },
     {
      "k": "problems",

@@ -169,6 +169,9 @@ public final class WebPageHost {
             case "kit:outside" -> owner.onOutside(payload.has("button") ? payload.get("button").getAsInt() : 0);
             case "kit:focus" -> pageFocused = payload.has("on") && payload.get("on").getAsBoolean();
             case "kit:close" -> owner.onPageClose();
+            case "kit:recipe" -> Minecraft.getInstance().tell(() -> recipe(ItemIcons.stack(payload.get("icon").getAsString())));
+            case "kit:wiki" -> Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(
+                    new fr.eriniumgroup.skyzer.client.screens.wiki.WikiScreen(payload.get("page").getAsString(), screen)));
             case "kit:open" -> sendToServer("kit:open", payload);
             case "kit:log" -> {
                 String msg = payload.has("msg") ? payload.get("msg").getAsString() : "";
@@ -278,6 +281,19 @@ public final class WebPageHost {
         lookingUp = true;
         try {
             return fr.eriniumgroup.skyzer.client.compat.jei.MachineRecipes.lookUp(hover, key, scan);
+        } finally {
+            lookingUp = false;
+        }
+    }
+
+    /** Clic sur un objet demandé par la page : ses recettes, si JEI est là. */
+    private void recipe(net.minecraft.world.item.ItemStack stack) {
+        if (closed || !net.minecraftforge.fml.ModList.get().isLoaded("jei")) {
+            return;
+        }
+        lookingUp = true;
+        try {
+            fr.eriniumgroup.skyzer.client.compat.jei.MachineRecipes.show(stack);
         } finally {
             lookingUp = false;
         }

@@ -150,7 +150,7 @@
 
   function load(l) {
     (game ? Promise.resolve(game.data[l]) : fetch('data/' + l + '.json').then(function (r) { return r.json(); })).then(function (d) {
-      D = d; lang = l; if (!game) { localStorage.setItem('lang', l); }
+      D = d; lang = l; if (!game) { localStorage.setItem('lang', l); } else if (game.page) { at = '#/' + game.page; game.page = ''; }
       document.documentElement.lang = l;
       D.articles.forEach(function (a) { a._t = plain(a.title); a._l = plain(a.short + ' ' + a.lead); a._b = plain(words(a.blocks) + ' ' + (a.staff || '')); });
       document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });

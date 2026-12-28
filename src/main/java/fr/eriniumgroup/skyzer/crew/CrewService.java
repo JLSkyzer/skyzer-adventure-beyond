@@ -796,6 +796,17 @@ public final class CrewService {
         return CrewResult.ok("deposited");
     }
 
+    /** Une quête finie ensemble : l'argent va dans la Caisse, au nom de celui qui a réclamé. */
+    public void reward(UUID crewId, String by, long cents, String ref) {
+        Crew crew = data.crews.get(crewId);
+        if (crew == null || cents <= 0) {
+            return;
+        }
+        EconomyService.get(server).credit(crewId, cents, TxType.REWARD, ref);
+        crew.log(new Crew.LedgerEntry(now(), by, "quest", cents, ""));
+        changed(crew, CrewEvent.Kind.CHANGED, null);
+    }
+
     public CrewResult withdraw(ServerPlayer p, long cents, String reason) {
         Crew crew = acting(p, CrewRight.WITHDRAW);
         if (crew == null) {

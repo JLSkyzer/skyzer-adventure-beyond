@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.economy.borne;
 
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -89,6 +91,7 @@ public final class BorneBlock extends ProtectedBlock {
         }
         WebNet.openMenu(sp, new SimpleMenuProvider((id, inv, pl) -> new BorneMenu(id, inv, pos), Component.translatable("block.skyzer_beyond.borne")),
                 buf -> buf.writeBlockPos(pos), "borne", BorneState.of(sp, 0, null), pos);
+        QuestEvents.fire(sp, QuestEvent.BORNE_USED);
         return InteractionResult.CONSUME;
     }
 }

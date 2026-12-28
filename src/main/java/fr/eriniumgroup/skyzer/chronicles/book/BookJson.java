@@ -1,6 +1,16 @@
 package fr.eriniumgroup.skyzer.chronicles.book;
 
+import fr.eriniumgroup.skyzer.chronicles.editor.EditorValidation;
+import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
+import fr.eriniumgroup.skyzer.chronicles.model.RewardTableEntry;
+import fr.eriniumgroup.skyzer.chronicles.objective.EventObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.FluidObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.StatObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.ZoneObjective;
+import fr.eriniumgroup.skyzer.chronicles.reward.ChoiceReward;
 import fr.eriniumgroup.skyzer.core.text.PlaceNames;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import net.minecraft.tags.ItemTags;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -42,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Locale;
 import javax.annotation.Nullable;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -68,6 +79,8 @@ public final class BookJson {
         out.addProperty("act", act);
         out.addProperty("canEdit", ChroniclesPermissions.canEdit(p));
         out.addProperty("unclaimed", service.unclaimedCount(p.getUUID()));
+        String followed = service.followed(p.getUUID());
+        out.addProperty("followed", followed == null ? "" : followed);
         JsonArray groups = new JsonArray();
         for (ChapterGroup g : defs.orderedGroups()) {
             JsonObject o = new JsonObject();
@@ -77,7 +90,14 @@ public final class BookJson {
             groups.add(o);
         }
         out.add("groups", groups);
-        out.add("chapters", chapters(service, team, defs));
+        out.add("chapters", chapters(p, service, team, defs));
+        JsonObject index = new JsonObject();
+        for (Chapter c : defs.orderedChapters()) {
+            if (listed(service, team, defs, c)) {
+                visible(service, team, defs, c.id()).forEach(q -> index.add(q.id(), entry(p, service, team, defs, q)));
+            }
+        }
+        out.add("index", index);
         Chapter chapter = chapter(service, team, defs, chapterId, act);
         if (chapter != null) {
             JsonObject c = new JsonObject();
@@ -146,8 +166,18 @@ public final class BookJson {
         if (structure) {
             defs.quests().values().stream().filter(q -> q.dependencies().quests().stream().anyMatch(changed::contains))
                     .forEach(q -> affected.add(q.id()));
-            out.add("chapters", chapters(service, team, defs));
+            out.add("chapters", chapters(p, service, team, defs));
         }
+        JsonObject index = new JsonObject();
+        for (String id : affected) {
+            Quest q = defs.quests().get(id);
+            if (q != null) {
+                Chapter c = defs.chapters().get(defs.chapterOfQuest().get(id));
+                boolean shown = c != null && listed(service, team, defs, c) && service.statusOfTeam(team, q) != QuestStatus.HIDDEN;
+                index.add(id, shown ? entry(p, service, team, defs, q) : com.google.gson.JsonNull.INSTANCE);
+            }
+        }
+        out.add("index", index);
 
         JsonObject quests = new JsonObject();
         for (String id : affected) {
@@ -181,7 +211,17 @@ public final class BookJson {
         return !c.hidden() || defs.questsOfChapter(c.id()).stream().anyMatch(q -> service.completions(team, q.id()) > 0);
     }
 
-    private static JsonArray chapters(ChroniclesService service, UUID team, ChronicleDefinitions defs) {
+    /** Une ligne du sommaire, pour chercher et filtrer dans tout le livre. */
+    private static JsonObject entry(ServerPlayer p, ChroniclesService service, UUID team, ChronicleDefinitions defs, Quest q) {
+        JsonObject o = new JsonObject();
+        o.addProperty("chapter", defs.chapterOfQuest().get(q.id()));
+        o.add("title", text(q.title()));
+        o.addProperty("status", service.statusOfTeam(team, q).name().toLowerCase(Locale.ROOT));
+        o.addProperty("claimable", service.claimable(p.getUUID(), q.id()));
+        return o;
+    }
+
+    private static JsonArray chapters(ServerPlayer p, ChroniclesService service, UUID team, ChronicleDefinitions defs) {
         JsonArray out = new JsonArray();
         for (Chapter c : defs.orderedChapters()) {
             if (!listed(service, team, defs, c)) {
@@ -195,6 +235,7 @@ public final class BookJson {
             o.addProperty("group", c.group());
             o.addProperty("act", c.act());
             o.addProperty("count", visible.size());
+            o.addProperty("claim", service.unclaimedIn(p.getUUID(), c.id()));
             o.addProperty("done", visible.stream().filter(q -> service.completions(team, q.id()) > 0).count());
             out.add(o);
         }
@@ -236,7 +277,7 @@ public final class BookJson {
                     l.addProperty("from", d);
                     l.addProperty("to", q.id());
                     l.addProperty("done", service.completions(team, d) > 0);
-                    l.addProperty("any", q.dependencies().mode() == DependencyMode.ANY);
+                    l.addProperty("any", q.dependencies().mode() != DependencyMode.ALL);
                     out.add(l);
                 }
             }
@@ -262,8 +303,13 @@ public final class BookJson {
         o.addProperty("suggested", status.active() && !q.optional()
                 && q.dependencies().quests().stream().allMatch(d -> service.completions(team, d) > 0));
         o.addProperty("claimable", service.claimable(p.getUUID(), q.id()));
+        // toujours présents : une différence ne retire pas une clé
+        o.add("needs", status == QuestStatus.LOCKED ? needs(service, team, q) : new JsonArray());
+        o.addProperty("need", q.dependencies().need());
 
         QuestProgress progress = service.progress(p.getUUID(), q.id());
+        o.addProperty("left", status != QuestStatus.COOLDOWN || progress == null ? 0
+                : Math.max(0, progress.lastCompletedAt + q.effectiveCooldownSeconds() * 1000 - service.now()));
         // une quête répétable dont le délai est passé repart de zéro, même avant le prochain passage du serveur
         boolean restarted = progress != null && progress.complete && status.active();
         JsonArray objectives = new JsonArray();
@@ -277,6 +323,10 @@ public final class BookJson {
             j.addProperty("consume", obj instanceof ItemObjective item && item.consume());
             j.add("label", obj.label().<JsonElement>map(BookJson::text).orElseGet(() -> WebJson.text(Component.empty())));
             j.add("target", WebJson.text(target(p, obj)));
+            ItemStack shown = shown(obj);
+            if (!shown.isEmpty()) {
+                j.add("icon", WebJson.item(shown));
+            }
             objectives.add(j);
         }
         o.add("objectives", objectives);
@@ -285,10 +335,85 @@ public final class BookJson {
             JsonObject j = new JsonObject();
             j.add("icon", WebJson.item(r.icon()));
             j.add("text", WebJson.text(r.describe(Money.locale(p))));
+            lots(p, r, j);
             rewards.add(j);
         });
         o.add("rewards", rewards);
         return o;
+    }
+
+    /** Ce qui manque à une quête verrouillée ; une quête que le joueur ne voit pas encore garde son nom pour elle. */
+    private static JsonArray needs(ChroniclesService service, UUID team, Quest q) {
+        ChronicleDefinitions defs = ChronicleRepository.get().definitions();
+        JsonArray out = new JsonArray();
+        for (String id : q.dependencies().quests()) {
+            JsonObject o = new JsonObject();
+            Quest needed = defs.quests().get(id);
+            Chapter chapter = needed == null ? null : defs.chapters().get(defs.chapterOfQuest().get(id));
+            o.addProperty("done", service.completions(team, id) > 0);
+            if (chapter != null && listed(service, team, defs, chapter) && service.statusOfTeam(team, needed) != QuestStatus.HIDDEN) {
+                o.addProperty("id", id);
+                o.add("title", text(needed.title()));
+                o.add("icon", icon(needed.icon()));
+                o.addProperty("chapter", chapter.id());
+                o.add("in", text(chapter.title()));
+            }
+            out.add(o);
+        }
+        return out;
+    }
+
+    /** Le contenu d'une table : ses chances si le sort décide, ses choix si c'est le joueur. */
+    private static void lots(ServerPlayer p, Reward r, JsonObject j) {
+        RewardTable table = ChronicleRepository.get().definitions().rewardTables().get(String.valueOf(EditorValidation.tableOf(r)));
+        if (table == null) {
+            return;
+        }
+        long total = table.entries().stream().mapToLong(RewardTableEntry::weight).sum();
+        JsonArray lots = new JsonArray();
+        for (RewardTableEntry e : table.entries()) {
+            JsonObject o = new JsonObject();
+            JsonArray texts = new JsonArray();
+            e.rewards().forEach(x -> texts.add(WebJson.text(x.describe(Money.locale(p)))));
+            o.add("texts", texts);
+            o.add("icon", WebJson.item(e.rewards().isEmpty() ? r.icon() : e.rewards().get(0).icon()));
+            o.addProperty("chance", Math.round(1000.0 * e.weight() / total) / 10.0);
+            lots.add(o);
+        }
+        j.add("lots", lots);
+        j.addProperty("choice", r instanceof ChoiceReward);
+    }
+
+    /** L'objet à montrer pour cet objectif, vide s'il n'y en a pas. */
+    private static ItemStack shown(Objective o) {
+        Optional<ResourceLocation> id = Optional.empty(), tag = Optional.empty();
+        if (o instanceof ItemObjective i) {
+            id = i.item();
+            tag = i.tag();
+        } else if (o instanceof CraftObjective c) {
+            id = c.item();
+            tag = c.tag();
+        } else if (o instanceof PlaceObjective b) {
+            id = b.block();
+            tag = b.blockTag();
+        } else if (o instanceof BreakObjective b) {
+            id = b.block();
+            tag = b.blockTag();
+        }
+        Item item = id.map(ForgeRegistries.ITEMS::getValue).orElse(Items.AIR);
+        if (item == Items.AIR && tag.isPresent()) {
+            item = ForgeRegistries.ITEMS.tags().getTag(ItemTags.create(tag.get())).stream().findFirst().orElse(Items.AIR);
+        }
+        return new ItemStack(item);
+    }
+
+    /** Ce que l'objectif demande, en une ligne. */
+    public static Component goal(ServerPlayer p, Objective o) {
+        if (o.label().isPresent()) {
+            return o.label().get().toComponent(ChroniclesService.lang(p));
+        }
+        String type = o instanceof ItemObjective i && i.consume() ? "deliver" : o.type().serializedName();
+        return Texts.tr("chronicles.ui.objective." + type).append(" ").append(target(p, o));
     }
 
     /** Clé : traduite par le client ; texte saisi : la page choisit sa langue. */
@@ -334,6 +459,20 @@ public final class BookJson {
                 return type == null ? Component.literal(k.entity().get().toString()) : type.getDescription();
             }
             return tag(k.entityTag());
+        }
+        if (o instanceof EventObjective e) {
+            return Texts.tr("chronicles.event." + e.event().id());
+        }
+        if (o instanceof FluidObjective f) {
+            var fluid = f.fluid().map(ForgeRegistries.FLUIDS::getValue).orElse(null);
+            return f.fluid().isEmpty() ? tag(f.fluidTag()) : fluid == null ? Component.literal(f.fluid().get().toString())
+                    : fluid.getFluidType().getDescription();
+        }
+        if (o instanceof ZoneObjective z) {
+            return PlaceNames.dimension(z.dimension()).copy().append(" (" + z.x() + ", " + z.y() + ", " + z.z() + ")");
+        }
+        if (o instanceof StatObjective s) {
+            return Component.translatable("stat." + s.stat().toString().replace(':', '.'));
         }
         if (o instanceof PlaceObjective b) {
             return blockName(b.block(), b.blockTag());

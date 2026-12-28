@@ -1,0 +1,35 @@
+{
+  "id": "reseau_contrat",
+  "title": {
+    "fr_fr": "Marché conclu",
+    "en_us": "A Deal Is a Deal"
+  },
+  "description": {
+    "fr_fr": "Choisis un Contrat et va jusqu'au bout.\n\n[Les Contrats](wiki:contrats)",
+    "en_us": "Pick a Contract and see it through.\n\n[Contracts](wiki:contrats)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:tableau_contrats"
+  },
+  "x": 4,
+  "y": 0,
+  "shape": "square",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "reseau_jour"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "event",
+      "event": "contract_done"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 1500
+    }
+  ]
+}

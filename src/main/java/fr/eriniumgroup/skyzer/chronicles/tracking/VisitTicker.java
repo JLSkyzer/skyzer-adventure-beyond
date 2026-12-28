@@ -7,6 +7,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.objective.VisitBiomeObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.VisitDimensionObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.VisitStructureObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.ZoneObjective;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +41,7 @@ public final class VisitTicker {
         service.addProgress(p, ObjectiveType.VISIT_DIMENSION, o -> matches(p, o), 1);
         service.addProgress(p, ObjectiveType.VISIT_BIOME, o -> matches(p, o), 1);
         service.addProgress(p, ObjectiveType.VISIT_STRUCTURE, o -> matches(p, o), 1);
+        service.addProgress(p, ObjectiveType.ZONE, o -> matches(p, o), 1);
     }
 
     /** Le joueur est-il à l'endroit demandé ? */
@@ -53,6 +55,10 @@ public final class VisitTicker {
             var holder = level.getBiome(pos);
             return b.biome().map(id -> holder.is(ResourceKey.create(Registries.BIOME, id))).orElse(false)
                     || b.biomeTag().map(tag -> holder.is(TagKey.create(Registries.BIOME, tag))).orElse(false);
+        }
+        if (objective instanceof ZoneObjective z) {
+            return z.dimension().equals(level.dimension().location())
+                    && p.distanceToSqr(z.x() + 0.5, z.y() + 0.5, z.z() + 0.5) <= (double) z.radius() * z.radius();
         }
         return objective instanceof VisitStructureObjective s && inStructure(level, pos, s);
     }

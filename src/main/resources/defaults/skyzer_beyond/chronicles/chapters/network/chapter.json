@@ -1,0 +1,17 @@
+{
+  "id": "network",
+  "title": {
+    "fr_fr": "Le Réseau",
+    "en_us": "The Network"
+  },
+  "description": {
+    "fr_fr": "Vendre, voyager, s'entourer : dix gestes pour tout connaître du serveur.",
+    "en_us": "Sell, travel, team up: ten deeds to know the whole server."
+  },
+  "icon": {
+    "item": "skyzer_beyond:borne"
+  },
+  "group": "acte_1",
+  "act": 1,
+  "order": 2
+}

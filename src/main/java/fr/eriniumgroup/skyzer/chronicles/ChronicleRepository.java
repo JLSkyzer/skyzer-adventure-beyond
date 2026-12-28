@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.chronicles.model.ChapterGroup;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleIds;
 import fr.eriniumgroup.skyzer.chronicles.model.DependencyGraph;
+import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
@@ -18,6 +19,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
 import fr.eriniumgroup.skyzer.core.config.DataDir;
 import fr.eriniumgroup.skyzer.core.persistence.JsonFiles;
+import fr.eriniumgroup.skyzer.economy.reward.Reward;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +29,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -34,6 +37,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -151,7 +156,7 @@ public final class ChronicleRepository {
             edges.put(q.id(), q.dependencies().quests());
             for (String d : q.dependencies().quests()) {
                 if (!quests.containsKey(d)) {
-                    warnings.add("quest " + q.id() + ": unknown dependency " + d + " (ignored)");
+                    warnings.add("quest " + q.id() + ": unknown dependency " + d + " (locked until it exists)");
                 }
             }
             q.rewards().stream().filter(r -> r instanceof RewardTableReward t && !tables.containsKey(t.table()))
@@ -229,13 +234,29 @@ public final class ChronicleRepository {
         }
     }
 
-    // ---------------------------------------------------------------- écriture (appelant : reload ensuite)
+    // ---------------------------------------------------------------- écriture (une quête est aussitôt à jour en mémoire ; pour le reste, l'appelant recharge)
 
     public void saveQuest(String chapterId, Quest q) {
         if (!definitions.chapters().containsKey(chapterId)) {
             throw new IllegalStateException("unknown or unreadable chapter: " + chapterId);
         }
-        write("chapters/" + checked(chapterId) + "/quests/" + checked(q.id()) + ".json", Quest.CODEC, q);
+        write(questFile(chapterId, q.id()), Quest.CODEC, q);
+        Map<String, Quest> quests = new LinkedHashMap<>(definitions.quests());
+        Map<String, String> chapterOf = new LinkedHashMap<>(definitions.chapterOfQuest());
+        quests.put(q.id(), q);
+        String before = chapterOf.put(q.id(), chapterId);
+        if (before != null && !before.equals(chapterId)) {
+            try {
+                Files.deleteIfExists(root.resolve(questFile(before, q.id())));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        apply(new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables()));
+    }
+
+    private static String questFile(String chapter, String quest) {
+        return "chapters/" + checked(chapter) + "/quests/" + checked(quest) + ".json";
     }
 
     public void saveChapter(Chapter c) {
@@ -255,7 +276,12 @@ public final class ChronicleRepository {
         if (chapter == null) {
             throw new IllegalStateException("unknown quest: " + questId);
         }
-        trash("chapters/" + checked(chapter) + "/quests/" + checked(questId) + ".json", questId, ".json");
+        trash(questFile(chapter, questId), questId, ".json");
+        Map<String, Quest> quests = new LinkedHashMap<>(definitions.quests());
+        Map<String, String> chapterOf = new LinkedHashMap<>(definitions.chapterOfQuest());
+        quests.remove(questId);
+        chapterOf.remove(questId);
+        apply(new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables()));
     }
 
     public void deleteChapter(String chapterId) {
@@ -305,7 +331,67 @@ public final class ChronicleRepository {
         }
     }
 
-    /** Vrai pour un fichier d'exemple du jar : supprimé, il est recopié au prochain démarrage. */
+    /** Un élément supprimé depuis l'éditeur. {@code kind} : {@code quest}, {@code chapter} ou {@code table}. */
+    public record Trashed(String file, String id, String kind, LocalizedText title, long at, List<Reward> rewards) {}
+
+    private static final Pattern TRASHED = Pattern.compile("([a-z0-9_]{1,48})-(\\d{10,16})(\\.json)?");
+
+    /** Du plus récent au plus ancien ; ce qui n'est plus lisible n'y figure pas. */
+    public List<Trashed> trashed(int max) {
+        List<Trashed> out = new ArrayList<>();
+        for (Path f : list(root.resolve(".trash"), new ArrayList<>())) {
+            Matcher m = TRASHED.matcher(f.getFileName().toString());
+            if (!m.matches()) {
+                continue;
+            }
+            String name = f.getFileName().toString(), id = m.group(1);
+            long at = Long.parseLong(m.group(2));
+            if (Files.isDirectory(f)) {
+                peek(f.resolve("chapter.json"), Chapter.CODEC).ifPresent(c -> out.add(new Trashed(name, id, "chapter", c.title(), at,
+                        files(f.resolve("quests"), new ArrayList<>()).stream().flatMap(q -> peek(q, Quest.CODEC).stream())
+                                .flatMap(q -> q.rewards().stream()).toList())));
+                continue;
+            }
+            Optional<Quest> quest = peek(f, Quest.CODEC);
+            if (quest.isPresent()) {
+                out.add(new Trashed(name, id, "quest", quest.get().title(), at, quest.get().rewards()));
+            } else {
+                peek(f, RewardTable.CODEC).ifPresent(t -> out.add(new Trashed(name, id, "table", t.title(), at,
+                        t.entries().stream().flatMap(e -> e.rewards().stream()).toList())));
+            }
+        }
+        out.sort(Comparator.comparingLong(Trashed::at).reversed());
+        return out.size() > max ? List.copyOf(out.subList(0, max)) : out;
+    }
+
+    private static <T> Optional<T> peek(Path file, Codec<T> codec) {
+        try {
+            return codec.parse(JsonOps.INSTANCE, JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))).result();
+        } catch (IOException | RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** Remet en place ; une quête rejoint {@code chapter}. L'appelant a vérifié que l'identifiant est libre, puis recharge. */
+    public void restore(Trashed t, String chapter) {
+        String to = switch (t.kind()) {
+            case "chapter" -> "chapters/" + checked(t.id());
+            case "table" -> "reward_tables/" + checked(t.id()) + ".json";
+            default -> questFile(chapter, t.id());
+        };
+        try {
+            Path target = root.resolve(to);
+            if (Files.exists(target)) {
+                throw new IllegalStateException("already there: " + to);
+            }
+            Files.createDirectories(target.getParent());
+            Files.move(root.resolve(".trash").resolve(t.file()), target, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Vrai pour un fichier livré avec le mod. */
     public synchronized boolean isExample(String relativePath) {
         if (examples == null) {
             examples = new LinkedHashSet<>();

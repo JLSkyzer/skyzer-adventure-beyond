@@ -13,7 +13,12 @@ public enum ObjectiveType {
     ADVANCEMENT("advancement"),
     XP_LEVEL("xp_level"),
     CHECKBOX("checkbox"),
-    COMMAND("command");
+    COMMAND("command"),
+    EVENT("event"),
+    FLUID("fluid"),
+    ENERGY("energy"),
+    ZONE("zone"),
+    STAT("stat");
 
     private final String serializedName;
 

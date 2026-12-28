@@ -12,6 +12,7 @@ import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveCodecs;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
+import fr.eriniumgroup.skyzer.chronicles.reward.ChoiceReward;
 import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
 import fr.eriniumgroup.skyzer.codex.CodexCollection;
 import fr.eriniumgroup.skyzer.codex.daily.DailyRewards;
@@ -77,6 +78,7 @@ class LisezMoiTest {
         RewardTypes.registerBuiltins();
         // mêmes noms que les *Setup du mod
         register(RewardTableReward.TYPE, RewardTableReward.CODEC);
+        register(ChoiceReward.TYPE, ChoiceReward.CODEC);
         register("codex_fragment", CodexFragmentReward.CODEC);
         register("reputation", ReputationReward.CODEC);
         register("title", TitleReward.CODEC);

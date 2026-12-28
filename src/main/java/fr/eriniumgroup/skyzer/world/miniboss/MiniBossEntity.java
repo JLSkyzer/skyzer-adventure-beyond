@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.world.miniboss;
 
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.codex.CodexItems;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.relic.RelicContent;
@@ -146,7 +148,7 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
         boolean before = dead;
         super.die(source);
         if (!before && dead && fight != null && level() instanceof ServerLevel level) {
-            fight.finish(level);
+            fight.finish(level).forEach(id -> QuestEvents.fire(level.getServer(), id, QuestEvent.MINI_BOSS_DEFEATED));
             MiniBossRegistry.get(level.getServer()).remove(getUUID());
         }
     }

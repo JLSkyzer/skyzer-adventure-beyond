@@ -355,6 +355,7 @@ public final class Challenges {
         if (!City.active() || !Guard.realPlayer(p)) {
             return;
         }
+        QuarterRewards.refresh(p);
         for (String what : QuarterProgress.get(p.server).takePending(p.getUUID())) {
             if (what.startsWith("quarter:")) {
                 Quarter q = Quarter.byId(what.substring(8));

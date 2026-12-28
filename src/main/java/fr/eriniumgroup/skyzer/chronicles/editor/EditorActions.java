@@ -22,7 +22,7 @@ import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.model.QuestIcon;
 import fr.eriniumgroup.skyzer.chronicles.model.QuestShape;
 import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
-import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
 import fr.eriniumgroup.skyzer.chronicles.objective.CheckboxObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveCodecs;
@@ -40,6 +40,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -60,6 +64,8 @@ public final class EditorActions {
     public static final String SCREEN = "chronicles_editor";
 
     private static final Map<UUID, String> VIEWING = new ConcurrentHashMap<>();
+    private static final Set<UUID> IN_TRASH = ConcurrentHashMap.newKeySet();
+    private static final int TRASH_SHOWN = 40;
     private static int sequence;
 
     private interface Action {
@@ -73,10 +79,28 @@ public final class EditorActions {
         view("init", (p, in, repo) -> push(p));
         view("chapter.open", (p, in, repo) -> {
             VIEWING.put(p.getUUID(), EditorValidation.id(in, "id"));
+            IN_TRASH.remove(p.getUUID());
             push(p);
         });
+        view("trash.open", (p, in, repo) -> {
+            IN_TRASH.add(p.getUUID());
+            push(p);
+        });
+        view("undo", EditorActions::undo);
+        write("trash.restore", EditorActions::restore);
         view("items.search", EditorActions::search);
         view("items.from_hand", EditorActions::fromHand);
+        view("here", (p, in, repo) -> {
+            JsonObject here = new JsonObject();
+            here.addProperty("dimension", p.level().dimension().location().toString());
+            here.addProperty("x", p.getBlockX());
+            here.addProperty("y", p.getBlockY());
+            here.addProperty("z", p.getBlockZ());
+            here.addProperty("seq", ++sequence);
+            JsonObject patch = new JsonObject();
+            patch.add("here", here);
+            WebNet.patch(p, SCREEN, patch);
+        });
         write("group.save", EditorActions::saveGroup);
         write("group.delete", EditorActions::deleteGroup);
         write("chapter.create", EditorActions::createChapter);
@@ -91,6 +115,8 @@ public final class EditorActions {
         write("quest.create", EditorActions::createQuest);
         write("quest.save", EditorActions::saveQuest);
         write("quest.move", EditorActions::moveQuest);
+        write("quest.copy", EditorActions::copyQuest);
+        write("quest.chapter", EditorActions::toChapter);
         write("quest.delete", (p, in, repo) -> {
             String id = EditorValidation.id(in, "id");
             require(repo.definitions().quests().containsKey(id), "unknown", id);
@@ -107,9 +133,13 @@ public final class EditorActions {
             EditorValidation.commands(p.hasPermissions(2), repo.definitions(),
                     rewards(repo.definitions().rewardTables().get(id)));
             require(repo.definitions().quests().values().stream().flatMap(q -> q.rewards().stream())
-                    .noneMatch(r -> r instanceof RewardTableReward t && t.table().equals(id)), "table_used", id);
+                    .noneMatch(r -> id.equals(EditorValidation.tableOf(r))), "table_used", id);
             repo.deleteRewardTable(id);
         });
+    }
+
+    public static void forgetUndo() {
+        EditorUndo.clear();
     }
 
     private static boolean allowed(ServerPlayer p, String action) {
@@ -133,12 +163,28 @@ public final class EditorActions {
             if (!allowed(p, name)) {
                 return;
             }
-            boolean done = guarded(p, () -> action.run(p, in, ChronicleRepository.get()));
-            if (done) {
-                ChronicleRepository.get().reload();
-                SkyzerBeyond.LOGGER.info("[Chronicles] editor: {} by {}", name, p.getGameProfile().getName());
-                definitionsChanged(p.server);
+            ChronicleRepository repo = ChronicleRepository.get();
+            ChronicleDefinitions before = repo.definitions();
+            if (!guarded(p, () -> action.run(p, in, repo))) {
+                return;
             }
+            // une quête est déjà à jour en mémoire : rien d'autre à relire
+            boolean whole = !name.startsWith("quest.") && !name.startsWith("link.");
+            if (whole) {
+                repo.reload();
+            }
+            List<EditorUndo.Change> changes = EditorUndo.diff(before, repo.definitions());
+            EditorUndo.remember(p.getUUID(), changes);
+            SkyzerBeyond.LOGGER.info("[Chronicles] editor: {} by {}", name, p.getGameProfile().getName());
+            if (whole) {
+                definitionsChanged(p.server);
+                return;
+            }
+            Set<String> touched = new LinkedHashSet<>();
+            changes.forEach(c -> touched.add(c.id()));
+            ChroniclesService.get(p.server).reevaluate(touched);
+            refreshEditors(p.server);
+            BookActions.refreshViewers(p.server, name.equals("quest.move") ? touched : null);
         });
     }
 
@@ -191,12 +237,16 @@ public final class EditorActions {
     /** Après un rechargement : éditeurs et livres ouverts reçoivent le nouvel état. */
     public static void definitionsChanged(MinecraftServer server) {
         ChroniclesService.get(server).reevaluate();
+        refreshEditors(server);
+        BookActions.refreshViewers(server, null);
+    }
+
+    private static void refreshEditors(MinecraftServer server) {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (WebSessions.current(p).filter(SCREEN::equals).isPresent() && ChroniclesPermissions.canEdit(p)) {
                 push(p);
             }
         }
-        BookActions.refreshAll(server);
     }
 
     // ---------------------------------------------------------------- état
@@ -243,6 +293,11 @@ public final class EditorActions {
             o.addProperty("id", q.id());
             o.addProperty("chapter", defs.chapterOfQuest().get(q.id()));
             o.add("title", BookJson.text(q.title()));
+            if (!q.dependencies().quests().isEmpty()) {
+                JsonArray needs = new JsonArray();
+                q.dependencies().quests().forEach(needs::add);
+                o.add("needs", needs);
+            }
             all.add(o);
         });
         out.add("allQuests", all);
@@ -266,6 +321,24 @@ public final class EditorActions {
         }
         out.add("shapes", shapes);
         out.addProperty("operator", p.hasPermissions(2));
+        JsonArray events = new JsonArray();
+        for (QuestEvent e : QuestEvent.values()) {
+            events.add(e.id());
+        }
+        out.add("events", events);
+        out.addProperty("undo", EditorUndo.depth(p.getUUID()));
+        if (IN_TRASH.contains(p.getUUID())) {
+            JsonArray trash = new JsonArray();
+            for (ChronicleRepository.Trashed t : repo.trashed(TRASH_SHOWN)) {
+                JsonObject o = new JsonObject();
+                o.addProperty("file", t.file());
+                o.addProperty("kind", t.kind());
+                o.add("title", BookJson.text(t.title()));
+                o.addProperty("at", t.at());
+                trash.add(o);
+            }
+            out.add("trash", trash);
+        }
         if (out.toString().length() > StateSize.LIMIT) {
             SkyzerBeyond.LOGGER.error("[Chronicles] editor: chapter {} too large to be displayed", viewing);
             out.add("quests", new JsonObject());
@@ -281,7 +354,16 @@ public final class EditorActions {
         String query = in.has("query") ? in.get("query").getAsString() : "";
         require(query.length() <= 64, "too_long", "query");
         int page = in.has("page") ? in.get("page").getAsInt() : 0;
-        ItemSearch.Page found = ItemSearch.search(query, page);
+        Set<ResourceLocation> named = new HashSet<>();
+        if (in.get("ids") instanceof JsonArray ids) {
+            for (int i = 0; i < Math.min(ids.size(), 128); i++) {
+                ResourceLocation id = ids.get(i).isJsonPrimitive() ? ResourceLocation.tryParse(ids.get(i).getAsString()) : null;
+                if (id != null) {
+                    named.add(id);
+                }
+            }
+        }
+        ItemSearch.Page found = ItemSearch.search(query, page, named);
         JsonArray items = new JsonArray();
         for (ResourceLocation id : found.ids()) {
             JsonObject o = new JsonObject();
@@ -451,11 +533,81 @@ public final class EditorActions {
         require(repo.definitions().questsOfChapter(chapter).size() < ChroniclesConfig.BOOK_PAGE_SIZE.get(), "too_many", chapter);
         Quest created = new Quest(freeQuestId(), LocalizedText.literal("Nouvelle quête", "New quest"),
                 LocalizedText.literal("", ""), bookIcon(), QuestShape.SQUARE, 1f, Quest.DEFAULT_COLOR, Quest.DEFAULT_BORDER,
-                number(in, "x"), number(in, "y"), Dependencies.NONE, false, false, false, 0, 0,
+                number(in, "x"), number(in, "y"), Dependencies.NONE, false, false, false, 0, 0, true,
                 List.of(new CheckboxObjective(Optional.of("o_" + shortId()), Optional.empty())), List.of(), 1);
         fits(repo.definitions(), withQuest(repo.definitions(), chapter, created));
         repo.saveQuest(chapter, created);
         VIEWING.put(p.getUUID(), chapter);
+    }
+
+    /** La copie est un brouillon posé à côté : mêmes textes, objectifs et récompenses, aucune progression. */
+    private static void copyQuest(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
+        String id = EditorValidation.id(in, "id");
+        Quest q = repo.definitions().quests().get(id);
+        require(q != null, "unknown", id);
+        guardCommands(p, repo, q);
+        String chapter = repo.definitions().chapterOfQuest().get(id);
+        room(repo, chapter);
+        Quest copy = q.withId(freeQuestId()).withDraft(true).withPosition(q.x() + 1, q.y()).withRevision(1)
+                .withObjectives(q.objectives().stream().map(o -> ObjectiveCodecs.withId(o, "o_" + shortId())).toList());
+        fits(repo.definitions(), withQuest(repo.definitions(), chapter, copy));
+        repo.saveQuest(chapter, copy);
+        VIEWING.put(p.getUUID(), chapter);
+    }
+
+    /** Change une quête de chapitre ; progression et liens la suivent. */
+    private static void toChapter(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
+        String id = EditorValidation.id(in, "id"), chapter = EditorValidation.id(in, "chapter");
+        Quest q = repo.definitions().quests().get(id);
+        require(q != null, "unknown", id);
+        require(repo.definitions().chapters().containsKey(chapter), "unknown", chapter);
+        require(!chapter.equals(repo.definitions().chapterOfQuest().get(id)), "exists", chapter);
+        guardCommands(p, repo, q);
+        room(repo, chapter);
+        Quest moved = q.withRevision(q.revision() + 1);
+        fits(repo.definitions(), withQuest(repo.definitions(), chapter, moved));
+        repo.saveQuest(chapter, moved);
+        VIEWING.put(p.getUUID(), chapter);
+    }
+
+    private static void room(ChronicleRepository repo, String chapter) {
+        require(repo.definitions().questsOfChapter(chapter).size() < ChroniclesConfig.BOOK_PAGE_SIZE.get(), "too_many", chapter);
+    }
+
+    private static void restore(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
+        String file = in.has("file") && in.get("file").isJsonPrimitive() ? in.get("file").getAsString() : "";
+        ChronicleRepository.Trashed t = repo.trashed(TRASH_SHOWN).stream().filter(x -> x.file().equals(file)).findFirst().orElse(null);
+        require(t != null, "unknown", file);
+        ChronicleDefinitions d = repo.definitions();
+        require(!(t.kind().equals("quest") ? d.quests() : t.kind().equals("chapter") ? d.chapters() : d.rewardTables()).containsKey(t.id()),
+                "exists", t.id());
+        EditorValidation.commands(p.hasPermissions(2), d, t.rewards());
+        String chapter = VIEWING.getOrDefault(p.getUUID(), "");
+        if (t.kind().equals("quest")) {
+            require(d.chapters().containsKey(chapter), "unknown", chapter);
+            room(repo, chapter);
+        }
+        repo.restore(t, chapter);
+        IN_TRASH.remove(p.getUUID());
+        if (t.kind().equals("chapter")) {
+            VIEWING.put(p.getUUID(), t.id());
+        }
+    }
+
+    /** Défait le dernier changement de ce membre du staff, sauf si quelqu'un a retouché la même chose depuis. */
+    private static void undo(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
+        List<EditorUndo.Change> last = EditorUndo.last(p.getUUID());
+        require(last != null, "nothing_to_undo", "");
+        for (EditorUndo.Change c : last) {
+            require(Objects.equals(EditorUndo.read(repo.definitions(), c.kind(), c.id()), c.after()), "undo_changed", c.id());
+            EditorValidation.commands(p.hasPermissions(2), repo.definitions(), EditorUndo.rewards(c.before(), c.kind()),
+                    EditorUndo.rewards(c.after(), c.kind()));
+        }
+        EditorUndo.write(repo, last);
+        EditorUndo.drop(p.getUUID());
+        repo.reload();
+        SkyzerBeyond.LOGGER.info("[Chronicles] editor: undo by {}", p.getGameProfile().getName());
+        definitionsChanged(p.server);
     }
 
     private static void saveQuest(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
@@ -466,6 +618,7 @@ public final class EditorActions {
         require(stored != null && chapter.equals(defs.chapterOfQuest().get(q.id())), "unknown", q.id());
         require(stored.revision() == q.revision(), "stale", q.id());
         EditorValidation.quest(defs, q);
+        EditorValidation.targets(p.server, stored, q);
         EditorValidation.commands(p.hasPermissions(2), defs, stored.rewards(), q.rewards());
         fits(defs, withQuest(defs, chapter, q));
         repo.saveQuest(chapter, identify(p, stored, q).withRevision(stored.revision() + 1));
@@ -502,7 +655,7 @@ public final class EditorActions {
         } else {
             require(deps.remove(to), "unknown", to);
         }
-        Dependencies d = new Dependencies(q.dependencies().mode(), deps);
+        Dependencies d = q.dependencies().with(deps);
         if (add) {
             EditorValidation.cycle(repo.definitions(), q.withDependencies(d));
         }
@@ -514,10 +667,14 @@ public final class EditorActions {
         Quest q = repo.definitions().quests().get(id);
         require(q != null, "unknown", id);
         String mode = EditorValidation.id(in, "mode");
-        require(mode.equals("all") || mode.equals("any"), "invalid", mode);
+        DependencyMode wanted = mode.equals("all") ? DependencyMode.ALL : mode.equals("any") ? DependencyMode.ANY
+                : mode.equals("count") ? DependencyMode.COUNT : null;
+        require(wanted != null, "invalid", mode);
+        List<String> needed = q.dependencies().quests();
+        int count = wanted == DependencyMode.COUNT ? (int) number(in, "count") : 1;
+        require(wanted != DependencyMode.COUNT || count >= 1 && count <= needed.size(), "invalid", "count");
         guardCommands(p, repo, q);
-        saveWithDependencies(repo, q,
-                new Dependencies(mode.equals("any") ? DependencyMode.ANY : DependencyMode.ALL, q.dependencies().quests()));
+        saveWithDependencies(repo, q, new Dependencies(wanted, needed, count));
     }
 
     private static List<Reward> rewards(@Nullable RewardTable t) {
@@ -527,7 +684,7 @@ public final class EditorActions {
     private static void saveTable(ServerPlayer p, JsonObject in, ChronicleRepository repo) {
         RewardTable t = EditorValidation.decode(RewardTable.CODEC, in, "table");
         EditorValidation.texts(t.title(), null);
-        require(rewards(t).stream().noneMatch(r -> r.type().equals("reward_table")), "nested_table", t.id());
+        require(rewards(t).stream().noneMatch(r -> EditorValidation.tableOf(r) != null), "nested_table", t.id());
         ChronicleDefinitions d = repo.definitions();
         EditorValidation.commands(p.hasPermissions(2), d, rewards(d.rewardTables().get(t.id())), rewards(t));
         fits(d, new ChronicleDefinitions(d.groups(), d.chapters(), d.quests(), d.chapterOfQuest(),

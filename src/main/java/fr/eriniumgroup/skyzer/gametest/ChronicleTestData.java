@@ -8,6 +8,7 @@ import fr.eriniumgroup.skyzer.chronicles.model.Chapter;
 import fr.eriniumgroup.skyzer.chronicles.model.ChapterGroup;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -36,6 +37,14 @@ public final class ChronicleTestData {
 
     /** Remplace les définitions par un chapitre fait de ces quêtes. */
     public static void install(Quest... quests) {
+        install(Map.of(), quests);
+    }
+
+    static RewardTable table(String id, String entries) {
+        return decode(RewardTable.CODEC, "{'id':'" + id + "','title':'t','entries':[" + entries + "]}");
+    }
+
+    static void install(Map<String, RewardTable> tables, Quest... quests) {
         ChapterGroup group = decode(ChapterGroup.CODEC, "{'id':'gt_groupe','title':'g'}");
         Chapter chapter = decode(Chapter.CODEC, "{'id':'" + CHAPTER + "','title':'c','description':'d',"
                 + "'icon':{'item':'minecraft:book'},'group':'gt_groupe','act':1}");
@@ -46,7 +55,7 @@ public final class ChronicleTestData {
             chapterOf.put(q.id(), CHAPTER);
         }
         ChronicleRepository.get().loadForTest(new ChronicleDefinitions(Map.of(group.id(), group),
-                Map.of(chapter.id(), chapter), byId, chapterOf, Map.of()));
+                Map.of(chapter.id(), chapter), byId, chapterOf, tables));
     }
 
     /** Revient aux fichiers du serveur. */

@@ -42,6 +42,28 @@ class DataDirTest {
         assertEquals(0, DataDir.copyMissing(root, entries, e -> open("nouvelle")));
     }
 
+    private static void pose(Path root, String content) throws IOException {
+        DataDir.copyMissing(root, List.of("chronicles/chapters/a/chapter.json", "chronicles/chapters/b/chapter.json"), e -> open(content));
+    }
+
+    @Test void metAJourCeQuiNAPasEteTouche(@TempDir Path root) throws IOException {
+        Path a = root.resolve("chronicles/chapters/a/chapter.json"), b = root.resolve("chronicles/chapters/b/chapter.json");
+        pose(root, "v1");
+        Files.writeString(b, "MAIN");
+        pose(root, "v2");
+        assertEquals("v2", Files.readString(a));
+        assertEquals("MAIN", Files.readString(b));
+    }
+
+    @Test void unContenuSupprimeNeRevientPas(@TempDir Path root) throws IOException {
+        Path a = root.resolve("chronicles/chapters/a/chapter.json"), b = root.resolve("chronicles/chapters/b/chapter.json");
+        pose(root, "v1");
+        Files.delete(a);
+        pose(root, "v2");
+        assertFalse(Files.exists(a));
+        assertTrue(Files.exists(b));
+    }
+
     @Test void refuseLesCheminsQuiSortent(@TempDir Path root) throws IOException {
         Path parent = root.resolve("sous");
         Files.createDirectories(parent);

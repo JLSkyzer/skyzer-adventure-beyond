@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Recherche d'objets du sélecteur : identifiant ou clé de traduction, {@code @mod} pour filtrer par mod. */
 public final class ItemSearch {
@@ -21,12 +22,17 @@ public final class ItemSearch {
     private ItemSearch() {}
 
     public static Page search(String query, int page) {
+        return search(query, page, Set.of());
+    }
+
+    /** {@code named} : ce que le jeu du demandeur a trouvé dans les noms affichés, dans sa langue. */
+    public static Page search(String query, int page, Set<ResourceLocation> named) {
         List<String> words = Arrays.stream(query.toLowerCase(Locale.ROOT).trim().split("\\s+")).filter(w -> !w.isEmpty())
                 .toList();
         List<ResourceLocation> found = new ArrayList<>();
         for (Map.Entry<net.minecraft.resources.ResourceKey<Item>, Item> e : ForgeRegistries.ITEMS.getEntries()) {
             ResourceLocation id = e.getKey().location();
-            if (e.getValue() != Items.AIR && matches(words, id, e.getValue().getDescriptionId())) {
+            if (e.getValue() != Items.AIR && (named.contains(id) || matches(words, id, e.getValue().getDescriptionId()))) {
                 found.add(id);
             }
         }

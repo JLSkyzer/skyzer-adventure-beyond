@@ -33,6 +33,7 @@ public final class CitySetup {
     public static void init(IEventBus modBus) {
         CityContent.init();
         CityNetwork.register();
+        fr.eriniumgroup.skyzer.space.city.quarter.QuarterRewards.follow();
         declareScreens();
         WebActionRouter.register(Challenges.SCREEN, "answer", Challenges::answer);
         modBus.addListener(CitySetup::attributes);

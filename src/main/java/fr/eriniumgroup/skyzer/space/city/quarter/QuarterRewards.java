@@ -1,6 +1,10 @@
 package fr.eriniumgroup.skyzer.space.city.quarter;
 
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
+import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
@@ -10,6 +14,7 @@ import fr.eriniumgroup.skyzer.space.city.CityNetwork;
 import fr.eriniumgroup.skyzer.space.city.bridge.BridgeService;
 import fr.eriniumgroup.skyzer.space.city.event.ResonanceEvent;
 import fr.eriniumgroup.skyzer.space.system.SkyzerDimensions;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -63,9 +68,8 @@ public final class QuarterRewards {
             give.addAll(CityFiles.resonanceBonus());
         }
         RewardGranter.grant(p, give, "city:" + q.id());
-        if (first) {
-            completeQuest(p, "cite_" + q.id());
-        }
+        completeQuest(p, "cite_" + q.id());
+        QuestEvents.fire(p, QuestEvent.CITY_QUARTER);
         light(p.server.getLevel(SkyzerDimensions.FROZEN_CITY), q);
         CityNetwork.toast(p, Texts.tr("city.toast.quarter"), Texts.tr("city.quarter." + q.id()),
                 new ItemStack(Items.LANTERN));
@@ -74,6 +78,40 @@ public final class QuarterRewards {
 
     public static void completeQuest(ServerPlayer p, String quest) {
         ChroniclesService.get(p.server).completeCommandObjective(p, quest, "0");
+    }
+
+    /**
+     * Ce que ce joueur a déjà réussi compte dans les Chroniques de son équipe du moment : changer d'Équipage ne bloque
+     * pas la suite.
+     */
+    public static void refresh(ServerPlayer p) {
+        QuarterProgress.Entry done = QuarterProgress.get(p.server).peek(p.getUUID());
+        for (Quarter q : done.everDone) {
+            completeQuest(p, "cite_" + q.id());
+        }
+        if (done.bossDefeats > 0) {
+            completeQuest(p, "cite_echo");
+        }
+    }
+
+    /** Au changement d'équipe, et quand l'équipe ouvre la suite en arrivant dans la Cité. */
+    public static void follow() {
+        ChroniclesService.addListener(new ChroniclesService.Listener() {
+            @Override
+            public void teamChanged(MinecraftServer server, UUID player) {
+                ServerPlayer p = server.getPlayerList().getPlayer(player);
+                if (p != null) {
+                    refresh(p);
+                }
+            }
+
+            @Override
+            public void completed(MinecraftServer server, UUID teamKey, Quest quest) {
+                if (quest.id().equals("cite_arrivee")) {
+                    TeamResolvers.active().onlineMembers(server, teamKey).forEach(QuarterRewards::refresh);
+                }
+            }
+        });
     }
 
     /** Lanternes du quartier allumées pour tous pendant {@code lamps_lit_minutes}. */

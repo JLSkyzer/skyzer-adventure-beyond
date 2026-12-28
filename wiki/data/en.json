@@ -534,6 +534,10 @@
        "A word on screen when a Messenger arrives."
       ],
       [
+       "screens.followedQuest",
+       "The followed quest, on the left of the screen."
+      ],
+      [
        "screens.enabled, debugSummary (server)",
        "False: the server gives nothing to the Skyzer F3 card."
       ]
@@ -1472,11 +1476,36 @@
     },
     {
      "k": "h2",
+     "t": "Getting the most out of it"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Follow",
+       "l": "A reminder of the quest stays on the left of your screen."
+      },
+      {
+       "v": "Click the item",
+       "l": "Its recipe opens."
+      },
+      {
+       "v": "To do, To claim",
+       "l": "Two filters and a search, across the whole book."
+      },
+      {
+       "v": "One reward of your choice",
+       "l": "Some quests let you pick your reward."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "What a quest can ask"
     },
     {
      "k": "text",
-     "t": "Tracked objectives: gather or deliver an item, craft (and smelt), defeat a creature, reach a biome, dimension or structure, place or break a block, earn an advancement, reach an experience level, tick a box, or a completion sent by a command. A \"deliver\" item is taken from your inventory by the Deliver button; a \"gather\" item stays yours."
+     "t": "Gather or deliver an item, carry a fluid or energy, craft (and smelt), defeat a creature, go to a biome, dimension, structure or exact place, place or break a block, earn an advancement, reach a level or a statistic, do something on the server (sell, place a Beacon, read a Fragment…), tick a box, or a completion sent by a command. A \"deliver\" item is taken from your inventory by the Deliver button; a \"gather\" item stays yours, and your best total is kept even if you spend it. Blocks placed before the quest count too."
     },
     {
      "k": "h2",
@@ -1484,7 +1513,7 @@
     },
     {
      "k": "text",
-     "t": "A hidden quest only appears once unlocked. A repeatable quest starts again after its cooldown (at least 60 seconds); a gathered item, a level, an advancement or a place already used must first stop being true (put it away, drop below, leave) before it counts again. Act II opens when you enter the Nether, Act III when you reach space, for the whole team. With FTB Teams the team progresses together and each member claims the reward once; switching teams does not give it again. For a repeatable quest, rewards are counted per team, never more than one claim per cooldown. If a reward no longer exists, nothing is claimed: tell the staff."
+     "t": "A hidden quest only appears once unlocked. A repeatable quest starts again after its cooldown (at least 60 seconds); a gathered item, a level, an advancement or a place already used must first stop being true (put it away, drop below, leave) before it counts again. Act II opens when you enter the Nether, Act III when you reach space, for the whole team. With FTB Teams the team progresses together and each member claims the reward once; switching teams does not give it again. For a repeatable quest, rewards are counted per team, never more than one claim per cooldown. If a reward no longer exists, nothing is claimed: tell the staff. Leaving your Crew erases nothing: rewards you have not claimed go to your mail."
     },
     {
      "k": "problems",
@@ -1496,6 +1525,14 @@
       {
        "msg": "My item is not taken",
        "cause": "Only \"Deliver\" objectives consume items; worn armour is never taken."
+      },
+      {
+       "msg": "Only named, enchanted or special items are left.",
+       "cause": "The Deliver button never takes them without asking: \"Give anyway\"."
+      },
+      {
+       "msg": "Quest still hidden",
+       "cause": "A quest is waiting for something you have not discovered yet. Move on with the others."
       }
      ]
     }
@@ -4697,12 +4734,17 @@
       ],
       [
        "/skz chronicles editor",
-       "Opens the editor: groups, chapters, quests (links drawn with the mouse), objectives, rewards, tables. Also needs skyzer_beyond.chronicles.edit or staff.",
+       "Opens the editor: groups, chapters, quests (links drawn with the mouse or searched across all chapters), objectives, rewards, tables. A new quest stays a draft until you publish it. You can duplicate, move to another chapter, undo, and restore from the trash. Also needs skyzer_beyond.chronicles.edit or staff.",
        "Staff"
       ],
       [
        "/skz chronicles reload",
        "Reloads config/skyzer_beyond/chronicles/ and reports counts, errors and warnings.",
+       "Staff"
+      ],
+      [
+       "/skz chronicles info <player> [quest]",
+       "Where a player stands, even offline: Act, quests done, rewards to claim; with a quest, each objective and what is missing.",
        "Staff"
       ],
       [
@@ -5547,7 +5589,7 @@
        "Everyone"
       ],
       [
-       "/skz chronicles editor, reload, complete, force, reset, setact",
+       "/skz chronicles editor, reload, info, complete, force, reset, setact",
        "skyzer_beyond.command.skz.chronicles.<subcommand>",
        "Staff (OP 2)"
       ],
@@ -6009,7 +6051,7 @@
       ],
       [
        "config/skyzer_beyond/chronicles/.trash/",
-       "What the editor deletes is moved there, never erased.",
+       "What the editor deletes is moved there, never erased; the editor can restore it.",
        "—"
       ],
       [
@@ -6777,7 +6819,7 @@
     },
     {
      "k": "text",
-     "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency is only a warning. The demo prologue files are copied again on start if deleted. Rewards: item, eclats (cents), xp, loot_table, command, reward_table (table, rolls). A repeatable quest has a cooldown of at least 60 s (a shorter one in a file is raised, with a warning). Objective progress follows its id; without one, its type and target: reordering keeps it, changing the target resets it (the editor assigns an id on save). After a reload, a quest whose objectives are already met completes. A table in use cannot be deleted; a chapter too big to display is refused by the editor."
+     "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency keeps the quest locked (warning in the log). A file shipped with the mod and never edited follows updates; edited, it is kept; deleted, it does not come back. Rewards: item, eclats (cents, and crew: true for the Crew vault), xp, loot_table, command, reward_table (table, rolls), choice (table: the player picks). Everything is detailed in chronicles/LISEZMOI.md. A repeatable quest has a cooldown of at least 60 s (a shorter one in a file is raised, with a warning). Objective progress follows its id; without one, its type and target: reordering keeps it, changing the target resets it (the editor assigns an id on save). After a reload, a quest whose objectives are already met completes. A table in use cannot be deleted; a chapter too big to display is refused by the editor."
     },
     {
      "k": "problems",

@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.exchange.stall;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
@@ -168,6 +170,7 @@ public final class StallWebActions {
             return;
         }
         be.addOffer(new StallOffer(template, matchNbt, lot, price.getAsLong(), mode, max, 0, 0));
+        QuestEvents.fire(p, QuestEvent.STALL_OPENED);
         push(p, be, null);
     }
 

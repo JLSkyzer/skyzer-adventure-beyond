@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.domain;
 
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -315,6 +317,7 @@ public final class DomainService {
             return no;
         }
         note(add(owner, level, pos), p, "land_new", pos.getX() + ", " + pos.getZ());
+        QuestEvents.fire(p, QuestEvent.DOMAIN_CREATED);
         return DomainResult.ok(crew ? "created_crew" : "created");
     }
 

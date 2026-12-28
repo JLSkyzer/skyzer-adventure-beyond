@@ -7,7 +7,7 @@ import java.util.List;
 /** Section {@code screens} de {@code skyzer_beyond-client.toml} : écrans hors jeu (§13, §15). */
 public final class ScreensClientConfig {
 
-    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, INVENTORY_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS, MESSENGER_ARRIVALS;
+    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, INVENTORY_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS, MESSENGER_ARRIVALS, FOLLOWED_QUEST;
     public static ForgeConfigSpec.ConfigValue<String> SERVER_NAME, SERVER_ADDRESS;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> LINKS;
 
@@ -31,6 +31,7 @@ public final class ScreensClientConfig {
                 .defineListAllowEmpty(List.of("links"), List::of, o -> o instanceof String);
         F3_CARDS = b.comment("F3 shown as Skyzer cards.").define("f3Cards", true);
         MESSENGER_ARRIVALS = b.comment("A line on screen when a Messenger arrives.").define("messengerArrivals", true);
+        FOLLOWED_QUEST = b.comment("The followed quest, on the left of the screen.").define("followedQuest", true);
         b.pop();
     }
 

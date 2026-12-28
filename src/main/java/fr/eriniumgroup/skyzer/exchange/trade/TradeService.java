@@ -2,6 +2,8 @@ package fr.eriniumgroup.skyzer.exchange.trade;
 
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -356,6 +358,8 @@ public final class TradeService {
         mark(b, s.id(), true, deliver(b, toB, s, "exchange.trade.mail_received"), toA, fromB - fromA);
         a.sendSystemMessage(Texts.tr("exchange.trade.done", b.getGameProfile().getName()));
         b.sendSystemMessage(Texts.tr("exchange.trade.done", a.getGameProfile().getName()));
+        QuestEvents.fire(a, QuestEvent.TRADE_DONE);
+        QuestEvents.fire(b, QuestEvent.TRADE_DONE);
     }
 
     private static List<ItemStack> join(List<ItemStack> a, List<ItemStack> b) {

@@ -5,9 +5,14 @@ import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.objective.AdvancementObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.EnergyObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.EventObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.FluidObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ItemObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
+import fr.eriniumgroup.skyzer.chronicles.objective.PlaceObjective;
+import fr.eriniumgroup.skyzer.chronicles.objective.StatObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.XpLevelObjective;
 import fr.eriniumgroup.skyzer.chronicles.progress.QuestProgress;
 import fr.eriniumgroup.skyzer.core.network.Guard;
@@ -22,12 +27,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToLongFunction;
 
 /**
- * Objectifs d'état (posséder, niveau, progrès) : relus à intervalle, pour toute l'équipe à la fois (la valeur la plus
+ * Objectifs d'état (posséder, niveau, progrès, statistique…) : relus à intervalle, pour toute l'équipe à la fois (la valeur la plus
  * haute des membres en ligne, sinon deux joueurs se contrediraient sans fin).
  */
 public final class PossessionTicker {
+
+    /** Relus à chaque passage. */
+    private static final List<ObjectiveType> READ = List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
+            ObjectiveType.PLACE, ObjectiveType.EVENT, ObjectiveType.FLUID, ObjectiveType.ENERGY, ObjectiveType.STAT);
+    /** Objectifs d'état d'une quête à refaire, qui doivent redevenir faux avant de recompter. */
+    private static final List<ObjectiveType> STATES = List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
+            ObjectiveType.VISIT_BIOME, ObjectiveType.VISIT_DIMENSION, ObjectiveType.VISIT_STRUCTURE, ObjectiveType.ZONE,
+            ObjectiveType.FLUID, ObjectiveType.ENERGY, ObjectiveType.STAT);
 
     private PossessionTicker() {}
 
@@ -50,32 +64,59 @@ public final class PossessionTicker {
         ChroniclesService service = ChroniclesService.get(server);
         ChronicleRepository repo = ChronicleRepository.get();
         releaseHeld(server, service, repo, team, members);
-        Set<Quest> quests = new LinkedHashSet<>(repo.questsWith(ObjectiveType.ITEM));
-        quests.addAll(repo.questsWith(ObjectiveType.XP_LEVEL));
-        quests.addAll(repo.questsWith(ObjectiveType.ADVANCEMENT));
+        Set<Quest> quests = new LinkedHashSet<>();
+        READ.forEach(type -> quests.addAll(repo.questsWith(type)));
         for (Quest q : quests) {
             for (int i = 0; i < q.objectives().size(); i++) {
                 if (!service.statusOfTeam(team, q).active()) {
                     break;
                 }
-                Objective o = q.objectives().get(i);
                 QuestProgress p = service.progress(members.get(0).getUUID(), q.id());
                 // une quête répétable prête à recommencer repart de zéro : l'ancien compteur ne vaut plus
                 long current = p == null || p.complete ? 0 : p.counter(i);
-                if (o instanceof ItemObjective item && !item.consume()) {
-                    long best = members.stream().mapToLong(m -> ItemMatch.count(m.getInventory(), item)).max().orElse(0);
-                    service.setProgress(team, q.id(), i, best);
-                } else if (o instanceof XpLevelObjective) {
-                    long best = members.stream().mapToLong(m -> m.experienceLevel).max().orElse(0);
-                    service.setProgress(team, q.id(), i, Math.max(current, best));
-                } else if (o instanceof AdvancementObjective a) {
-                    Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
-                    if (advancement != null && done(advancement, members)) {
-                        service.setProgress(team, q.id(), i, 1);
-                    }
+                long seen = seen(server, members, q, q.objectives().get(i));
+                // le meilleur nombre atteint est gardé : dépenser ensuite ce qu'on a réuni ne fait pas reculer
+                if (seen > current) {
+                    service.setProgress(team, q.id(), i, seen);
                 }
             }
         }
+    }
+
+    /** Ce que l'équipe montre maintenant pour cet objectif. */
+    private static long seen(MinecraftServer server, List<ServerPlayer> members, Quest q, Objective o) {
+        if (o instanceof ItemObjective item) {
+            return item.consume() ? 0 : best(members, m -> ItemMatch.count(m.getInventory(), item));
+        }
+        if (o instanceof AdvancementObjective a) {
+            Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
+            return advancement != null && done(advancement, members) ? 1 : 0;
+        }
+        // ce qui a été fait avant la quête compte, sauf pour une quête à refaire
+        if (o instanceof PlaceObjective b) {
+            return q.repeatable() ? 0 : members.stream().mapToLong(m -> Readings.placed(m, b)).sum();
+        }
+        if (o instanceof EventObjective e) {
+            return q.repeatable() ? 0 : best(members, m -> QuestEvents.already(m, e.event()));
+        }
+        return best(members, m -> state(m, o));
+    }
+
+    private static long state(ServerPlayer m, Objective o) {
+        if (o instanceof XpLevelObjective) {
+            return m.experienceLevel;
+        }
+        if (o instanceof FluidObjective f) {
+            return Readings.fluid(m, f);
+        }
+        if (o instanceof EnergyObjective) {
+            return Readings.energy(m);
+        }
+        return o instanceof StatObjective s ? Readings.stat(m, s) : 0;
+    }
+
+    private static long best(List<ServerPlayer> members, ToLongFunction<ServerPlayer> value) {
+        return members.stream().mapToLong(value).max().orElse(0);
     }
 
     private static boolean done(Advancement advancement, List<ServerPlayer> members) {
@@ -89,8 +130,7 @@ public final class PossessionTicker {
     private static void releaseHeld(MinecraftServer server, ChroniclesService service, ChronicleRepository repo, UUID team,
                                     List<ServerPlayer> members) {
         Set<Quest> quests = new LinkedHashSet<>();
-        for (ObjectiveType type : List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
-                ObjectiveType.VISIT_BIOME, ObjectiveType.VISIT_DIMENSION, ObjectiveType.VISIT_STRUCTURE)) {
+        for (ObjectiveType type : STATES) {
             repo.questsWith(type).stream().filter(Quest::repeatable).forEach(quests::add);
         }
         for (Quest q : quests) {
@@ -112,6 +152,9 @@ public final class PossessionTicker {
         if (o instanceof AdvancementObjective a) {
             Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
             return advancement == null || done(advancement, members);
+        }
+        if (o instanceof FluidObjective || o instanceof EnergyObjective || o instanceof StatObjective) {
+            return best(members, m -> state(m, o)) >= o.required();
         }
         return members.stream().anyMatch(m -> VisitTicker.matches(m, o));
     }

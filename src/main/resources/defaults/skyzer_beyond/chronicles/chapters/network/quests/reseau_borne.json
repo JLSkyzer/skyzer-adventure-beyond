@@ -1,0 +1,29 @@
+{
+  "id": "reseau_borne",
+  "title": {
+    "fr_fr": "Une Borne",
+    "en_us": "A Terminal"
+  },
+  "description": {
+    "fr_fr": "Approche une Borne du Réseau et ouvre-la : ton argent est là.\n\n[Les Éclats et la Borne](wiki:eclats-et-borne)",
+    "en_us": "Walk up to a Network Terminal and open it: your money is there.\n\n[Shards and the Terminal](wiki:eclats-et-borne)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:borne"
+  },
+  "x": 0,
+  "y": 0,
+  "shape": "hexagon",
+  "objectives": [
+    {
+      "type": "event",
+      "event": "borne_used"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 500
+    }
+  ]
+}

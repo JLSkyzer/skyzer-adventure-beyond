@@ -522,7 +522,7 @@ Lots :
 - [x] A2. Connexion, staff, combat (s4 à s28, `/spyprivate`).
 - [x] A3. Équipages et territoires (t2 à t27).
 - [x] A4. Argent et commerce (a2 à a20).
-- [ ] A5. Quêtes (q2 à q30).
+- [x] A5. Quêtes (q2 à q30).
 - [ ] A6. Contrats, réputation, Codex (c2 à c20).
 - [ ] A7. Ruines, Gardiens, espace (w2 à w22).
 - [ ] A8. Entrepôt et Vigie (e2 à e24).

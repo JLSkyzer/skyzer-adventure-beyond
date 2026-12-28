@@ -33,6 +33,14 @@ public final class MachineRecipes {
         return true;
     }
 
+    /** Les recettes qui donnent cet objet. */
+    public static void show(ItemStack stack) {
+        IJeiRuntime jei = CardTransfer.Automation.runtime;
+        if (jei != null && !stack.isEmpty()) {
+            jei.getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack));
+        }
+    }
+
     /**
      * @param machine identifiant d'une machine de l'Entrepôt, avec son outil s'il y en a un
      * @param show    objet qui la montre, quand son bloc n'en a pas

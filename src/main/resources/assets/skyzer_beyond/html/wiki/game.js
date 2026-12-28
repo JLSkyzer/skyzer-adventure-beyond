@@ -2,7 +2,7 @@
 window.WikiGame = {
   root: 'mod://skyzer_beyond/wiki/',
   data: {},
-  start: function (load) { Kit.onInit(function (a) { load(/^fr/.test(a.lang || '') ? 'fr' : 'en'); }); },
+  start: function (load) { Kit.onInit(function (a) { window.WikiGame.page = (a.init || {}).page || ''; load(/^fr/.test(a.lang || '') ? 'fr' : 'en'); }); },
   // Échap ferme la recherche si elle est ouverte, le wiki sinon : c'est le jeu qui reçoit la touche
   searching: function (on) { Kit.send('wiki.searching', { on: on }); }
 };

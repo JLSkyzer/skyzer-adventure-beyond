@@ -10,11 +10,14 @@ import fr.eriniumgroup.skyzer.economy.reward.Reward;
 
 import java.util.List;
 
-/** Une quête telle qu'écrite dans {@code chapters/<chapitre>/quests/<id>.json}. */
+/**
+ * Une quête telle qu'écrite dans {@code chapters/<chapitre>/quests/<id>.json}. Un brouillon ({@code draft}) n'existe que pour
+ * l'éditeur : aucun joueur ne le voit ni ne le fait avancer.
+ */
 public record Quest(String id, LocalizedText title, LocalizedText description, QuestIcon icon, QuestShape shape, float size,
                     String color, String borderColor, double x, double y, Dependencies dependencies,
                     boolean hiddenUntilUnlocked, boolean optional, boolean repeatable, long repeatCooldownSeconds,
-                    int setsAct, List<Objective> objectives, List<Reward> rewards, int revision) {
+                    int setsAct, boolean draft, List<Objective> objectives, List<Reward> rewards, int revision) {
 
     public static final String DEFAULT_COLOR = "#1D9E75";
     public static final String DEFAULT_BORDER = "#ff7a45";
@@ -33,7 +36,7 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
     private record Style(QuestShape shape, float size, String color, String borderColor, double x, double y) {}
 
     private record Flags(Dependencies dependencies, boolean hidden, boolean optional, boolean repeatable, long cooldown,
-                         int setsAct) {}
+                         int setsAct, boolean draft) {}
 
     private static final Codec<Float> SIZE = Codec.FLOAT.comapFlatMap(v -> v >= 0.5f && v <= 3f ? DataResult.success(v)
             : DataResult.error(() -> "size out of range: " + v), v -> v);
@@ -53,7 +56,8 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
             ChronicleCodecs.def(Codec.BOOL, "repeatable", false).forGetter(Flags::repeatable),
             ChronicleCodecs.def(ChronicleCodecs.longRange(0, MAX_COOLDOWN), "repeat_cooldown_seconds", 0L)
                     .forGetter(Flags::cooldown),
-            ChronicleCodecs.def(Codec.intRange(0, 3), "sets_act", 0).forGetter(Flags::setsAct)).apply(i, Flags::new));
+            ChronicleCodecs.def(Codec.intRange(0, 3), "sets_act", 0).forGetter(Flags::setsAct),
+            ChronicleCodecs.def(Codec.BOOL, "draft", false).forGetter(Flags::draft)).apply(i, Flags::new));
 
     public static final Codec<Quest> CODEC = RecordCodecBuilder.<Quest>mapCodec(i -> i.group(
             ChronicleCodecs.ID.fieldOf("id").forGetter(Quest::id),
@@ -62,14 +66,14 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
             QuestIcon.CODEC.fieldOf("icon").forGetter(Quest::icon),
             STYLE.forGetter((Quest q) -> new Style(q.shape(), q.size(), q.color(), q.borderColor(), q.x(), q.y())),
             FLAGS.forGetter((Quest q) -> new Flags(q.dependencies(), q.hiddenUntilUnlocked(), q.optional(), q.repeatable(),
-                    q.repeatCooldownSeconds(), q.setsAct())),
+                    q.repeatCooldownSeconds(), q.setsAct(), q.draft())),
             ChronicleCodecs.list(ObjectiveCodecs.CODEC, 1, MAX_OBJECTIVES).fieldOf("objectives").forGetter(Quest::objectives),
             ChronicleCodecs.def(ChronicleCodecs.list(Reward.CODEC, 0, MAX_REWARDS), "rewards", List.<Reward>of())
                     .forGetter(Quest::rewards),
             ChronicleCodecs.def(Codec.intRange(0, Integer.MAX_VALUE), "revision", 0).forGetter(Quest::revision)
     ).apply(i, (id, title, desc, icon, s, f, objectives, rewards, revision) -> new Quest(id, title, desc, icon, s.shape(),
             s.size(), s.color(), s.borderColor(), s.x(), s.y(), f.dependencies(), f.hidden(), f.optional(), f.repeatable(),
-            f.cooldown(), f.setsAct(), objectives, rewards, revision))).codec();
+            f.cooldown(), f.setsAct(), f.draft(), objectives, rewards, revision))).codec();
 
     public long effectiveCooldownSeconds() {
         return Math.max(MIN_REPEAT_COOLDOWN, repeatCooldownSeconds);
@@ -77,21 +81,31 @@ public record Quest(String id, LocalizedText title, LocalizedText description, Q
 
     public Quest withObjectives(List<Objective> o) {
         return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, dependencies,
-                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, o, rewards, revision);
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, draft, o, rewards, revision);
     }
 
     public Quest withRevision(int r) {
         return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, dependencies,
-                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, objectives, rewards, r);
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, draft, objectives, rewards, r);
     }
 
     public Quest withPosition(double nx, double ny) {
         return new Quest(id, title, description, icon, shape, size, color, borderColor, nx, ny, dependencies,
-                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, objectives, rewards, revision);
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, draft, objectives, rewards, revision);
     }
 
     public Quest withDependencies(Dependencies d) {
         return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, d,
-                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, objectives, rewards, revision);
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, draft, objectives, rewards, revision);
+    }
+
+    public Quest withDraft(boolean d) {
+        return new Quest(id, title, description, icon, shape, size, color, borderColor, x, y, dependencies,
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, d, objectives, rewards, revision);
+    }
+
+    public Quest withId(String other) {
+        return new Quest(other, title, description, icon, shape, size, color, borderColor, x, y, dependencies,
+                hiddenUntilUnlocked, optional, repeatable, repeatCooldownSeconds, setsAct, draft, objectives, rewards, revision);
     }
 }

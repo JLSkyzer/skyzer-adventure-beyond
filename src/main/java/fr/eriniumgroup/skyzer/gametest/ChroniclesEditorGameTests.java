@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
 import fr.eriniumgroup.skyzer.chronicles.editor.ItemSearch;
 import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.progress.QuestStatus;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
 import net.minecraft.gametest.framework.GameTest;
@@ -73,6 +74,11 @@ public final class ChroniclesEditorGameTests {
         TestPlayers.leave(p);
         delete(repo().root().resolve("chapters").resolve(id));
         repo().reload();
+    }
+
+    /** Une quête créée est un brouillon : la rend visible, comme le bouton « Publier ». */
+    private static void publish(ServerPlayer p, String chapter, String id) {
+        act(p, "quest.save", save(chapter, repo().definitions().quests().get(id).withDraft(false), "t"));
     }
 
     private static String save(String chapter, Quest q, String title) {
@@ -153,6 +159,7 @@ public final class ChroniclesEditorGameTests {
         ServerPlayer p = staff(h, "EdIds");
         try {
             List<String> ids = twoQuests(p, "gt_ids");
+            publish(p, "gt_ids", ids.get(1));
             ChroniclesService.get(p.server).forceComplete(p.getUUID(), ids.get(1));
             act(p, "quest.delete", "{'id':'" + ids.get(1) + "'}");
             act(p, "quest.create", "{'chapter':'gt_ids','x':4,'y':0}");
@@ -210,6 +217,66 @@ public final class ChroniclesEditorGameTests {
         h.assertTrue(first.ids().stream().allMatch(i -> i.getNamespace().equals("minecraft")), "filtre de mod");
         h.assertTrue(ItemSearch.search("iron_ingot", 0).ids().stream().anyMatch(i -> i.getPath().equals("iron_ingot")),
                 "recherche par identifiant");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_draft")
+    public static void createdQuestStaysADraftUntilPublished(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdDraft");
+        try {
+            String id = twoQuests(p, "gt_draft").get(0);
+            ChroniclesService service = ChroniclesService.get(p.server);
+            h.assertTrue(service.status(p.getUUID(), id) == QuestStatus.HIDDEN, "nouvelle quête déjà visible");
+            publish(p, "gt_draft", id);
+            h.assertTrue(service.status(p.getUUID(), id) == QuestStatus.AVAILABLE, "quête publiée invisible");
+        } finally {
+            cleanup(p, "gt_draft");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_move")
+    public static void questIsCopiedMovedDeletedRestoredAndUndone(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdMove");
+        try {
+            List<String> ids = twoQuests(p, "gt_from");
+            act(p, "chapter.create", "{'id':'gt_dest','group':'gt_from_g'}");
+            act(p, "quest.copy", "{'id':'" + ids.get(0) + "'}");
+            h.assertTrue(repo().definitions().questsOfChapter("gt_from").size() == 3, "copie absente");
+            act(p, "undo", "{}");
+            h.assertTrue(repo().definitions().questsOfChapter("gt_from").size() == 2, "copie non défaite");
+            act(p, "quest.chapter", "{'id':'" + ids.get(0) + "','chapter':'gt_dest'}");
+            h.assertTrue("gt_dest".equals(repo().definitions().chapterOfQuest().get(ids.get(0))), "quête non déplacée");
+            ChronicleRepository fresh = new ChronicleRepository(repo().root());
+            fresh.reload();
+            h.assertTrue(fresh.definitions().questsOfChapter("gt_from").size() == 1
+                    && fresh.definitions().questsOfChapter("gt_dest").size() == 1, "fichier resté dans l'ancien chapitre");
+            act(p, "quest.delete", "{'id':'" + ids.get(0) + "'}");
+            h.assertFalse(repo().definitions().quests().containsKey(ids.get(0)), "quête non supprimée");
+            String file = repo().trashed(50).stream().filter(t -> t.id().equals(ids.get(0))).findFirst().orElseThrow().file();
+            act(p, "chapter.open", "{'id':'gt_from','chapter':'gt_from'}");
+            act(p, "trash.restore", "{'file':'" + file + "'}");
+            h.assertTrue(repo().definitions().quests().containsKey(ids.get(0)), "quête non restaurée");
+        } finally {
+            act(p, "chapter.delete", "{'id':'gt_dest'}");
+            delete(repo().root().resolve("chapters/gt_dest"));
+            cleanup(p, "gt_from");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_editor_target")
+    public static void unknownTargetIsRefusedWithCloseNames(GameTestHelper h) {
+        ServerPlayer p = staff(h, "EdTarget");
+        try {
+            String id = twoQuests(p, "gt_target").get(0);
+            JsonObject in = com.google.gson.JsonParser.parseString(save("gt_target", repo().definitions().quests().get(id), "t")).getAsJsonObject();
+            in.getAsJsonObject("quest").add("objectives", com.google.gson.JsonParser.parseString("[{\"type\":\"item\",\"item\":\"minecraft:iron_ingott\"}]"));
+            act(p, "quest.save", in.toString());
+            h.assertFalse(repo().definitions().quests().get(id).objectives().toString().contains("iron_ingott"), "cible inconnue enregistrée");
+        } finally {
+            cleanup(p, "gt_target");
+        }
         h.succeed();
     }
 }

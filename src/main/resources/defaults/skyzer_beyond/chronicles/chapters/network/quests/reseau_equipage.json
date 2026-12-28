@@ -1,0 +1,36 @@
+{
+  "id": "reseau_equipage",
+  "title": {
+    "fr_fr": "Ensemble",
+    "en_us": "Together"
+  },
+  "description": {
+    "fr_fr": "Fonde un Équipage, ou rejoins celui d'un ami.\n\n[Fonder un Équipage](wiki:equipages)",
+    "en_us": "Found a Crew, or join a friend's.\n\n[Found a Crew](wiki:equipages)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:pantheon"
+  },
+  "x": 2,
+  "y": 2,
+  "shape": "circle",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "reseau_borne"
+    ]
+  },
+  "optional": true,
+  "objectives": [
+    {
+      "type": "event",
+      "event": "crew_joined"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 1000
+    }
+  ]
+}

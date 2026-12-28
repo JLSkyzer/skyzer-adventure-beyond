@@ -1,0 +1,35 @@
+{
+  "id": "reseau_achat",
+  "title": {
+    "fr_fr": "Premier achat",
+    "en_us": "First Purchase"
+  },
+  "description": {
+    "fr_fr": "Achète ce qui te manque au Comptoir.\n\n[Le Comptoir et les Messagers](wiki:comptoir-et-messagers)",
+    "en_us": "Buy what you lack at the Counter.\n\n[The Counter and the Messengers](wiki:comptoir-et-messagers)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:coin_50"
+  },
+  "x": 4,
+  "y": -2,
+  "shape": "square",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "reseau_vente"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "event",
+      "event": "shop_bought"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 500
+    }
+  ]
+}

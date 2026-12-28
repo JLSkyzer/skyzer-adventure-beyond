@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.shop.web;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.shop.CartLine;
@@ -220,6 +222,7 @@ public final class ComptoirHandlers {
         if (r.ok()) {
             EconomyService.get(p.server).handled(p, -r.totalCents());
             ShopCarts.clear(p.getUUID());
+            QuestEvents.fire(p, QuestEvent.SHOP_BOUGHT);
         }
         return cartState(p, r.message(), r.ok());
     }
@@ -326,6 +329,7 @@ public final class ComptoirHandlers {
         if (r.sold().isEmpty()) {
             return sellState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr(r.limited() ? "shop.error.sell_limit" : "shop.error.nothing_to_sell"), false);
         }
+        QuestEvents.fire(p, QuestEvent.SHOP_SOLD);
         int count = r.sold().stream().mapToInt(l -> l.count()).sum();
         return sellState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr("shop.sell.ok", count,
                 fr.eriniumgroup.skyzer.economy.Money.format(r.creditedCents(), fr.eriniumgroup.skyzer.economy.Money.locale(p))), true);

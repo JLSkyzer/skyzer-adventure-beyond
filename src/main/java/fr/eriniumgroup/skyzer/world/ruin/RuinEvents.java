@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.world.ruin;
 
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
 import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,7 +60,12 @@ public final class RuinEvents {
                 || p.tickCount % EXPLORE_EVERY != 0 || p.isSpectator()) {
             return;
         }
-        RuinKey.at(p.serverLevel(), p.blockPosition()).ifPresent(key -> RuinTracker.get(p.server).markExplored(key));
+        RuinKey.at(p.serverLevel(), p.blockPosition()).ifPresent(key -> {
+            // chaque joueur la découvre pour lui, même déjà explorée par un autre
+            if (RuinTracker.get(p.server).discover(key, p.getUUID())) {
+                QuestEvents.fire(p, QuestEvent.RUIN_FOUND);
+            }
+        });
     }
 
     /** Marque le joueur (et son équipe) comme pillard de cette Ruine. */

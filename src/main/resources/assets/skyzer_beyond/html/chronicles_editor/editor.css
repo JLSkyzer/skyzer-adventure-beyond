@@ -8,3 +8,4 @@
 .shapes .pick { min-width: 30px; width: 30px; height: 30px; padding: 0; } .shapes { gap: 5px; } .shapes svg { width: 24px; height: 24px; fill: none; stroke: var(--soft); stroke-width: 1.6; } .shapes .on svg { stroke: var(--aube); }
 .hue { display: grid; gap: 9px; } .hueb { flex: none; width: 14px; height: 14px; } .line.in { margin: 0; } .top .pick { flex: none; }
 .fold > .folds { margin-top: 8px; }
+.lines { white-space: pre-line; } .sub.warm { color: var(--aube2); } .fold > .find { width: 100%; margin-top: 8px; } .fold > .find + .rows { margin-top: 6px; }

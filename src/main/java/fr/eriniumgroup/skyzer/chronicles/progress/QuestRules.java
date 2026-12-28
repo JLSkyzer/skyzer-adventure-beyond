@@ -1,6 +1,5 @@
 package fr.eriniumgroup.skyzer.chronicles.progress;
 
-import fr.eriniumgroup.skyzer.chronicles.model.DependencyMode;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 
 import javax.annotation.Nullable;
@@ -13,16 +12,14 @@ public final class QuestRules {
     private QuestRules() {}
 
     public static boolean dependenciesMet(Quest q, Predicate<String> isComplete) {
-        var quests = q.dependencies().quests();
-        if (quests.isEmpty()) {
-            return true;
-        }
-        return q.dependencies().mode() == DependencyMode.ANY ? quests.stream().anyMatch(isComplete)
-                : quests.stream().allMatch(isComplete);
+        return q.dependencies().quests().stream().filter(isComplete).count() >= q.dependencies().need();
     }
 
     /** Une quête déjà terminée le reste, même si le staff lui ajoute ensuite une dépendance. */
     public static QuestStatus status(Quest q, @Nullable QuestProgress p, Predicate<String> isComplete, long nowMs) {
+        if (q.draft()) {
+            return QuestStatus.HIDDEN;
+        }
         if (p != null && p.complete) {
             if (!q.repeatable()) {
                 return QuestStatus.COMPLETE;

@@ -518,6 +518,12 @@ public final class ContractService {
         return e.contracts.stream().filter(c -> c.type == ContractType.EXPLORE && !c.completed).toList();
     }
 
+    /** Contrats remplis depuis toujours. */
+    public long completed(UUID player) {
+        ContractsData.Entry e = data.players.get(player);
+        return e == null ? 0 : e.completedTotal;
+    }
+
     public record Score(UUID player, String name, long value) {}
 
     /** Contrats remplis, cette semaine ou depuis toujours, du plus grand au plus petit. */

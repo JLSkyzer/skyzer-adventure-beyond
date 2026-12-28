@@ -2,13 +2,16 @@ package fr.eriniumgroup.skyzer.client.screens.wiki;
 
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.client.web.WebScreen;
+import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
+import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebClientConfig;
+import fr.eriniumgroup.skyzer.web.WebSetup;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.PauseScreen;
 import org.lwjgl.glfw.GLFW;
 
-/** Le wiki du mod, embarqué dans le jar : aucune connexion. S'ouvre depuis le menu Échap et y ramène. */
+/** Le wiki du mod, embarqué dans le jar : aucune connexion. S'ouvre depuis le menu Échap ou une page du mod, et y ramène. */
 public final class WikiScreen extends WebScreen {
 
     public static final String SCREEN = "wiki";
@@ -17,9 +20,26 @@ public final class WikiScreen extends WebScreen {
 
     private boolean searching;
 
+    /** Page du mod où revenir ; vide : le menu Échap. */
+    private final String from;
+
     public WikiScreen() {
-        super(SCREEN, new JsonObject(), null);
+        this("", "");
+    }
+
+    /** @param page fiche à montrer d'abord */
+    public WikiScreen(String page, String from) {
+        super(SCREEN, first(page), null);
+        this.from = from;
         host().local(true);
+    }
+
+    private static JsonObject first(String page) {
+        JsonObject o = new JsonObject();
+        if (page.matches("[a-z0-9_-]{1,64}")) {
+            o.addProperty("page", page);
+        }
+        return o;
     }
 
     /** Une page de lecture suit la taille de la fenêtre, pas l'échelle d'interface. */
@@ -60,6 +80,11 @@ public final class WikiScreen extends WebScreen {
     @Override
     public void onClose() {
         Minecraft mc = Minecraft.getInstance();
+        if (!from.isEmpty() && mc.getConnection() != null) {
+            mc.setScreen(null);
+            WebSetup.PACKETS.sendToServer(new C2SWebAction(from, WebActionRouter.KIT_OPEN, "{}"));
+            return;
+        }
         mc.setScreen(mc.level == null ? null : new PauseScreen(true));
     }
 

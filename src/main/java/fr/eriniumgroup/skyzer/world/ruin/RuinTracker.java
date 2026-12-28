@@ -24,12 +24,14 @@ import java.util.UUID;
 public final class RuinTracker extends SavedData {
 
     public static final int MAX_PILLAGERS = 256;
+    private static final int MAX_FINDERS = 4096;
     public static final long ALERT_TICKS = 600;
 
     private static final class Entry {
         boolean explored;
         long alertUntil;
         final Set<UUID> pillagers = new LinkedHashSet<>();
+        final Set<UUID> finders = new HashSet<>();
     }
 
     private final Map<RuinKey, Entry> entries = new LinkedHashMap<>();
@@ -49,6 +51,17 @@ public final class RuinTracker extends SavedData {
             e.explored = true;
             setDirty();
         }
+    }
+
+    /** Marque la Ruine explorée ; vrai si ce joueur n'y était jamais venu. */
+    public boolean discover(RuinKey key, UUID player) {
+        markExplored(key);
+        Entry e = entry(key);
+        boolean added = e.finders.size() < MAX_FINDERS && e.finders.add(player);
+        if (added) {
+            setDirty();
+        }
+        return added;
     }
 
     /** @param who joueur ou clé d'équipe */
@@ -108,6 +121,9 @@ public final class RuinTracker extends SavedData {
             ListTag who = new ListTag();
             e.pillagers.forEach(id -> who.add(NbtUtils.createUUID(id)));
             t.put("Pillagers", who);
+            ListTag found = new ListTag();
+            e.finders.forEach(id -> found.add(NbtUtils.createUUID(id)));
+            t.put("Finders", found);
             list.add(t);
         }));
         tag.put("Ruins", list);
@@ -125,6 +141,9 @@ public final class RuinTracker extends SavedData {
                 e.alertUntil = t.getLong("Alert");
                 for (Tag id : t.getList("Pillagers", Tag.TAG_INT_ARRAY)) {
                     e.pillagers.add(NbtUtils.loadUUID(id));
+                }
+                for (Tag id : t.getList("Finders", Tag.TAG_INT_ARRAY)) {
+                    e.finders.add(NbtUtils.loadUUID(id));
                 }
                 loaded.put(key, e);
             });

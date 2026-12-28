@@ -7,13 +7,17 @@ import fr.eriniumgroup.skyzer.chronicles.book.StarterBook;
 import fr.eriniumgroup.skyzer.chronicles.command.ChroniclesCommands;
 import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
 import fr.eriniumgroup.skyzer.chronicles.network.ChroniclesNetwork;
+import fr.eriniumgroup.skyzer.chronicles.reward.ChoiceReward;
 import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
 import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
+import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.core.progress.ActProvider;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.economy.reward.RewardTypes;
 import fr.eriniumgroup.skyzer.sceau.SceauAuthenticatedEvent;
 import fr.eriniumgroup.skyzer.web.WebScreens;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -35,6 +39,7 @@ public final class ChroniclesSetup {
         ChroniclesContent.init();
         ChroniclesPermissions.init();
         RewardTypes.register(RewardTableReward.TYPE, RewardTableReward.CODEC);
+        RewardTypes.register(ChoiceReward.TYPE, ChoiceReward.CODEC);
         ChroniclesNetwork.init();
         declareScreens();
         BookTabs.register("chronicles", BookActions.SCREEN, 0);
@@ -52,14 +57,34 @@ public final class ChroniclesSetup {
             // reprend les compteurs d'avant les clés d'objectif tant que les fichiers n'ont pas bougé
             ChroniclesService.get(e.getServer()).reevaluate();
         });
-        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> ChroniclesService.clear());
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            ChroniclesService.clear();
+            EditorActions.forgetUndo();
+        });
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ChroniclesCommands.register(e.getDispatcher()));
-        MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> StarterBook.grantIfFirst(e.getPlayer()));
+        MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> entered(e.getPlayer()));
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> netherSeenBefore(e.getEntity()));
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) ->
                 BookActions.forget(e.getEntity().getUUID()));
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> fr.eriniumgroup.skyzer.client.chronicles.ChroniclesKeys.init(modBus));
+    }
+
+    /** Vraie entrée en jeu : le livre du départ, ce qui attend au courrier ou dans le livre, et la quête suivie. */
+    private static void entered(net.minecraft.server.level.ServerPlayer p) {
+        StarterBook.grantIfFirst(p);
+        if (!ChroniclesConfig.enabled()) {
+            return;
+        }
+        ChroniclesService service = ChroniclesService.get(p.server);
+        service.mailOwed(p);
+        int waiting = service.unclaimedCount(p.getUUID());
+        if (waiting > 0) {
+            p.sendSystemMessage(Texts.tr("chronicles.login.unclaimed", waiting).withStyle(s -> s
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/skz chronicles book"))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Texts.tr("chronicles.login.open")))));
+        }
+        ChroniclesNetwork.follow(p);
     }
 
     /** Un joueur déjà passé par le Nether avant l'existence de cette règle garde son Acte 2. */

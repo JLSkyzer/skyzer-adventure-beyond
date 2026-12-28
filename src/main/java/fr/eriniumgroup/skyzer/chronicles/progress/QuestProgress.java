@@ -21,6 +21,8 @@ public final class QuestProgress {
     /** Millisecondes depuis l'époque. */
     public long lastCompletedAt;
     public boolean complete;
+    /** Complétion dont la part de l'Équipage est déjà dans sa Caisse. */
+    public int crewPaid;
     /** Clé d'objectif de chaque compteur ; {@code null} : données d'avant les clés (lues par rang). */
     @Nullable
     private List<String> keys;
@@ -91,6 +93,7 @@ public final class QuestProgress {
         t.putInt("completions", completions);
         t.putLong("lastCompletedAt", lastCompletedAt);
         t.putBoolean("complete", complete);
+        t.putInt("crewPaid", crewPaid);
         if (keys != null) {
             t.put("keys", strings(keys));
             t.put("held", strings(held));
@@ -104,6 +107,7 @@ public final class QuestProgress {
         p.completions = t.getInt("completions");
         p.lastCompletedAt = t.getLong("lastCompletedAt");
         p.complete = t.getBoolean("complete");
+        p.crewPaid = t.getInt("crewPaid");
         if (t.contains("keys", Tag.TAG_LIST)) {
             p.keys = new ArrayList<>();
             t.getList("keys", Tag.TAG_STRING).forEach(k -> p.keys.add(k.getAsString()));

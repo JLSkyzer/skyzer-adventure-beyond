@@ -30,6 +30,11 @@ class ObjectiveCodecTest {
             "{\"type\":\"advancement\",\"advancement\":\"minecraft:story/mine_stone\"}",
             "{\"type\":\"xp_level\",\"level\":5}",
             "{\"type\":\"checkbox\",\"label\":{\"fr_fr\":\"Lu\",\"en_us\":\"Read\"}}",
+            "{\"type\":\"event\",\"event\":\"shop_sold\",\"count\":3}",
+            "{\"type\":\"fluid\",\"fluid\":\"minecraft:lava\",\"amount\":4000}",
+            "{\"type\":\"energy\",\"amount\":100000}",
+            "{\"type\":\"zone\",\"dimension\":\"minecraft:overworld\",\"x\":-5,\"y\":64,\"z\":9,\"radius\":16}",
+            "{\"type\":\"stat\",\"stat\":\"minecraft:jump\",\"value\":500}",
             "{\"type\":\"command\"}");
 
     private static Objective decode(String json) {

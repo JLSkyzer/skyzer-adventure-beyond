@@ -71,6 +71,8 @@ public final class ScreensClientSetup {
                     "skyzer_beyond.web.settings.option.f3_cards");
             ClientSettings.register("screens.messenger_arrivals", ScreensClientConfig.MESSENGER_ARRIVALS,
                     "skyzer_beyond.web.settings.option.messenger_arrivals");
+            ClientSettings.register("screens.followed_quest", ScreensClientConfig.FOLLOWED_QUEST,
+                    "skyzer_beyond.web.settings.option.followed_quest");
             FmlTomlRepair.checkAndRepair(FMLPaths.GAMEDIR.get());
         }));
     }

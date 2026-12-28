@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.world.miniboss;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.world.ruin.RuinRestoredEvent;
 import net.minecraft.core.BlockPos;
@@ -62,6 +64,7 @@ public final class RuinRestorationTracker {
             return false;
         }
         MinecraftForge.EVENT_BUS.post(new RuinRestoredEvent(level, box, id, player));
+        QuestEvents.fire(player, QuestEvent.RUIN_RESTORED);
         return true;
     }
 }

@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.codex;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.codex.web.CodexScreen;
 import fr.eriniumgroup.skyzer.contracts.reward.CosmeticReward;
 import fr.eriniumgroup.skyzer.contracts.reward.TitleReward;
@@ -68,6 +70,7 @@ public final class CodexService {
         if (added) {
             data().setDirty();
             CodexNetwork.toast(p, CodexText.of(c.fragments().get(ref.index()).title()), icon);
+            QuestEvents.fire(p, QuestEvent.CODEX_READ);
         }
         // aussi à la relecture : une récompense restée en attente est retentée
         checkCollection(p, c.id());

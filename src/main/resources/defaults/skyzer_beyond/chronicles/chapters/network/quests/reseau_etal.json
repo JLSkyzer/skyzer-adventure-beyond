@@ -1,0 +1,35 @@
+{
+  "id": "reseau_etal",
+  "title": {
+    "fr_fr": "Marchand",
+    "en_us": "Merchant"
+  },
+  "description": {
+    "fr_fr": "Pose un Étal et mets-y une offre : les autres joueurs l'achèteront.\n\n[Échanger entre joueurs](wiki:echanges)",
+    "en_us": "Place a Stall and put an offer on it: other players will buy it.\n\n[Trade with other players](wiki:echanges)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:stall"
+  },
+  "x": 8,
+  "y": -2,
+  "shape": "star",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "reseau_messager"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "event",
+      "event": "stall_opened"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 1500
+    }
+  ]
+}

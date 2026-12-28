@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.codex.daily;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.codex.CodexConfig;
 import fr.eriniumgroup.skyzer.codex.CodexNetwork;
 import fr.eriniumgroup.skyzer.core.network.Guard;
@@ -95,6 +97,7 @@ public final class DailyService {
                 Math.max(streak, entry.best()), nextReset(now)));
         RewardGranter.grant(p, rewards, "daily:" + today);
         sendStatus(p, false);
+        QuestEvents.fire(p, QuestEvent.DAILY_CLAIMED);
         return DailyResult.OK;
     }
 

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.chronicles.command;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -12,17 +13,30 @@ import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
 import fr.eriniumgroup.skyzer.chronicles.LoadReport;
 import fr.eriniumgroup.skyzer.chronicles.book.BookActions;
 import fr.eriniumgroup.skyzer.chronicles.editor.EditorActions;
+import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.progress.QuestProgress;
+import fr.eriniumgroup.skyzer.chronicles.progress.QuestStatus;
 import fr.eriniumgroup.skyzer.core.command.SkzRoot;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
-/** {@code /skz chronicles book|editor|reload|complete|force|reset|setact}, un nœud par sous-commande. */
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import javax.annotation.Nullable;
+
+/** {@code /skz chronicles book|editor|reload|info|complete|force|reset|setact}, un nœud par sous-commande. */
 public final class ChroniclesCommands {
 
     private ChroniclesCommands() {}
@@ -35,6 +49,10 @@ public final class ChroniclesCommands {
                         .executes(ChroniclesCommands::editor))
                 .then(Commands.literal("reload").requires(Perms.command("skz.chronicles.reload", false))
                         .executes(ChroniclesCommands::reload))
+                .then(Commands.literal("info").requires(Perms.command("skz.chronicles.info", false))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ChroniclesCommands::info)
+                                .then(quest().executes(ChroniclesCommands::infoQuest))))
                 .then(Commands.literal("complete").requires(Perms.command("skz.chronicles.complete", false))
                         .then(Commands.argument("players", EntityArgument.players())
                                 .then(quest().executes(c -> complete(c, null))
@@ -56,6 +74,78 @@ public final class ChroniclesCommands {
     private static RequiredArgumentBuilder<CommandSourceStack, String> quest() {
         return Commands.argument("quest", StringArgumentType.word()).suggests((c, b) ->
                 SharedSuggestionProvider.suggest(ChronicleRepository.get().definitions().quests().keySet(), b));
+    }
+
+    /** Sélecteur ou pseudo ; un joueur absent se retrouve par sa fiche. */
+    private static GameProfile target(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        try {
+            return EntityArgument.getPlayer(c, "player").getGameProfile();
+        } catch (CommandSyntaxException e) {
+            String typed = c.getNodes().stream().filter(n -> n.getNode().getName().equals("player")).findFirst()
+                    .map(n -> n.getRange().get(c.getInput())).orElse("");
+            Optional<GameProfile> known = PlayerLookup.resolve(c.getSource().getServer(), typed);
+            if (known.isEmpty()) {
+                throw e;
+            }
+            return known.get();
+        }
+    }
+
+    private static Component title(CommandContext<CommandSourceStack> c, Quest q) {
+        ServerPlayer p = c.getSource().getPlayer();
+        return q.title().toComponent(p == null ? "en_us" : ChroniclesService.lang(p));
+    }
+
+    private static MutableComponent counters(Quest q, @Nullable QuestProgress progress) {
+        return Component.literal(IntStream.range(0, q.objectives().size()).mapToObj(i -> {
+            long max = q.objectives().get(i).required();
+            return (progress == null ? 0 : Math.min(max, progress.counter(i))) + "/" + max;
+        }).collect(Collectors.joining(", ")));
+    }
+
+    private static int info(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        GameProfile p = target(c);
+        if (disabled(c)) {
+            return 0;
+        }
+        ChroniclesService service = ChroniclesService.get(c.getSource().getServer());
+        UUID id = p.getId(), team = service.teamOf(id);
+        var quests = ChronicleRepository.get().definitions().quests().values();
+        List<Quest> running = quests.stream().filter(q -> service.status(id, q.id()) == QuestStatus.IN_PROGRESS).toList();
+        long done = quests.stream().filter(q -> service.completions(team, q.id()) > 0).count();
+        say(c, Texts.tr("chronicles.cmd.info", p.getName(), service.currentAct(id), done, quests.size(), running.size(),
+                service.unclaimedCount(id)));
+        running.stream().limit(10).forEach(q -> say(c, Component.literal(" • ").append(title(c, q)).append(" (" + q.id() + ") ")
+                .append(counters(q, service.progress(id, q.id())))));
+        return 1;
+    }
+
+    private static int infoQuest(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        GameProfile p = target(c);
+        String quest = StringArgumentType.getString(c, "quest");
+        if (disabled(c) || unknownQuest(c, quest)) {
+            return 0;
+        }
+        ChroniclesService service = ChroniclesService.get(c.getSource().getServer());
+        Quest q = ChronicleRepository.get().definitions().quests().get(quest);
+        QuestStatus status = service.status(p.getId(), quest);
+        say(c, Component.empty().append(title(c, q)).append(", " + p.getName() + " : ")
+                .append(status == QuestStatus.HIDDEN ? Texts.tr("chronicles.cmd.info.hidden")
+                        : Texts.tr("chronicles.ui." + status.name().toLowerCase(Locale.ROOT)))
+                .append(", ").append(counters(q, service.progress(p.getId(), quest))));
+        if (service.claimable(p.getId(), quest)) {
+            say(c, Texts.tr("chronicles.cmd.info.unclaimed"));
+        }
+        for (String d : q.dependencies().quests()) {
+            if (service.completions(service.teamOf(p.getId()), d) <= 0) {
+                say(c, Texts.tr("chronicles.cmd.info.missing", d));
+            }
+        }
+        return 1;
+    }
+
+    private static void say(CommandContext<CommandSourceStack> c, Component message) {
+        c.getSource().sendSuccess(() -> message, false);
     }
 
     private static boolean disabled(CommandContext<CommandSourceStack> c) {
@@ -130,39 +220,39 @@ public final class ChroniclesCommands {
     }
 
     private static int force(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer p = EntityArgument.getPlayer(c, "player");
+        GameProfile p = target(c);
         String quest = StringArgumentType.getString(c, "quest");
         if (disabled(c) || unknownQuest(c, quest)) {
             return 0;
         }
-        if (!ChroniclesService.get(c.getSource().getServer()).forceComplete(p.getUUID(), quest)) {
+        if (!ChroniclesService.get(c.getSource().getServer()).forceComplete(p.getId(), quest)) {
             c.getSource().sendFailure(Texts.tr("chronicles.cmd.force_failed", quest));
             return 0;
         }
-        success(c, Texts.tr("chronicles.cmd.forced", quest, p.getGameProfile().getName()));
+        success(c, Texts.tr("chronicles.cmd.forced", quest, p.getName()));
         return 1;
     }
 
     private static int reset(CommandContext<CommandSourceStack> c, String quest) throws CommandSyntaxException {
-        ServerPlayer p = EntityArgument.getPlayer(c, "player");
+        GameProfile p = target(c);
         if (disabled(c)) {
             return 0;
         }
-        ChroniclesService.get(c.getSource().getServer()).reset(p.getUUID(), quest);
-        success(c, quest == null ? Texts.tr("chronicles.cmd.reset_all", p.getGameProfile().getName())
-                : Texts.tr("chronicles.cmd.reset", quest, p.getGameProfile().getName()));
+        ChroniclesService.get(c.getSource().getServer()).reset(p.getId(), quest);
+        success(c, quest == null ? Texts.tr("chronicles.cmd.reset_all", p.getName())
+                : Texts.tr("chronicles.cmd.reset", quest, p.getName()));
         return 1;
     }
 
     private static int setAct(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-        ServerPlayer p = EntityArgument.getPlayer(c, "player");
+        GameProfile p = target(c);
         int act = IntegerArgumentType.getInteger(c, "act");
         if (disabled(c)) {
             return 0;
         }
-        ChroniclesService.get(c.getSource().getServer()).setActOverride(p.getUUID(), act);
-        success(c, act == 0 ? Texts.tr("chronicles.cmd.setact_cleared", p.getGameProfile().getName())
-                : Texts.tr("chronicles.cmd.setact", p.getGameProfile().getName(), act));
+        ChroniclesService.get(c.getSource().getServer()).setActOverride(p.getId(), act);
+        success(c, act == 0 ? Texts.tr("chronicles.cmd.setact_cleared", p.getName())
+                : Texts.tr("chronicles.cmd.setact", p.getName(), act));
         return 1;
     }
 }

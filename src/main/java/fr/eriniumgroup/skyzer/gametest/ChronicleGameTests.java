@@ -16,10 +16,12 @@ import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.chronicles.book.StarterBook;
 import fr.eriniumgroup.skyzer.chronicles.model.Chapter;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
+import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
 import fr.eriniumgroup.skyzer.chronicles.progress.QuestStatus;
 import fr.eriniumgroup.skyzer.chronicles.team.TeamResolver;
 import fr.eriniumgroup.skyzer.chronicles.team.TeamResolvers;
 import fr.eriniumgroup.skyzer.chronicles.tracking.PossessionTicker;
+import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.chronicles.tracking.VisitTicker;
 import fr.eriniumgroup.skyzer.core.progress.ActProvider;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
@@ -53,6 +55,7 @@ import java.time.ZoneOffset;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -504,7 +507,7 @@ public final class ChronicleGameTests {
             h.assertTrue(service(h).progress(p.getUUID(), "gt_hold").counter(0) == 3, "3 diamants non vus");
             p.getInventory().clearContent();
             PossessionTicker.tick(p.server);
-            h.assertTrue(service(h).progress(p.getUUID(), "gt_hold").counter(0) == 0, "retrait non vu");
+            h.assertTrue(service(h).progress(p.getUUID(), "gt_hold").counter(0) == 3, "le meilleur total n'est pas gardé");
             p.getInventory().add(new ItemStack(Items.DIAMOND, 8));
             PossessionTicker.tick(p.server);
             h.assertTrue(service(h).status(p.getUUID(), "gt_hold") == QuestStatus.COMPLETE, "quête non accomplie");
@@ -586,7 +589,7 @@ public final class ChronicleGameTests {
             LoadReport report = repo.reload();
             h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
                     "démonstration invalide : " + report.errors() + report.warnings());
-            h.assertTrue(report.groups() == 3 && report.chapters() == 3 && report.quests() == 24 && report.rewardTables() == 1,
+            h.assertTrue(report.groups() == 3 && report.chapters() == 4 && report.quests() == 35 && report.rewardTables() == 1,
                     "contenu inattendu : " + report);
             h.assertTrue(repo.definitions().quests().get("prologue_signal").hiddenUntilUnlocked(), "signal non caché");
         } catch (IOException e) {
@@ -689,6 +692,154 @@ public final class ChronicleGameTests {
         }
         for (BookTab t : BookTabs.tabs()) {
             h.assertTrue(BookTabs.coversLabel(t), "préfixe d'onglet non déclaré par " + t.screen());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_event")
+    public static void modEventsAdvanceTheirObjective(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_ev", "{'type':'event','event':'shop_sold','count':2}", ""));
+        ServerPlayer p = join(h, "ChEvent");
+        try {
+            QuestEvents.fire(p, QuestEvent.SHOP_BOUGHT);
+            QuestEvents.fire(p, QuestEvent.SHOP_SOLD);
+            h.assertTrue(service(h).progress(p.getUUID(), "gt_ev").counter(0) == 1, "mauvais événement compté");
+            QuestEvents.fire(p, QuestEvent.SHOP_SOLD);
+            h.assertTrue(service(h).status(p.getUUID(), "gt_ev") == QuestStatus.COMPLETE, "quête non accomplie");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_readings")
+    public static void carriedFluidStatisticAndPlaceAreRead(GameTestHelper h) {
+        ServerPlayer p = join(h, "ChRead");
+        try {
+            var at = p.blockPosition();
+            ChronicleTestData.install(
+                    quest("gt_fluid", "{'type':'fluid','fluid':'minecraft:water','amount':2000}", ""),
+                    quest("gt_stat", "{'type':'stat','stat':'minecraft:jump','value':3}", ""),
+                    quest("gt_zone", "{'type':'zone','dimension':'minecraft:overworld','x':" + at.getX() + ",'y':" + at.getY()
+                            + ",'z':" + at.getZ() + ",'radius':4}", ""),
+                    quest("gt_far", "{'type':'zone','dimension':'minecraft:overworld','x':" + (at.getX() + 40) + ",'y':" + at.getY()
+                            + ",'z':" + at.getZ() + ",'radius':4}", ""));
+            p.getInventory().add(new ItemStack(Items.WATER_BUCKET));
+            p.getInventory().add(new ItemStack(Items.LAVA_BUCKET));
+            p.awardStat(net.minecraft.stats.Stats.JUMP, 3);
+            PossessionTicker.tick(p.server);
+            VisitTicker.check(p);
+            h.assertTrue(service(h).progress(p.getUUID(), "gt_fluid").counter(0) == 1000, "un seau d'eau = 1000 mB");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_stat") == QuestStatus.COMPLETE, "statistique non lue");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_zone") == QuestStatus.COMPLETE, "zone non vue");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_far") == QuestStatus.AVAILABLE, "zone vue de trop loin");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_choice")
+    public static void choiceRewardAsksThenGivesThePickedLot(GameTestHelper h) {
+        ChronicleTestData.install(Map.of("gt_lots", ChronicleTestData.table("gt_lots",
+                "{'weight':1,'rewards':[{'type':'item','item':'minecraft:bread','count':1}]},"
+                        + "{'weight':1,'rewards':[{'type':'item','item':'minecraft:apple','count':2}]}")),
+                quest("gt_pick", "{'type':'command'}", "'rewards':[{'type':'choice','table':'gt_lots'}],"));
+        ServerPlayer p = join(h, "ChPick");
+        try {
+            service(h).completeCommandObjective(p, "gt_pick", null);
+            h.assertTrue(service(h).claimAll(p) == 0, "« tout réclamer » a choisi à la place du joueur");
+            h.assertTrue(service(h).claim(p, "gt_pick") == ClaimResult.CHOICE_NEEDED, "réclamée sans choix");
+            h.assertTrue(service(h).claim(p, "gt_pick", java.util.List.of(7)) == ClaimResult.CHOICE_NEEDED, "lot inexistant accepté");
+            h.assertTrue(service(h).claim(p, "gt_pick", java.util.List.of(1)) == ClaimResult.OK, "choix refusé");
+            h.assertTrue(p.getInventory().countItem(Items.APPLE) == 2 && p.getInventory().countItem(Items.BREAD) == 0, "mauvais lot");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_locked_missing")
+    public static void missingOrDraftDependencyKeepsTheQuestLocked(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_lost", BOX, after("gt_nulle_part")),
+                quest("gt_draft", "{'type':'command'}", "'draft':true,"), quest("gt_next", BOX, after("gt_draft")));
+        ServerPlayer p = join(h, "ChLost");
+        try {
+            h.assertTrue(service(h).status(p.getUUID(), "gt_lost") == QuestStatus.LOCKED, "dépendance absente ignorée");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_draft") == QuestStatus.HIDDEN, "brouillon visible");
+            h.assertFalse(service(h).completeCommandObjective(p, "gt_draft", null), "brouillon avancé");
+            h.assertTrue(service(h).status(p.getUUID(), "gt_next") == QuestStatus.LOCKED, "suite d'un brouillon ouverte");
+            h.assertFalse(BookJson.forPlayer(p, ChronicleTestData.CHAPTER).toString().contains("gt_draft"), "brouillon dans le livre");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_special")
+    public static void namedItemsAreNotTakenWithoutAsking(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_give", "{'type':'item','item':'minecraft:iron_ingot','count':8,'consume':true}", ""));
+        ServerPlayer p = join(h, "ChName");
+        try {
+            ItemStack named = new ItemStack(Items.IRON_INGOT, 8);
+            named.setHoverName(net.minecraft.network.chat.Component.literal("Souvenir"));
+            p.getInventory().add(named);
+            p.getInventory().add(new ItemStack(Items.IRON_INGOT, 2));
+            BookActions.deliver(p, "gt_give", 0);
+            BookActions.deliver(p, "gt_give", 0);
+            h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT) == 8, "objet nommé pris sans demander");
+            BookActions.deliver(p, "gt_give", 0, true);
+            h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT) == 2, "objet nommé refusé malgré l'accord");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_leave_mail")
+    public static void leavingATeamMailsUnclaimedRewardsOnce(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_left", "{'type':'command'}", COINS));
+        ServerPlayer p = join(h, "ChLeft");
+        UUID key = UUID.randomUUID();
+        try {
+            TeamResolvers.overrideForTest(team(key, p));
+            service(h).completeCommandObjective(p, "gt_left", null);
+            service(h).leaveTeam(p.getUUID(), key);
+            TeamResolvers.overrideForTest(null);
+            var mails = fr.eriniumgroup.skyzer.mail.MailService.get(p.server).inbox(p.getUUID());
+            h.assertTrue(mails.size() == 1 && mails.get(0).cents() == 500, "courrier attendu : " + mails);
+            h.assertTrue(service(h).unclaimedCount(p.getUUID()) == 0, "récompense encore réclamable");
+        } finally {
+            TeamResolvers.overrideForTest(null);
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "chron_needs")
+    public static void lockedQuestNamesWhatItNeeds(GameTestHelper h) {
+        ChronicleTestData.install(quest("gt_a", BOX, ""), quest("gt_secret", BOX, after("gt_a") + "'hidden_until_unlocked':true,"),
+                quest("gt_b", BOX, "'dependencies':{'mode':'count','count':2,'quests':['gt_a','gt_secret']},"));
+        ServerPlayer p = join(h, "ChNeed");
+        try {
+            JsonObject b = quests(BookJson.forPlayer(p, ChronicleTestData.CHAPTER)).getAsJsonObject("gt_b");
+            var needs = b.getAsJsonArray("needs");
+            h.assertTrue(b.get("need").getAsInt() == 2 && needs.size() == 2, "nombre attendu : " + b);
+            h.assertTrue(needs.get(0).getAsJsonObject().get("id").getAsString().equals("gt_a"), "quête connue non nommée");
+            h.assertFalse(needs.get(1).getAsJsonObject().has("id"), "quête cachée dévoilée");
+            BookActions.follow(p, "gt_b");
+            h.assertTrue(service(h).followed(p.getUUID()) == null, "quête verrouillée suivie");
+            BookActions.follow(p, "gt_a");
+            h.assertTrue("gt_a".equals(service(h).followed(p.getUUID())), "quête non suivie");
+        } finally {
+            TestPlayers.leave(p);
+            ChronicleTestData.restore();
         }
         h.succeed();
     }

@@ -25,11 +25,12 @@ public final class ObjectiveKeys {
         return out;
     }
 
-    /** Un objectif d'état se constate (posséder, niveau, progrès, lieu) ; les autres comptent des gestes. */
+    /** Un objectif d'état se constate (posséder, niveau, progrès, lieu, statistique) ; les autres comptent des gestes. */
     public static boolean isState(Objective o) {
         return o instanceof ItemObjective item && !item.consume() || o instanceof XpLevelObjective
                 || o instanceof AdvancementObjective || o instanceof VisitBiomeObjective
-                || o instanceof VisitDimensionObjective || o instanceof VisitStructureObjective;
+                || o instanceof VisitDimensionObjective || o instanceof VisitStructureObjective || o instanceof ZoneObjective
+                || o instanceof FluidObjective || o instanceof EnergyObjective || o instanceof StatObjective;
     }
 
     private static String either(Optional<?> one, Optional<?> tag) {
@@ -63,6 +64,18 @@ public final class ObjectiveKeys {
         }
         if (o instanceof AdvancementObjective a) {
             return a.advancement().toString();
+        }
+        if (o instanceof EventObjective e) {
+            return e.event().id();
+        }
+        if (o instanceof FluidObjective f) {
+            return either(f.fluid(), f.fluidTag());
+        }
+        if (o instanceof ZoneObjective z) {
+            return z.dimension() + "/" + z.x() + "/" + z.y() + "/" + z.z();
+        }
+        if (o instanceof StatObjective s) {
+            return s.stat().toString();
         }
         return "";
     }

@@ -1,0 +1,56 @@
+{
+ "view": "mine",
+ "page": 0,
+ "pages": 1,
+ "balance": "12 480,00 ⟡",
+ "count": 2,
+ "max": 10,
+ "orders": [
+  {
+   "id": "00000000-0000-0000-0000-000000000007",
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_log",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "quantity": 512,
+   "remaining": 200,
+   "unitText": "0,60 ⟡",
+   "buyer": {
+    "$text": {
+     "text": "Lyra"
+    }
+   },
+   "mine": true,
+   "hoursLeft": 110
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000009",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:memory_crystal",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "quantity": 4,
+   "remaining": 4,
+   "unitText": "65,00 ⟡",
+   "buyer": {
+    "$text": {
+     "text": "Lyra"
+    }
+   },
+   "mine": true,
+   "hoursLeft": 30
+  }
+ ],
+ "hand": {
+  "$item": {
+   "id": "minecraft:iron_ingot",
+   "count": 1
+  }
+ }
+}

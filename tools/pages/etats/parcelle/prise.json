@@ -1,0 +1,40 @@
+{
+ "plots": [
+  {
+   "id": "00000000-0000-0000-0000-000000000012",
+   "name": "Forge haute",
+   "land": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "dim": "minecraft:overworld",
+   "x": 1040,
+   "y": 64,
+   "z": -653,
+   "sx": 12,
+   "sy": 14,
+   "sz": 12,
+   "phase": "leased",
+   "offer": "none",
+   "open": false,
+   "price": 0,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 0,
+   "holder": "Orin",
+   "mine": false,
+   "near": true,
+   "rent": 40000,
+   "paidIn": 0,
+   "late": true,
+   "endIn": 8,
+   "renewable": false,
+   "here": true
+  }
+ ],
+ "balance": 124800
+}

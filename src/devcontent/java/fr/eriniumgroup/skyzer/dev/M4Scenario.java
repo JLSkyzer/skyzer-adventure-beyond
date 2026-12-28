@@ -24,19 +24,7 @@ final class M4Scenario implements FilmScenario {
     private static final BlockPos NEAR = new BlockPos(60, -60, 403);
     private static final BlockPos NETHER_TERMINAL = new BlockPos(0, 63, 62); // sous le Comptoir à l'échelle 1:8 (z = 403 / 8) : le Messager reste dans la salle
 
-    private static final String CLICK_IRON = "(function(){var c=document.querySelectorAll('.card');for(var i=0;i<c.length;i++){"
-            + "if(/iron|fer/i.test(c[i].textContent)){c[i].click();return;}}})()";
-    private static final String QTY_10 = "(function(){var i=document.querySelector('.buyrow input.qty');i.value='10';"
-            + "i.dispatchEvent(new Event('input'));})()";
-    private static final String QTY_5 = QTY_10.replace("'10'", "'5'");
-    private static final String QTY_2 = QTY_10.replace("'10'", "'2'");
-    private static final String ADD = "document.querySelector('.buyrow .engrenage').click()";
-    private static final String PAY = "document.querySelector('.cart .foot .engrenage').click()";
-    private static final String SELL_ALL = "document.querySelector('.sell .foot .seve').click()";
-
-    private static final String PRIX_ACHAT = "(function(){var i=document.querySelectorAll('#form input')[6];"
-            + "i.value='%s';i.dispatchEvent(new Event('input'));})()";
-    private static final String SAVE = "document.getElementById('save').click()";
+    private static final String ADD = ".alts button", GO = ".go", QTY = ".step .num>>", PRIX_ACHAT = "[data-f=a_buy]>>";
 
     private final String id;
 
@@ -66,8 +54,23 @@ final class M4Scenario implements FilmScenario {
         return mc.screen != null;
     }
 
-    private static void tab(Minecraft mc, String name) {
-        page(mc, "document.querySelector('#tabs .tab[data-tab=" + name + "]').click()");
+    /** Une page de la colonne de gauche, par la clé de son nom. */
+    private static void entree(Minecraft mc, String key) {
+        act(mc, ".ents button::" + said(key));
+    }
+
+    private static void fer(Minecraft mc) {
+        act(mc, ".grid .tile::" + item("minecraft:iron_ingot").getDescription().getString());
+    }
+
+    /** Deux clics pour confirmer ; avec un seul objet à vendre, l'action principale les vend tous. */
+    private static void toutVendre(Minecraft mc) {
+        page(mc, "(function(){var a=function(){return document.querySelector('.alts button');};if(!a()){document.querySelector('.go').click();return;}a().click();setTimeout(function(){a().click();},300);})()");
+    }
+
+    /** Le panier, puis payer. */
+    private static void payer(Minecraft mc) {
+        act(mc, ".ents button::" + said("shop.ui.cart"), GO);
     }
 
     /** Étape filmée de loin : champ resserré, la caméra vise le Messager à chaque image. */
@@ -149,7 +152,7 @@ final class M4Scenario implements FilmScenario {
     private static void ouvrirStatut(List<FilmStep> s, BlockPos term, String legende, int holdMs) {
         s.add(etape("Retour au terminal", mc -> tpLook(mc, 3000.5, -60, 400.5, 90, 12)).hold(1200));
         s.add(etape(legende, mc -> useBlock(mc, term)).until(mc -> screenIs(mc, "TerminalScreen")).hold(2500));
-        s.add(etape(legende + " : onglet Statut", mc -> tab(mc, "status")).hold(holdMs));
+        s.add(etape(legende + " : onglet Statut", mc -> entree(mc, "messenger.terminal.tab_status")).hold(holdMs));
     }
 
     @Override
@@ -178,10 +181,10 @@ final class M4Scenario implements FilmScenario {
                 "Pose du terminal de commande à x = 2997");
         s.add(etape("Clic droit : l'écran du terminal", mc -> useBlock(mc, TERMINAL))
                 .until(mc -> screenIs(mc, "TerminalScreen")).hold(4000));
-        s.add(etape("Fiche du lingot de fer : frais de port compris", mc -> page(mc, CLICK_IRON)).hold(3500));
-        s.add(etape("Quantité " + qty, mc -> page(mc, qty == 5 ? QTY_5 : QTY_2)).hold(1500));
-        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(3000));
-        s.add(etape("Paiement : prix + port", mc -> page(mc, PAY)).hold(1500));
+        s.add(etape("Fiche du lingot de fer : frais de port compris", M4Scenario::fer).hold(3500));
+        s.add(etape("Quantité " + qty, mc -> act(mc, QTY + qty)).hold(1500));
+        s.add(etape("Ajout au panier", mc -> act(mc, ADD)).hold(3000));
+        s.add(etape("Paiement : prix + port", M4Scenario::payer).hold(1500));
     }
 
     // ------------------------------------------------------------------ film complet
@@ -195,24 +198,24 @@ final class M4Scenario implements FilmScenario {
 
         // ---- critère 12 : achat direct
         s.add(etape("Clic droit : le Comptoir s'ouvre sur place", mc -> useBlock(mc, COMPTOIR)).until(M4Scenario::ecranOuvert).hold(4500));
-        s.add(etape("Fiche du lingot de fer", mc -> page(mc, CLICK_IRON)).hold(3500));
-        s.add(etape("Quantité 10", mc -> page(mc, QTY_10)).hold(2000));
-        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(3000));
-        s.add(etape("Paiement : achat direct", mc -> page(mc, PAY)).until(mc -> has(mc, "minecraft:iron_ingot")).hold(3500));
-        s.add(etape("Onglet Vendre : les objets du joueur", mc -> tab(mc, "sell")).hold(3500));
-        s.add(etape("Tout vendre", mc -> page(mc, SELL_ALL)).hold(3500));
-        s.add(etape("Onglet Mes commandes : l'historique", mc -> tab(mc, "orders")).hold(3500));
+        s.add(etape("Fiche du lingot de fer", M4Scenario::fer).hold(3500));
+        s.add(etape("Quantité 10", mc -> act(mc, QTY + 10)).hold(2000));
+        s.add(etape("Ajout au panier", mc -> act(mc, ADD)).hold(3000));
+        s.add(etape("Paiement : achat direct", M4Scenario::payer).until(mc -> has(mc, "minecraft:iron_ingot")).hold(3500));
+        s.add(etape("Onglet Vendre : les objets du joueur", mc -> entree(mc, "shop.ui.tab_sell")).hold(3500));
+        s.add(etape("Tout vendre", M4Scenario::toutVendre).hold(3500));
+        s.add(etape("Onglet Mes commandes : l'historique", mc -> entree(mc, "shop.ui.tab_orders")).hold(3500));
         s.add(etape("Échap puis /balance", mc -> { keyOnScreen(mc, 256); cmd(mc, "balance"); }).hold(3000));
 
         // ---- éditeur
         s.add(etape("Maj enfoncée", mc -> sneak(mc, true)).hold(1200));
         s.add(etape("Maj + clic droit : l'éditeur du catalogue (staff)", mc -> useBlock(mc, COMPTOIR))
                 .until(mc -> screenIs(mc, "ShopEditorScreen")).hold(4000));
-        s.add(etape("Sélection d'un article", mc -> page(mc, "document.querySelector('#rows .row').click()")).hold(3000));
-        s.add(etape("Prix d'achat à 3,00, sous le prix de rachat", mc -> page(mc, PRIX_ACHAT.formatted("3,00"))).hold(2500));
-        s.add(etape("Enregistrer : refusé, le rachat dépasserait l'achat", mc -> page(mc, SAVE)).hold(4000));
-        s.add(etape("Prix d'achat à 12,00", mc -> page(mc, PRIX_ACHAT.formatted("12,00"))).hold(2000));
-        s.add(etape("Enregistrer : le JSON est réécrit et rechargé", mc -> page(mc, SAVE)).hold(3500));
+        s.add(etape("Sélection d'un article", mc -> act(mc, ".grid .tile")).hold(3000));
+        s.add(etape("Prix d'achat à 3,00, sous le prix de rachat", mc -> act(mc, PRIX_ACHAT + "3,00")).hold(2500));
+        s.add(etape("Enregistrer : refusé, le rachat dépasserait l'achat", mc -> act(mc, GO)).hold(4000));
+        s.add(etape("Prix d'achat à 12,00", mc -> act(mc, PRIX_ACHAT + "12,00")).hold(2000));
+        s.add(etape("Enregistrer : le JSON est réécrit et rechargé", mc -> act(mc, GO)).hold(3500));
         s.add(etape("Échap", mc -> { keyOnScreen(mc, 256); sneak(mc, false); }).hold(1200));
         s.add(etape("/skz shop reload", mc -> cmd(mc, "skz shop reload")).hold(3000));
 
@@ -241,10 +244,10 @@ final class M4Scenario implements FilmScenario {
                 .until(mc -> !air(mc, NEAR.below())).hold(2500));
         poser(s, "skyzer_beyond:terminal_commande", NEAR.below(), NEAR, "skyzer_beyond:terminal_commande", "Pose du terminal de commande");
         s.add(etape("Le terminal s'ouvre", mc -> useBlock(mc, NEAR)).until(mc -> screenIs(mc, "TerminalScreen")).hold(3000));
-        s.add(etape("Fiche du lingot de fer : frais de port compris", mc -> page(mc, CLICK_IRON)).hold(3000));
-        s.add(etape("Quantité 5", mc -> page(mc, QTY_5)).hold(1200));
-        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(2000));
-        s.add(etape("Paiement : prix + port", mc -> page(mc, PAY)).hold(600));
+        s.add(etape("Fiche du lingot de fer : frais de port compris", M4Scenario::fer).hold(3000));
+        s.add(etape("Quantité 5", mc -> act(mc, QTY + 5)).hold(1200));
+        s.add(etape("Ajout au panier", mc -> act(mc, ADD)).hold(2000));
+        s.add(etape("Paiement : prix + port", M4Scenario::payer).hold(900));
         s.add(suivi("Le Messager décolle du terminal", mc -> {
             keyOnScreen(mc, 256);
             tpLook(mc, 54.5, -60, 392.5, 0, -20);
@@ -279,9 +282,9 @@ final class M4Scenario implements FilmScenario {
         poser(s, "skyzer_beyond:terminal_commande", NETHER_TERMINAL.below(), NETHER_TERMINAL, "skyzer_beyond:terminal_commande",
                 "Terminal de commande dans le Nether");
         s.add(etape("Le terminal s'ouvre", mc -> useBlock(mc, NETHER_TERMINAL)).until(mc -> screenIs(mc, "TerminalScreen")).hold(3500));
-        s.add(etape("Fiche : forfait inter-dimension et port plus élevés", mc -> page(mc, CLICK_IRON)).hold(4000));
-        s.add(etape("Ajout au panier", mc -> page(mc, ADD)).hold(3000));
-        s.add(etape("Paiement", mc -> page(mc, PAY)).hold(2500));
+        s.add(etape("Fiche : forfait inter-dimension et port plus élevés", M4Scenario::fer).hold(4000));
+        s.add(etape("Ajout au panier", mc -> act(mc, ADD)).hold(3000));
+        s.add(etape("Paiement", M4Scenario::payer).hold(2500));
         s.add(suivi("Le Messager s'élève, puis disparaît dans un éclat violet à mi-parcours", mc -> {
             keyOnScreen(mc, 256);
             tpLook(mc, 0.5, 63, 34.5, 0, -30);
@@ -293,7 +296,7 @@ final class M4Scenario implements FilmScenario {
             tpLook(mc, 0.5, 63, 59.5, 0, 12);
         }).hold(1200));
         s.add(etape("Statut après l'éclat", mc -> useBlock(mc, NETHER_TERMINAL)).until(mc -> screenIs(mc, "TerminalScreen")).hold(2500));
-        s.add(etape("Onglet Statut", mc -> tab(mc, "status")).hold(4000));
+        s.add(etape("Onglet Statut", mc -> entree(mc, "messenger.terminal.tab_status")).hold(4000));
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).hold(800));
 
         // ---- critère 20 : un joueur non staff
@@ -321,7 +324,7 @@ final class M4Scenario implements FilmScenario {
         preparer(s);
         poser(s, "skyzer_beyond:comptoir", COMPTOIR.below(), COMPTOIR, "skyzer_beyond:comptoir", "Comptoir posé");
         commanderLoin(s, 5);
-        s.add(etape("Onglet Statut : le Messager est parti", mc -> tab(mc, "status")).hold(3500));
+        s.add(etape("Onglet Statut : le Messager est parti", mc -> entree(mc, "messenger.terminal.tab_status")).hold(3500));
         s.add(etape("Statut avant l'arrêt du serveur (temps restant)", mc -> {}).hold(12000));
         s.add(etape("Statut : encore quelques secondes avant l'arrêt", mc -> {}).hold(4000));
         s.add(etape("Fin : le serveur s'arrête pendant l'ALLER", mc -> {}).hold(1500));

@@ -1,0 +1,36 @@
+{
+ "counter": 3,
+ "lastEcho": "é à ç",
+ "hostileName": "<script>alert(1)</script><img src=x onerror=\"Kit.send('pwned')\">",
+ "title": {
+  "$text": {
+   "translate": "skyzer_beyond.web.webtest.server_title"
+  }
+ },
+ "items": [
+  {
+   "$item": {
+    "id": "minecraft:diamond_sword",
+    "count": 1
+   }
+  },
+  {
+   "$item": {
+    "id": "minecraft:diamond",
+    "count": 1
+   }
+  },
+  {
+   "$item": {
+    "id": "create:cogwheel",
+    "count": 1
+   }
+  },
+  {
+   "$item": {
+    "id": "botania:mana_pearl",
+    "count": 1
+   }
+  }
+ ]
+}

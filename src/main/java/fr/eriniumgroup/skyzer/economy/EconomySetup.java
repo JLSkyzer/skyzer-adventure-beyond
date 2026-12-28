@@ -19,6 +19,7 @@ public final class EconomySetup {
         fr.eriniumgroup.skyzer.essentials.command.EriniumCommandMapping.addRoots("balance", "pay", "baltop", "eco");
         fr.eriniumgroup.skyzer.economy.reward.RewardTypes.registerBuiltins();
         declareScreens();
+        fr.eriniumgroup.skyzer.web.WebNet.setPurse(p -> EconomyConfig.ENABLED.get() ? Money.format(EconomyService.get(p.server).balance(p.getUUID()), Money.locale(p)) : "");
         fr.eriniumgroup.skyzer.economy.borne.BorneActions.register();
         modBus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == fr.eriniumgroup.skyzer.core.registry.ModRegistries.MAIN_TAB.getKey()) {

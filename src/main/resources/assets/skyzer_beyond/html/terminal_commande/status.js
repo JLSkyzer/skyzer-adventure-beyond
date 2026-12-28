@@ -1,49 +1,27 @@
-/* Statut des Messagers d'un terminal (partagé par le terminal de commande et celui d'expédition).
- * Les textes viennent de Kit.t (clés skyzer_beyond.messenger.*) ; le serveur n'envoie jamais de position exacte. */
+/* Ce que les quatre terminaux ont en commun : la bande des cases, les voyages des Messagers, l'état du service. */
 (function () {
   'use strict';
-  var PHASE_PREFIX = 'messenger.phase.';
-  var KIND_PREFIX = 'messenger.status.';
+  const { h, price, icon, kv, lab, none, row, rows, slots, flag, head } = Frame, PHASE = 'messenger.phase.', KIND = 'messenger.status.', SHOWN = 4, BLOCK = 'mod://skyzer_beyond/icon/skyzer_beyond/';
+  const t = (k, ...a) => Kit.t('messenger.status.' + k, ...a);
+  const moving = f => f.phase === 'outbound' || f.phase === 'return';
 
-  function flight(f) {
-    var phase = Kit.t(PHASE_PREFIX + f.phase);
-    var head = Kit.el('div', { 'class': 'fh' }, Kit.el('span', { 'class': 'tag st', text: Kit.t(KIND_PREFIX + f.kind) }),
-      Kit.el('span', { 'class': 'fp', text: phase }));
-    if (f.order) { head.appendChild(Kit.el('span', { 'class': 'k', text: f.order })); }
-    var el = Kit.el('div', { 'class': 'flight' }, head);
-    if (f.phase === 'outbound' || f.phase === 'return') {
-      el.appendChild(Kit.el('div', { 'class': 'fw', text: Kit.t('messenger.status.where', f.where, f.seconds) }));
-      var fill = Kit.el('i');
-      fill.style.width = Math.max(0, Math.min(100, f.progress / 10)) + '%';
-      el.appendChild(Kit.el('div', { 'class': 'bar' }, fill));
-    }
-    if (f.cargo && f.cargo.length) {
-      var cargo = Kit.el('div', { 'class': 'cargo' });
-      f.cargo.forEach(function (it) { cargo.appendChild(Kit.icon(it)); });
-      el.appendChild(cargo);
-    }
-    return el;
+  /* Le tampon à gauche, les améliorations à droite : au même endroit partout. */
+  const band = (buffer, upgrades, lines) => h('div', { class: 'band' }, h('div', {}, lab(buffer), slots('buffer', 9, lines)), h('div', {}, lab(upgrades), slots('upgrades', 4, 1)));
+
+  function flights(list) {
+    if (!list || !list.length) { return none(t('none')); }
+    return rows(list.map(f => {
+      const c = f.cargo || [], more = c.length - 1 - SHOWN;
+      return row({ key: f.id, icon: icon(c[0], 'm'), name: Kit.t(PHASE + f.phase), sub: moving(f) ? t('near', f.where, f.seconds) : Kit.t(KIND + f.kind) + (f.order ? ' ' + f.order : ''), part: moving(f) ? f.progress / 1000 : undefined, partCls: 'warm',
+        due: f.phase === 'awaiting_pickup', right: c.length > 1 ? [c.slice(1, 1 + SHOWN).map(i => icon(i)), more > 0 ? '+ ' + more : null] : null });
+    }));
   }
+  /* La fiche des Messagers : libres, en file, port ; puis ce que la page ajoute. */
+  const card = (s, block, title, ...more) => [head({ icon: h('img', { class: 'ic l', src: BLOCK + block, alt: '' }), title: title }),
+    kv(t('idle'), String(s.free || 0)), kv(t('waiting'), String(s.queue || 0)), s.fee >= 0 ? kv(t('fee'), price(s.fee)) : null, more];
+  const nav = (list, label) => ({ id: 'status', label: label, note: (list || []).length || null, due: (list || []).some(f => f.phase === 'awaiting_pickup') });
 
-  // case « ordinateur » : visible du seul propriétaire, le serveur revérifie
-  function computer(s) {
-    if (!s || !s.isOwner) { return null; }
-    var box = Kit.el('input', { type: 'checkbox' });
-    box.checked = !!s.computer;
-    box.addEventListener('change', function () { Kit.send('computer', { allow: box.checked }); });
-    return Kit.el('label', { 'class': 'computer' }, box, Kit.el('span', { text: Kit.t('messenger.terminal.computer') }));
-  }
-
-  window.TermStatus = {
-    computer: computer,
-    render: function (status) {
-      var root = Kit.el('div', { 'class': 'status' });
-      if (!status) { return root; }
-      root.appendChild(Kit.el('div', { 'class': 'sumline' }, Kit.el('span', { text: Kit.t('messenger.status.free', status.free) }),
-        Kit.el('span', { text: Kit.t('messenger.status.queue', status.queue) })));
-      if (!status.flights || !status.flights.length) { root.appendChild(Kit.el('div', { 'class': 'empty', text: Kit.t('messenger.status.none') })); }
-      else { status.flights.forEach(function (f) { root.appendChild(flight(f)); }); }
-      return root;
-    }
-  };
+  window.Term = { band: band, flights: flights, card: card, nav: nav,
+    /* Pilotage par ordinateur : le propriétaire seul le règle, le serveur revérifie. */
+    computer: (label, on, fn) => h('div', { class: 'last' }, flag(label, on, fn)) };
 })();

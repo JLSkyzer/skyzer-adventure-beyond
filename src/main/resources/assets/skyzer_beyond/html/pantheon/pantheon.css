@@ -1,11 +1,5 @@
-#root { width: min(560px, 92vw); }
-#tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-#tabs .kit-btn.on { border-color: var(--gear-light); color: var(--text-bright); }
-#list { list-style: none; margin: 0; padding: 0; counter-reset: rang; }
-#list li { display: flex; align-items: baseline; gap: 12px; padding: 7px 10px; border-bottom: 1px solid var(--border); counter-increment: rang; }
-#list li::before { content: counter(rang); width: 28px; text-align: right; color: var(--gear-light); font-family: var(--title-font); }
-#list li.podium { align-items: center; }
-#list li .nm { flex: 1; color: var(--text-bright); }
-#list li .vl { color: #fbbf24; letter-spacing: .04em; }
-#pager { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
-#empty { text-align: center; color: var(--text); padding: 28px 0; letter-spacing: .04em; }
+/* Panthéon : les trois premiers sur leurs marches. */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 176px)); gap: 6px; justify-content: center; align-items: end; text-align: center; } .podium > div { display: grid; justify-items: center; } .podium .fc { width: 56px; height: 56px; margin-bottom: 7px; } .podium .p1 .fc { width: 68px; height: 68px; }
+.podium .n { width: 100%; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .podium .v { color: var(--soft); font-size: 13px; margin-bottom: 8px; }
+.podium b { width: 100%; display: grid; place-items: center; font-weight: 400; font-size: 24px; background: var(--tile); border: 1px solid var(--line); border-top: 2px solid var(--dim); height: 48px; } .podium .p1 b { height: 74px; font-size: 32px; border-top-color: var(--gold); } .podium .p3 b { height: 34px; font-size: 20px; border-top-color: #c2763f; }
+.rk { flex: none; width: 22px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }

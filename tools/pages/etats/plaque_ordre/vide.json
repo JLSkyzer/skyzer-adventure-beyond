@@ -1,0 +1,31 @@
+{
+ "now": 1798480000000,
+ "dailyReset": 1798549120000,
+ "weeklyReset": 1798757200000,
+ "reroll": {
+  "price": 0
+ },
+ "plaque": "etoiles",
+ "contracts": {},
+ "order": [],
+ "orders": {
+  "etoiles": {
+   "reputation": 0,
+   "tier": "inconnu",
+   "tierName": "",
+   "floor": 0,
+   "next": 500
+  }
+ },
+ "avatar": {
+  "uuid": "00000000000000000000000000000005",
+  "frame": "seve",
+  "name": {
+   "$text": {
+    "text": "Lyra"
+   }
+  }
+ },
+ "tiers": [],
+ "articles": []
+}

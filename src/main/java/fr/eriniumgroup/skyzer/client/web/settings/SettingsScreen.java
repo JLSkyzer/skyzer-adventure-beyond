@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.client.web.settings;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.client.web.WebPageHost;
 import fr.eriniumgroup.skyzer.client.web.WebScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -70,6 +71,11 @@ public final class SettingsScreen extends WebScreen {
         if (value.isPresent() && s.id().equals("web.scale")) {
             host().resize(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), pageScale());
         }
+    }
+
+    @Override
+    protected double pageScale() {
+        return WebPageHost.pageScale();
     }
 
     @Override

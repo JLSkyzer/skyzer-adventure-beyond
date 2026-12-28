@@ -20,8 +20,8 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.List;
 
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.cmd;
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -78,12 +78,7 @@ final class WarehouseAwayScenario extends WarehouseCraftScenario {
     }
 
     private void press(List<FilmStep> s, String what, String css, int ms) {
-        faire(s, what, mc -> page(mc, "var b=document.querySelector('" + css + "');if(b){b.click();}"), ms);
-    }
-
-    private void find(List<FilmStep> s, String id) {
-        faire(s, "Chercher " + id, mc -> page(mc, "var i=document.getElementById('search');i.value='" + name(id) + "';i.dispatchEvent(new Event('input'));"), 1500);
-        pick(s, id, 1200);
+        faire(s, what, mc -> act(mc, css), ms);
     }
 
     private void tablet(List<FilmStep> s, String what) {
@@ -120,10 +115,9 @@ final class WarehouseAwayScenario extends WarehouseCraftScenario {
         faire(s, "Mains vides", mc -> server(mc, (l, p) -> p.getInventory().selected = 8), 200);
         faire(s, "Case vide", mc -> mc.player.getInventory().selected = 8, 500);
         open(s, "Les puces", DESK, 2.9);
-        faire(s, "Un nom", mc -> page(mc, "var i=document.querySelector('#chips input');i.focus();i.value='Base';i.blur();"), 1500);
-        press(s, "La palette", "#chips .chip", 1200);
+        press(s, "Un nom", "[data-f=name]>>Base", 1500);
         photo(s, "palette");
-        press(s, "Violet", "#chips .pal i:nth-child(6)", 1500);
+        press(s, "Violet", "5@.pal button", 1500);
         photo(s, "nommee");
         close(s);
 
@@ -143,12 +137,13 @@ final class WarehouseAwayScenario extends WarehouseCraftScenario {
         stand(s, "Devant le campement", 9.5, 48.5, 12.5, 1.2, 42, 1500);
         tablet(s, "La Tablette sans puce");
         photo(s, "tablette-vide");
-        press(s, "Mettre la puce", "#away nav button", 2500);
+        press(s, "Mettre la puce", ".ents button", 2500);
         photo(s, "tablette");
-        find(s, CHEST);
-        faire(s, "Combien", mc -> page(mc, "var i=document.querySelector('#wish input');i.value='8';i.dispatchEvent(new Event('input'));"), 2000);
+        find(s, CHEST, 1200);
+        faire(s, "Combien", mc -> amount(mc, 8), 2000);
         photo(s, "tablette-choix");
-        press(s, "Fabriquer de loin", "#wish .seve", 3500);
+        press(s, "Fabriquer de loin", ".go", 1500);
+        faire(s, "En cours", mc -> tab(mc, "order.running"), 2000);
         photo(s, "tablette-encours");
         close(s);
 
@@ -166,8 +161,8 @@ final class WarehouseAwayScenario extends WarehouseCraftScenario {
         open(s, "Le Terminal distant", CAMP, 2.9);
         photo(s, "distant");
         pick(s, GEM, 1200);
-        faire(s, "Une pile", mc -> page(mc, "var i=document.querySelector('#ask input');i.value='64';i.dispatchEvent(new Event('input'));"), 1000);
-        press(s, "Demander", "#ask .seve, #ask .kit-btn:last-child", 2500);
+        faire(s, "Une pile", mc -> amount(mc, 64), 1000);
+        press(s, "Demander", ".go", 2500);
         photo(s, "distant-demande");
         close(s);
         follow(s, "Un Porteur s'en charge", 1.2, 3, 7.5, mc -> ask(mc, (l, p) -> this.<RegistrarBlockEntity>tile(l, DESK).content().getOrDefault(key(GEM), 0L) > 0 || got(l) >= 64));
@@ -198,8 +193,8 @@ final class WarehouseAwayScenario extends WarehouseCraftScenario {
         }));
         tablet(s, "La Tablette, il dort");
         photo(s, "endormi");
-        find(s, CHEST);
-        press(s, "À son réveil", "#wish .seve", 3000);
+        find(s, CHEST, 1200);
+        press(s, "À son réveil", ".go", 3000);
         photo(s, "note");
         close(s);
         travel(s, "Retour", 12, 9000);

@@ -44,26 +44,12 @@ final class Lot4Scenario implements FilmScenario {
         s.add(etape("Échap", mc -> keyOnScreen(mc, 256)).until(mc -> mc.screen == null).hold(700));
     }
 
-    private static void js(List<FilmStep> s, String legende, String script, int holdMs) {
+    private static void geste(List<FilmStep> s, String legende, int holdMs, String... gestes) {
         s.add(etape(legende, mc -> {
             if (mc.screen != null) {
-                page(mc, script);
+                act(mc, gestes);
             }
         }).hold(holdMs));
-    }
-
-    private static String click(String selector) {
-        return "(function(){var e=document.querySelector('" + selector + "');if(e){e.click();}})()";
-    }
-
-    private static String fill(String selector, String value) {
-        return "(function(){var e=document.querySelector('" + selector + "');if(e){e.value='" + value
-                + "';e.dispatchEvent(new Event('input',{bubbles:true}));}})()";
-    }
-
-    private static String tabBook(String id) {
-        return "(function(){var t=Kit.t('skyzer_beyond.book.tab." + id + "');Array.prototype.forEach.call("
-                + "document.querySelectorAll('.kit-tabs .tab'),function(e){if(e.textContent===t){e.click();}});})()";
     }
 
     /** Écran ouvert par commande ou par clic, puis laissé le temps de charger sa page et son état. */
@@ -112,11 +98,10 @@ final class Lot4Scenario implements FilmScenario {
                 .until(mc -> screenIs(mc, "TradeScreen")).hold(2500));
         serveur(s, "Lyra pose son offre et de l'argent", "offre", 2500);
         s.add(etape("Dev propose ses émeraudes", mc -> quickMove(mc, "minecraft:emerald")).hold(1200));
-        js(s, "Dev ajoute 40 Éclats",
-                "(function(){document.getElementById('amount').value='40';document.getElementById('set').click();})()", 4000);
-        js(s, "Dev se dit prêt", click("#go"), 1500);
+        geste(s, "Dev ajoute 40 Éclats", 4000, "[data-f=amount]>>40", ".card .line .chip");
+        geste(s, "Dev se dit prêt", 1500, ".go");
         serveur(s, "Lyra se dit prête", "valider", 1800);
-        js(s, "Dev confirme", click("#go"), 1500);
+        geste(s, "Dev confirme", 1500, ".go");
         s.add(etape("Lyra confirme : échange conclu", mc -> {
             FilmAcks.expect("valider");
             cmd(mc, "skzfilm valider");
@@ -127,7 +112,7 @@ final class Lot4Scenario implements FilmScenario {
         serveur(s, "Les Étals de Lyra et d'Orin, approvisionnés", "etals", 300);
         aller(s, "L'Étal de Lyra", 3.5, 401.5, 0, 25);
         bloc(s, "Vue d'un acheteur", Lot4Plan.ETAL_LYRA, 4500);
-        js(s, "Acheter un lot de fer", click(".offer .kit-btn.seve"), 3500);
+        geste(s, "Acheter un lot de fer", 3500, ".go");
         fermer(s);
 
         aller(s, "L'emplacement de son propre Étal", 7.5, 401.5, 0, 30);
@@ -137,13 +122,12 @@ final class Lot4Scenario implements FilmScenario {
             placeOnTop(mc, Lot4Plan.ETAL_DEV.below());
         }).until(mc -> blockIs(mc, Lot4Plan.ETAL_DEV, "skyzer_beyond:stall")).hold(1500));
         bloc(s, "Écran de gestion de l'Étal", Lot4Plan.ETAL_DEV, 4000);
-        js(s, "Nommer l'Étal", "(function(){document.getElementById('manage').scrollIntoView();"
-                + "document.getElementById('name').value='Atelier de Dev';document.getElementById('rename').click();})()", 2000);
-        js(s, "Choisir un objet du coffre", click("#storage .pick"), 1500);
-        js(s, "Lot de 16", fill("#lot", "16"), 600);
-        js(s, "Prix du lot", fill("#price", "3,50"), 1200);
-        js(s, "Ajouter l'offre", click("#add"), 1500);
-        js(s, "L'offre est en vente", "(function(){document.querySelector('.scroll').scrollTop=0;})()", 3500);
+        geste(s, "Nommer l'Étal", 2300, "3@.ents button", "[data-f=name]>>Atelier de Dev");
+        geste(s, "Choisir un objet du coffre", 1800, "2@.ents button", ".body .grid:last-child .tile");
+        geste(s, "Lot de 16", 600, ".step .num>>16");
+        geste(s, "Prix du lot", 1200, "[data-f=price]>>3,50");
+        geste(s, "Ajouter l'offre", 1500, ".go");
+        s.add(etape("L'offre est en vente", mc -> {}).hold(3500));
         fermer(s);
         aller(s, "Les trois Étals", 7.5, 398.5, 0, 12);
         commande(s, "/stalls : l'annuaire", "stalls", 5500);
@@ -153,13 +137,11 @@ final class Lot4Scenario implements FilmScenario {
     private static void courrierEtOrdres(List<FilmStep> s) {
         serveur(s, "Des ordres d'achat de Lyra et d'Orin", "ordres", 300);
         commande(s, "/orders : les ordres d'achat", "orders", 4500);
-        js(s, "Livrer sur un ordre", "(function(){var b=Array.prototype.filter.call("
-                + "document.querySelectorAll('#rows .kit-btn.seve'),function(e){return !e.disabled;})[0];"
-                + "if(b){b.click();}})()", 4000);
+        geste(s, "Livrer sur un ordre", 4000, ".go");
         fermer(s);
         serveur(s, "Un courrier de Lyra, avec objets et argent", "courrier", 1500);
         commande(s, "/mail : le Relais postal", "mail", 3500);
-        js(s, "Le courrier et ses objets", click(".mrow"), 5000);
+        geste(s, "Le courrier et ses objets", 5000, ".post .row");
         fermer(s);
     }
 
@@ -168,10 +150,13 @@ final class Lot4Scenario implements FilmScenario {
         serveur(s, "Pools construits, Contrats tirés", "contrats", 500);
         serveur(s, "Un Tableau et une plaque d'Ordre", "panneaux", 2000);
         commande(s, "Le livre des Chroniques", "skz chronicles book", 3000);
-        js(s, "Onglet Contrats", tabBook("contracts"), 4500);
-        js(s, "Livrer un Contrat", click(".card .kit-btn.seve"), 3500);
-        js(s, "Contrats de la semaine", click("#views button[data-view=weekly]"), 3000);
-        js(s, "Réputation des trois Ordres", click("#views button[data-view=orders]"), 3500);
+        fermer(s);
+        ouvrir(s, "Le menu Échap", mc -> mc.pauseGame(false), 3000);
+        s.add(etape("La carte des Contrats", mc -> act(mc, ".tile .nm::" + said("book.tab.contracts"))).hold(4500));
+        geste(s, "Livrer un Contrat", 3500, ".go");
+        geste(s, "Contrats de la semaine", 3000, "1@.ents button");
+        geste(s, "Réputation des trois Ordres", 3500, "2@.ents button");
+        s.add(etape("Échap ramène au menu", mc -> keyOnScreen(mc, 256)).hold(1500));
         fermer(s);
         bloc(s, "Le Tableau des Contrats", Lot4Plan.TABLEAU, 3500);
         fermer(s);
@@ -181,9 +166,7 @@ final class Lot4Scenario implements FilmScenario {
         aller(s, "Les classements", 36.5, 401.5, 0, -5);
         serveur(s, "Le Panthéon et ses classements", "classements", 3500);
         bloc(s, "Écran du Panthéon", Lot4Plan.PANTHEON, 3000);
-        js(s, "Classement des Contrats", "(function(){var b=Array.prototype.filter.call("
-                + "document.querySelectorAll('button'),function(e){return /ontra[tc]/.test(e.textContent);})[0];"
-                + "if(b){b.click();}})()", 4500);
+        geste(s, "Classement des Contrats", 4500, ".ents button::ontra");
         fermer(s);
         s.add(etape("/skz contracts report", mc -> cmd(mc, "skz contracts report")).hold(1500));
         tchat(s, "Le rapport des pools", 4000);

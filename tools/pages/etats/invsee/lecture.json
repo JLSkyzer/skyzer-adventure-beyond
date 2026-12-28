@@ -1,0 +1,6 @@
+{
+ "name": "Nox",
+ "health": 20,
+ "food": 6,
+ "modify": false
+}

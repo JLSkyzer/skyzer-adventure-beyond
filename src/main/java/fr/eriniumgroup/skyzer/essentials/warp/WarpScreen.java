@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
-import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
@@ -15,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
 import java.util.Map;
 
 /** Écran des warps : page pure, ouverte par /warps ou (avec position) par l'Arche de voyage (M12bis). */
@@ -44,7 +42,6 @@ public final class WarpScreen {
                 desc.addProperty(e.getKey(), e.getValue());
             }
             o.add("description", desc);
-            o.addProperty("costText", w.costCents() > 0 ? Money.format(w.costCents(), Locale.ENGLISH) : "");
             o.addProperty("costCents", w.costCents());
             list.add(o);
         }

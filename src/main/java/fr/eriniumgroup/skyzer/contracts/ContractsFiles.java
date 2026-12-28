@@ -42,7 +42,7 @@ public final class ContractsFiles {
                          Map<SkyzerOrder, List<ReputationTier>> reputation, Map<String, TitleDefinition> titles,
                          Map<String, CosmeticDefinition> cosmetics) {}
 
-    /** Cadres connus des pages : la liste de {@code kit/avatar.js} et de {@code frames.css}. */
+    /** Cadres connus des pages : une règle {@code .f-<nom>} chacun dans {@code kit/frame.css}. */
     public static final List<String> FRAMES = List.of("frame-seve", "frame-engrenage", "frame-etoiles");
 
     private static volatile Loaded current;

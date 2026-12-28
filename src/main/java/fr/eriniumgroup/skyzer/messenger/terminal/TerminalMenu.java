@@ -26,9 +26,6 @@ import java.util.List;
  */
 public final class TerminalMenu extends AbstractContainerMenu implements HybridMenu {
 
-    public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 166;
-    public static final int SIDE_WIDTH = 340;
 
     public static final String ORDER_SCREEN = "terminal_commande";
     public static final String SHIPPING_SCREEN = "shipping_terminal";
@@ -121,21 +118,6 @@ public final class TerminalMenu extends AbstractContainerMenu implements HybridM
     @Override
     public String webScreen() {
         return shipping ? SHIPPING_SCREEN : ORDER_SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
     }
 
     @Override

@@ -43,33 +43,6 @@ class BornePageTest {
     }
 
     @Test
-    void pasDInnerHtmlNiDeRessourceDistante() throws IOException {
-        String js = res("borne/borne.js"), html = res("borne/index.html"), css = res("borne/borne.css");
-        assertFalse(js.contains("innerHTML") || js.contains("outerHTML") || js.contains("insertAdjacentHTML"));
-        assertFalse(html.contains("http:") || html.contains("https:") || css.contains("http:") || css.contains("https:"));
-        assertFalse(js.contains("console.") || js.contains("eval("));
-    }
-
-    @Test
-    void clesTraduitesDansLesDeuxLangues() throws IOException {
-        JsonObject fr = lang("fr_fr"), en = lang("en_us");
-        String html = res("borne/index.html"), js = res("borne/borne.js");
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("data-i18n(?:-placeholder)?=\"([a-z0-9_.]+)\"").matcher(html);
-        int n = 0;
-        while (m.find()) {
-            String key = "skyzer_beyond." + m.group(1);
-            assertTrue(fr.has(key) && en.has(key), key);
-            n++;
-        }
-        assertTrue(n >= 10);
-        m = java.util.regex.Pattern.compile("Kit[.]t[(]'([a-z0-9_.]+)'").matcher(js);
-        while (m.find()) {
-            String key = "skyzer_beyond." + m.group(1);
-            assertTrue(fr.has(key) && en.has(key), key);
-        }
-    }
-
-    @Test
     void clesDynamiquesCouvertes() throws IOException {
         EconomySetup.declareScreens();
         var prefixes = WebScreens.i18nPrefixes("borne");

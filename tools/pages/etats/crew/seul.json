@@ -1,0 +1,70 @@
+{
+ "balance": "12 480,00 ⟡",
+ "shapes": [
+  "hexagon",
+  "shield",
+  "round",
+  "banner"
+ ],
+ "patterns": [
+  "plain",
+  "chevron",
+  "star",
+  "cross",
+  "half"
+ ],
+ "colors": [
+  "#ff7a45",
+  "#3ee6c4",
+  "#38bdf8",
+  "#fbbf24",
+  "#d68bff",
+  "#e05a6b",
+  "#c5cde0",
+  "#1b2436"
+ ],
+ "price": "500,00 ⟡",
+ "canPay": true,
+ "invites": [
+  {
+   "id": "00000000-0000-0000-0000-000000000094",
+   "name": "Les Veilleurs",
+   "tag": "VEIL",
+   "size": 5,
+   "crest": {
+    "shape": "hexagon",
+    "pattern": "chevron",
+    "primary": "#1f8f7d",
+    "secondary": "#ff7a45"
+   }
+  }
+ ],
+ "open": [
+  {
+   "id": "00000000-0000-0000-0000-000000000091",
+   "name": "Les Marées",
+   "tag": "MAR",
+   "size": 4,
+   "crest": {
+    "shape": "shield",
+    "pattern": "star",
+    "primary": "#2f57c9",
+    "secondary": "#ffffff"
+   },
+   "applied": true
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000092",
+   "name": "Forge Haute",
+   "tag": "FOR",
+   "size": 6,
+   "crest": {
+    "shape": "round",
+    "pattern": "cross",
+    "primary": "#5b1f1f",
+    "secondary": "#fbbf24"
+   },
+   "applied": false
+  }
+ ]
+}

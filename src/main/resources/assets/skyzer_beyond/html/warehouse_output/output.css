@@ -1,3 +1,2 @@
-/* Terminal de dépôt : ce qui est fait à gauche, ce qui se fait à droite. */
-#side { width: 190px; height: 176px; }
-#orders { flex: 1 1 0; min-height: 0; }
+/* Terminal de dépôt : le titre des fabrications sous les cases. */
+.next { margin: 16px 0 -8px; }

@@ -28,7 +28,6 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
 
     private static final int BUCKET = 1000;
     protected static final int GRID_Y = 24, INV_Y = 112;
-    public static final int PANEL_WIDTH = 176, PANEL_HEIGHT = INV_Y + 81, SIDE_WIDTH = 214;
 
     private final BlockPos pos;
     protected final ItemStackHandler ghosts;
@@ -146,26 +145,6 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
-    }
-
-    @Override
-    public boolean sideAligned() {
-        return true;
     }
 
     protected abstract boolean mine(WarehouseBlockEntity be);

@@ -1,0 +1,739 @@
+{
+ "boards": [
+  {
+   "id": "fortune",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.fortune",
+     "with": []
+    }
+   },
+   "format": "MONEY",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 98765400,
+     "valueText": "987,654.00 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "Dev",
+     "value": 71111088,
+     "valueText": "711,110.88 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000007bbc",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Orin",
+     "value": 51199983,
+     "valueText": "511,999.83 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000009aab",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000004",
+     "name": "Nox",
+     "value": 36863988,
+     "valueText": "368,639.88 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000000b99a",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000005",
+     "name": "Mira",
+     "value": 26542071,
+     "valueText": "265,420.71 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000000d889",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000006",
+     "name": "JLSkyzer",
+     "value": 19110291,
+     "valueText": "191,102.91 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000007",
+     "name": "Sora",
+     "value": 13759409,
+     "valueText": "137,594.09 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000011667",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000008",
+     "name": "Kael",
+     "value": 9906775,
+     "valueText": "99,067.75 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000013556",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000009",
+     "name": "Teo",
+     "value": 7132878,
+     "valueText": "71,328.78 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000015445",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000010",
+     "name": "Isk",
+     "value": 5135672,
+     "valueText": "51,356.72 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000017334",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000011",
+     "name": "Vara",
+     "value": 3697683,
+     "valueText": "36,976.83 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000012",
+     "name": "Pell",
+     "value": 2662332,
+     "valueText": "26,623.32 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000001b112",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000013",
+     "name": "Oona",
+     "value": 1916879,
+     "valueText": "19,168.79 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000001d001",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000014",
+     "name": "Rhys",
+     "value": 1380153,
+     "valueText": "13,801.53 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000001eef0",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000015",
+     "name": "Juno",
+     "value": 993710,
+     "valueText": "9,937.10 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000020ddf",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000016",
+     "name": "Bram",
+     "value": 715471,
+     "valueText": "7,154.71 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000022cce",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000017",
+     "name": "Cleo",
+     "value": 515139,
+     "valueText": "5,151.39 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000024bbd",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000018",
+     "name": "Fenn",
+     "value": 370900,
+     "valueText": "3,709.00 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000026aac",
+      "frame": "etoiles",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "contracts_week",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.contracts_week",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 31,
+     "valueText": "31",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 27,
+     "valueText": "27",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 22,
+     "valueText": "22",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000004",
+     "name": "Bram",
+     "value": 22,
+     "valueText": "22",
+     "avatar": {
+      "uuid": "00000000000000000000000000022cce",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000005",
+     "name": "Orin",
+     "value": 18,
+     "valueText": "18",
+     "avatar": {
+      "uuid": "00000000000000000000000000009aab",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000006",
+     "name": "Kael",
+     "value": 12,
+     "valueText": "12",
+     "avatar": {
+      "uuid": "00000000000000000000000000013556",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000007",
+     "name": "Oona",
+     "value": 9,
+     "valueText": "9",
+     "avatar": {
+      "uuid": "0000000000000000000000000001d001",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000008",
+     "name": "Fenn",
+     "value": 7,
+     "valueText": "7",
+     "avatar": {
+      "uuid": "00000000000000000000000000026aac",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000009",
+     "name": "Mira",
+     "value": 4,
+     "valueText": "4",
+     "avatar": {
+      "uuid": "0000000000000000000000000000d889",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000010",
+     "name": "Isk",
+     "value": 2,
+     "valueText": "2",
+     "avatar": {
+      "uuid": "00000000000000000000000000017334",
+      "frame": "engrenage",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "contracts_total",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.contracts_total",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 1204,
+     "valueText": "1 204",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 980,
+     "valueText": "980",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 871,
+     "valueText": "871",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000004",
+     "name": "Bram",
+     "value": 640,
+     "valueText": "640",
+     "avatar": {
+      "uuid": "00000000000000000000000000022cce",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000005",
+     "name": "Orin",
+     "value": 512,
+     "valueText": "512",
+     "avatar": {
+      "uuid": "00000000000000000000000000009aab",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000006",
+     "name": "Kael",
+     "value": 433,
+     "valueText": "433",
+     "avatar": {
+      "uuid": "00000000000000000000000000013556",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000007",
+     "name": "Oona",
+     "value": 300,
+     "valueText": "300",
+     "avatar": {
+      "uuid": "0000000000000000000000000001d001",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000008",
+     "name": "Fenn",
+     "value": 212,
+     "valueText": "212",
+     "avatar": {
+      "uuid": "00000000000000000000000000026aac",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000009",
+     "name": "Mira",
+     "value": 150,
+     "valueText": "150",
+     "avatar": {
+      "uuid": "0000000000000000000000000000d889",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000010",
+     "name": "Isk",
+     "value": 88,
+     "valueText": "88",
+     "avatar": {
+      "uuid": "00000000000000000000000000017334",
+      "frame": "engrenage",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000011",
+     "name": "Juno",
+     "value": 41,
+     "valueText": "41",
+     "avatar": {
+      "uuid": "00000000000000000000000000020ddf",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000012",
+     "name": "Dev",
+     "value": 12,
+     "valueText": "12",
+     "avatar": {
+      "uuid": "00000000000000000000000000007bbc",
+      "frame": "none",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "crew_vault",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.crew_vault",
+     "with": []
+    }
+   },
+   "format": "MONEY",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 4820000,
+     "valueText": "48,200.00 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 1200000,
+     "valueText": "12,000.00 ⟡",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 560000,
+     "valueText": "5,600.00 ⟡",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "crew_contracts",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.crew_contracts",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 88,
+     "valueText": "88",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 64,
+     "valueText": "64",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 12,
+     "valueText": "12",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "guardian_seve",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.guardian_seve",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 14,
+     "valueText": "14",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 9,
+     "valueText": "9",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 6,
+     "valueText": "6",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000004",
+     "name": "Bram",
+     "value": 2,
+     "valueText": "2",
+     "avatar": {
+      "uuid": "00000000000000000000000000022cce",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000005",
+     "name": "Orin",
+     "value": 1,
+     "valueText": "1",
+     "avatar": {
+      "uuid": "00000000000000000000000000009aab",
+      "frame": "engrenage",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "guardian_engrenage",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.guardian_engrenage",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 7,
+     "valueText": "7",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 3,
+     "valueText": "3",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "guardian_etoiles",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.guardian_etoiles",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 2,
+     "valueText": "2",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    }
+   ]
+  },
+  {
+   "id": "final_boss",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.final_boss",
+     "with": []
+    }
+   },
+   "format": "DATE",
+   "entries": [
+    {
+     "uuid": "00000000-0000-0000-0000-000000000001",
+     "name": "Lyra",
+     "value": 0,
+     "valueText": "2026-11-14",
+     "avatar": {
+      "uuid": "00000000000000000000000000005ccd",
+      "frame": "seve",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000002",
+     "name": "JLSkyzer",
+     "value": 0,
+     "valueText": "2026-11-30",
+     "avatar": {
+      "uuid": "0000000000000000000000000000f778",
+      "frame": "none",
+      "name": ""
+     }
+    },
+    {
+     "uuid": "00000000-0000-0000-0000-000000000003",
+     "name": "Vara",
+     "value": 0,
+     "valueText": "2026-12-21",
+     "avatar": {
+      "uuid": "00000000000000000000000000019223",
+      "frame": "etoiles",
+      "name": ""
+     }
+    }
+   ]
+  }
+ ]
+}

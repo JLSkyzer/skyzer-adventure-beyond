@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.chronicles.book;
 
+import net.minecraft.tags.ItemTags;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -311,11 +312,12 @@ public final class BookJson {
             Item i = ForgeRegistries.ITEMS.getValue(item.get());
             return i == null || i == Items.AIR ? Component.literal(item.get().toString()) : new ItemStack(i).getHoverName();
         }
-        return tag(tag);
+        var items = tag.map(t -> ForgeRegistries.ITEMS.tags().getTag(ItemTags.create(t)).stream().limit(2).toList()).orElse(List.of());
+        return items.size() == 1 ? new ItemStack(items.get(0)).getHoverName() : tag(tag);
     }
 
     private static Component tag(Optional<ResourceLocation> tag) {
-        return Component.literal(tag.map(t -> "#" + t).orElse(""));
+        return Component.literal(tag.map(BookJson::pretty).orElse(""));
     }
 
     private static Component target(ServerPlayer p, Objective o) {
@@ -343,10 +345,10 @@ public final class BookJson {
                     .orElseGet(() -> tag(b.biomeTag()));
         }
         if (o instanceof VisitDimensionObjective d) {
-            return Component.literal(d.dimension().toString());
+            return Component.translatableWithFallback("skyzer_beyond.dimension." + d.dimension().toString().replace(':', '.'), pretty(d.dimension()));
         }
         if (o instanceof VisitStructureObjective s) {
-            return s.structure().<Component>map(id -> Component.literal(id.toString())).orElseGet(() -> tag(s.structureTag()));
+            return s.structure().<Component>map(id -> Component.literal(pretty(id))).orElseGet(() -> tag(s.structureTag()));
         }
         if (o instanceof AdvancementObjective a) {
             Advancement adv = p.server.getAdvancements().getAdvancement(a.advancement());
@@ -354,6 +356,11 @@ public final class BookJson {
                     : Component.literal(a.advancement().toString());
         }
         return Component.empty();
+    }
+
+    /** « minecraft:ancient_city » se lit « ancient city » : ces noms n'ont pas de traduction dans le jeu. */
+    private static String pretty(ResourceLocation id) {
+        return id.getPath().substring(id.getPath().lastIndexOf('/') + 1).replace('_', ' ');
     }
 
     private static Component blockName(Optional<ResourceLocation> block, Optional<ResourceLocation> tag) {

@@ -174,6 +174,28 @@ public final class FilmActions {
         }
     }
 
+    /**
+     * Gestes dans la page, un tous les 250 ms, comme au banc d'essai : « sélecteur » clique, « 3@sélecteur » clique le quatrième,
+     * « sélecteur::texte » celui qui porte ce texte ou montre cet objet, « sélecteur>>texte » écrit dans un champ.
+     */
+    public static void act(Minecraft mc, String... steps) {
+        page(mc, """
+                (function next(l){if(!l.length){return;}
+                var s=l.shift(),w=s.split('>>'),n=w[0].split('::'),i=/^(\\d+)@/.exec(n[0]),said=function(e){return (e._item&&e._item.name||e.textContent).toLowerCase();};
+                var a=[].slice.call(document.querySelectorAll(n[0].replace(/^\\d+@/,'')));
+                if(n.length>1){a=a.filter(function(e){return said(e).indexOf(n[1].toLowerCase())>=0;}).sort(function(x,y){return said(x).length-said(y).length;});}
+                var e=a[i?+i[1]:0];
+                if(!e){console.error('[film] introuvable : '+s);}
+                else if(w.length>1){e.focus();e.value=w[1];['input','change'].forEach(function(t){e.dispatchEvent(new Event(t,{bubbles:true}));});}
+                else{e.click();}
+                setTimeout(function(){next(l);},250);})(%s);""".formatted(new com.google.gson.Gson().toJson(steps)));
+    }
+
+    /** Texte d'une clé du mod, dans la langue du film. */
+    public static String said(String key, Object... args) {
+        return net.minecraft.client.resources.language.I18n.get("skyzer_beyond." + key, args);
+    }
+
     /** L'hôte de page de l'écran ouvert, ou {@code null} si ce n'est pas un écran web. */
     private static fr.eriniumgroup.skyzer.client.web.WebPageHost host(Minecraft mc) {
         for (Class<?> c = mc.screen == null ? null : mc.screen.getClass(); c != null; c = c.getSuperclass()) {

@@ -1,116 +1,77 @@
+/* Achats : ce que les joueurs cherchent, ses propres demandes, en faire une. L'argent d'une demande est bloqué par le serveur. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var last = null, view = 'all', source = 'hand', item = null, itemName = '', exact = false, counts = {};
+  const { h, price, icon, kv, lab, gap, none, head, row, rows, chip, chips, tile, grid, flag, field, find, step } = Frame, t = (k, ...a) => Kit.t('exchange.orders.' + k, ...a);
+  const GOOD = /\.(created|filled|cancelled)$/, MAX = 9999999;
+  let typing = 0;
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
+  const cents = text => parseInt(String(text).replace(/\D/g, ''), 10) || 0; // « 2,80 ⟡ » : toujours deux décimales
+  /* Montant tapé, en centimes ; null si ce n'en est pas un. */
+  function typed(text) { const m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(String(text || '').replace(/[\s\u00a0\u202f]/g, '')); return m ? parseInt(m[1], 10) * 100 + parseInt(((m[2] || '') + '00').slice(0, 2), 10) : null; }
+  const life = n => n >= 48 ? t('days_left', Math.floor(n / 24)) : t('hours_left', n);
+  const query = (s, ui, more) => Object.assign({ view: ui.at, text: ui.at === 'mine' ? '' : ui.f['q_' + ui.at] || '', page: s ? s.page : 0 }, more);
+  const ask = (ui, more) => { clearTimeout(typing); Kit.send('list', query(null, ui, more)); };
+  const search = ui => () => { clearTimeout(typing); typing = setTimeout(() => ask(ui), 350); };
+  const pager = (s, ui) => Frame.pager(s.page, s.pages, p => ask(ui, { page: p }));
 
-  function query(extra) {
-    var p = { view: view, text: $('text').value, page: last ? last.page : 0 };
-    Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
-    return p;
-  }
-  function list(page) { Kit.send('list', query({ page: page })); }
-
-  function show(v) {
-    view = v;
-    $('vAll').classList.toggle('on', v === 'all');
-    $('vMine').classList.toggle('on', v === 'mine');
-    $('vNew').classList.toggle('on', v === 'create');
-    $('create').hidden = v !== 'create';
-    $('rows').hidden = v === 'create';
-    $('pager').hidden = v === 'create';
-    $('searchLine').hidden = v === 'mine';
-    $('text').value = '';
-    list(0);
-  }
-
-  function row(o) {
-    var info = Kit.el('div', { 'class': 'info' },
-      Kit.el('div', { 'class': 'n', text: o.remaining + ' / ' + o.quantity + ' × ' + o.item.name + (o.matchNbt ? ' *' : '') }),
-      Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: Kit.t('exchange.orders.each', o.unitText) }),
-        Kit.el('span', { text: ' — ' + o.buyer + ' — ' + Kit.t('exchange.orders.hours_left', String(o.hoursLeft)) })));
-    var e = Kit.el('div', { 'class': 'row' }, Kit.icon(o.item), info);
-    var b;
-    if (o.mine) {
-      b = Kit.el('button', { 'class': 'kit-btn danger', text: Kit.t('exchange.orders.cancel') });
-      b.addEventListener('click', function () { Kit.send('cancel', query({ id: o.id })); });
-      e.appendChild(b);
-      return e;
+  function all(s, ui, v, list) {
+    const o = list.find(x => x.id === ui.sel) || list.find(x => x.have > 0) || list[0], text = ui.f.q_all, mark = list.some(x => x.have > 0);
+    v.tools = [pager(s, ui), find('q_all', t('find'), search(ui))];
+    v.body = list.length ? rows(list.map(x => row({ key: x.id, icon: icon(x.item, 'm'), name: x.item.name, sub: x.mine ? t('yours', x.remaining) : t('wants', x.buyer, x.remaining), right: [price(x.unitText), mark ? h('i', { class: x.have > 0 ? 'due' : '', style: { width: '7px' } }) : null], on: x === o, do: () => { ui.sel = x.id; Frame.redraw(); } })))
+      : none(text ? t('no_match') : t('empty'), text ? null : t('empty_sub'));
+    if (o && o.mine) { own(s, ui, v, o); } else if (o) {
+      const most = Math.min(o.have, o.remaining), n = Math.max(1, Math.min(most, ui.n[o.id] || most)), set = x => { ui.n[o.id] = x; Frame.redraw(); };
+      v.cardKey = o.id;
+      v.card = [head({ icon: icon(o.item, 'l'), title: o.item.name, sub: t('for', o.buyer) }), kv(t('piece'), price(o.unitText)), kv(t('wanted'), String(o.remaining)), kv(t('you_have'), h('span', { class: o.have ? 'good' : '', text: String(o.have) })), kv(t('ends'), life(o.hoursLeft)), o.matchNbt ? kv(t('state'), t('exact_short'), t('exact_tip')) : null,
+        most > 0 ? [gap(), step(n, set, { min: 1, max: most }), chips(chip('1', () => set(1)), chip('½', () => set(Math.max(1, Math.floor(most / 2)))), chip(t('max'), () => set(most)))] : null];
+      v.go = most > 0 ? { label: t('give', n), note: price(cents(o.unitText) * n), do: () => { ui.sel = o.id; delete ui.n[o.id]; Kit.send('fill', query(s, ui, { id: o.id, qty: n })); } } : { label: t('have_none'), off: true };
     }
-    info.appendChild(Kit.el('div', { text: Kit.t('exchange.orders.have', String(o.have)) }));
-    var input = Kit.el('input', { 'class': 'kit-input', maxlength: '7', inputmode: 'numeric' });
-    input.value = counts[o.id] || String(Math.min(o.have, o.remaining));
-    input.addEventListener('input', function () { counts[o.id] = input.value; });
-    b = Kit.el('button', { 'class': 'kit-btn seve', text: Kit.t('exchange.orders.fill') });
-    b.disabled = o.have < 1;
-    b.addEventListener('click', function () {
-      var n = parseInt(input.value, 10);
-      delete counts[o.id];
-      if (n >= 1) { Kit.send('fill', query({ id: o.id, qty: n })); }
-    });
-    e.appendChild(input);
-    e.appendChild(b);
-    return e;
   }
 
-  function total() {
-    var m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec($('unit').value.replace(/\s/g, ''));
-    var q = parseInt($('qty').value, 10);
-    if (!m || !(q > 0)) { $('total').textContent = ''; return; }
-    var d = m[2] ? (m[2].length === 1 ? m[2] + '0' : m[2]) : '00';
-    var cents = (parseInt(m[1], 10) * 100 + parseInt(d, 10)) * q;
-    $('total').textContent = Kit.t('exchange.orders.total', Kit.money(cents, Kit.lang));
+  /* Une de ses demandes : où elle en est, et l'annuler. */
+  function own(s, ui, v, o) {
+    const got = o.quantity - o.remaining;
+    v.cardKey = o.id;
+    v.card = [head({ icon: icon(o.item, 'l'), title: o.item.name, sub: t('mine_one') }), kv(t('received'), got + ' / ' + o.quantity), Frame.bar(got / Math.max(1, o.quantity)), gap(), kv(t('piece'), price(o.unitText)), kv(t('held'), price(cents(o.unitText) * o.remaining)), kv(t('ends'), life(o.hoursLeft)), o.matchNbt ? kv(t('state'), t('exact_short'), t('exact_tip')) : null];
+    v.alts = [{ label: t('withdraw'), bad: true, sure: true, tip: t('withdraw_tip'), do: () => Kit.send('cancel', query(s, ui, { id: o.id })) }];
   }
 
-  function chosen() {
-    if (!last) { return; }
-    var hand = $('fromHand');
-    hand.textContent = Kit.t('exchange.orders.from_hand', last.hand ? last.hand.name : '-');
-    hand.className = 'kit-btn' + (source === 'hand' ? ' on' : '');
-    var exactKey = exact ? 'exchange.orders.exact_on' : 'exchange.orders.exact_off';
-    $('exact').textContent = Kit.t(exactKey);
-    $('exact').disabled = source !== 'hand';
-    var name = source === 'hand' ? (last.hand ? last.hand.name : '') : itemName;
-    $('chosen').textContent = name ? Kit.t('exchange.orders.chosen', name) : '';
-    total();
+  function mine(s, ui, v, list) {
+    const o = list.find(x => x.id === ui.sel) || list[0];
+    v.tools = pager(s, ui);
+    v.body = list.length ? rows(list.map(x => row({ key: x.id, icon: icon(x.item, 'm'), name: x.item.name, part: (x.quantity - x.remaining) / Math.max(1, x.quantity), right: h('div', {}, h('div', { text: (x.quantity - x.remaining) + ' / ' + x.quantity }), h('div', {}, price(x.unitText))), on: x === o, do: () => { ui.sel = x.id; Frame.redraw(); } })))
+      : none(t('mine_empty'), t('mine_empty_sub'));
+    if (o) { own(s, ui, v, o); }
   }
 
-  Kit.onState(function (s) {
-    if (!s || !s.orders) { return; }
-    last = s;
-    renderBookTabs($('tabs'), s);
-    $('balance').textContent = s.balance;
-    $('count').textContent = Kit.t('exchange.orders.count', String(s.count), String(s.max));
-    $('msg').textContent = s.message ? Kit.t(s.message.key) : '';
-    var rows = $('rows'); clear(rows);
-    if (!s.orders.length) { rows.appendChild(Kit.el('div', { 'class': 'empty', text: Kit.t('exchange.orders.empty') })); }
-    s.orders.forEach(function (o) { rows.appendChild(row(o)); });
-    $('pageInfo').textContent = (s.page + 1) + ' / ' + s.pages;
-    var suggest = $('suggest'); clear(suggest);
-    (s.suggest || []).forEach(function (it) {
-      var e = Kit.el('div', { 'class': 'pick' + (source === 'id' && item === it.id ? ' on' : '') }, Kit.icon(it.item));
-      e.addEventListener('click', function () { source = 'id'; item = it.id; itemName = it.item.name; chosen(); });
-      suggest.appendChild(e);
-    });
-    chosen();
+  function create(s, ui, v) {
+    const item = ui.item ? ui.item.item : s.hand, hand = !ui.item, n = ui.qty, unit = typed(ui.f.unit), sum = unit ? unit * n : 0, full = s.count >= s.max, poor = sum > cents(s.balance);
+    const put = x => { ui.qty = x; Frame.redraw(); };
+    v.tools = find('q_create', t('find'), search(ui));
+    v.body = [s.hand || (s.suggest || []).length ? grid(4, s.hand ? tile({ key: 'hand', icon: icon(s.hand, 'm'), name: s.hand.name, note: t('in_hand'), on: hand, do: () => { ui.item = null; Frame.redraw(); } }) : null,
+      (s.suggest || []).map(x => tile({ key: x.id, icon: icon(x.item, 'm'), name: x.item.name, on: !hand && ui.item.id === x.id, do: () => { ui.item = x; Frame.redraw(); } }))) : none(t(ui.f.q_create ? 'no_match' : 'choose'))];
+    if (!item) { return; }
+    v.cardKey = hand ? 'hand' : ui.item.id;
+    v.card = [head({ icon: icon(item, 'l'), title: item.name, sub: hand ? t('in_hand') : null }), lab(t('quantity')), step(n, put, { min: 1, max: MAX }), chips([1, 16, 64, 256].map(x => chip(String(x), () => put(x), { on: n === x }))),
+      lab(t('unit_price')), field('unit', { hint: '0,00', max: 20 }), hand ? [gap(), rows(flag(t('exact_short'), ui.exact, () => { ui.exact = !ui.exact; Frame.redraw(); }, t('exact_tip')))] : null, gap(), kv(t('purse'), price(s.balance))];
+    if (full || poor) { v.say = { text: t(full ? 'msg.too_many' : 'msg.no_funds'), bad: true }; }
+    v.go = { label: t('ask'), note: sum ? price(sum) : null, off: !sum || full || poor, do: () => Kit.send('create', query(s, ui, { source: hand ? 'hand' : 'id', item: hand ? null : ui.item.id, matchNbt: hand && !!ui.exact, quantity: n, unitPrice: ui.f.unit })) };
+  }
+
+  Frame.page({
+    name: 'book.tab.orders', art: 'mod://skyzer_beyond/pause/img/orders.webp', ui: { n: {}, qty: 64 }, ready: s => !!(s && s.orders),
+    state(s, ui) {
+      if (!ui.at) { ui.at = s.view === 'mine' ? 'mine' : 'all'; }
+      if (!s.message) { return; }
+      if (/\.created$/.test(s.message.key) && ui.at === 'create') { ui.at = 'mine'; ui.sel = ui.item = null; ui.f = {}; ask(ui); } // la voir dans ses demandes
+      Frame.say(Kit.t(s.message.key), !GOOD.test(s.message.key));
+    },
+    view(s, ui) {
+      const at = ui.at || 'all', open = id => () => { ui.at = id; ui.sel = null; ask(ui); };
+      const v = { at: at, status: t('status', s.count, s.max), title: t('view.' + at), bodyKey: s.page,
+        nav: [{ id: 'all', label: t('view.all'), do: open('all') }, { id: 'mine', label: t('view.mine'), note: s.count + '/' + s.max, do: open('mine') }, '-', { id: 'create', label: t('view.create'), do: open('create') }] };
+      if (at === 'create') { create(s, ui, v); } else if (s.view === at) { (at === 'mine' ? mine : all)(s, ui, v, s.orders); } else { v.card = []; } // la liste demandée arrive
+      return v;
+    }
   });
-
-  $('prev').textContent = '‹'; $('next').textContent = '›';
-  $('vAll').addEventListener('click', function () { show('all'); });
-  $('vMine').addEventListener('click', function () { show('mine'); });
-  $('vNew').addEventListener('click', function () { show('create'); });
-  $('prev').addEventListener('click', function () { if (last) { list(last.page - 1); } });
-  $('next').addEventListener('click', function () { if (last) { list(last.page + 1); } });
-  $('search').addEventListener('click', function () { list(0); });
-  $('text').addEventListener('keydown', function (e) { if (Kit.key(e) === 13) { list(0); } });
-  $('fromHand').addEventListener('click', function () { source = 'hand'; chosen(); });
-  $('exact').addEventListener('click', function () { exact = !exact; chosen(); });
-  $('qty').addEventListener('input', total);
-  $('unit').addEventListener('input', total);
-  $('make').addEventListener('click', function () {
-    Kit.send('create', query({ source: source, item: item, matchNbt: exact,
-      quantity: parseInt($('qty').value, 10) || 0, unitPrice: $('unit').value }));
-  });
-  $('vAll').classList.add('on');
 })();

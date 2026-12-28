@@ -1,0 +1,157 @@
+{
+ "view": "ship",
+ "balance": 1248000,
+ "cartCount": 0,
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "icon": {
+    "$item": {
+     "id": "minecraft:amethyst_shard",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "icon": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "icon": {
+    "$item": {
+     "id": "minecraft:end_stone",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "lines": [
+  {
+   "id": "fer",
+   "name": "Lingot de fer",
+   "item": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "unit": 120,
+   "count": 192
+  },
+  {
+   "id": "or",
+   "name": "Lingot d'or",
+   "item": {
+    "$item": {
+     "id": "minecraft:gold_ingot",
+     "count": 1
+    }
+   },
+   "unit": 280,
+   "count": 23
+  },
+  {
+   "id": "redstone",
+   "name": "Poudre de redstone",
+   "item": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   },
+   "unit": 50,
+   "count": 320
+  },
+  {
+   "id": "quartz",
+   "name": "Quartz du Nether",
+   "item": {
+    "$item": {
+     "id": "minecraft:quartz",
+     "count": 1
+    }
+   },
+   "unit": 70,
+   "count": 41
+  }
+ ],
+ "estimate": 48350,
+ "status": {
+  "flights": [
+   {
+    "id": "f1",
+    "kind": "sale",
+    "phase": "outbound",
+    "order": "CMD-1041",
+    "progress": 620,
+    "seconds": 48,
+    "where": "-128, 340",
+    "dim": "minecraft:overworld",
+    "cargo": [
+     {
+      "$item": {
+       "id": "minecraft:iron_ingot",
+       "count": 64
+      }
+     },
+     {
+      "$item": {
+       "id": "minecraft:iron_ingot",
+       "count": 64
+      }
+     },
+     {
+      "$item": {
+       "id": "minecraft:coal",
+       "count": 64
+      }
+     }
+    ]
+   },
+   {
+    "id": "f2",
+    "kind": "sale",
+    "phase": "queued",
+    "order": "CMD-1042",
+    "progress": 0,
+    "seconds": 0,
+    "where": "-128, 340",
+    "dim": "minecraft:overworld",
+    "cargo": [
+     {
+      "$item": {
+       "id": "minecraft:quartz",
+       "count": 20
+      }
+     }
+    ]
+   }
+  ],
+  "queue": 1,
+  "free": 1,
+  "fee": 1500
+ },
+ "fee": 1500,
+ "hasBuffer": true,
+ "isOwner": true,
+ "computer": false
+}

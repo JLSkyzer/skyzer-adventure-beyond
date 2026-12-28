@@ -1,0 +1,123 @@
+{
+ "page": 0,
+ "pages": 3,
+ "count": 52,
+ "capacity": 100,
+ "maxLength": 256,
+ "mails": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "subject": {
+    "$text": {
+     "text": "Pour ton entrepôt"
+    }
+   },
+   "kind": "message",
+   "read": true,
+   "items": true,
+   "money": true,
+   "minutes": 130
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "subject": {
+    "$text": {
+     "text": "Livraison de votre ordre : Bûche de chêne"
+    }
+   },
+   "kind": "order",
+   "read": false,
+   "items": true,
+   "money": false,
+   "minutes": 320
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000003",
+   "subject": {
+    "$text": {
+     "text": "Vente à La Forge"
+    }
+   },
+   "kind": "sale_notice",
+   "read": false,
+   "items": false,
+   "money": true,
+   "minutes": 900
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000004",
+   "subject": {
+    "$text": {
+     "text": "Invitation : Les Veilleurs"
+    }
+   },
+   "kind": "system",
+   "read": false,
+   "items": false,
+   "money": false,
+   "minutes": 1500
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000005",
+   "subject": {
+    "$text": {
+     "text": "Bail de la parcelle"
+    }
+   },
+   "kind": "message",
+   "read": true,
+   "items": false,
+   "money": false,
+   "minutes": 4400
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000006",
+   "subject": {
+    "$text": {
+     "text": "Récompense de la semaine"
+    }
+   },
+   "kind": "reward",
+   "read": true,
+   "items": true,
+   "money": false,
+   "minutes": 7200
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000007",
+   "subject": {
+    "$text": {
+     "text": "Terminal détruit"
+    }
+   },
+   "kind": "terminal_lost",
+   "read": true,
+   "items": false,
+   "money": false,
+   "minutes": 9000
+  }
+ ],
+ "selected": {
+  "id": "00000000-0000-0000-0000-000000000005",
+  "subject": {
+   "$text": {
+    "text": "Bail de la parcelle"
+   }
+  },
+  "sender": {
+   "$text": {
+    "text": "Nox"
+   }
+  },
+  "body": {
+   "$text": {
+    "text": "Je garde l’Atelier un mois de plus."
+   }
+  },
+  "itemPage": 0,
+  "itemPages": 1,
+  "stacks": 0,
+  "crewInvite": false,
+  "canDelete": true
+ }
+}

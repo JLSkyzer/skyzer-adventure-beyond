@@ -7,7 +7,7 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.List;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -30,23 +30,6 @@ final class WarehousePlanScenario extends WarehouseCraftScenario {
     @Override
     String[] goods() {
         return RAW;
-    }
-
-    private void find(List<FilmStep> s, String id) {
-        faire(s, "Chercher " + id, mc -> page(mc, "var i=document.getElementById('search');i.value='" + name(id) + "';i.dispatchEvent(new Event('input'));"), 1500);
-        pick(s, id, 1500);
-    }
-
-    private static void amount(Minecraft mc, int n) {
-        page(mc, "var i=document.querySelector('#wish input');i.value='" + n + "';i.dispatchEvent(new Event('input'));");
-    }
-
-    private static void make(Minecraft mc) {
-        page(mc, "document.querySelector('#wish .seve').click();");
-    }
-
-    private void write(List<FilmStep> s, String what, String field, String text) {
-        faire(s, what, mc -> page(mc, "var i=document.getElementById('" + field + "');i.focus();i.value='" + text + "';i.blur();"), 1500);
     }
 
     private long followed;
@@ -75,13 +58,14 @@ final class WarehousePlanScenario extends WarehouseCraftScenario {
 
         // un objet que l'Entrepôt n'a jamais eu
         open(s, "Le Panneau", PANEL, 2.9);
-        find(s, WHEEL);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
+        find(s, WHEEL, 1500);
         photo(s, "chemin");
         faire(s, "Le chemin", mc -> {}, 2500);
         faire(s, "Combien", mc -> amount(mc, 16), 2500);
         photo(s, "chemin-16");
-        faire(s, "Fabriquer", WarehousePlanScenario::make, 1500);
-        faire(s, "En cours", mc -> tab(mc, "orders"), 3000);
+        faire(s, "Fabriquer", WarehouseCraftScenario::go, 1500);
+        faire(s, "En cours", mc -> tab(mc, "order.running"), 3000);
         photo(s, "etapes");
         close(s);
         move(s, "Tout l'atelier s'y met", 14_000, k -> abs(20 - 13 * k, 3.4, 13), k -> abs(16 - 9 * k, .8, 7.4));
@@ -97,19 +81,21 @@ final class WarehousePlanScenario extends WarehouseCraftScenario {
 
         // garder un minimum, ne jamais utiliser
         open(s, "Le Panneau, réglages", PANEL, 2.9);
-        find(s, "minecraft:birch_log");
-        faire(s, "Ne pas utiliser", mc -> page(mc, "document.getElementById('ban').click();"), 2000);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
+        find(s, "minecraft:birch_log", 1500);
+        faire(s, "Ne pas utiliser", mc -> act(mc, ".card .flag"), 2000);
         photo(s, "interdit");
-        find(s, STICK);
-        write(s, "Garder 64 bâtons", "min", "64");
+        find(s, STICK, 1500);
+        faire(s, "Garder 64 bâtons", mc -> act(mc, "[data-f=min]>>64"), 1500);
         photo(s, "minimum");
-        faire(s, "Tout le stock", mc -> page(mc, "var i=document.getElementById('search');i.value='';i.dispatchEvent(new Event('input'));"), 1000);
-        faire(s, "Il s'y met seul", mc -> tab(mc, "orders"), 9000);
+        faire(s, "Tout le stock", mc -> act(mc, "[data-f=q]>>"), 1000);
+        faire(s, "Il s'y met seul", mc -> tab(mc, "order.running"), 9000);
         photo(s, "seul");
         close(s);
         move(s, "Les bâtons", 9000, k -> abs(9 + 6 * k, 4.4, 13.6), k -> abs(8 + 4 * k, .9, 5));
         until(s, "Fini", 85, true, this::calm);
         open(s, "Le compte y est", PANEL, 2.9);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
         pick(s, STICK, 2500);
         photo(s, "fin");
         close(s);

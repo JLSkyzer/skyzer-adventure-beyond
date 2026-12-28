@@ -1,58 +1,40 @@
+/* Échange entre deux joueurs : deux offres face à face. Toute modification annule les accords, le serveur compte. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var last = null, rev = null, lockedUntil = 0, timer = null;
+  const { h, t, price, face, kv, chip, chips, field, slots, gap } = Frame, T = 'exchange.trade.';
+  let rev = null, until = 0, timer = 0;
+  const left = () => Math.max(0, until - Date.now());
+  const typed = c => String(Math.floor(c / 100)) + (c % 100 ? ',' + String(c % 100).padStart(2, '0') : '');
+  const offer = (name, side, zone) => h('div', { class: 'panel offer' + (side.status === 'editing' ? '' : ' set') },
+    h('div', { class: 'hd' }, face(side.avatar), h('span', { class: 'l', text: name })), slots(zone, 4, 3),
+    h('div', { class: 'money' }, price(side.moneyText)), h('div', { class: side.status === 'editing' ? 'lab0' : 'good', text: t(T + 'status_' + side.status) }));
 
-  function status(el, st) {
-    var key = 'exchange.trade.status_' + st;
-    el.textContent = Kit.t(key);
-    el.className = 'st ' + st;
+  /* Le compte à rebours du verrou se relit chaque quart de seconde. */
+  function tick() { clearTimeout(timer); if (left()) { timer = setTimeout(tick, 250); } Frame.redraw(); }
+  function step(s) {
+    const me = s.me.status, other = s.partner.status, wait = Math.ceil(left() / 1000);
+    if (wait) { return ['locked', true, wait]; }
+    if (me === 'editing') { return ['ready', false]; }
+    if (me === 'ready') { return other === 'editing' ? ['waiting', true] : ['confirm', false]; }
+    return ['confirmed', true];
   }
 
-  var heads = {};
-  function head(id, avatar) {
-    var key = avatar ? avatar.uuid + '/' + avatar.frame : '';
-    if (heads[id] === key) { return; }              // l'image n'est pas rechargée à chaque différence
-    heads[id] = key;
-    var host = $(id);
-    while (host.firstChild) { host.removeChild(host.firstChild); }
-    var drawn = Kit.renderAvatar(avatar, 16);
-    if (drawn) { host.appendChild(drawn); }
-  }
-
-  function button() {
-    if (!last) { return; }
-    var go = $('go'), me = last.me.status, other = last.partner.status;
-    var left = Math.max(0, lockedUntil - Date.now()), key, off = false;
-    if (left > 0) { key = 'exchange.trade.locked'; off = true; }
-    else if (me === 'editing') { key = 'exchange.trade.ready'; }
-    else if (me === 'ready' && other !== 'editing') { key = 'exchange.trade.confirm'; }
-    else if (me === 'ready') { key = 'exchange.trade.waiting'; off = true; }
-    else { key = 'exchange.trade.confirmed'; off = true; }
-    go.textContent = Kit.t(key, String(Math.ceil(left / 1000)));
-    go.disabled = off;
-    clearTimeout(timer);
-    if (left > 0) { timer = setTimeout(button, Math.min(left, 250)); }
-  }
-
-  Kit.onState(function (s) {
-    if (!s || !s.me) { return; }
-    last = s;
-    if (s.rev !== rev) { rev = s.rev; lockedUntil = Date.now() + (s.lockMillis || 0); }
-    $('partner').textContent = s.partnerName || '';
-    head('myHead', s.me.avatar);
-    head('partnerHead', s.partner.avatar);
-    $('myMoney').textContent = s.me.moneyText;
-    $('theirMoney').textContent = s.partner.moneyText;
-    status($('myStatus'), s.me.status);
-    status($('partnerStatus'), s.partner.status);
-    $('msg').textContent = s.message ? Kit.t(s.message.key) : '';
-    button();
+  Frame.page({
+    name: T + 'title', art: 'mod://skyzer_beyond/kit/art/taverne.webp', ready: s => !!(s && s.me && s.partner),
+    state(s) { if (s.rev !== rev) { rev = s.rev; until = Date.now() + (s.lockMillis || 0); tick(); } },
+    view(s, ui) {
+      const put = amount => { Kit.send('set_money', { amount: amount }); ui.f.amount = ''; Frame.redraw(); }, money = s.me.money || 0, now = step(s);
+      return {
+        status: t(T + 'with', s.partnerName || ''), title: t(T + 'offers'), bag: true,
+        body: h('div', { class: 'offers' }, offer(t(T + 'mine'), s.me, 'my_offer'), offer(s.partnerName || '', s.partner, 'their_offer')),
+        card: [h('h3', { class: 'tt', text: t(T + 'my_money') }), gap(),
+          h('div', { class: 'line' }, field('amount', { hint: typed(money), max: 20, enter: put }), chip(t(T + 'set'), () => put(ui.f.amount), { off: !ui.f.amount })),
+          chips([10, 100, 1000].map(v => chip('+ ' + v, () => put(typed(money + v * 100)))), chip('0', () => put('0'), { off: !money })), gap(),
+          kv(t(T + 'give'), price(s.me.moneyText)), kv(t(T + 'get'), price(s.partner.moneyText))],
+        say: s.message ? { text: Kit.t(s.message.key), bad: true } : null,
+        alts: [{ label: t(T + 'cancel'), bad: true, do: () => Kit.send('cancel', {}) }],
+        go: { label: t(T + now[0], now[2]), off: now[1], do: () => Kit.send('validate', { rev: s.rev }) }
+      };
+    }
   });
-
-  function money() { Kit.send('set_money', { amount: $('amount').value }); }
-  $('set').addEventListener('click', money);
-  $('amount').addEventListener('keydown', function (e) { if (Kit.key(e) === 13) { money(); } });
-  $('go').addEventListener('click', function () { if (last) { Kit.send('validate', { rev: last.rev }); } });
-  $('cancel').addEventListener('click', function () { Kit.send('cancel', {}); });
 })();

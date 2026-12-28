@@ -1,0 +1,268 @@
+{
+ "now": 1798480000000,
+ "dailyReset": 1798549120000,
+ "weeklyReset": 1798757200000,
+ "reroll": {
+  "price": 0
+ },
+ "plaque": "engrenage",
+ "contracts": {
+  "00000000-0000-0000-0000-000000000002": {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "order": "engrenage",
+   "period": "daily",
+   "type": "kill",
+   "label": {
+    "$text": {
+     "text": "Scarabée de laiton"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:brass_chitin",
+     "count": 1
+    }
+   },
+   "required": 10,
+   "progress": 6,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "18,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +25 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  },
+  "00000000-0000-0000-0000-000000000003": {
+   "id": "00000000-0000-0000-0000-000000000003",
+   "order": "engrenage",
+   "period": "daily",
+   "type": "delivery",
+   "label": {
+    "$text": {
+     "text": "Lingot de fer"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "required": 64,
+   "progress": 40,
+   "completed": false,
+   "difficulty": "easy",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "24,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "4 × Fiole d’expérience"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +20 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 24,
+   "warehouse": 24,
+   "coming": 0,
+   "canReroll": false
+  },
+  "00000000-0000-0000-0000-000000000007": {
+   "id": "00000000-0000-0000-0000-000000000007",
+   "order": "engrenage",
+   "period": "weekly",
+   "type": "delivery",
+   "label": {
+    "$text": {
+     "text": "Lingot d’or"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "minecraft:gold_ingot",
+     "count": 1
+    }
+   },
+   "required": 256,
+   "progress": 96,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "180,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +120 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 160,
+   "coming": 64,
+   "canReroll": false
+  }
+ },
+ "order": [
+  "00000000-0000-0000-0000-000000000002",
+  "00000000-0000-0000-0000-000000000003",
+  "00000000-0000-0000-0000-000000000007"
+ ],
+ "orders": {
+  "engrenage": {
+   "reputation": 340,
+   "tier": "inconnu",
+   "tierName": "Inconnu",
+   "floor": 0,
+   "next": 500
+  }
+ },
+ "avatar": {
+  "uuid": "00000000000000000000000000000005",
+  "frame": "seve",
+  "name": {
+   "$text": {
+    "text": "Lyra"
+   }
+  }
+ },
+ "tiers": [
+  {
+   "name": "Inconnu",
+   "min": 0,
+   "reached": true,
+   "unlocks": []
+  },
+  {
+   "name": "Allié",
+   "min": 500,
+   "reached": false,
+   "unlocks": [
+    "Allié de l’Engrenage",
+    "Aura de l’Engrenage"
+   ]
+  },
+  {
+   "name": "Gardien",
+   "min": 2000,
+   "reached": false,
+   "unlocks": [
+    "Gardien de l’Engrenage",
+    "Cadre de l’Engrenage"
+   ]
+  }
+ ],
+ "articles": [
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:gear_bracer",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.gear_bracer"
+    }
+   },
+   "tier": 1
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_motor",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.warehouse_motor"
+    }
+   },
+   "tier": 1
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:messenger_speed_upgrade_1",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.messenger_speed_upgrade_1"
+    }
+   },
+   "tier": 2
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:messenger_cargo_upgrade_1",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.messenger_cargo_upgrade_1"
+    }
+   },
+   "tier": 2
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:gear_heart",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.gear_heart"
+    }
+   },
+   "tier": 3
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_kit_engrenage",
+     "count": 1
+    }
+   },
+   "name": {
+    "$text": {
+     "translate": "item.skyzer_beyond.warehouse_kit_engrenage"
+    }
+   },
+   "tier": 3
+  }
+ ]
+}

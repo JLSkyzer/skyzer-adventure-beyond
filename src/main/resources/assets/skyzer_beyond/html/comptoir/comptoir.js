@@ -1,112 +1,51 @@
+/* Comptoir : acheter, remplir un panier, vendre ce qu'on porte, revoir ses commandes. */
 (function () {
   'use strict';
-  // La page ne décide de rien : elle demande (recherche, panier, paiement, vente) et affiche l'état renvoyé par le serveur.
-  var SORT_PREFIX = 'shop.ui.sort_';
-  var SORTS = ['name', 'price_asc', 'price_desc', 'trend'];
+  const { h, t, price, icon, kv, gap, none, head, row, rows, tile, grid, chip, pile } = Frame, { nameOf, held, trend, count } = Catalog;
+  const STATUS = 'shop.ui.status.', CHANNEL = 'shop.ui.channel.', TREND = 'shop.ui.trend.';
+  const shop = Catalog.shop({ tab: 'buy', go: n => t('shop.ui.buy_n', n) });
+  const at = {}; // derniers objets vendables et dernières commandes reçus
+  const when = Frame.when;
+  const tone = x => /refunded/.test(x) ? 'bad' : /delivered|sold/.test(x) ? 'good' : 'warm';
+  const orders = page => Kit.send('orders', { page: page });
 
-  var tab = 'buy';                      // onglet courant
-  var query = { text: '', category: '', sort: 'name', page: 0 };
-  var last = null;                      // dernière demande, rejouée quand le catalogue change
-  var cats = [];
-
-  function $(id) { return document.getElementById(id); }
-
-  function ask(action, payload) {
-    last = { a: action, p: payload || {} };
-    Kit.send(action, payload || {});
+  function sell(s, ui, v) {
+    const all = at.sell || [], l = all.find(x => x.id === ui.mine) || all[0];
+    v.title = t('shop.ui.tab_sell');
+    if (!l) { v.body = at.sell ? none(t('shop.ui.sell_empty')) : null; return; }
+    const n = Math.max(1, Math.min(ui.out || l.count, l.count));
+    v.body = grid(4, all.map(x => tile({ key: x.id, icon: held(x.item, x.count), name: nameOf(x), note: [trend(x.trend), price(x.unit)], on: x === l, do: () => { ui.mine = x.id; ui.out = 0; ui.say = null; Frame.redraw(); } })));
+    v.cardKey = l.id;
+    v.card = [head({ icon: icon(l.item, 'l'), title: nameOf(l), sub: t('shop.ui.you_have', l.count) }), kv(t('shop.ui.each'), price(l.unit)), kv(t('shop.ui.sort_trend'), h('span', { class: l.trend === 'up' ? 'good' : l.trend === 'down' ? 'bad' : '' }, Kit.t(TREND + (l.trend || 'flat')))), gap(),
+      count(n, l.count, x => { ui.out = x; Frame.redraw(); })];
+    if (all.length > 1) { v.alts = [{ label: t('shop.ui.sell_all'), sure: true, do: () => Kit.send('sell', { lines: all.map(x => ({ id: x.id, count: x.count })) }) }]; }
+    v.go = { label: t('shop.ui.sell_n', n), note: h('span', { tip: t('shop.ui.about') }, '≈ ', price(l.unit * n)), do: () => Kit.send('sell', { lines: [{ id: l.id, count: n }] }) };
   }
 
-  function askList() {
-    ask('query', { text: query.text, category: query.category, sort: query.sort, page: query.page, tab: tab === 'sell' ? 'sell' : 'buy' });
+  function history(s, ui, v) {
+    const o = at.orders || {}, all = o.items || [], r = all.find(x => x.id === ui.order) || all[0], label = x => x.lines.map(l => l.count + ' × ' + nameOf(l)).join(', ');
+    v.title = t('shop.ui.tab_orders');
+    if (o.page || o.hasMore) { v.tools = [chip('‹', () => orders(o.page - 1), { off: !o.page }), h('span', { class: 'lab0', text: String(o.page + 1) }), chip('›', () => orders(o.page + 1), { off: !o.hasMore })]; }
+    if (!r) { v.body = at.orders ? none(t('shop.ui.orders_empty')) : null; return; }
+    v.body = rows(all.map(x => row({ key: x.id, icon: icon(x.lines[0] && x.lines[0].item, 'm'), name: label(x), sub: [when(x.at) + ', ', h('span', { class: tone(x.status) }, Kit.t(STATUS + x.status).toLowerCase())], right: price((x.sale ? '+ ' : '− ') + Kit.money(x.total, Kit.lang)), on: x === r, do: () => { ui.order = x.id; Frame.redraw(); } })));
+    v.cardKey = r.id;
+    v.card = [h('h3', { class: 'tt', text: t(r.sale ? 'shop.ui.order_sale' : 'shop.ui.order_buy') }), h('div', { class: 'sub', text: when(r.at) }), gap(), pile(r.lines.map(l => Object.assign({}, l.item, { count: l.count })), { n: 9, least: 9 }), gap(),
+      kv(t('shop.ui.state'), h('span', { class: tone(r.status) }, Kit.t(STATUS + r.status))), kv(t('shop.ui.via'), Kit.t(CHANNEL + r.channel)), r.fee ? kv(t('shop.ui.fee_label'), price(r.fee)) : null, kv(t('shop.ui.total'), price(r.total))];
   }
 
-  function openProduct(a) { ask('product', { id: a.id }); }
-
-  function selectTab(t) {
-    tab = t;
-    var tabs = document.querySelectorAll('#tabs .tab');
-    for (var i = 0; i < tabs.length; i++) { tabs[i].className = 'tab' + (tabs[i].getAttribute('data-tab') === t ? ' on' : ''); }
-    $('side').hidden = t !== 'buy';
-    $('q').parentNode.style.visibility = t === 'buy' ? 'visible' : 'hidden';
-  }
-
-  function setTab(t) {
-    selectTab(t);
-    if (t === 'buy') { query.page = 0; askList(); }
-    else if (t === 'sell') { ask('sell_list', {}); }
-    else if (t === 'cart') { ask('cart_set', { id: '', count: 0 }); }
-    else { ask('orders', { page: 0 }); }
-  }
-
-  function renderSide() {
-    var box = $('cats');
-    Catalog.clear(box);
-    function entry(id, label, icon) {
-      var e = Kit.el('div', { 'class': 'cat' + (query.category === id ? ' on' : '') }, icon ? Kit.icon(icon) : null, Kit.el('span', { text: label }));
-      e.addEventListener('click', function () { query.category = id; query.page = 0; askList(); });
-      return e;
+  Frame.page({
+    name: 'shop.ui.title', art: 'mod://skyzer_beyond/kit/art/comptoir.webp', obj: true, ui: { at: 'all' },
+    state(s, ui, patch) {
+      if (patch) { if (patch.catalogVersion !== undefined) { shop.renew(); if (ui.at === 'sell') { Kit.send('sell_list', {}); } } return; }
+      if (s.sell) { at.sell = s.sell; }
+      if (s.orders) { at.orders = s.orders; }
+      shop.state(s, ui);
+    },
+    view(s, ui) {
+      const v = { at: ui.at, status: shop.total() ? t('shop.ui.articles', shop.total()) : '', nav: shop.nav(s).concat([
+        { id: 'sell', label: t('shop.ui.tab_sell'), do: () => { ui.at = 'sell'; Kit.send('sell_list', {}); } }, { id: 'orders', label: t('shop.ui.tab_orders'), do: () => { ui.at = 'orders'; orders(0); } }]) };
+      if (ui.at === 'sell') { sell(s, ui, v); } else if (ui.at === 'orders') { history(s, ui, v); } else if (ui.at === 'cart') { shop.cart(s, ui, v); } else { shop.browse(s, ui, v); }
+      return v;
     }
-    box.appendChild(entry('', Kit.t('shop.ui.all_categories'), null));
-    cats.forEach(function (c) { box.appendChild(entry(c.id, c.name, c.icon)); });
-    var sorts = $('sorts');
-    Catalog.clear(sorts);
-    SORTS.forEach(function (s) {
-      var b = Kit.el('div', { 'class': 'cat sortopt' + (query.sort === s ? ' on' : ''), text: Kit.t(SORT_PREFIX + s) });
-      b.addEventListener('click', function () { query.sort = s; query.page = 0; askList(); });
-      sorts.appendChild(b);
-    });
-  }
-
-  function showMessage(s) {
-    var m = $('msg');
-    if (s.message) { m.textContent = s.message.text; m.className = s.message.ok ? 'ok' : 'err'; } else { m.textContent = ''; m.className = ''; }
-  }
-
-  function render(s) {
-    cats = s.categories || cats;
-    $('balance').textContent = Kit.money(s.balance || 0, Kit.lang);
-    $('tabCart').textContent = Kit.t('shop.ui.tab_cart', s.cartCount || 0);
-    renderSide();
-    showMessage(s);
-    var main = $('main');
-    Catalog.clear(main);
-    if (s.view === 'list') {
-      if (s.query) { query.text = s.query.text; query.category = s.query.category; query.sort = s.query.sort; }
-      main.appendChild(Catalog.grid(s.list, openProduct, tab === 'sell' ? 'sell' : 'buy'));
-      main.appendChild(Catalog.pager(s.list.page, s.list.pages, function (pg) { query.page = pg; askList(); }));
-      query.page = s.list.page;
-    } else if (s.view === 'product') {
-      main.appendChild(Catalog.product(s.product, {
-        onBack: function () { setTab('buy'); },
-        onAdd: function (n) { selectTab('cart'); ask('cart_set', { id: s.product.id, count: n }); }
-      }));
-    } else if (s.view === 'cart') {
-      main.appendChild(Catalog.cart(s.cart, {
-        onSet: function (id, n) { ask('cart_set', { id: id, count: n }); },
-        onClear: function () { ask('cart_clear', {}); },
-        onPay: function () { ask('checkout', {}); }
-      }));
-    } else if (s.view === 'sell') {
-      main.appendChild(Catalog.sellList(s.sell, { onSell: function (lines) { ask('sell', { lines: lines }); } }));
-    } else if (s.view === 'orders') {
-      main.appendChild(Catalog.orders(s.orders, function (pg) { ask('orders', { page: pg }); }));
-    }
-  }
-
-  Kit.onState(render);
-  Kit.onPatch(function (p) { if (p.catalogVersion !== undefined && last) { Kit.send(last.a, last.p); } });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var tabs = document.querySelectorAll('#tabs .tab');
-    for (var i = 0; i < tabs.length; i++) {
-      (function (t) { t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); }); })(tabs[i]);
-    }
-    var timer = null;
-    $('q').addEventListener('input', function () {
-      query.text = $('q').value;
-      query.page = 0;
-      if (timer) { clearTimeout(timer); }
-      timer = setTimeout(askList, 200);
-    });
   });
 })();

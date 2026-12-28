@@ -1,18 +1,19 @@
-/* Styles du canevas des Chroniques (couleurs de la direction artistique du pack). */
-.cv { width: 100%; height: 100%; display: block; background: #0d1117; border: 1px solid #21262d; cursor: grab; }
-.cv-link { stroke-width: 3; }
-.cv-link.any { stroke-dasharray: 7 5; }
-.cv-hit { stroke: transparent; stroke-width: 12; cursor: pointer; }
-.cv-ghost { stroke: #38bdf8; stroke-width: 2; stroke-dasharray: 4 4; pointer-events: none; }
-.cv-node { cursor: pointer; }
-.cv-node .cv-body { stroke-width: 2.5; }
-.cv-node.sel .cv-body { stroke-width: 5; filter: drop-shadow(0 0 6px #fac775); }
-.cv-node.st-locked { filter: saturate(0.15) brightness(0.65); }
-.cv-node.st-cooldown { opacity: 0.6; }
-.cv-ring { stroke: #fac775; stroke-width: 3; }
-.cv-check { stroke: #e8eefc; stroke-width: 3.5; }
-.cv-lock rect { fill: #e8eefc; }
-.cv-lock path { stroke: #e8eefc; stroke-width: 2; }
-.cv-halo { stroke-width: 2; opacity: 0.75; }
-.cv-node.claimable .cv-body { stroke: #fac775; animation: cv-pulse 1.4s ease-in-out infinite; }
-@keyframes cv-pulse { 0%, 100% { filter: drop-shadow(0 0 2px #ff7a45); } 50% { filter: drop-shadow(0 0 11px #fac775); } }
+/* Carte des quêtes : bord gris à faire, vert fait (il avance avec la quête), orange choisi, pointillé facultatif. */
+.cv { position: absolute; inset: 0; overflow: hidden; cursor: grab; } .cv:active { cursor: grabbing; } .cv.aim { cursor: crosshair; }
+.cv.edit { background-image: radial-gradient(circle, #33405a 1px, transparent 1.5px); }
+.cv-w { position: absolute; inset: 0; pointer-events: none; } .cv-w > * { pointer-events: auto; } .cv-s { position: absolute; width: 1px; height: 1px; overflow: visible; }
+.cv-s line { stroke: #4a5a78; stroke-width: 2; stroke-dasharray: 5 5; } .cv-s line.any { stroke-dasharray: 1 6; stroke-width: 3; stroke-linecap: round; } .cv-s line.done { stroke: var(--aurore); stroke-dasharray: none; stroke-width: 2; }
+.edit .cv-s line:not(.any) { stroke-dasharray: none; } .cv-s .tick { fill: none; stroke: #8b97ad; stroke-width: 2; }
+.cv-s line.hit { stroke: transparent; stroke-width: 14; cursor: context-menu; } .cv-s line.hit:hover { stroke: rgba(239,68,68,.35); } .cv-s line.ghost { stroke: var(--aube); }
+.cv-n { position: absolute; cursor: pointer; } .cv-n svg { position: absolute; overflow: visible; } .cv-n image { image-rendering: pixelated; }
+.cv-n:focus-visible { outline: none; } .cv-n:focus-visible .edge { stroke: var(--aurore); }
+.cv-n .glow { fill: none; stroke: none; } .cv-n .face { fill: var(--tile); } .cv-n .edge { fill: none; stroke: #6b7b9a; stroke-width: 1.5; } .cv-n .part { fill: none; stroke: var(--aurore); stroke-width: 3; }
+.cv-n.opt .edge { stroke-dasharray: 4 4; } .cv-n.st-complete .edge, .cv-n.st-cooldown .edge { stroke: var(--aurore); stroke-dasharray: none; }
+.cv-n:hover .edge, .cv-n.on .edge { stroke: var(--aube) !important; } .cv-n.on .face { fill: var(--pick); } .cv-n.on .glow { stroke: rgba(255,122,69,.38); stroke-width: 8; }
+.cv-n.st-locked > :not(.cv-l) { opacity: .5; } .cv-n.st-locked .cv-l { color: var(--dim); } .cv-n.st-locked.on > * { opacity: 1; }
+.cv-n .ok { width: 14px; height: 14px; right: -5px; bottom: -4px; } .cv-n .ok rect { fill: var(--aurore); } .cv-n .ok path { fill: none; stroke: #06251f; stroke-width: 2; }
+.cv-n .win { position: absolute; right: -5px; top: -5px; width: 11px; height: 11px; background: var(--aube); border: 1px solid var(--bg); transform: rotate(45deg); }
+.cv-l { position: absolute; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; font-size: 11.5px; line-height: 1.2; color: var(--txt); text-shadow: 0 0 3px #060911, 0 0 3px #060911, 0 0 6px #060911; }
+.cv-t { position: absolute; right: 14px; bottom: 14px; display: flex; } .cv-t .chip { width: 30px; height: 28px; padding: 0; font-size: 15px; display: grid; place-items: center; } .cv-t .chip + .chip { margin-left: -1px; } .cv-t svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.spot { position: absolute; border: 1.5px dashed var(--aube); background: rgba(255,122,69,.12); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .cv-n .win { animation: cv-win 1.6s ease-in-out infinite; } @keyframes cv-win { 50% { transform: rotate(45deg) scale(1.3); } } }

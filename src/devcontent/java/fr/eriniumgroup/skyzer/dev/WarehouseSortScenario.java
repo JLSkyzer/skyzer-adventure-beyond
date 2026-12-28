@@ -44,7 +44,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.said;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -210,7 +211,7 @@ final class WarehouseSortScenario extends WarehouseScenario {
         photo(s, "desordre");
         openPanel(s, "Le plan avant");
         photo(s, "plan-avant");
-        faire(s, "Trier", mc -> page(mc, "document.getElementById('tidy').click();"), 2500);
+        faire(s, "Trier", mc -> act(mc, ".bar .chip::" + said("warehouse.panel.sort")), 2500);
         photo(s, "trier");
         faire(s, "Écran refermé", mc -> mc.player.closeContainer(), 100);
         view(s, "Caméra libre", true, 100);

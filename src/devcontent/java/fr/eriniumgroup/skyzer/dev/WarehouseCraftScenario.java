@@ -32,7 +32,8 @@ import org.apache.logging.log4j.LogManager;
 import java.util.Arrays;
 import java.util.List;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.said;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -157,12 +158,12 @@ class WarehouseCraftScenario extends WarehouseScenario {
     }
 
     static String name(String id) {
-        return new ItemStack(FilmActions.item(id)).getHoverName().getString().replace("\\", "").replace("'", "\\'");
+        return new ItemStack(FilmActions.item(id)).getHoverName().getString();
     }
 
-    /** Clique un objet du stock affiché par la page ouverte. */
+    /** Cherche un objet dans le stock de la page ouverte, le clique, puis vide la recherche : le stock n'a que ses cases visibles. */
     void pick(List<FilmStep> s, String id, int ms) {
-        faire(s, "Choisir " + id, mc -> page(mc, "var c=[].slice.call(document.querySelectorAll('#grid .cell')).filter(function(c){return c.firstChild.alt==='" + name(id) + "'})[0];if(c){c.scrollIntoView({block:'center'});c.click();}"), ms);
+        faire(s, "Choisir " + id, mc -> act(mc, "[data-f=q]>>" + name(id), ".cell::" + name(id), "[data-f=q]>>"), ms + 500);
     }
 
     /** Clique des cases de la recette, une à une, comme à la souris. */
@@ -172,16 +173,32 @@ class WarehouseCraftScenario extends WarehouseScenario {
         }
     }
 
-    private static void amount(Minecraft mc, int n) {
-        page(mc, "var i=document.querySelector('#quote input');i.value='" + n + "';i.dispatchEvent(new Event('input'));");
+    /** Cherche un objet et le clique ; la recherche reste écrite. */
+    void find(List<FilmStep> s, String id, int ms) {
+        faire(s, "Chercher " + id, mc -> act(mc, "[data-f=q]>>" + name(id)), 1500);
+        faire(s, "Choisir " + id, mc -> act(mc, ".cell::" + name(id)), ms);
+    }
+
+    static void amount(Minecraft mc, int n) {
+        act(mc, ".step .num>>" + n);
     }
 
     static void go(Minecraft mc) {
-        page(mc, "document.querySelector('#quote .seve').click();");
+        act(mc, ".go");
     }
 
+    /** Une page de la colonne, par la clé de son nom. */
     static void tab(Minecraft mc, String to) {
-        page(mc, "document.querySelector('#tabs button[data-to=\"" + to + "\"]').click();");
+        act(mc, ".ents button::" + said("warehouse." + to));
+    }
+
+    /** Une machine choisie ouvre ses recettes dans JEI, quand il est là : retour à la page. */
+    void leaveJei(List<FilmStep> s) {
+        faire(s, "Retour de JEI", mc -> {
+            if (!FilmActions.webScreenIs(mc, "warehouse_automation")) {
+                FilmActions.keyOnScreen(mc, 256);
+            }
+        }, 1200);
     }
 
     /** Au moins {@code n} exemplaires livrés au Terminal ou rangés. */
@@ -246,7 +263,7 @@ class WarehouseCraftScenario extends WarehouseScenario {
         faire(s, "Combien", mc -> amount(mc, 128), 1500);
         photo(s, "station-prete");
         faire(s, "Fabriquer", WarehouseCraftScenario::go, 1200);
-        faire(s, "En cours", mc -> tab(mc, "orders"), 2500);
+        faire(s, "En cours", mc -> tab(mc, "order.running"), 2500);
         photo(s, "station-encours");
         close(s);
         follow(s, "Les ingrédients", 1.2, 3, 7.5, this::assembling);
@@ -260,17 +277,18 @@ class WarehouseCraftScenario extends WarehouseScenario {
         // une carte pour les hauts fourneaux
         open(s, "La Station d'automatisation", CARDS, 2.9);
         photo(s, "automatisation");
-        faire(s, "La machine", mc -> page(mc, "var n=0,t=setInterval(function(){var b=document.querySelector('#machines .now');if(!b||b.title==='" + name("minecraft:blast_furnace") + "'||n++>8){clearInterval(t);return;}b.click();},350);"), 3200);
-        faire(s, "Le stock", mc -> tab(mc, "stock"), 700);
+        faire(s, "Une carte à écrire", mc -> tab(mc, "card.new"), 900);
+        faire(s, "La machine", mc -> act(mc, ".picks .pick::" + name("minecraft:blast_furnace")), 2000);
+        leaveJei(s);
         pick(s, "minecraft:raw_iron", 500);
         cells(s, "Ce qui entre", 0);
         pick(s, "minecraft:iron_ingot", 500);
         cells(s, "Ce qui sort", 9);
         faire(s, "La recette", mc -> {}, 1500);
         photo(s, "carte-prete");
-        faire(s, "Écrire la carte", mc -> page(mc, "document.getElementById('write').click();"), 1200);
-        faire(s, "Les cartes", mc -> tab(mc, "cards"), 1200);
-        faire(s, "Choisir la carte", mc -> page(mc, "var c=[].slice.call(document.querySelectorAll('#cards .card')).filter(function(c){return c.firstChild.alt==='" + name("minecraft:iron_ingot") + "'})[0];if(c){c.click();}"), 1500);
+        faire(s, "Écrire la carte", WarehouseCraftScenario::go, 1200);
+        faire(s, "Les cartes", mc -> tab(mc, "card.cards"), 1200);
+        faire(s, "Choisir la carte", mc -> act(mc, ".grid .tile::" + name("minecraft:iron_ingot")), 1500);
         faire(s, "Combien", mc -> amount(mc, 48), 1500);
         photo(s, "carte-commande");
         faire(s, "Fabriquer", WarehouseCraftScenario::go, 1200);
@@ -283,12 +301,13 @@ class WarehouseCraftScenario extends WarehouseScenario {
 
         // une commande sans ingrédient, depuis le Panneau
         open(s, "Le Panneau", PANEL, 2.9);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
         pick(s, "minecraft:bread", 1500);
         photo(s, "panneau-zero");
         faire(s, "Combien", mc -> amount(mc, 16), 1200);
         faire(s, "Fabriquer", WarehouseCraftScenario::go, 1500);
         photo(s, "panneau-attend");
-        faire(s, "En cours", mc -> page(mc, "var b=document.querySelector('[data-to=\"orders\"]');if(b){b.click();}"), 3000);
+        faire(s, "En cours", mc -> tab(mc, "order.running"), 3000);
         photo(s, "panneau-encours");
         faire(s, "L'ingrédient arrive", mc -> server(mc, (l, p) -> ((RackBlockEntity) tile(l, new BlockPos(LAST, 3, RACKS - 1))).handInsert(3, key("minecraft:wheat"), 64)), 9000);
         photo(s, "panneau-repart");

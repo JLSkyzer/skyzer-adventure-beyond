@@ -283,8 +283,16 @@ public final class TerminalHandlers {
         return shipStateFor(c.p(), c.be(), message, ok);
     }
 
-    /** Ce que le tampon contient, regroupé par article, avec une estimation de prix (celui du moment, non garanti). */
     private static JsonObject shipStateFor(ServerPlayer p, AbstractTerminalBlockEntity be, Component message, boolean ok) {
+        JsonObject o = baseFor(p, be, "ship");
+        cargo(o, p, be);
+        message(o, message, ok);
+        o.add("status", TerminalStatusJson.build(p.server, be.terminalId()));
+        return o;
+    }
+
+    /** Ce que le tampon contient, regroupé par article, avec une estimation de prix (celui du moment, non garanti). */
+    private static void cargo(JsonObject out, ServerPlayer p, AbstractTerminalBlockEntity be) {
         ShopService s = ShopService.get(p.server);
         Map<String, JsonObject> byArticle = new LinkedHashMap<>();
         long estimate = 0;
@@ -311,14 +319,10 @@ public final class TerminalHandlers {
             lo.addProperty("count", lo.get("count").getAsInt() + st.getCount());
             estimate += unit * st.getCount();
         }
-        JsonObject o = baseFor(p, be, "ship");
         JsonArray lines = new JsonArray();
         byArticle.values().forEach(lines::add);
-        o.add("lines", lines);
-        o.addProperty("estimate", estimate);
-        message(o, message, ok);
-        o.add("status", TerminalStatusJson.build(p.server, be.terminalId()));
-        return o;
+        out.add("lines", lines);
+        out.addProperty("estimate", estimate);
     }
 
     private static JsonObject ship(Ctx c) {
@@ -342,6 +346,9 @@ public final class TerminalHandlers {
             seen.add(p.getUUID());
             JsonObject patch = new JsonObject();
             patch.add("status", TerminalStatusJson.build(server, be.terminalId()));
+            if (m.webScreen().equals(SHIPPING)) {
+                cargo(patch, p, be);
+            }
             String json = patch.toString();
             if (!json.equals(LAST_STATUS.get(p.getUUID()))) {
                 LAST_STATUS.put(p.getUUID(), json);

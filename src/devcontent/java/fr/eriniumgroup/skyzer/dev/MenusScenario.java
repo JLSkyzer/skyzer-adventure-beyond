@@ -49,9 +49,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.clickAt;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.cmd;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.keyOnScreen;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.said;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.lacet;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -150,12 +152,15 @@ final class MenusScenario implements FilmScenario {
         faire(s, "Menu Échap", mc -> mc.pauseGame(false), 3000);
         faire(s, "Clic sur Contrats", mc -> clickAt(mc, 910, 330), 4000);
         photo(s, "echap-contrats");
-        // les onglets du livre sont au même endroit sur toutes les pages : le même clic marche partout
-        faire(s, "Onglet Étals", mc -> clickAt(mc, 760, 51), 3500);
+        // d'une page à l'autre, on repasse par le menu
+        faire(s, "Échap ramène au menu", mc -> keyOnScreen(mc, 256), 2500);
+        faire(s, "Clic sur Étals", mc -> act(mc, ".tile .nm::" + said("book.tab.etals")), 3500);
         photo(s, "livre-etals");
-        faire(s, "Onglet Achats", mc -> clickAt(mc, 670, 51), 3500);
+        faire(s, "Échap ramène au menu", mc -> keyOnScreen(mc, 256), 2500);
+        faire(s, "Clic sur Achats", mc -> act(mc, ".tile .nm::" + said("book.tab.orders")), 3500);
         photo(s, "livre-achats");
-        faire(s, "Onglet Domaine", mc -> clickAt(mc, 357, 51), 4000);
+        faire(s, "Échap ramène au menu", mc -> keyOnScreen(mc, 256), 2500);
+        faire(s, "Clic sur Domaine", mc -> act(mc, ".tile .nm::" + said("book.tab.domain")), 4000);
         photo(s, "livre-domaine");
         faire(s, "Livre refermé", mc -> keyOnScreen(mc, 256), 1500);
         faire(s, "Menu Échap", mc -> mc.pauseGame(false), 3000);

@@ -1,0 +1,47 @@
+{
+ "now": 1798480000000,
+ "dailyReset": 1798549120000,
+ "weeklyReset": 1798757200000,
+ "reroll": {
+  "price": 0
+ },
+ "contracts": {},
+ "order": [],
+ "orders": {
+  "seve": {
+   "reputation": 0,
+   "tier": "inconnu",
+   "tierName": "",
+   "floor": 0,
+   "next": 500
+  },
+  "engrenage": {
+   "reputation": 0,
+   "tier": "inconnu",
+   "tierName": "",
+   "floor": 0,
+   "next": 500
+  },
+  "etoiles": {
+   "reputation": 0,
+   "tier": "inconnu",
+   "tierName": "",
+   "floor": 0,
+   "next": 500
+  }
+ },
+ "profile": {
+  "avatar": {
+   "uuid": "00000000000000000000000000000005",
+   "frame": "none",
+   "name": {
+    "$text": {
+     "text": "Lyra"
+    }
+   }
+  },
+  "titles": [],
+  "particles": [],
+  "frames": []
+ }
+}

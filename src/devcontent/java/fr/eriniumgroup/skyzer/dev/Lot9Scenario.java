@@ -1,7 +1,5 @@
 package fr.eriniumgroup.skyzer.dev;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -245,21 +243,16 @@ final class Lot9Scenario implements FilmScenario {
                 if (!match) {
                     continue;
                 }
-                if (o.has("sequence") && o.getAsJsonArray("sequence").size() > 0) {
-                    JsonArray seq = o.getAsJsonArray("sequence");
-                    StringBuilder js = new StringBuilder("(function(){var b=document.querySelectorAll('#stars button');");
-                    for (int i = 0; i < seq.size(); i++) {
-                        js.append("setTimeout(function(){b[").append(seq.get(i).getAsInt()).append("].click();},")
-                                .append(500 * (i + 1)).append(");");
-                    }
-                    js.append("setTimeout(function(){document.getElementById('send').click();},")
-                            .append(500 * (seq.size() + 3)).append(");})()");
-                    page(mc, js.toString());
-                } else {
-                    String answer = o.getAsJsonArray("answers").get(0).getAsString();
-                    page(mc, "(function(){document.getElementById('answer').value=" + new Gson().toJson(answer)
-                            + ";setTimeout(function(){document.getElementById('send').click();},2200);})()");
+                List<String> gestes = new ArrayList<>();
+                if (o.has("sequence")) {
+                    o.getAsJsonArray("sequence").forEach(i -> gestes.add(i.getAsInt() + "@.opts .chip"));
                 }
+                if (gestes.isEmpty()) {
+                    gestes.add("[data-f=answer]>>" + o.getAsJsonArray("answers").get(0).getAsString());
+                }
+                act(mc, gestes.toArray(String[]::new));
+                // le temps de lire la réponse avant de l'envoyer
+                page(mc, "setTimeout(function(){document.querySelector('.go').click();}," + (250 * gestes.size() + 1800) + ")");
                 return;
             }
             LOG.warn("[film] CONSTAT question introuvable dans riddles.json : {}", question);

@@ -1,4 +1,4 @@
-/* Kit de pages Skyzer : identité propre au mod (docs/IDENTITE.md) : l'ancienne DA du pack est périmée. Aucune adresse externe.
+/* Pages hors du jeu (menu Échap, titre, Sceau) ; en jeu : frame.css. Identité propre au mod (docs/IDENTITE.md) : l'ancienne DA du pack est périmée. Aucune adresse externe.
  * Police des titres : Cinzel (SIL OFL 1.1, dépôt officiel Google Fonts), repli serif. */
 :root {
   --bg: #0b0f1a;
@@ -23,50 +23,23 @@ body { width: 100vw; height: 100vh; position: relative; }
 .kit-frame::after { right: -5px; bottom: -5px; }
 
 .kit-title { font-family: var(--title-font); text-transform: uppercase; letter-spacing: .2em; color: var(--gold-light); font-size: 20px; margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gold); }
-.kit-gradient { background: var(--signature); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .kit-rule { height: 7px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); position: relative; margin: 10px 0; opacity: .8; }
 .kit-rule::after { content: ''; position: absolute; right: -2px; top: -2px; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
-.kit-hex { display: inline-block; width: 22px; height: 22px; background: url('mod://skyzer_beyond/kit/img/hex.svg') center/contain no-repeat; }
 
 .kit-btn { font: inherit; color: var(--text-bright); background: #161b22; border: 1px solid var(--border); padding: 6px 16px; cursor: pointer; letter-spacing: .04em; }
 .kit-btn:hover { border-color: var(--gold); box-shadow: 0 0 8px rgba(255, 122, 69, .45); }
 .kit-btn.seve { border-color: var(--seve); } .kit-btn.seve:hover { box-shadow: 0 0 8px var(--seve-light); border-color: var(--seve-light); }
-.kit-btn.engrenage { border-color: var(--gear-dark); } .kit-btn.engrenage:hover { box-shadow: 0 0 8px var(--gear); border-color: var(--gear); }
+
 .kit-btn.danger { border-color: var(--error); } .kit-btn.danger:hover { box-shadow: 0 0 8px var(--error); }
-.kit-price { color: var(--gear-light); font-variant-numeric: tabular-nums; } .kit-price::after { content: ' ⟡'; }
 
 .kit-input { font: inherit; color: var(--text-bright); background: #0d1117; border: 1px solid var(--border); padding: 6px 8px; user-select: text; }
 .kit-input:focus { outline: none; border-color: var(--stars-light); box-shadow: 0 0 6px rgba(56, 189, 248, .5); }
 
-.kit-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-.kit-tabs .tab { padding: 6px 14px; color: var(--text); cursor: pointer; border-bottom: 2px solid transparent; }
-.kit-tabs .tab.on { color: var(--gold-light); border-bottom-color: var(--gold); }
-.kit-pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 8px; color: var(--text); }
-.kit-card { background: rgba(22, 27, 34, .8); border: 1px solid var(--border); padding: 10px 12px; }
-.kit-icon { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; }
-.kit-error { color: var(--error); }
-
-/* Zone de cases réelles (écrans hybrides) : le jeu dessine les cases, la page laisse le cadre transparent. */
-.kit-zone { position: absolute; box-sizing: border-box; border: 1px solid #2c3850; pointer-events: none;
-  background: linear-gradient(to right, rgba(44, 56, 80, .9) 1px, transparent 1px) 0 0 / 18px 18px,
-              linear-gradient(to bottom, rgba(44, 56, 80, .9) 1px, transparent 1px) 0 0 / 18px 18px, rgba(8, 12, 20, .6); }
-
-/* ---- Pages pures : espace de conception 960 x 540, aération, défilement discret ---- */
 ::-webkit-scrollbar { width: 6px; height: 0; background: transparent; }
 ::-webkit-scrollbar-thumb { background: #263042; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
 ::-webkit-scrollbar-corner { background: transparent; }
 
-.kit-page { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column;
-  width: min(560px, 90vw); max-height: 84vh; padding: 28px 32px 30px; overflow: hidden; }
-/* Le livre : un seul cadre pour toutes ses pages, les onglets ne bougent pas quand on en change. */
-#root.kit-book { position: absolute; left: 2vw; top: 2vh; width: 96vw; height: 96vh; max-height: none; transform: none; box-sizing: border-box;
-  display: flex; flex-direction: column; padding: 10px 14px; overflow: visible; }
-#root.kit-book > #tabs { flex: none; }
-.kit-page .kit-title { font-size: 18px; letter-spacing: .24em; margin: 0 0 22px; padding-bottom: 14px; }
-.kit-page .scroll { overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 4px; }
-.kit-page .stack { display: flex; flex-direction: column; gap: 14px; }
-.kit-page .empty { text-align: center; color: var(--text); padding: 36px 0 28px; letter-spacing: .04em; }
 .kit-btn { padding: 8px 20px; font-size: 13px; }
-.kit-card { padding: 16px 18px; border-radius: 0; }
+

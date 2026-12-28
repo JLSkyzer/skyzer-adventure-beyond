@@ -1,0 +1,167 @@
+{
+ "homes": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "title": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "at": "992, -656"
+  }
+ ],
+ "domain": {
+  "id": "00000000-0000-0000-0000-000000000001",
+  "title": {
+   "$text": {
+    "translate": "skyzer_beyond.domain.title.crew",
+    "with": [
+     "Les Veilleurs"
+    ]
+   }
+  },
+  "color": "#3ea68f",
+  "crew": true,
+  "size": 18,
+  "manage": false
+ },
+ "map": {
+  "x": 62,
+  "z": -41,
+  "r": 10,
+  "bx": 62,
+  "bz": -41,
+  "here": true,
+  "px": 63,
+  "pz": -40,
+  "areas": [
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "color": "#3ea68f",
+    "mine": true,
+    "cells": [
+     61,
+     -42,
+     61,
+     -41,
+     61,
+     -40,
+     62,
+     -42,
+     62,
+     -41,
+     62,
+     -40,
+     63,
+     -42,
+     63,
+     -41,
+     63,
+     -40,
+     64,
+     -42,
+     64,
+     -41,
+     64,
+     -40,
+     65,
+     -41,
+     65,
+     -40,
+     61,
+     -39,
+     62,
+     -39,
+     63,
+     -39,
+     64,
+     -39
+    ]
+   },
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.player",
+      "with": [
+       "Nox"
+      ]
+     }
+    },
+    "color": "#a882ff",
+    "mine": false,
+    "cells": [
+     55,
+     -47,
+     55,
+     -46,
+     55,
+     -45,
+     56,
+     -47,
+     56,
+     -46,
+     56,
+     -45,
+     57,
+     -47,
+     57,
+     -46,
+     57,
+     -45,
+     58,
+     -47,
+     58,
+     -46,
+     58,
+     -45,
+     56,
+     -44,
+     57,
+     -44
+    ]
+   },
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.player",
+      "with": [
+       "Mira"
+      ]
+     }
+    },
+    "color": "#e0a94f",
+    "mine": false,
+    "cells": [
+     66,
+     -36,
+     66,
+     -35,
+     66,
+     -34,
+     67,
+     -36,
+     67,
+     -35,
+     67,
+     -34,
+     68,
+     -36,
+     68,
+     -35,
+     68,
+     -34
+    ]
+   }
+  ]
+ }
+}

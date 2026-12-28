@@ -56,7 +56,7 @@
     var dot = Kit.el('i', {}), sq = Kit.el('div', { 'class': 'cp-sq' }, dot);
     var bar = Kit.el('i', {}), hue = Kit.el('div', { 'class': 'cp-hue' }, bar);
     var chip = Kit.el('div', { 'class': 'cp-chip' });
-    var code = Kit.el('input', { 'class': 'kit-input cp-code', maxlength: 7, spellcheck: 'false', 'aria-label': Kit.t('web.kit.color_hex') });
+    var code = Kit.el('input', { 'class': 'inp cp-code', maxlength: 7, spellcheck: 'false', 'aria-label': Kit.t('web.kit.color_hex') });
     var sw = Kit.el('div', { 'class': 'cp-palette' });
 
     function paint(typing) {

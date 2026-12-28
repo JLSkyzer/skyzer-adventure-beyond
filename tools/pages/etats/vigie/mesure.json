@@ -1,0 +1,28 @@
+{
+ "signal": 7,
+ "online": true,
+ "maxConditions": 8,
+ "minInterval": 5,
+ "settings": {
+  "conditions": [],
+  "combinator": "and",
+  "mode": "analog",
+  "analogItem": {
+   "item": "minecraft:iron_ingot",
+   "strict": false
+  },
+  "analogMin": 0,
+  "analogMax": 1024,
+  "intervalTicks": 20
+ },
+ "icons": [],
+ "analogIcon": {
+  "$item": {
+   "id": "minecraft:iron_ingot",
+   "count": 1
+  }
+ },
+ "counts": [
+  512
+ ]
+}

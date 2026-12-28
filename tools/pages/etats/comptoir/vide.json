@@ -1,0 +1,70 @@
+{
+ "view": "list",
+ "balance": 350,
+ "cartCount": 0,
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "icon": {
+    "$item": {
+     "id": "minecraft:amethyst_shard",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "icon": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "icon": {
+    "$item": {
+     "id": "minecraft:end_stone",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "list": {
+  "items": [],
+  "page": 0,
+  "pages": 1,
+  "total": 0
+ },
+ "query": {
+  "text": "",
+  "category": "",
+  "sort": "name",
+  "tab": "buy"
+ },
+ "cart": {
+  "lines": [],
+  "itemsCents": 0,
+  "totalCents": 0
+ },
+ "sell": [],
+ "orders": {
+  "items": [],
+  "page": 0,
+  "hasMore": false
+ }
+}

@@ -1,0 +1,794 @@
+{
+ "homes": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "title": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "at": "992, -656"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "title": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.outpost",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "at": "-2210, 480"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000003",
+   "title": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.outpost",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "at": "64, 3120"
+  }
+ ],
+ "domain": {
+  "id": "00000000-0000-0000-0000-000000000001",
+  "title": {
+   "$text": {
+    "translate": "skyzer_beyond.domain.title.crew",
+    "with": [
+     "Les Veilleurs"
+    ]
+   }
+  },
+  "color": "#3ea68f",
+  "crew": true,
+  "manage": true,
+  "size": 18,
+  "total": 27,
+  "max": 256,
+  "balance": 1200000,
+  "visible": true,
+  "bring": false,
+  "prices": [
+   11500,
+   23500,
+   36000,
+   49000,
+   62500,
+   76500,
+   91000,
+   106000,
+   121500,
+   137500,
+   154000,
+   171000,
+   188500,
+   206500,
+   225000,
+   244000,
+   263500,
+   283500,
+   304000,
+   325000,
+   346500,
+   368500,
+   391000,
+   414000,
+   437500,
+   461500,
+   486000,
+   511000,
+   536500,
+   562500,
+   589000,
+   616000,
+   643500,
+   671500,
+   700000,
+   729000,
+   758500,
+   788500,
+   819000,
+   850000,
+   881500,
+   913500,
+   946000,
+   979000,
+   1012500,
+   1046500,
+   1081000,
+   1116000,
+   1151500,
+   1187500,
+   1224000,
+   1261000,
+   1298500,
+   1336500,
+   1375000,
+   1414000,
+   1453500,
+   1493500,
+   1534000,
+   1575000,
+   1616500,
+   1658500,
+   1701000,
+   1744000,
+   1787500,
+   1831500,
+   1876000,
+   1921000,
+   1966500,
+   2012500,
+   2059000,
+   2106000,
+   2153500,
+   2201500,
+   2250000,
+   2299000,
+   2348500,
+   2398500,
+   2449000,
+   2500000,
+   2551500,
+   2603500,
+   2656000,
+   2709000,
+   2762500,
+   2816500,
+   2871000,
+   2926000,
+   2981500,
+   3037500,
+   3094000,
+   3151000,
+   3208500,
+   3266500,
+   3325000,
+   3384000,
+   3443500,
+   3503500,
+   3564000,
+   3625000,
+   3686500,
+   3748500,
+   3811000,
+   3874000,
+   3937500,
+   4001500,
+   4066000,
+   4131000,
+   4196500,
+   4262500,
+   4329000,
+   4396000,
+   4463500,
+   4531500,
+   4600000,
+   4669000,
+   4738500,
+   4808500,
+   4879000,
+   4950000,
+   5021500,
+   5093500,
+   5166000,
+   5239000,
+   5312500,
+   5386500,
+   5461000,
+   5536000
+  ],
+  "levels": {
+   "build": "members",
+   "interact": "everyone",
+   "container": "members",
+   "entity": "allies",
+   "item": "allies"
+  },
+  "grants": [
+   {
+    "id": "00000000-0000-0000-0000-000000000021",
+    "name": "Sora",
+    "days": 3
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000022",
+    "name": "Kael"
+   }
+  ],
+  "locks": [
+   {
+    "x": 991,
+    "y": 67,
+    "z": -650,
+    "name": "",
+    "rank": "second"
+   },
+   {
+    "x": 996,
+    "y": 67,
+    "z": -650,
+    "name": "Lyra"
+   }
+  ],
+  "upkeep": {
+   "on": true,
+   "each": 500,
+   "weekly": 4500,
+   "stage": "paid",
+   "paidIn": 5,
+   "payable": 7,
+   "prepaid": 4500
+  },
+  "upgrades": [
+   {
+    "id": "watch",
+    "level": 2,
+    "max": 2
+   },
+   {
+    "id": "anchor",
+    "level": 1,
+    "max": 3,
+    "cents": 150000,
+    "parts": [
+     {
+      "item": {
+       "$item": {
+        "id": "botania:manasteel_ingot",
+        "count": 1
+       }
+      },
+      "count": 12,
+      "have": 12
+     },
+     {
+      "item": {
+       "$item": {
+        "id": "create:precision_mechanism",
+        "count": 1
+       }
+      },
+      "count": 4,
+      "have": 1
+     },
+     {
+      "item": {
+       "$item": {
+        "id": "ad_astra:steel_ingot",
+        "count": 1
+       }
+      },
+      "count": 24,
+      "have": 31
+     }
+    ]
+   },
+   {
+    "id": "veil",
+    "level": 1,
+    "max": 1
+   },
+   {
+    "id": "threshold",
+    "level": 1,
+    "max": 1
+   },
+   {
+    "id": "outpost",
+    "level": 0,
+    "max": 2,
+    "cents": 200000,
+    "parts": [
+     {
+      "item": {
+       "$item": {
+        "id": "botania:terrasteel_ingot",
+        "count": 1
+       }
+      },
+      "count": 1,
+      "have": 1
+     },
+     {
+      "item": {
+       "$item": {
+        "id": "create:precision_mechanism",
+        "count": 1
+       }
+      },
+      "count": 4,
+      "have": 1
+     },
+     {
+      "item": {
+       "$item": {
+        "id": "ad_astra:desh_ingot",
+        "count": 1
+       }
+      },
+      "count": 4,
+      "have": 0
+     }
+    ]
+   }
+  ],
+  "suspended": false,
+  "loadable": 4,
+  "anchored": [
+   62,
+   -42,
+   62,
+   -41,
+   62,
+   -40
+  ],
+  "veiled": [
+   61,
+   -42,
+   61,
+   -41,
+   61,
+   -40,
+   62,
+   -42,
+   62,
+   -41,
+   62,
+   -40,
+   63,
+   -42,
+   63,
+   -41,
+   63,
+   -40
+  ],
+  "welcome": "Bienvenue chez les Veilleurs, les étals sont au pont.",
+  "arrival": "994, 66, -652",
+  "visits": [
+   {
+    "name": "Mira",
+    "ago": 12
+   },
+   {
+    "name": "Nox",
+    "ago": 190
+   },
+   {
+    "name": "Teo",
+    "ago": 3100
+   }
+  ],
+  "plots": [
+   {
+    "id": "00000000-0000-0000-0000-000000000011",
+    "name": "Échoppe du pont",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1026,
+    "y": 64,
+    "z": -654,
+    "sx": 9,
+    "sy": 8,
+    "sz": 7,
+    "phase": "leased",
+    "offer": "none",
+    "open": false,
+    "price": 0,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 0,
+    "holder": "Dev",
+    "mine": false,
+    "near": true,
+    "rent": 25000,
+    "paidIn": 5,
+    "late": false,
+    "endIn": 19,
+    "renewable": true
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000012",
+    "name": "Forge haute",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1040,
+    "y": 64,
+    "z": -653,
+    "sx": 12,
+    "sy": 14,
+    "sz": 12,
+    "phase": "leased",
+    "offer": "none",
+    "open": false,
+    "price": 0,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 0,
+    "holder": "Orin",
+    "mine": false,
+    "near": true,
+    "rent": 40000,
+    "paidIn": 0,
+    "late": true,
+    "endIn": 8,
+    "renewable": false
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000013",
+    "name": "Grange",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 976,
+    "y": 64,
+    "z": -624,
+    "sx": 32,
+    "sy": 384,
+    "sz": 16,
+    "phase": "free",
+    "offer": "rent",
+    "open": true,
+    "price": 30000,
+    "weeks": 4,
+    "deposit": 50000,
+    "total": 80000,
+    "holder": "",
+    "mine": false,
+    "near": true
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000014",
+    "name": "Tour nord",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1025,
+    "y": 64,
+    "z": -670,
+    "sx": 11,
+    "sy": 40,
+    "sz": 11,
+    "phase": "free",
+    "offer": "sale",
+    "open": true,
+    "price": 900000,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 900000,
+    "holder": "",
+    "mine": false,
+    "near": true
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000015",
+    "name": "Atelier",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1027,
+    "y": 64,
+    "z": -638,
+    "sx": 10,
+    "sy": 10,
+    "sz": 10,
+    "phase": "free",
+    "offer": "none",
+    "open": false,
+    "price": 0,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 0,
+    "holder": "",
+    "mine": false,
+    "near": true
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000016",
+    "name": "Maison de Mira",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1010,
+    "y": 64,
+    "z": -622,
+    "sx": 12,
+    "sy": 12,
+    "sz": 11,
+    "phase": "sold",
+    "offer": "none",
+    "open": false,
+    "price": 0,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 0,
+    "holder": "Mira",
+    "mine": false,
+    "near": true
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000017",
+    "name": "Cave",
+    "land": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "dim": "minecraft:overworld",
+    "x": 1044,
+    "y": 64,
+    "z": -636,
+    "sx": 8,
+    "sy": 6,
+    "sz": 8,
+    "phase": "grace",
+    "offer": "none",
+    "open": false,
+    "price": 0,
+    "weeks": 4,
+    "deposit": 0,
+    "total": 0,
+    "holder": "Nox",
+    "mine": false,
+    "near": true,
+    "graceIn": 3
+   }
+  ]
+ },
+ "map": {
+  "x": 62,
+  "z": -41,
+  "r": 10,
+  "bx": 62,
+  "bz": -41,
+  "here": true,
+  "px": 63,
+  "pz": -40,
+  "areas": [
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.crew",
+      "with": [
+       "Les Veilleurs"
+      ]
+     }
+    },
+    "color": "#3ea68f",
+    "mine": true,
+    "cells": [
+     61,
+     -42,
+     61,
+     -41,
+     61,
+     -40,
+     62,
+     -42,
+     62,
+     -41,
+     62,
+     -40,
+     63,
+     -42,
+     63,
+     -41,
+     63,
+     -40,
+     64,
+     -42,
+     64,
+     -41,
+     64,
+     -40,
+     65,
+     -41,
+     65,
+     -40,
+     61,
+     -39,
+     62,
+     -39,
+     63,
+     -39,
+     64,
+     -39
+    ]
+   },
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.player",
+      "with": [
+       "Nox"
+      ]
+     }
+    },
+    "color": "#a882ff",
+    "mine": false,
+    "cells": [
+     55,
+     -47,
+     55,
+     -46,
+     55,
+     -45,
+     56,
+     -47,
+     56,
+     -46,
+     56,
+     -45,
+     57,
+     -47,
+     57,
+     -46,
+     57,
+     -45,
+     58,
+     -47,
+     58,
+     -46,
+     58,
+     -45,
+     56,
+     -44,
+     57,
+     -44
+    ]
+   },
+   {
+    "title": {
+     "$text": {
+      "translate": "skyzer_beyond.domain.title.player",
+      "with": [
+       "Mira"
+      ]
+     }
+    },
+    "color": "#e0a94f",
+    "mine": false,
+    "cells": [
+     66,
+     -36,
+     66,
+     -35,
+     66,
+     -34,
+     67,
+     -36,
+     67,
+     -35,
+     67,
+     -34,
+     68,
+     -36,
+     68,
+     -35,
+     68,
+     -34
+    ]
+   }
+  ],
+  "blocked": [
+   59,
+   -43,
+   59,
+   -44,
+   59,
+   -45,
+   59,
+   -46,
+   59,
+   -47,
+   55,
+   -43,
+   56,
+   -43,
+   57,
+   -43,
+   58,
+   -43,
+   59,
+   -43,
+   70,
+   -49,
+   70,
+   -48,
+   70,
+   -47,
+   70,
+   -46,
+   70,
+   -45,
+   71,
+   -49,
+   71,
+   -48,
+   71,
+   -47,
+   71,
+   -46,
+   71,
+   -45
+  ],
+  "bought": [
+   64,
+   -42,
+   6000,
+   64,
+   -41,
+   6000,
+   64,
+   -40,
+   6000,
+   65,
+   -41,
+   6000,
+   65,
+   -40,
+   6000,
+   61,
+   -39,
+   6000,
+   62,
+   -39,
+   6000,
+   63,
+   -39,
+   6000,
+   64,
+   -39,
+   6000
+  ]
+ }
+}

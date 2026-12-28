@@ -36,7 +36,8 @@ public abstract class WebScreen extends Screen implements WebStateScreen, WebPag
         return screenId;
     }
 
-    protected final WebPageHost host() {
+    @Override
+    public final WebPageHost host() {
         return host;
     }
 
@@ -49,6 +50,7 @@ public abstract class WebScreen extends Screen implements WebStateScreen, WebPag
 
     @Override
     protected void init() {
+        WebCovered.back(this);
         int pw = minecraft.getWindow().getWidth();
         int ph = minecraft.getWindow().getHeight();
         if (!opened) {
@@ -192,7 +194,11 @@ public abstract class WebScreen extends Screen implements WebStateScreen, WebPag
 
     @Override
     public void removed() {
-        host.close();
+        if (host.lookingUp()) {
+            WebCovered.hold(this);
+        } else {
+            host.close();
+        }
         super.removed();
     }
 }

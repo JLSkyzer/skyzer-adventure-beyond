@@ -51,6 +51,9 @@ public final class OrderFeed {
         TreeSet<String> all = ids(net);
         all.add(Card.SMART);
         for (String id : all) {
+            if (!id.isEmpty() && !id.equals(Card.SMART) && shown(id).asItem() == Items.BARRIER) {
+                continue; // un tapis, par exemple : rien à montrer, aucune recette à lui
+            }
             JsonObject x = new JsonObject();
             x.addProperty("id", id);
             x.addProperty("show", fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(id));

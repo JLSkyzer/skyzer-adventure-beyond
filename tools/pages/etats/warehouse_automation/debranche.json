@@ -1,0 +1,38 @@
+{
+ "orders": [],
+ "machines": [
+  {
+   "id": "",
+   "show": "",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "*",
+   "show": "*",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_automation",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "found": [],
+ "cards": [],
+ "quote": [],
+ "wish": [],
+ "live": {
+  "status": "no_data",
+  "brush": "",
+  "blank": 0,
+  "machine": "",
+  "ready": false,
+  "odds": 1.0,
+  "wet": ""
+ }
+}

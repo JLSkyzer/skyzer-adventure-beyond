@@ -1,106 +1,69 @@
+/* Plaque de Parcelle : celle où l'on se tient, puis celles que l'on occupe. On signe, on invite, on revend, on rend. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var s = null, on = null, sure = null, draft = {};
+  const { h, price, kv, lab, gap, none, row, rows, chip, field } = Frame, t = (k, ...a) => Kit.t('domain.ui.' + k, ...a), send = (a, p) => () => Kit.send(a, p);
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-  function tr(name, a, b) { var k = 'domain.ui.' + name; return Kit.t(k, a, b); }
-  function money(c) { return Kit.money(c, Kit.init && Kit.init.lang); }
-  function btn(label, cls, fn, disabled) {
-    var b = Kit.el('button', { 'class': 'kit-btn ' + (cls || ''), text: label });
-    if (disabled) { b.setAttribute('disabled', ''); } else { b.addEventListener('click', fn); }
-    return b;
+  /* Le volume, vu de trois quarts, avec quelqu'un dedans pour l'échelle. */
+  function shape(box, p) {
+    if (!box.firstChild) { box.appendChild(h('canvas')); }
+    const c = box.firstChild, dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight, g = c.getContext('2d'); if (!W || !H) { return; }
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const high = Math.min(p.sy, Math.max(p.sx, p.sz) * 1.2), k = Math.min((W - 60) / (p.sx + p.sz), (H - 56) / ((p.sx + p.sz) / 2 + high), 22);
+    const ox = W / 2 + (p.sz - p.sx) * k / 2, oy = (H - ((p.sx + p.sz) / 2 + high) * k) / 2 + high * k - 6, hue = p.mine ? '62,230,196' : p.open ? '251,191,36' : '139,151,173';
+    const at = (x, y, z) => [ox + (x - z) * k, oy + (x + z) * k / 2 - y * k], path = pts => { g.beginPath(); pts.forEach((q, i) => { const a = at(...q); if (i) { g.lineTo(a[0], a[1]); } else { g.moveTo(a[0], a[1]); } }); };
+    const face = (alpha, pts) => { path(pts); g.closePath(); g.fillStyle = 'rgba(' + hue + ',' + alpha + ')'; g.fill(); g.strokeStyle = 'rgba(' + hue + ',.9)'; g.lineWidth = 1.5; g.stroke(); };
+    const { sx, sz } = p, by = k > 5 ? 1 : 16;
+    face(.22, [[0, 0, 0], [sx, 0, 0], [sx, 0, sz], [0, 0, sz]]);
+    g.strokeStyle = 'rgba(' + hue + ',.22)'; g.lineWidth = 1;
+    for (let x = by; x < sx; x += by) { path([[x, 0, 0], [x, 0, sz]]); g.stroke(); } for (let z = by; z < sz; z += by) { path([[0, 0, z], [sx, 0, z]]); g.stroke(); }
+    const mx = sx / 2, mz = sz / 2, solid = (color, x0, x1, y0, y1, z0, z1) => [[1, [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]], [.8, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]], [1.2, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]]].forEach(f => { path(f[1]); g.closePath(); g.fillStyle = 'rgb(' + color.map(v => Math.min(255, v * f[0])).join() + ')'; g.fill(); });
+    solid([58, 84, 140], mx - .25, mx + .25, 0, .75, mz - .15, mz + .15); solid([255, 122, 69], mx - .3, mx + .3, .75, 1.4, mz - .2, mz + .2); solid([198, 144, 118], mx - .25, mx + .25, 1.4, 1.9, mz - .25, mz + .25);
+    face(.05, [[sx, 0, 0], [sx, high, 0], [sx, high, sz], [sx, 0, sz]]); face(.1, [[0, 0, sz], [sx, 0, sz], [sx, high, sz], [0, high, sz]]); face(.05, [[0, high, 0], [sx, high, 0], [sx, high, sz], [0, high, sz]]);
+    g.font = "13px 'Segoe UI', system-ui, sans-serif"; g.fillStyle = '#e8eefc'; g.textAlign = 'center';
+    const a = at(sx / 2, 0, sz), b = at(sx, 0, sz / 2), e = at(0, high / 2, sz); g.fillText(String(sx), a[0] - 8, a[1] + 18); g.fillText(String(sz), b[0] + 12, b[1] + 16); g.textAlign = 'right'; g.fillText(String(p.sy), e[0] - 9, e[1] + 4);
   }
-  function risky(id, label, fn) {
-    return btn(sure === id ? tr('confirm') : label, 'danger', function () {
-      if (sure === id) { sure = null; fn(); } else { sure = id; render(); }
-    });
-  }
-  function field(id, placeholder, max) {
-    var e = Kit.el('input', { 'class': 'kit-input', maxlength: max, placeholder: placeholder, 'data-f': id });
-    e.value = draft[id] || '';
-    e.addEventListener('input', function () { draft[id] = e.value; });
-    return e;
-  }
-  function line() { var e = Kit.el('div', { 'class': 'line' }); for (var i = 0; i < arguments.length; i++) { if (arguments[i]) { e.appendChild(arguments[i]); } } return e; }
-  function pair(label, value, cls) { return Kit.el('div', { 'class': 'pair' }, Kit.el('span', { text: label }), Kit.el('b', { 'class': cls || '', text: value })); }
+  const week = c => h('span', {}, price(c), h('span', { class: 'lab0', text: ' ' + t('a_week') }));
 
-  /* Le pavé, vu de trois quarts : on reconnaît d'un coup d'œil une boutique d'un terrain. */
-  function shape(p) {
-    var c = Kit.el('canvas', { width: 320, height: 150 }), g = c.getContext('2d');
-    var h = Math.min(p.sy, Math.max(p.sx, p.sz) * 1.200), k = Math.min(300 / (p.sx + p.sz), 130 / ((p.sx + p.sz) / 2 + h)) ;
-    var ox = 160 + (p.sz - p.sx) * k / 2, oy = 10 + h * k;
-    function at(x, y, z) { return [ox + (x - z) * k, oy + (x + z) * k / 2 - y * k]; }
-    function face(color, pts) {
-      g.beginPath(); pts.forEach(function (q, i) { var a = at(q[0], q[1], q[2]); if (i) { g.lineTo(a[0], a[1]); } else { g.moveTo(a[0], a[1]); } });
-      g.closePath(); g.fillStyle = color; g.fill(); g.strokeStyle = '#f4d06f'; g.lineWidth = 1.500; g.stroke();
-    }
-    face('rgba(244,208,111,.30)', [[0, 0, 0], [p.sx, 0, 0], [p.sx, 0, p.sz], [0, 0, p.sz]]);
-    face('rgba(244,208,111,.14)', [[p.sx, 0, 0], [p.sx, h, 0], [p.sx, h, p.sz], [p.sx, 0, p.sz]]);
-    face('rgba(244,208,111,.20)', [[0, 0, p.sz], [p.sx, 0, p.sz], [p.sx, h, p.sz], [0, h, p.sz]]);
-    face('rgba(244,208,111,.08)', [[0, h, 0], [p.sx, h, 0], [p.sx, h, p.sz], [0, h, p.sz]]);
-    return Kit.el('div', { 'class': 'shape' }, c, Kit.el('span', { text: p.sx + ' × ' + p.sz + ' × ' + p.sy }));
+  function offer(s, p, v) {
+    const rent = p.offer === 'rent', poor = p.total > s.balance;
+    v.card.push(kv(t(rent ? 'plot.rent' : 'plot.price'), rent ? week(p.price) : price(p.price)), rent ? kv(t('plot.length'), t('weeks', p.weeks)) : null, rent && p.deposit ? h('div', { tip: t('plot.deposit_tip') }, kv(t('plot.deposit'), price(p.deposit))) : null,
+      gap(), kv(t('balance'), h('span', { class: poor ? 'bad' : '' }, price(s.balance))));
+    if (!p.near) { v.say = { text: t('plot.go_there'), bad: true }; } else if (poor) { v.say = { text: t('msg.too_poor'), bad: true }; }
+    v.go = { label: t(rent ? 'plot.sign_go' : 'plot.buy_go'), note: price(p.total), off: !p.near || poor, sure: !rent, do: send('sign', { id: p.id, offer: p.offer, total: p.total }) };
   }
-
-  function offer(v, p) {
-    var rent = p.offer === 'rent';
-    v.appendChild(pair(tr(rent ? 'plot.rent' : 'plot.price'), rent ? tr('per_week', money(p.price)) : money(p.price)));
-    if (rent) {
-      v.appendChild(pair(tr('plot.length'), tr('weeks', p.weeks)));
-      if (p.deposit) { v.appendChild(pair(tr('plot.deposit'), money(p.deposit))); }
-    }
-    v.appendChild(pair(tr('balance'), money(s.balance), p.total > s.balance ? 'bad' : ''));
-    v.appendChild(btn(tr(rent ? 'plot.sign' : 'plot.buy', money(p.total)), 'seve go', function () {
-      Kit.send('sign', { id: p.id, offer: p.offer, total: p.total });
-    }, !p.near || p.total > s.balance));
-    if (!p.near) { v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('plot.go_there') })); }
-  }
-  function mine(v, p) {
-    if (p.closingIn !== undefined) { v.appendChild(Kit.el('div', { 'class': 'hint bad', text: tr('plot.closing', p.closingIn) })); }
-    if (p.phase === 'grace') { v.appendChild(Kit.el('div', { 'class': 'hint bad', text: tr('plot.take_back', p.graceIn) })); return; }
+  function mine(p, v, ui) {
+    const invite = () => { if (ui.f.guest) { Kit.send('guest', { id: p.id, name: ui.f.guest }); ui.f.guest = ''; Frame.redraw(); } };
+    if (p.closingIn !== undefined) { v.card.push(gap(), h('p', { class: 'bad', text: t('plot.closing', p.closingIn) }), gap()); }
+    if (p.phase === 'grace') { v.card.push(gap(), h('p', { class: 'bad', text: t('plot.take_back', p.graceIn) })); return; }
+    v.lead = h('div', { class: 'iso', keep: true, key: p.id, draw: e => shape(e, p) });
+    v.body = [lab(t('guests')), p.guests.length ? rows(p.guests.map(g => row({ key: g.id, cls: 'thin', name: g.name, right: chip(t('remove'), send('unguest', { id: p.id, guest: g.id })) }))) : h('div', { class: 'txt', text: t('plot.guests_none') }),
+      h('div', { class: 'line' }, field('guest', { hint: t('player'), max: 16, enter: invite }), chip(t('allow'), invite, { off: !ui.f.guest }))];
     if (p.phase === 'leased') {
-      v.appendChild(pair(tr('plot.rent'), tr('per_week', money(p.rent)), p.late ? 'bad' : ''));
-      v.appendChild(pair(tr('plot.next_rent'), p.late ? tr('plot.late') : tr('days_left', p.paidIn), p.late ? 'bad' : ''));
-      v.appendChild(pair(tr('plot.lease_end'), tr('days_left', p.endIn)));
-      if (p.renewable) { v.appendChild(line(btn(tr('plot.extend'), 'seve', function () { Kit.send('extend', { id: p.id }); }))); }
+      v.card.push(kv(t('plot.rent'), week(p.rent)), kv(t('plot.next_rent'), h('span', { class: p.late ? 'bad' : '' }, p.late ? t('plot.late') : t('days_left', p.paidIn))), kv(t('plot.lease_end'), t('days_left', p.endIn)));
+      if (p.renewable) { v.go = { label: t('plot.extend'), do: send('extend', { id: p.id }) }; }
+    } else if (p.phase === 'sold' && p.open) { v.card.push(kv(t('plot.for_sale'), price(p.price))); } else if (p.phase === 'sold') {
+      v.card.push(lab(t('plot.resell_price')), field('price', { max: 16 }));
+      v.go = { label: t('plot.resell'), off: !ui.f.price, do: () => { Kit.send('resell', { id: p.id, price: ui.f.price }); ui.f.price = ''; } };
     }
-    v.appendChild(Kit.el('h2', { text: tr('guests') }));
-    p.guests.forEach(function (g) {
-      v.appendChild(Kit.el('div', { 'class': 'row' }, Kit.el('div', { 'class': 'who', text: g.name }), btn(tr('remove'), '', function () { Kit.send('unguest', { id: p.id, guest: g.id }); })));
-    });
-    v.appendChild(line(field('guest', tr('player'), 16), btn(tr('allow'), 'seve', function () { Kit.send('guest', { id: p.id, name: draft.guest || '' }); draft.guest = ''; })));
-    if (p.phase === 'sold') {
-      v.appendChild(Kit.el('h2', { text: tr('plot.resell') }));
-      v.appendChild(p.open ? line(Kit.el('b', { 'class': 'num', text: money(p.price) }), btn(tr('plot.withdraw'), '', function () { Kit.send('resell', { id: p.id, price: '' }); }))
-        : line(field('price', tr('plot.price_field'), 16), btn(tr('plot.to_sell'), 'seve', function () { Kit.send('resell', { id: p.id, price: draft.price || '?' }); draft.price = ''; })));
-    }
-    v.appendChild(line(risky('leave', tr(p.phase === 'sold' ? 'plot.give_back' : 'plot.leave'), function () { Kit.send('leave', { id: p.id }); })));
+    v.alts = [p.phase === 'sold' && p.open ? { label: t('plot.withdraw'), do: send('resell', { id: p.id, price: '' }) } : null, { label: t(p.phase === 'sold' ? 'plot.give_back' : 'plot.leave'), bad: true, sure: true, do: send('leave', { id: p.id }) }];
   }
 
-  function render() {
-    var list = $('list'), v = $('view');
-    clear(list); clear(v);
-    var p = s.plots.filter(function (x) { return x.id === on; })[0] || s.plots[0];
-    $('name').textContent = p ? p.name : '';
-    $('land').textContent = p ? p.land + ', ' + p.x + ', ' + p.y + ', ' + p.z : '';
-    if (!p) { v.appendChild(Kit.el('div', { 'class': 'hint', text: tr('plot.nothing') })); return; }
-    on = p.id;
-    if (s.plots.length > 1) {
-      s.plots.forEach(function (x) {
-        var e = Kit.el('div', { 'class': 'h' + (x.id === on ? ' on' : ''), text: x.name });
-        e.addEventListener('click', function () { on = x.id; sure = null; draft = {}; render(); });
-        list.appendChild(e);
-      });
+  Frame.page({
+    name: 'domain.ui.plot.title', art: 'mod://skyzer_beyond/pause/img/domain.webp', ready: s => !!(s && s.plots),
+    state(s) { if (s.message) { Frame.say(s.message.text, !s.message.ok); } },
+    view(s, ui) {
+      const p = s.plots.find(x => x.id === ui.at) || s.plots[0];
+      if (!p) { return { title: '', body: none(t('plot.nothing'), t('plot.find')) }; }
+      const state = x => x.mine ? t('plot.yours') : x.open ? t(x.offer === 'rent' ? 'plot.for_rent' : 'plot.for_sale') : t('plot.' + x.phase), alert = x => x.mine && (x.late || x.phase === 'grace' || x.closingIn !== undefined);
+      const v = {
+        at: p.id, title: p.name, status: state(p), ok: p.mine && !alert(p), bad: alert(p), cardKey: p.id, bodyKey: p.id,
+        nav: s.plots.length > 1 ? s.plots.map(x => ({ id: x.id, label: x.name, due: alert(x), do: () => { ui.at = x.id; ui.f = {}; } })) : [],
+        card: [h('h3', { class: 'tt', text: p.land }), gap(), kv(t('plot.size'), p.sx + ' × ' + p.sz + ' × ' + p.sy), kv(t('plot.at'), p.x + ', ' + p.y + ', ' + p.z)]
+      };
+      v.body = h('div', { class: 'iso full', keep: true, key: p.id, draw: e => shape(e, p) });
+      if (p.mine) { mine(p, v, ui); } else if (p.open) { offer(s, p, v); } else { v.card.push(kv(t('plot.' + p.phase), p.holder)); }
+      return v;
     }
-    v.appendChild(shape(p));
-    if (p.mine) { mine(v, p); } else if (p.open) { offer(v, p); } else { v.appendChild(pair(tr('plot.' + p.phase), p.holder)); }
-  }
-
-  Kit.onState(function (state) {
-    if (!state || !state.plots) { return; }
-    s = state;
-    $('msg').textContent = state.message ? state.message.text : '';
-    $('msg').className = state.message && !state.message.ok ? 'bad' : '';
-    render();
   });
+  addEventListener('resize', () => Frame.redraw());
 })();

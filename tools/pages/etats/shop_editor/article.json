@@ -1,0 +1,225 @@
+{
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "nameFr": "Matériaux",
+   "nameEn": "Materials",
+   "order": 1,
+   "icon": "minecraft:iron_ingot"
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "nameFr": "Magie",
+   "nameEn": "Magic",
+   "order": 2,
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "nameFr": "Technique",
+   "nameEn": "Tech",
+   "order": 3,
+   "icon": "minecraft:redstone"
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "nameFr": "Espace",
+   "nameEn": "Space",
+   "order": 4,
+   "icon": "minecraft:end_stone"
+  }
+ ],
+ "list": {
+  "items": [
+   {
+    "id": "fer",
+    "name": "Lingot de fer",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    },
+    "buy": 250,
+    "sell": 120
+   },
+   {
+    "id": "cuivre",
+    "name": "Lingot de cuivre",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:copper_ingot",
+      "count": 1
+     }
+    },
+    "buy": 200,
+    "sell": 90
+   },
+   {
+    "id": "or",
+    "name": "Lingot d'or",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+     }
+    },
+    "buy": 600,
+    "sell": 280
+   },
+   {
+    "id": "diamant",
+    "name": "Diamant",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond",
+      "count": 1
+     }
+    },
+    "buy": 4000,
+    "sell": 1800
+   },
+   {
+    "id": "emeraude",
+    "name": "Émeraude",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:emerald",
+      "count": 1
+     }
+    },
+    "buy": 3200
+   },
+   {
+    "id": "redstone",
+    "name": "Poudre de redstone",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:redstone",
+      "count": 1
+     }
+    },
+    "buy": 120,
+    "sell": 50
+   },
+   {
+    "id": "lapis",
+    "name": "Lapis-lazuli",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:lapis_lazuli",
+      "count": 1
+     }
+    },
+    "buy": 150,
+    "sell": 60
+   },
+   {
+    "id": "charbon",
+    "name": "Charbon",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:coal",
+      "count": 1
+     }
+    },
+    "buy": 80,
+    "sell": 30
+   },
+   {
+    "id": "sap",
+    "name": "Cristal de Sève",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:sap_crystal",
+      "count": 1
+     }
+    },
+    "buy": 800
+   },
+   {
+    "id": "quartz",
+    "name": "Quartz du Nether",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:quartz",
+      "count": 1
+     }
+    },
+    "buy": 180,
+    "sell": 70
+   },
+   {
+    "id": "verre",
+    "name": "Verre",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:glass",
+      "count": 1
+     }
+    },
+    "buy": 60
+   },
+   {
+    "id": "perle",
+    "name": "Perle de l'Ender",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:ender_pearl",
+      "count": 1
+     }
+    },
+    "buy": 1500,
+    "sell": 700
+   }
+  ],
+  "page": 0,
+  "pages": 3,
+  "total": 34
+ },
+ "article": {
+  "id": "fer",
+  "item": {
+   "$item": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+   }
+  },
+  "match": "id",
+  "buy": 250,
+  "sell": 120,
+  "stock": 340,
+  "limit": 64,
+  "repOrder": "engrenage",
+  "repTier": 1,
+  "category": "materiaux",
+  "order": 1,
+  "nameFr": "Lingot de fer",
+  "nameEn": "Iron ingot",
+  "descFr": "Un lingot de fer, base de tout atelier.",
+  "descEn": "An iron ingot, the basis of any workshop.",
+  "acceptDamaged": false,
+  "acceptEnchanted": false,
+  "marketRef": 2000,
+  "marketRecovery": 5,
+  "marketFloor": 40,
+  "marketDisabled": false
+ },
+ "catalogVersion": 4
+}

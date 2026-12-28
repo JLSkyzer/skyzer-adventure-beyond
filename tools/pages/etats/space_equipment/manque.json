@@ -1,0 +1,17 @@
+{
+ "breathing": false,
+ "missing": [
+  "suit",
+  "harness",
+  "tank"
+ ],
+ "tankA": 0,
+ "capA": 0,
+ "tankB": 0,
+ "capB": 0,
+ "seconds": 0,
+ "cold": 0,
+ "heat": false,
+ "propulsor": -1,
+ "appearance": "ARMOR"
+}

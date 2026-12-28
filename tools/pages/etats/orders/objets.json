@@ -1,0 +1,89 @@
+{
+ "view": "all",
+ "page": 0,
+ "pages": 1,
+ "balance": "12 480,00 ⟡",
+ "count": 2,
+ "max": 10,
+ "orders": [],
+ "suggest": [
+  {
+   "id": "skyzer_beyond:sap_crystal",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:sap_crystal",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "skyzer_beyond:memory_crystal",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:memory_crystal",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "skyzer_beyond:sap_crystal_cluster",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:sap_crystal_cluster",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "skyzer_beyond:crystal_prowler_spawn_egg",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:crystal_prowler_spawn_egg",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:amethyst_shard",
+   "item": {
+    "$item": {
+     "id": "minecraft:amethyst_shard",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:end_crystal",
+   "item": {
+    "$item": {
+     "id": "minecraft:end_crystal",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "skyzer_beyond:large_sap_bud",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:large_sap_bud",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:prismarine_crystals",
+   "item": {
+    "$item": {
+     "id": "minecraft:prismarine_crystals",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "hand": {
+  "$item": {
+   "id": "minecraft:iron_ingot",
+   "count": 1
+  }
+ }
+}

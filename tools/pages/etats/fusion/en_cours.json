@@ -1,0 +1,26 @@
+{
+ "formed": true,
+ "status": "running",
+ "paused": false,
+ "missing": [],
+ "wrong": 0,
+ "mana": 93800,
+ "manaCapacity": 1000000,
+ "energy": 187000,
+ "energyCapacity": 2000000,
+ "rpm": 64,
+ "minRpm": 32,
+ "progress": 912,
+ "time": 2400,
+ "result": {
+  "$item": {
+   "id": "skyzer_beyond:fusion_alloy_ingot",
+   "count": 1
+  }
+ },
+ "resultName": {
+  "$text": {
+   "text": "Alliage de Fusion"
+  }
+ }
+}

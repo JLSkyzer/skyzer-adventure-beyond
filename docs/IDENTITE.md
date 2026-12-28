@@ -8,7 +8,7 @@ pour ce mod. Killian jugera à son réveil ; changer = modifier les variables de
   filets) ; **aurore** `#3ee6c4` (validation, succès) ; texte `#e8eefc` / `#8b949e` ; erreur `#ef4444`.
 - **Signature** : dégradé aube → aurore (`--signature`).
 - **Typo** : Cinzel (titres, OFL), système sans-serif (corps).
-- **Logo** : `branding/logo.svg` (aussi `kit/img/hex.svg` et `sceau/seal.svg`).
+- **Logo** : `branding/logo.svg` (aussi `sceau/seal.svg`).
 - **Formes** : cadres à losanges aux coins opposés, double filet — conservés (lisibilité).
 
 ## Règle (Killian, 2026-12-10) : tout est neuf

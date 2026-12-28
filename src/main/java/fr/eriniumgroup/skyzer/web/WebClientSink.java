@@ -16,4 +16,6 @@ public interface WebClientSink {
     void patch(S2CWebPatch m);
 
     void close(String screen);
+
+    default void purse(String text) {}
 }

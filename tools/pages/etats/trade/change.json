@@ -1,0 +1,40 @@
+{
+ "rev": 4,
+ "lockMillis": 20000,
+ "me": {
+  "money": 2500,
+  "moneyText": "25,00 ⟡",
+  "status": "editing",
+  "avatar": {
+   "uuid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "frame": "seve",
+   "name": {
+    "$text": {
+     "text": "JLSkyzer"
+    }
+   }
+  }
+ },
+ "partner": {
+  "money": 125000,
+  "moneyText": "1 250,00 ⟡",
+  "status": "editing",
+  "avatar": {
+   "uuid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "frame": "none",
+   "name": {
+    "$text": {
+     "text": "Orin"
+    }
+   }
+  }
+ },
+ "partnerName": {
+  "$text": {
+   "text": "Orin"
+  }
+ },
+ "message": {
+  "key": "skyzer_beyond.exchange.trade.msg.changed"
+ }
+}

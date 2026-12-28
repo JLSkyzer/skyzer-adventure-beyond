@@ -4,45 +4,11 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/borne/borne.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frame.css">
 </head>
 <body>
-<div class="kit-frame" id="panel">
-  <h1 class="kit-title" data-i18n="economy.borne.title"></h1>
-  <div id="balance" data-at="8,19,64,12" data-font="10"><span id="balanceNum"></span></div>
-  <span id="dropLabel" data-anchor="deposit" data-side="left" data-w="52" data-font="8" data-i18n="economy.borne.drop"></span>
-  <button class="kit-btn seve" id="depositAll" data-anchor="deposit" data-side="right" data-font="9" data-i18n="economy.borne.deposit_all"></button>
-  <div id="msg" data-at="6,58,164,0" data-font="9"></div>
-</div>
-<div class="kit-frame" id="side" data-kit="side">
-  <div class="kit-tabs" id="tabs">
-    <div class="tab on" data-tab="withdraw" data-i18n="economy.borne.tab_withdraw"></div>
-    <div class="tab" data-tab="transfer" data-i18n="economy.borne.tab_transfer"></div>
-    <div class="tab" data-tab="history" data-i18n="economy.borne.tab_history"></div>
-  </div>
-  <div class="pane" id="pane-withdraw">
-    <label data-i18n="economy.borne.amount"></label>
-    <input class="kit-input" id="wAmount" maxlength="20" inputmode="decimal">
-    <div class="quick" id="quick"></div>
-    <button class="kit-btn engrenage" id="wGo" data-i18n="economy.borne.withdraw"></button>
-    <div class="coins" id="coins"></div>
-  </div>
-  <div class="pane" id="pane-transfer" hidden>
-    <label data-i18n="economy.borne.player"></label>
-    <input class="kit-input" id="tTo" maxlength="16">
-    <label data-i18n="economy.borne.amount"></label>
-    <input class="kit-input" id="tAmount" maxlength="20" inputmode="decimal">
-    <div id="taxNote"></div>
-    <button class="kit-btn seve" id="tGo" data-i18n="economy.borne.transfer"></button>
-  </div>
-  <div class="pane" id="pane-history" hidden>
-    <div id="hist"></div>
-    <div class="kit-pager"><button class="kit-btn" id="hPrev"></button><span id="hPage"></span><button class="kit-btn" id="hNext"></button></div>
-  </div>
-  <button class="kit-btn" id="orders" data-i18n="economy.borne.open_orders"></button>
-</div>
 <script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/frame.js"></script>
 <script src="mod://skyzer_beyond/borne/borne.js"></script>
 </body>
 </html>

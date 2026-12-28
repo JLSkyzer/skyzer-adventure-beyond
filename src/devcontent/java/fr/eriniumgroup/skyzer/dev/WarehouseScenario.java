@@ -34,9 +34,9 @@ import java.util.List;
 import java.util.function.DoubleFunction;
 import java.util.function.Predicate;
 
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.cmd;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.keyOnScreen;
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.quickMove;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
@@ -544,10 +544,10 @@ class WarehouseScenario implements FilmScenario {
         photo(s, "range");
 
         openHub(s, "Le Hub, stock à jour");
-        faire(s, "Recherche", mc -> page(mc, "var q=document.getElementById('search');q.value='diam';q.dispatchEvent(new Event('input'));"), 1200);
-        faire(s, "Un type choisi", mc -> page(mc, "[].filter.call(document.querySelectorAll('.cell'),function(c){return c.style.display!=='none'})[0].click();"), 1400);
+        faire(s, "Recherche", mc -> act(mc, "[data-f=q]>>diam"), 1200);
+        faire(s, "Un type choisi", mc -> act(mc, ".cell::" + WarehouseCraftScenario.name("minecraft:diamond")), 1400);
         photo(s, "choix");
-        faire(s, "Demande", mc -> page(mc, "[].slice.call(document.querySelectorAll('#ask .kit-btn')).pop().click();"), 1800);
+        faire(s, "Demande", mc -> act(mc, ".go"), 1800);
         photo(s, "demande");
         faire(s, "Écran refermé", mc -> mc.player.closeContainer(), 100);
         view(s, "Caméra libre", true, 100);

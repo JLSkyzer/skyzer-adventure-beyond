@@ -1,0 +1,26 @@
+{
+ "boards": [
+  {
+   "id": "fortune",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.fortune",
+     "with": []
+    }
+   },
+   "format": "MONEY",
+   "entries": []
+  },
+  {
+   "id": "contracts_week",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.leaderboard.contracts_week",
+     "with": []
+    }
+   },
+   "format": "NUMBER",
+   "entries": []
+  }
+ ]
+}

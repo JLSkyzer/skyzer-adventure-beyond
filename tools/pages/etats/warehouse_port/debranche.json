@@ -1,0 +1,14 @@
+{
+ "stock": {},
+ "live": {
+  "exporter": false,
+  "status": "no_data",
+  "state": "ok",
+  "mode": 0,
+  "keep": 0,
+  "upTo": 0,
+  "except": false,
+  "wear": false,
+  "all": true
+ }
+}

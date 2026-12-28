@@ -128,6 +128,7 @@ public final class Challenges {
     private static JsonObject view(ServerPlayer p, Riddling r) {
         String locale = p.getLanguage();
         JsonObject o = new JsonObject();
+        o.addProperty("quarterId", r.quarter.id());
         o.add("quarter", WebJson.text(Texts.tr("city.quarter." + r.quarter.id())));
         o.addProperty("question", Riddle.text(r.riddle.question(), locale));
         o.addProperty("kind", r.riddle.isSequence() ? "sequence" : "text");

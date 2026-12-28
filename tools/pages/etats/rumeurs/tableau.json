@@ -1,0 +1,77 @@
+{
+ "rumors": [
+  {
+   "index": 0,
+   "text": {
+    "$text": {
+     "translate": "skyzer_beyond.rumor.ruin",
+     "with": [
+      {
+       "translate": "skyzer_beyond.rumor.ruin.family.seve"
+      },
+      {
+       "translate": "skyzer_beyond.rumor.sector.south_west"
+      },
+      "1500"
+     ]
+    }
+   },
+   "hasPrecise": true,
+   "cost": 2500
+  },
+  {
+   "index": 1,
+   "text": {
+    "$text": {
+     "translate": "skyzer_beyond.rumor.ruin",
+     "with": [
+      {
+       "translate": "skyzer_beyond.rumor.ruin.family.etoiles"
+      },
+      {
+       "translate": "skyzer_beyond.rumor.sector.east"
+      },
+      "800"
+     ]
+    }
+   },
+   "hasPrecise": true,
+   "precise": {
+    "$text": {
+     "translate": "skyzer_beyond.rumor.ruin.precise",
+     "with": [
+      "75",
+      "850"
+     ]
+    }
+   },
+   "cost": 2500
+  },
+  {
+   "index": 2,
+   "text": {
+    "$text": {
+     "translate": "skyzer_beyond.rumor.next_event",
+     "with": [
+      {
+       "translate": "skyzer_beyond.event.meteor_shower"
+      },
+      "45 min"
+     ]
+    }
+   }
+  },
+  {
+   "index": 3,
+   "text": "Un colosse de pierre garde chaque porte : ne le provoquez pas, il ne s'est jamais lassé."
+  },
+  {
+   "index": 4,
+   "text": "Les Éveillés qui reviennent des ruines ne parlent plus de la même façon."
+  },
+  {
+   "index": 5,
+   "text": "On dit que la Sève dort sous les ruines, et qu'elle écoute ceux qui passent."
+  }
+ ]
+}

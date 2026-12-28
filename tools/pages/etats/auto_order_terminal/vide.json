@@ -1,0 +1,22 @@
+{
+ "flights": [],
+ "queue": 0,
+ "free": 1,
+ "fee": -1,
+ "view": "settings",
+ "status": "no_energy",
+ "energy": 0,
+ "capacity": 50000,
+ "pending": 0,
+ "lastSale": 0,
+ "balance": 1248000,
+ "isOwner": false,
+ "ownerName": "JLSkyzer",
+ "settings": {
+  "lines": [],
+  "trigger": "redstone_rising",
+  "threshold": 64,
+  "outputFace": "down",
+  "allowComputer": false
+ }
+}

@@ -28,7 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.List;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.said;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 
 /** L'Entrepôt, étape 8 (M29) : droits, panier, réglages des ports, gyrophares, Terminal le plus proche. */
@@ -91,7 +92,7 @@ final class WarehouseComfortScenario extends WarehouseCraftScenario {
         open(s, "Le Panneau", PANEL, 2.9);
         faire(s, "Accès", mc -> tab(mc, "access"), 2500);
         photo(s, "acces-liste");
-        faire(s, "Un droit de plus", mc -> page(mc, "var r=document.querySelectorAll('#access .guest, #access .row');r=r[r.length-1];var b=r?r.querySelectorAll('button'):[];if(b[3])b[3].click();"), 2000);
+        faire(s, "Un droit de plus", mc -> act(mc, ".rows .row::Noé", "3@.card .flag"), 2200);
         photo(s, "acces-droit");
         close(s);
         faire(s, "Un Équipage", mc -> server(mc, (l, p) -> crew(p)), 1500);
@@ -104,12 +105,14 @@ final class WarehouseComfortScenario extends WarehouseCraftScenario {
         open(s, "Le Hub", HUB, 2.6);
         for (String id : BASKET) {
             pick(s, id, 500);
-            faire(s, "Au panier : " + id, mc -> page(mc, "document.querySelector('#ask .sq').click();"), 700);
+            faire(s, "Au panier : " + id, mc -> act(mc, ".card .chip::" + said("warehouse.basket.put")), 700);
         }
+        faire(s, "Le panier", mc -> tab(mc, "basket"), 900);
         photo(s, "panier");
-        faire(s, "Garder le panier", mc -> page(mc, "document.querySelector('#cart .sq').click();"), 900);
-        faire(s, "Son nom", mc -> page(mc, "var i=document.getElementById('name');i.value='Chantier';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13}));"), 1500);
-        faire(s, "Demander le panier", mc -> page(mc, "document.querySelector('#cart .seve').click();"), 2500);
+        faire(s, "Son nom", mc -> act(mc, "[data-f=name]>>Chantier"), 900);
+        faire(s, "Garder le panier", mc -> act(mc, ".card .chip::" + said("warehouse.basket.save")), 1500);
+        faire(s, "Demander le panier", WarehouseCraftScenario::go, 2500);
+        faire(s, "Les paniers gardés", mc -> tab(mc, "basket.saved"), 900);
         photo(s, "panier-garde");
         close(s);
         follow(s, "Une seule tournée", 1.2, 2.4, 6, mc -> there(mc, BASKET[3], 1));
@@ -122,10 +125,10 @@ final class WarehouseComfortScenario extends WarehouseCraftScenario {
         view(s, "Devant l'Exporteur", false, 200);
         stand(s, "Devant l'Exporteur, posé", PORT.getX() - 1.4, PORT.getZ() + 1.6, PORT.getX() + .5, .6, PORT.getZ() + .5, 900);
         FilmKit.souple(s, "Ses réglages", mc -> FilmActions.useBlock(mc, at(PORT.getX(), 0, PORT.getZ())), FilmActions::painted, 15_000, 1500);
-        faire(s, "Au plus", mc -> page(mc, "var i=document.querySelector('#most input');i.focus();i.value='128';i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'));i.blur();"), 1800);
-        faire(s, "Usés", mc -> page(mc, "document.getElementById('wear').click();"), 1200);
+        faire(s, "Au plus", mc -> act(mc, "[data-f=most]>>128"), 1800);
+        faire(s, "Usés", mc -> act(mc, "1@.two .chip"), 1200);
         photo(s, "port");
-        faire(s, "Seulement neufs", mc -> page(mc, "document.getElementById('wear').click();"), 800);
+        faire(s, "Seulement neufs", mc -> act(mc, "1@.two .chip"), 800);
         close(s);
 
         // les gyrophares
@@ -146,7 +149,7 @@ final class WarehouseComfortScenario extends WarehouseCraftScenario {
 
         // une icône vide a été vue dans cette recherche : le journal donne son nom
         open(s, "Le Panneau, recherche", PANEL, 2.9);
-        faire(s, "Chercher Coffre", mc -> page(mc, "var i=document.getElementById('search');i.value='Coffre';i.dispatchEvent(new Event('input'));"), 4000);
+        faire(s, "Chercher Coffre", mc -> act(mc, ".ents button::" + said("warehouse.panel.stock"), "[data-f=q]>>Coffre"), 4000);
         photo(s, "coffre");
         close(s);
 

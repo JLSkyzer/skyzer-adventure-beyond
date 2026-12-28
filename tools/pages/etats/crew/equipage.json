@@ -1,0 +1,331 @@
+{
+ "balance": "12 480,00 ⟡",
+ "shapes": [
+  "hexagon",
+  "shield",
+  "round",
+  "banner"
+ ],
+ "patterns": [
+  "plain",
+  "chevron",
+  "star",
+  "cross",
+  "half"
+ ],
+ "colors": [
+  "#ff7a45",
+  "#3ee6c4",
+  "#38bdf8",
+  "#fbbf24",
+  "#d68bff",
+  "#e05a6b",
+  "#c5cde0",
+  "#1b2436"
+ ],
+ "crew": {
+  "id": "00000000-0000-0000-0000-000000000090",
+  "name": "Les Veilleurs",
+  "tag": "VEIL",
+  "size": 5,
+  "crest": {
+   "shape": "hexagon",
+   "pattern": "chevron",
+   "primary": "#1f8f7d",
+   "secondary": "#ff7a45"
+  },
+  "max": 8,
+  "open": true,
+  "friendlyFire": false,
+  "protectAllies": true,
+  "vault": "12 000,00 ⟡",
+  "takeOver": false,
+  "me": {
+   "captain": true,
+   "share": true,
+   "open": true,
+   "build": true,
+   "deposit": true,
+   "withdraw": true,
+   "invite": true,
+   "kick": true,
+   "domain": true,
+   "manage": true,
+   "warehouse_see": true,
+   "warehouse_deposit": true,
+   "warehouse_take": true,
+   "warehouse_craft": true,
+   "warehouse_manage": true
+  },
+  "members": [
+   {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "avatar": {
+     "uuid": "00000000000000000000000000000005",
+     "frame": "seve",
+     "name": "Lyra"
+    },
+    "name": "Lyra",
+    "rank": "captain",
+    "online": true,
+    "me": true,
+    "kick": false,
+    "ranks": []
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "avatar": {
+     "uuid": "00000000000000000000000000001ef4",
+     "frame": "none",
+     "name": "Dev"
+    },
+    "name": "Dev",
+    "rank": "second",
+    "online": true,
+    "me": false,
+    "kick": true,
+    "ranks": [
+     "recruit",
+     "member"
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "avatar": {
+     "uuid": "00000000000000000000000000003de3",
+     "frame": "none",
+     "name": "Orin"
+    },
+    "name": "Orin",
+    "rank": "member",
+    "online": true,
+    "me": false,
+    "kick": true,
+    "ranks": [
+     "recruit",
+     "second"
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "avatar": {
+     "uuid": "00000000000000000000000000005cd2",
+     "frame": "none",
+     "name": "Nox"
+    },
+    "name": "Nox",
+    "rank": "member",
+    "online": false,
+    "me": false,
+    "kick": true,
+    "ranks": [
+     "recruit",
+     "second"
+    ],
+    "days": 1
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000004",
+    "avatar": {
+     "uuid": "00000000000000000000000000007bc1",
+     "frame": "none",
+     "name": "Mira"
+    },
+    "name": "Mira",
+    "rank": "recruit",
+    "online": false,
+    "me": false,
+    "kick": true,
+    "ranks": [
+     "member",
+     "second"
+    ],
+    "days": 3
+   }
+  ],
+  "ranks": [
+   {
+    "id": "recruit",
+    "rights": {
+     "open": true,
+     "build": true,
+     "deposit": true,
+     "withdraw": false,
+     "invite": false,
+     "kick": false,
+     "domain": false,
+     "manage": false,
+     "warehouse_see": false,
+     "warehouse_deposit": false,
+     "warehouse_take": false,
+     "warehouse_craft": false,
+     "warehouse_manage": false
+    },
+    "cap": "50,00 ⟡"
+   },
+   {
+    "id": "member",
+    "rights": {
+     "open": true,
+     "build": true,
+     "deposit": true,
+     "withdraw": true,
+     "invite": true,
+     "kick": true,
+     "domain": false,
+     "manage": false,
+     "warehouse_see": false,
+     "warehouse_deposit": false,
+     "warehouse_take": false,
+     "warehouse_craft": false,
+     "warehouse_manage": false
+    },
+    "cap": "200,00 ⟡"
+   },
+   {
+    "id": "second",
+    "rights": {
+     "open": true,
+     "build": true,
+     "deposit": true,
+     "withdraw": true,
+     "invite": true,
+     "kick": true,
+     "domain": true,
+     "manage": true,
+     "warehouse_see": true,
+     "warehouse_deposit": false,
+     "warehouse_take": false,
+     "warehouse_craft": false,
+     "warehouse_manage": false
+    },
+    "cap": "1 000,00 ⟡"
+   },
+   {
+    "id": "captain",
+    "rights": {
+     "open": true,
+     "build": true,
+     "deposit": true,
+     "withdraw": true,
+     "invite": true,
+     "kick": true,
+     "domain": true,
+     "manage": true,
+     "warehouse_see": true,
+     "warehouse_deposit": true,
+     "warehouse_take": true,
+     "warehouse_craft": true,
+     "warehouse_manage": false
+    }
+   }
+  ],
+  "invited": [
+   {
+    "id": "00000000-0000-0000-0000-000000000020",
+    "name": "Sora"
+   }
+  ],
+  "applications": [
+   {
+    "id": "00000000-0000-0000-0000-000000000021",
+    "name": "Teo"
+   }
+  ],
+  "allies": [
+   {
+    "id": "00000000-0000-0000-0000-000000000091",
+    "name": "Les Marées",
+    "tag": "MAR",
+    "size": 4,
+    "crest": {
+     "shape": "shield",
+     "pattern": "star",
+     "primary": "#2f57c9",
+     "secondary": "#ffffff"
+    }
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000092",
+    "name": "Forge Haute",
+    "tag": "FOR",
+    "size": 6,
+    "crest": {
+     "shape": "round",
+     "pattern": "cross",
+     "primary": "#5b1f1f",
+     "secondary": "#fbbf24"
+    }
+   }
+  ],
+  "allyRequests": [
+   {
+    "id": "00000000-0000-0000-0000-000000000093",
+    "name": "Nocturnes",
+    "tag": "NOX",
+    "size": 3,
+    "crest": {
+     "shape": "hexagon",
+     "pattern": "chevron",
+     "primary": "#2a1b4a",
+     "secondary": "#d68bff"
+    }
+   }
+  ],
+  "ledger": [
+   {
+    "minutes": 12,
+    "who": "Lyra",
+    "kind": "deposit",
+    "plus": true,
+    "amount": "500,00 ⟡",
+    "reason": ""
+   },
+   {
+    "minutes": 300,
+    "who": "Orin",
+    "kind": "withdraw",
+    "plus": false,
+    "amount": "80,00 ⟡",
+    "reason": "rails"
+   },
+   {
+    "minutes": 3000,
+    "who": "Les Veilleurs",
+    "kind": "upkeep",
+    "plus": false,
+    "amount": "15,00 ⟡",
+    "reason": ""
+   },
+   {
+    "minutes": 5000,
+    "who": "Dev",
+    "kind": "contract",
+    "plus": true,
+    "amount": "1 200,00 ⟡",
+    "reason": ""
+   }
+  ],
+  "contract": {
+   "type": "delivery",
+   "order": "seve",
+   "label": "Bûche de chêne",
+   "icon": {
+    "$item": {
+     "id": "minecraft:oak_log",
+     "count": 1
+    }
+   },
+   "required": 2000,
+   "progress": 1240,
+   "completed": false,
+   "mine": 60,
+   "minimum": 100,
+   "deliverable": 192,
+   "rewards": [
+    "+ 1 200,00 ⟡",
+    "+ 40 réputation"
+   ]
+  }
+ }
+}

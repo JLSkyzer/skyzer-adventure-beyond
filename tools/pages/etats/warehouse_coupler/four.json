@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "found": true,
+ "fire": true,
+ "mode": "alone",
+ "color": 4,
+ "does": "create:sequenced",
+ "paired": true,
+ "machine": {
+  "$item": {
+   "id": "minecraft:furnace",
+   "count": 1
+  }
+ },
+ "cause": "none",
+ "work": [],
+ "fuel": "minecraft:coal",
+ "fuels": [
+  {
+   "id": "minecraft:coal",
+   "item": {
+    "$item": {
+     "id": "minecraft:coal",
+     "count": 1
+    }
+   },
+   "n": 320
+  },
+  {
+   "id": "minecraft:charcoal",
+   "item": {
+    "$item": {
+     "id": "minecraft:charcoal",
+     "count": 1
+    }
+   },
+   "n": 64
+  }
+ ],
+ "lines": [],
+ "slots": [
+  {
+   "id": "up/0",
+   "face": "up",
+   "index": 0,
+   "role": "input",
+   "fixed": false
+  },
+  {
+   "id": "north/1",
+   "face": "north",
+   "index": 1,
+   "role": "fuel",
+   "fixed": false
+  },
+  {
+   "id": "south/1",
+   "face": "south",
+   "index": 1,
+   "role": "fuel",
+   "fixed": false
+  },
+  {
+   "id": "east/1",
+   "face": "east",
+   "index": 1,
+   "role": "fuel",
+   "fixed": false
+  },
+  {
+   "id": "west/1",
+   "face": "west",
+   "index": 1,
+   "role": "fuel",
+   "fixed": false
+  },
+  {
+   "id": "down/2",
+   "face": "down",
+   "index": 2,
+   "role": "output",
+   "fixed": true
+  },
+  {
+   "id": "down/1",
+   "face": "down",
+   "index": 1,
+   "role": "unknown",
+   "fixed": false
+  }
+ ]
+}

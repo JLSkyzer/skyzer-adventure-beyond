@@ -1,57 +1,30 @@
+/* Terminal d'enregistrement : les puces liées à cet Entrepôt, leur nom, leur couleur. Une puce coupée n'ouvre plus rien. */
 (function () {
   'use strict';
-  var T = 'warehouse.', COLORS = ['#ff7a45', '#fbbf24', '#34d399', '#38bdf8', '#6366f1', '#a855f7', '#f472b6', '#e5e7eb'];
-  var open = null, sure = null, typing = false, hide = 0;
-  function $(id) { return document.getElementById(id); }
-  function state() { return Kit.state || {}; }
+  const { h, lab, gap, none, head, row, rows, field } = Frame, w = (k, ...a) => Kit.t('warehouse.' + k, ...a);
+  const COLORS = ['#ff7a45', '#fbbf24', '#34d399', '#38bdf8', '#6366f1', '#a855f7', '#f472b6', '#e5e7eb'];
+  const chip = (c, big) => h('i', { class: 'puce' + (big ? ' big' : ''), style: { '--tint': COLORS[c.color] } }, h('i', {}));
 
-  function row(c) {
-    var chip = Kit.el('i', { 'class': 'chip', title: Kit.t(T + 'chip.color') });
-    chip.addEventListener('click', function () { open = open === c.id ? null : c.id; draw(); });
-    var input = Kit.el('input', { 'class': 'kit-input', maxlength: '24', value: c.name, placeholder: Kit.t(T + 'chip.name') });
-    input.addEventListener('focus', function () { typing = true; });
-    input.addEventListener('blur', function () { typing = false; if (input.value !== c.name) { Kit.send('name', { id: c.id, name: input.value }); } });
-    input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13) { input.blur(); } });
-    // couper une puce ne se rattrape pas : deux clics
-    var cut = Kit.el('button', { 'class': 'kit-btn' + (sure === c.id ? ' sure' : ''), text: Kit.t(T + (sure === c.id ? 'chip.sure' : 'chip.revoke')) });
-    cut.addEventListener('click', function () {
-      if (sure === c.id) { sure = null; Kit.send('revoke', { id: c.id }); } else { sure = c.id; draw(); }
-    });
-    var r = Kit.el('div', { 'class': 'row' }, chip, input, cut);
-    r.style.setProperty('--tint', COLORS[c.color]);
-    if (open === c.id) {
-      var pal = Kit.el('div', { 'class': 'pal' });
-      COLORS.forEach(function (x, i) {
-        var s = Kit.el('i', { 'class': i === c.color ? 'on' : '' });
-        s.style.setProperty('--c', x);
-        s.addEventListener('click', function () { open = null; Kit.send('color', { id: c.id, color: i }); });
-        pal.appendChild(s);
-      });
-      r.appendChild(pal);
+  Frame.page({
+    name: 'warehouse.registrar.title', art: 'mod://skyzer_beyond/kit/art/entrepot.webp', ui: {}, ready: s => !!(s && s.chips),
+    state(s, ui, p) {
+      const m = p ? p.message : s.message, ids = s.chips.map(c => c.id);
+      if (ui.ids && ids.length > ui.ids.length) { ui.on = ids.find(i => !ui.ids.includes(i)); delete ui.f.name; } // la puce qu'on vient de lier : à nommer
+      ui.ids = ids;
+      if (m) { Frame.say(m.text, !m.ok); }
+    },
+    view(s, ui) {
+      const c = s.chips.find(x => x.id === ui.on) || s.chips[0], fine = !s.status || s.status === 'ok', called = x => x.name || w('chip.unnamed');
+      const v = { status: w(fine ? 'status.ok' : 'registrar.off'), ok: fine, bad: !fine, title: w('registrar.chips'), go: { label: w('chip.link'), note: '× ' + (s.blank || 0), off: !s.blank, tip: s.blank ? null : w('chip.none'), do: () => Kit.send('link', {}) } };
+      if (!fine) { v.lead = h('p', { class: 'bad', text: w('status.' + s.status) }); }
+      v.body = s.chips.length ? rows(s.chips.map(x => row({ key: x.id, icon: chip(x), name: called(x), on: x === c, do: () => { ui.on = x.id; delete ui.f.name; Frame.redraw(); } }))) : none(w('registrar.none'), w('registrar.none.how'));
+      if (c) {
+        v.cardKey = c.id;
+        v.card = [head({ icon: chip(c, true), title: called(c) }), lab(w('chip.name')), field('name', { start: c.name, hint: w('chip.unnamed'), max: 24, change: t => { if (t !== c.name) { Kit.send('name', { id: c.id, name: t }); } } }), gap(),
+          lab(w('registrar.color')), h('div', { class: 'pal' }, COLORS.map((x, i) => h('button', { class: i === c.color ? 'on' : '', style: { background: x }, on: { click: () => Kit.send('color', { id: c.id, color: i }) } })))];
+        v.alts = [{ label: w('registrar.cut'), bad: true, sure: true, tip: w('registrar.cut.tip'), do: () => Kit.send('revoke', { id: c.id }) }];
+      }
+      return v;
     }
-    return r;
-  }
-
-  function draw() {
-    var s = state(), list = s.chips || [], box = $('chips');
-    $('bad').textContent = s.status && s.status !== 'ok' ? Kit.t(T + 'status.' + s.status) : '';
-    $('blank').textContent = '× ' + (s.blank || 0);
-    $('new').className = s.blank ? '' : 'off';
-    $('none').hidden = !!list.length;
-    if (typing) { return; }
-    var top = box.scrollTop;
-    while (box.firstChild) { box.removeChild(box.firstChild); }
-    list.forEach(function (c) { box.appendChild(row(c)); });
-    box.hidden = !list.length; box.scrollTop = top;
-  }
-
-  Kit.onState(draw);
-  Kit.onPatch(function (p) {
-    if (p.message) {
-      $('said').textContent = p.message.text; $('said').className = p.message.ok ? '' : 'no';
-      clearTimeout(hide); hide = setTimeout(function () { $('said').textContent = ''; }, 4000);
-    }
-    draw();
   });
-  document.addEventListener('DOMContentLoaded', function () { $('link').addEventListener('click', function () { Kit.send('link', {}); }); });
 })();

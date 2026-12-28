@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.essentials.inspect;
 
+import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -99,6 +100,7 @@ public final class InspectCommands {
         init.addProperty("health", Math.round(target.getHealth()));
         init.addProperty("food", target.getFoodData().getFoodLevel());
         init.addProperty("modify", modify);
+        init.add("avatar", AvatarJson.of(staff.server, target.getUUID()));
         fr.eriniumgroup.skyzer.web.WebNet.openMenu(staff, new SimpleMenuProvider((id, inv, pl) -> new InvseeMenu(id, inv, target, modify),
                 Component.literal(target.getGameProfile().getName())), buf -> buf.writeBoolean(modify), "invsee", init, null);
         return 1;

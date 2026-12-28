@@ -1,0 +1,369 @@
+{
+ "claimable": true,
+ "claimedToday": false,
+ "streak": 4,
+ "best": 12,
+ "today": 4,
+ "broken": false,
+ "millisToReset": 73605274,
+ "tierLength": 7,
+ "missPolicy": "step_back",
+ "days": [
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "1,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "2,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "3,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "4,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "5,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "6,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "20,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:sap_crystal",
+      "count": 1
+     }
+    },
+    "text": {
+     "$text": {
+      "text": "4 × ",
+      "extra": [
+       {
+        "translate": "item.skyzer_beyond.sap_crystal"
+       }
+      ]
+     }
+    },
+    "kind": "item"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "8,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "9,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "10,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "11,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "12,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "13,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "40,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:memory_crystal",
+      "count": 1
+     }
+    },
+    "text": {
+     "$text": {
+      "text": "1 × ",
+      "extra": [
+       {
+        "translate": "item.skyzer_beyond.memory_crystal"
+       }
+      ]
+     }
+    },
+    "kind": "item"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "15,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "16,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "17,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "18,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "19,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "20,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "60,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:refined_fusionite",
+      "count": 1
+     }
+    },
+    "text": {
+     "$text": {
+      "text": "1 × ",
+      "extra": [
+       {
+        "translate": "item.skyzer_beyond.refined_fusionite"
+       }
+      ]
+     }
+    },
+    "kind": "item"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "22,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "23,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "24,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "25,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "26,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "27,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   }
+  ],
+  [
+   {
+    "text": {
+     "$text": {
+      "text": "80,00 ⟡"
+     }
+    },
+    "kind": "eclats"
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:awakening_core",
+      "count": 1
+     }
+    },
+    "text": {
+     "$text": {
+      "text": "1 × ",
+      "extra": [
+       {
+        "translate": "item.skyzer_beyond.awakening_core"
+       }
+      ]
+     }
+    },
+    "kind": "item"
+   }
+  ]
+ ]
+}

@@ -25,7 +25,15 @@ public final class WebSessions {
 
     private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
 
+    /** Dernière bourse envoyée à chaque joueur. */
+    private static final Map<UUID, String> PURSES = new ConcurrentHashMap<>();
+
     private WebSessions() {}
+
+    /** Retient cette bourse ; vrai si le joueur ne la connaissait pas. */
+    static boolean purseChanged(ServerPlayer p, String text) {
+        return !text.equals(PURSES.put(p.getUUID(), text));
+    }
 
     public static void open(ServerPlayer p, String screen, @Nullable BlockPos pos) {
         SESSIONS.put(p.getUUID(), new Session(screen, pos));
@@ -49,6 +57,7 @@ public final class WebSessions {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
         SESSIONS.remove(e.getEntity().getUUID());
+        PURSES.remove(e.getEntity().getUUID());
     }
 
     @SubscribeEvent

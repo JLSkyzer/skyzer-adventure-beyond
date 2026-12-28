@@ -1,96 +1,45 @@
-/* Page des Contrats : quotidiens, hebdomadaires, Ordres et profil (titres, cosmétiques). */
+/* Contrats : du jour, de la semaine, les trois Ordres, et ce que le joueur montre de lui (titre, particules, cadre). */
 (function () {
   'use strict';
-  var body = document.getElementById('body');
-  var view = 'daily';
+  const { h, face, kv, lab, none, head, row, rows, chip, tile, grid } = Frame, C = Contracts, t = C.t;
 
-  function reputationLine(r) {
-    if (!r) { return ''; }
-    var next = r.next > 0 ? Kit.t('contracts.ui.next', r.next) : Kit.t('contracts.ui.max');
-    return [r.tierName, Kit.t('contracts.ui.reputation', r.reputation), next].join(' · ');
-  }
-
-  function orders(state) {
-    Object.keys(Contracts.colors).forEach(function (id) {
-      var r = (state.orders || {})[id];
-      if (!r) { return; }
-      var box = Kit.el('div', { 'class': 'order' });
-      box.style.setProperty('--order', Contracts.colors[id]);
-      box.appendChild(Kit.el('h2', { text: Contracts.orderName(id) }));
-      box.appendChild(Kit.el('div', { text: reputationLine(r) }));
-      var fill = Kit.el('span');
-      var span = r.next > 0 ? (r.reputation - r.floor) * 100 / Math.max(1, r.next - r.floor) : 100;
-      fill.style.width = Math.max(0, Math.min(100, span)) + '%';
-      box.appendChild(Kit.el('div', { 'class': 'bar' }, fill));
-      body.appendChild(box);
-    });
-  }
-
-  /* Une rangée de choix : « Aucun » puis ce que le joueur a débloqué. */
-  function pick(title, entries, action) {
-    body.appendChild(Kit.el('div', { 'class': 'section', text: title }));
-    if (!entries.length) {
-      body.appendChild(Kit.el('div', { 'class': 'hint', text: Kit.t('contracts.ui.none_unlocked') }));
-      return;
+  const VIEWS = {
+    day(s, ui, v) { C.board(s, ui, v, [{ list: C.ofPeriod(s, 'daily') }]); },
+    week(s, ui, v) { v.status = C.renewed(s, 'weekly'); C.board(s, ui, v, [{ list: C.ofPeriod(s, 'weekly') }]); },
+    orders(s, ui, v) {
+      const ids = Object.keys(C.ORDERS).filter(id => (s.orders || {})[id]), at = ids.includes(ui.order) ? ui.order : ids[0];
+      v.body = rows(ids.map(id => { const r = s.orders[id]; return row({ key: id, cls: 'tall', icon: C.heart(id, 'l'), name: C.orderName(id), sub: r.tierName || t('no_rank'), part: C.part(r), partCls: C.look(id).bar, right: r.next > 0 ? r.reputation + ' / ' + r.next : t('top'), on: id === at, do: () => { ui.order = id; Frame.redraw(); } }); }));
+      if (!at) { return; }
+      const mine = C.ofPeriod(s).filter(c => c.order === at && !c.completed);
+      v.cardKey = at;
+      v.card = [head({ icon: C.heart(at, 'l'), title: C.orderName(at) }), C.standing(at, s.orders[at]), mine.length ? [lab(t('asked')), rows(mine.map(c => row({ key: c.id, icon: Frame.icon(c.icon), name: c.label, right: Math.floor(100 * c.progress / Math.max(1, c.required)) + ' %',
+        do: () => { ui.sel = c.id; Frame.go(c.period === 'weekly' ? 'week' : 'day'); } })))] : null];
+    },
+    profile(s, ui, v) {
+      const p = s.profile || {}, set = (action, id) => () => Kit.send(action, { id: id }), active = list => (list || []).find(e => e.active);
+      const colored = e => h('span', { style: /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? { color: e.color } : undefined, text: e.name });
+      const words = (list, action, title) => (list || []).length ? [lab(title), h('div', { class: 'picks' }, chip(t('nothing'), set(action, null), { on: !active(list) }), list.map(e => chip(colored(e), set(action, e.id), { on: e.active, key: e.id })))] : null;
+      const bare = Object.assign({}, p.avatar, { frame: 'none' }), framed = e => Object.assign({}, p.avatar, { frame: e.id.replace(/^frame_/, '') });
+      const any = (p.titles || []).length + (p.particles || []).length + (p.frames || []).length;
+      v.body = any ? [words(p.titles, 'title.set', t('titles')), words(p.particles, 'particle.set', t('particles')),
+        (p.frames || []).length ? [lab(t('frames')), grid(4, tile({ icon: h('div', { style: { marginBottom: '5px' } }, face(bare, 'l')), name: t('nothing'), on: !active(p.frames), do: set('frame.set', null) }), p.frames.map(e => tile({ key: e.id, icon: h('div', { style: { marginBottom: '5px' } }, face(framed(e), 'l')), name: e.name, on: e.active, do: set('frame.set', e.id) })))] : null] : none(t('none_unlocked'), t('none_unlocked_sub'));
+      const title = active(p.titles), aura = active(p.particles);
+      v.card = [head({ icon: face(p.avatar, 'l'), title: (p.avatar || {}).name || '', sub: title ? colored(title) : null }), aura ? kv(t('particles'), aura.name) : null,
+        Object.keys(C.ORDERS).filter(id => (s.orders || {})[id]).map(id => kv(C.orderName(id), s.orders[id].tierName || t('no_rank')))];
     }
-    var row = Kit.el('div', { 'class': 'pick' });
-    var any = entries.some(function (e) { return e.active; });
-    var none = Contracts.button(Kit.t('contracts.ui.nothing'), any ? '' : 'on', function () {
-      Kit.send(action, { id: null });
-    });
-    row.appendChild(none);
-    entries.forEach(function (e) {
-      var b = Contracts.button(e.name, e.active ? 'on' : '', function () { Kit.send(action, { id: e.id }); });
-      if (/^#[0-9a-fA-F]{6}$/.test(e.color || '')) { b.style.color = e.color; }
-      row.appendChild(b);
-    });
-    body.appendChild(row);
-  }
+  };
 
-  function profile(state) {
-    var p = state.profile || {};
-    var who = Kit.el('div', { 'class': 'who' });
-    var avatar = Kit.renderAvatar(p.avatar, 48);
-    if (avatar) {
-      who.appendChild(avatar);
-      who.appendChild(Kit.el('span', { 'class': 'name', text: p.avatar.name }));
+  Frame.page({
+    name: 'contracts.ui.title', art: 'mod://skyzer_beyond/pause/img/contracts.webp', ui: { at: 'day' },
+    ready: s => !!(s && s.contracts), state: C.receive,
+    view(s, ui) {
+      const at = VIEWS[ui.at] ? ui.at : 'day', count = period => { const l = C.ofPeriod(s, period); return { note: l.length ? l.filter(c => c.completed).length + '/' + l.length : null, due: l.some(C.ready) }; };
+      const v = {
+        at: at, title: t('view.' + at), status: C.renewed(s, 'daily'),
+        nav: [Object.assign({ id: 'day', label: t('day') }, count('daily')), Object.assign({ id: 'week', label: t('week') }, count('weekly')), '-', { id: 'orders', label: t('view.orders') }, { id: 'profile', label: t('view.profile') }]
+      };
+      VIEWS[at](s, ui, v);
+      return v;
     }
-    body.appendChild(who);
-    pick(Kit.t('contracts.ui.titles'), p.titles || [], 'title.set');
-    pick(Kit.t('contracts.ui.particles'), p.particles || [], 'particle.set');
-    pick(Kit.t('contracts.ui.frames'), p.frames || [], 'frame.set');
-  }
-
-  function render(state) {
-    if (!state || !state.contracts) { return; }
-    renderBookTabs(document.getElementById('tabs'), state);
-    var scroll = body.scrollTop;
-    Contracts.clear(body);
-    if (view === 'orders') { orders(state); }
-    else if (view === 'profile') { profile(state); }
-    else { Contracts.list(body, state, view); }
-    body.scrollTop = scroll;
-    var price = state.reroll ? state.reroll.price : 0;
-    document.getElementById('price').textContent = price > 0
-      ? Kit.t('contracts.ui.reroll_paid', Kit.money(price, Kit.lang)) : Kit.t('contracts.ui.reroll_free');
-    Contracts.countdown(document.getElementById('resets'), state);
-    Contracts.notice(document.getElementById('notice'), state);
-  }
-
-  document.querySelectorAll('#views button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      view = b.getAttribute('data-view');
-      document.querySelectorAll('#views button').forEach(function (o) { o.classList.toggle('on', o === b); });
-      body.scrollTop = 0;
-      render(Kit.state);
-    });
   });
-  Kit.onState(function (state) { Contracts.stamp(); render(state); });
-  Kit.onPatch(function (patch, state) { render(state); });
-  Kit.onInit(function (a) {
-    // les onglets s'affichent avant la réponse du serveur
-    if (a.init) { renderBookTabs(document.getElementById('tabs'), a.init); }
-    Kit.send('init', {});
-  });
-  setInterval(function () { Contracts.countdown(document.getElementById('resets'), Kit.state); }, 30000);
 })();

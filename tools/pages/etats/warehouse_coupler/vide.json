@@ -1,0 +1,21 @@
+{
+ "status": "ok",
+ "found": false,
+ "fire": false,
+ "mode": "alone",
+ "color": 4,
+ "does": "create:sequenced",
+ "paired": true,
+ "machine": {
+  "$item": {
+   "id": "minecraft:barrier",
+   "count": 1
+  }
+ },
+ "cause": "none",
+ "work": [],
+ "fuel": "",
+ "fuels": [],
+ "lines": [],
+ "slots": []
+}

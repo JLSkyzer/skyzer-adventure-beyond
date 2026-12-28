@@ -1,89 +1,71 @@
+/* Étal : ce qu'il vend, ce qu'il rachète ; pour qui le tient, une offre de plus et ses réglages. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var last = null, source = { source: 'hand' }, mode = 'sell', exact = false, lots = {};
+  const { h, price, icon, kv, lab, gap, none, head, tile, grid, chip, chips, flag, field, step, pile, go } = Frame, t = (k, ...a) => Kit.t('exchange.stall.' + k, ...a);
+  const GOOD = /\.(bought|sold)$/, FACE = 'exchange.stall.face_';
+  let count = -1, mine = false, opened = false;
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-  function button(label, fn, cls) {
-    var b = Kit.el('button', { 'class': 'kit-btn ' + (cls || ''), text: label });
-    b.addEventListener('click', fn);
-    return b;
-  }
-
-  function offer(o) {
-    var sell = o.mode === 'sell';
-    var stockKey = sell ? 'exchange.stall.stock' : 'exchange.stall.wanted';
-    var detail = Kit.t(stockKey, String(o.lots));
-    if (!sell) { detail += ' — ' + Kit.t('exchange.stall.have', String(o.have)); }
-    var info = Kit.el('div', { 'class': 'info' },
-      Kit.el('div', { 'class': 'n', text: o.lot + ' × ' + o.item.name + (o.matchNbt ? ' *' : '') }),
-      Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: o.priceText + '  ' }), Kit.el('span', { text: detail })));
-    var row = Kit.el('div', { 'class': 'offer' }, Kit.icon(o.item), info);
-    if (!sell && !o.funds) { info.appendChild(Kit.el('div', { 'class': 'kit-error', text: Kit.t('exchange.stall.owner_broke') })); }
-    if (last.manage) {
-      row.appendChild(button(Kit.t('exchange.stall.remove'), function () {
-        Kit.send('remove_offer', { index: o.index, rev: last.rev });
-      }, 'danger'));
+  /* Vendre et racheter se lisent pareil : une grille, une fiche, des lots. */
+  function deals(s, ui, v) {
+    const sell = ui.at === 'sell', all = s.offers.filter(o => (o.mode === 'sell') === sell), o = all.find(x => x.index === ui.sel) || all.find(x => x.lots > 0) || all[0];
+    v.title = t(sell ? 'on_sale' : 'wants');
+    v.tools = chip('⟳', () => Kit.send('refresh', {}), { tip: t('refresh') });
+    if (!o) { v.body = none(t('empty')); return; }
+    v.body = grid(4, all.map(x => tile({ key: x.index, icon: Catalog.held(x.item, x.lot), name: x.item.name, note: price(x.priceCents), on: x === o, off: x.lots < 1, do: () => { ui.sel = x.index; ui.n = 1; ui.say = null; Frame.redraw(); } })));
+    const most = Math.min(s.maxLots, o.lots, sell ? s.maxLots : Math.floor((o.have || 0) / o.lot)), n = Math.max(1, Math.min(ui.n || 1, most)), sum = o.priceCents * n, poor = sell && sum > s.balanceCents;
+    v.cardKey = o.index;
+    v.card = [head({ icon: icon(o.item, 'l'), title: o.item.name, sub: o.matchNbt ? t('exact_short') : null }), kv(o.lot > 1 ? t('for_n', o.lot) : Kit.t('exchange.stall.for_one'), price(o.priceCents)), kv(t(sell ? 'left' : 'room'), String(o.lots * o.lot)), sell ? null : kv(t('you_have'), String(o.have || 0))];
+    if (s.manage) { v.alts = [{ label: t('remove'), bad: true, sure: true, do: () => Kit.send('remove_offer', { index: o.index, rev: s.rev }) }]; }
+    if (mine) { return; } // on n'achète pas à son propre Étal
+    if (most > 0) {
+      const put = x => { ui.n = Math.max(1, Math.min(most, Math.round(x / o.lot))); Frame.redraw(); }, quick = [1, 4, 16].filter(q => q < most).concat(most);
+      v.card.push(gap(), lab(t('how_many')), step(n * o.lot, put, { min: o.lot, max: most * o.lot, by: o.lot }), most > 1 ? chips(quick.map(q => chip(String(q * o.lot), () => put(q * o.lot), { on: q === n }))) : null, gap());
+      if (sell) { v.card.push(kv(t('after'), h('span', { class: poor ? 'bad' : '' }, price(s.balanceCents - sum)))); }
     }
-    var count = Kit.el('input', { 'class': 'kit-input', maxlength: '2', inputmode: 'numeric' });
-    count.value = lots[o.index] || '1';
-    count.addEventListener('input', function () { lots[o.index] = count.value; });
-    var go = button(Kit.t(sell ? 'exchange.stall.buy' : 'exchange.stall.sell'), function () {
-      var n = parseInt(count.value, 10);
-      if (n >= 1 && n <= last.maxLots) { Kit.send(sell ? 'buy' : 'sell', { index: o.index, lots: n, rev: last.rev }); }
-    }, 'seve');
-    go.disabled = o.lots < 1;
-    row.appendChild(count);
-    row.appendChild(go);
-    return row;
+    const broke = !sell && !o.funds;
+    v.go = { label: o.lots < 1 ? t(sell ? 'sold_out' : 'no_room') : broke ? t('broke') : most < 1 ? t('none_on_you') : poor ? t('too_poor') : t(sell ? 'buy_n' : 'sell_n', n * o.lot), note: most > 0 && !broke ? price(sum) : null, off: most < 1 || broke || poor,
+      do: () => { Kit.send(sell ? 'buy' : 'sell', { index: o.index, lots: n, rev: s.rev }); ui.n = 1; } };
   }
 
-  function config(s) {
-    if (document.activeElement !== $('name')) { $('name').value = s.nameValue; }
-    var faces = $('faces'); clear(faces);
-    (s.faces || []).forEach(function (f) {
-      var key = 'exchange.stall.face_' + f.face;
-      var b = button(Kit.t(key), function () { Kit.send('link', { face: f.face }); }, f.on ? 'on' : '');
-      b.disabled = !f.ok && !f.on;
-      faces.appendChild(b);
-    });
-    var hand = $('fromHand');
-    hand.textContent = Kit.t('exchange.stall.from_hand', s.hand ? s.hand.name : '-');
-    hand.className = 'kit-btn' + (source.source === 'hand' ? ' on' : '');
-    var storage = $('storage'); clear(storage);
-    (s.storage || []).forEach(function (it) {
-      var e = Kit.el('div', { 'class': 'pick' + (source.slot === it.slot ? ' on' : '') }, Kit.icon(it.item));
-      e.addEventListener('click', function () { source = { source: 'storage', slot: it.slot }; config(last); });
-      storage.appendChild(e);
-    });
-    var modeKey = 'exchange.stall.mode_' + mode;
-    $('mode').textContent = Kit.t(modeKey);
-    var exactKey = exact ? 'exchange.stall.exact_on' : 'exchange.stall.exact_off';
-    $('exact').textContent = Kit.t(exactKey);
+  function fresh(s, ui, v) {
+    const goods = (s.hand ? [{ hand: true, item: s.hand }] : []).concat(s.storage || []), key = x => x.hand ? 'hand' : x.slot, it = goods.find(x => key(x) === ui.from) || goods[0], sell = ui.mode !== 'buy', lot = Math.max(1, Math.min(ui.lot || 1, s.maxLot));
+    v.title = t('new_offer');
+    if (!it) { v.body = none(t('nothing_here'), t('nothing_tip')); return; }
+    const one = x => tile({ key: key(x), icon: icon(x.item, 'm'), on: x === it, tip: x.item.name, do: () => { ui.from = key(x); Frame.redraw(); } });
+    v.body = [goods[0].hand ? [lab(t('in_hand')), grid(7, one(goods[0]))] : null, (s.storage || []).length ? [lab(t('in_storage')), grid(7, s.storage.map(one))] : null];
+    v.card = [head({ icon: icon(it.item, 'l'), title: it.item.name }), h('div', { class: 'grid', style: { '--n': 2 } }, ['sell', 'buy'].map(m => chip(t(m === 'sell' ? 'mode_sell' : 'mode_buy'), () => { ui.mode = m; Frame.redraw(); }, { on: (m === 'sell') === sell }))),
+      lab(t('lot')), step(lot, x => { ui.lot = x; Frame.redraw(); }, { max: s.maxLot }), chips([1, 16, 64].map(q => chip(String(q), () => { ui.lot = q; Frame.redraw(); }, { on: q === lot, off: q > s.maxLot }))), lab(t('price')), field('price', { hint: '0,00', max: 20 }), gap(),
+      flag(h('span', { tip: t('exact_tip') }, t('exact_on')), !!ui.exact, () => { ui.exact = !ui.exact; Frame.redraw(); })];
+    v.go = { label: t('add'), off: !ui.f.price, do: () => Kit.send('add_offer', { source: it.hand ? 'hand' : 'storage', slot: it.slot, matchNbt: !!ui.exact, lotSize: lot, price: ui.f.price, mode: sell ? 'sell' : 'buy' }) };
   }
 
-  Kit.onState(function (s) {
-    if (!s || !s.offers) { return; }
-    last = s;
-    $('title').textContent = s.name || Kit.t('exchange.stall.title');
-    $('owner').textContent = Kit.t('exchange.stall.owner', s.owner);
-    $('balance').textContent = s.balance;
-    $('warn').hidden = s.connected;
-    $('msg').textContent = s.message ? Kit.t(s.message.key) : '';
-    var list = $('offers'); clear(list);
-    if (!s.offers.length) { list.appendChild(Kit.el('div', { 'class': 'empty', text: Kit.t('exchange.stall.empty') })); }
-    s.offers.forEach(function (o) { list.appendChild(offer(o)); });
-    $('manage').hidden = !s.manage;
-    if (s.manage) { config(s); }
-  });
+  function settings(s, ui, v) {
+    const f = face => (s.faces || []).find(x => x.face === face) || {}, on = (s.faces || []).find(x => x.on);
+    v.title = t('settings');
+    v.body = [lab(t('name')), field('name', { start: s.nameValue, hint: t('title'), max: 64, cls: 'named', change: x => { if (x !== s.nameValue) { Kit.send('rename', { name: x }); } } }),
+      lab(t('link')), Catalog.compass(on && on.face, x => Kit.send('link', { face: x }), x => Kit.t(FACE + x), { off: x => !f(x).ok && !f(x).on, icon: 'mod://skyzer_beyond/icon/skyzer_beyond/stall' }),
+      s.connected ? [lab(t('in_storage')), (s.storage || []).length ? pile(s.storage.map(x => x.item), { n: 9 }) : h('div', { class: 'sub', text: t('storage_empty') })] : h('p', { class: 'txt unlinked', text: t('link_tip') })];
+  }
 
-  $('rename').addEventListener('click', function () { Kit.send('rename', { name: $('name').value }); });
-  $('fromHand').addEventListener('click', function () { source = { source: 'hand' }; config(last); });
-  $('mode').addEventListener('click', function () { mode = mode === 'sell' ? 'buy' : 'sell'; config(last); });
-  $('exact').addEventListener('click', function () { exact = !exact; config(last); });
-  $('add').addEventListener('click', function () {
-    Kit.send('add_offer', { source: source.source, slot: source.slot, matchNbt: exact,
-      lotSize: parseInt($('lot').value, 10) || 0, price: $('price').value, mode: mode });
+  Frame.page({
+    name: 'exchange.stall.title', art: 'mod://skyzer_beyond/pause/img/etals.webp', obj: true, ready: s => !!(s && s.offers),
+    state(s, ui) {
+      if (!s.offers) { return; }
+      const has = m => s.offers.some(o => o.mode === m);
+      mine = !!(s.manage && Kit.init && Kit.init.me && s.owner === Kit.init.me.name);
+      if (!opened) { opened = true; ui.at = has('sell') || !s.manage && !has('buy') ? 'sell' : has('buy') ? 'buy' : s.connected ? 'new' : 'settings'; }
+      if (s.message) { Frame.say(Kit.t(s.message.key), !GOOD.test(s.message.key)); }
+      else if (count >= 0 && s.offers.length > count && ui.at === 'new') { // l'offre est en place : la montrer
+        const o = s.offers[s.offers.length - 1]; ui.f.price = ''; ui.exact = false; ui.sel = o.index; ui.at = o.mode; ui.say = null;
+      }
+      count = s.offers.length;
+    },
+    view(s, ui) {
+      const n = m => s.offers.filter(o => o.mode === m).length;
+      const v = { at: ui.at, name: s.name || t('title'), status: s.connected ? t('owner', s.owner) : t(s.manage ? 'unlinked' : 'closed'), bad: !s.connected,
+        nav: [{ id: 'sell', label: t('on_sale'), note: n('sell') || null }, { id: 'buy', label: t('wants'), note: n('buy') || null }].concat(s.manage ? ['-', { id: 'new', label: t('new_offer') }, { id: 'settings', label: t('settings'), due: !s.connected }] : []) };
+      (ui.at === 'new' ? fresh : ui.at === 'settings' ? settings : deals)(s, ui, v);
+      return v;
+    }
   });
-  $('refresh').addEventListener('click', function () { Kit.send('refresh', {}); });
 })();

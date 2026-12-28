@@ -1,0 +1,37 @@
+{
+ "rev": 1,
+ "lockMillis": 0,
+ "me": {
+  "money": 2500,
+  "moneyText": "25,00 ⟡",
+  "status": "ready",
+  "avatar": {
+   "uuid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "frame": "seve",
+   "name": {
+    "$text": {
+     "text": "JLSkyzer"
+    }
+   }
+  }
+ },
+ "partner": {
+  "money": 125000,
+  "moneyText": "1 250,00 ⟡",
+  "status": "ready",
+  "avatar": {
+   "uuid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "frame": "none",
+   "name": {
+    "$text": {
+     "text": "Orin"
+    }
+   }
+  }
+ },
+ "partnerName": {
+  "$text": {
+   "text": "Orin"
+  }
+ }
+}

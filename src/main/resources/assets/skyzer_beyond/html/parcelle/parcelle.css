@@ -1,21 +1,2 @@
-#root.kit-page { width: min(440px, 96vw); height: auto; max-height: 94vh; padding: 16px 20px; }
-#list { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; }
-#list .h { padding: 3px 9px; font-size: 12px; border: 1px solid var(--border); cursor: pointer; }
-#list .h:hover, #list .h.on { color: var(--text-bright); background: #131a29; }
-#name { font-family: var(--title-font); font-size: 20px; color: var(--text-bright); margin-top: 6px; overflow-wrap: anywhere; }
-#land { font-size: 12px; }
-#msg { min-height: 19px; padding: 4px 0; font-size: 13px; color: var(--seve-light); }
-#msg.bad, .hint.bad, .pair .bad { color: #ff9b8f; }
-.shape { text-align: center; font-size: 12px; padding-bottom: 6px; }
-.shape canvas { display: block; margin: 0 auto; width: 320px; max-width: 100%; }
-.pair { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; }
-.pair b, .num { color: var(--text-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
-.go { width: 100%; margin-top: 10px; padding: 9px 10px; }
-.hint { font-size: 13px; padding: 8px 0; }
-.line { display: flex; gap: 6px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
-.line .kit-input { flex: 1; min-width: 90px; padding: 5px 8px; font-size: 13px; }
-.line .kit-btn, .row .kit-btn { padding: 4px 10px; font-size: 12px; }
-.row { display: flex; align-items: center; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--border); }
-.row .who { flex: 1; min-width: 0; color: var(--text-bright); }
-h2 { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: var(--text-bright); margin: 12px 0 4px; }
-.kit-btn[disabled] { opacity: .45; cursor: default; }
+/* Plaque de Parcelle : le volume dessiné. */
+.iso { height: 210px; background: var(--tile); border: 1px solid var(--line); } .iso.full { height: 100%; } .iso canvas { display: block; width: 100%; height: 100%; }

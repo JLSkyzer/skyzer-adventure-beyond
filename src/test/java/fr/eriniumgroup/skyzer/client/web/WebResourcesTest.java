@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.web;
 
+import fr.eriniumgroup.skyzer.contracts.ContractsFiles;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.eriniumgroup.skyzer.web.WebScreens;
@@ -22,7 +23,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Gardes des ressources web (§14 bis, critères 39-40) : lues dans les sources, sans lancer le jeu. */
-class WebResourcesTest {
+public class WebResourcesTest {
 
     private static final Path HTML = Path.of(System.getProperty("skyzer.mainResources"), "assets", "skyzer_beyond", "html");
     private static final Path JAVA = Path.of(System.getProperty("skyzer.mainJava"));
@@ -134,12 +135,39 @@ class WebResourcesTest {
     private static final Pattern KEY_REFS = Pattern.compile(
             "data-i18n(?:-placeholder)?=\"([^\"]+)\"|\\bKit\\.t\\('([^']+)'|(?<![\\w.])t\\('([^']+)'");
 
-    private static Set<String> keysIn(Path p) throws IOException {
+    /** Raccourci d'une page : {@code const t = (k, ...a) => Kit.t('crew.ui.' + k, ...a)}. */
+    private static final Pattern SHORT = Pattern.compile("(?<![\\w.$])(\\w+) = (?:\\([^)]*\\)|\\w+) => Kit\\.t\\('([^']+\\.)' \\+ \\w+");
+    /** Raccourcis repris d'un script partagé : comment la page les prend, et le script qui les définit. */
+    private static final Map<String, String> SHARED = Map.of("t = C.t", "contracts/cards.js", "{ t, tx } = F", "chronicles_editor/forms.js", "} = Orders", "warehouse_orders/parts.js");
+
+    /** Clés de texte que lit une page. */
+    public static Set<String> keysIn(Path p) throws IOException {
         Set<String> keys = new LinkedHashSet<>();
-        Matcher m = KEY_REFS.matcher(stripComments(read(p)));
+        String s = stripComments(read(p));
+        StringBuilder known = new StringBuilder(s);
+        for (Map.Entry<String, String> e : SHARED.entrySet()) {
+            if (s.contains(e.getKey())) {
+                known.append(stripComments(read(HTML.resolve(e.getValue()))), 0, 2000);
+            }
+        }
+        Matcher shortcut = SHORT.matcher(known);
+        boolean own = false;
+        while (shortcut.find()) {
+            own |= shortcut.group(1).equals("t");
+            Matcher m = Pattern.compile("(?<![\\w.$])" + shortcut.group(1) + "\\('([^']+)'\\s*[,)]").matcher(s);
+            while (m.find()) {
+                keys.add("skyzer_beyond." + shortcut.group(2) + m.group(1));
+            }
+        }
+        Matcher m = KEY_REFS.matcher(s);
         while (m.find()) {
+            if (m.group(3) != null && own) {
+                continue; // déjà lue avec son préfixe
+            }
             String k = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3);
-            keys.add(k.startsWith("skyzer_beyond.") ? k : "skyzer_beyond." + k);
+            if (!k.endsWith(".")) {
+                keys.add(k.startsWith("skyzer_beyond.") ? k : "skyzer_beyond." + k);
+            }
         }
         return keys;
     }
@@ -229,24 +257,14 @@ class WebResourcesTest {
         assertFalse(kit.contains(".key ===") || kit.contains(".key=="));
     }
 
+    /** Une tête ne vient que d'une adresse contrôlée, et chaque cadre du mod a sa couleur. */
     @Test
     void avatarSansInjection() throws IOException {
-        String js = stripComments(read(HTML.resolve("kit/avatar.js")));
-        assertTrue(js.contains("createElement"));
-        assertTrue(js.contains("/^[0-9a-f]{32}$/"));
-        Matcher fm = Pattern.compile("AVATAR_FRAMES\\s*=\\s*\\[([^\\]]*)\\]").matcher(js);
-        assertTrue(fm.find(), "Kit.AVATAR_FRAMES absente d'avatar.js");
-        Set<String> inJs = new LinkedHashSet<>();
-        Matcher a = Pattern.compile("'([a-z0-9_]+)'").matcher(fm.group(1));
-        while (a.find()) {
-            inJs.add(a.group(1));
+        String js = stripComments(read(HTML.resolve("kit/frame.js"))), css = read(HTML.resolve("kit/frame.css"));
+        assertTrue(js.contains("[0-9a-f]{32}"));
+        for (String f : ContractsFiles.FRAMES) {
+            assertTrue(css.contains(".f-" + f.substring("frame-".length()) + " "), f);
         }
-        Set<String> inCss = new LinkedHashSet<>();
-        Matcher c = Pattern.compile("\\.frame-([a-z0-9_]+)").matcher(read(HTML.resolve("kit/frames.css")));
-        while (c.find()) {
-            inCss.add(c.group(1));
-        }
-        assertEquals(inJs, inCss, "cadres de frames.css et de Kit.AVATAR_FRAMES différents");
     }
 
     /** Chaque sorte de trajet d'un Porteur a son mot dans le Panneau : la page le compose, aucune autre règle ne le voit. */

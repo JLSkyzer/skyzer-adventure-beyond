@@ -12,9 +12,6 @@ import static fr.eriniumgroup.skyzer.dev.FilmActions.*;
  */
 final class M0bScenario implements FilmScenario {
 
-    /** Position du bouton Ping et du champ d'écho (relevées sur la page à 1280 x 656 ; ajustées par essai). */
-    static final double PING_X = 175, PING_Y = 369;
-
     @Override
     public String id() {
         return "m0b";
@@ -31,9 +28,9 @@ final class M0bScenario implements FilmScenario {
                         .hold(2000).show(M0bScenario::etat),
                 FilmStep.of("/skz webtest : l'écran s'ouvre en page web dans le jeu", mc -> cmd(mc, "skz webtest"))
                         .until(mc -> screenIs(mc, "PageWebScreen")).hold(6000).show(M0bScenario::etat),
-                FilmStep.of("Clic sur Ping : le serveur incrémente et envoie une différence", mc -> clickAt(mc, PING_X, PING_Y))
+                FilmStep.of("Clic sur Ping : le serveur incrémente et envoie une différence", mc -> act(mc, ".go"))
                         .hold(2000).show(M0bScenario::etat),
-                FilmStep.of("Deux Ping de plus", mc -> { clickAt(mc, PING_X, PING_Y); clickAt(mc, PING_X, PING_Y); })
+                FilmStep.of("Deux Ping de plus", mc -> act(mc, ".go", ".go"))
                         .hold(3000).show(M0bScenario::etat),
                 FilmStep.of("Échap ferme l'écran", mc -> keyOnScreen(mc, 256))
                         .until(mc -> mc.screen == null).hold(1500).show(M0bScenario::etat),

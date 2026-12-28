@@ -58,16 +58,6 @@ public final class WebTestMenu extends AbstractContainerMenu implements HybridMe
     }
 
     @Override
-    public int panelWidth() {
-        return 176;
-    }
-
-    @Override
-    public int panelHeight() {
-        return 166;
-    }
-
-    @Override
     public List<WebSlotZone> zones() {
         return ZONES;
     }

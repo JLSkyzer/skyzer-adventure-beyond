@@ -86,6 +86,16 @@ public final class ItemIcons {
         return iconUrl(id, hash);
     }
 
+    /** L'objet que montre cette adresse, avec ses données ; vide si elle n'en désigne aucun. */
+    public static synchronized ItemStack stack(String url) {
+        if (!(WebPages.route(url).orElse(null) instanceof WebPages.Icon icon)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack known = icon.nbtHash() == null ? null : STACKS.get(icon.nbtHash());
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(icon.namespace(), icon.path()));
+        return known != null ? known : item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
     /** PNG de l'icône ; à appeler sur le fil de rendu seulement. */
     public static synchronized byte[] png(WebPages.Icon icon) {
         String key = icon.namespace() + ":" + icon.path() + "#" + (icon.nbtHash() == null ? "" : icon.nbtHash());

@@ -1,0 +1,281 @@
+{
+ "view": "list",
+ "balance": 1248000,
+ "cartCount": 3,
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "icon": {
+    "$item": {
+     "id": "minecraft:amethyst_shard",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "icon": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "icon": {
+    "$item": {
+     "id": "minecraft:end_stone",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "list": {
+  "items": [
+   {
+    "id": "fer",
+    "name": "Lingot de fer",
+    "item": {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    },
+    "buy": 250,
+    "trend": "up",
+    "sell": 120,
+    "stock": 340,
+    "limitLeft": 64
+   },
+   {
+    "id": "cuivre",
+    "name": "Lingot de cuivre",
+    "item": {
+     "$item": {
+      "id": "minecraft:copper_ingot",
+      "count": 1
+     }
+    },
+    "buy": 200,
+    "trend": "flat",
+    "sell": 90,
+    "stock": 512
+   },
+   {
+    "id": "or",
+    "name": "Lingot d'or",
+    "item": {
+     "$item": {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+     }
+    },
+    "buy": 600,
+    "trend": "down",
+    "sell": 280,
+    "stock": 128
+   },
+   {
+    "id": "diamant",
+    "name": "Diamant",
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond",
+      "count": 1
+     }
+    },
+    "buy": 4000,
+    "trend": "up",
+    "sell": 1800,
+    "stock": 24,
+    "limitLeft": 8
+   },
+   {
+    "id": "emeraude",
+    "name": "Émeraude",
+    "item": {
+     "$item": {
+      "id": "minecraft:emerald",
+      "count": 1
+     }
+    },
+    "buy": 3200,
+    "trend": "flat",
+    "stock": 0
+   },
+   {
+    "id": "redstone",
+    "name": "Poudre de redstone",
+    "item": {
+     "$item": {
+      "id": "minecraft:redstone",
+      "count": 1
+     }
+    },
+    "buy": 120,
+    "trend": "down",
+    "sell": 50,
+    "stock": 640
+   },
+   {
+    "id": "lapis",
+    "name": "Lapis-lazuli",
+    "item": {
+     "$item": {
+      "id": "minecraft:lapis_lazuli",
+      "count": 1
+     }
+    },
+    "buy": 150,
+    "trend": "flat",
+    "sell": 60
+   },
+   {
+    "id": "charbon",
+    "name": "Charbon",
+    "item": {
+     "$item": {
+      "id": "minecraft:coal",
+      "count": 1
+     }
+    },
+    "buy": 80,
+    "trend": "flat",
+    "sell": 30
+   },
+   {
+    "id": "sap",
+    "name": "Cristal de Sève",
+    "item": {
+     "$item": {
+      "id": "skyzer_beyond:sap_crystal",
+      "count": 1
+     }
+    },
+    "buy": 800,
+    "trend": "flat",
+    "stock": 64,
+    "limitLeft": 16
+   },
+   {
+    "id": "quartz",
+    "name": "Quartz du Nether",
+    "item": {
+     "$item": {
+      "id": "minecraft:quartz",
+      "count": 1
+     }
+    },
+    "buy": 180,
+    "trend": "up",
+    "sell": 70,
+    "stock": 400
+   },
+   {
+    "id": "verre",
+    "name": "Verre",
+    "item": {
+     "$item": {
+      "id": "minecraft:glass",
+      "count": 1
+     }
+    },
+    "buy": 60,
+    "trend": "flat"
+   },
+   {
+    "id": "perle",
+    "name": "Perle de l'Ender",
+    "item": {
+     "$item": {
+      "id": "minecraft:ender_pearl",
+      "count": 1
+     }
+    },
+    "buy": 1500,
+    "trend": "down",
+    "sell": 700,
+    "stock": 32
+   }
+  ],
+  "page": 0,
+  "pages": 3,
+  "total": 34
+ },
+ "cart": {
+  "lines": [
+   {
+    "id": "fer",
+    "name": "Lingot de fer",
+    "item": {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    },
+    "buy": 250,
+    "trend": "up",
+    "sell": 120,
+    "stock": 340,
+    "limitLeft": 64,
+    "count": 64,
+    "cents": 16000
+   },
+   {
+    "id": "diamant",
+    "name": "Diamant",
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond",
+      "count": 1
+     }
+    },
+    "buy": 4000,
+    "trend": "up",
+    "sell": 1800,
+    "stock": 24,
+    "limitLeft": 8,
+    "count": 4,
+    "cents": 16000
+   },
+   {
+    "id": "redstone",
+    "name": "Poudre de redstone",
+    "item": {
+     "$item": {
+      "id": "minecraft:redstone",
+      "count": 1
+     }
+    },
+    "buy": 120,
+    "trend": "down",
+    "sell": 50,
+    "stock": 640,
+    "count": 128,
+    "cents": 15360
+   }
+  ],
+  "itemsCents": 47360,
+  "totalCents": 47360
+ },
+ "query": {
+  "text": "",
+  "category": "",
+  "sort": "name",
+  "tab": "buy"
+ }
+}

@@ -38,7 +38,9 @@ import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.said;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.useBlock;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
@@ -334,22 +336,22 @@ final class WarehouseAisleScenario extends WarehouseScenario {
         photo(s, "panneau-bloc");
         souple(s, "Le Panneau", mc -> useBlock(mc, at(PANEL.getX(), 0, PANEL.getZ())), FilmActions::painted, 15_000, 5000);
         photo(s, "panneau");
-        faire(s, "L'étage", mc -> page(mc, "[].slice.call(document.querySelectorAll('#floors button')).pop().click();"), 2500);
+        faire(s, "L'étage", mc -> act(mc, ".floors .chip:last-child", ".floors .chip:last-child"), 2500);
         photo(s, "panneau-etage");
-        faire(s, "Un Porteur", mc -> page(mc, "document.querySelectorAll('.robot .top')[2].click();"), 1500);
-        faire(s, "Sa zone", mc -> page(mc, "var b=document.querySelectorAll('.robot.on .row .kit-btn');b[4].click();"), 1200);
+        faire(s, "Un Porteur", mc -> act(mc, ".ents button::" + said("warehouse.panel.robots"), "2@.rows .row"), 1800);
+        faire(s, "Sa zone", mc -> act(mc, ".card .chip::" + said("warehouse.panel.zone")), 1200);
         photo(s, "panneau-zone-avant");
         faire(s, "Tracée à la souris", mc -> page(mc, """
-                (function(){var c=document.getElementById('map'),r=c.getBoundingClientRect(),n=0;
+                (function(){var c=document.querySelector('.plan canvas'),r=c.getBoundingClientRect(),n=0;
                 function e(t,x,y,o){o.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:x,clientY:y,button:0}));}
                 var x0=r.left+r.width*.3,y0=r.top+r.height*.2,x1=r.left+r.width*.6,y1=r.top+r.height*.62;
                 e('mousedown',x0,y0,c);var t=setInterval(function(){n+=.05;e('mousemove',x0+(x1-x0)*n,y0+(y1-y0)*n,window);
                 if(n>=1){clearInterval(t);e('mouseup',x1,y1,window);}},60);})();"""), 3000);
         photo(s, "panneau-zone");
-        faire(s, "Recherche", mc -> page(mc, "document.querySelectorAll('.robot.on .row .kit-btn')[3].click();var q=document.getElementById('search');q.value='diam';q.dispatchEvent(new Event('input'));"), 1200);
-        faire(s, "Où est-ce", mc -> page(mc, "[].filter.call(document.querySelectorAll('.cell'),function(c){return c.style.display!=='none'})[0].click();"), 2200);
+        faire(s, "Recherche", mc -> act(mc, ".card .chip::" + said("warehouse.panel.everywhere"), ".ents button::" + said("warehouse.panel.stock"), "[data-f=q]>>diam", ".cell::" + WarehouseCraftScenario.name("minecraft:diamond")), 2000);
+        faire(s, "Où est-ce", mc -> act(mc, ".alts button::" + said("warehouse.panel.on_plan")), 2200);
         photo(s, "ou-est-ce");
-        faire(s, "Montrer", mc -> page(mc, "document.querySelector('#chosen .kit-btn').click();"), 300);
+        faire(s, "Montrer", mc -> act(mc, ".ents button::" + said("warehouse.panel.stock"), ".alts button::" + said("warehouse.panel.show")), 600);
         souple(s, "Le Panneau se ferme", mc -> {}, mc -> mc.screen == null, 5000, 100);
         move(s, "Le rack brille", 5000, k -> abs(7.5 + 1.5 * k, 1.62 + k, 10.9 + 1.5 * k), k -> abs(9 + 3.5 * k, 3 + 3.5 * k, 2));
         photo(s, "brille");

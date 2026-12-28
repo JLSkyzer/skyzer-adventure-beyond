@@ -46,6 +46,9 @@ public final class ClientWebPackets implements WebClientSink {
                 return;
             }
             Screen screen = WebScreenRegistry.create(m.screen(), init, m.pos());
+            if (mc.player != null && mc.player.containerMenu instanceof fr.eriniumgroup.skyzer.web.HybridMenu) {
+                mc.player.containerMenu = mc.player.inventoryMenu; // déjà fermé côté serveur (WebNet.open)
+            }
             mc.setScreen(screen);
         });
     }
@@ -68,10 +71,15 @@ public final class ClientWebPackets implements WebClientSink {
         }
     }
 
+    @Override
+    public void purse(String text) {
+        WebPageHost.purse(text, Minecraft.getInstance().screen instanceof WebStateScreen s ? s.host() : null);
+    }
+
     private static Optional<WebStateScreen> current(String screen) {
         if (Minecraft.getInstance().screen instanceof WebStateScreen s && s.screenId().equals(screen)) {
             return Optional.of(s);
         }
-        return Optional.<WebStateScreen>ofNullable(HybridWebScreen.covered()).filter(s -> s.screenId().equals(screen));
+        return Optional.<WebStateScreen>ofNullable(WebCovered.current()).filter(s -> s.screenId().equals(screen));
     }
 }

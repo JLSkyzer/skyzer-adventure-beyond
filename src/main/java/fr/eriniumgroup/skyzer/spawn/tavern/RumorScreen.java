@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
-import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
@@ -49,7 +48,7 @@ public final class RumorScreen {
             boolean revealed = board.isRevealed(p.getUUID(), i);
             if (r.precise() != null) {
                 o.addProperty("hasPrecise", true);
-                o.addProperty("costText", Money.format(r.preciseCostCents(), Locale.ENGLISH));
+                o.addProperty("cost", r.preciseCostCents());
                 if (revealed) {
                     o.add("precise", WebJson.text(r.precise()));
                 }

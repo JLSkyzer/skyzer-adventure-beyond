@@ -18,6 +18,21 @@ public final class MachineRecipes {
 
     private MachineRecipes() {}
 
+    /** Recettes ou usages de cet objet si la touche est celle de JEI. */
+    public static boolean lookUp(ItemStack stack, int key, int scan) {
+        IJeiRuntime jei = CardTransfer.Automation.runtime;
+        if (jei == null) {
+            return false;
+        }
+        var pressed = com.mojang.blaze3d.platform.InputConstants.getKey(key, scan);
+        boolean recipe = jei.getKeyMappings().getShowRecipe().isActiveAndMatches(pressed);
+        if (!recipe && !jei.getKeyMappings().getShowUses().isActiveAndMatches(pressed)) {
+            return false;
+        }
+        jei.getRecipesGui().show(jei.getJeiHelpers().getFocusFactory().createFocus(recipe ? RecipeIngredientRole.OUTPUT : RecipeIngredientRole.INPUT, VanillaTypes.ITEM_STACK, stack));
+        return true;
+    }
+
     /**
      * @param machine identifiant d'une machine de l'Entrepôt, avec son outil s'il y en a un
      * @param show    objet qui la montre, quand son bloc n'en a pas

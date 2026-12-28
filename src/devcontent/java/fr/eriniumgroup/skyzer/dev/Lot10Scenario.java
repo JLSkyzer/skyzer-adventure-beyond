@@ -58,22 +58,15 @@ final class Lot10Scenario implements FilmScenario {
 
     // ---------------------------------------------------------------- pages
 
-    /** Bouton, onglet ou ligne dont le texte commence par cette traduction. */
-    private static void clic(Minecraft mc, String key) {
-        FilmActions.page(mc, "(function(){var t=Kit.t('" + key + "').split('{')[0].split('%')[0].trim();var l=[].slice.call(document.querySelectorAll('button,.v,.up,.row'))"
-                + ".filter(function(e){return e.textContent.trim().indexOf(t)===0&&!e.hasAttribute('disabled');});"
-                + "if(l.length){l[0].click();}else{console.error('[film] introuvable : " + key + "');}})()");
+    /** Une page de la colonne de gauche, par la clé de son nom. */
+    private static void entree(Minecraft mc, String key) {
+        act(mc, ".ents button::" + said(key));
     }
 
-    private static void saisir(Minecraft mc, String field, String text) {
-        FilmActions.page(mc, "(function(){var e=document.querySelector('[data-f=\"" + field + "\"]');if(!e){console.error('[film] champ absent : " + field + "');return;}"
-                + "e.value='" + text.replace("'", "\\'") + "';e.dispatchEvent(new Event('input'));})()");
-    }
-
-    /** Glisse la souris sur la carte, d'une case à l'autre, en chunks depuis le centre. */
+    /** Glisse la souris sur la carte, d'une case à l'autre, en chunks depuis le centre : la carte montre 21 chunks sur son grand côté. */
     private static void glisser(Minecraft mc, int x0, int z0, int x1, int z1) {
-        FilmActions.page(mc, "(function(){var m=document.getElementById('map');function ev(t,x,z){var r=m.getBoundingClientRect();m.dispatchEvent(new MouseEvent(t,{bubbles:true,button:0,"
-                + "clientX:r.left+(x+10.5)/21*r.width,clientY:r.top+(z+10.5)/21*r.height}));}"
+        FilmActions.page(mc, "(function(){var m=document.getElementById('map');function ev(t,x,z){var r=m.getBoundingClientRect(),k=Math.max(r.width,r.height)/21;m.dispatchEvent(new MouseEvent(t,{bubbles:true,button:0,"
+                + "clientX:r.left+r.width/2+x*k,clientY:r.top+r.height/2+z*k}));}"
                 + "var x=" + x0 + ",z=" + z0 + ";ev('mousedown',x,z);while(x!==" + x1 + "||z!==" + z1 + "){if(x!==" + x1 + "){x+=x<" + x1 + "?1:-1;}else{z+=z<" + z1
                 + "?1:-1;}ev('mousemove',x,z);}ev('mouseup',x,z);})()");
     }
@@ -120,23 +113,21 @@ final class Lot10Scenario implements FilmScenario {
 
     private static void equipage(List<FilmStep> s) {
         ouvrir(s, "Fonder son Équipage", "crew", CREW, 1500);
-        faire(s, "Un nom, un sigle", mc -> saisir(mc, "name", "Les Veilleurs"), 900);
-        faire(s, "Un nom, un sigle", mc -> saisir(mc, "tag", "VEIL"), 900);
-        for (int[] c : new int[][]{{0, 2}, {1, 2}, {2, 4}, {3, 8}}) {
-            faire(s, "Un blason", mc -> FilmActions.page(mc, "(function(){var g=document.querySelectorAll('.pickers')[" + c[0] + "];var p=g&&g.children[" + c[1] + "];if(p){p.click();}})()"), 800);
-        }
-        page(s, "Fondé", mc -> clic(mc, "crew.ui.found"), o -> o.has("crew"), 1500);
+        faire(s, "Un nom, un sigle", mc -> act(mc, ".ents button", "[data-f=name]>>Les Veilleurs"), 1100);
+        faire(s, "Un nom, un sigle", mc -> act(mc, "[data-f=tag]>>VEIL"), 900);
+        faire(s, "Un blason : la forme", mc -> act(mc, "2@.maker .picks:first-child .pick"), 800);
+        faire(s, "Un blason : le motif", mc -> act(mc, "2@.maker .gap + .picks .pick"), 800);
+        faire(s, "Un blason : ses couleurs", mc -> act(mc, ".maker .qs .chip", "4@.cp-palette .cp-s"), 1000);
+        faire(s, "Un blason : ses couleurs", mc -> act(mc, "1@.maker .qs .chip", "7@.cp-palette .cp-s"), 1000);
+        page(s, "Fondé", mc -> act(mc, ".go"), o -> o.has("crew"), 1500);
         serveur(s, "Lyra et Orin rejoignent", "l10_equipage", 2200);
-        faire(s, "Un rang pour chacun", mc -> FilmActions.page(mc, "(function(){var r=[].slice.call(document.querySelectorAll('.row')).filter(function(e){return e.textContent.indexOf('Lyra')>=0;})[0];if(r){r.click();}})()"), 1500);
-        faire(s, "Un rang pour chacun", mc -> clic(mc, "crew.ui.rank.second"), 1800);
-        faire(s, "La Caisse commune", mc -> clic(mc, "crew.ui.view.vault"), 1200);
-        faire(s, "La Caisse commune", mc -> {
-            saisir(mc, "amount", "12000");
-            saisir(mc, "reason", "Pour notre Balise");
-        }, 1000);
-        faire(s, "La Caisse commune", mc -> clic(mc, "crew.ui.deposit"), 2200);
-        faire(s, "Le Contrat de la semaine, à remplir ensemble", mc -> clic(mc, "crew.ui.view.contract"), 2500);
-        faire(s, "Les réglages du Capitaine", mc -> clic(mc, "crew.ui.view.settings"), 2500);
+        faire(s, "Un rang pour chacun", mc -> act(mc, ".rows .row::Lyra"), 1500);
+        faire(s, "Un rang pour chacun", mc -> act(mc, ".card .chip::" + said("crew.ui.rank.second")), 1800);
+        faire(s, "La Caisse commune", mc -> entree(mc, "crew.ui.view.vault"), 1200);
+        faire(s, "La Caisse commune", mc -> act(mc, "[data-f=amount]>>12000", "[data-f=reason]>>Pour notre Balise"), 1200);
+        faire(s, "La Caisse commune", mc -> act(mc, ".go"), 2200);
+        faire(s, "Le Contrat de la semaine, à remplir ensemble", mc -> entree(mc, "crew.ui.view.contract"), 2500);
+        faire(s, "Les réglages du Capitaine", mc -> entree(mc, "crew.ui.view.settings"), 2500);
         fermer(s);
         mode(s, "La discussion d'Équipage", "survival");
         serveur(s, "La discussion d'Équipage", "l10_balise", 700);
@@ -157,16 +148,17 @@ final class Lot10Scenario implements FilmScenario {
         serveur(s, "Agrandir : choisir sur la carte, payer", "l10_materiaux", 200);
         ouvrir(s, "Agrandir : choisir sur la carte, payer", "domain", DOMAIN, 2500);
         faire(s, "Agrandir : choisir sur la carte, payer", mc -> glisser(mc, -1, -2, 1, -2), 1800);
-        page(s, "Agrandir : choisir sur la carte, payer", mc -> clic(mc, "domain.ui.buy"), o -> nombre(objet(o, "domain"), "size") > 9, 2000);
-        faire(s, "Entretien : quelques Éclats par semaine, payables d'avance", mc -> FilmActions.page(mc, "(function(){var b=document.querySelectorAll('button.step')[1];if(b){b.click();b=document.querySelectorAll('button.step')[1];if(b){b.click();}}})()"), 1500);
-        faire(s, "Entretien : quelques Éclats par semaine, payables d'avance", mc -> clic(mc, "domain.ui.pay"), 2000);
-        faire(s, "Qui peut faire quoi", mc -> clic(mc, "domain.ui.view.access"), 2000);
-        faire(s, "Qui peut faire quoi", mc -> FilmActions.page(mc, "(function(){var d=document.querySelectorAll('.dot');if(d.length>7){d[7].click();}})()"), 1800);
-        faire(s, "Améliorer la Balise", mc -> clic(mc, "domain.ui.view.beacon"), 1500);
-        faire(s, "Améliorer la Balise", mc -> clic(mc, "domain.ui.up.watch"), 1800);
-        faire(s, "La Veille prévient quand un étranger entre", mc -> clic(mc, "domain.ui.up.buy"), 2200);
-        faire(s, "L'Ancrage garde les machines en marche", mc -> clic(mc, "domain.ui.up.anchor"), 1500);
-        faire(s, "L'Ancrage garde les machines en marche", mc -> clic(mc, "domain.ui.up.buy"), 1800);
+        page(s, "Agrandir : choisir sur la carte, payer", mc -> act(mc, ".go"), o -> nombre(objet(o, "domain"), "size") > 9, 2000);
+        faire(s, "Entretien : quelques Éclats par semaine, payables d'avance", mc -> act(mc, ".step button:last-child", ".step button:last-child"), 1500);
+        faire(s, "Entretien : quelques Éclats par semaine, payables d'avance", mc -> act(mc, ".go"), 2000);
+        faire(s, "Qui peut faire quoi", mc -> entree(mc, "domain.ui.view.access"), 2000);
+        faire(s, "Qui peut faire quoi", mc -> act(mc, "7@.line4 .tog"), 1800);
+        faire(s, "Améliorer la Balise", mc -> entree(mc, "domain.ui.view.beacon"), 1500);
+        faire(s, "Améliorer la Balise", mc -> act(mc, ".body .row::" + said("domain.ui.up.watch")), 1800);
+        faire(s, "La Veille prévient quand un étranger entre", mc -> act(mc, ".go"), 2200);
+        faire(s, "L'Ancrage garde les machines en marche", mc -> act(mc, ".body .row::" + said("domain.ui.up.anchor")), 1500);
+        faire(s, "L'Ancrage garde les machines en marche", mc -> act(mc, ".go"), 1800);
+        faire(s, "L'Ancrage garde les machines en marche", mc -> act(mc, ".card .chip::" + said("domain.ui.choose_map")), 1200);
         faire(s, "L'Ancrage garde les machines en marche", mc -> glisser(mc, 0, 0, 1, 1), 2200);
         fermer(s);
         planCharge(s, "Douze chunks", "l10_vue_domaine", 3000);
@@ -187,7 +179,7 @@ final class Lot10Scenario implements FilmScenario {
     private static void parcelle(List<FilmStep> s) {
         planCharge(s, "Une Parcelle à louer", "l10_parcelle", 1500);
         ouvrir(s, "Une Parcelle à louer", "domain plot", PLOT, 2500);
-        faire(s, "Un clic pour signer", mc -> clic(mc, "domain.ui.plot.sign"), 3000);
+        faire(s, "Un clic pour signer", mc -> act(mc, ".go"), 3000);
         fermer(s);
         faire(s, "Dedans, on est chez soi", mc -> {
             mc.player.getInventory().selected = 0;
@@ -197,20 +189,15 @@ final class Lot10Scenario implements FilmScenario {
         faire(s, "Dehors, non", Lot10Scenario::utiliser, 2200);
         serveur(s, "Louer chez soi aussi", "l10_chez_soi", 500);
         ouvrir(s, "Louer chez soi aussi", "domain", DOMAIN, 800);
-        faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.view.plots"), 900);
-        faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.plot.on_map"), 900);
+        faire(s, "Louer chez soi aussi", mc -> entree(mc, "domain.ui.view.plots"), 900);
         faire(s, "Louer chez soi aussi", mc -> glisser(mc, -1, 1, 0, 1), 1200);
-        faire(s, "Louer chez soi aussi", mc -> saisir(mc, "plotname", "L'Atelier"), 800);
-        faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.plot.create"), 1500);
-        faire(s, "Louer chez soi aussi", mc -> FilmActions.page(mc, "(function(){var r=document.querySelector('.row.pick:not(.on)');if(r){r.click();}})()"), 1200);
-        faire(s, "Louer chez soi aussi", mc -> {
-            saisir(mc, "price", "60");
-            saisir(mc, "deposit", "100");
-        }, 1000);
-        faire(s, "Louer chez soi aussi", mc -> clic(mc, "domain.ui.plot.to_rent"), 2500);
+        faire(s, "Louer chez soi aussi", mc -> act(mc, "[data-f=plotname]>>L'Atelier"), 800);
+        faire(s, "Louer chez soi aussi", mc -> act(mc, ".go"), 1500);
+        faire(s, "Louer chez soi aussi", mc -> act(mc, "[data-f=price]>>60", "[data-f=deposit]>>100"), 1200);
+        faire(s, "Louer chez soi aussi", mc -> act(mc, ".go"), 2500);
         fermer(s);
         ouvrir(s, "L'annuaire des Étals les affiche toutes", "stalls", "etals", 1200);
-        faire(s, "L'annuaire des Étals les affiche toutes", mc -> FilmActions.page(mc, "document.getElementById('plots').click()"), 3000);
+        faire(s, "L'annuaire des Étals les affiche toutes", mc -> act(mc, ".ents button:last-child"), 3000);
         fermer(s);
     }
 }

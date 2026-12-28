@@ -1,0 +1,54 @@
+{
+ "rev": 484155790,
+ "manage": true,
+ "nameValue": "",
+ "name": {
+  "$text": {
+   "text": ""
+  }
+ },
+ "owner": {
+  "$text": {
+   "text": "JLSkyzer"
+  }
+ },
+ "balance": "12 480,00 ⟡",
+ "connected": false,
+ "maxLots": 64,
+ "offers": [],
+ "faces": [
+  {
+   "face": "down",
+   "ok": false,
+   "on": true
+  },
+  {
+   "face": "up",
+   "ok": false,
+   "on": false
+  },
+  {
+   "face": "north",
+   "ok": false,
+   "on": false
+  },
+  {
+   "face": "south",
+   "ok": false,
+   "on": false
+  },
+  {
+   "face": "west",
+   "ok": false,
+   "on": false
+  },
+  {
+   "face": "east",
+   "ok": false,
+   "on": false
+  }
+ ],
+ "storage": [],
+ "maxLot": 576,
+ "balanceCents": 1248000
+}

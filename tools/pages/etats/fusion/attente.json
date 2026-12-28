@@ -1,0 +1,15 @@
+{
+ "formed": true,
+ "status": "idle",
+ "paused": false,
+ "missing": [],
+ "wrong": 0,
+ "mana": 93800,
+ "manaCapacity": 1000000,
+ "energy": 187000,
+ "energyCapacity": 2000000,
+ "rpm": 64,
+ "minRpm": 0,
+ "progress": 0,
+ "time": 0
+}

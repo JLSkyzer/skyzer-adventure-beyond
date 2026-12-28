@@ -1,0 +1,420 @@
+{
+ "now": 1798480000000,
+ "dailyReset": 1798549120000,
+ "weeklyReset": 1798757200000,
+ "reroll": {
+  "price": 500
+ },
+ "contracts": {
+  "00000000-0000-0000-0000-000000000001": {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "order": "seve",
+   "period": "daily",
+   "type": "harvest",
+   "label": {
+    "$text": {
+     "text": "Mousse de Sève"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:seve_moss",
+     "count": 1
+    }
+   },
+   "required": 32,
+   "progress": 32,
+   "completed": true,
+   "difficulty": "easy",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "20,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Sève : +20 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": false
+  },
+  "00000000-0000-0000-0000-000000000002": {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "order": "engrenage",
+   "period": "daily",
+   "type": "kill",
+   "label": {
+    "$text": {
+     "text": "Scarabée de laiton"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:brass_chitin",
+     "count": 1
+    }
+   },
+   "required": 10,
+   "progress": 6,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "18,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +25 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  },
+  "00000000-0000-0000-0000-000000000003": {
+   "id": "00000000-0000-0000-0000-000000000003",
+   "order": "engrenage",
+   "period": "daily",
+   "type": "delivery",
+   "label": {
+    "$text": {
+     "text": "Lingot de fer"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "required": 64,
+   "progress": 40,
+   "completed": false,
+   "difficulty": "easy",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "24,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "4 × Fiole d’expérience"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +20 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 24,
+   "warehouse": 24,
+   "coming": 0,
+   "canReroll": false
+  },
+  "00000000-0000-0000-0000-000000000004": {
+   "id": "00000000-0000-0000-0000-000000000004",
+   "order": "etoiles",
+   "period": "daily",
+   "type": "delivery",
+   "label": {
+    "$text": {
+     "text": "Poussière astrale"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:astral_dust",
+     "count": 1
+    }
+   },
+   "required": 16,
+   "progress": 0,
+   "completed": false,
+   "difficulty": "hard",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "35,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Étoiles : +40 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  },
+  "00000000-0000-0000-0000-000000000005": {
+   "id": "00000000-0000-0000-0000-000000000005",
+   "order": "seve",
+   "period": "daily",
+   "type": "craft",
+   "label": {
+    "$text": {
+     "text": "Cristal de Sève"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:sap_crystal",
+     "count": 1
+    }
+   },
+   "required": 8,
+   "progress": 2,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "22,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Sève : +25 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  },
+  "00000000-0000-0000-0000-000000000006": {
+   "id": "00000000-0000-0000-0000-000000000006",
+   "order": "etoiles",
+   "period": "weekly",
+   "type": "kill",
+   "label": {
+    "$text": {
+     "text": "Le Colosse sentinelle"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:sentinel_colossus_spawn_egg",
+     "count": 1
+    }
+   },
+   "required": 1,
+   "progress": 0,
+   "completed": false,
+   "difficulty": "hard",
+   "boss": true,
+   "rewards": [
+    {
+     "$text": {
+      "text": "250,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "1 × Cœur stellaire"
+     }
+    },
+    {
+     "$text": {
+      "text": "Étoiles : +150 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  },
+  "00000000-0000-0000-0000-000000000007": {
+   "id": "00000000-0000-0000-0000-000000000007",
+   "order": "engrenage",
+   "period": "weekly",
+   "type": "delivery",
+   "label": {
+    "$text": {
+     "text": "Lingot d’or"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "minecraft:gold_ingot",
+     "count": 1
+    }
+   },
+   "required": 256,
+   "progress": 96,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "180,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Engrenage : +120 réputation"
+     }
+    }
+   ],
+   "category": "",
+   "deliverable": 0,
+   "warehouse": 160,
+   "coming": 64,
+   "canReroll": false
+  },
+  "00000000-0000-0000-0000-000000000008": {
+   "id": "00000000-0000-0000-0000-000000000008",
+   "order": "seve",
+   "period": "weekly",
+   "type": "harvest",
+   "label": {
+    "$text": {
+     "text": "Bûche de chêne"
+    }
+   },
+   "icon": {
+    "$item": {
+     "id": "minecraft:oak_log",
+     "count": 1
+    }
+   },
+   "required": 512,
+   "progress": 300,
+   "completed": false,
+   "difficulty": "medium",
+   "boss": false,
+   "rewards": [
+    {
+     "$text": {
+      "text": "120,00 ⟡"
+     }
+    },
+    {
+     "$text": {
+      "text": "Sève : +100 réputation"
+     }
+    }
+   ],
+   "category": "Récoltes",
+   "deliverable": 0,
+   "warehouse": 0,
+   "coming": 0,
+   "canReroll": true
+  }
+ },
+ "order": [
+  "00000000-0000-0000-0000-000000000001",
+  "00000000-0000-0000-0000-000000000002",
+  "00000000-0000-0000-0000-000000000003",
+  "00000000-0000-0000-0000-000000000004",
+  "00000000-0000-0000-0000-000000000005",
+  "00000000-0000-0000-0000-000000000006",
+  "00000000-0000-0000-0000-000000000007",
+  "00000000-0000-0000-0000-000000000008"
+ ],
+ "orders": {
+  "seve": {
+   "reputation": 1320,
+   "tier": "allie",
+   "tierName": "Allié",
+   "floor": 500,
+   "next": 2000
+  },
+  "engrenage": {
+   "reputation": 340,
+   "tier": "inconnu",
+   "tierName": "Inconnu",
+   "floor": 0,
+   "next": 500
+  },
+  "etoiles": {
+   "reputation": 2150,
+   "tier": "gardien",
+   "tierName": "Gardien",
+   "floor": 2000,
+   "next": 0
+  }
+ },
+ "profile": {
+  "avatar": {
+   "uuid": "00000000000000000000000000000005",
+   "frame": "seve",
+   "name": {
+    "$text": {
+     "text": "Lyra"
+    }
+   }
+  },
+  "titles": [
+   {
+    "id": "allie_seve",
+    "name": "Allié de la Sève",
+    "color": "#34d399",
+    "active": true
+   },
+   {
+    "id": "allie_etoiles",
+    "name": "Allié des Étoiles",
+    "color": "#38bdf8",
+    "active": false
+   },
+   {
+    "id": "gardien_etoiles",
+    "name": "Gardien des Étoiles",
+    "color": "#38bdf8",
+    "active": false
+   }
+  ],
+  "particles": [
+   {
+    "id": "particles_seve",
+    "name": "Aura de la Sève",
+    "active": false
+   },
+   {
+    "id": "particles_etoiles",
+    "name": "Aura des Étoiles",
+    "active": true
+   }
+  ],
+  "frames": [
+   {
+    "id": "frame_seve",
+    "name": "Cadre de la Sève",
+    "active": true
+   },
+   {
+    "id": "frame_etoiles",
+    "name": "Cadre des Étoiles",
+    "active": false
+   }
+  ]
+ }
+}

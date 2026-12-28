@@ -1,0 +1,188 @@
+{
+ "orders": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "item": {
+    "$item": {
+     "id": "minecraft:piston",
+     "count": 1
+    }
+   },
+   "token": "piston",
+   "n": 32,
+   "odds": 1.0,
+   "made": 12,
+   "name": "Lyra",
+   "mine": true,
+   "paused": false,
+   "ending": false,
+   "cause": "none",
+   "alarm": false,
+   "auto": false,
+   "steps": [
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:oak_planks",
+       "count": 1
+      }
+     },
+     "made": 60,
+     "n": 96,
+     "on": true
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:stick",
+       "count": 1
+      }
+     },
+     "made": 0,
+     "n": 16,
+     "on": false
+    }
+   ],
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   },
+   "places": 2,
+   "missing": []
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "item": {
+    "$item": {
+     "id": "create:precision_mechanism",
+     "count": 1
+    }
+   },
+   "token": "create:precision_mechanism",
+   "n": 20,
+   "odds": 0.8,
+   "made": 3,
+   "name": "Dev",
+   "mine": false,
+   "paused": false,
+   "ending": false,
+   "cause": "none",
+   "alarm": false,
+   "auto": false,
+   "steps": [],
+   "machine": {
+    "$item": {
+     "id": "create:mechanical_press",
+     "count": 1
+    }
+   },
+   "places": 1,
+   "missing": []
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000003",
+   "item": {
+    "$item": {
+     "id": "minecraft:hopper",
+     "count": 1
+    }
+   },
+   "token": "hopper",
+   "n": 8,
+   "odds": 1.0,
+   "made": 0,
+   "name": "Lyra",
+   "mine": true,
+   "paused": false,
+   "ending": false,
+   "cause": "missing",
+   "alarm": false,
+   "auto": false,
+   "steps": [],
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   },
+   "places": 0,
+   "missing": [
+    {
+     "$item": {
+      "id": "minecraft:chest",
+      "count": 1
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000004",
+   "item": {
+    "$item": {
+     "id": "minecraft:glass_pane",
+     "count": 1
+    }
+   },
+   "token": "glass_pane",
+   "n": 512,
+   "odds": 1.0,
+   "made": 160,
+   "name": "Mira",
+   "mine": false,
+   "paused": true,
+   "ending": false,
+   "cause": "none",
+   "alarm": false,
+   "auto": false,
+   "steps": [],
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   },
+   "places": 0,
+   "missing": []
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000005",
+   "item": {
+    "$item": {
+     "id": "minecraft:smooth_stone",
+     "count": 1
+    }
+   },
+   "token": "smooth_stone",
+   "n": 256,
+   "odds": 1.0,
+   "made": 64,
+   "name": "",
+   "mine": true,
+   "paused": false,
+   "ending": false,
+   "cause": "no_output",
+   "alarm": true,
+   "auto": true,
+   "steps": [],
+   "machine": {
+    "$item": {
+     "id": "minecraft:furnace",
+     "count": 1
+    }
+   },
+   "places": 2,
+   "missing": []
+  }
+ ],
+ "live": {
+  "status": "ok"
+ }
+}

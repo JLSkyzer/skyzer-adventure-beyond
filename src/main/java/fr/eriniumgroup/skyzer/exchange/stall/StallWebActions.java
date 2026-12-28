@@ -175,6 +175,7 @@ public final class StallWebActions {
         o.add("name", WebJson.text(Component.literal(be.name())));
         o.add("owner", WebJson.text(Component.literal(be.ownerName())));
         o.addProperty("balance", Money.format(eco.balance(p.getUUID()), Money.locale(p)));
+        o.addProperty("balanceCents", eco.balance(p.getUUID()));
         o.addProperty("connected", be.linkedHandler().isPresent());
         o.addProperty("maxLots", ExchangeConfig.stallMaxLots());
         JsonArray offers = new JsonArray();
@@ -214,6 +215,7 @@ public final class StallWebActions {
         j.addProperty("matchNbt", offer.matchNbt());
         j.addProperty("lot", offer.lotSize());
         j.addProperty("priceText", Money.format(offer.pricePerLotCents(), Money.locale(p)));
+        j.addProperty("priceCents", offer.pricePerLotCents());
         j.addProperty("mode", offer.mode().name().toLowerCase(Locale.ROOT));
         if (offer.mode() == OfferMode.SELL) {
             j.addProperty("lots", ExchangeMath.lotsAvailable(be.stockOf(offer), offer.lotSize()));

@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.clickAt;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.cmd;
 import static fr.eriniumgroup.skyzer.dev.FilmActions.keyOnScreen;
@@ -119,11 +120,10 @@ final class InventoryScenario implements FilmScenario {
         faire(s, "Inventaire", mc -> open(mc, .5, .95), 1500);
         faire(s, "Clic sur Équipage", mc -> clickButton(mc, 1), 4000);
         photo(s, "equipage");
-        faire(s, "Nom et étiquette", mc -> page(mc, "[['name','Les Veilleurs'],['tag','VEIL']].forEach(function(f){"
-                + "var e=document.querySelector('[data-f='+f[0]+']');e.value=f[1];e.dispatchEvent(new Event('input'));});"), 1200);
-        faire(s, "Une forme", mc -> page(mc, "document.querySelectorAll('.pickers')[0].children[3].click()"), 1000);
-        faire(s, "Un motif", mc -> page(mc, "document.querySelectorAll('.pickers')[1].children[8].click()"), 1000);
-        faire(s, "La forme ajoutée au dossier", mc -> page(mc, "var g=document.querySelectorAll('.pickers')[0];g.lastChild.click();"), 1500);
+        faire(s, "Nom et étiquette", mc -> act(mc, ".ents button", "[data-f=name]>>Les Veilleurs", "[data-f=tag]>>VEIL"), 1400);
+        faire(s, "Une forme", mc -> act(mc, "3@.maker .picks:first-child .pick"), 1000);
+        faire(s, "Un motif", mc -> act(mc, "8@.maker .gap + .picks .pick"), 1000);
+        faire(s, "La forme ajoutée au dossier", mc -> act(mc, ".maker .picks:first-child .pick:last-child"), 1500);
         photo(s, "forme-ajoutee");
         for (int i = 0; i <= 10; i++) {
             double t = i / 10.0;
@@ -135,7 +135,7 @@ final class InventoryScenario implements FilmScenario {
         }
         faire(s, "La couleur choisie", mc -> {}, 1200);
         photo(s, "couleur");
-        faire(s, "Fonder l'Équipage", mc -> page(mc, "document.querySelector('.form .kit-btn.seve').click()"), 3500);
+        faire(s, "Fonder l'Équipage", mc -> act(mc, ".go"), 3500);
         photo(s, "equipage-fonde");
         faire(s, "Échap", mc -> keyOnScreen(mc, 256), 1200);
         faire(s, "Inventaire", mc -> open(mc, .5, .95), 2500);
@@ -144,9 +144,9 @@ final class InventoryScenario implements FilmScenario {
         faire(s, "Équipement spatial", mc -> clickButton(mc, 9), 4000);
         photo(s, "spatial");
         faire(s, "Case vide survolée", mc -> {
-            AbstractContainerScreen<?> c = (AbstractContainerScreen<?>) mc.screen;
-            var slot = c.getMenu().slots.get(4);
-            mouse(mc, c.getGuiLeft() + slot.x + 8, c.getGuiTop() + slot.y + 8);
+            int[] at = ((fr.eriniumgroup.skyzer.client.web.HybridWebScreen<?>) mc.screen).slotCenter(4); // en pixels de fenêtre
+            double g = mc.getWindow().getGuiScale();
+            mouse(mc, at[0] / g, at[1] / g);
         }, 1800);
         photo(s, "spatial-survol");
         faire(s, "Échap", mc -> keyOnScreen(mc, 256), 1200);

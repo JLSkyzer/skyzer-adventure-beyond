@@ -252,7 +252,11 @@ final class Lot6Server {
 
     /** Le cube sans son port de mana : noyau au nord, port d'énergie à l'ouest, arbre à l'est, moteur créatif. */
     private static void fusion(ServerLevel level) {
-        BlockPos core = Lot6Plan.NOYAU;
+        fusion(level, Lot6Plan.NOYAU);
+    }
+
+    /** Le multibloc complet et son moteur, derrière ce noyau tourné vers le nord. */
+    static void fusion(ServerLevel level, BlockPos core) {
         BlockPos center = core.south();
         for (int x = -1; x <= 1; x++) {
             for (int y = -1; y <= 1; y++) {

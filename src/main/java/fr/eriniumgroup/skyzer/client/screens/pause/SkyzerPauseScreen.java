@@ -7,6 +7,7 @@ import fr.eriniumgroup.skyzer.chronicles.book.BookTab;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.client.screens.wiki.WikiScreen;
 import fr.eriniumgroup.skyzer.client.web.WebFailure;
+import fr.eriniumgroup.skyzer.client.web.WebOrigin;
 import fr.eriniumgroup.skyzer.client.web.WebPages;
 import fr.eriniumgroup.skyzer.client.web.WebScreen;
 import fr.eriniumgroup.skyzer.screens.pause.PauseStatus;
@@ -160,8 +161,10 @@ public final class SkyzerPauseScreen extends WebScreen {
      */
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        boolean shown = host().visible();
+        foreign.forEach(b -> b.visible = shown);
         super.render(g, mouseX, mouseY, partialTick);
-        if (strip > 0) {
+        if (strip > 0 && shown) {
             g.enableScissor(0, height - strip, width, height);
             try {
                 MinecraftForge.EVENT_BUS.post(new ScreenEvent.Render.Post(vanilla, g, mouseX, mouseY, partialTick));
@@ -220,6 +223,7 @@ public final class SkyzerPauseScreen extends WebScreen {
         } else if (action.equals("pause.tab")) {
             JsonObject open = new JsonObject();
             open.addProperty("screen", payload.get("screen").getAsString());
+            WebOrigin.fromMenu(payload.has("at") ? payload.getAsJsonObject("at") : null);
             host().sendToServer("kit:open", open);
         }
     }

@@ -1,0 +1,21 @@
+{
+ "flights": [],
+ "queue": 0,
+ "free": 1,
+ "fee": -1,
+ "view": "settings",
+ "status": "no_comptoir",
+ "energy": 400,
+ "capacity": 50000,
+ "pending": 0,
+ "lastSale": 0,
+ "balance": 1248000,
+ "isOwner": false,
+ "ownerName": "JLSkyzer",
+ "settings": {
+  "mode": "asap",
+  "threshold": 64,
+  "inputFace": "up",
+  "allowComputer": false
+ }
+}

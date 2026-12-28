@@ -1,28 +1,21 @@
+/* Réglages du mod côté client : tout s'applique tout de suite, le jeu reste visible. */
 (function () {
   'use strict';
-  var list = document.getElementById('list');
+  const { h, lab, chip, flag, rows, step } = Frame, t = k => Kit.t('web.settings.' + k);
+  const set = (s, value) => Kit.send('settings.set', { id: s.id, value: value });
 
-  function row(s) {
-    var name = Kit.el('span', { 'class': 'name', text: s.label });
-    var ctl, val = null;
-    if (s.kind === 'bool') {
-      ctl = Kit.el('input', { type: 'checkbox' });
-      ctl.checked = !!s.value;
-      ctl.addEventListener('change', function () { Kit.send('settings.set', { id: s.id, value: ctl.checked }); });
-    } else {
-      ctl = Kit.el('input', { type: 'range', min: String(s.min), max: String(s.max), step: String(s.step) });
-      ctl.value = String(s.value);
-      val = Kit.el('span', { 'class': 'val', text: Number(s.value).toFixed(2) });
-      ctl.addEventListener('input', function () { val.textContent = Number(ctl.value).toFixed(2); });
-      ctl.addEventListener('change', function () { Kit.send('settings.set', { id: s.id, value: Number(ctl.value) }); });
-    }
-    var reset = Kit.el('button', { 'class': 'kit-btn', text: Kit.t('web.settings.reset') });
-    reset.addEventListener('click', function () { Kit.send('settings.reset', { id: s.id }); });
-    return Kit.el('div', { 'class': 'opt' }, name, ctl, val, reset);
+  /* Une valeur : en pour cent, retour à la valeur d'origine quand on s'en est écarté. */
+  function amount(s) {
+    const pc = v => Math.round(v * 100), put = v => set(s, Math.min(s.max, Math.max(s.min, v / 100)));
+    return [lab(s.label), h('div', { class: 'line', key: s.id }, h('div', { style: { flex: '1' } }, step(pc(s.value), put, { min: pc(s.min), max: pc(s.max), by: pc(s.step), show: pc(s.value) + ' %' })),
+      chip('↺', () => Kit.send('settings.reset', { id: s.id }), { off: s.value === s.def, tip: t('reset') }))];
   }
 
-  Kit.onState(function (state) {
-    while (list.firstChild) { list.removeChild(list.firstChild); }
-    (state.settings || []).forEach(function (s) { list.appendChild(row(s)); });
+  Frame.page({
+    name: 'web.settings.name', art: 'mod://skyzer_beyond/kit/art/observatoire.webp', ready: s => !!(s && s.settings),
+    view(s) {
+      const bools = s.settings.filter(x => x.kind === 'bool'), others = s.settings.filter(x => x.kind !== 'bool');
+      return { status: t('live'), live: '', card: [h('h3', { class: 'tt', text: t('card') }), Frame.gap(), others.map(amount), others.length ? Frame.gap() : null, rows(bools.map(x => flag(x.label, x.value, () => set(x, !x.value))))] };
+    }
   });
 })();

@@ -1,0 +1,35 @@
+{
+ "plots": [
+  {
+   "id": "00000000-0000-0000-0000-000000000013",
+   "name": "Grange",
+   "land": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "dim": "minecraft:overworld",
+   "x": 976,
+   "y": 64,
+   "z": -624,
+   "sx": 24,
+   "sy": 16,
+   "sz": 16,
+   "phase": "free",
+   "offer": "rent",
+   "open": true,
+   "price": 30000,
+   "weeks": 4,
+   "deposit": 50000,
+   "total": 80000,
+   "holder": "",
+   "mine": false,
+   "near": true,
+   "here": true
+  }
+ ],
+ "balance": 1248000
+}

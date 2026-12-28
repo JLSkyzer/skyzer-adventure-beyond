@@ -1,0 +1,20 @@
+{
+ "rev": 484155790,
+ "manage": false,
+ "nameValue": "Chez Lyra",
+ "name": {
+  "$text": {
+   "text": "Chez Lyra"
+  }
+ },
+ "owner": {
+  "$text": {
+   "text": "Lyra"
+  }
+ },
+ "balance": "12 480,00 ⟡",
+ "connected": false,
+ "maxLots": 64,
+ "offers": [],
+ "balanceCents": 1248000
+}

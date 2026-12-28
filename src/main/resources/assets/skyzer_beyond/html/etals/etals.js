@@ -1,88 +1,63 @@
+/* Étals : l'annuaire des ventes et rachats du serveur, par monde, et les Parcelles à prendre. On achète sur place. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var last = null, dim = '', sort = 'price_asc', land = false;
-  var SORTS = ['price_asc', 'price_desc', 'distance', 'recent'];
+  const { h, price, icon, kv, lab, none, head, row, rows, chip, field, find } = Frame, t = (k, ...a) => Kit.t('exchange.etals.' + k, ...a);
+  const SORTS = ['price_asc', 'price_desc', 'distance', 'recent'], SIGN = { icon: 'mod://skyzer_beyond/icon/minecraft/oak_sign' };
+  const n = (k, v) => t(v === 1 ? k + '_1' : k, v);
+  let typing = 0;
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-  function dimName(id) { return id.substring(id.indexOf(':') + 1).replace(/_/g, ' '); }
+  /* Nom d'un monde : celui du mod s'il est connu, sinon l'identifiant rendu lisible. */
+  function world(id) {
+    const key = 'skyzer_beyond.dimension.' + id.replace(/[:/]/g, '.'), bare = id.slice(id.indexOf(':') + 1).replace(/[_/]/g, ' ');
+    return Object.prototype.hasOwnProperty.call(Kit.i18n, key) ? Kit.i18n[key] : bare.charAt(0).toUpperCase() + bare.slice(1);
+  }
+  const cents = text => parseInt(String(text).replace(/\D/g, ''), 10) || 0;
+  function search(ui, page) {
+    clearTimeout(typing);
+    Kit.send('search', { item: ui.f.item || '', owner: ui.f.owner || '', maxPrice: ui.f.maxPrice || '', radius: parseInt(ui.f.radius, 10) || 0, dim: ui.dim, sort: ui.sort, page: page || 0 });
+  }
+  const soon = ui => () => { clearTimeout(typing); typing = setTimeout(() => search(ui), 350); };
+  const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z && a.dim === b.dim;
+  const key = r => [r.dim, r.x, r.y, r.z, r.mode, r.item.icon, r.lot, r.priceText].join();
+  const lot = r => (r.lot > 1 ? r.lot + ' × ' : '') + r.item.name;
+  const away = r => r.distance === undefined ? null : t('blocks', r.distance);
 
-  function labels() {
-    $('dim').textContent = dim ? dimName(dim) : Kit.t('exchange.etals.all_dims');
-    var key = 'exchange.etals.sort_' + sort;
-    $('sort').textContent = Kit.t(key);
+  function offers(s, ui, v) {
+    const list = s.rows, r = list.find(x => key(x) === ui.sel) || list[0], filtered = ['owner', 'maxPrice', 'radius'].some(k => ui.f[k]), more = ui.more || filtered;
+    const small = (k, max) => field(k, { hint: t(k === 'maxPrice' ? 'max_price' : k), tip: ui.f[k] ? t(k === 'maxPrice' ? 'max_price' : k) : null, max: max, live: soon(ui), enter: () => search(ui) });
+    v.tools = [find('item', t('item'), soon(ui)), chip(t('filters'), () => { ui.more = !more; if (!ui.more) { ['owner', 'maxPrice', 'radius'].forEach(k => delete ui.f[k]); if (filtered) { search(ui); } } Frame.redraw(); }, { on: more })];
+    v.lead = [more ? h('div', { class: 'line', style: { margin: '0 0 8px' } }, small('owner', 16), small('maxPrice', 20), small('radius', 8)) : null,
+      h('div', { class: 'line', style: { margin: 0 } }, chip(t('sort_' + ui.sort), () => { ui.sort = SORTS[(SORTS.indexOf(ui.sort) + 1) % SORTS.length]; search(ui); Frame.redraw(); }, { tip: t('sort_tip') }), h('span', { style: { flex: '1' } }),
+        Frame.pager(s.page, s.pages, p => search(ui, p)))];
+    v.body = list.length ? rows(list.map(x => row({ key: key(x), icon: icon(x.item, 'm'), name: lot(x), sub: [x.stall || x.owner, away(x) || world(x.dim)].join(', '), right: [x.mode === 'buy' ? h('span', { class: 'good', text: t('buys') }) : null, price(x.priceText)], off: x.mode !== 'buy' && !x.stock, on: x === r, do: () => { ui.sel = key(x); Frame.redraw(); } })))
+      : ui.f.item || filtered || ui.dim ? none(t('empty')) : none(t('none_yet'), t('empty_sub'));
+    if (!r) { return; }
+    const others = list.filter(x => x !== r && same(x, r)), buy = r.mode === 'buy';
+    v.cardKey = key(r);
+    v.card = [head({ icon: icon(r.item, 'l'), title: r.item.name, sub: buy ? h('span', { class: 'good', text: t('buys_here') }) : null }), kv(r.lot > 1 ? t('lot_price', r.lot) : t('price'), price(r.priceText)), r.lot > 1 ? kv(t('piece'), price(Math.round(cents(r.priceText) / r.lot))) : null,
+      buy ? null : kv(t('in_stock'), h('span', { class: r.stock ? '' : 'bad', text: r.stock ? n('lots', r.stock) : t('sold_out') })),
+      lab(r.stall || t('stall')), kv(t('held_by'), r.owner), kv(world(r.dim), r.x + ' ' + r.y + ' ' + r.z), away(r) ? kv(t('distance'), away(r)) : null, r.loaded ? null : kv(t('seen_title'), Frame.ago((s.now - r.updated) / 60000)),
+      others.length ? [lab(t('also')), rows(others.map(x => row({ key: key(x), icon: icon(x.item), name: lot(x), right: price(x.priceText), do: () => { ui.sel = key(x); Frame.redraw(); } })))] : null];
   }
 
-  function search(page) {
-    Kit.send('search', { item: $('item').value, owner: $('owner').value, maxPrice: $('maxPrice').value,
-      radius: parseInt($('radius').value, 10) || 0, dim: dim, sort: sort, page: page });
+  function plots(s, ui, v) {
+    const list = s.plots || [], p = list.find(x => x.id === ui.plot) || list[0], rent = x => x.offer === 'rent';
+    v.body = rows(list.map(x => row({ key: x.id, icon: icon(SIGN, 'm'), name: x.name, sub: x.land + ', ' + x.sx + ' × ' + x.sz, right: h('div', {}, price(x.price), h('div', { text: rent(x) ? n('every', x.weeks) : t('to_buy') })), on: x === p, do: () => { ui.plot = x.id; Frame.redraw(); } })));
+    if (!p) { return; }
+    v.cardKey = p.id;
+    v.card = [head({ icon: icon(SIGN, 'l'), title: p.name, sub: p.land }), rent(p) ? [kv(t('rent'), price(p.price)), kv(t('period'), n('weeks', p.weeks)), p.deposit ? kv(t('deposit'), price(p.deposit)) : null, kv(t('to_sign'), price(p.total))] : kv(t('price'), price(p.price)),
+      lab(t('place')), kv(t('size'), p.sx + ' × ' + p.sz + (p.sy < 256 ? ' × ' + p.sy : '')), kv(world(p.dim), p.x + (p.sy < 256 ? ' ' + p.y : '') + ' ' + p.z), Frame.gap(), h('p', { class: 'sub', text: t('sign_there') })];
   }
 
-  function row(r) {
-    var buy = r.mode === 'buy';
-    var kindKey = buy ? 'exchange.etals.buys' : 'exchange.etals.sells';
-    var stock = buy ? '' : ' — ' + Kit.t('exchange.etals.stock', String(r.stock));
-    var where = r.x + ' ' + r.y + ' ' + r.z + ' · ' + dimName(r.dim)
-      + (r.distance === undefined ? '' : ' · ' + r.distance + ' m');
-    var seen = r.loaded ? '' : Kit.t('exchange.etals.seen', String(Math.max(0, Math.round((last.now - r.updated) / 60000))));
-    return Kit.el('div', { 'class': 'row' }, Kit.icon(r.item),
-      Kit.el('div', { 'class': 'info' },
-        Kit.el('div', { 'class': 'n', text: Kit.t(kindKey) + ' ' + r.lot + ' × ' + r.item.name }),
-        Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: r.priceText }), Kit.el('span', { text: stock }))),
-      Kit.el('div', { 'class': 'where' },
-        Kit.el('div', { text: (r.stall ? r.stall + ' — ' : '') + r.owner }),
-        Kit.el('div', { text: where }),
-        Kit.el('div', { text: seen })));
-  }
-
-  function plot(p) {
-    // de bas en haut du monde : l'altitude du coin ne dirait rien
-    var at = p.x + (p.sy < 256 ? ' ' + p.y : '') + ' ' + p.z;
-    var rent = p.offer === 'rent', price = Kit.money(p.total - p.deposit, Kit.init && Kit.init.lang);
-    return Kit.el('div', { 'class': 'row' }, Kit.el('div', { 'class': 'land' + (rent ? ' rent' : '') }),
-      Kit.el('div', { 'class': 'info' },
-        Kit.el('div', { 'class': 'n', text: Kit.t(rent ? 'exchange.etals.plot_rent' : 'exchange.etals.plot_sale') + ' ' + p.name }),
-        Kit.el('div', {}, Kit.el('span', { 'class': 'p', text: price }), Kit.el('span', { text: ' — ' + p.sx + ' × ' + p.sz + ' × ' + p.sy }))),
-      Kit.el('div', { 'class': 'where' }, Kit.el('div', { text: p.land }), Kit.el('div', { text: at + ' · ' + dimName(p.dim) })));
-  }
-
-  Kit.onState(function (s) {
-    if (!s || !s.rows) { return; }
-    last = s;
-    renderBookTabs($('tabs'), s);
-    var rows = $('rows'); clear(rows);
-    var plots = s.plots || [];
-    land = land && plots.length > 0;
-    $('plots').hidden = !plots.length;
-    $('plots').className = 'kit-btn' + (land ? ' seve' : '');
-    $('plots').textContent = Kit.t('exchange.etals.plots', String(plots.length));
-    if (land) {
-      plots.forEach(function (p) { rows.appendChild(plot(p)); });
-      $('pageInfo').textContent = '1 / 1 (' + plots.length + ')';
-      labels();
-      return;
+  Frame.page({
+    name: 'book.tab.etals', art: 'mod://skyzer_beyond/pause/img/etals.webp', ui: { at: 'w:', dim: '', sort: 'price_asc' }, ready: s => !!(s && s.rows),
+    view(s, ui) {
+      const land = ui.at === 'plots' && (s.plots || []).length > 0, at = land ? 'plots' : 'w:' + ui.dim, go = id => () => { ui.at = 'w:' + id; ui.dim = id; ui.sel = null; search(ui); };
+      const v = { at: at, status: t('status', s.total), title: land ? t('plots_title') : ui.dim ? world(ui.dim) : t('everywhere'), bodyKey: s.page,
+        nav: [{ id: 'w:', label: t('everywhere'), do: go('') }].concat((s.dims || []).length > 1 || ui.dim ? s.dims.map(d => ({ id: 'w:' + d, label: world(d), do: go(d) })) : [], (s.plots || []).length ? ['-', { id: 'plots', label: t('plots_title'), note: s.plots.length }] : []) };
+      if (v.nav.length < 2) { v.nav = []; }
+      (land ? plots : offers)(s, ui, v);
+      return v;
     }
-    if (!s.rows.length) { rows.appendChild(Kit.el('div', { 'class': 'empty', text: Kit.t('exchange.etals.empty') })); }
-    s.rows.forEach(function (r) { rows.appendChild(row(r)); });
-    $('pageInfo').textContent = (s.page + 1) + ' / ' + s.pages + ' (' + s.total + ')';
-    labels();
-  });
-
-  $('prev').textContent = '‹'; $('next').textContent = '›';
-  $('prev').addEventListener('click', function () { if (last) { search(last.page - 1); } });
-  $('next').addEventListener('click', function () { if (last) { search(last.page + 1); } });
-  $('search').addEventListener('click', function () { land = false; search(0); });
-  $('plots').addEventListener('click', function () { land = !land; search(0); });
-  $('dim').addEventListener('click', function () {
-    var list = [''].concat(last ? last.dims : []);
-    dim = list[(list.indexOf(dim) + 1) % list.length];
-    labels(); search(0);
-  });
-  $('sort').addEventListener('click', function () {
-    sort = SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length];
-    labels(); search(0);
-  });
-  ['item', 'owner', 'maxPrice', 'radius'].forEach(function (id) {
-    $(id).addEventListener('keydown', function (e) { if (Kit.key(e) === 13) { search(0); } });
   });
 })();

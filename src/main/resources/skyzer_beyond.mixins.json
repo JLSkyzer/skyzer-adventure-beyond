@@ -34,6 +34,7 @@
   ],
   "client": [
     "client.EditBoxMixin",
+    "client.GameRendererHudMixin",
     "client.GuiGraphicsMixin",
     "client.HumanoidArmorLayerMixin",
     "client.LevelLoadingScreenMixin",
@@ -43,6 +44,7 @@
     "client.ScrollPanelMixin",
     "client.ScrollWidgetMixin",
     "client.SelectionListMixin",
+    "client.SlotAccessor",
     "client.SlotHighlightMixin",
     "client.SoundVolumeMixin",
     "client.StringWidgetMixin"

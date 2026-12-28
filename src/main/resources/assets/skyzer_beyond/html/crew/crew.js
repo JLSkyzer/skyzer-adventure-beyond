@@ -1,353 +1,150 @@
+/* Équipage : membres, caisse, contrat, alliés, rangs, réglages ; sans Équipage, le fonder ou en rejoindre un. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var s = null, view = 'members', open = null, sure = null, draft = {};
-  var pick = { shape: 'hexagon', pattern: 'chevron', primary: '#ff7a45', secondary: '#3ee6c4' }, crestOf = null, well = 'primary';
-  var RANKS = ['recruit', 'member', 'second', 'captain'];
-  var RIGHTS = ['open', 'build', 'deposit', 'withdraw', 'invite', 'kick', 'domain', 'manage', 'warehouse_see', 'warehouse_deposit', 'warehouse_take', 'warehouse_craft', 'warehouse_manage'];
+  const { h, price, icon, face, kv, lab, gap, bar, none, head, row, rows, chip, chips, flag, field, toggle, go } = Frame;
+  const RANKS = ['recruit', 'member', 'second', 'captain'];
+  const RIGHTS = [['open', 'build', 'deposit', 'withdraw', 'invite', 'kick', 'domain', 'manage'], ['warehouse_see', 'warehouse_deposit', 'warehouse_take', 'warehouse_craft', 'warehouse_manage']];
+  const t = (k, ...a) => Kit.t('crew.ui.' + k, ...a);
+  let pick = { shape: 'hexagon', pattern: 'chevron', primary: '#ff7a45', secondary: '#3ee6c4' }, was = null, well = 'primary', crewId;
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-  function key(name) { return 'crew.ui.' + name; }
-  function tr(name, a, b) { var k = key(name); return Kit.t(k, a, b); }
-
-  function btn(label, cls, fn, disabled) {
-    var b = Kit.el('button', { 'class': 'kit-btn ' + (cls || ''), text: label });
-    if (disabled) { b.setAttribute('disabled', ''); } else { b.addEventListener('click', fn); }
-    return b;
-  }
-
-  /* Action qui ne se défait pas : le premier clic demande, le second fait. */
-  function risky(id, label, fn) {
-    return btn(sure === id ? tr('confirm') : label, 'danger', function () {
-      if (sure === id) { sure = null; fn(); } else { sure = id; render(); }
-    });
-  }
-
-  /* Champ dont le texte survit à une mise à jour venue du serveur. */
-  function field(id, placeholder, max, cls) {
-    var e = Kit.el('input', { 'class': 'kit-input ' + (cls || ''), maxlength: max, placeholder: placeholder, 'data-f': id });
-    e.value = draft[id] || '';
-    e.addEventListener('input', function () { draft[id] = e.value; });
-    return e;
-  }
-  function line() { var e = Kit.el('div', { 'class': 'line' }); for (var i = 0; i < arguments.length; i++) { if (arguments[i]) { e.appendChild(arguments[i]); } } return e; }
-  function title(name) { return Kit.el('h2', { text: tr(name) }); }
-  function none(name) { return Kit.el('div', { 'class': 'none', text: tr(name) }); }
-
-  function rankName(id) {
-    var r = s.crew.ranks.filter(function (x) { return x.id === id; })[0];
-    return r && r.name ? r.name : tr('rank.' + id);
-  }
-
-  function crewRow(c) {
-    var e = Kit.el('div', { 'class': 'row' }, Kit.crest(c.crest, 34),
-      Kit.el('div', { 'class': 'who', text: c.name + '  [' + c.tag + ']' }));
-    for (var i = 1; i < arguments.length; i++) { if (arguments[i]) { e.appendChild(arguments[i]); } }
-    return e;
-  }
+  const rankName = (c, id) => { const r = c.ranks.find(x => x.id === id); return r && r.name ? r.name : t('rank.' + id); };
+  const crest = (c, size, cls) => { const e = Kit.crest(c, size); e.className = 'crest ' + (cls || ''); e.setAttribute('style', 'width:' + size + 'px;height:' + size + 'px'); return e; };
+  const crewRow = (c, ui, key, right) => row({ key: key + c.id, icon: crest(c.crest, 34), name: c.name, sub: '[' + c.tag + ']', right: right, on: ui.sel === key + c.id, do: () => { ui.sel = key + c.id; Frame.redraw(); } });
+  const find = (list, ui, key) => list.find(c => ui.sel === key + (c.id)) || null;
+  const send = (a, p) => () => Kit.send(a, p || {});
 
   // ---------------------------------------------------------------- blason
-  /* Le grand blason (aperçu ou fanion) suit le geste ; les vignettes attendent qu'il finisse (thumbs). */
-  function big(c, size, draws) { var e = Kit.crest(c, size); if (draws) { e.setAttribute('data-live', ''); } return e; }
-  function live() {
-    [].forEach.call(document.querySelectorAll('img[data-live]'), function (e) { Kit.crestSet(e, pick); });
-    colors($('banner'), pick);
+  function live() { document.querySelectorAll('img[data-live]').forEach(e => Kit.crestSet(e, pick)); }
+  function thumbs() { document.querySelectorAll('[data-shape]').forEach(e => Kit.crestSet(e, { shape: e.getAttribute('data-shape'), pattern: e.getAttribute('data-pattern'), primary: pick.primary, secondary: pick.secondary })); }
+  function wear(hex) { pick = Object.assign({}, pick, { [well]: hex }); const i = document.getElementById('well_' + well); if (i) { i.style.background = hex; } live(); }
+  function maker(s) {
+    const group = (values, f) => h('div', { class: 'picks' }, values.map(v => {
+      const c = Object.assign({}, pick, { [f]: v }), img = crest(c, 32);
+      img.setAttribute('data-shape', c.shape); img.setAttribute('data-pattern', c.pattern);
+      return h('button', { class: 'pick' + (pick[f] === v ? ' on' : ''), on: { click: () => { pick = c; Frame.redraw(); } } }, img);
+    }));
+    // le nuancier garde son geste : il n'est refait que si l'on change de couleur à régler
+    const wheel = h('div', { keep: true, key: 'cp' + well, class: 'cpbox' }, Kit.colorPicker(pick[well], s.colors, wear, hex => { wear(hex); thumbs(); }));
+    return h('div', { class: 'maker' }, h('div', {}, group(s.shapes, 'shape'), gap(), group(s.patterns, 'pattern')),
+      h('div', {}, chips(['primary', 'secondary'].map(f => chip([h('i', { class: 'wl', id: 'well_' + f, style: { background: pick[f] } }), t('color.' + f)], () => { well = f; Frame.redraw(); }, { on: well === f }))), gap(), wheel));
   }
-  function colors(b, c) { b.style.setProperty('--c1', c.primary); b.style.setProperty('--c1t', Kit.readable(c.primary)); }
-
-  /* Recolore les vignettes sans les recréer : chacune garde son image jusqu'à l'arrivée de la suivante. */
-  function thumbs() {
-    [].forEach.call(document.querySelectorAll('.pick img'), function (e) {
-      Kit.crestSet(e, { shape: e.getAttribute('data-shape'), pattern: e.getAttribute('data-pattern'), primary: pick.primary, secondary: pick.secondary });
-    });
-  }
-
-  function pickers() {
-    var box = Kit.el('div', { 'class': 'crestmaker' }), wells = Kit.el('div', { 'class': 'wells' });
-    function group(values, field) {
-      var g = Kit.el('div', { 'class': 'pickers' });
-      values.forEach(function (v) {
-        var c = { shape: pick.shape, pattern: pick.pattern, primary: pick.primary, secondary: pick.secondary };
-        c[field] = v;
-        var img = Kit.crest(c, 32);
-        img.setAttribute('data-shape', c.shape);
-        img.setAttribute('data-pattern', c.pattern);
-        var e = Kit.el('div', { 'class': 'pick' + (pick[field] === v ? ' on' : '') }, img);
-        e.addEventListener('click', function () { pick[field] = v; render(); });
-        g.appendChild(e);
-      });
-      box.appendChild(g);
-    }
-    group(s.shapes, 'shape');
-    group(s.patterns, 'pattern');
-    ['primary', 'secondary'].forEach(function (f) {
-      var e = Kit.el('div', { 'class': 'well' + (well === f ? ' on' : '') }, Kit.el('i', { id: 'well_' + f, style: 'background:' + pick[f] }),
-        Kit.el('span', { text: tr('color.' + f) }));
-      e.addEventListener('click', function () { well = f; render(); });
-      wells.appendChild(e);
-    });
-    box.appendChild(Kit.el('div', { 'class': 'colors' }, wells, Kit.colorPicker(pick[well], s.colors, function (hex) {
-      pick[well] = hex;
-      $('well_' + well).style.background = hex;
-      live();
-    }, function (hex) {
-      pick[well] = hex;
-      $('well_' + well).style.background = hex;
-      live();
-      thumbs();
-    })));
-    return box;
-  }
+  function bigCrest(c, draws) { const e = crest(c, 96); if (draws) { e.setAttribute('data-live', ''); } return e; }
 
   // ---------------------------------------------------------------- sans Équipage
-  function alone(v) {
-    if (s.invites.length) {
-      v.appendChild(title('invites'));
-      s.invites.forEach(function (c) {
-        v.appendChild(crewRow(c, btn(tr('join'), 'seve', function () { Kit.send('join', { id: c.id }); }),
-          btn(tr('decline'), '', function () { Kit.send('decline', { id: c.id }); })));
-      });
+  function alone(s, ui) {
+    const at = ui.at || (s.invites.length ? 'join' : 'found'), all = s.invites.map(c => Object.assign({ asked: true }, c)).concat(s.open);
+    const v = { at: at, name: t('alone'), status: t('alone_sub'), nav: [{ id: 'found', label: t('found_title') }, { id: 'join', label: t('open_crews'), note: all.length || null, due: s.invites.length > 0 }] };
+    if (at === 'found') {
+      v.art = bigCrest(pick, true); v.title = t('found_title'); v.body = maker(s);
+      v.card = [h('h3', { class: 'tt', text: ui.f.name || t('name') }), h('div', { class: 'sub', text: ui.f.tag ? '[' + ui.f.tag + ']' : t('tag') }), gap(), lab(t('name')), field('name', { max: 24 }), gap(), lab(t('tag')), field('tag', { max: 5 })];
+      v.go = { label: t('found_go'), note: price(s.price), off: !s.canPay || !ui.f.name || !ui.f.tag, do: () => Kit.send('found', Object.assign({ name: ui.f.name, tag: ui.f.tag }, pick)) };
+      return v;
     }
-    v.appendChild(title('found_title'));
-    var form = Kit.el('div', { 'class': 'form' },
-      line(field('name', tr('name'), 24), field('tag', tr('tag'), 5, 'short')), pickers(),
-      line(btn(tr('found', s.price), 'seve', function () {
-        Kit.send('found', { name: draft.name || '', tag: draft.tag || '', shape: pick.shape, pattern: pick.pattern, primary: pick.primary, secondary: pick.secondary });
-      }, !s.canPay)));
-    v.appendChild(Kit.el('div', { 'class': 'found' }, Kit.el('div', { 'class': 'preview' }, big(pick, 128, true)), form));
-    if (s.open.length) {
-      v.appendChild(title('open_crews'));
-      s.open.forEach(function (c) {
-        v.appendChild(crewRow(c, btn(tr(c.applied ? 'applied' : 'apply'), '', function () { Kit.send('join', { id: c.id }); }, c.applied)));
-      });
+    const c = find(all, ui, 'j') || all[0];
+    v.art = 'mod://skyzer_beyond/kit/art/palais.webp'; v.title = t('open_crews');
+    v.body = all.length ? rows(all.map(x => crewRow(x, Object.assign({}, ui, { sel: 'j' + c.id }), 'j', x.asked ? h('span', { class: 'warm', text: t('asks_you') }) : x.applied ? t('applied') : null))) : none(t('no_open'), t('no_open_sub'));
+    if (c) {
+      v.card = [head({ icon: crest(c.crest, 48), title: c.name, sub: '[' + c.tag + ']' }), kv(t('view.members'), String(c.size))];
+      if (c.asked) { v.alts = [{ label: t('decline'), bad: true, do: send('decline', { id: c.id }) }]; }
+      v.go = { label: t(c.asked ? 'join' : c.applied ? 'applied' : 'apply'), off: c.applied, do: send('join', { id: c.id }) };
     }
+    return v;
   }
 
-  // ---------------------------------------------------------------- membres
-  function members(v) {
-    var c = s.crew;
-    if (c.takeOver) { v.appendChild(line(btn(tr('take_over'), 'seve', function () { Kit.send('take_over'); }))); }
-    c.members.forEach(function (m) {
-      var acts = m.ranks.length || m.kick || (c.me.captain && !m.me);
-      var state = m.online ? '' : m.days === undefined ? '' : m.days ? tr('seen', m.days) : tr('seen_today');
-      var row = Kit.el('div', { 'class': 'row' + (acts ? ' click' : '') + (m.online ? '' : ' off') },
-        Kit.renderAvatar(m.avatar, 28), Kit.el('span', { 'class': 'live' + (m.online ? ' on' : '') }),
-        Kit.el('div', { 'class': 'who', text: m.name }), Kit.el('span', { 'class': 'sub', text: state }),
-        Kit.el('span', { text: rankName(m.rank) }));
-      if (acts) { row.addEventListener('click', function () { open = open === m.id ? null : m.id; sure = null; render(); }); }
-      v.appendChild(row);
-      if (open !== m.id || !acts) { return; }
-      var more = Kit.el('div', { 'class': 'more' });
-      m.ranks.forEach(function (r) { more.appendChild(btn(rankName(r), '', function () { Kit.send('rank', { id: m.id, rank: r }); })); });
-      if (c.me.captain && !m.me) { more.appendChild(risky('t' + m.id, tr('transfer'), function () { Kit.send('transfer', { id: m.id }); })); }
-      if (m.kick) { more.appendChild(risky('k' + m.id, tr('kick'), function () { Kit.send('kick', { id: m.id }); })); }
-      v.appendChild(more);
-    });
-    if (c.applications && c.applications.length) {
-      v.appendChild(title('applications'));
-      c.applications.forEach(function (a) {
-        v.appendChild(Kit.el('div', { 'class': 'row' }, Kit.el('div', { 'class': 'who', text: a.name }),
-          btn(tr('accept'), 'seve', function () { Kit.send('accept', { id: a.id }); }),
-          btn(tr('refuse'), '', function () { Kit.send('refuse', { id: a.id }); })));
-      });
+  // ---------------------------------------------------------------- pages
+  const VIEWS = {
+    members(s, c, ui, v) {
+      const inviting = ui.sel === 'invite' && c.me.invite, m = c.members.find(x => x.id === ui.sel) || c.members.find(x => !x.me) || c.members[0], asks = c.applications || [];
+      const a = asks.find(x => x.id === ui.sel);
+      const state = x => x.online ? t('online') : x.days === undefined ? null : x.days ? t('seen', x.days) : t('seen_today');
+      if (c.me.invite) { v.tools = chip(t('invite_player'), () => { ui.sel = 'invite'; Frame.redraw(); }, { on: inviting }); }
+      v.body = [asks.length ? [lab(t('applications')), rows(asks.map(x => row({ key: x.id, name: x.name, due: true, on: a === x, do: () => { ui.sel = x.id; Frame.redraw(); } }))), lab(t('view.members'))] : null,
+        rows(c.members.map(x => row({ key: x.id, icon: face(x.avatar, 'm'), name: x.name, sub: state(x), off: false, on: !inviting && !a && x === m, right: h('span', { class: x.online ? 'good' : '', text: rankName(c, x.rank) }), do: () => { ui.sel = x.id; Frame.redraw(); } })))];
+      if (inviting) {
+        v.card = [h('h3', { class: 'tt', text: t('invite_player') }), gap(), field('invite', { hint: t('player'), max: 16 }), gap(),
+          c.invited.length ? [lab(t('pending_list')), rows(c.invited.map(x => row({ name: x.name, right: chip(t('cancel'), send('cancel_invite', { id: x.id })) })))] : null];
+        v.go = { label: t('invite'), off: !ui.f.invite, do: () => { Kit.send('invite', { name: ui.f.invite }); ui.f.invite = ''; } };
+      } else if (a) {
+        v.card = [h('h3', { class: 'tt', text: a.name }), h('div', { class: 'sub', text: t('wants_in') })];
+        v.alts = [{ label: t('refuse'), bad: true, do: send('refuse', { id: a.id }) }]; v.go = { label: t('accept'), do: send('accept', { id: a.id }) };
+      } else {
+        v.cardKey = m.id;
+        v.card = [head({ icon: face(m.avatar, 'l'), title: m.name, sub: state(m) }), kv(t('rank'), rankName(c, m.rank)),
+          m.ranks.length ? [gap(), lab(t('change_rank')), h('div', { class: 'picks' }, RANKS.slice(0, 3).filter(r => r === m.rank || m.ranks.includes(r)).map(r => chip(rankName(c, r), send('rank', { id: m.id, rank: r }), { on: r === m.rank })))] : null];
+        v.alts = [m.kick && { label: t('kick'), bad: true, sure: true, do: send('kick', { id: m.id }) }, c.me.captain && !m.me && { label: t('make_captain'), sure: true, do: send('transfer', { id: m.id }) }];
+        if (!m.me) { v.go = { label: t('meet'), off: !m.online, do: send('meet', { id: m.id }) }; } else if (c.takeOver) { v.go = { label: t('take_over'), sure: true, do: send('take_over') }; }
+      }
+    },
+    vault(s, c, ui, v) {
+      const out = ui.out && c.me.withdraw || !c.me.deposit, act = out ? 'withdraw' : 'deposit';
+      v.body = [h('div', { class: 'sum' }, price(c.vault)), c.ledger.length ? rows(c.ledger.map((l, i) => row({ name: l.who, sub: (l.reason || t('ledger.' + l.kind)) + ', ' + Frame.ago(l.minutes), right: price((l.plus ? '+ ' : '− ') + l.amount) }))) : none(t('ledger_empty'))];
+      if (!c.me.deposit && !c.me.withdraw) { return; }
+      v.card = [c.me.deposit && c.me.withdraw ? h('div', { class: 'qs', style: { marginTop: 0 } }, chip(t('deposit'), () => { ui.out = false; Frame.redraw(); }, { on: !out }), chip(t('withdraw'), () => { ui.out = true; Frame.redraw(); }, { on: out })) : h('h3', { class: 'tt', text: t(act) }), gap(),
+        lab(t('amount')), field('amount', { max: 16 }), gap(), lab(t('reason')), field('reason', { max: 60 }), gap(), kv(t('mine'), price(s.balance)), out && c.me.left ? kv(t('left_label'), price(c.me.left)) : null];
+      v.go = { label: t(act), off: !ui.f.amount, do: () => { Kit.send(act, { amount: ui.f.amount, reason: ui.f.reason || '' }); ui.f.amount = ui.f.reason = ''; } };
+    },
+    contract(s, c, ui, v) {
+      const k = c.contract;
+      if (!k) { v.body = none(t('contract_none')); return; }
+      v.body = h('div', { class: 'big1' }, icon(k.icon, 'l'), h('div', { class: 'tt', text: k.label }), bar(k.progress / k.required, k.completed ? '' : 'warm'), h('div', { class: k.completed ? 'good' : 'soft', text: k.completed ? t('contract_done') : k.progress + ' / ' + k.required }));
+      v.card = [h('h3', { class: 'tt', text: t('rewards') }), gap(), k.rewards.map(r => h('div', { class: 'kv' }, h('span', { class: 'warm', text: r }))), gap(), kv(t('my_part'), k.mine + ' / ' + k.minimum), h('p', { class: 'sub', text: t('my_part_tip') })];
+      if (k.type === 'delivery' && !k.completed) { v.go = { label: t('deliver_go'), note: k.deliverable, off: !k.deliverable, do: send('deliver') }; }
+    },
+    allies(s, c, ui, v) {
+      const all = c.allyRequests.map(a => Object.assign({ asks: true }, a)).concat(c.allies), adding = ui.sel === 'ally' && c.me.manage, a = adding ? null : find(all, ui, 'a') || all[0];
+      if (c.me.manage) { v.tools = chip(t('ally_new'), () => { ui.sel = 'ally'; Frame.redraw(); }, { on: adding }); }
+      v.body = all.length ? rows(all.map(x => crewRow(x, { sel: a ? 'a' + a.id : null }, 'a', null)).map((e, i) => { if (all[i].asks) { e.appendChild(h('i', { class: 'due' })); } return e; }).map((e, i) => (e._on = { click: () => { ui.sel = 'a' + all[i].id; Frame.redraw(); } }, e))) : none(t('allies_empty'));
+      if (adding) {
+        v.card = [h('h3', { class: 'tt', text: t('ally_new') }), gap(), field('ally', { hint: t('crew_name'), max: 24 })];
+        v.go = { label: t('ally'), off: !ui.f.ally, do: () => { Kit.send('ally', { name: ui.f.ally }); ui.f.ally = ''; } };
+      } else if (a) {
+        v.card = [head({ icon: crest(a.crest, 48), title: a.name, sub: '[' + a.tag + ']' }), kv(t('view.members'), String(a.size)), a.asks ? h('p', { class: 'sub', text: t('ally_asks') }) : null];
+        if (c.me.manage) {
+          v.alts = [{ label: t(a.asks ? 'refuse' : 'unally'), bad: true, sure: !a.asks, do: send('unally', { id: a.id }) }];
+          if (a.asks) { v.go = { label: t('accept'), do: send('ally', { id: a.id }) }; }
+        }
+      }
+    },
+    ranks(s, c, ui, v) {
+      const cap = c.me.captain;
+      const line = (label, cell, key) => h('div', { class: 'perm', key: key }, h('span', { class: 'l', text: label }), c.ranks.map(cell));
+      const right = r => line(t('right.' + r), k => toggle(k.rights[r], cap && k.id !== 'captain' ? send('right', { rank: k.id, right: r, on: !k.rights[r] }) : null), r);
+      v.body = [h('div', { class: 'perms' }, h('div', { class: 'perm th' }, h('span', {}), c.ranks.map(k => h('span', { class: 'l', text: rankName(c, k.id) }))), RIGHTS[0].map(right)), lab(t('right.warehouse')), h('div', { class: 'perms' }, RIGHTS[1].map(right)),
+        lab(t('cap_title')), h('div', { class: 'perms' }, line(t('cap'), k => cap && k.id !== 'captain' ? field('cap_' + k.id, { start: '', hint: k.cap ? k.cap.replace(/\s*⟡/, '') : '∞', max: 14, tip: k.cap || t('no_cap'), change: x => Kit.send('cap', { rank: k.id, amount: x }) }) : h('span', { class: 'l', text: k.cap || '∞', tip: k.cap || t('no_cap') })),
+          c.me.manage ? line(t('rank_names'), k => field('rn_' + k.id, { hint: rankName(c, k.id), max: 16, change: x => Kit.send('rank_name', { rank: k.id, name: x }) })) : null)];
+    },
+    settings(s, c, ui, v) {
+      const can = c.me.manage, now = { open: c.open, friendlyFire: c.friendlyFire, protectAllies: c.protectAllies }, flip = k => can ? () => Kit.send('flags', Object.assign({}, now, { [k]: !now[k] })) : null;
+      v.body = [rows(flag(t('share'), c.me.share, send('share', { on: !c.me.share })), flag(t('flag_open'), c.open, flip('open')), flag(t('flag_fire'), c.friendlyFire, flip('friendlyFire')), flag(t('flag_allies'), c.protectAllies, flip('protectAllies'))),
+        can ? [lab(t('crest')), maker(s)] : null];
+      const name = ui.f.newName || c.name, tag = ui.f.newTag || c.tag, renamed = name !== c.name || tag !== c.tag, drawn = JSON.stringify(pick) !== JSON.stringify(c.crest);
+      v.card = [h('h3', { class: 'tt', text: name }), h('div', { class: 'sub', text: '[' + tag + ']' }), gap(), can ? [lab(t('name')), field('newName', { start: c.name, max: 24 }), gap(), lab(t('tag')), field('newTag', { start: c.tag, max: 5 })] : null,
+        c.me.captain ? [gap(), lab(t('dissolve_name')), field('dissolve', { hint: c.name, max: 24 })] : null];
+      v.alts = [c.me.captain ? { label: t('dissolve'), bad: true, sure: true, off: ui.f.dissolve !== c.name, do: () => Kit.send('dissolve', { name: ui.f.dissolve }) } : { label: t('leave'), bad: true, sure: true, do: send('leave') }];
+      if (can) { v.go = { label: t('save'), off: !renamed && !drawn, do: () => { if (renamed) { Kit.send('rename', { name: name, tag: tag }); delete ui.f.newName; delete ui.f.newTag; } if (drawn) { Kit.send('crest', pick); } } }; }
+      v.art = bigCrest(can ? pick : c.crest, can);
     }
-    if (c.me.invite) {
-      v.appendChild(line(field('invite', tr('player'), 16), btn(tr('invite'), 'seve', function () {
-        Kit.send('invite', { name: draft.invite || '' }); draft.invite = '';
-      })));
-      c.invited.forEach(function (a) {
-        v.appendChild(Kit.el('div', { 'class': 'row off' }, Kit.el('div', { 'class': 'who', text: a.name }),
-          Kit.el('span', { 'class': 'sub', text: tr('pending') }),
-          btn(tr('cancel'), '', function () { Kit.send('cancel_invite', { id: a.id }); })));
-      });
-    }
-  }
+  };
 
-  // ---------------------------------------------------------------- Caisse
-  function ago(min) { return min < 60 ? tr('minutes', min) : min < 1440 ? tr('hours', Math.floor(min / 60)) : tr('days', Math.floor(min / 1440)); }
-
-  function vault(v) {
-    var c = s.crew;
-    function send(action) {
-      return function () { Kit.send(action, { amount: draft.amount || '', reason: draft.reason || '' }); draft.amount = draft.reason = ''; };
+  Frame.page({
+    ready: s => !!(s && s.colors),
+    state(s, ui) {
+      const id = s.crew ? s.crew.id : null, real = s.crew ? JSON.stringify(s.crew.crest) : null;
+      if (id !== crewId) { crewId = id; ui.f = {}; ui.at = ui.sel = null; }
+      if (real && real !== was) { pick = JSON.parse(real); was = real; } // le brouillon suit le vrai blason quand il change
+      if (s.message) { Frame.say(Kit.t(s.message.key), !s.message.ok); }
+    },
+    view(s, ui) {
+      const c = s.crew;
+      if (!c) { return alone(s, ui); }
+      const at = VIEWS[ui.at] ? ui.at : 'members', on = c.members.filter(m => m.online).length;
+      const v = {
+        at: at, name: c.name, status: '[' + c.tag + '], ' + t('online_n', on), art: bigCrest(c.crest), title: t('view.' + at),
+        nav: [{ id: 'members', label: t('view.members'), note: c.size + '/' + c.max, due: (c.applications || []).length > 0 }, { id: 'vault', label: t('view.vault') }, { id: 'contract', label: t('view.contract'), note: c.contract && !c.contract.completed ? Math.floor(100 * c.contract.progress / c.contract.required) + ' %' : null },
+          { id: 'allies', label: t('view.allies'), note: c.allies.length || null, due: c.allyRequests.length > 0 }, { id: 'ranks', label: t('view.ranks') }, { id: 'settings', label: t('view.settings') }]
+      };
+      VIEWS[at](s, c, ui, v);
+      return v;
     }
-    if (c.me.deposit || c.me.withdraw) {
-      v.appendChild(line(field('amount', tr('amount'), 16, 'short'), field('reason', tr('reason'), 60),
-        c.me.deposit ? btn(tr('deposit'), 'seve', send('deposit')) : null,
-        c.me.withdraw ? btn(tr('withdraw'), 'engrenage', send('withdraw')) : null));
-      v.appendChild(Kit.el('div', { 'class': 'sub', text: tr('own_balance', s.balance) + (c.me.withdraw && c.me.left ? '   ' + tr('left_today', c.me.left) : '') }));
-    }
-    if (!c.ledger.length) { v.appendChild(none('ledger_empty')); }
-    c.ledger.forEach(function (l) {
-      v.appendChild(Kit.el('div', { 'class': 'row' },
-        Kit.el('div', { 'class': 'who' }, l.who, Kit.el('span', { 'class': 'sub', text: '   ' + (l.reason || tr('ledger.' + l.kind)) })),
-        Kit.el('span', { 'class': 'sub', text: ago(l.minutes) }),
-        Kit.el('span', { 'class': 'amount' + (l.plus ? ' plus' : ''), text: (l.plus ? '+ ' : '− ') + l.amount })));
-    });
-  }
-
-  // ---------------------------------------------------------------- Contrat commun
-  function contract(v) {
-    var c = s.crew.contract;
-    if (!c) { v.appendChild(none('contract_none')); return; }
-    var bar = Kit.el('i', { style: 'width:' + Math.min(100, 100 * c.progress / c.required) + '%' });
-    v.appendChild(Kit.el('div', { 'class': 'contract' }, Kit.icon(c.icon), Kit.el('div', { style: 'flex:1' },
-      Kit.el('div', { 'class': 't', text: c.label }),
-      Kit.el('div', { 'class': 'bar' }, bar),
-      Kit.el('div', { text: c.completed ? tr('contract_done') : c.progress + ' / ' + c.required }))));
-    c.rewards.forEach(function (r) { v.appendChild(Kit.el('div', { 'class': 'reward', text: r })); });
-    v.appendChild(Kit.el('div', { 'class': 'none', text: tr('contract_mine', c.mine, c.minimum) }));
-    if (c.type === 'delivery' && !c.completed) {
-      v.appendChild(line(btn(tr('deliver', c.deliverable), 'seve', function () { Kit.send('deliver'); }, !c.deliverable)));
-    }
-  }
-
-  // ---------------------------------------------------------------- alliances
-  function allies(v) {
-    var c = s.crew, can = c.me.manage;
-    c.allyRequests.forEach(function (a) {
-      v.appendChild(crewRow(a, Kit.el('span', { 'class': 'sub', text: tr('ally_asks') }),
-        can ? btn(tr('accept'), 'seve', function () { Kit.send('ally', { id: a.id }); }) : null,
-        can ? btn(tr('refuse'), '', function () { Kit.send('unally', { id: a.id }); }) : null));
-    });
-    if (!c.allies.length && !c.allyRequests.length) { v.appendChild(none('allies_empty')); }
-    c.allies.forEach(function (a) {
-      v.appendChild(crewRow(a, can ? risky('a' + a.id, tr('unally'), function () { Kit.send('unally', { id: a.id }); }) : null));
-    });
-    if (can) {
-      v.appendChild(line(field('ally', tr('crew_name'), 24), btn(tr('ally'), 'seve', function () {
-        Kit.send('ally', { name: draft.ally || '' }); draft.ally = '';
-      })));
-    }
-  }
-
-  // ---------------------------------------------------------------- réglages
-  function tick(on, can, fn) {
-    var e = Kit.el('span', { 'class': 'tick' + (on ? ' on' : '') + (can ? ' can' : '') });
-    if (can) { e.addEventListener('click', fn); }
-    return e;
-  }
-  function flag(name, on, can, fn) {
-    return Kit.el('div', { 'class': 'row' }, tick(on, can, fn), Kit.el('div', { 'class': 'who', text: tr(name) }));
-  }
-
-  function settings(v) {
-    var c = s.crew, can = c.me.manage;
-    v.appendChild(flag('share', c.me.share, true, function () { Kit.send('share', { on: !c.me.share }); }));
-    function flags(over) {
-      var f = { open: c.open, friendlyFire: c.friendlyFire, protectAllies: c.protectAllies };
-      return function () { f[over] = !f[over]; Kit.send('flags', f); };
-    }
-    v.appendChild(flag('flag_open', c.open, can, flags('open')));
-    v.appendChild(flag('flag_fire', c.friendlyFire, can, flags('friendlyFire')));
-    v.appendChild(flag('flag_allies', c.protectAllies, can, flags('protectAllies')));
-
-    v.appendChild(title('rights'));
-    var head = Kit.el('tr', {}, Kit.el('th', {}));
-    RANKS.forEach(function (r) { head.appendChild(Kit.el('th', { text: rankName(r) })); });
-    var table = Kit.el('table', {}, head), captain = c.me.captain;
-    RIGHTS.forEach(function (right) {
-      if (right === 'warehouse_see') { table.appendChild(Kit.el('tr', { 'class': 'group' }, Kit.el('td', { colspan: '5', text: tr('right.warehouse') }))); }
-      var line = Kit.el('tr', {}, Kit.el('td', { text: tr('right.' + right) }));
-      c.ranks.forEach(function (r) {
-        line.appendChild(Kit.el('td', {}, tick(r.rights[right], captain && r.id !== 'captain', function () {
-          Kit.send('right', { rank: r.id, right: right, on: !r.rights[right] });
-        })));
-      });
-      table.appendChild(line);
-    });
-    var caps = Kit.el('tr', {}, Kit.el('td', { text: tr('cap') }));
-    c.ranks.forEach(function (r) {
-      if (!captain || r.id === 'captain') { caps.appendChild(Kit.el('td', { text: r.cap || tr('no_cap') })); return; }
-      var f = field('cap_' + r.id, r.cap || tr('no_cap'), 14);
-      f.addEventListener('change', function () { Kit.send('cap', { rank: r.id, amount: f.value }); draft['cap_' + r.id] = ''; });
-      caps.appendChild(Kit.el('td', {}, f));
-    });
-    table.appendChild(caps);
-    if (can) {
-      var names = Kit.el('tr', {}, Kit.el('td', { text: tr('rank_names') }));
-      c.ranks.forEach(function (r) {
-        var f = field('rn_' + r.id, rankName(r.id), 16);
-        f.addEventListener('change', function () { Kit.send('rank_name', { rank: r.id, name: f.value }); draft['rn_' + r.id] = ''; });
-        names.appendChild(Kit.el('td', {}, f));
-      });
-      table.appendChild(names);
-    }
-    v.appendChild(table);
-
-    if (can) {
-      v.appendChild(title('identity'));
-      v.appendChild(line(field('newName', c.name, 24), field('newTag', c.tag, 5, 'short'), btn(tr('rename'), '', function () {
-        Kit.send('rename', { name: draft.newName || c.name, tag: draft.newTag || c.tag }); draft.newName = draft.newTag = '';
-      })));
-      v.appendChild(pickers());
-      v.appendChild(line(btn(tr('save_crest'), 'seve', function () { Kit.send('crest', pick); })));
-    }
-    v.appendChild(title('leave_title'));
-    if (captain) {
-      v.appendChild(line(field('dissolve', tr('dissolve_name'), 24), risky('dissolve', tr('dissolve'), function () {
-        Kit.send('dissolve', { name: draft.dissolve || '' });
-      })));
-    } else {
-      v.appendChild(line(risky('leave', tr('leave'), function () { Kit.send('leave'); })));
-    }
-  }
-
-  // ---------------------------------------------------------------- page
-  var VIEWS = { members: members, vault: vault, contract: contract, allies: allies, settings: settings };
-
-  function banner() {
-    var b = $('banner'), c = s.crew;
-    clear(b);
-    b.hidden = !c;
-    if (!c) { return; }
-    var draws = view === 'settings' && c.me.manage, shown = draws ? pick : c.crest;
-    colors(b, shown);
-    b.appendChild(big(shown, 132, draws));
-    b.appendChild(Kit.el('div', { 'class': 'name', text: c.name }));
-    b.appendChild(Kit.el('div', { 'class': 'tag', text: '[' + c.tag + ']   ' + c.size + ' / ' + c.max }));
-    b.appendChild(Kit.el('div', { 'class': 'vault', text: c.vault }));
-  }
-
-  function render() {
-    if (!s) { return; }
-    var focus = document.activeElement && document.activeElement.getAttribute('data-f');
-    var at = focus ? document.activeElement.selectionStart : 0;
-    renderBookTabs($('tabs'), s);
-    banner();
-    var nav = $('views'), v = $('view'), top = v.scrollTop;
-    clear(nav); clear(v);
-    if (s.crew) {
-      Object.keys(VIEWS).forEach(function (id) {
-        var e = Kit.el('div', { 'class': 'v' + (id === view ? ' on' : ''), text: tr('view.' + id) });
-        var waits = id === 'members' ? (s.crew.applications || []).length : id === 'allies' ? s.crew.allyRequests.length : 0;
-        if (waits) { e.appendChild(Kit.el('span', { 'class': 'dot' })); }
-        e.addEventListener('click', function () { view = id; sure = open = null; v.scrollTop = 0; $('msg').textContent = ''; render(); });
-        nav.appendChild(e);
-      });
-      VIEWS[view](v);
-    } else {
-      alone(v);
-    }
-    v.scrollTop = top;
-    if (focus) {
-      var again = document.querySelector('[data-f="' + focus + '"]');
-      if (again) { again.focus(); again.setSelectionRange(at, at); }
-    }
-  }
-
-  Kit.onState(function (state) {
-    if (!state || !state.colors) { return; }
-    var was = s && s.crew ? s.crew.id : null, now = state.crew ? state.crew.id : null;
-    s = state;
-    if (was !== now) { draft = {}; view = 'members'; open = sure = null; }
-    // le brouillon du blason suit le blason réel tant qu'il change côté serveur
-    var real = state.crew ? JSON.stringify(state.crew.crest) : null;
-    if (real && real !== crestOf) { pick = JSON.parse(real); crestOf = real; }
-    if (state.message) {
-      $('msg').textContent = Kit.t(state.message.key);
-      $('msg').className = state.message.ok ? '' : 'bad';
-    }
-    render();
   });
 })();

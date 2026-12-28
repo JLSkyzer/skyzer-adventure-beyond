@@ -32,10 +32,13 @@
       }
       t.appendChild(Kit.el('div', { 'class': 'txt' }, Kit.el('div', { 'class': 'nm', text: Kit.t(TAB + tab.id) }),
         Kit.el('div', { 'class': 'st', text: info.text || '' })));
-      t.addEventListener('click', function () { Kit.send('pause.tab', { screen: tab.screen }); });
+      t.addEventListener('click', function () { var b = t.getBoundingClientRect(); Kit.send('pause.tab', { screen: tab.screen, at: { x: b.x / innerWidth, y: b.y / innerHeight, w: b.width / innerWidth, h: b.height / innerHeight } }); });
       box.appendChild(t);
     });
   }
+
+  var told = false;
+  Kit.later = true; // la page se montre une fois remplie
 
   function show() {
     var s = Kit.state || {};
@@ -45,7 +48,10 @@
     document.documentElement.style.setProperty('--strip', (s.strip || 0) * 100 + 'vh');
     entries(s.entries);
     tiles(s);
-    if (s.entries) { document.body.className = 'ready'; }
+    if (s.entries) {
+      document.body.className = 'ready';
+      if (!told) { told = true; requestAnimationFrame(function () { requestAnimationFrame(function () { Kit.send('kit:shown', {}); }); }); }
+    }
   }
 
   by('wiki').addEventListener('click', function () { Kit.send('pause.wiki'); });

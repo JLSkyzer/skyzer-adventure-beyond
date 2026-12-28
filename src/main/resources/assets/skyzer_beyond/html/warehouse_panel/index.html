@@ -4,58 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/kit/frames.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_orders/orders.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frame.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_orders/parts.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/warehouse_panel/panel.css">
 </head>
 <body>
-<div class="kit-frame" id="root" data-view="plan">
-  <header id="away" hidden><i class="chip"></i><b></b><span></span><nav></nav></header>
-  <section id="stock">
-    <div id="tools"><input class="kit-input" id="search" maxlength="48" data-i18n-placeholder="warehouse.ui.search"><button class="kit-btn" id="sort"></button></div>
-    <div id="fill"><span class="gauge"><i></i></span><b></b></div>
-    <div id="grid"></div>
-    <div id="empty"></div>
-    <div id="chosen"></div>
-    <div id="by"></div>
-    <div class="quote" id="quote" hidden></div>
-    <div class="quote" id="wish" hidden></div>
-    <div id="rule" hidden><span data-i18n="warehouse.rule.keep"></span><input class="kit-input" id="min" maxlength="6"><button class="kit-btn" id="ban" data-i18n="warehouse.rule.ban"></button></div>
-    <div id="said"></div>
-  </section>
-  <section id="plan">
-    <canvas id="map"></canvas>
-    <div id="floors"></div>
-    <div id="hint"></div>
-    <button class="kit-btn" id="tidy"><svg viewBox="0 0 16 16"><path d="M1 2h9v3H1zM1 7h6v3H1zM1 12h3v3H1zM12 2v8h-2l3 4 3-4h-2V2z"/></svg><span data-i18n="warehouse.panel.sort"></span></button>
-    <div id="families"></div>
-  </section>
-  <section id="crew">
-    <div id="energy"><svg viewBox="0 0 16 16"><path d="M10 0 3 9h4l-1 7 7-9H9z"/></svg><span class="gauge"><i></i></span><b></b></div>
-    <div id="problems"></div>
-    <nav id="tabs"><button data-to="robots" data-i18n="warehouse.panel.robots"></button><button data-to="orders" data-i18n="warehouse.order.running"></button><button data-to="journal" data-i18n="warehouse.journal"></button><button data-to="access" data-i18n="warehouse.access"></button></nav>
-    <div id="robots"></div>
-    <div id="again"></div>
-    <div class="orders" id="orders"></div>
-    <div id="journal" hidden>
-      <div class="trend" id="soon"><span data-i18n="warehouse.journal.soon"></span><nav></nav></div>
-      <div class="trend" id="more"><span data-i18n="warehouse.journal.more"></span><nav></nav></div>
-      <div id="lines"></div>
-    </div>
-    <div id="access" hidden></div>
-    <div id="idle" data-i18n="warehouse.order.nothing"></div>
-  </section>
-  <nav id="views">
-    <button class="kit-btn" data-to="stock" data-i18n="warehouse.panel.stock"></button>
-    <button class="kit-btn" data-to="plan" data-i18n="warehouse.panel.plan"></button>
-    <button class="kit-btn" data-to="crew" data-i18n="warehouse.panel.robots"></button>
-  </nav>
-</div>
 <script src="mod://skyzer_beyond/kit/kit.js"></script>
-<script src="mod://skyzer_beyond/kit/avatar.js"></script>
+<script src="mod://skyzer_beyond/kit/frame.js"></script>
 <script src="mod://skyzer_beyond/kit/crest.js"></script>
-<script src="mod://skyzer_beyond/warehouse_orders/orders.js"></script>
+<script src="mod://skyzer_beyond/warehouse_orders/parts.js"></script>
 <script src="mod://skyzer_beyond/warehouse_panel/plan.js"></script>
 <script src="mod://skyzer_beyond/warehouse_panel/panel.js"></script>
 </body>

@@ -27,8 +27,6 @@ import java.util.List;
  */
 public final class ShopEditorMenu extends AbstractContainerMenu implements HybridMenu {
 
-    public static final int PANEL_WIDTH = 420;
-    public static final int PANEL_HEIGHT = 240;
 
     public static final String SCREEN = "shop_editor";
 
@@ -95,16 +93,6 @@ public final class ShopEditorMenu extends AbstractContainerMenu implements Hybri
     @Override
     public String webScreen() {
         return SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
     }
 
     @Override

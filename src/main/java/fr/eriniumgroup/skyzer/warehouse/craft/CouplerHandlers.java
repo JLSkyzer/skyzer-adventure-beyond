@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import com.google.gson.JsonArray;
@@ -139,6 +142,16 @@ public final class CouplerHandlers {
         }
     }
 
+    /** Ce que le Coupleur touche, en image : la machine, à défaut le bloc lui-même (un tapis n'a pas d'objet à son nom), à défaut le Coupleur. */
+    private static JsonObject face(CouplerBlockEntity c, String machine, boolean exit) {
+        var be = c.machine();
+        if (!exit && !machine.isEmpty() && OrderFeed.shown(machine).asItem() != Items.BARRIER) {
+            return OrderFeed.machine(machine);
+        }
+        ItemStack block = be == null ? ItemStack.EMPTY : be.getBlockState().getBlock().getCloneItemStack(be.getLevel(), be.getBlockPos(), be.getBlockState());
+        return WebJson.item(block.isEmpty() ? new ItemStack(c.getBlockState().getBlock()) : block);
+    }
+
     private static JsonObject state(ServerPlayer p, CouplerBlockEntity c) {
         WarehouseNet net = WarehouseService.get(p.server).net(c);
         JsonObject o = new JsonObject();
@@ -159,7 +172,7 @@ public final class CouplerHandlers {
             lines.add(x);
         }
         o.add("lines", lines);
-        o.add("machine", exit && c.machine() != null ? fr.eriniumgroup.skyzer.web.WebJson.item(new net.minecraft.world.item.ItemStack(c.machine().getBlockState().getBlock())) : OrderFeed.machine(machine.isEmpty() ? "minecraft:barrier" : machine));
+        o.add("machine", face(c, machine, exit));
         o.addProperty("cause", c.cause().id());
         JsonArray slots = new JsonArray();
         for (SlotProbe.Slot s : c.slots(now(c))) {

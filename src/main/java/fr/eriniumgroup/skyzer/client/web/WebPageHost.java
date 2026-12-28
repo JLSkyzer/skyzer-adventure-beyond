@@ -39,10 +39,17 @@ public final class WebPageHost {
 
         /** La page demande la fermeture ({@code kit:close}). */
         void onPageClose();
+
+        /** La page a posé ses cases : {@code {zone: [x, y]}} en pixels de page. */
+        default void onSlots(JsonObject at) {}
+
+        /** Clic là où la page ne montre que le jeu. */
+        default void onOutside(int button) {}
     }
 
     /** Délai du signal {@code kit:ready}, en ticks de client. */
     public static final int READY_TICKS = 100;
+    private static final int UNSEEN_TICKS = 40;
     private static final Logger LOG = LogManager.getLogger("skyzer-web");
 
     private final String screen;
@@ -63,6 +70,16 @@ public final class WebPageHost {
     private JsonObject layout;
     private double scale = 1.0;
     private boolean local;
+    /** Page dans le cadre commun (docs/INTERFACES.md). */
+    private boolean framed;
+    /** Page qui dit elle-même quand son contenu est en place. */
+    private boolean waited;
+    private boolean shown;
+    private boolean lookingUp;
+    private int unseen;
+    private net.minecraft.world.item.ItemStack hover = net.minecraft.world.item.ItemStack.EMPTY;
+    @Nullable private final JsonObject menuCard = WebOrigin.take();
+    private static String purse = "";
 
     public WebPageHost(String screen, JsonObject init, @Nullable BlockPos pos, Owner owner) {
         this.screen = screen;
@@ -125,6 +142,9 @@ public final class WebPageHost {
         if (view != null && !ready && !failed && ++ticks >= READY_TICKS) {
             fail(WebFailure.NO_READY);
         }
+        if (waited && !shown && ++unseen > UNSEEN_TICKS) {
+            shown = true; // page fautive : la montrer quand même
+        }
     }
 
     // ---------------------------------------------------------------- page -> jeu
@@ -136,7 +156,17 @@ public final class WebPageHost {
         String action = message.get("a").getAsString();
         JsonObject payload = message.has("p") ? message.getAsJsonObject("p") : new JsonObject();
         switch (action) {
-            case "kit:ready" -> onReady();
+            case "kit:ready" -> {
+                framed = payload.has("frame") && payload.get("frame").getAsBoolean();
+                waited = framed || payload.has("later") && payload.get("later").getAsBoolean();
+                onReady();
+            }
+            case "kit:shown" -> shown = true;
+            case "kit:slots" -> owner.onSlots(payload.getAsJsonObject("at"));
+            case "kit:item" -> hover = ItemIcons.stack(payload.get("icon").getAsString());
+            case "kit:click" -> Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+            case "kit:outside" -> owner.onOutside(payload.has("button") ? payload.get("button").getAsInt() : 0);
             case "kit:focus" -> pageFocused = payload.has("on") && payload.get("on").getAsBoolean();
             case "kit:close" -> owner.onPageClose();
             case "kit:open" -> sendToServer("kit:open", payload);
@@ -183,12 +213,85 @@ public final class WebPageHost {
         } else {
             args.add("pos", com.google.gson.JsonNull.INSTANCE);
         }
+        if (menuCard != null) {
+            args.addProperty("from", "menu");
+            args.add("fly", menuCard.has("w") ? menuCard : com.google.gson.JsonNull.INSTANCE);
+        }
+        args.add("me", me());
         call("Kit._init", args);
         if (layout != null) {
             call("Kit._layout", layout);
         }
         if (stateReceived) {
             call("Kit._state", WebStateResolver.resolveForClient(state));
+        }
+    }
+
+    private static JsonObject me() {
+        Minecraft mc = Minecraft.getInstance();
+        JsonObject o = new JsonObject();
+        o.addProperty("name", mc.getUser().getName());
+        o.addProperty("face", WebPages.avatarUrl(mc.player == null ? mc.getUser().getGameProfile().getId() : mc.player.getUUID()));
+        o.addProperty("purse", mc.player == null ? "" : purse);
+        return o;
+    }
+
+    /** Bourse reçue du serveur : retenue pour les pages suivantes, montrée par celle-ci. */
+    static void purse(String text, @Nullable WebPageHost open) {
+        purse = text;
+        if (open != null && open.ready && open.framed) {
+            open.call("Kit._me", me());
+        }
+    }
+
+    /** Carte du menu Échap d'où vient la page, {@code null} si elle vient du jeu. */
+    @Nullable
+    JsonObject menuCard() {
+        return menuCard;
+    }
+
+    public boolean framed() {
+        return framed;
+    }
+
+    /** Une page en jeu occupe la fenêtre : ni barre d'objets ni cœurs dessous. */
+    public static boolean coversHud() {
+        return Minecraft.getInstance().screen instanceof WebStateScreen s && (s.host().framed && s.host().visible() || WebHandover.holding());
+    }
+
+    /** Objet de la page sous la souris. */
+    public net.minecraft.world.item.ItemStack hover() {
+        return hover;
+    }
+
+    /** Agrandissement commun à toutes les pages en jeu : la même composition de 960 × 540 partout. */
+    public static double pageScale() {
+        var w = Minecraft.getInstance().getWindow();
+        return Math.max(0.5, Math.min(w.getWidth() / 960.0, w.getHeight() / 540.0)) * WebClientConfig.SCALE.get();
+    }
+
+    /** Touche de recettes ou d'usages de JEI au-dessus d'un objet de la page. */
+    boolean lookUp(int key, int scan) {
+        if (hover.isEmpty() || !net.minecraftforge.fml.ModList.get().isLoaded("jei")) {
+            return false;
+        }
+        lookingUp = true;
+        try {
+            return fr.eriniumgroup.skyzer.client.compat.jei.MachineRecipes.lookUp(hover, key, scan);
+        } finally {
+            lookingUp = false;
+        }
+    }
+
+    /** JEI est en train de prendre l'écran : la page l'attend. */
+    boolean lookingUp() {
+        return lookingUp;
+    }
+
+    /** Infobulle du jeu pour l'objet de la page sous la souris. */
+    void drawTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        if (!hover.isEmpty()) {
+            g.renderTooltip(Minecraft.getInstance().font, hover, mouseX, mouseY);
         }
     }
 
@@ -229,6 +332,11 @@ public final class WebPageHost {
         return view != null && view.painted();
     }
 
+    /** Vrai quand la page se montre : une image peinte, et pour le cadre commun son contenu en place. */
+    public boolean visible() {
+        return view != null && view.painted() && ready && (!waited || shown);
+    }
+
     public boolean pageFocused() {
         return pageFocused;
     }
@@ -239,13 +347,14 @@ public final class WebPageHost {
 
     /** Dessine la page ; tant qu'elle n'a pas peint, {@code background} fournit un fond natif. */
     public void draw(GuiGraphics g, int x, int y, int w, int h, Consumer<GuiGraphics> background) {
-        if (view != null && view.painted()) {
+        if (visible()) {
+            WebHandover.release();
             if (!timed && ready) {
                 timed = true;
                 OpenTimings.visible(screen);
             }
             view.draw(g, x, y, w, h);
-        } else {
+        } else if (!WebHandover.draw(g, x, y, w, h)) {
             background.accept(g);
         }
     }
@@ -299,7 +408,11 @@ public final class WebPageHost {
         }
         closed = true;
         if (view != null) {
-            view.close();
+            if (view.painted()) {
+                WebHandover.hold(view);
+            } else {
+                view.close();
+            }
             view = null;
         }
         if (!local && Minecraft.getInstance().getConnection() != null) {

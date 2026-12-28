@@ -34,9 +34,6 @@ import java.util.Locale;
 public final class SpaceEquipmentMenu extends AbstractContainerMenu implements HybridMenu {
 
     public static final String SCREEN = "space_equipment";
-    public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 190;
-    public static final int SIDE_WIDTH = 140;
 
     /** Position (x, y du contenu) des onze cases, dans l'ordre de {@link EquipmentSlotKind}. */
     private static final int[][] SLOTS = {
@@ -222,21 +219,6 @@ public final class SpaceEquipmentMenu extends AbstractContainerMenu implements H
     @Override
     public String webScreen() {
         return SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
     }
 
     @Override

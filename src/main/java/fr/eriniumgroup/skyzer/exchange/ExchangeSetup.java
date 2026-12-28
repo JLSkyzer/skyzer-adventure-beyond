@@ -26,7 +26,7 @@ public final class ExchangeSetup {
     public static void declareScreens() {
         WebScreens.declare("trade", "skyzer_beyond.exchange.trade.");
         WebScreens.declare("stall", "skyzer_beyond.exchange.stall.");
-        WebScreens.declare("etals", "skyzer_beyond.exchange.etals.", "skyzer_beyond.book.tab.");
+        WebScreens.declare("etals", "skyzer_beyond.exchange.etals.", "skyzer_beyond.book.tab.", "skyzer_beyond.dimension.");
         WebScreens.declare("orders", "skyzer_beyond.exchange.orders.", "skyzer_beyond.book.tab.");
     }
 

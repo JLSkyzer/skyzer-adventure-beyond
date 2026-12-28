@@ -124,8 +124,9 @@ final class Lot5Scenario implements FilmScenario {
      * la page se ferme, et l'étape suivante (qui exige l'écran) fait échouer le film.
      */
     private static void clic(List<FilmStep> s, String legende, String id, String element, String effet, int holdMs) {
+        // la page se redessine juste après le clic : son effet se regarde un peu plus tard
         s.add(etape(legende, mc -> FilmActions.page(mc, "(function(){var e=" + element + ";if(e){e.click();}"
-                + "if(!e||!(" + effet + ")){Kit.send('kit:close',{});}})()")).hold(holdMs));
+                + "setTimeout(function(){if(!e||!(" + effet + ")){Kit.send('kit:close',{});}},250);})()")).hold(holdMs));
         attendre(s, legende, mc -> webScreenIs(mc, id), 300);
     }
 
@@ -207,10 +208,10 @@ final class Lot5Scenario implements FilmScenario {
         attendre(s, "5 / 5, récompense donnée", mc -> page(mc, "codex")
                 && etat(mc, "collections." + Lot5Plan.COLLECTION + ".rewarded").equals("true")
                 && message("codex.collection.complete"), 1500);
-        clic(s, "La page de lore débloquée", "codex", "document.querySelectorAll('#pages .chip')[5]",
-                "document.querySelectorAll('#pages .chip')[5].classList.contains('on')", 9000);
-        clic(s, "La récompense de la collection", "codex", "document.querySelectorAll('#pages .chip')[6]",
-                "document.querySelector('#reader .reward')", 7000);
+        clic(s, "La page de lore débloquée", "codex", "document.querySelectorAll('.lead .tile')[5]",
+                "document.querySelectorAll('.lead .tile')[5].classList.contains('on')", 9000);
+        clic(s, "La récompense de la collection", "codex", "document.querySelector('.card .rows')",
+                "document.querySelector('.card .rows .row')", 7000);
         fermer(s);
         tchat(s, "Collection complète, annoncée dans le tchat", 4000);
         s.add(etape("Le plan reçu en récompense", mc -> tenir(mc, "skyzer_beyond:codex_plan"))
@@ -316,7 +317,7 @@ final class Lot5Scenario implements FilmScenario {
                 .until(mc -> page(mc, "daily") && etat(mc, "claimable").equals("true")).hold(2500));
         s.add(etape("Réclamer", mc -> {
             oublier("daily.received");
-            FilmActions.page(mc, "document.getElementById('claim').click()");
+            FilmActions.page(mc, "document.querySelector('.go').click()");
         }).until(mc -> etat(mc, "claimedToday").equals("true") && message("daily.received")).hold(1200));
         fermer(s);
         attendre(s, "Récompense reçue : l'Autel s'apaise", mc -> !DailyClientState.claimable(), 4500);

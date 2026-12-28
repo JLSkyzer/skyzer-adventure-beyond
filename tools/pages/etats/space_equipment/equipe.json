@@ -1,0 +1,13 @@
+{
+ "breathing": true,
+ "missing": [],
+ "tankA": 1240,
+ "capA": 2000,
+ "tankB": 2000,
+ "capB": 2000,
+ "seconds": 1620,
+ "cold": 2,
+ "heat": false,
+ "propulsor": 72,
+ "appearance": "SUIT"
+}

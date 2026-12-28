@@ -1,0 +1,144 @@
+{
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "nameFr": "Matériaux",
+   "nameEn": "Materials",
+   "order": 1,
+   "icon": "minecraft:iron_ingot"
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "nameFr": "Magie",
+   "nameEn": "Magic",
+   "order": 2,
+   "icon": "minecraft:amethyst_shard"
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "nameFr": "Technique",
+   "nameEn": "Tech",
+   "order": 3,
+   "icon": "minecraft:redstone"
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "nameFr": "Espace",
+   "nameEn": "Space",
+   "order": 4,
+   "icon": "minecraft:end_stone"
+  }
+ ],
+ "list": {
+  "items": [
+   {
+    "id": "fer",
+    "name": "Lingot de fer",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    },
+    "buy": 250,
+    "sell": 120
+   },
+   {
+    "id": "cuivre",
+    "name": "Lingot de cuivre",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:copper_ingot",
+      "count": 1
+     }
+    },
+    "buy": 200,
+    "sell": 90
+   },
+   {
+    "id": "or",
+    "name": "Lingot d'or",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+     }
+    },
+    "buy": 600,
+    "sell": 280
+   },
+   {
+    "id": "diamant",
+    "name": "Diamant",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond",
+      "count": 1
+     }
+    },
+    "buy": 4000,
+    "sell": 1800
+   },
+   {
+    "id": "emeraude",
+    "name": "Émeraude",
+    "category": "materiaux",
+    "item": {
+     "$item": {
+      "id": "minecraft:emerald",
+      "count": 1
+     }
+    },
+    "buy": 3200
+   }
+  ],
+  "page": 0,
+  "pages": 1,
+  "total": 5
+ },
+ "article": {
+  "id": "fer",
+  "item": {
+   "$item": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+   }
+  },
+  "match": "id",
+  "buy": 250,
+  "sell": 120,
+  "stock": 340,
+  "limit": 64,
+  "repOrder": "engrenage",
+  "repTier": 1,
+  "category": "materiaux",
+  "order": 1,
+  "nameFr": "Lingot de fer",
+  "nameEn": "Iron ingot",
+  "descFr": "Un lingot de fer, base de tout atelier.",
+  "descEn": "An iron ingot, the basis of any workshop.",
+  "acceptDamaged": false,
+  "acceptEnchanted": false,
+  "marketRef": 2000,
+  "marketRecovery": 5,
+  "marketFloor": 40,
+  "marketDisabled": false
+ },
+ "template": {
+  "$item": {
+   "id": "minecraft:diamond_sword",
+   "count": 1
+  }
+ },
+ "msg": "sell_above_buy",
+ "msgOk": false,
+ "catalogVersion": 4
+}

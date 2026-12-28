@@ -4,37 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_hub/hub.css">
-<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_orders/orders.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frame.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_orders/parts.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/warehouse_craft/craft.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/warehouse_automation/automation.css">
 </head>
 <body>
-<div class="kit-frame" id="panel">
-  <h1 class="kit-title" data-at="8,3,160,14" data-font="9" data-i18n="warehouse.title.automation"></h1>
-  <div id="auto" data-at="7,23,55,55" data-font="8"><svg viewBox="0 0 24 24"><path d="M10 2h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></div>
-  <div id="machines" data-at="66,23,43,54" data-font="8"></div>
-  <div id="result" data-at="113,23,55,55" data-font="9"></div>
-  <div id="wet" data-at="7,101,162,9" data-font="6.5"></div>
-  <button class="kit-btn" id="clear" data-at="7,83,40,16" data-font="8" data-i18n="warehouse.order.clear"></button>
-  <button class="kit-btn seve" id="write" data-at="50,83,76,16" data-font="8" data-i18n="warehouse.card.write"></button>
-  <span id="blank" data-at="129,83,39,16" data-font="8"></span>
-</div>
-<div class="kit-frame" id="side" data-kit="side">
-  <div id="robot"><span class="lamp"></span><span id="doing"></span></div>
-  <nav id="tabs"><button data-to="cards" data-i18n="warehouse.card.cards"></button><button data-to="stock" data-i18n="warehouse.panel.stock"></button><button data-to="orders" data-i18n="warehouse.order.running"></button></nav>
-  <div id="cards"></div>
-  <div id="choices" hidden></div>
-  <input class="kit-input" id="search" maxlength="48" data-i18n-placeholder="warehouse.ui.search">
-  <div id="grid"></div>
-  <div id="empty"></div>
-  <div class="orders" id="orders"></div>
-  <div id="tools"></div>
-  <div class="quote" id="quote" hidden></div>
-  <div class="quote" id="wish" hidden></div>
-</div>
 <script src="mod://skyzer_beyond/kit/kit.js"></script>
-<script src="mod://skyzer_beyond/warehouse_orders/orders.js"></script>
+<script src="mod://skyzer_beyond/kit/frame.js"></script>
+<script src="mod://skyzer_beyond/warehouse_orders/parts.js"></script>
 <script src="mod://skyzer_beyond/warehouse_automation/automation.js"></script>
 </body>
 </html>

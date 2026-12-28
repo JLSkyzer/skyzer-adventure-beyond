@@ -131,7 +131,7 @@ final class Lot8Scenario implements FilmScenario {
         faire(s, "Vue à la première personne", mc -> mc.options.setCameraType(CameraType.FIRST_PERSON), 300);
         ouvrirEquipement(s, "Retour à l'écran Équipement");
         faire(s, "Bouton Apparence : montrer l'armure à la place de la combinaison",
-                mc -> page(mc, "document.getElementById('look').click()"), 2500);
+                mc -> act(mc, "1@.card .qs .chip"), 2500);
         fermer(s);
         faire(s, "Apparence Armure : la netherite est affichée, la combinaison protège toujours", mc -> {
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -140,7 +140,7 @@ final class Lot8Scenario implements FilmScenario {
         }, 3500);
         faire(s, "Vue à la première personne", mc -> mc.options.setCameraType(CameraType.FIRST_PERSON), 300);
         ouvrirEquipement(s, "Retour à la combinaison");
-        faire(s, "Apparence Combinaison", mc -> page(mc, "document.getElementById('look').click()"), 1500);
+        faire(s, "Apparence Combinaison", mc -> act(mc, ".card .qs .chip"), 1500);
         fermer(s);
     }
 

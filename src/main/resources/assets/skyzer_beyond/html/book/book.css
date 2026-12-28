@@ -1,41 +1,5 @@
-/* Livre des Chroniques : onglets, chapitres à gauche, canevas au centre, fiche à droite. */
-#head { display: flex; align-items: center; gap: 12px; }
-#head h1 { flex: 1; min-width: 0; overflow: hidden; border: 0; margin: 0 0 6px; padding: 0; }
-#act { color: #fac775; letter-spacing: .08em; }
-#main { flex: 1; display: flex; gap: 10px; min-height: 0; }
-#chapters { width: 200px; max-width: 24%; flex: none; overflow-y: auto; }
-#board { flex: 1; position: relative; min-width: 0; }
-#recenter { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; font-size: 12px; }
-#sheet { width: 280px; max-width: 34%; flex: none; overflow-y: auto; padding-right: 4px; }
-.group { font-family: var(--title-font); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; margin: 8px 0 4px; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
-.chapter { display: flex; align-items: center; gap: 6px; padding: 4px 6px; cursor: pointer; border: 1px solid transparent; }
-.chapter:hover { border-color: #ff7a45; }
-.chapter.on { background: #161b22; border-color: #ff7a45; color: var(--text-bright); }
-.chapter .name { flex: 1; font-size: 13px; }
-.chapter .count { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-.chapter img, .reward img { width: 20px; height: 20px; image-rendering: pixelated; }
-#sheet h2 { font-family: var(--title-font); color: #fac775; font-size: 16px; margin: 2px 0 4px; }
-#sheet h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-dim); margin: 12px 0 4px; }
-.state { font-size: 11px; color: var(--seve-light); margin-bottom: 6px; }
-.desc { white-space: pre-wrap; user-select: text; }
-.objective, .reward { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #21262d; }
-.objective .what, .reward .what { flex: 1; color: var(--text-bright); }
-.objective .num { font-variant-numeric: tabular-nums; color: var(--gear-light); }
-.objective.done .what { color: var(--text-dim); text-decoration: line-through; }
-.objective button { padding: 2px 8px; font-size: 12px; }
-#claim { width: 100%; margin-top: 10px; }
-.hint { color: var(--text-dim); padding: 8px 0; }
-#chapters, #sheet, #head h1 { min-height: 0; }
-.scroll { overflow-x: hidden; }
-/* Petites fenêtres (jusqu'à 320 x 240) : colonnes et textes resserrés. */
-@media (max-width: 760px) {
-  #root { padding: 6px 8px; }
-  #head { gap: 6px; }
-  #head h1 { font-size: 12px; letter-spacing: .08em; }
-  #main { gap: 4px; }
-  #chapters, #sheet { font-size: 11px; }
-  .chapter .name { font-size: 11px; }
-  #sheet h2 { font-size: 12px; }
-  .objective, .reward { flex-wrap: wrap; }
-  .kit-btn { padding: 2px 6px; font-size: 11px; }
-}
+/* Chroniques : objectifs et récompenses de la fiche. */
+.lines { white-space: pre-line; }
+.ob + .ob { margin-top: 10px; } .ot { display: flex; justify-content: space-between; gap: 12px; } .ot i { font-style: normal; color: var(--dim); } .ot span { overflow-wrap: anywhere; } .ot b { flex: none; font-weight: 400; font-variant-numeric: tabular-nums; }
+.ob.did .ot { color: var(--dim); } .ob.did .ot b { color: var(--aurore); } .ob .chip { width: 100%; height: 28px; margin-top: 6px; }
+.gifts { display: flex; flex-wrap: wrap; gap: 8px 16px; } .gifts > div { display: flex; align-items: center; gap: 8px; }

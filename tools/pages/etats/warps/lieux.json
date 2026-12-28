@@ -1,0 +1,106 @@
+{
+ "warps": [
+  {
+   "name": "spawn",
+   "icon": {
+    "$item": {
+     "id": "minecraft:compass",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "Là où tout commence.",
+    "en_us": "Where it all begins."
+   },
+   "costText": "",
+   "costCents": 0
+  },
+  {
+   "name": "marche",
+   "icon": {
+    "$item": {
+     "id": "minecraft:emerald",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "Les Étals des joueurs.",
+    "en_us": "The players' Stalls."
+   },
+   "costText": "10.00 ⟡",
+   "costCents": 1000
+  },
+  {
+   "name": "observatoire",
+   "icon": {
+    "$item": {
+     "id": "minecraft:spyglass",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "Au bord du vide.",
+    "en_us": "On the edge of the void."
+   },
+   "costText": "25.00 ⟡",
+   "costCents": 2500
+  },
+  {
+   "name": "jardins",
+   "icon": {
+    "$item": {
+     "id": "minecraft:moss_block",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "La Sève y chante encore.",
+    "en_us": "The Sap still sings there."
+   },
+   "costText": "25.00 ⟡",
+   "costCents": 2500
+  },
+  {
+   "name": "palais",
+   "icon": {
+    "$item": {
+     "id": "minecraft:gold_block",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "Le cœur de la Cité Figée.",
+    "en_us": "The heart of the Frozen City."
+   },
+   "costText": "40.00 ⟡",
+   "costCents": 4000
+  },
+  {
+   "name": "taverne",
+   "icon": {
+    "$item": {
+     "id": "minecraft:bread",
+     "count": 1
+    }
+   },
+   "description": {
+    "fr_fr": "Repas chaud, feu allumé.",
+    "en_us": "Hot meal, lit fire."
+   },
+   "costText": "",
+   "costCents": 0
+  },
+  {
+   "name": "arche_lis",
+   "icon": {
+    "$item": {
+     "id": "minecraft:lily_of_the_valley",
+     "count": 1
+    }
+   },
+   "description": {},
+   "costText": "",
+   "costCents": 0
+  }
+ ]
+}

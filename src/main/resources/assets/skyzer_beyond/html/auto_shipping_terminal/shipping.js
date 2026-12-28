@@ -1,60 +1,21 @@
+/* Expédition automatique : quand faire partir ce que la machine a reçu. */
 (function () {
   'use strict';
-  // Réglages proposés par la page, vérifiés et conservés par le serveur.
-  var MODES = ['asap', 'item_threshold', 'total_threshold'];
-  var MODE_PREFIX = 'messenger.auto.mode.';
-  var tab = 'settings';
-  var draft = null;
-  var live = {};
-  var info = { balance: undefined, isOwner: false };
+  const { h, kv, price, gap, row, rows } = Frame, t = (k, ...a) => Kit.t('messenger.auto.' + k, ...a);
+  const MODES = { asap: 'feather', item_threshold: 'iron_ingot', total_threshold: 'chest' }, MODE = 'messenger.auto.mode.', TIP = 'messenger.auto.mode_tip.', me = 'auto_shipping_terminal';
+  const pic = x => h('img', { class: 'ic m', src: 'mod://skyzer_beyond/icon/minecraft/' + x, alt: '' });
 
-  function save() {
-    Kit.send('settings_save', { mode: draft.mode, threshold: draft.threshold, inputFace: draft.inputFace, allowComputer: !!draft.allowComputer });
-  }
-
-  function settings() {
-    var root = Kit.el('div', {});
-    if (!draft) { return root; }
-    root.appendChild(AutoPage.option('messenger.auto.mode_label', AutoPage.choices(MODES, MODE_PREFIX, draft.mode,
-      function (v) { draft.mode = v; render(); })));
-    if (draft.mode !== 'asap') {
-      root.appendChild(AutoPage.option('messenger.auto.threshold', AutoPage.number(draft.threshold, function (n) { draft.threshold = n; })));
+  Frame.page({
+    name: 'messenger.auto.title_shipping', art: 'mod://skyzer_beyond/kit/art/auto_shipping_terminal.webp', obj: true, ui: { at: 'settings' }, ready: s => !!(s && Auto.draft),
+    state(s, ui, patch) { if (!patch) { Auto.state(s); } },
+    view(s, ui) {
+      const d = Auto.draft, v = Object.assign(Auto.head(s), { at: ui.at, nav: [{ id: 'settings', label: t('mode_label') }, Term.nav(s.flights, t('tab_status'))] });
+      if (ui.at !== 'settings') { Auto.service(s, v, me, 'buffer_ship'); return v; }
+      v.title = t('mode_label');
+      v.body = [rows(Object.keys(MODES).map(m => row({ key: m, icon: pic(MODES[m]), name: Kit.t(MODE + m), sub: Kit.t(TIP + m), on: m === d.mode, do: () => Auto.set({ mode: m }) }))), d.mode === 'asap' ? null : h('div', { class: 'level' }, Auto.threshold())];
+      v.card = [Auto.ends(me, 'inputFace', 'face_in'), s.lastSale > 0 ? [gap(), kv(t('sold_last'), price(s.lastSale))] : null];
+      v.go = Auto.save(s, x => ({ mode: x.mode, inputFace: x.inputFace }));
+      return v;
     }
-    root.appendChild(AutoPage.option('messenger.auto.face_in', AutoPage.faces(draft.inputFace,
-      function (v) { draft.inputFace = v; render(); })));
-    return root;
-  }
-
-  // Toujours visible, quelle que soit la hauteur des réglages.
-  function footer() {
-    var ok = Kit.el('button', { 'class': 'kit-btn seve', text: Kit.t('messenger.auto.save') });
-    ok.addEventListener('click', save);
-    AutoPage.foot(tab === 'settings' && draft ? [AutoPage.check(draft.allowComputer, info.isOwner,
-      function (v) { draft.allowComputer = v; }), ok] : []);
-  }
-
-  function render() {
-    AutoPage.selectTab(tab);
-    if (live.status) { AutoPage.head(live, info.balance); }
-    var main = document.getElementById('main');
-    while (main.firstChild) { main.removeChild(main.firstChild); }
-    footer();
-    main.appendChild(tab === 'settings' ? settings() : window.TermStatus.render(live));
-  }
-
-  Kit.onState(function (s) {
-    live = s;
-    if (s.balance !== undefined) { info.balance = s.balance; info.isOwner = !!s.isOwner; }
-    if (s.settings) { draft = JSON.parse(JSON.stringify(s.settings)); }
-    AutoPage.message(s);
-    render();
-  });
-  Kit.onPatch(function (p, st) {
-    live = st;
-    if (tab === 'status') { render(); } else if (st.status) { AutoPage.head(st, info.balance); }
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    AutoPage.onTabs(function (t) { tab = t; render(); });
   });
 })();

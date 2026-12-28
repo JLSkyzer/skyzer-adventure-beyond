@@ -19,9 +19,6 @@ import java.util.List;
 /** Menu hybride du noyau : cases 0-5 entrées, 6-8 Cœurs, 9-12 sorties, puis l'inventaire du joueur. */
 public final class FusionMenu extends AbstractContainerMenu implements HybridMenu {
 
-    public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 166;
-    public static final int SIDE_WIDTH = 150;
 
     private static final List<WebSlotZone> ZONES = List.of(
             new WebSlotZone("inputs", 7, 18, 3, 2),
@@ -88,21 +85,6 @@ public final class FusionMenu extends AbstractContainerMenu implements HybridMen
     @Override
     public String webScreen() {
         return FusionWebActions.SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
     }
 
     @Override

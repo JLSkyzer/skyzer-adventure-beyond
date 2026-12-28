@@ -1,512 +1,224 @@
-/* Éditeur des Chroniques : la page prépare des brouillons, le serveur revalide et écrit tout. */
+/* Éditeur des Chroniques (staff) : la même carte que le livre, et la fiche devient un formulaire. La page prépare un brouillon, le serveur revalide et écrit tout. */
 (function () {
   'use strict';
-  var side = document.getElementById('side');
-  var form = document.getElementById('form');
-  var menu = document.getElementById('menu');
-  var picker = document.getElementById('picker');
-  var query = document.getElementById('query');
-  var results = document.getElementById('results');
-  var message = document.getElementById('message');
+  const { h, icon, lab, gap, none, row, rows, chip, grid, tile } = Frame, F = Forms, { t, tx } = F;
+  const ROMAN = ['–', 'I', 'II', 'III'], copy = v => JSON.parse(JSON.stringify(v));
+  const verb = type => F.named('chronicles.ui.objective.' + type, type), prize = type => F.named('chronicles.editor.reward.' + type, type);
+  let sel = { kind: 'chapter', id: '' }, draft = null, origin = '', saving = false, was = null, timer = 0;
+  // ui.at : chapitre, ou @groups, @tables, @broken ; ui.sec : volet ouvert ; ui.open : ligne ouverte ; ui.kinds : choix d'un type ; ui.mode : place ou link ; ui.pick : choix d'un objet
 
-  var PALETTE = ['#1D9E75', '#fb923c', '#a855f7', '#38bdf8', '#ff7a45', '#fac775', '#ef4444', '#8b949e'];
-
-  var state = null;
-  var sel = { kind: 'chapter', id: '' };
-  var draft = null, origin = '', saving = false;
-  var onItem = null, shownChapter = null, confirming = '';
-
-  var canvas = createCanvas(document.getElementById('canvas'), {
-    editable: true,
-    onSelect: function (id) { select('quest', id); },
-    onMove: function (id, x, y) {
-      var q = state.quests[id];
-      Kit.send('quest.move', { id: id, x: x, y: y, revision: q.revision });
-    },
-    onLink: function (from, to) { Kit.send('link.add', { from: from, to: to }); },
-    onUnlink: function (prerequisite, dependent) { Kit.send('link.remove', { from: dependent, to: prerequisite }); },
-    onContext: openMenu
-  });
-
-  function t(key) { return Kit.t(key); }
-
-  function tx(v) {
-    if (!v) { return ''; }
-    if (typeof v === 'string') { return v; }
-    return v[Kit.lang] || v.en_us || v.fr_fr || '';
-  }
-
-  function copy(v) { return JSON.parse(JSON.stringify(v)); }
-
-  function stored(kind, id) {
-    if (!state) { return null; }
-    if (kind === 'quest') { return (state.quests || {})[id] || null; }
-    var list = kind === 'chapter' ? state.chapters : kind === 'group' ? state.groups : state.tables;
-    return (list || []).filter(function (x) { return x.id === id; })[0] || null;
-  }
-
-  /* Le brouillon est gardé tant que l'élément n'a pas changé côté serveur. */
-  function sync(force) {
-    var current = stored(sel.kind, sel.id);
-    if (!current) {
-      if (draft && draft.isNew) { return false; }
-      if (sel.kind === 'quest') { sel = { kind: 'chapter', id: state.chapter }; return sync(true); }
-      if (sel.kind === 'chapter' && sel.id !== state.chapter) { sel.id = state.chapter; return sync(true); }
-      draft = null;
-      origin = '';
-      return true;
-    }
-    var clean = copy(current);
-    delete clean.iconStack;
-    delete clean.example;
-    delete clean.count;
-    var signature = JSON.stringify(clean);
-    if (!force && signature === origin) { return false; }
+  // ---------------------------------------------------------------- brouillon
+  function stored(s, kind, id) { return kind === 'quest' ? (s.quests || {})[id] || null : ((kind === 'chapter' ? s.chapters : kind === 'group' ? s.groups : s.tables) || []).find(x => x.id === id) || null; }
+  function load(s, force) {
+    if (draft && draft.isNew && !saving) { return; }
+    const now = stored(s, sel.kind, sel.id);
+    if (!now) { if (!(draft && draft.isNew)) { draft = null; origin = ''; } return; }
+    const clean = copy(now);
+    delete clean.iconStack; delete clean.example; delete clean.count;
+    const mark = JSON.stringify(clean);
+    if (!force && mark === origin) { return; }
     // après notre propre enregistrement, la version du serveur fait foi (il complète les identifiants)
-    draft = !force && !saving && draft && origin ? Forms.merge(JSON.parse(origin), draft, clean) : clean;
-    saving = false;
-    origin = signature;
-    return true;
+    draft = !force && !saving && draft && origin ? F.merge(JSON.parse(origin), draft, clean) : clean;
+    if (saving) { Frame.say(t('saved')); F.reset(); }
+    saving = false; origin = mark; F.scope = sel.kind + sel.id;
+  }
+  function choose(ui, kind, id) {
+    if (kind !== sel.kind || !ui.sec) { ui.sec = 'texts'; }
+    sel = { kind: kind, id: id }; draft = null; origin = ''; saving = false; ui.open = ui.kinds = ui.mode = ui.pick = ui.say = null; F.reset(); load(Kit.state, true);
+  }
+  function begin(ui, kind, value) { choose(ui, kind, null); draft = Object.assign(value, { isNew: true }); sel.id = value.id; F.scope = kind + '@new'; }
+  const dirty = () => !!draft && (draft.isNew || JSON.stringify(draft) !== origin);
+  const fresh = (prefix, list) => { let n = 1; while ((list || []).some(x => x.id === prefix + n)) { n++; } return prefix + n; };
+
+  // ---------------------------------------------------------------- choisir un objet
+  function search(query, page) { clearTimeout(timer); timer = setTimeout(() => Kit.send('items.search', { query: query, page: page }), page || !query ? 0 : 150); }
+  function pickItem(ui, set) { return () => { ui.pick = { q: '', set: set }; search('', 0); Frame.redraw(); }; }
+  function chosen(ui, id, nbt) { const p = ui.pick; ui.pick = null; if (p) { F.reset(); p.set(id, nbt); } Frame.redraw(); }
+  const withTag = (obj, prop) => (id, nbt) => { obj[prop] = id; if (nbt) { obj.nbt = nbt; } else { delete obj.nbt; } };
+  function picker(s, ui, v) {
+    const r = s.search || { items: [], page: 0, pages: 1 }, p = ui.pick;
+    v.title = t('pick_item'); v.bodyKey = 'pick';
+    v.tools = Frame.pager(r.page, r.pages, n => search(p.q, n));
+    v.lead = h('div', { class: 'line' }, h('input', { class: 'inp', key: 'query', maxlength: 64, placeholder: t('search'), spellcheck: 'false', value: p.q, on: { input: (e, el) => { p.q = el.value; search(p.q, 0); Frame.redraw(); } } }),
+      chip(t('from_hand'), () => Kit.send('items.from_hand', {})), chip(t('cancel'), () => { ui.pick = null; Frame.redraw(); }));
+    v.body = r.items.length ? grid(8, r.items.map(x => tile({ key: x.id, icon: icon(x.icon), do: () => chosen(ui, x.id, '') }))) : none(Kit.t('web.kit.empty'));
   }
 
-  function select(kind, id) {
-    sel = { kind: kind, id: id };
-    confirming = '';
-    message.textContent = '';
-    sync(true);
-    renderSide();
-    renderForm();
-    renderCanvas();
+  // ---------------------------------------------------------------- objectifs
+  const START = { item: { item: 'minecraft:oak_log', count: 1 }, craft: { item: 'minecraft:oak_log', count: 1 }, kill: { entity: 'minecraft:zombie', count: 1 }, place: { block: 'minecraft:stone', count: 1 }, break: { block: 'minecraft:stone', count: 1 },
+    visit_biome: { biome: 'minecraft:plains' }, visit_dimension: { dimension: 'minecraft:the_nether' }, visit_structure: { structure: 'minecraft:stronghold' }, advancement: { advancement: 'minecraft:story/mine_stone' }, xp_level: { level: 5 } };
+  const TARGET = { item: ['item', 'tag'], craft: ['item', 'tag'], kill: ['entity', 'entity_tag'], place: ['block', 'block_tag'], break: ['block', 'block_tag'], visit_biome: ['biome', 'biome_tag'], visit_structure: ['structure', 'structure_tag'], visit_dimension: ['dimension'], advancement: ['advancement'] };
+  const flip = (ui, k, v) => () => { ui[k] = ui[k] === v ? null : v; if (k !== 'kinds') { ui.kinds = null; } Frame.redraw(); };
+
+  /* Le type se change en un clic ; les choix ne se montrent qu'à la demande. */
+  const kindOf = (ui, key, types, now, label, set) => [h('div', { class: 'fl' }, h('span', { text: t('type') }), chip(label(now), flip(ui, 'kinds', key), { on: ui.kinds === key })), ui.kinds === key ? F.picks(null, types.map(x => [x, label(x)]), now, x => { set(x); ui.kinds = null; F.reset(); }) : null];
+  const drop = (ui, list, i) => chip(t('remove'), () => { list.splice(i, 1); ui.open = null; F.reset(); Frame.redraw(); }, { bad: true, cls: 'all' });
+  const adder = (ui, key, types, label, add) => [chip(t('add'), flip(ui, 'kinds', key), { on: ui.kinds === key, cls: 'all' }), ui.kinds === key ? F.picks(null, types.map(x => [x, label(x)]), null, x => { add(x); ui.kinds = null; }) : null];
+
+  function goals(s, ui, list) {
+    return F.folds(list.map((o, i) => {
+      const names = TARGET[o.type], tagged = names && names[1] && o[names[1]] !== undefined, prop = names && names[tagged ? 1 : 0], n = 'o' + i;
+      return F.fold(n, ui.open === n, flip(ui, 'open', n), { icon: prop === 'item' || prop === 'block' ? icon(F.item(o[prop])) : null, name: tx(o.label) || verb(o.type), sub: prop ? (tagged ? '#' : '') + F.short(o[prop]) : null, right: o.count || o.level || null }, () => [
+        kindOf(ui, n, s.objectiveTypes || [], o.type, verb, type => { list[i] = Object.assign({ type: type }, START[type]); }),
+        !names ? null : !tagged && prop === 'item' ? F.thing(t('target'), o.item, pickItem(ui, o.type === 'item' ? withTag(o, 'item') : id => { o.item = id; })) : F.text(n, t(tagged ? 'target_tag' : 'target'), o, prop),
+        names && names[1] ? Frame.flag(t('is_tag'), tagged, () => { const v = o[prop] || ''; delete o[prop]; o[names[tagged ? 0 : 1]] = v; F.reset(); Frame.redraw(); }) : null,
+        o.type === 'xp_level' ? F.number(n, t('level'), o, 'level') : null, o.count !== undefined ? F.number(n, t('count'), o, 'count') : null,
+        o.type === 'item' ? [F.flag(t('consume'), o, 'consume'), F.text(n, t('nbt'), o, 'nbt', true), F.flag(t('strict_nbt'), o, 'strict_nbt')] : null, o.type === 'craft' ? F.flag(t('smelting'), o, 'include_smelting', null, true) : null,
+        lab(t('label')), F.both(n, o, 'label', { optional: true }), F.text(n, t('id'), o, 'id', true), drop(ui, list, i)]);
+    }), adder(ui, 'goal', s.objectiveTypes || [], verb, type => { list.push(Object.assign({ type: type }, START[type])); ui.open = 'o' + (list.length - 1); }));
   }
 
-  // ---------------------------------------------------------------- listes
-
-  function listItem(kind, id, label, icon) {
-    var e = Kit.el('div', { 'class': 'item' + (sel.kind === kind && sel.id === id ? ' on' : '') },
-      icon ? Kit.icon(icon) : null, Kit.el('span', { text: label }));
-    e.addEventListener('click', function () {
-      if (kind === 'chapter') { Kit.send('chapter.open', { id: id }); }
-      select(kind, id);
-    });
-    side.appendChild(e);
+  // ---------------------------------------------------------------- récompenses
+  const gift = (s, type) => Object.assign({ type: type }, { item: { item: 'minecraft:bread', count: 1 }, eclats: { cents: 100 }, xp: { points: 10, levels: 0 }, command: { command: 'say {player}' }, loot_table: { table: 'minecraft:chests/simple_dungeon', rolls: 1 },
+    reward_table: { table: ((s.tables || [])[0] || {}).id || '', rolls: 1 }, title: { id: '' }, cosmetic: { id: '' }, reputation: { order: 'seve', amount: 10 }, codex_fragment: { collection: '' } }[type]);
+  function sum(s, r) {
+    if (r.type === 'item') { return { icon: icon(F.item(r.item)), name: F.short(r.item), right: '× ' + r.count }; }
+    if (r.type === 'eclats') { return { name: prize(r.type), right: Frame.price(r.cents) }; }
+    const table = r.type === 'reward_table' && (s.tables || []).find(x => x.id === r.table);
+    return { name: prize(r.type), sub: table ? tx(table.title) : r.type === 'xp' ? null : F.short(r.command || r.table || r.id || r.order || r.collection || ''), right: r.type === 'xp' ? r.points || r.levels : null };
+  }
+  function gifts(s, ui, list, pre, nested) {
+    const types = (s.rewardTypes || []).filter(x => !(nested && x === 'reward_table')), LABEL = { points: 'points', levels: 'levels', command: 'command', rolls: 'rolls', count: 'count', amount: 'count' };
+    return F.folds(list.map((r, i) => {
+      const n = pre + i;
+      return F.fold(n, ui.open === n, flip(ui, 'open', n), sum(s, r), () => [kindOf(ui, n, types, r.type, prize, type => { list[i] = gift(s, type); }),
+        r.type === 'item' ? [F.thing(t('target'), r.item, pickItem(ui, withTag(r, 'item'))), F.number(n, t('count'), r, 'count'), F.text(n, t('nbt'), r, 'nbt', true)]
+          : r.type === 'reward_table' ? [F.picks(t('table'), (s.tables || []).map(x => [x.id, tx(x.title)]), r.table, id => { r.table = id; }), F.step(t('rolls'), r, 'rolls', { min: 1, max: 16, or: 1 })]
+            // les champs qu'elle porte, quel que soit son type : aucun type inconnu n'est abîmé
+            : Object.keys(r).filter(k => k !== 'type').map(k => k === 'cents' ? F.number(n, prize('eclats'), r, k, 100) : typeof r[k] === 'number' ? F.number(n, LABEL[k] ? t(LABEL[k]) : k, r, k) : typeof r[k] === 'string' ? F.text(n, LABEL[k] ? t(LABEL[k]) : k, r, k) : null),
+        drop(ui, list, i)]);
+    }), adder(ui, pre, types, prize, type => { list.push(gift(s, type)); ui.open = pre + (list.length - 1); }));
   }
 
-  function freshId(prefix, list) {
-    var n = 1;
-    function taken(id) { return (list || []).some(function (x) { return x.id === id; }); }
-    while (taken(prefix + n)) { n++; }
-    return prefix + n;
+  // ---------------------------------------------------------------- fiches
+  const section = (ui, id, right, inside) => F.fold('s-' + id, ui.sec === id, () => { ui.sec = ui.sec === id ? null : id; ui.open = ui.kinds = ui.mode = null; Frame.redraw(); if (ui.sec) { setTimeout(() => { const e = document.querySelector('.folds > .sec.on'); if (e) { e.scrollIntoView({ block: 'start' }); } }, 60); } }, { name: t('sec.' + id), right: right, cls: 'sec' }, inside);
+  function top(ui, title, o) {
+    const pic = draft.icon && h('button', { class: 'pick', tip: t('icon'), on: { click: pickItem(ui, (id, nbt) => { draft.icon = nbt ? { item: id, nbt: nbt } : { item: id }; }) } }, icon(F.item(draft.icon.item), 'm'));
+    return h('div', { class: 'top' }, pic || null, h('div', {}, h('h3', { class: 'tt', text: title || '…' }), h('div', { class: 'sub', text: draft.id }), (o || {}).example ? h('div', { class: 'sub warm', tip: t('demo_delete'), text: t('example') }) : null));
   }
+  const newId = (s, list) => draft.isNew ? [F.text('', t('id'), draft, 'id'), list.some(x => x.id === draft.id) ? h('p', { class: 'bad', text: t('exists') }) : null] : null;
+  const act = (label, prop) => F.picks(label, ROMAN.map((r, i) => [i, r]), draft[prop] || 0, n => { draft[prop] = n; });
+  const shapeOf = (kind, now) => h('button', { class: 'pick' + (kind === now ? ' on' : ''), 'aria-label': kind, on: { click: () => { draft.shape = kind; Frame.redraw(); } } }, h('svg', { viewBox: '-15 -15 30 30' }, Carte.shape(kind, 9, {})));
 
-  function newDraft(kind, value) {
-    sel = { kind: kind, id: value.id };
-    draft = value;
-    draft.isNew = true;
-    origin = '';
-    renderSide();
-    renderForm();
-  }
-
-  function renderSide() {
-    Forms.clear(side);
-    Forms.section(side, 'chapters');
-    (state.chapters || []).forEach(function (c) {
-      listItem('chapter', c.id, tx(c.title) + ' (' + c.count + ')', c.iconStack);
-    });
-    side.appendChild(Forms.button(t('chronicles.editor.new_chapter'), '', function () {
-      var group = (state.groups || [])[0];
-      if (group) { Kit.send('chapter.create', { id: freshId('chapitre_', state.chapters), group: group.id }); }
-    }));
-    Forms.section(side, 'groups');
-    (state.groups || []).forEach(function (g) { listItem('group', g.id, tx(g.title)); });
-    side.appendChild(Forms.button(t('chronicles.editor.new_group'), '', function () {
-      newDraft('group', { id: freshId('groupe_', state.groups), title: { fr_fr: 'Nouveau groupe', en_us: 'New group' },
-        order: (state.groups || []).length + 1, color: PALETTE[0] });
-    }));
-    Forms.section(side, 'tables');
-    (state.tables || []).forEach(function (x) { listItem('table', x.id, tx(x.title)); });
-    side.appendChild(Forms.button(t('chronicles.editor.new_table'), '', function () {
-      newDraft('table', { id: freshId('table_', state.tables), title: { fr_fr: 'Nouvelle table', en_us: 'New table' },
-        entries: [{ weight: 1, rewards: [{ type: 'item', item: 'minecraft:bread', count: 1 }] }] });
-    }));
-    if ((state.broken || []).length) {
-      Forms.section(side, 'broken');
-      state.broken.forEach(function (f) { side.appendChild(Kit.el('div', { 'class': 'broken', text: f })); });
+  const CARDS = {
+    quest(s, ui, v) {
+      const q = draft, real = s.quests[sel.id] || {}, deps = real.dependencies || { mode: 'all', quests: [] };
+      q.objectives = q.objectives || []; q.rewards = q.rewards || [];
+      const other = id => (s.allQuests || []).find(x => x.id === id);
+      v.card = [top(ui, tx(q.title), real), F.folds(
+        section(ui, 'texts', null, () => [lab(t('title_of')), F.both('', q, 'title'), lab(t('desc_of')), F.both('', q, 'description', { area: true })]),
+        section(ui, 'goals', q.objectives.length, () => goals(s, ui, q.objectives)), section(ui, 'gifts', q.rewards.length, () => gifts(s, ui, q.rewards, 'r')),
+        section(ui, 'needs', deps.quests.length, () => [
+          deps.quests.length > 1 ? h('div', { class: 'qs' }, ['all', 'any'].map(m => chip(t('needs_' + m), () => { if (deps.mode !== m) { Kit.send('link.mode', { id: q.id, mode: m }); } }, { on: deps.mode === m, tip: t('mode_' + m) }))) : null,
+          rows(deps.quests.map(d => row({ key: d, icon: s.quests[d] ? icon(s.quests[d].iconStack) : null, name: other(d) ? tx(other(d).title) : d, right: chip('×', () => Kit.send('link.remove', { from: q.id, to: d }), { tip: t('remove') }) }))),
+          chip(t('add'), () => { ui.mode = ui.mode === 'link' ? null : 'link'; ui.say = null; Frame.redraw(); }, { on: ui.mode === 'link', cls: 'all', tip: t('link_hint') })]),
+        section(ui, 'look', null, () => [lab(t('shape')), h('div', { class: 'picks shapes' }, (s.shapes || []).map(k => shapeOf(k, q.shape || 'square'))), F.step(t('size'), q, 'size', { min: 0.5, max: 3, by: 0.25, or: 1, show: String(q.size || 1).replace('.', ',') }),
+          F.color('', t('color'), q, 'color', F.PALETTE[0]), F.color('', t('border_color'), q, 'border_color', F.PALETTE[4])]),
+        section(ui, 'rules', null, () => [F.flag(t('hidden'), q, 'hidden_until_unlocked'), F.flag(t('optional'), q, 'optional'), F.flag(t('repeatable'), q, 'repeatable', () => { if (q.repeatable && !(q.repeat_cooldown_seconds >= 60)) { q.repeat_cooldown_seconds = 60; } }),
+          q.repeatable ? F.number('', t('cooldown'), q, 'repeat_cooldown_seconds') : null, act(t('act_to'), 'sets_act')]))];
+      return { save: () => Kit.send('quest.save', { chapter: s.chapter, quest: payload() }), del: ['quest.delete', real.example ? t('demo_delete') : null] };
+    },
+    chapter(s, ui, v) {
+      const c = draft;
+      v.card = [top(ui, tx(c.title)), F.folds(section(ui, 'texts', null, () => [lab(t('title_of')), F.both('', c, 'title'), lab(t('desc_of')), F.both('', c, 'description', { area: true })]),
+        section(ui, 'rules', null, () => [F.picks(t('group'), (s.groups || []).map(g => [g.id, tx(g.title)]), c.group, id => { c.group = id; }), act(t('act_in'), 'act'), F.step(t('order'), c, 'order', { min: -10000, max: 10000 }), F.flag(t('hidden'), c, 'hidden')]))];
+      return { save: () => Kit.send('chapter.save', { chapter: payload() }), del: ['chapter.delete'] };
+    },
+    group(s, ui, v) {
+      const g = draft;
+      v.card = [top(ui, tx(g.title)), newId(s, s.groups || []), lab(t('title_of')), F.both('', g, 'title'), gap(), F.step(t('order'), g, 'order', { min: -10000, max: 10000 }), gap(), F.color('', t('color'), g, 'color', F.PALETTE[0])];
+      return { save: () => { sel.id = g.id; Kit.send('group.save', { group: payload() }); }, del: ['group.delete'], off: g.isNew && (!g.id || (s.groups || []).some(x => x.id === g.id)) };
+    },
+    table(s, ui, v) {
+      const x = draft, all = (x.entries = x.entries || []).reduce((n, e) => n + (e.weight || 0), 0);
+      v.card = [top(ui, tx(x.title)), newId(s, s.tables || []), lab(t('title_of')), F.both('', x, 'title'), lab(t('lots')), F.folds(x.entries.map((e, i) => F.fold('l' + i, ui.lot === i, () => { ui.lot = ui.lot === i ? null : i; ui.open = ui.kinds = null; Frame.redraw(); },
+        { icon: e.rewards[0] ? sum(s, e.rewards[0]).icon : null, name: e.rewards.map(r => { const y = sum(s, r); return y.name + (r.type === 'item' ? ' ' + y.right : ''); }).join(', ') || t('entry'), right: all ? Math.round(100 * (e.weight || 0) / all) + ' %' : null, cls: 'sec' },
+        () => [F.number('l' + i, t('weight'), e, 'weight'), gifts(s, ui, e.rewards, 'l' + i + 'r', true), chip(t('remove_lot'), () => { x.entries.splice(i, 1); ui.lot = null; F.reset(); Frame.redraw(); }, { bad: true, cls: 'all' })])),
+        chip(t('add_lot'), () => { x.entries.push({ weight: 1, rewards: [gift(s, 'item')] }); ui.lot = x.entries.length - 1; Frame.redraw(); }, { cls: 'all' }))];
+      return { save: () => { sel.id = x.id; Kit.send('table.save', { table: payload() }); }, del: ['table.delete'], off: x.isNew && (!x.id || (s.tables || []).some(y => y.id === x.id)) };
     }
-  }
-
-  // ---------------------------------------------------------------- canevas
-
-  function renderCanvas() {
-    var quests = state.quests || {}, links = [], view = {};
-    Object.keys(quests).forEach(function (id) {
-      var q = quests[id];
-      view[id] = { x: q.x, y: q.y, size: q.size, shape: q.shape, color: q.color, border: q.border_color,
-        iconStack: q.iconStack, status: 'available', objectives: [] };
-      var deps = q.dependencies || {};
-      (deps.quests || []).forEach(function (d) {
-        if (quests[d]) { links.push({ from: d, to: id, done: true, any: deps.mode === 'any' }); }
-      });
-    });
-    canvas.set({ quests: view, order: state.order || [], links: links, selected: sel.kind === 'quest' ? sel.id : null });
-    if (state.chapter !== shownChapter) { shownChapter = state.chapter; canvas.recenter(); }
-  }
-
-  function openMenu(at) {
-    Forms.clear(menu);
-    if (at.id) {
-      menu.appendChild(Forms.button(t('chronicles.editor.delete'), 'danger', function () {
-        menu.hidden = true;
-        Kit.send('quest.delete', { id: at.id });
-      }));
-    } else if (state.chapter) {
-      menu.appendChild(Forms.button(t('chronicles.editor.new_quest'), 'seve', function () {
-        menu.hidden = true;
-        Kit.send('quest.create', { chapter: state.chapter, x: at.x, y: at.y });
-      }));
-    }
-    menu.appendChild(Forms.button(t('chronicles.editor.cancel'), '', function () { menu.hidden = true; }));
-    menu.style.left = at.sx + 'px';
-    menu.style.top = at.sy + 'px';
-    menu.hidden = false;
-  }
-
-  // ---------------------------------------------------------------- sélecteur d'objets
-
-  function search(page) { Kit.send('items.search', { query: query.value, page: page }); }
-
-  function pickItem(callback) {
-    onItem = callback;
-    picker.hidden = false;
-    search(0);
-  }
-
-  function chosen(id, nbt) {
-    picker.hidden = true;
-    if (onItem) { onItem(id, nbt); }
-    onItem = null;
-    renderForm();
-  }
-
-  function renderResults(found) {
-    Forms.clear(results);
-    (found.items || []).forEach(function (it) {
-      var cell = Kit.el('div', {}, Kit.icon(it.icon));
-      cell.title = it.id;
-      cell.addEventListener('click', function () { chosen(it.id, ''); });
-      results.appendChild(cell);
-    });
-    document.getElementById('page').textContent = Kit.t('chronicles.editor.page', found.page + 1, found.pages);
-    document.getElementById('prev').disabled = found.page <= 0;
-    document.getElementById('next').disabled = found.page + 1 >= found.pages;
-  }
-
-  function itemField(parent, labelKey, obj, prop, nbtTarget) {
-    var b = Forms.button(obj[prop] || t('chronicles.editor.pick_item'), '', function () {
-      pickItem(function (id, nbt) {
-        obj[prop] = id;
-        if (nbtTarget) {
-          if (nbt) { nbtTarget.nbt = nbt; } else { delete nbtTarget.nbt; }
-        }
-      });
-    });
-    Forms.row(parent, labelKey, b);
-  }
-
-  // ---------------------------------------------------------------- objectifs et récompenses
-
-  /* Forme de départ de chaque type d'objectif. */
-  function blankObjective(type) {
-    var o = { type: type };
-    if (type === 'item' || type === 'craft') { o.item = 'minecraft:oak_log'; o.count = 1; }
-    if (type === 'kill') { o.entity = 'minecraft:zombie'; o.count = 1; }
-    if (type === 'place' || type === 'break') { o.block = 'minecraft:stone'; o.count = 1; }
-    if (type === 'visit_biome') { o.biome = 'minecraft:plains'; }
-    if (type === 'visit_dimension') { o.dimension = 'minecraft:the_nether'; }
-    if (type === 'visit_structure') { o.structure = 'minecraft:stronghold'; }
-    if (type === 'advancement') { o.advancement = 'minecraft:story/mine_stone'; }
-    if (type === 'xp_level') { o.level = 5; }
-    return o;
-  }
-
-  var TARGETS = { item: ['item', 'tag'], craft: ['item', 'tag'], kill: ['entity', 'entity_tag'], place: ['block', 'block_tag'],
-    break: ['block', 'block_tag'], visit_biome: ['biome', 'biome_tag'], visit_structure: ['structure', 'structure_tag'],
-    visit_dimension: ['dimension'], advancement: ['advancement'] };
-
-  function targetFields(parent, o) {
-    var names = TARGETS[o.type];
-    if (!names) { return; }
-    var tagged = names.length > 1 && o[names[1]] !== undefined;
-    var prop = tagged ? names[1] : names[0];
-    if (names.length > 1) {
-      parent.appendChild(Kit.el('div', { 'class': 'row' }, Forms.button(t('chronicles.editor.target_tag'), tagged ? 'on' : '',
-        function () {
-          var value = o[prop] || '';
-          delete o[names[0]];
-          delete o[names[1]];
-          o[tagged ? names[0] : names[1]] = value;
-          renderForm();
-        })));
-    }
-    if (!tagged && (o.type === 'item' || o.type === 'craft')) {
-      itemField(parent, 'target', o, prop, o.type === 'item' ? o : null);
-    } else {
-      Forms.text(parent, tagged ? 'target_tag' : 'target', o, prop);
-    }
-  }
-
-  function objectiveBlock(list, index) {
-    var o = list[index];
-    var box = Kit.el('div', { 'class': 'block' });
-    Forms.cycle(box, 'type', state.objectiveTypes, o.type, function (type) { list[index] = blankObjective(type); renderForm(); });
-    targetFields(box, o);
-    if (o.type === 'xp_level') { Forms.number(box, 'level', o, 'level'); }
-    if (o.count !== undefined) { Forms.number(box, 'count', o, 'count'); }
-    if (o.type === 'item') {
-      Forms.toggle(box, 'consume', o, 'consume');
-      Forms.text(box, 'nbt', o, 'nbt', true);
-      Forms.toggle(box, 'strict_nbt', o, 'strict_nbt');
-    }
-    if (o.type === 'craft') {
-      if (o.include_smelting === undefined) { o.include_smelting = true; }
-      Forms.toggle(box, 'smelting', o, 'include_smelting');
-    }
-    Forms.text(box, 'objective_id', o, 'id', true);
-    Forms.label(box, o);
-    box.appendChild(Forms.button(t('chronicles.editor.remove'), 'danger', function () { list.splice(index, 1); renderForm(); }));
-    return box;
-  }
-
-  function blankReward(type) {
-    if (type === 'item') { return { type: type, item: 'minecraft:bread', count: 1 }; }
-    if (type === 'eclats') { return { type: type, cents: 100 }; }
-    if (type === 'xp') { return { type: type, points: 10 }; }
-    if (type === 'command') { return { type: type, command: 'say {player}' }; }
-    if (type === 'loot_table') { return { type: type, table: 'minecraft:chests/simple_dungeon' }; }
-    if (type === 'reward_table') { return { type: type, table: ((state.tables || [])[0] || {}).id || '', rolls: 1 }; }
-    return { type: type };
-  }
-
-  /* Champs d'une récompense : ceux qu'elle porte, quel que soit son type (aucun type inconnu n'est abîmé). */
-  function rewardBlock(list, index, insideTable) {
-    var r = list[index];
-    var box = Kit.el('div', { 'class': 'block' });
-    var types = (state.rewardTypes || []).filter(function (x) { return !(insideTable && x === 'reward_table'); });
-    Forms.cycle(box, 'type', types, r.type, function (type) { list[index] = blankReward(type); renderForm(); });
-    if (r.type === 'item') {
-      itemField(box, 'target', r, 'item', r);
-      Forms.number(box, 'count', r, 'count');
-      Forms.text(box, 'nbt', r, 'nbt', true);
-    } else if (r.type === 'reward_table') {
-      Forms.cycle(box, 'table', (state.tables || []).map(function (x) { return x.id; }), r.table,
-        function (id) { r.table = id; renderForm(); });
-      if (r.rolls === undefined) { r.rolls = 1; }
-      Forms.number(box, 'rolls', r, 'rolls');
-    } else {
-      Object.keys(r).forEach(function (k) {
-        if (k === 'type') { return; }
-        var label = k === 'table' ? 'loot_table' : k;
-        var known = ['cents', 'points', 'levels', 'command', 'loot_table', 'rolls', 'count'].indexOf(label) >= 0;
-        if (typeof r[k] === 'number') { Forms.number(box, known ? label : 'json', r, k); }
-        else if (typeof r[k] === 'string') { Forms.text(box, known ? label : 'json', r, k); }
-      });
-    }
-    box.appendChild(Forms.button(t('chronicles.editor.remove'), 'danger', function () { list.splice(index, 1); renderForm(); }));
-    return box;
-  }
-
-  function rewardList(parent, list, insideTable) {
-    list.forEach(function (r, i) { parent.appendChild(rewardBlock(list, i, insideTable)); });
-    parent.appendChild(Forms.button(t('chronicles.editor.add'), 'seve', function () {
-      list.push(blankReward('item'));
-      renderForm();
-    }));
-  }
-
-  // ---------------------------------------------------------------- formulaires
-
-  function iconField(parent, obj) {
-    if (!obj.icon) { obj.icon = { item: 'minecraft:book' }; }
-    itemField(parent, 'icon', obj.icon, 'item', obj.icon);
-  }
-
-  function colorField(parent, labelKey, obj, prop, fallback) {
-    if (obj[prop] === undefined) { obj[prop] = fallback; }
-    Forms.text(parent, labelKey, obj, prop);
-    var row = Kit.el('div', { 'class': 'row' });
-    PALETTE.forEach(function (c) {
-      var s = Kit.el('div', { 'class': 'swatch' });
-      s.style.background = c;
-      s.addEventListener('click', function () { obj[prop] = c; renderForm(); });
-      row.appendChild(s);
-    });
-    parent.appendChild(row);
-  }
-
-  function actions(onSave, deleteAction, deletePayload, example) {
-    var row = Kit.el('div', { 'class': 'row' }, Forms.button(t('chronicles.editor.save'), 'seve', onSave));
-    if (!draft.isNew) {
-      var key = deleteAction + sel.id;
-      var label = confirming === key ? 'chronicles.editor.confirm_delete' : 'chronicles.editor.delete';
-      row.appendChild(Forms.button(Kit.t(label), 'danger', function () {
-        if (confirming !== key) { confirming = key; renderForm(); return; }
-        confirming = '';
-        Kit.send(deleteAction, deletePayload);
-      }));
-    }
-    if (example) { form.appendChild(Kit.el('div', { 'class': 'warn', text: t('chronicles.editor.demo_delete') })); }
-    form.appendChild(row);
-  }
-
-  function payload() {
-    var out = copy(draft);
-    delete out.isNew;
-    return out;
-  }
-
-  function questForm() {
-    var q = draft, original = state.quests[sel.id] || {};
-    Forms.row(form, 'id', Kit.el('span', { text: q.id }));
-    Forms.bilingual(form, q, 'title', ['title_fr', 'title_en']);
-    Forms.bilingual(form, q, 'description', ['desc_fr', 'desc_en'], true);
-    iconField(form, q);
-    Forms.cycle(form, 'shape', state.shapes, q.shape || 'square', function (s) { q.shape = s; renderForm(); });
-    Forms.number(form, 'size', q, 'size');
-    colorField(form, 'color', q, 'color', PALETTE[0]);
-    colorField(form, 'border_color', q, 'border_color', PALETTE[4]);
-    Forms.toggle(form, 'hidden', q, 'hidden_until_unlocked');
-    Forms.toggle(form, 'optional', q, 'optional');
-    Forms.toggle(form, 'repeatable', q, 'repeatable', function () {
-      if (q.repeatable && !(q.repeat_cooldown_seconds >= 60)) { q.repeat_cooldown_seconds = 60; }
-      renderForm();
-    });
-    if (q.repeatable) { Forms.number(form, 'cooldown', q, 'repeat_cooldown_seconds'); }
-    Forms.number(form, 'sets_act', q, 'sets_act');
-
-    Forms.section(form, 'dependencies');
-    var deps = original.dependencies || { mode: 'all', quests: [] };
-    form.appendChild(Kit.el('div', { 'class': 'row' }, Forms.button(
-      t(deps.mode === 'any' ? 'chronicles.editor.mode_any' : 'chronicles.editor.mode_all'), '', function () {
-        Kit.send('link.mode', { id: q.id, mode: deps.mode === 'any' ? 'all' : 'any' });
-      })));
-    (deps.quests || []).forEach(function (d) {
-      var other = (state.allQuests || []).filter(function (x) { return x.id === d; })[0];
-      form.appendChild(Kit.el('div', { 'class': 'row' }, Kit.el('span', { text: d + (other ? ' — ' + tx(other.title) : '') }),
-        Forms.button(t('chronicles.editor.remove'), 'danger', function () { Kit.send('link.remove', { from: q.id, to: d }); })));
-    });
-
-    Forms.section(form, 'objectives');
-    q.objectives = q.objectives || [];
-    q.objectives.forEach(function (o, i) { form.appendChild(objectiveBlock(q.objectives, i)); });
-    form.appendChild(Forms.button(t('chronicles.editor.add'), 'seve', function () {
-      q.objectives.push(blankObjective('checkbox'));
-      renderForm();
-    }));
-    Forms.section(form, 'rewards');
-    q.rewards = q.rewards || [];
-    rewardList(form, q.rewards, false);
-
-    actions(function () { saving = true; Kit.send('quest.save', { chapter: state.chapter, quest: payload() }); },
-      'quest.delete', { id: q.id }, original.example);
-  }
-
-  function chapterForm() {
-    var c = draft;
-    Forms.row(form, 'id', Kit.el('span', { text: c.id }));
-    Forms.bilingual(form, c, 'title', ['title_fr', 'title_en']);
-    Forms.bilingual(form, c, 'description', ['desc_fr', 'desc_en'], true);
-    iconField(form, c);
-    Forms.cycle(form, 'group', (state.groups || []).map(function (g) { return g.id; }), c.group,
-      function (id) { c.group = id; renderForm(); });
-    Forms.number(form, 'act', c, 'act');
-    Forms.number(form, 'order', c, 'order');
-    Forms.toggle(form, 'hidden', c, 'hidden');
-    actions(function () { saving = true; Kit.send('chapter.save', { chapter: payload() }); }, 'chapter.delete', { id: c.id });
-  }
-
-  function groupForm() {
-    var g = draft;
-    if (g.isNew) { Forms.text(form, 'id', g, 'id'); } else { Forms.row(form, 'id', Kit.el('span', { text: g.id })); }
-    Forms.bilingual(form, g, 'title', ['title_fr', 'title_en']);
-    Forms.number(form, 'order', g, 'order');
-    colorField(form, 'color', g, 'color', PALETTE[0]);
-    actions(function () {
-      saving = true;
-      Kit.send('group.save', { group: payload() });
-      sel.id = g.id;
-      delete draft.isNew;
-    }, 'group.delete', { id: g.id });
-  }
-
-  function tableForm() {
-    var x = draft;
-    if (x.isNew) { Forms.text(form, 'id', x, 'id'); } else { Forms.row(form, 'id', Kit.el('span', { text: x.id })); }
-    Forms.bilingual(form, x, 'title', ['title_fr', 'title_en']);
-    x.entries = x.entries || [];
-    x.entries.forEach(function (entry, i) {
-      Forms.section(form, 'entry');
-      Forms.number(form, 'weight', entry, 'weight');
-      rewardList(form, entry.rewards, true);
-      form.appendChild(Forms.button(t('chronicles.editor.remove'), 'danger', function () { x.entries.splice(i, 1); renderForm(); }));
-    });
-    form.appendChild(Kit.el('div', { 'class': 'row' }, Forms.button(t('chronicles.editor.add'), 'seve', function () {
-      x.entries.push({ weight: 1, rewards: [blankReward('item')] });
-      renderForm();
-    })));
-    actions(function () {
-      saving = true;
-      Kit.send('table.save', { table: payload() });
-      sel.id = x.id;
-      delete draft.isNew;
-    }, 'table.delete', { id: x.id });
-  }
-
-  function renderForm() {
-    var scroll = form.scrollTop;
-    Forms.clear(form);
+  };
+  function payload() { const out = copy(draft); delete out.isNew; return out; }
+  function sheet(s, ui, v) {
     if (!draft) { return; }
-    if (sel.kind === 'quest') { questForm(); }
-    else if (sel.kind === 'chapter') { chapterForm(); }
-    else if (sel.kind === 'group') { groupForm(); }
-    else { tableForm(); }
-    form.scrollTop = scroll;
+    const a = CARDS[sel.kind](s, ui, v), changed = dirty();
+    v.cardKey = F.scope;
+    v.alts = [draft.isNew ? null : { label: t('delete'), bad: true, sure: true, tip: a.del[1], do: () => Kit.send(a.del[0], { id: sel.id }) },
+      changed ? { label: t('cancel'), do: () => { const id = draft.isNew ? null : sel.id; choose(ui, sel.kind, id || ((sel.kind === 'group' ? s.groups : s.tables)[0] || {}).id); Frame.redraw(); } } : null];
+    v.go = { label: t('save'), off: !changed || a.off, do: () => { saving = true; a.save(); } };
   }
 
-  // ---------------------------------------------------------------- état
-
-  function render(next) {
-    if (!next || !next.chapters) { return; }
-    var previousChapter = state ? state.chapter : null;
-    state = next;
-    if (!sel.id || (previousChapter !== state.chapter && sel.kind !== 'group' && sel.kind !== 'table')) {
-      sel = { kind: 'chapter', id: state.chapter };
-      origin = '';
-      draft = null;
-    }
-    var changed = sync(false);
-    renderSide();
-    if (changed) { renderForm(); }
-    renderCanvas();
-    if (state.tooBig) { message.textContent = Kit.t('chronicles.editor.too_big'); }
+  // ---------------------------------------------------------------- milieu
+  function map(s, ui, v) {
+    const Q = {}, links = [];
+    (s.order || []).forEach(id => {
+      const q = s.quests[id];
+      if (!q) { return; }
+      const d = sel.kind === 'quest' && sel.id === id && draft ? draft : q, deps = q.dependencies || {}; // le brouillon se voit tout de suite
+      Q[id] = { x: q.x, y: q.y, size: d.size, shape: d.shape, color: d.color, border: d.border_color, optional: d.optional, icon: d === q || (q.icon || {}).item === (d.icon || {}).item ? q.iconStack : F.item(d.icon.item), title: tx(d.title), status: 'available', part: 0 };
+      (deps.quests || []).forEach(p => { if (s.quests[p]) { links.push({ from: p, to: id, any: deps.mode === 'any' }); } });
+    });
+    v.over = true; v.title = tx((stored(s, 'chapter', s.chapter) || {}).title);
+    v.tools = [chip(t('chapter'), () => { choose(ui, 'chapter', s.chapter); Frame.redraw(); }, { on: sel.kind === 'chapter' }), chip(t('new_quest'), () => { ui.mode = ui.mode === 'place' ? null : 'place'; ui.say = null; Frame.redraw(); }, { on: ui.mode === 'place' })];
+    if (ui.mode) { v.say = { text: t(ui.mode === 'place' ? 'place_hint' : 'needs_hint') }; }
+    v.body = h('div', { class: 'cv', keep: true, key: 'map', draw: e => Carte.draw(e, { id: s.chapter, quests: Q, order: s.order || [], links: links, sel: sel.kind === 'quest' ? sel.id : null, edit: true, mode: ui.mode, on: {
+      pick: id => {
+        if (ui.mode === 'link') { ui.mode = null; if (id !== sel.id) { Kit.send('link.add', { from: sel.id, to: id }); } } else { choose(ui, 'quest', id); }
+        Frame.redraw();
+      },
+      move: (id, x, y) => { const q = s.quests[id]; q.x = x; q.y = y; Kit.send('quest.move', { id: id, x: x, y: y, revision: q.revision }); },
+      link: (from, to) => Kit.send('link.add', { from: from, to: to }), unlink: (first, then) => Kit.send('link.remove', { from: then, to: first }),
+      place: (x, y) => { ui.mode = null; ui.wait = 'quest'; Kit.send('quest.create', { chapter: s.chapter, x: x, y: y }); Frame.redraw(); } } }) });
+  }
+  function table(s, ui, v, kind, list, add, line) {
+    const all = draft && draft.isNew ? list.concat(draft) : list;
+    v.title = t(kind + 's'); v.tools = chip(t('new_' + kind), () => { begin(ui, kind, add()); Frame.redraw(); });
+    v.body = all.length ? rows(all.map((x, i) => row(Object.assign({ key: x === draft ? '@new' : x.id, on: x === draft || !(draft || {}).isNew && x.id === sel.id, name: tx(x.title), do: () => { if (x !== draft) { choose(ui, kind, x.id); Frame.redraw(); } } }, line(x))))) : none(Kit.t('web.kit.empty'));
   }
 
-  Kit.onState(render);
-  Kit.onPatch(function (patch, next) {
-    if (patch.message) {
-      saving = false;
-      var key = patch.message.key;
-      message.textContent = Kit.t(key) + (patch.message.detail ? ' (' + patch.message.detail + ')' : '');
-      message.title = message.textContent;
+  function nav(s, ui) {
+    const list = s.chapters || [], groups = s.groups || [], out = [], open = (id, kind, first) => () => { ui.at = id; choose(ui, kind, first); };
+    const line = c => ({ id: c.id, icon: c.iconStack ? h('img', { class: 'ic', src: c.iconStack.icon, alt: '' }) : null, label: tx(c.title), note: c.count, do: () => { ui.at = c.id; choose(ui, 'chapter', c.id); if (c.id !== s.chapter) { Kit.send('chapter.open', { id: c.id }); } } });
+    groups.forEach(g => { const mine = list.filter(c => c.group === g.id); if (mine.length) { out.push({ head: tx(g.title), color: /^#[0-9a-fA-F]{6}$/.test(g.color || '') ? g.color : null }, ...mine.map(line)); } });
+    out.push(...list.filter(c => !groups.some(g => g.id === c.group)).map(line));
+    if (groups.length) { const c = stored(s, 'chapter', s.chapter); out.push({ id: '@add', label: '+ ' + t('new_chapter'), do: () => { ui.wait = 'chapter'; Kit.send('chapter.create', { id: fresh('chapitre_', list), group: c ? c.group : groups[0].id }); } }); }
+    out.push('-', { id: '@groups', label: t('groups'), note: groups.length || null, do: open('@groups', 'group', (groups[0] || {}).id) }, { id: '@tables', label: t('tables'), note: (s.tables || []).length || null, do: open('@tables', 'table', ((s.tables || [])[0] || {}).id) });
+    if ((s.broken || []).length) { out.push({ id: '@broken', label: t('unreadable'), note: s.broken.length, due: true, do: open('@broken', 'chapter', '') }); }
+    return out.concat('-', { id: '@book', label: t('back'), do: () => Kit.send('kit:open', { screen: 'book' }) });
+  }
+
+  Frame.page({
+    name: 'chronicles.editor.title', art: 'mod://skyzer_beyond/pause/img/chronicles.webp', ui: { sec: 'texts' },
+    ready: s => !!(s && s.chapters),
+    state(s, ui, patch) {
+      if (patch && patch.message) { saving = false; ui.wait = null; Frame.say(Kit.t(patch.message.key) + (patch.message.detail ? ' (' + patch.message.detail + ')' : ''), true); }
+      if (patch && patch.hand) { chosen(ui, s.hand.id, s.hand.nbt); }
+      if (patch && !patch.chapters) { return; }
+      const born = ui.wait === 'quest' && was ? (s.order || []).find(id => !was.has(id)) : null, moved = ui.wait === 'chapter' && ui.at !== s.chapter;
+      was = new Set(s.order || []);
+      if (!ui.at || ui.at[0] !== '@' || moved) {
+        ui.at = s.chapter;
+        if (born) { ui.wait = null; ui.sec = 'texts'; choose(ui, 'quest', born); return; }
+        if (moved || sel.kind === 'quest' ? moved || !s.quests[sel.id] : sel.id !== s.chapter) { if (moved) { ui.wait = null; } choose(ui, 'chapter', s.chapter); return; }
+      }
+      load(s, false);
+      if (!draft && ui.at === '@groups') { choose(ui, 'group', (s.groups[0] || {}).id); }
+      if (!draft && ui.at === '@tables') { choose(ui, 'table', (s.tables[0] || {}).id); }
+    },
+    view(s, ui) {
+      const v = { at: ui.at, status: !(s.chapters || []).length ? '' : t('status', (s.chapters || []).length, (s.allQuests || []).length), nav: nav(s, ui) };
+      if (s.tooBig) { v.say = { text: t('too_big'), bad: true }; }
+      if (ui.at !== '@broken') { sheet(s, ui, v); }
+      if (ui.pick) { picker(s, ui, v); }
+      else if (ui.at === '@groups') {
+        table(s, ui, v, 'group', s.groups || [], () => ({ id: fresh('groupe_', s.groups), title: { fr_fr: 'Nouveau groupe', en_us: 'New group' }, order: (s.groups || []).length + 1, color: F.PALETTE[0] }),
+          g => ({ icon: h('i', { class: 'hueb', style: { background: g.color } }), sub: (s.chapters || []).filter(c => c.group === g.id).map(c => tx(c.title)).join(', ') || null }));
+      } else if (ui.at === '@tables') {
+        table(s, ui, v, 'table', s.tables || [], () => ({ id: fresh('table_', s.tables), title: { fr_fr: 'Nouvelle table', en_us: 'New table' }, entries: [{ weight: 1, rewards: [gift(s, 'item')] }] }),
+          x => ({ sub: x.id, right: h('span', { class: 'line in' }, (x.entries || []).flatMap(e => e.rewards).filter(r => r.item).slice(0, 5).map(r => icon(F.item(r.item)))) }));
+      } else if (ui.at === '@broken') { v.title = t('unreadable'); v.lead = h('p', { class: 'sub', text: t('broken') }); v.body = rows((s.broken || []).map(f => row({ key: f, name: h('span', { class: 'bad', text: f }) }))); }
+      else if (!s.chapter) { v.body = none(Kit.t('chronicles.ui.empty')); } else { map(s, ui, v); }
+      return v;
     }
-    if (patch.search) { renderResults(next.search); }
-    if (patch.hand) { chosen(next.hand.id, next.hand.nbt); }
   });
-
-  query.addEventListener('input', function () { search(0); });
-  document.getElementById('hand').addEventListener('click', function () { Kit.send('items.from_hand', {}); });
-  document.getElementById('closePicker').addEventListener('click', function () { picker.hidden = true; onItem = null; });
-  document.getElementById('prev').addEventListener('click', function () { search(state.search.page - 1); });
-  document.getElementById('next').addEventListener('click', function () { search(state.search.page + 1); });
-  document.getElementById('recenter').addEventListener('click', function () { canvas.recenter(); });
-  document.getElementById('back').addEventListener('click', function () { Kit.send('kit:open', { screen: 'book' }); });
 })();

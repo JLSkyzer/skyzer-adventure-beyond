@@ -1,61 +1,42 @@
 package fr.eriniumgroup.skyzer.client.web;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.web.HybridMenu;
-import fr.eriniumgroup.skyzer.web.HybridPlacement;
-import fr.eriniumgroup.skyzer.web.WebClientConfig;
-import fr.eriniumgroup.skyzer.web.WebSlotZone;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.Map;
 
 /**
- * Écran à vraies cases et page web (§14 bis) : la page dessine le décor plein écran, le jeu dessine les cases, les
- * objets, l'objet porté et les infobulles. Le clic va au conteneur dans une zone de cases (ou si l'appui y a commencé,
- * ou pendant un glisser-déposer), sinon à la page. Maj+clic, glisser-déposer, JEI : ceux d'{@link AbstractContainerScreen}.
+ * Écran à vraies cases et page web (§14 bis) : la page occupe toute la fenêtre et laisse la place des cases, le jeu y dessine
+ * les cases, les objets, l'objet porté et les infobulles. Le clic va au conteneur sur une case (ou si l'appui y a commencé, ou
+ * pendant un glisser-déposer), sinon à la page. Maj+clic, glisser-déposer, JEI : ceux d'{@link AbstractContainerScreen}.
+ *
+ * <p>Le conteneur vit dans son propre repère, celui des cases ({@link PageSlots}) : la souris y est convertie avant chaque appel.
  */
 public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMenu> extends AbstractContainerScreen<M>
-        implements WebStateScreen, WebPageHost.Owner, fr.eriniumgroup.skyzer.web.SideAreaScreen {
+        implements WebStateScreen, WebPageHost.Owner {
 
     private final String screenId;
     private final WebPageHost host;
+    private final PageSlots cells;
     private boolean opened;
-    private boolean pressStartedInZone;
-
-    /**
-     * Écran caché par celui d'un autre mod (recettes de JEI) alors que son menu reste ouvert : sa page vit et reçoit toujours
-     * l'état, on y revient telle quelle.
-     */
-    @javax.annotation.Nullable private static HybridWebScreen<?> covered;
-
-    @javax.annotation.Nullable
-    static HybridWebScreen<?> covered() {
-        return covered;
-    }
-
-    private boolean menuOpen() {
-        var player = Minecraft.getInstance().player;
-        return player != null && player.containerMenu == menu;
-    }
-
-    /** Le menu s'est fermé pendant que l'écran était caché : personne d'autre ne fermera sa page. */
-    static void tickCovered() {
-        if (covered != null && (Minecraft.getInstance().screen == null || !covered.menuOpen())) {
-            covered.host.close();
-            covered = null;
-        }
-    }
+    private boolean pressStartedOnSlot;
+    private JsonObject slotsAt = new JsonObject();
 
     protected HybridWebScreen(M menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.screenId = menu.webScreen();
-        this.imageWidth = menu.panelWidth();
-        this.imageHeight = menu.panelHeight();
         this.host = new WebPageHost(screenId, new JsonObject(), null, this);
+        this.cells = new PageSlots(menu);
     }
 
     @Override
@@ -63,84 +44,60 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         return screenId;
     }
 
-    private double pageScale() {
-        return minecraft.getWindow().getGuiScale() * WebClientConfig.SCALE.get();
+    @Override
+    public final WebPageHost host() {
+        return host;
+    }
+
+    @Override
+    public boolean stillOpen() {
+        var player = Minecraft.getInstance().player;
+        return player != null && player.containerMenu == menu;
     }
 
     @Override
     protected void init() {
+        // l'écran prend toute la fenêtre : la liste de JEI n'a plus de place à ses côtés
+        imageWidth = width;
+        imageHeight = height;
         super.init();
-        if (covered == this) {
-            covered = null;
-        }
-        leftPos = placement().frameX();
-        topPos = placement().frameY();
+        WebCovered.back(this);
         int pw = minecraft.getWindow().getWidth(), ph = minecraft.getWindow().getHeight();
+        double scale = WebPageHost.pageScale();
+        cells.scale(scale);
         if (!opened) {
             opened = true;
-            host.open(pw, ph, pageScale());
+            host.open(pw, ph, scale);
         } else {
-            host.resize(pw, ph, pageScale());
+            host.resize(pw, ph, scale);
         }
-        host.layout(layoutJson());
+        cells.place(slotsAt, scale);
+        host.layout(layoutJson(scale));
     }
 
-    /** Rectangle du panneau latéral (unités d'interface), ou {@code null}. Sert à la page et à JEI, qui s'en écarte. */
-    @javax.annotation.Nullable
-    public net.minecraft.client.renderer.Rect2i sideRect() {
-        HybridPlacement.Side s = placement().side();
-        return s == null ? null : new net.minecraft.client.renderer.Rect2i(s.x(), s.y(), s.w(), s.h());
+    private JsonObject layoutJson(double scale) {
+        JsonObject l = new JsonObject();
+        l.addProperty("slot", cells.cell(scale));
+        l.add("panel", JsonNull.INSTANCE);
+        l.add("zones", new JsonArray());
+        return l;
     }
 
     @Override
-    @javax.annotation.Nullable
-    public int[] sideArea() {
-        var r = sideRect();
-        return r == null ? null : new int[]{r.getX(), r.getY(), r.getWidth(), r.getHeight()};
+    public void onSlots(JsonObject at) {
+        slotsAt = at;
+        cells.place(at, WebPageHost.pageScale());
     }
 
-    private HybridPlacement placement() {
-        return HybridPlacement.of(width, height, imageWidth, imageHeight, menu.sideWidth(), menu.sideAligned());
+    /** Coin de chaque zone montrée, en pixels de fenêtre (essais et films). */
+    public Map<String, int[]> shownZones() {
+        return cells.shown();
     }
 
-    /** Zones et panneau en pixels CSS : coordonnées d'interface divisées par l'échelle des pages (D6). */
-    private JsonObject layoutJson() {
-        double k = 1.0 / WebClientConfig.SCALE.get();
-        JsonObject panel = new JsonObject();
-        panel.addProperty("x", leftPos * k);
-        panel.addProperty("y", topPos * k);
-        panel.addProperty("w", imageWidth * k);
-        panel.addProperty("h", imageHeight * k);
-        JsonArray zones = new JsonArray();
-        for (WebSlotZone z : menu.zones()) {
-            JsonObject o = new JsonObject();
-            o.addProperty("id", z.id());
-            // l'origine d'une case est celle de son objet (16) : la cellule (18) commence 1 unité plus haut et plus à gauche
-            o.addProperty("x", (leftPos + z.x() - 1) * k);
-            o.addProperty("y", (topPos + z.y() - 1) * k);
-            o.addProperty("w", z.width() * k);
-            o.addProperty("h", z.height() * k);
-            zones.add(o);
-        }
-        JsonObject gui = new JsonObject();
-        gui.addProperty("w", width * k);
-        gui.addProperty("h", height * k);
-        JsonObject l = new JsonObject();
-        l.addProperty("cell", 18 * k);
-        l.add("gui", gui);
-        l.add("panel", panel);
-        l.add("zones", zones);
-        HybridPlacement.Side side = placement().side();
-        if (side != null) {
-            JsonObject so = new JsonObject();
-            so.addProperty("x", side.x() * k);
-            so.addProperty("y", side.y() * k);
-            so.addProperty("w", side.w() * k);
-            so.addProperty("h", side.h() * k);
-            so.addProperty("zoom", side.zoom());
-            l.add("side", so);
-        }
-        return l;
+    /** Milieu d'une case, en pixels de fenêtre (essais et films). */
+    public int[] slotCenter(int index) {
+        var s = menu.getSlot(index);
+        return new int[]{(s.x + 8) * cells.scale(), (s.y + 8) * cells.scale()};
     }
 
     @Override
@@ -176,21 +133,72 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         Minecraft.getInstance().tell(this::onClose);
     }
 
+    /** Un objet porté se jette là où la page montre le jeu, nulle part ailleurs. */
+    @Override
+    public void onOutside(int button) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.tell(() -> {
+            if (mc.screen == this && !menu.getCarried().isEmpty() && button >= 0 && button < 2) {
+                slotClicked(null, AbstractContainerMenu.SLOT_CLICKED_OUTSIDE, button, ClickType.PICKUP);
+            }
+        });
+    }
+
+    @Override
+    public void onClose() {
+        if (minecraft.player != null) {
+            minecraft.player.closeContainer();
+        }
+        WebOrigin.leave(host);
+    }
+
     @Override
     protected void containerTick() {
         super.containerTick();
         host.tick();
     }
 
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        renderTooltip(g, mouseX, mouseY);
+    // ---------------------------------------------------------------- dessin
+
+    private double guiScale() {
+        return minecraft.getWindow().getGuiScale();
+    }
+
+    /** Du repère de l'interface à celui des cases. */
+    private double at(double gui) {
+        return gui * guiScale() / cells.scale();
     }
 
     @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        clearWidgets(); // boutons que d'autres mods posent sur tout écran à cases
+        host.draw(g, 0, 0, width, height, this::drawUnpaintedBackground);
+        if (!host.visible()) {
+            return;
+        }
+        float px = (float) (1 / guiScale()), k = px * cells.scale();
+        double mx = minecraft.mouseHandler.xpos() * minecraft.getWindow().getWidth() / minecraft.getWindow().getScreenWidth();
+        double my = minecraft.mouseHandler.ypos() * minecraft.getWindow().getHeight() / minecraft.getWindow().getScreenHeight();
+        g.pose().pushPose();
+        g.pose().scale(px, px, 1);
+        cells.draw(g, WebPageHost.pageScale(), mx, my);
+        g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().scale(k, k, 1);
+        super.render(g, (int) Math.floor(mx / cells.scale()), (int) Math.floor(my / cells.scale()), partialTick);
+        g.pose().popPose();
+        renderTooltip(g, mouseX, mouseY);
+        if (menu.getCarried().isEmpty() && hoveredSlot == null) {
+            host.drawTooltip(g, mouseX, mouseY);
+        }
+    }
+
+    /** Tant que la page n'est pas prête, on voit encore le jeu. */
+    protected void drawUnpaintedBackground(GuiGraphics g) {}
+
+    @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        host.draw(g, 0, 0, width, height, gg -> gg.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF0D1117));
+        // la page et les cases sont déjà dessinées
     }
 
     @Override
@@ -198,18 +206,10 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
         // les titres sont dans la page
     }
 
-    private boolean inZone(double mx, double my) {
-        for (WebSlotZone z : menu.zones()) {
-            double x = leftPos + z.x(), y = topPos + z.y();
-            if (mx >= x && my >= y && mx < x + z.width() && my < y + z.height()) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // ---------------------------------------------------------------- souris et clavier
 
     private int px(double v) {
-        return (int) (v * minecraft.getWindow().getGuiScale());
+        return (int) (v * guiScale());
     }
 
     @Override
@@ -219,10 +219,9 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        pressStartedInZone = inZone(mx, my);
-        // Hors du cadre, la page reçoit le clic (cartes latérales) ; seul un objet porté est lâché par le jeu.
-        if (pressStartedInZone || (hasClickedOutside(mx, my, leftPos, topPos, button) && !menu.getCarried().isEmpty())) {
-            return super.mouseClicked(mx, my, button);
+        pressStartedOnSlot = cells.over(at(mx), at(my));
+        if (pressStartedOnSlot) {
+            return super.mouseClicked(at(mx), at(my), button);
         }
         host.mousePress(px(mx), px(my), button);
         return true;
@@ -230,8 +229,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (pressStartedInZone || isQuickCrafting) {
-            return super.mouseDragged(mx, my, button, dx, dy);
+        if (pressStartedOnSlot || isQuickCrafting) {
+            return super.mouseDragged(at(mx), at(my), button, at(dx), at(dy));
         }
         host.mouseMove(px(mx), px(my));
         return true;
@@ -239,10 +238,10 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        boolean container = pressStartedInZone || isQuickCrafting;
-        pressStartedInZone = false;
+        boolean container = pressStartedOnSlot || isQuickCrafting;
+        pressStartedOnSlot = false;
         if (container) {
-            return super.mouseReleased(mx, my, button);
+            return super.mouseReleased(at(mx), at(my), button);
         }
         host.mouseRelease(px(mx), px(my), button);
         return true;
@@ -250,8 +249,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
-        if (inZone(mx, my)) {
-            return super.mouseScrolled(mx, my, delta);
+        if (cells.over(at(mx), at(my))) {
+            return super.mouseScrolled(at(mx), at(my), delta);
         }
         host.mouseWheel(px(mx), px(my), delta);
         return true;
@@ -259,25 +258,28 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     protected boolean hasClickedOutside(double mx, double my, int left, int top, int button) {
-        return mx < left || my < top || mx >= left + imageWidth || my >= top + imageHeight;
+        return false; // toute la fenêtre est à l'écran ; jeter un objet : onOutside
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        if (host.pageFocused() && key != org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+        if (host.pageFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
             host.keyPress(key, scan, mods);
             return true;
         }
-        return super.keyPressed(key, scan, mods);
+        if (hoveredSlot == null && host.lookUp(key, scan)) {
+            return true;
+        }
+        if (!super.keyPressed(key, scan, mods)) {
+            host.keyPress(key, scan, mods);
+        }
+        return true;
     }
 
     @Override
     public boolean keyReleased(int key, int scan, int mods) {
-        if (host.pageFocused()) {
-            host.keyRelease(key, scan, mods);
-            return true;
-        }
-        return super.keyReleased(key, scan, mods);
+        host.keyRelease(key, scan, mods);
+        return host.pageFocused() || super.keyReleased(key, scan, mods);
     }
 
     @Override
@@ -291,8 +293,8 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public void removed() {
-        if (menuOpen()) {
-            covered = this;
+        if (stillOpen()) {
+            WebCovered.hold(this);
         } else {
             host.close();
         }

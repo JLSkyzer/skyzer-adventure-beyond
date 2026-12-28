@@ -1,32 +1,29 @@
+/* Équipement spatial : ce qu'il faut pour respirer dehors, et ce qui manque. */
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var P = 'space.equipment.';
+  const { h, kv, lab, bar, head, chip, chips, slots } = Frame;
+  const t = (k, ...a) => Kit.t('space.equipment.' + k, ...a);
+  const names = keys => h('div', { class: 'names' }, keys.map(k => h('span', { text: t('part.' + k) })));
+  const mark = (ok, yes, no) => h('span', { class: ok ? 'good' : 'bad', text: ok ? yes : no });
+  const tank = (label, n, cap) => h('div', { class: 'tank' }, h('span', { text: label }), h('span', { class: 'lab0', text: cap > 0 ? n + ' / ' + cap : '-' }), bar(cap > 0 ? n / cap : 0, 'sky'));
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-  function row(parent, text, cls) { parent.appendChild(Kit.el('div', { 'class': cls, text: text })); }
-  function ratio(a, b) { return b > 0 ? Math.max(0, Math.min(100, 100 * a / b)) + '%' : '0%'; }
-
-  function render(s) {
-    var air = $('air');
-    air.textContent = Kit.t(s.breathing ? P + 'breathing' : P + 'no_breathing');
-    air.className = s.breathing ? 'ok' : 'err';
-    var missing = $('missing'); clear(missing);
-    if ((s.missing || []).length) {
-      row(missing, Kit.t(P + 'need'), 'h');
-      s.missing.forEach(function (m) { row(missing, Kit.t(P + 'missing.' + m), 'row'); });
+  Frame.page({
+    name: 'space.equipment.title', art: 'mod://skyzer_beyond/kit/art/lune.webp',
+    view(s) {
+      const lack = s.missing || [], look = s.appearance || 'SUIT', cold = s.cold || 0;
+      return {
+        status: t(s.breathing ? 'breathing' : 'no_breathing'), ok: s.breathing, bad: !s.breathing, title: t('worn'), bag: true,
+        body: h('div', { class: 'worn' },
+          h('div', { class: 'panel', tip: t('help.suit') }, lab(t('part.suit')), h('div', { class: 'set' }, slots('suit', 1, 4), names(['head', 'chest', 'legs', 'feet']))),
+          h('div', { class: 'panel' }, lab(t('part.air')), h('div', { class: 'set' }, slots('mask', 1, 2), names(['mask', 'harness']))),
+          h('div', { class: 'panel', tip: t('help.fill') }, lab(t('tanks')), slots('tanks', 2, 1), tank(t('tank_a'), s.tankA, s.capA), tank(t('tank_b'), s.tankB, s.capB)),
+          h('div', { class: 'panel', tip: t('help.move') }, lab(t('modules')), slots('modules', 3, 1),
+            kv(t('cold'), h('span', { class: cold > 1 ? 'good' : cold ? 'warm' : 'bad', text: t('cold_level.' + cold) })), kv(t('hot'), mark(s.heat, t('safe'), t('exposed'))),
+            s.propulsor >= 0 ? kv(t('fuel'), s.propulsor + ' %') : null)),
+        card: [head({ title: t(s.breathing ? 'breathing' : 'no_breathing'), sub: t('duration', Math.floor((s.seconds || 0) / 60)) }),
+          ['suit', 'mask', 'harness', 'tank'].map(k => kv(t('part.' + (k === 'tank' ? 'oxygen' : k)), mark(!lack.includes(k), t('here'), t('lacks')))),
+          lab(t('look')), chips(['SUIT', 'ARMOR'].map(a => chip(t('look.' + a), () => { if (a !== look) { Kit.send('toggle_appearance', {}); } }, { on: a === look })))]
+      };
     }
-    $('numA').textContent = s.capA > 0 ? s.tankA + ' / ' + s.capA : '-';
-    $('numB').textContent = s.capB > 0 ? s.tankB + ' / ' + s.capB : '-';
-    $('barA').style.width = ratio(s.tankA, s.capA);
-    $('barB').style.width = ratio(s.tankB, s.capB);
-    var info = $('info'); clear(info);
-    row(info, Kit.t(P + 'duration', Math.floor((s.seconds || 0) / 60)), 'line');
-    row(info, Kit.t(P + 'cold.' + (s.cold || 0)), 'line');
-    row(info, Kit.t(P + (s.heat ? 'heat.yes' : 'heat.no')), 'line');
-    if (s.propulsor >= 0) { row(info, Kit.t(P + 'propulsor', s.propulsor), 'line'); }
-    $('look').textContent = Kit.t(P + 'appearance.' + (s.appearance || 'SUIT'));
-  }
-  Kit.onState(render);
-  $('look').addEventListener('click', function () { Kit.send('toggle_appearance', {}); });
+  });
 })();

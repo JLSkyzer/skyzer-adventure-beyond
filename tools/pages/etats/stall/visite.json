@@ -1,0 +1,147 @@
+{
+ "rev": 484155790,
+ "manage": false,
+ "nameValue": "Chez Lyra",
+ "name": {
+  "$text": {
+   "text": "Chez Lyra"
+  }
+ },
+ "owner": {
+  "$text": {
+   "text": "Lyra"
+  }
+ },
+ "balance": "12 480,00 ⟡",
+ "connected": true,
+ "maxLots": 64,
+ "offers": [
+  {
+   "index": 0,
+   "item": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 16,
+   "priceText": "32,00 ⟡",
+   "mode": "sell",
+   "lots": 12,
+   "priceCents": 3200
+  },
+  {
+   "index": 1,
+   "item": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 64,
+   "priceText": "60,00 ⟡",
+   "mode": "sell",
+   "lots": 5,
+   "priceCents": 6000
+  },
+  {
+   "index": 2,
+   "item": {
+    "$item": {
+     "id": "minecraft:diamond_pickaxe",
+     "count": 1
+    }
+   },
+   "matchNbt": true,
+   "lot": 1,
+   "priceText": "480,00 ⟡",
+   "mode": "sell",
+   "lots": 1,
+   "priceCents": 48000
+  },
+  {
+   "index": 3,
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_planks",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 64,
+   "priceText": "18,50 ⟡",
+   "mode": "sell",
+   "lots": 40,
+   "priceCents": 1850
+  },
+  {
+   "index": 4,
+   "item": {
+    "$item": {
+     "id": "minecraft:golden_carrot",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 8,
+   "priceText": "24,00 ⟡",
+   "mode": "sell",
+   "lots": 0,
+   "priceCents": 2400
+  },
+  {
+   "index": 5,
+   "item": {
+    "$item": {
+     "id": "minecraft:diamond",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 1,
+   "priceText": "36,00 ⟡",
+   "mode": "buy",
+   "lots": 64,
+   "funds": true,
+   "have": 7,
+   "priceCents": 3600
+  },
+  {
+   "index": 6,
+   "item": {
+    "$item": {
+     "id": "minecraft:copper_ingot",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 32,
+   "priceText": "40,00 ⟡",
+   "mode": "buy",
+   "lots": 3,
+   "funds": true,
+   "have": 20,
+   "priceCents": 4000
+  },
+  {
+   "index": 7,
+   "item": {
+    "$item": {
+     "id": "minecraft:emerald",
+     "count": 1
+    }
+   },
+   "matchNbt": false,
+   "lot": 4,
+   "priceText": "110,00 ⟡",
+   "mode": "buy",
+   "lots": 9,
+   "funds": false,
+   "have": 12,
+   "priceCents": 11000
+  }
+ ],
+ "balanceCents": 1248000
+}

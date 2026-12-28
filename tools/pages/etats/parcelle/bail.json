@@ -1,0 +1,113 @@
+{
+ "plots": [
+  {
+   "id": "00000000-0000-0000-0000-000000000011",
+   "name": "Échoppe du pont",
+   "land": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "dim": "minecraft:overworld",
+   "x": 1026,
+   "y": 64,
+   "z": -654,
+   "sx": 9,
+   "sy": 8,
+   "sz": 7,
+   "phase": "leased",
+   "offer": "none",
+   "open": false,
+   "price": 0,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 0,
+   "holder": "Lyra",
+   "mine": true,
+   "near": true,
+   "rent": 25000,
+   "paidIn": 5,
+   "late": false,
+   "endIn": 19,
+   "renewable": true,
+   "here": true,
+   "guests": [
+    {
+     "id": "00000000-0000-0000-0000-000000000031",
+     "name": "Mira"
+    },
+    {
+     "id": "00000000-0000-0000-0000-000000000032",
+     "name": "Nox"
+    }
+   ]
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000016",
+   "name": "Maison de Mira",
+   "land": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.crew",
+     "with": [
+      "Les Veilleurs"
+     ]
+    }
+   },
+   "dim": "minecraft:overworld",
+   "x": 1010,
+   "y": 64,
+   "z": -622,
+   "sx": 12,
+   "sy": 12,
+   "sz": 11,
+   "phase": "sold",
+   "offer": "none",
+   "open": false,
+   "price": 0,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 0,
+   "holder": "Lyra",
+   "mine": true,
+   "near": false,
+   "here": false,
+   "guests": []
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000017",
+   "name": "Cave",
+   "land": {
+    "$text": {
+     "translate": "skyzer_beyond.domain.title.player",
+     "with": [
+      "Nox"
+     ]
+    }
+   },
+   "dim": "minecraft:overworld",
+   "x": 1044,
+   "y": 64,
+   "z": -636,
+   "sx": 8,
+   "sy": 6,
+   "sz": 8,
+   "phase": "grace",
+   "offer": "none",
+   "open": false,
+   "price": 0,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 0,
+   "holder": "Lyra",
+   "mine": true,
+   "near": false,
+   "graceIn": 3,
+   "here": false,
+   "guests": []
+  }
+ ],
+ "balance": 1248000
+}

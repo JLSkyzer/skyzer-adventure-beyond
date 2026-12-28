@@ -19,12 +19,12 @@ class TradePageTest {
         return Files.readString(DIR.resolve(f), StandardCharsets.UTF_8);
     }
 
+    /** Les têtes viennent du cadre commun, qui en contrôle l'adresse : la page n'en compose aucune. */
     @Test
-    void avatarParLeKit() throws IOException {
-        String js = res("trade.js"), html = res("index.html"), css = res("trade.css");
-        assertTrue(js.contains("Kit.renderAvatar("));
+    void avatarParLeCadre() throws IOException {
+        String js = res("trade.js");
+        assertTrue(js.contains("face("));
         assertFalse(js.contains("avatar/") || js.contains("'frame-") || js.contains(".src"));
-        assertTrue(html.contains("kit/avatar.js") && html.contains("kit/frames.css"));
-        assertFalse(html.contains("http:") || html.contains("https:") || css.contains("http:") || js.contains("http:"));
+        assertTrue(res("index.html").contains("kit/frame.js"));
     }
 }

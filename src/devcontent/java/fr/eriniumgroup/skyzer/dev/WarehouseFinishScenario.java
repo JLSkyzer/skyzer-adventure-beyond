@@ -50,7 +50,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import java.util.List;
 import java.util.UUID;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
+import static fr.eriniumgroup.skyzer.dev.FilmActions.act;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
 
@@ -255,9 +255,9 @@ final class WarehouseFinishScenario extends WarehouseCraftScenario {
 
         // Mekanism : la liste des machines, leurs recettes dans JEI, « + » remplit la carte
         open(s, "La Station d'automatisation", CARDS, 2.9);
-        faire(s, "La liste des machines", mc -> page(mc, "document.querySelector('#machines .now').click();"), 2500);
+        faire(s, "La liste des machines", mc -> tab(mc, "card.new"), 2500);
         photo(s, "machines");
-        faire(s, "Le broyeur", mc -> page(mc, "[].slice.call(document.querySelectorAll('#choices .choice')).filter(function(c){return c.textContent==='" + name(CRUSHER) + "'})[0].click();"), 3500);
+        faire(s, "Le broyeur", mc -> act(mc, ".picks .pick::" + name(CRUSHER)), 3500);
         photo(s, "machines-jei");
         faire(s, "Un clic sur « + »", WarehouseJeiScenario.Jei::press, 2500);
         photo(s, "machines-carte");
@@ -267,19 +267,19 @@ final class WarehouseFinishScenario extends WarehouseCraftScenario {
                 throw new IllegalStateException("carte : " + card);
             }
         }, 100);
-        faire(s, "La carte intelligente", mc -> page(mc, "document.querySelector('#machines .now').click();setTimeout(function(){document.querySelectorAll('#choices .choice')[1].click();},900);"), 2500);
+        faire(s, "La carte intelligente", mc -> act(mc, "1@.picks .pick"), 2500);
         photo(s, "machines-intelligente");
         close(s);
 
         // de la TNT à partir de seule pierre
         open(s, "Le Panneau, TNT", PANEL, 2.9);
-        faire(s, "Chercher la TNT", mc -> page(mc, "var i=document.getElementById('search');i.value='" + name(TNT) + "';i.dispatchEvent(new Event('input'));"), 1500);
-        pick(s, TNT, 1500);
-        faire(s, "Combien de TNT", mc -> page(mc, "var i=document.querySelector('#wish input');i.value='2';i.dispatchEvent(new Event('input'));"), 2500);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
+        find(s, TNT, 1500);
+        faire(s, "Combien de TNT", mc -> amount(mc, 2), 2500);
         photo(s, "tnt-chemin");
-        faire(s, "Fabriquer la TNT", mc -> page(mc, "document.querySelector('#wish .seve').click();"), 1500);
-        faire(s, "Les étapes de la TNT", mc -> tab(mc, "orders"), 2500);
-        faire(s, "En favori", mc -> page(mc, "var a=[].slice.call(document.querySelectorAll('#orders .order')).filter(function(o){return o.querySelector('.kit-icon').alt==='" + name(TNT) + "'})[0];if(a){a.querySelector('.act.star').click();}"), 2000);
+        faire(s, "Fabriquer la TNT", WarehouseCraftScenario::go, 1500);
+        faire(s, "Les étapes de la TNT", mc -> tab(mc, "order.running"), 2500);
+        faire(s, "En favori", mc -> act(mc, ".rows .row::" + name(TNT), ".card .flag"), 2000);
         photo(s, "favori");
         close(s);
         follow(s, "Aux couleurs de l'Équipage", .4, 1.9, 4.4, this::inFront, true, mc -> held());
@@ -326,7 +326,7 @@ final class WarehouseFinishScenario extends WarehouseCraftScenario {
         }), 300);
         souple(s, "Les Contrats", mc -> server(mc, (l, p) -> ContractsScreen.open(p, null)), FilmActions::painted, 15_000, 2500);
         photo(s, "contrat");
-        faire(s, "Depuis l'Entrepôt", mc -> page(mc, "var b=document.querySelector('.card .kit-btn.warehouse');if(b){b.scrollIntoView({block:'center'});b.click();}"), 2500);
+        faire(s, "Depuis l'Entrepôt", mc -> act(mc, ".rows .row::" + name(GOLD), ".go"), 2500);
         photo(s, "contrat-parti");
         close(s);
         follow(s, "Un Porteur l'emporte", 1.2, 3, 7.5, mc -> ask(mc, (l, p) -> done(p)));
@@ -334,7 +334,7 @@ final class WarehouseFinishScenario extends WarehouseCraftScenario {
 
         // le journal
         open(s, "Le Panneau", PANEL, 2.9);
-        faire(s, "Le journal", mc -> page(mc, "[].slice.call(document.querySelectorAll('nav button, .tab')).filter(function(b){return b.textContent.trim()==='Journal'})[0].click();"), 3500);
+        faire(s, "Le journal", mc -> tab(mc, "journal"), 3500);
         photo(s, "journal");
         close(s);
         move(s, "Fin", 6000, k -> abs(24 - 10 * k, 4.6, 14 - 1.5 * k), k -> abs(15 - 4 * k, 1, 5));

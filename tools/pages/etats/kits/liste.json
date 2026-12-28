@@ -1,0 +1,208 @@
+{
+ "kits": [
+  {
+   "id": "depart",
+   "icon": {
+    "$item": {
+     "id": "minecraft:bread",
+     "count": 1
+    }
+   },
+   "name": {
+    "fr_fr": "Kit de départ",
+    "en_us": "Starter kit"
+   },
+   "items": [
+    {
+     "$item": {
+      "id": "minecraft:bread",
+      "count": 16
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:stone_pickaxe",
+      "count": 1
+     }
+    }
+   ],
+   "once": true,
+   "remainingMs": -1,
+   "remainingText": ""
+  },
+  {
+   "id": "jour",
+   "icon": {
+    "$item": {
+     "id": "minecraft:apple",
+     "count": 1
+    }
+   },
+   "name": {
+    "fr_fr": "Kit du jour",
+    "en_us": "Daily kit"
+   },
+   "items": [
+    {
+     "$item": {
+      "id": "minecraft:cooked_beef",
+      "count": 16
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:torch",
+      "count": 32
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:arrow",
+      "count": 32
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:oak_log",
+      "count": 32
+     }
+    }
+   ],
+   "once": false,
+   "remainingMs": 0,
+   "remainingText": ""
+  },
+  {
+   "id": "mineur",
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_pickaxe",
+     "count": 1
+    }
+   },
+   "name": {
+    "fr_fr": "Kit du mineur",
+    "en_us": "Miner's kit"
+   },
+   "items": [
+    {
+     "$item": {
+      "id": "minecraft:iron_pickaxe",
+      "count": 1
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:torch",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:ladder",
+      "count": 32
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:bucket",
+      "count": 1
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:bread",
+      "count": 32
+     }
+    }
+   ],
+   "once": false,
+   "remainingMs": 11525000,
+   "remainingText": "3 h 12 min"
+  },
+  {
+   "id": "batisseur",
+   "icon": {
+    "$item": {
+     "id": "minecraft:bricks",
+     "count": 1
+    }
+   },
+   "name": {
+    "fr_fr": "Kit du bâtisseur",
+    "en_us": "Builder's kit"
+   },
+   "items": [
+    {
+     "$item": {
+      "id": "minecraft:bricks",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:stone_bricks",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:glass",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:oak_planks",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:oak_log",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:ladder",
+      "count": 16
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:lantern",
+      "count": 16
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:scaffolding",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:iron_axe",
+      "count": 1
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:iron_shovel",
+      "count": 1
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:bone_meal",
+      "count": 64
+     }
+    }
+   ],
+   "once": false,
+   "remainingMs": 190800000,
+   "remainingText": "2 j 5 h"
+  }
+ ]
+}

@@ -1,6 +1,4 @@
-#root { width: min(580px, 92vw); }
-.rumor { padding: 12px 14px; margin-bottom: 10px; background: rgba(22, 27, 34, .8); border: 1px solid var(--border); }
-.rumor .tx { color: var(--text-bright); line-height: 1.55; }
-.rumor .pr { margin-top: 8px; color: #fbbf24; }
-.rumor .kit-btn { margin-top: 8px; }
-#empty { text-align: center; color: var(--text); padding: 28px 0; letter-spacing: .04em; }
+/* Tableau des rumeurs : les billets, la rose des vents. */
+.tile.note { min-height: 112px; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px; text-align: left; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; } .note small.good { color: var(--aurore); } .note small.warm { color: var(--aube2); }
+.rose { display: block; width: 150px; margin: 6px auto 14px; } .rose circle { fill: var(--well); stroke: var(--line); } .rose line { stroke: #4b5a76; } .rose path { fill: var(--aube); } .rose text { fill: var(--aube2); font: 600 10px Cinzel, Georgia, serif; text-anchor: middle; }
+.found { text-align: center; line-height: 1.5; color: var(--aurore); }

@@ -1,24 +1,4 @@
-/* Terminal d'enregistrement : une puce par ligne, sa couleur, son nom, et de quoi la couper. */
-[hidden] { display: none !important; }
-#root { width: min(470px, 92vw); padding: 20px 24px; }
-#root .kit-title { margin-bottom: 14px; padding-bottom: 10px; }
-#bad:empty, #said:empty { display: none; }
-#bad { padding: 7px 10px; margin-bottom: 10px; font-size: 13px; color: #ffb4a8; background: rgba(239, 68, 68, .1); border: 1px solid rgba(239, 68, 68, .45); }
-#new { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px dashed var(--border); }
-#new.off { opacity: .55; }
-#blank { flex: 1; color: var(--text-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
-/* la puce : une plaquette à encoche, son bord prend sa couleur */
-.chip { display: block; flex: none; width: 34px; height: 24px; background: linear-gradient(90deg, #1b2436 0 26%, #2c3850 26% 30%, #1b2436 30%); border: 2px solid var(--tint, #64748b);
-  clip-path: polygon(0 0, 78% 0, 100% 34%, 100% 100%, 0 100%); position: relative; cursor: pointer; }
-.chip::after { content: ''; position: absolute; left: 42%; top: 6px; width: 9px; height: 8px; background: var(--tint, #64748b); }
-#new .chip { cursor: default; }
-#chips { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 7px 10px; background: rgba(22, 27, 34, .8); border-left: 3px solid var(--tint); }
-.row .kit-input { flex: 1; min-width: 60px; padding: 5px 8px; }
-.row .kit-btn { padding: 5px 12px; }
-.row .kit-btn.sure { border-color: var(--error); color: #ffb4a8; background: rgba(239, 68, 68, .16); }
-.pal { flex: 1 1 100%; display: flex; gap: 6px; padding-left: 44px; }
-.pal i { width: 22px; height: 16px; background: var(--c); border: 2px solid transparent; cursor: pointer; }
-.pal i:hover, .pal i.on { border-color: #fff; }
-#none { text-align: center; padding: 22px 20px 12px; line-height: 1.5; }
-#said { margin-top: 10px; font-size: 13px; color: #34d399; } #said.no { color: #ffb4a8; }
+/* Terminal d'enregistrement : une puce à la couleur de son Entrepôt. */
+.puce { flex: none; position: relative; display: block; width: 26px; height: 26px; background: #1a2236; border: 2px solid var(--tint); } .puce i { position: absolute; inset: 5px; background: var(--tint); }
+.puce.big { width: 44px; height: 44px; border-width: 3px; } .puce.big i { inset: 9px; }
+.pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; } .pal button { aspect-ratio: 1; border: 1px solid #060911; } .pal button:hover { border-color: #fff; } .pal .on { outline: 2px solid #fff; outline-offset: 1px; }

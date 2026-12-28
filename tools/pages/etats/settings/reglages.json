@@ -1,0 +1,40 @@
+{
+ "settings": [
+  {
+   "id": "web.scale",
+   "kind": "double",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.web.settings.option.scale"
+    }
+   },
+   "value": 1.1,
+   "def": 1.0,
+   "min": 0.5,
+   "max": 2.0,
+   "step": 0.05
+  },
+  {
+   "id": "screens.loading_animations",
+   "kind": "bool",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.web.settings.option.loading_animations"
+    }
+   },
+   "value": true,
+   "def": true
+  },
+  {
+   "id": "screens.f3_cards",
+   "kind": "bool",
+   "label": {
+    "$text": {
+     "translate": "skyzer_beyond.web.settings.option.f3_cards"
+    }
+   },
+   "value": false,
+   "def": true
+  }
+ ]
+}

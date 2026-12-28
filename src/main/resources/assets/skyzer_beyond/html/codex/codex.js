@@ -1,104 +1,48 @@
-/* Codex : collections, fragments lus, pages de lore, récompenses. Le texte d'un fragment non lu n'arrive jamais ici. */
+/* Codex : les collections à gauche, leurs fragments au milieu, l'avancement et la récompense à droite. Le texte d'un fragment non lu n'arrive jamais ici. */
 (function () {
   'use strict';
-  var view = 'f:0';        // page affichée : f:<index>, l:<index> (lore) ou r (récompenses)
-  var shown = null;        // collection affichée
-  var seenFocus = null;
+  const { h, t, icon, tile, grid, row, rows, bar, lab, gap, none, price } = Frame, IMG = 'mod://skyzer_beyond/codex/img/';
+  const book = { icon: 'mod://skyzer_beyond/icon/minecraft/written_book' };
+  const shard = (theme, size) => h('img', { class: 'ic ' + (size || ''), src: IMG + (/^(seve|engrenage|etoiles)$/.test(theme) ? theme : 'neutre') + '.png', alt: '' });
+  let seen = null; // un fragment désigné par le jeu ne s'ouvre qu'une fois
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-
-  function chip(label, on, extra, action) {
-    var b = Kit.el('button', { 'class': 'chip' + (on ? ' on' : '') + (extra ? ' ' + extra : ''), text: label });
-    b.addEventListener('click', action);
-    return b;
+  /* Les pages d'une collection, dans l'ordre : fragments puis pages de lore. */
+  const pages = s => Object.keys(s.fragments || {}).map(i => Object.assign({ key: 'f' + i }, s.fragments[i])).concat(Object.keys(s.lorePages || {}).map(i => Object.assign({ key: 'l' + i, read: true, lore: true }, s.lorePages[i])));
+  function gift(r) {
+    if (typeof r !== 'string') { return row({ icon: icon(r), item: r, name: r.name || r.id, right: r.count > 1 ? '× ' + r.count : null }); }
+    return row({ name: /\u27e1\s*$/.test(r) ? price(r) : r });
   }
 
-  function select(next) {
-    view = next;
-    document.getElementById('reader').scrollTop = 0;
-    render(Kit.state);
-  }
-
-  function collections(state) {
-    var box = document.getElementById('collections');
-    clear(box);
-    Object.keys(state.collections || {}).forEach(function (id) {
-      var c = state.collections[id];
-      box.appendChild(chip(c.title + ' ' + c.read + '/' + c.total, id === state.open,
-        'theme-' + String(c.theme).replace(/[^a-z]/g, ''), function () { Kit.send('collection.open', { id: id }); }));
-    });
-  }
-
-  function paragraph(reader, title, text) {
-    reader.appendChild(Kit.el('h2', { text: title }));
-    reader.appendChild(Kit.el('p', { text: text }));
-  }
-
-  function rewards(reader, state) {
-    reader.appendChild(Kit.el('h2', { text: Kit.t('codex.ui.rewards') }));
-    var row = Kit.el('div', { 'class': 'rewards' });
-    (state.rewards || []).forEach(function (r) {
-      if (typeof r === 'string') {
-        row.appendChild(Kit.el('div', { 'class': 'reward', text: r }));
-      } else {
-        var name = (r.count > 1 ? r.count + ' × ' : '') + (r.name || r.id);
-        row.appendChild(Kit.el('div', { 'class': 'reward' }, Kit.icon(r), Kit.el('span', { text: name })));
+  Kit.onInit(() => Kit.send('init', {}));
+  Frame.page({
+    name: 'codex.ui.title', art: 'mod://skyzer_beyond/pause/img/codex.webp',
+    ready: s => !!(s && s.collections),
+    state(s, ui) {
+      if (!s.collections) { return; }
+      const first = () => { const all = pages(s); return (all.find(p => p.read) || all[0] || {}).key; };
+      if (ui.at !== s.open) { ui.at = s.open; ui.sel = first(); }
+      if (s.focus && s.focus !== seen) {
+        seen = s.focus;
+        const cut = s.focus.indexOf('#');
+        if (s.focus.slice(0, cut) === s.open) { ui.sel = 'f' + s.focus.slice(cut + 1); }
       }
-    });
-    reader.appendChild(row);
-  }
-
-  function render(state) {
-    if (!state || !state.collections) { return; }
-    renderBookTabs(document.getElementById('tabs'), state);
-    var open = state.collections[state.open];
-    if (state.focus && state.focus !== seenFocus) {
-      seenFocus = state.focus;
-      var at = state.focus.indexOf('#');
-      shown = state.focus.substring(0, at);
-      view = 'f:' + state.focus.substring(at + 1);
+      if (!pages(s).some(p => p.key === ui.sel)) { ui.sel = first(); }
+    },
+    view(s, ui) {
+      const ids = Object.keys(s.collections), c = s.collections[s.open], sum = k => ids.reduce((n, id) => n + s.collections[id][k], 0);
+      const v = { at: s.open, status: ids.length ? t('codex.ui.status', sum('read'), sum('total')) : '',
+        nav: ids.map(id => { const x = s.collections[id]; return { id: id, icon: shard(x.theme), label: x.title, tip: x.title.length > 18 ? x.title : null, note: x.read + '/' + x.total, do: () => { if (id !== s.open) { Kit.send('collection.open', { id: id }); } } }; }) };
+      if (!c) { v.body = none(t('codex.ui.empty')); return v; }
+      const all = pages(s), p = all.find(x => x.key === ui.sel) || {}, open = all.filter(x => x.read), next = open[(open.indexOf(p) + 1) % open.length];
+      const see = x => () => { ui.sel = x.key; Frame.redraw(); };
+      v.title = c.title;
+      v.lead = grid(Math.max(5, Math.min(8, all.length)), all.map(x => tile({ key: x.key, icon: x.lore ? icon(book, 'm') : shard(c.theme, 'm'), on: x === p, cls: x.read ? '' : 'veiled', tip: x.read ? x.title : t('codex.ui.unknown'), do: see(x) })));
+      v.bodyKey = ui.sel;
+      v.body = h('div', { class: 'read' }, h('span', { class: 'tt', text: p.read ? p.title : t('codex.ui.unknown') }), h('p', { class: p.read ? 'page' : 'sub', text: p.read ? p.text : t('codex.ui.unread') }));
+      v.card = [h('h3', { class: 'tt', text: t('codex.ui.collection') }), h('p', { class: c.complete ? 'good' : 'sub', text: c.complete ? t('codex.ui.complete') : t('codex.ui.found', c.read, c.total) }), gap(), bar(c.read / Math.max(1, c.total)),
+        (s.rewards || []).length ? [lab(t('codex.ui.rewards')), rows(s.rewards.map(gift))] : null];
+      if (open.length > 1) { v.go = { label: t('codex.ui.next'), do: see(next || open[0]) }; }
+      return v;
     }
-    if (state.open !== shown) { shown = state.open; view = 'f:0'; }
-    collections(state);
-    var progress = document.getElementById('progress');
-    var pages = document.getElementById('pages');
-    var reader = document.getElementById('reader');
-    clear(progress); clear(pages); clear(reader);
-    if (!open) {
-      reader.appendChild(Kit.el('p', { 'class': 'hint', text: Kit.t('codex.ui.empty') }));
-      return;
-    }
-    progress.appendChild(Kit.el('span', { text: Kit.t('codex.ui.read', open.read, open.total) }));
-    if (open.complete) { progress.appendChild(Kit.el('span', { 'class': 'done', text: Kit.t('codex.ui.complete') })); }
-
-    var fragments = state.fragments || {};
-    Object.keys(fragments).forEach(function (i) {
-      pages.appendChild(chip(String(Number(i) + 1), view === 'f:' + i, fragments[i].read ? 'read' : 'unread',
-        function () { select('f:' + i); }));
-    });
-    var lore = state.lorePages || {};
-    Object.keys(lore).forEach(function (i) {
-      pages.appendChild(chip(Kit.t('codex.ui.lore') + (Object.keys(lore).length > 1 ? ' ' + (Number(i) + 1) : ''),
-        view === 'l:' + i, 'read', function () { select('l:' + i); }));
-    });
-    pages.appendChild(chip(Kit.t('codex.ui.rewards'), view === 'r', '', function () { select('r'); }));
-
-    var index = view.substring(2);
-    if (view === 'r') {
-      rewards(reader, state);
-    } else if (view.charAt(0) === 'l' && lore[index]) {
-      paragraph(reader, lore[index].title, lore[index].text);
-    } else if (fragments[index] && fragments[index].read) {
-      paragraph(reader, fragments[index].title, fragments[index].text);
-    } else {
-      reader.appendChild(Kit.el('h2', { 'class': 'unread', text: '???  ' + Kit.t('codex.ui.unknown') }));
-      reader.appendChild(Kit.el('p', { 'class': 'hint', text: Kit.t('codex.ui.unread') }));
-    }
-  }
-
-  Kit.onState(render);
-  Kit.onInit(function (a) {
-    if (a.init) { renderBookTabs(document.getElementById('tabs'), a.init); }
-    Kit.send('init', {});
   });
 })();

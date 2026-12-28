@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "found": true,
+ "fire": false,
+ "mode": "entry",
+ "color": 4,
+ "does": "create:sequenced",
+ "paired": true,
+ "machine": {
+  "$item": {
+   "id": "create:mechanical_press",
+   "count": 1
+  }
+ },
+ "cause": "none",
+ "work": [
+  {
+   "in": [
+    {
+     "$item": {
+      "id": "minecraft:gold_ingot",
+      "count": 1
+     }
+    }
+   ],
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:gear_heart",
+     "count": 1
+    }
+   },
+   "runs": 12
+  }
+ ],
+ "fuel": "",
+ "fuels": [],
+ "lines": [
+  {
+   "id": "create:sequenced",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:gear_heart",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "create:pressing",
+   "item": {
+    "$item": {
+     "id": "create:mechanical_press",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "create:mixing",
+   "item": {
+    "$item": {
+     "id": "create:mechanical_mixer",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "create:cutting",
+   "item": {
+    "$item": {
+     "id": "create:mechanical_saw",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "slots": [
+  {
+   "id": "up/0",
+   "face": "up",
+   "index": 0,
+   "role": "input",
+   "fixed": false
+  },
+  {
+   "id": "down/1",
+   "face": "down",
+   "index": 1,
+   "role": "output",
+   "fixed": false
+  }
+ ]
+}

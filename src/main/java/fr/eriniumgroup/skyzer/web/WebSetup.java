@@ -6,6 +6,7 @@ import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPurse;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
 import fr.eriniumgroup.skyzer.core.config.SkyzerClientConfig;
 import net.minecraftforge.api.distmarker.Dist;
@@ -32,6 +33,7 @@ public final class WebSetup {
         PACKETS.toClient(S2CWebState.class, S2CWebState::encode, S2CWebState::decode, m -> sink().state(m));
         PACKETS.toClient(S2CWebPatch.class, S2CWebPatch::encode, S2CWebPatch::decode, m -> sink().patch(m));
         PACKETS.toClient(S2CWebClose.class, S2CWebClose::encode, S2CWebClose::decode, m -> sink().close(m.screen()));
+        PACKETS.toClient(S2CWebPurse.class, S2CWebPurse::encode, S2CWebPurse::decode, m -> sink().purse(m.text()));
         WebScreens.declare("webtest");
         WebScreens.declare("webtest_hybrid");
         WebScreens.declare("webtest_unavailable");

@@ -1,108 +1,49 @@
+/* Achat automatique : ce qu'on commande, et quand. */
 (function () {
   'use strict';
-  // La page ne décide de rien : elle propose des réglages, le serveur les vérifie et renvoie ceux qu'il a gardés.
-  var TRIGGERS = ['redstone_rising', 'redstone_level', 'storage_threshold', 'computer'];
-  var TRIGGER_PREFIX = 'messenger.auto.trigger.';
-  var MAX_LINES = 9;
-  var tab = 'settings';
-  var draft = null;     // réglages en cours de saisie, jamais écrasés par un simple rafraîchissement
-  var live = {};
-  var list = null;
-  var info = { balance: undefined, isOwner: false };
-  var query = { text: '', page: 0 };
+  const { h, price, icon, kv, lab, gap, none, head, row, rows, tile, grid, chip, step } = Frame, t = (k, ...a) => Kit.t('messenger.auto.' + k, ...a);
+  const TRIGGERS = ['redstone_rising', 'redstone_level', 'storage_threshold', 'computer'], TRIGGER = 'messenger.auto.trigger.', LINES = 9, me = 'auto_order_terminal';
+  const q = { text: '', page: 0 };
+  let list = null;
+  const ask = () => Kit.send('catalog_query', { text: q.text, page: q.page });
+  const lines = l => Auto.set({ lines: l });
 
-  function $(id) { return document.getElementById(id); }
-  function ask(action, payload) { Kit.send(action, payload || {}); }
-  function askList() { ask('catalog_query', { text: query.text, page: query.page }); }
-
-  function addLine(a) {
-    if (!draft) { return; }
-    var found = draft.lines.filter(function (l) { return l.id === a.id; })[0];
-    if (!found && draft.lines.length < MAX_LINES) { draft.lines.push({ id: a.id, count: 16, name: Catalog.nameOf(a), item: a.item }); }
-    show('settings');
+  function settings(s, ui, v) {
+    const d = Auto.draft, all = d.lines, put = (i, n) => lines(all.map((l, j) => j === i ? Object.assign({}, l, { count: n }) : l));
+    v.title = t('lines');
+    v.body = all.length ? rows(all.map((l, i) => row({ key: l.id, icon: l.item ? icon(l.item, 'm') : h('span', { class: 'ic m' }), name: Catalog.nameOf(l), right: [step(l.count, n => put(i, n), { max: Catalog.MAX }), chip('×', () => lines(all.filter(x => x !== l)), { tip: t('remove'), bad: true })] }))) : none(t('no_lines'), t('no_lines_tip'));
+    v.card = [lab(t('trigger_label')), h('div', { class: 'grid tight', style: { '--n': 2 } }, TRIGGERS.map(x => chip(Kit.t(TRIGGER + x), () => Auto.set({ trigger: x }), { on: x === d.trigger }))), d.trigger === 'storage_threshold' ? Auto.threshold() : null, Auto.ends(me, 'outputFace', 'face_out')];
+    v.go = Auto.save(s, x => ({ lines: x.lines.map(l => ({ id: l.id, count: l.count })), trigger: x.trigger, outputFace: x.outputFace }));
   }
 
-  function save() {
-    ask('settings_save', {
-      lines: draft.lines.map(function (l) { return { id: l.id, count: l.count }; }),
-      trigger: draft.trigger, threshold: draft.threshold, outputFace: draft.outputFace, allowComputer: !!draft.allowComputer
-    });
+  function add(s, ui, v) {
+    const items = (list && list.items) || [], a = items.find(x => x.id === ui.sel) || items[0], n = ui.n || 16, mine = Auto.draft.lines, had = a && mine.find(l => l.id === a.id);
+    v.title = t('tab_add'); v.bodyKey = q.page;
+    v.tools = Catalog.seeker(x => { q.text = x; q.page = 0; ask(); });
+    v.body = items.length ? [grid(4, items.map(x => tile({ key: x.id, icon: icon(x.item, 'm'), name: Catalog.nameOf(x), note: price(x.buy), on: x === a, do: () => { ui.sel = x.id; ui.n = 16; Frame.redraw(); } }))), Frame.pager(list.page, list.pages, p => { q.page = p; ask(); })] : list ? none(Kit.t('shop.ui.no_results')) : null;
+    if (!a) { return; }
+    v.cardKey = a.id;
+    v.card = [head({ icon: icon(a.item, 'l'), title: Catalog.nameOf(a), sub: a.stock === undefined ? null : Kit.t('shop.ui.left_n', a.stock) }), kv(Kit.t('shop.ui.each'), price(a.buy)), had ? kv(t('already'), String(had.count)) : null, gap(), Catalog.count(n, Catalog.MAX, x => { ui.n = x; Frame.redraw(); }, t('each_time'))];
+    const full = !had && mine.length >= LINES;
+    v.go = { label: full ? t('full', LINES) : t(had ? 'replace_n' : 'add_n', n), note: full ? null : price(a.buy * n), off: full, do: () => {
+      lines(had ? mine.map(l => l === had ? Object.assign({}, l, { count: n }) : l) : mine.concat([{ id: a.id, count: n, name: Catalog.nameOf(a), item: a.item }]));
+      ui.n = 16; Frame.go('settings');
+    } };
   }
 
-  function settings() {
-    var root = Kit.el('div', {});
-    if (!draft) { return root; }
-    var lines = Kit.el('div', { 'class': 'lines' });
-    if (!draft.lines.length) { lines.appendChild(Catalog.empty('messenger.auto.no_lines')); }
-    draft.lines.forEach(function (l, i) {
-      var q = Catalog.qty(l.count, Catalog.MAX_QTY, function (n) { l.count = n; });
-      var rm = Kit.el('button', { 'class': 'kit-btn small danger', text: '\u00d7', title: Kit.t('messenger.auto.remove') });
-      rm.addEventListener('click', function () { draft.lines.splice(i, 1); render(); });
-      lines.appendChild(Kit.el('div', { 'class': 'line' }, l.item ? Kit.icon(l.item) : null,
-        Kit.el('div', { 'class': 'nm', text: Catalog.nameOf(l) }), q.el, rm));
-    });
-    root.appendChild(AutoPage.option('messenger.auto.lines', lines));
-    root.appendChild(AutoPage.option('messenger.auto.trigger_label', AutoPage.choices(TRIGGERS, TRIGGER_PREFIX, draft.trigger,
-      function (v) { draft.trigger = v; render(); })));
-    if (draft.trigger === 'storage_threshold') {
-      root.appendChild(AutoPage.option('messenger.auto.threshold', AutoPage.number(draft.threshold, function (n) { draft.threshold = n; })));
+  Frame.page({
+    name: 'messenger.auto.title_order', art: 'mod://skyzer_beyond/kit/art/auto_order_terminal.webp', obj: true, ui: { at: 'settings' }, ready: s => !!(s && Auto.draft),
+    state(s, ui, patch) {
+      if (patch) { return; }
+      const first = !Auto.draft;
+      Auto.state(s);
+      if (s.list) { list = s.list; q.page = s.list.page; }
+      if (first && Auto.draft && !Auto.draft.lines.length) { ui.at = 'add'; ask(); } // machine neuve : choisir d'abord quoi commander
+    },
+    view(s, ui) {
+      const v = Object.assign(Auto.head(s), { at: ui.at, nav: [{ id: 'settings', label: t('to_order'), note: Auto.draft.lines.length || null }, { id: 'add', label: t('tab_add'), do: () => { ui.at = 'add'; ask(); } }, '-', Term.nav(s.flights, t('tab_status'))] });
+      if (ui.at === 'settings') { settings(s, ui, v); } else if (ui.at === 'add') { add(s, ui, v); } else { Auto.service(s, v, me, 'buffer'); }
+      return v;
     }
-    root.appendChild(AutoPage.option('messenger.auto.face_out', AutoPage.faces(draft.outputFace,
-      function (v) { draft.outputFace = v; render(); })));
-    return root;
-  }
-
-  // Toujours visible, quelle que soit la hauteur des réglages.
-  function footer() {
-    var ok = Kit.el('button', { 'class': 'kit-btn engrenage', text: Kit.t('messenger.auto.save') });
-    ok.addEventListener('click', save);
-    AutoPage.foot(tab === 'settings' && draft ? [AutoPage.check(draft.allowComputer, info.isOwner,
-      function (v) { draft.allowComputer = v; }), ok] : []);
-  }
-
-  function render() {
-    AutoPage.selectTab(tab);
-    $('sbar').hidden = tab !== 'add';
-    if (live.status) { AutoPage.head(live, info.balance); }
-    var main = $('main');
-    Catalog.clear(main);
-    footer();
-    if (tab === 'settings') { main.appendChild(settings()); }
-    else if (tab === 'status') { main.appendChild(window.TermStatus.render(live)); }
-    else if (list) {
-      main.appendChild(Catalog.grid(list, addLine, 'buy'));
-      main.appendChild(Catalog.pager(list.page, list.pages, function (pg) { query.page = pg; askList(); }));
-    }
-  }
-
-  function show(t) {
-    tab = t;
-    if (t === 'add') { askList(); }
-    render();
-  }
-
-  Kit.onState(function (s) {
-    live = s;
-    if (s.balance !== undefined) { info.balance = s.balance; info.isOwner = !!s.isOwner; }
-    if (s.settings) { draft = JSON.parse(JSON.stringify(s.settings)); }
-    if (s.list) { list = s.list; query.page = s.list.page; }
-    AutoPage.message(s);
-    render();
-  });
-  // Rafraîchissement : l'en-tête et le statut seulement, jamais une saisie en cours.
-  Kit.onPatch(function (p, st) {
-    live = st;
-    if (tab === 'status') { render(); } else if (st.status) { AutoPage.head(st, info.balance); }
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    AutoPage.onTabs(show);
-    var timer = null;
-    $('q').addEventListener('input', function () {
-      query.text = $('q').value;
-      query.page = 0;
-      if (timer) { clearTimeout(timer); }
-      timer = setTimeout(askList, 200);
-    });
   });
 })();

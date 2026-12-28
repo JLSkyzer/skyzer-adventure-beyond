@@ -42,17 +42,30 @@ public final class TpaCommands {
         if (!Guard.realPlayer(from)) {
             return 0;
         }
-        if (fr.eriniumgroup.skyzer.essentials.util.Hidden.isHidden(to) && !fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.canSeeHidden(from)) {
-            c.getSource().sendFailure(Component.translatable("argument.entity.notfound.player"));
-            return 0;
-        }
         if (from == to) {
             c.getSource().sendFailure(Texts.tr("essentials.tpa.self"));
             return 0;
         }
+        if (!ask(from, to, here)) {
+            c.getSource().sendFailure(Component.translatable("argument.entity.notfound.player"));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Texts.tr("essentials.tpa.sent", to.getGameProfile().getName()), false);
+        return 1;
+    }
+
+    /** Le droit de demander à rejoindre quelqu'un, le même que pour la commande. */
+    public static boolean allowed(ServerPlayer from) {
+        return Perms.command("tpa", true).test(from.createCommandSourceStack());
+    }
+
+    /** Envoie la demande. {@code false} : ce joueur est caché aux yeux du demandeur ; qui l'ignore ne le trahit pas. */
+    public static boolean ask(ServerPlayer from, ServerPlayer to, boolean here) {
+        if (from == to || fr.eriniumgroup.skyzer.essentials.util.Hidden.isHidden(to) && !fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.canSeeHidden(from)) {
+            return false;
+        }
         if (fr.eriniumgroup.skyzer.essentials.chat.IgnoreService.get(from.server).isIgnoring(to.getUUID(), from.getUUID()) && !Perms.isStaff(from)) {
-            c.getSource().sendSuccess(() -> Texts.tr("essentials.tpa.sent", to.getGameProfile().getName()), false);
-            return 1;
+            return true;
         }
         TpaService.request(from, to, here);
         String name = from.getGameProfile().getName();
@@ -63,8 +76,7 @@ public final class TpaCommands {
                 .append(Component.translatable("skyzer_beyond.essentials.tpa.deny").withStyle(s -> s.withColor(ChatFormatting.RED)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/tpdeny " + name))));
         to.sendSystemMessage(msg);
-        c.getSource().sendSuccess(() -> Texts.tr("essentials.tpa.sent", to.getGameProfile().getName()), false);
-        return 1;
+        return true;
     }
 
     private static int answer(CommandContext<CommandSourceStack> c, String fromName, boolean accept) throws CommandSyntaxException {

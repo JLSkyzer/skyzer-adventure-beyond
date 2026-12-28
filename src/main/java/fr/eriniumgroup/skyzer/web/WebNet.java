@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPurse;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,6 +14,7 @@ import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Envoi des écrans web aux joueurs. Règle (§16) : un état complet à l'ouverture, des différences ensuite
@@ -20,15 +22,31 @@ import java.util.function.Consumer;
  */
 public final class WebNet {
 
+    /** Bourse du joueur, donnée par l'économie ; toutes les pages la montrent. */
+    private static volatile Function<ServerPlayer, String> purse = p -> "";
+
+
     private WebNet() {}
+
+    public static void setPurse(Function<ServerPlayer, String> source) {
+        purse = source;
+    }
+
+    private static void sendPurse(ServerPlayer p, boolean always) {
+        String text = purse.apply(p);
+        if (WebSessions.purseChanged(p, text) || always) {
+            WebSetup.PACKETS.send(p, new S2CWebPurse(text));
+        }
+    }
 
     public static void open(ServerPlayer p, String screen, JsonObject init, @Nullable BlockPos pos) {
         requireDeclared(screen);
         // Une page seule remplace chez le client un écran hybride, dont le menu doit aussi être fermé ici.
         if (p.containerMenu instanceof HybridMenu) {
-            p.closeContainer();
+            p.doCloseContainer(); // le client ferme le sien en ouvrant la page : pas d'éclair entre les deux
         }
         WebSessions.open(p, screen, pos);
+        sendPurse(p, true);
         WebSetup.PACKETS.send(p, new S2CWebOpen(screen, init.toString(), pos));
     }
 
@@ -38,6 +56,7 @@ public final class WebNet {
         requireDeclared(screen);
         NetworkHooks.openScreen(p, provider, extra);
         WebSessions.open(p, screen, pos);
+        sendPurse(p, true);
         WebSetup.PACKETS.send(p, new S2CWebOpen(screen, init.toString(), pos));
     }
 
@@ -45,6 +64,7 @@ public final class WebNet {
     public static void push(ServerPlayer p, String screen, JsonObject state) {
         if (isCurrent(p, screen)) {
             WebSetup.PACKETS.send(p, new S2CWebState(screen, state.toString()));
+            sendPurse(p, false);
         }
     }
 
@@ -54,6 +74,7 @@ public final class WebNet {
             return;
         }
         WebSetup.PACKETS.send(p, new S2CWebPatch(screen, mergePatch.toString()));
+        sendPurse(p, false);
     }
 
     public static void close(ServerPlayer p, String screen) {

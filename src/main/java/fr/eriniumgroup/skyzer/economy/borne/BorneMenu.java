@@ -18,9 +18,6 @@ import java.util.List;
 /** Menu hybride de la Borne : case 0 = dépôt, 1-36 = inventaire du joueur. */
 public final class BorneMenu extends AbstractContainerMenu implements HybridMenu {
 
-    public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 166;
-    public static final int SIDE_WIDTH = 212;
 
     private static final List<WebSlotZone> ZONES = List.of(
             new WebSlotZone("deposit", 79, 34, 1, 1),
@@ -58,21 +55,6 @@ public final class BorneMenu extends AbstractContainerMenu implements HybridMenu
     @Override
     public String webScreen() {
         return "borne";
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
     }
 
     @Override

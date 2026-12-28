@@ -1,0 +1,31 @@
+{
+ "formed": false,
+ "status": "unformed",
+ "paused": false,
+ "missing": [
+  {
+   "$text": {
+    "translate": "skyzer_beyond.fusion.part.mana_port"
+   }
+  },
+  {
+   "$text": {
+    "translate": "skyzer_beyond.fusion.part.energy_port"
+   }
+  },
+  {
+   "$text": {
+    "translate": "skyzer_beyond.fusion.part.kinetic_port"
+   }
+  }
+ ],
+ "wrong": 25,
+ "mana": 0,
+ "manaCapacity": 0,
+ "energy": 0,
+ "energyCapacity": 0,
+ "rpm": 0,
+ "minRpm": 0,
+ "progress": 0,
+ "time": 0
+}

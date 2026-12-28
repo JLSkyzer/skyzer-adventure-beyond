@@ -4,7 +4,6 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.client.screens.inventory.InventoryRail;
 import fr.eriniumgroup.skyzer.client.fusion.FusionClientRecipes;
 import fr.eriniumgroup.skyzer.fusion.FusionContent;
-import fr.eriniumgroup.skyzer.web.SideAreaScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
@@ -22,8 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * JEI s'écarte du panneau latéral des écrans hybrides (Borne…) au lieu de le recouvrir, et montre les recettes de
- * Fusion. Chargé seulement si JEI est présent.
+ * JEI s'écarte du livre de l'inventaire au lieu de le recouvrir, et montre les recettes de Fusion. Chargé seulement si JEI est présent.
  */
 @JeiPlugin
 public final class SkyzerJeiPlugin implements IModPlugin {
@@ -70,8 +68,7 @@ public final class SkyzerJeiPlugin implements IModPlugin {
         registration.addGuiContainerHandler((Class) net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class, new IGuiContainerHandler<AbstractContainerScreen<?>>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(AbstractContainerScreen<?> screen) {
-                int[] a = screen instanceof SideAreaScreen h ? h.sideArea() : null;
-                Rect2i rail = a == null ? InventoryRail.area(screen) : new Rect2i(a[0], a[1], a[2], a[3]);
+                Rect2i rail = InventoryRail.area(screen);
                 return rail == null ? List.of() : List.of(rail);
             }
         });

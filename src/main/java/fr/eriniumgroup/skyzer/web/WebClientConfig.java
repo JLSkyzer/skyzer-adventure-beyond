@@ -14,7 +14,7 @@ public final class WebClientConfig {
         b.push("web");
         ENABLED = b.comment("If false: the mod's screens show the native 'browser unavailable' message (testing).")
                 .define("enabled", true);
-        SCALE = b.comment("Page scale: page zoom = Minecraft GUI scale x this value.")
+        SCALE = b.comment("Page scale: size of the pages, 1 = they fill the window.")
                 .defineInRange("scale", 1.0, 0.5, 2.0);
         b.pop();
     }

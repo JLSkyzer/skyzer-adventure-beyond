@@ -24,6 +24,7 @@ import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.crew.contract.CrewContractMath;
 import fr.eriniumgroup.skyzer.crew.contract.CrewContracts;
 import fr.eriniumgroup.skyzer.crew.crest.CrestLibrary;
+import fr.eriniumgroup.skyzer.essentials.tpa.TpaCommands;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
@@ -72,6 +73,11 @@ public final class CrewScreen {
         on("take_over", (p, in) -> service(p).takeOver(p));
         on("deposit", (p, in) -> withMoney(in, cents -> service(p).deposit(p, cents, str(in, "reason"))));
         on("withdraw", (p, in) -> withMoney(in, cents -> service(p).withdraw(p, cents, str(in, "reason"))));
+        on("meet", (p, in) -> withId(in, id -> {
+            ServerPlayer to = p.server.getPlayerList().getPlayer(id);
+            boolean mate = service(p).of(p.getUUID()).map(c -> c.member(id).isPresent()).orElse(false);
+            return mate && to != null && TpaCommands.allowed(p) && TpaCommands.ask(p, to, false) ? CrewResult.ok("meet_sent") : CrewResult.fail("meet_no");
+        }));
         on("rename", (p, in) -> service(p).rename(p, str(in, "name"), str(in, "tag")));
         on("crest", (p, in) -> service(p).setCrest(p, crest(in)));
         on("flags", (p, in) -> service(p).setFlags(p, bool(in, "open"), bool(in, "friendlyFire"), bool(in, "protectAllies")));

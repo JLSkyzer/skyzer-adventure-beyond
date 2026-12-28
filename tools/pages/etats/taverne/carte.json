@@ -1,0 +1,220 @@
+{
+ "entries": [
+  {
+   "id": "pain_auberge",
+   "kind": "meal",
+   "name": {
+    "fr_fr": "Pain de l'auberge",
+    "en_us": "Inn bread"
+   },
+   "priceText": "1.50 ⟡",
+   "priceCents": 150,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_meal",
+     "count": 1
+    }
+   },
+   "effects": []
+  },
+  {
+   "id": "ragout",
+   "kind": "meal",
+   "name": {
+    "fr_fr": "Ragoût du Gardien",
+    "en_us": "Guardian stew"
+   },
+   "priceText": "6.00 ⟡",
+   "priceCents": 600,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_meal",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.strength"
+      }
+     },
+     "level": 1,
+     "seconds": 60
+    }
+   ]
+  },
+  {
+   "id": "tourte",
+   "kind": "meal",
+   "name": {
+    "fr_fr": "Tourte aux racines",
+    "en_us": "Root pie"
+   },
+   "priceText": "4.50 ⟡",
+   "priceCents": 450,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_meal",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.resistance"
+      }
+     },
+     "level": 1,
+     "seconds": 45
+    }
+   ]
+  },
+  {
+   "id": "soupe",
+   "kind": "meal",
+   "name": {
+    "fr_fr": "Soupe de lune",
+    "en_us": "Moon soup"
+   },
+   "priceText": "8.00 ⟡",
+   "priceCents": 800,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_meal",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.slow_falling"
+      }
+     },
+     "level": 1,
+     "seconds": 60
+    },
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.night_vision"
+      }
+     },
+     "level": 1,
+     "seconds": 60
+    }
+   ]
+  },
+  {
+   "id": "biere_ambree",
+   "kind": "drink",
+   "name": {
+    "fr_fr": "Bière ambrée",
+    "en_us": "Amber ale"
+   },
+   "priceText": "3.50 ⟡",
+   "priceCents": 350,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_drink",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.speed"
+      }
+     },
+     "level": 1,
+     "seconds": 30
+    }
+   ]
+  },
+  {
+   "id": "infusion_seve",
+   "kind": "drink",
+   "name": {
+    "fr_fr": "Infusion de Sève",
+    "en_us": "Sap infusion"
+   },
+   "priceText": "5.00 ⟡",
+   "priceCents": 500,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_drink",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.regeneration"
+      }
+     },
+     "level": 1,
+     "seconds": 20
+    }
+   ]
+  },
+  {
+   "id": "cafe",
+   "kind": "drink",
+   "name": {
+    "fr_fr": "Café d'engrenage",
+    "en_us": "Cog coffee"
+   },
+   "priceText": "4.00 ⟡",
+   "priceCents": 400,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_drink",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.haste"
+      }
+     },
+     "level": 2,
+     "seconds": 60
+    }
+   ]
+  },
+  {
+   "id": "sirop",
+   "kind": "drink",
+   "name": {
+    "fr_fr": "Sirop d'étoiles",
+    "en_us": "Star syrup"
+   },
+   "priceText": "9.50 ⟡",
+   "priceCents": 950,
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:tavern_drink",
+     "count": 1
+    }
+   },
+   "effects": [
+    {
+     "name": {
+      "$text": {
+       "translate": "effect.minecraft.jump_boost"
+      }
+     },
+     "level": 2,
+     "seconds": 60
+    }
+   ]
+  }
+ ],
+ "staff": false
+}

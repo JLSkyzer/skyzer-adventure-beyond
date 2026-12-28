@@ -1,0 +1,70 @@
+{
+ "flights": [
+  {
+   "id": "f1",
+   "kind": "sale",
+   "phase": "outbound",
+   "order": "CMD-1041",
+   "progress": 620,
+   "seconds": 48,
+   "where": "-128, 340",
+   "dim": "minecraft:overworld",
+   "cargo": [
+    {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 64
+     }
+    },
+    {
+     "$item": {
+      "id": "minecraft:coal",
+      "count": 64
+     }
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "kind": "sale",
+   "phase": "queued",
+   "order": "CMD-1042",
+   "progress": 0,
+   "seconds": 0,
+   "where": "-128, 340",
+   "dim": "minecraft:overworld",
+   "cargo": [
+    {
+     "$item": {
+      "id": "minecraft:quartz",
+      "count": 20
+     }
+    }
+   ]
+  }
+ ],
+ "queue": 2,
+ "free": 1,
+ "fee": 1500,
+ "view": "settings",
+ "status": "in_flight",
+ "energy": 36400,
+ "capacity": 50000,
+ "pending": 0,
+ "lastSale": 48230,
+ "balance": 1248000,
+ "isOwner": true,
+ "ownerName": "JLSkyzer",
+ "settings": {
+  "mode": "total_threshold",
+  "threshold": 256,
+  "inputFace": "up",
+  "allowComputer": true
+ }
+}

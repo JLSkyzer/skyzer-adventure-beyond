@@ -25,7 +25,6 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
 
     public static final String SCREEN = "warehouse_output";
     private static final int N = OutputBlockEntity.SLOTS, BIN_Y = 29, INV_Y = 95;
-    public static final int PANEL_WIDTH = 176, PANEL_HEIGHT = INV_Y + 81, SIDE_WIDTH = 190;
 
     private final BlockPos pos;
 
@@ -85,26 +84,6 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
     @Override
     public String webScreen() {
         return SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
-    }
-
-    @Override
-    public boolean sideAligned() {
-        return true;
     }
 
     @Override

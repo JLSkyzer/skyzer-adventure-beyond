@@ -38,12 +38,11 @@ import org.apache.logging.log4j.LogManager;
 import java.util.List;
 import java.util.Map;
 
-import static fr.eriniumgroup.skyzer.dev.FilmActions.page;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.faire;
 import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
 
 /** L'Entrepôt, étape 9 (M30) : toutes les machines de Create, une chaîne d'assemblage, une recette au hasard. */
-final class WarehouseCreateScenario extends WarehouseCraftScenario {
+class WarehouseCreateScenario extends WarehouseCraftScenario {
 
     private static final int ROW = WORK + 1, BACK = WORK - 1;
     private static final BlockPos LINE_IN = new BlockPos(5, 0, BACK), LINE_OUT = new BlockPos(10, 0, BACK), GRID = new BlockPos(12, 0, BACK), CRUSH_OUT = new BlockPos(19, 0, BACK), CRUSH_IN = CRUSH_OUT.above();
@@ -312,12 +311,17 @@ final class WarehouseCreateScenario extends WarehouseCraftScenario {
         photo(s, view);
     }
 
-    @Override
-    protected void story(List<FilmStep> s) {
+    /** Le hall, l'Entrepôt et ses machines, prêts à servir. */
+    protected final void decor(List<FilmStep> s) {
         faire(s, "Le hall", mc -> server(mc, (l, p) -> hall(l)), 4000);
         faire(s, "L'entrepôt", mc -> server(mc, this::warehouse), 4000);
         faire(s, "Les machines de Create", mc -> server(mc, this::factory), 3000);
         faire(s, "Le bon sens", mc -> server(mc, (l, p) -> turn(l)), 3000);
+    }
+
+    @Override
+    protected void story(List<FilmStep> s) {
+        decor(s);
         if (!end) {
             first(s);
         }
@@ -361,12 +365,12 @@ final class WarehouseCreateScenario extends WarehouseCraftScenario {
 
         // une recette au hasard, depuis le Panneau
         open(s, "Le Panneau", PANEL, 2.9);
-        faire(s, "Chercher la pépite", mc -> page(mc, "var i=document.getElementById('search');i.value='" + name(LUCKY) + "';i.dispatchEvent(new Event('input'));"), 1500);
-        pick(s, LUCKY, 1500);
-        faire(s, "Neuf", mc -> page(mc, "var i=document.querySelector('#wish input');i.value='9';i.dispatchEvent(new Event('input'));"), 2500);
+        faire(s, "Le stock", mc -> tab(mc, "panel.stock"), 900);
+        find(s, LUCKY, 1500);
+        faire(s, "Neuf", mc -> amount(mc, 9), 2500);
         photo(s, "hasard");
-        faire(s, "Fabriquer les pépites", mc -> page(mc, "document.querySelector('#wish .seve').click();"), 1500);
-        faire(s, "En cours", mc -> tab(mc, "orders"), 2500);
+        faire(s, "Fabriquer les pépites", WarehouseCraftScenario::go, 1500);
+        faire(s, "En cours", mc -> tab(mc, "order.running"), 2500);
         photo(s, "hasard-encours");
         close(s);
         works(s, "Le lavage démarre", WASH);

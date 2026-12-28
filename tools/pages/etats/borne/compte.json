@@ -1,0 +1,133 @@
+{
+ "balance": 1248000,
+ "balanceText": "70.00 ⟡",
+ "taxBp": 200,
+ "coins": [
+  {
+   "id": "coin_10c",
+   "cents": 10,
+   "text": "0.10 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_10c",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "coin_50c",
+   "cents": 50,
+   "text": "0.50 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_50c",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "coin_1",
+   "cents": 100,
+   "text": "1.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_1",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "coin_5",
+   "cents": 500,
+   "text": "5.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_5",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "coin_10",
+   "cents": 1000,
+   "text": "10.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_10",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "coin_50",
+   "cents": 5000,
+   "text": "50.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:coin_50",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "bill_100",
+   "cents": 10000,
+   "text": "100.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:bill_100",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "bill_500",
+   "cents": 50000,
+   "text": "500.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:bill_500",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "bill_1000",
+   "cents": 100000,
+   "text": "1,000.00 ⟡",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:bill_1000",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "history": {
+  "page": 0,
+  "pages": 3,
+  "entries": [
+   {
+    "type": "withdraw",
+    "delta": -15560,
+    "deltaText": "-155,60 ⟡",
+    "counterpart": "",
+    "ref": ""
+   },
+   {
+    "type": "shop_sell",
+    "delta": 8000,
+    "deltaText": "80,00 ⟡",
+    "counterpart": "",
+    "ref": "Lingot de fer"
+   },
+   {
+    "type": "pay",
+    "delta": -4200,
+    "deltaText": "-42,00 ⟡",
+    "counterpart": "Mira",
+    "ref": ""
+   }
+  ]
+ }
+}

@@ -23,9 +23,6 @@ import java.util.List;
 public final class TradeMenu extends AbstractContainerMenu implements HybridMenu {
 
     public static final String SCREEN = "trade";
-    public static final int PANEL_WIDTH = 176;
-    public static final int PANEL_HEIGHT = 190;
-    public static final int SIDE_WIDTH = 160;
 
     private static final int THEIRS = 12;
     private static final int INVENTORY = 24;
@@ -93,21 +90,6 @@ public final class TradeMenu extends AbstractContainerMenu implements HybridMenu
     @Override
     public String webScreen() {
         return SCREEN;
-    }
-
-    @Override
-    public int panelWidth() {
-        return PANEL_WIDTH;
-    }
-
-    @Override
-    public int panelHeight() {
-        return PANEL_HEIGHT;
-    }
-
-    @Override
-    public int sideWidth() {
-        return SIDE_WIDTH;
     }
 
     @Override

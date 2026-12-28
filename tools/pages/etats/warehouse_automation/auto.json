@@ -1,0 +1,924 @@
+{
+ "orders": [
+  {
+   "id": "00000000-0000-0000-0000-000000000001",
+   "item": {
+    "$item": {
+     "id": "minecraft:piston",
+     "count": 1
+    }
+   },
+   "token": "piston",
+   "n": 32,
+   "odds": 1.0,
+   "made": 12,
+   "name": "Lyra",
+   "mine": true,
+   "paused": false,
+   "ending": false,
+   "cause": "none",
+   "alarm": false,
+   "auto": false,
+   "steps": [
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:oak_planks",
+       "count": 1
+      }
+     },
+     "made": 60,
+     "n": 96,
+     "on": true
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:stick",
+       "count": 1
+      }
+     },
+     "made": 0,
+     "n": 16,
+     "on": false
+    }
+   ],
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   },
+   "places": 2,
+   "missing": []
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000002",
+   "item": {
+    "$item": {
+     "id": "create:precision_mechanism",
+     "count": 1
+    }
+   },
+   "token": "create:precision_mechanism",
+   "n": 20,
+   "odds": 0.8,
+   "made": 3,
+   "name": "Dev",
+   "mine": false,
+   "paused": false,
+   "ending": false,
+   "cause": "none",
+   "alarm": false,
+   "auto": false,
+   "steps": [],
+   "machine": {
+    "$item": {
+     "id": "create:mechanical_press",
+     "count": 1
+    }
+   },
+   "places": 1,
+   "missing": []
+  }
+ ],
+ "machines": [
+  {
+   "id": "",
+   "show": "",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "*",
+   "show": "*",
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_automation",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "create:mechanical_press",
+   "show": "create:mechanical_press",
+   "item": {
+    "$item": {
+     "id": "create:mechanical_press",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "create:mechanical_mixer",
+   "show": "create:mechanical_mixer",
+   "item": {
+    "$item": {
+     "id": "create:mechanical_mixer",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:furnace",
+   "show": "minecraft:furnace",
+   "item": {
+    "$item": {
+     "id": "minecraft:furnace",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:smoker",
+   "show": "minecraft:smoker",
+   "item": {
+    "$item": {
+     "id": "minecraft:smoker",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "minecraft:brewing_stand",
+   "show": "minecraft:brewing_stand",
+   "item": {
+    "$item": {
+     "id": "minecraft:brewing_stand",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "found": [],
+ "cards": [
+  {
+   "id": "10000000-0000-0000-0000-000000000005",
+   "token": "comparator",
+   "item": {
+    "$item": {
+     "id": "minecraft:comparator",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_automation",
+     "count": 1
+    }
+   },
+   "flagged": false,
+   "smart": true,
+   "odds": 1.0
+  },
+  {
+   "id": "10000000-0000-0000-0000-000000000001",
+   "token": "create:brass_ingot",
+   "item": {
+    "$item": {
+     "id": "create:brass_ingot",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "machine": {
+    "$item": {
+     "id": "create:mechanical_mixer",
+     "count": 1
+    }
+   },
+   "flagged": false,
+   "smart": false,
+   "odds": 1.0
+  },
+  {
+   "id": "10000000-0000-0000-0000-000000000002",
+   "token": "piston",
+   "item": {
+    "$item": {
+     "id": "minecraft:piston",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "machine": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_craft_station",
+     "count": 1
+    }
+   },
+   "flagged": false,
+   "smart": false,
+   "odds": 1.0
+  },
+  {
+   "id": "10000000-0000-0000-0000-000000000003",
+   "token": "glass",
+   "item": {
+    "$item": {
+     "id": "minecraft:glass",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "machine": {
+    "$item": {
+     "id": "minecraft:furnace",
+     "count": 1
+    }
+   },
+   "flagged": false,
+   "smart": false,
+   "odds": 1.0
+  },
+  {
+   "id": "10000000-0000-0000-0000-000000000004",
+   "token": "create:precision_mechanism",
+   "item": {
+    "$item": {
+     "id": "create:precision_mechanism",
+     "count": 1
+    }
+   },
+   "n": 1,
+   "machine": {
+    "$item": {
+     "id": "create:mechanical_press",
+     "count": 1
+    }
+   },
+   "flagged": true,
+   "smart": false,
+   "odds": 0.8
+  }
+ ],
+ "quote": [],
+ "wish": [
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:comparator",
+     "count": 1
+    }
+   },
+   "token": "minecraft:comparator",
+   "n": 16,
+   "state": "missing",
+   "steps": [
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:stone",
+       "count": 1
+      }
+     },
+     "n": 48,
+     "odds": 1.0,
+     "runs": 48,
+     "machine": {
+      "$item": {
+       "id": "minecraft:furnace",
+       "count": 1
+      }
+     }
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:redstone_torch",
+       "count": 1
+      }
+     },
+     "n": 48,
+     "odds": 1.0,
+     "runs": 48,
+     "machine": {
+      "$item": {
+       "id": "skyzer_beyond:warehouse_craft_station",
+       "count": 1
+      }
+     }
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:comparator",
+       "count": 1
+      }
+     },
+     "n": 16,
+     "odds": 0.8,
+     "runs": 20,
+     "machine": {
+      "$item": {
+       "id": "skyzer_beyond:warehouse_craft_station",
+       "count": 1
+      }
+     }
+    }
+   ],
+   "ticks": 1800,
+   "taken": [
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:cobblestone",
+       "count": 1
+      }
+     },
+     "n": 48
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:redstone",
+       "count": 1
+      }
+     },
+     "n": 48
+    },
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:stick",
+       "count": 1
+      }
+     },
+     "n": 48
+    }
+   ],
+   "missing": [
+    {
+     "item": {
+      "$item": {
+       "id": "minecraft:quartz",
+       "count": 1
+      }
+     },
+     "n": 16
+    }
+   ],
+   "lack": [],
+   "offer": {
+    "total": 4800
+   }
+  }
+ ],
+ "stock": {
+  "minecraft:iron_ingot": {
+   "item": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "n": 1024,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:gold_ingot": {
+   "item": {
+    "$item": {
+     "id": "minecraft:gold_ingot",
+     "count": 1
+    }
+   },
+   "n": 1010,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:oak_log": {
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_log",
+     "count": 1
+    }
+   },
+   "n": 992,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:stone": {
+   "item": {
+    "$item": {
+     "id": "minecraft:stone",
+     "count": 1
+    }
+   },
+   "n": 960,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:copper_ingot": {
+   "item": {
+    "$item": {
+     "id": "minecraft:copper_ingot",
+     "count": 1
+    }
+   },
+   "n": 896,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:lapis_lazuli": {
+   "item": {
+    "$item": {
+     "id": "minecraft:lapis_lazuli",
+     "count": 1
+    }
+   },
+   "n": 896,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:coal": {
+   "item": {
+    "$item": {
+     "id": "minecraft:coal",
+     "count": 1
+    }
+   },
+   "n": 832,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:diamond": {
+   "item": {
+    "$item": {
+     "id": "minecraft:diamond",
+     "count": 1
+    }
+   },
+   "n": 832,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:redstone": {
+   "item": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   },
+   "n": 832,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:oak_planks": {
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_planks",
+     "count": 1
+    }
+   },
+   "n": 830,
+   "kept": 0,
+   "max": 64
+  },
+  "create:brass_ingot": {
+   "item": {
+    "$item": {
+     "id": "create:brass_ingot",
+     "count": 1
+    }
+   },
+   "n": 704,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:sand": {
+   "item": {
+    "$item": {
+     "id": "minecraft:sand",
+     "count": 1
+    }
+   },
+   "n": 704,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:glass": {
+   "item": {
+    "$item": {
+     "id": "minecraft:glass",
+     "count": 1
+    }
+   },
+   "n": 640,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:brick": {
+   "item": {
+    "$item": {
+     "id": "minecraft:brick",
+     "count": 1
+    }
+   },
+   "n": 512,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:dirt": {
+   "item": {
+    "$item": {
+     "id": "minecraft:dirt",
+     "count": 1
+    }
+   },
+   "n": 480,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:cobbled_deepslate": {
+   "item": {
+    "$item": {
+     "id": "minecraft:cobbled_deepslate",
+     "count": 1
+    }
+   },
+   "n": 12384,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:stick": {
+   "item": {
+    "$item": {
+     "id": "minecraft:stick",
+     "count": 1
+    }
+   },
+   "n": 320,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:sap_crystal": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:sap_crystal",
+     "count": 1
+    }
+   },
+   "n": 256,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:raw_fusionite": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:raw_fusionite",
+     "count": 1
+    }
+   },
+   "n": 128,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:refined_fusionite": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:refined_fusionite",
+     "count": 1
+    }
+   },
+   "n": 96,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:astral_dust": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:astral_dust",
+     "count": 1
+    }
+   },
+   "n": 88,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:brass_chitin": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:brass_chitin",
+     "count": 1
+    }
+   },
+   "n": 64,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:umbral_essence": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:umbral_essence",
+     "count": 1
+    }
+   },
+   "n": 31,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:emerald": {
+   "item": {
+    "$item": {
+     "id": "minecraft:emerald",
+     "count": 1
+    }
+   },
+   "n": 24,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:cobblestone": {
+   "item": {
+    "$item": {
+     "id": "minecraft:cobblestone",
+     "count": 1
+    }
+   },
+   "n": 22480,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:gravel": {
+   "item": {
+    "$item": {
+     "id": "minecraft:gravel",
+     "count": 1
+    }
+   },
+   "n": 418,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:string": {
+   "item": {
+    "$item": {
+     "id": "minecraft:string",
+     "count": 1
+    }
+   },
+   "n": 377,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:leather": {
+   "item": {
+    "$item": {
+     "id": "minecraft:leather",
+     "count": 1
+    }
+   },
+   "n": 204,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:paper": {
+   "item": {
+    "$item": {
+     "id": "minecraft:paper",
+     "count": 1
+    }
+   },
+   "n": 180,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:slime_ball": {
+   "item": {
+    "$item": {
+     "id": "minecraft:slime_ball",
+     "count": 1
+    }
+   },
+   "n": 96,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:ender_pearl": {
+   "item": {
+    "$item": {
+     "id": "minecraft:ender_pearl",
+     "count": 1
+    }
+   },
+   "n": 61,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:blaze_rod": {
+   "item": {
+    "$item": {
+     "id": "minecraft:blaze_rod",
+     "count": 1
+    }
+   },
+   "n": 40,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:ghast_tear": {
+   "item": {
+    "$item": {
+     "id": "minecraft:ghast_tear",
+     "count": 1
+    }
+   },
+   "n": 7,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:quartz": {
+   "item": {
+    "$item": {
+     "id": "minecraft:quartz",
+     "count": 1
+    }
+   },
+   "n": 1290,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:glowstone_dust": {
+   "item": {
+    "$item": {
+     "id": "minecraft:glowstone_dust",
+     "count": 1
+    }
+   },
+   "n": 512,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:obsidian": {
+   "item": {
+    "$item": {
+     "id": "minecraft:obsidian",
+     "count": 1
+    }
+   },
+   "n": 133,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:wheat": {
+   "item": {
+    "$item": {
+     "id": "minecraft:wheat",
+     "count": 1
+    }
+   },
+   "n": 2210,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:sugar_cane": {
+   "item": {
+    "$item": {
+     "id": "minecraft:sugar_cane",
+     "count": 1
+    }
+   },
+   "n": 760,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:bone_meal": {
+   "item": {
+    "$item": {
+     "id": "minecraft:bone_meal",
+     "count": 1
+    }
+   },
+   "n": 344,
+   "kept": 0,
+   "max": 64
+  },
+  "create:andesite_alloy": {
+   "item": {
+    "$item": {
+     "id": "create:andesite_alloy",
+     "count": 1
+    }
+   },
+   "n": 415,
+   "kept": 0,
+   "max": 64
+  },
+  "create:cogwheel": {
+   "item": {
+    "$item": {
+     "id": "create:cogwheel",
+     "count": 1
+    }
+   },
+   "n": 72,
+   "kept": 0,
+   "max": 64
+  },
+  "create:shaft": {
+   "item": {
+    "$item": {
+     "id": "create:shaft",
+     "count": 1
+    }
+   },
+   "n": 118,
+   "kept": 0,
+   "max": 64
+  },
+  "create:precision_mechanism": {
+   "item": {
+    "$item": {
+     "id": "create:precision_mechanism",
+     "count": 1
+    }
+   },
+   "n": 12,
+   "kept": 0,
+   "max": 64
+  },
+  "skyzer_beyond:stellar_alloy_ingot": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:stellar_alloy_ingot",
+     "count": 1
+    }
+   },
+   "n": 8,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:netherite_ingot": {
+   "item": {
+    "$item": {
+     "id": "minecraft:netherite_ingot",
+     "count": 1
+    }
+   },
+   "n": 3,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:book": {
+   "item": {
+    "$item": {
+     "id": "minecraft:book",
+     "count": 1
+    }
+   },
+   "n": 45,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:white_wool": {
+   "item": {
+    "$item": {
+     "id": "minecraft:white_wool",
+     "count": 1
+    }
+   },
+   "n": 210,
+   "kept": 0,
+   "max": 64
+  },
+  "minecraft:oak_slab": {
+   "item": {
+    "$item": {
+     "id": "minecraft:oak_slab",
+     "count": 1
+    }
+   },
+   "n": 77,
+   "kept": 0,
+   "max": 64
+  },
+  "drop#water": {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:warehouse_drop",
+     "count": 1,
+     "tag": "{display:{Name:'{\"text\":\"Eau\"}'}}"
+    }
+   },
+   "n": 48500,
+   "kept": 0,
+   "max": 64,
+   "mb": true
+  }
+ },
+ "live": {
+  "status": "ok",
+  "brush": "",
+  "blank": 12,
+  "machine": "",
+  "ready": false,
+  "odds": 1.0,
+  "wet": ""
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "flights": [],
+ "queue": 0,
+ "free": 1,
+ "fee": 1500,
+ "view": "settings",
+ "status": "suspended",
+ "energy": 1200,
+ "capacity": 50000,
+ "pending": 0,
+ "lastSale": 0,
+ "balance": 1248000,
+ "isOwner": true,
+ "ownerName": "JLSkyzer",
+ "settings": {
+  "lines": [
+   {
+    "id": "diamant",
+    "count": 8,
+    "name": "Diamant",
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond",
+      "count": 1
+     }
+    }
+   }
+  ],
+  "trigger": "redstone_rising",
+  "threshold": 64,
+  "outputFace": "north",
+  "allowComputer": true
+ }
+}

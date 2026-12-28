@@ -1,0 +1,59 @@
+{
+ "view": "ship",
+ "balance": 1248000,
+ "cartCount": 0,
+ "categories": [
+  {
+   "id": "materiaux",
+   "name": "Matériaux",
+   "icon": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "magie",
+   "name": "Magie",
+   "icon": {
+    "$item": {
+     "id": "minecraft:amethyst_shard",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "tech",
+   "name": "Technique",
+   "icon": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   }
+  },
+  {
+   "id": "espace",
+   "name": "Espace",
+   "icon": {
+    "$item": {
+     "id": "minecraft:end_stone",
+     "count": 1
+    }
+   }
+  }
+ ],
+ "lines": [],
+ "estimate": 0,
+ "status": {
+  "flights": [],
+  "queue": 0,
+  "free": 2,
+  "fee": -1
+ },
+ "fee": -1,
+ "hasBuffer": true,
+ "isOwner": true,
+ "computer": false
+}

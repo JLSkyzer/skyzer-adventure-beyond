@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.shop.web;
 
+import fr.eriniumgroup.skyzer.client.web.WebResourcesTest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
@@ -35,25 +36,8 @@ class CatalogPageKeysTest {
     private static final Path LANG = Path.of(System.getProperty("skyzer.mainResources"), "assets", "skyzer_beyond", "lang");
     private static final String SHOP_UI = "skyzer_beyond.shop.ui.";
 
-    private static final Pattern KEY_REFS = Pattern.compile(
-            "data-i18n(?:-placeholder)?=\"([^\"]+)\"|\\bKit\\.t\\('([^']+)'|(?<![\\w.])t\\('([^']+)'");
-
     private static String read(Path p) throws IOException {
         return Files.readString(p, StandardCharsets.UTF_8);
-    }
-
-    private static String stripComments(String s) {
-        return s.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("(?m)^\\s*//.*$", "").replaceAll("(?s)<!--.*?-->", "");
-    }
-
-    private static Set<String> keysIn(Path p) throws IOException {
-        Set<String> keys = new LinkedHashSet<>();
-        Matcher m = KEY_REFS.matcher(stripComments(read(p)));
-        while (m.find()) {
-            String k = m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3);
-            keys.add(k.startsWith("skyzer_beyond.") ? k : "skyzer_beyond." + k);
-        }
-        return keys;
     }
 
     private static JsonObject lang(String name) throws IOException {
@@ -73,7 +57,7 @@ class CatalogPageKeysTest {
         files.addAll(pageFiles("comptoir"));
         int total = 0;
         for (Path f : files) {
-            for (String k : keysIn(f)) {
+            for (String k : WebResourcesTest.keysIn(f)) {
                 total++;
                 assertTrue(k.startsWith("skyzer_beyond.web.kit.") || k.startsWith(SHOP_UI), "clé hors de shop.ui / kit : " + k + " (" + f.getFileName() + ")");
                 assertTrue(en.has(k) && fr.has(k), "clé absente d'une langue : " + k);

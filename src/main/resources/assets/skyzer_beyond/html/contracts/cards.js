@@ -1,114 +1,68 @@
-/* Carte d'un Contrat et compte à rebours, communs à la page des Contrats et à la Plaque d'Ordre.
- * La page n'affiche et ne demande que ce que le serveur permet ; il revérifie tout. */
+/* Contrats : liste, fiche et comptes à rebours, communs au tableau des Contrats et à la Plaque d'Ordre.
+ * La page ne demande que ce que le serveur permet ; il revérifie tout. */
 (function () {
   'use strict';
-  var COLORS = { seve: '#14b8a6', engrenage: '#fb923c', etoiles: '#a855f7' };
-  var received = 0, lastNotice = 0, noticeTimer = null;
+  const { h, price, icon, kv, lab, gap, bar, none, head, row, rows } = Frame, t = (k, ...a) => Kit.t('contracts.ui.' + k, ...a);
+  const ORDERS = { seve: { bar: '', heart: 'seve_heart', art: 'jardins' }, engrenage: { bar: 'warm', heart: 'gear_heart', art: 'atelier' }, etoiles: { bar: 'sky', heart: 'stellar_heart', art: 'observatoire' } };
+  let received = 0, seen = 0;
 
-  function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
-
-  function button(label, cls, fn) {
-    var b = Kit.el('button', { 'class': 'kit-btn small ' + cls, text: label });
-    b.addEventListener('click', fn);
-    return b;
-  }
-
-  function orderName(id) {
-    var key = 'order.' + id;
-    return Kit.t(key);
-  }
-
-  function card(state, c) {
-    var box = Kit.el('div', { 'class': 'card' + (c.completed ? ' done' : '') });
-    box.style.setProperty('--order', COLORS[c.order] || '#ff7a45');
-    var line = Kit.el('div', { 'class': 'line' },
-      c.icon ? Kit.icon(c.icon) : null,
-      Kit.el('span', { 'class': 'name', text: c.label }));
-    if (c.completed) {
-      line.appendChild(Kit.el('span', { text: Kit.t('contracts.ui.done') }));
-    } else {
-      if (c.deliverable > 0) {
-        line.appendChild(button(Kit.t('contracts.ui.deliver', c.deliverable), 'seve', function () {
-          Kit.send('deliver', { contract: c.id });
-        }));
-      }
-      if (c.canReroll) {
-        var price = state.reroll ? state.reroll.price : 0;
-        var label = price > 0 ? Kit.t('contracts.ui.reroll_paid', Kit.money(price, Kit.lang))
-          : Kit.t('contracts.ui.reroll_free');
-        line.appendChild(button(label, 'engrenage', function () { Kit.send('reroll', { contract: c.id }); }));
-      }
-    }
-    box.appendChild(line);
-    var difficulty = 'contracts.ui.difficulty.' + c.difficulty;
-    var tags = [orderName(c.order), Kit.t(difficulty)];
-    if (c.boss) { tags.push(Kit.t('contracts.ui.boss')); }
-    if (c.category) { tags.push(c.category); }
-    box.appendChild(Kit.el('div', { 'class': 'tags', text: tags.join(' · ') }));
-    var fill = Kit.el('span');
-    fill.style.width = Math.max(0, Math.min(100, c.progress * 100 / Math.max(1, c.required))) + '%';
-    box.appendChild(Kit.el('div', { 'class': 'bar' }, fill));
-    box.appendChild(Kit.el('div', { 'class': 'foot' },
-      Kit.el('span', { 'class': 'rewards', text: (c.rewards || []).join(' · ') }),
-      Kit.el('span', { 'class': 'num', text: c.progress + ' / ' + c.required })));
-    if (!c.completed && (c.warehouse > 0 || c.coming > 0)) {
-      var send = c.warehouse > 0 ? button(Kit.t('contracts.ui.warehouse', c.warehouse), 'warehouse', function () {
-        Kit.send('warehouse', { contract: c.id });
-      }) : Kit.el('span', { text: Kit.t('contracts.ui.warehouse.coming', c.coming) });
-      send.style.marginTop = '7px';
-      if (c.warehouse > 0) { send.style.borderColor = COLORS.etoiles; }
-      box.appendChild(Kit.el('div', { 'class': 'line' }, send));
-    }
-    return box;
-  }
-
-  function list(parent, state, period) {
-    var grid = Kit.el('div', { 'class': 'cards' });
-    (state.order || []).forEach(function (id) {
-      var c = (state.contracts || {})[id];
-      if (c && c.period === period) { grid.appendChild(card(state, c)); }
-    });
-    if (!grid.firstChild) {
-      parent.appendChild(Kit.el('div', { 'class': 'hint', text: Kit.t('contracts.ui.none') }));
-    } else {
-      parent.appendChild(grid);
-    }
-  }
-
-  function remaining(ms) {
-    var minutes = Math.max(0, Math.ceil(ms / 60000));
-    var days = Math.floor(minutes / 1440), hours = Math.floor(minutes / 60) % 24;
-    return days > 0 ? Kit.t('contracts.ui.duration_dh', days, hours)
-      : Kit.t('contracts.ui.duration_hm', hours, minutes % 60);
-  }
+  const orderName = id => { const key = 'order.' + id; return Kit.t(key); };
+  const look = id => ORDERS[id] || ORDERS.seve;
+  const heart = (id, size) => icon({ icon: 'mod://skyzer_beyond/icon/skyzer_beyond/' + look(id).heart }, size);
+  /* Une récompense : le texte du serveur, son montant dessiné par le cadre. */
+  const reward = text => /\u27e1\s*$/.test(text) ? price(text) : text;
+  const ready = c => !c.completed && (c.deliverable > 0 || c.warehouse > 0);
+  const ofPeriod = (s, period) => (s.order || []).map(id => (s.contracts || {})[id]).filter(c => c && (!period || c.period === period));
 
   /* Le temps restant se compte à partir de l'heure du serveur, pas de celle du poste. */
-  function countdown(el, state) {
-    if (!el || !state || !state.now) { return; }
-    var elapsed = Date.now() - received;
-    el.textContent = Kit.t('contracts.ui.reset_daily', remaining(state.dailyReset - state.now - elapsed)) + '\n'
-      + Kit.t('contracts.ui.reset_weekly', remaining(state.weeklyReset - state.now - elapsed));
+  function left(s, at) {
+    const min = Math.max(0, Math.ceil((at - s.now - (Date.now() - received)) / 60000)), d = Math.floor(min / 1440), hrs = Math.floor(min / 60) % 24;
+    return d > 0 ? t('duration_dh', d, hrs) : t('duration_hm', hrs, min % 60);
+  }
+  const renewed = (s, period) => t('new_in', left(s, period === 'weekly' ? s.weeklyReset : s.dailyReset));
+
+  /* À chaque état : l'heure du serveur, et sa réponse à la dernière demande. */
+  function receive(s, ui, patch) {
+    if (!patch) { received = Date.now(); }
+    const n = s.notice;
+    if (n && n.seq !== seen) { seen = n.seq; Frame.say(Kit.t(n.key), !n.good); }
   }
 
-  function notice(el, state) {
-    var n = state.notice;
-    if (!n || n.seq === lastNotice) { return; }
-    lastNotice = n.seq;
-    var key = n.key;
-    el.textContent = Kit.t(key);
-    el.classList.toggle('good', !!n.good);
-    if (noticeTimer) { clearTimeout(noticeTimer); }
-    noticeTimer = setTimeout(function () { el.textContent = ''; }, 5000);
+  function line(c, on, pick, one, mark) {
+    return row({
+      key: c.id, icon: icon(c.icon, 'm'), name: c.label, sub: [one ? Kit.t('contracts.ui.difficulty.' + c.difficulty) : orderName(c.order), c.boss ? t('boss') : null, c.category || null].filter(Boolean).join(', '), part: c.progress / Math.max(1, c.required), partCls: look(c.order).bar, on: on,
+      right: [h('div', { style: { minWidth: '64px' } }, h('div', { class: c.completed ? 'good' : '', text: c.completed ? t('done') : c.progress + ' / ' + c.required }), (c.rewards || []).length ? h('div', {}, reward(c.rewards[0])) : null), mark ? h('i', { class: ready(c) ? 'due' : '', style: { width: '7px' } }) : null], do: pick
+    });
   }
 
-  window.Contracts = {
-    colors: COLORS,
-    clear: clear,
-    button: button,
-    orderName: orderName,
-    list: list,
-    countdown: countdown,
-    notice: notice,
-    stamp: function () { received = Date.now(); }
-  };
+  /* Le Contrat choisi, sinon celui qui a pris sa place, sinon le plus pressant. */
+  const chosen = (list, ui) => list.find(c => c.id === ui.sel) || (ui.sel && list[ui.slot]) || list.find(ready) || list.find(c => !c.completed) || list[0];
+
+  /* Liste et fiche ; sections = [{ title, list }] ; one : tous du même Ordre, inutile de le répéter. */
+  function board(s, ui, v, sections, one) {
+    const list = sections.reduce((a, x) => a.concat(x.list), []), c = chosen(list, ui), mark = list.some(ready);
+    if (!c) { v.body = none(t('none')); return; }
+    const pick = x => { ui.sel = x.id; ui.slot = list.indexOf(x); Frame.redraw(); };
+    v.body = sections.filter(x => x.list.length).map(x => [x.title ? lab(x.title) : null, rows(x.list.map(k => line(k, k === c, () => pick(k), one, mark)))]);
+    const send = action => () => { pick(c); Kit.send(action, { contract: c.id }); }, cost = s.reroll ? s.reroll.price : 0;
+    v.cardKey = c.id;
+    v.card = [head({ icon: icon(c.icon, 'l'), title: c.label, sub: orderName(c.order) }),
+      kv(t('progress'), h('span', { class: c.completed ? 'good' : '', text: c.completed ? t('done') : c.progress + ' / ' + c.required })), kv(t('level'), Kit.t('contracts.ui.difficulty.' + c.difficulty) + (c.boss ? ', ' + t('boss') : '')),
+      c.coming > 0 && !c.completed ? kv(t('porter'), h('span', { class: 'good', text: t('warehouse.coming', c.coming) })) : null,
+      lab(t('rewards')), (c.rewards || []).map(r => h('div', { class: 'kv' }, h('span', { class: 'warm' }, reward(r))))];
+    if (c.completed) { return; }
+    const give = c.deliverable > 0 ? { label: t('deliver', c.deliverable), do: send('deliver') } : null, porter = c.warehouse > 0 ? { label: t('by_porter', c.warehouse), tip: t('by_porter_tip'), do: send('warehouse') } : null;
+    v.go = give || (porter && Object.assign(porter, { label: t('from_warehouse', c.warehouse) })) || (c.type === 'delivery' ? { label: t('nothing_to_give'), off: true } : null);
+    v.alts = [give && porter, c.canReroll && { label: cost > 0 ? [t('change') + ' ', price(cost)] : t('change_free'), tip: t('change_tip'), sure: true, do: send('reroll') }];
+  }
+
+  /* Où l'on en est avec un Ordre. */
+  function standing(id, r) {
+    return [kv(t('rank'), r.tierName || t('no_rank')), kv(t('points'), String(r.reputation)), r.next > 0 ? kv(t('to_next'), String(r.next - r.reputation)) : null, bar(part(r), look(id).bar)];
+  }
+  const part = r => r.next > 0 ? (r.reputation - r.floor) / Math.max(1, r.next - r.floor) : 1;
+
+  setInterval(() => { if (Kit.state) { Frame.redraw(); } }, 30000);
+  Kit.onInit(() => Kit.send('init', {})); // la page s'ouvre avant ses Contrats : les demander
+  window.Contracts = { ORDERS: ORDERS, t: t, orderName: orderName, look: look, heart: heart, ofPeriod: ofPeriod, ready: ready, renewed: renewed, receive: receive, board: board, standing: standing, part: part };
 })();

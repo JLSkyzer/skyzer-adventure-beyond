@@ -1,6 +1,5 @@
 package fr.eriniumgroup.skyzer.spawn.welcome;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.eriniumgroup.skyzer.core.network.Guard;
@@ -41,11 +40,12 @@ public final class WelcomeScreen {
             return;
         }
         var parsed = WelcomePage.parse(in.get("page").toString());
-        if (parsed.isPresent()) {
-            WelcomeContent.save(in.get("lang").getAsString(), parsed.get());
+        boolean saved = parsed.isPresent() && WelcomeContent.save(in.get("lang").getAsString(), parsed.get());
+        JsonObject o = new JsonObject();
+        if (saved) {
+            o.add("page", JsonParser.parseString(parsed.get().toJson()));
         }
+        o.addProperty("saved", saved);
+        WebNet.patch(p, SCREEN, o);
     }
-
-    @SuppressWarnings("unused")
-    private static JsonArray unused() { return new JsonArray(); }
 }

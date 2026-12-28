@@ -1,88 +1,10 @@
-#cols { display: flex; gap: 18px; flex: 1 1 auto; min-height: 0; }
-[hidden] { display: none !important; }
-
-/* La carte : ce qu'on vient voir. Tout le reste tient dans la colonne de droite. */
-#mapbox { position: relative; flex: 0 0 auto; align-self: flex-start; height: min(100%, 54vw); aspect-ratio: 1; border: 1px solid var(--border); background: #0a0f19; overflow: hidden; }
-#ground { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
-#map.pan { cursor: grabbing; }
-#compass { position: absolute; top: 6px; right: 8px; width: 0; height: 0; border: 6px solid transparent; border-top: 0; border-bottom: 14px solid var(--text-bright); opacity: .8; }
-
-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-#homes { display: flex; flex-wrap: wrap; gap: 4px; }
-#homes .h { padding: 3px 9px; font-size: 12px; border: 1px solid var(--border); cursor: pointer; }
-#homes .h:hover, #homes .h.on { color: var(--text-bright); background: #131a29; }
-#title { font-family: var(--title-font); font-size: 18px; line-height: 1.2; color: var(--text-bright); margin: 6px 0; overflow-wrap: anywhere; border-left: 5px solid var(--c1, #7fb069); padding-left: 9px; }
-#views { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; }
-#views .v { padding: 4px 10px; cursor: pointer; border: 1px solid transparent; font-size: 13px; }
-#views .v:hover { color: var(--text-bright); }
-#views .v.on { color: var(--text-bright); border-color: var(--border); background: #131a29; }
-#msg { min-height: 19px; flex: 0 0 auto; padding: 4px 2px; font-size: 13px; color: var(--seve-light); }
-#msg.bad { color: #ff9b8f; }
-#view { flex: 1 1 auto; }
-
-.gauge { height: 12px; background: #0d1117; border: 1px solid var(--border); position: relative; margin: 4px 0; }
-.gauge i { display: block; height: 100%; background: var(--c1, #7fb069); }
-.gauge u { position: absolute; top: 0; height: 100%; background: #f4d06f; opacity: .85; }
-.pair { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; }
-.pair b { color: var(--text-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
-.pair .bad { color: #ff9b8f; }
-.pair .good { color: #6ee7b7; }
-.go { width: 100%; margin-top: 10px; padding: 8px 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: 12px; }
-.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border: 1px solid rgba(255, 255, 255, .35); }
-.hint { font-size: 13px; padding: 8px 0; }
-
-.row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--border); }
-.row .who { flex: 1; min-width: 0; color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .sub { font-size: 12px; }
-.row .kit-btn, .line .kit-btn { padding: 4px 10px; font-size: 12px; }
-.line { display: flex; gap: 6px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
-.line .kit-input { flex: 1; min-width: 80px; padding: 5px 8px; font-size: 13px; }
-.line .kit-input.short { flex: 0 0 64px; min-width: 0; }
-h2 { font: 600 13px 'Segoe UI', system-ui, sans-serif; color: var(--text-bright); margin: 14px 0 4px; }
-h2:first-child { margin-top: 0; }
-.kit-btn[disabled] { opacity: .45; cursor: default; }
-
-.lv { display: grid; grid-template-columns: 1fr repeat(4, 38px); align-items: center; font-size: 13px; }
-.lv > * { padding: 5px 2px; border-bottom: 1px solid var(--border); min-height: 32px; box-sizing: border-box; }
-.lv .c { text-align: center; }
-.lv svg { width: 20px; height: 20px; fill: var(--text); vertical-align: middle; }
-.dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border); display: inline-block; background: #0d1117; cursor: pointer; vertical-align: middle; }
-.dot:hover { border-color: var(--text-bright); }
-.dot.in { background: rgba(127, 176, 105, .35); }
-.dot.on { background: var(--seve); border-color: var(--seve-light); }
-
-.flag { display: flex; align-items: center; gap: 9px; padding: 7px 2px; cursor: pointer; }
-.tick { width: 18px; height: 18px; border: 1px solid var(--border); background: #0d1117; flex: 0 0 auto; }
-.tick.on { background: var(--seve); border-color: var(--seve-light); }
-
-#root.empty main { align-items: center; justify-content: center; }
-.start { display: flex; gap: 28px; padding: 20px; justify-content: center; }
-.start div { width: 170px; text-align: center; font-size: 13px; }
-.start svg, .start img { width: 120px; height: 120px; display: block; margin: 0 auto 10px; }
-
-
-.hint.bad { color: #ff9b8f; }
-.kit-btn.step { min-width: 30px; }
-.num { color: var(--text-bright); font-size: 13px; min-width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
-.sub { font-size: 12px; }
-
-.up { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--border); cursor: pointer; }
-.up:hover, .up.on { background: #131a29; }
-.up svg { width: 30px; height: 30px; flex: 0 0 auto; fill: #5b6880; }
-.up.has svg { fill: var(--c1, #7fb069); }
-.up .who { flex: 1; min-width: 0; }
-.up .who b { display: block; color: var(--text-bright); font-size: 13px; font-weight: 600; }
-.up .who span { font-size: 12px; }
-.pips { display: flex; gap: 4px; }
-.pips i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--border); background: #0d1117; }
-.pips i.on { background: #f4d06f; border-color: #f4d06f; }
-.panel { padding: 6px 8px 12px; background: #0e1420; border-bottom: 1px solid var(--border); }
-.parts { display: flex; gap: 16px; padding: 6px 0; justify-content: center; }
-.parts div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.parts .bad span { color: #ff9b8f; }
-
-.row.pick { cursor: pointer; }
-.row.pick:hover, .row.pick.on { background: #131a29; }
-.key { width: 11px; height: 11px; flex: 0 0 auto; }
+/* Domaine : la carte, les droits, les signes de la Balise. */
+.map { position: absolute; inset: 0; background: #0a0f19; } .map canvas { display: block; width: 100%; height: 100%; cursor: grab; } .map canvas.pan { cursor: grabbing !important; }
+.mini { cursor: pointer; background: #0a0f19; } .mini canvas { display: block; width: 100%; height: 100%; }
+.chip.sq { width: 32px; padding: 0; font-size: 16px; display: grid; place-items: center; } .chip.sq .gl { width: 16px; height: 16px; fill: var(--soft); }
+.gauge { display: flex; height: 6px; margin: 7px 0 3px; background: #1c2539; overflow: hidden; } .gauge i { background: var(--aurore); } .gauge u { background: var(--aube); } .gauge .less { background: #ef4444; }
+.gl { flex: none; width: 28px; height: 28px; fill: #5b6880; } .gl.l { width: 44px; height: 44px; } .gl.has { fill: var(--aurore); } .gl.land { fill: #5f9a3a; }
+.pips { display: inline-flex; gap: 7px; padding: 3px; } .pips i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid #3a4862; } .pips .on { background: var(--aurore); border-color: var(--aurore); }
+.key { flex: none; width: 12px; height: 12px; }
+.who4 { border: 1px solid var(--line); background: var(--tile); } .line4 { display: grid; grid-template-columns: 1fr repeat(4, 64px); align-items: center; min-height: 44px; padding: 0 6px 0 14px; font-size: 14px; } .line4 + .line4 { border-top: 1px solid var(--line); } .line4 > :not(:first-child) { justify-self: center; } .line4.th { min-height: 32px; font-size: 12px; color: var(--dim); }
+.start { height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: center; padding-bottom: 60px; } .start .panel { display: grid; align-content: start; justify-items: center; gap: 10px; padding: 26px 18px; text-align: center; } .start img, .start .gl { width: 96px; height: 96px; } .start .tt { font-size: 22px; }

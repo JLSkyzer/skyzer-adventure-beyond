@@ -1,77 +1,22 @@
+/* Terminal de commande : le catalogue du Comptoir, livré par Messager ; les livraisons s'y retirent. */
 (function () {
   'use strict';
-  // La page ne décide de rien : elle demande (recherche, panier, commande) et affiche l'état renvoyé par le serveur.
-  var tab = 'buy';
-  var query = { text: '', category: '', sort: 'name', page: 0 };
+  const t = (k, ...a) => Kit.t('messenger.terminal.' + k, ...a);
+  const shop = Catalog.shop({ go: n => t('order_n', n), closed: s => s.fee < 0 ? t('no_link') : null });
 
-  function $(id) { return document.getElementById(id); }
-  function ask(action, payload) { Kit.send(action, payload || {}); }
-  function askList() { ask('query', { text: query.text, category: query.category, sort: query.sort, page: query.page }); }
-
-  function selectTab(t) {
-    tab = t;
-    var tabs = document.querySelectorAll('#tabs .tab');
-    for (var i = 0; i < tabs.length; i++) { tabs[i].className = 'tab' + (tabs[i].getAttribute('data-tab') === t ? ' on' : ''); }
-    $('sbar').hidden = t !== 'buy';
-  }
-
-  function setTab(t) {
-    selectTab(t);
-    if (t === 'buy') { query.page = 0; askList(); }
-    else if (t === 'cart') { ask('cart_set', { id: '', count: 0 }); }
-    else { ask('status', {}); }
-  }
-
-  function render(s) {
-    $('balance').textContent = Kit.money(s.balance || 0, Kit.lang);
-    $('tabCart').textContent = Kit.t('shop.ui.tab_cart', s.cartCount || 0);
-    $('bufLabel').hidden = !s.hasBuffer;
-    var m = $('msg');
-    if (s.message) { m.textContent = s.message.text; m.className = s.message.ok ? 'ok' : 'err'; } else { m.textContent = ''; m.className = ''; }
-    var main = $('main');
-    Catalog.clear(main);
-    var fee = s.fee >= 0 ? s.fee : undefined;
-    if (s.view === 'list') {
-      if (s.query) { query.text = s.query.text; query.category = s.query.category; query.sort = s.query.sort; }
-      if (fee === undefined) { main.appendChild(Kit.el('div', { 'class': 'kit-error warn', text: Kit.t('messenger.terminal.no_comptoir') })); }
-      main.appendChild(Catalog.grid(s.list, function (a) { ask('product', { id: a.id }); }, 'buy'));
-      main.appendChild(Catalog.pager(s.list.page, s.list.pages, function (pg) { query.page = pg; askList(); }));
-      query.page = s.list.page;
-    } else if (s.view === 'product') {
-      main.appendChild(Catalog.product(s.product, {
-        onBack: function () { setTab('buy'); },
-        onAdd: function (n) { selectTab('cart'); ask('cart_set', { id: s.product.id, count: n }); }
-      }));
-    } else if (s.view === 'cart') {
-      main.appendChild(Catalog.cart(s.cart, {
-        fee: s.cart ? s.cart.feeCents : 0,
-        onSet: function (id, n) { ask('cart_set', { id: id, count: n }); },
-        onClear: function () { ask('cart_clear', {}); },
-        onPay: function () { ask('checkout', {}); }
-      }));
-      main.appendChild(window.TermStatus.render(s.status));
-    } else if (s.view === 'status') {
-      main.appendChild(window.TermStatus.render(s.status));
-      var allow = window.TermStatus.computer(s);
-      if (allow) { main.appendChild(allow); }
+  Frame.page({
+    name: 'messenger.terminal.order_title', art: 'mod://skyzer_beyond/pause/img/orders.webp', obj: true, ui: { at: 'all' },
+    state(s, ui, patch) { if (!patch) { shop.state(s, ui); } else if (patch.catalogVersion !== undefined) { shop.renew(); } },
+    view(s, ui) {
+      const st = s.status || {}, off = s.fee < 0;
+      const v = { at: ui.at, status: off ? t('no_link') : Kit.t('messenger.status.free', st.free || 0), ok: !off && st.free > 0, bad: off,
+        nav: shop.nav(s).concat([Object.assign(Term.nav(st.flights, t('tab_status')), { do: () => { ui.at = 'status'; Kit.send('status', {}); } })]) };
+      if (ui.at === 'cart') { shop.cart(s, ui, v); } else if (shop.browsing(ui)) { shop.browse(s, ui, v); } else {
+        v.title = t('tab_status'); v.body = Term.flights(st.flights);
+        v.card = Term.card(st, 'terminal_commande', t('service'), s.isOwner ? Term.computer(t('computer'), s.computer, () => Kit.send('computer', { allow: !s.computer })) : null);
+        if (s.hasBuffer) { v.lead = Term.band(t('buffer'), t('upgrades'), 2); v.bag = true; }
+      }
+      return v;
     }
-  }
-
-  Kit.onState(render);
-  // Patch du statut (toutes les secondes) : on ne redessine que l'onglet Statut, jamais une saisie en cours.
-  Kit.onPatch(function (p, st) { if (p.status && st.view === 'status') { render(st); } });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var tabs = document.querySelectorAll('#tabs .tab');
-    for (var i = 0; i < tabs.length; i++) {
-      (function (t) { t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); }); })(tabs[i]);
-    }
-    var timer = null;
-    $('q').addEventListener('input', function () {
-      query.text = $('q').value;
-      query.page = 0;
-      if (timer) { clearTimeout(timer); }
-      timer = setTimeout(askList, 200);
-    });
   });
 })();

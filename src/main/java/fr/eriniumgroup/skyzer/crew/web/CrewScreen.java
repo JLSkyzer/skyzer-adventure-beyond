@@ -76,7 +76,7 @@ public final class CrewScreen {
         on("meet", (p, in) -> withId(in, id -> {
             ServerPlayer to = p.server.getPlayerList().getPlayer(id);
             boolean mate = service(p).of(p.getUUID()).map(c -> c.member(id).isPresent()).orElse(false);
-            return mate && to != null && TpaCommands.allowed(p) && TpaCommands.ask(p, to, false) ? CrewResult.ok("meet_sent") : CrewResult.fail("meet_no");
+            return mate && to != null && TpaCommands.allowed(p) && TpaCommands.ask(p, to, false) == TpaCommands.Asked.SENT ? CrewResult.ok("meet_sent") : CrewResult.fail("meet_no");
         }));
         on("rename", (p, in) -> service(p).rename(p, str(in, "name"), str(in, "tag")));
         on("crest", (p, in) -> service(p).setCrest(p, crest(in)));

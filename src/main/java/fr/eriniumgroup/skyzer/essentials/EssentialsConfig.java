@@ -20,6 +20,11 @@ public final class EssentialsConfig {
     public static ForgeConfigSpec.BooleanValue BAN_IP_BY_DEFAULT;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> MUTE_BLOCKED;
 
+    public static ForgeConfigSpec.BooleanValue COMBAT_ENABLED;
+    public static ForgeConfigSpec.IntValue COMBAT_SECONDS;
+    public static ForgeConfigSpec.IntValue COMBAT_LOGOUT_SECONDS;
+    public static ForgeConfigSpec.IntValue AFK_MINUTES;
+
     private EssentialsConfig() {}
 
     public static void define(ForgeConfigSpec.Builder b) {
@@ -40,6 +45,15 @@ public final class EssentialsConfig {
         RTP_MAX_RADIUS = b.defineInRange("maxRadius", 5000, 300, 1_000_000);
         RTP_DIMENSIONS = b.defineList("dimensions", List.of("minecraft:overworld"), o -> o instanceof String);
         RTP_ATTEMPTS = b.comment("Attempts before giving up.").defineInRange("attempts", 16, 1, 200);
+        b.pop();
+        b.push("combat");
+        COMBAT_ENABLED = b.comment("Fights between players block teleports and escaping by logging out.").define("enabled", true);
+        COMBAT_SECONDS = b.comment("Seconds a player stays in combat after a hit given or received.").defineInRange("seconds", 15, 1, 600);
+        COMBAT_LOGOUT_SECONDS = b.comment("Seconds the body stays in the world when a player logs out in combat (0: leaves at once).")
+                .defineInRange("logoutSeconds", 60, 0, 600);
+        b.pop();
+        b.push("afk");
+        AFK_MINUTES = b.comment("Minutes without moving before a player is shown as away in the player list (0: never).").defineInRange("minutes", 5, 0, 600);
         b.pop();
         b.push("kits");
         STARTER_KIT = b.comment("Kit given on first login (empty: none).").define("starterKit", "depart");

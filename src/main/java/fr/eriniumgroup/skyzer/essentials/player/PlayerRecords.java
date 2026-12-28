@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.essentials.player;
 
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
+import fr.eriniumgroup.skyzer.essentials.util.Hidden;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -43,6 +44,9 @@ public final class PlayerRecords extends SavedData {
         long now = System.currentTimeMillis();
         PlayerRecord old = byId.get(p.getUUID());
         String ip = ip(p);
+        if (old != null && Hidden.isHidden(p)) {
+            now = old.lastSeen();
+        }
         byId.put(p.getUUID(), new PlayerRecord(p.getUUID(), p.getGameProfile().getName(), old == null ? now : old.firstJoin(), now, ip,
                 old == null ? 0 : old.playTicksAtLogout(), old == null ? null : old.backPos(), old == null ? 0 : old.backYaw(),
                 old == null ? 0 : old.backPitch()));
@@ -55,10 +59,20 @@ public final class PlayerRecords extends SavedData {
             touch(p);
             old = byId.get(p.getUUID());
         }
+        long seen = Hidden.isHidden(p) ? old.lastSeen() : System.currentTimeMillis();
         long play = p.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME));
-        byId.put(p.getUUID(), new PlayerRecord(old.id(), p.getGameProfile().getName(), old.firstJoin(), System.currentTimeMillis(), old.lastIp(),
+        byId.put(p.getUUID(), new PlayerRecord(old.id(), p.getGameProfile().getName(), old.firstJoin(), seen, old.lastIp(),
                 play, old.backPos(), old.backYaw(), old.backPitch()));
         setDirty();
+    }
+
+    /** Ce joueur vient de disparaître ou de réapparaître. */
+    public void seenNow(UUID id) {
+        PlayerRecord r = byId.get(id);
+        if (r != null) {
+            byId.put(id, new PlayerRecord(r.id(), r.name(), r.firstJoin(), System.currentTimeMillis(), r.lastIp(), r.playTicksAtLogout(), r.backPos(), r.backYaw(), r.backPitch()));
+            setDirty();
+        }
     }
 
     public void setBack(UUID id, GlobalPos pos, float yaw, float pitch) {

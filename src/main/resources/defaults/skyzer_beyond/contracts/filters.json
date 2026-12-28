@@ -18,7 +18,10 @@
   "blacklist_structures": [],
   "blacklist_mods": [],
   "blacklist_tags": [],
-  "blacklist_regex": [],
+  "blacklist_regex": [
+    "arphex:tormentor.*",
+    "arphex:.*(clone|hallucination|summon|initial|spawner|spawns|anim|hitbox|shield|tendril|invisible|random|trigger|display|conduit|portal|anchor|scare|ghost|pure_stalking|sky_stalker).*"
+  ],
   "forbidden_words": [
     "creative",
     "debug",

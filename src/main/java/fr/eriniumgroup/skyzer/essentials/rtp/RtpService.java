@@ -13,11 +13,20 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /** Recherche d'un point d'arrivée sûr : anneau, dimensions, jamais en claim ni dans un liquide. Sans bloquer le tick. */
 public final class RtpService {
+
+    private static final String KEY = "rtp";
+    /** Une recherche à la fois par joueur, même ratée. */
+    private static final int SEARCH_PAUSE_TICKS = 600;
+    private static final Map<UUID, TeleportTarget> FOUND = new HashMap<>();
+    private static final Map<UUID, Long> NEXT_SEARCH = new HashMap<>();
 
     private RtpService() {}
 
@@ -77,16 +86,47 @@ public final class RtpService {
                 && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
     }
 
-    /** Lance la recherche puis la téléportation ; le cooldown n'est consommé que si un point est trouvé. */
+    /** Le délai se vérifie avant la recherche, qui crée du terrain. Un point trouvé et pas encore utilisé ressert. */
     public static void run(ServerPlayer p) {
+        if (!TeleportService.ready(p, KEY)) {
+            return;
+        }
         ServerLevel level = p.serverLevel();
+        UUID id = p.getUUID();
+        TeleportTarget known = FOUND.get(id);
+        if (known != null && known.dim() == level.dimension() && !ClaimCheck.current().isClaimed(known.dim(), new ChunkPos(BlockPos.containing(known.pos())))) {
+            leave(p, known);
+            return;
+        }
+        long now = p.server.getTickCount();
+        if (now < NEXT_SEARCH.getOrDefault(id, 0L)) {
+            p.sendSystemMessage(Texts.tr("essentials.rtp.busy"));
+            return;
+        }
+        NEXT_SEARCH.put(id, now + SEARCH_PAUSE_TICKS);
         p.sendSystemMessage(Texts.tr("essentials.rtp.searching"));
         find(p, level).thenAccept(t -> {
             if (t.isEmpty()) {
                 p.sendSystemMessage(Texts.tr("essentials.rtp.failed"));
-            } else if (p.isAlive() && p.connection != null) {
-                TeleportService.start(p, t.get(), "rtp", true);
+                return;
+            }
+            FOUND.put(id, t.get());
+            if (p.isAlive() && p.connection != null) {
+                leave(p, t.get());
             }
         });
+    }
+
+    private static void leave(ServerPlayer p, TeleportTarget t) {
+        TeleportService.start(p, t, KEY, true, x -> {
+            FOUND.remove(x.getUUID());
+            return true;
+        });
+    }
+
+    /** Oublie les recherches (arrêt du serveur). */
+    public static void reset() {
+        FOUND.clear();
+        NEXT_SEARCH.clear();
     }
 }

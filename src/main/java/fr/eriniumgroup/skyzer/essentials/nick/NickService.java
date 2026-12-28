@@ -22,6 +22,16 @@ public final class NickService extends SavedData {
         return Optional.ofNullable(nicks.get(id));
     }
 
+    /** Qui porte ce surnom, couleurs et majuscules mises à part. */
+    public List<UUID> holders(String plain) {
+        return nicks.entrySet().stream().filter(e -> plain(e.getValue()).equalsIgnoreCase(plain)).map(Map.Entry::getKey).toList();
+    }
+
+    /** Le surnom sans ses codes de couleur. */
+    public static String plain(String raw) {
+        return NickFormat.parse(raw, true, true).plain();
+    }
+
     public void set(UUID id, String raw) {
         nicks.put(id, raw);
         setDirty();

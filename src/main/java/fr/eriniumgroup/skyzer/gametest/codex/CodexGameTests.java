@@ -248,9 +248,9 @@ public final class CodexGameTests {
     private static ResonanceLocator locator(AtomicReference<String> filter, @Nullable GlobalPos target) {
         return new ResonanceLocator() {
             @Override
-            public Optional<GlobalPos> locate(ServerPlayer player, ItemStack compass, String f) {
+            public void locate(ServerPlayer player, ItemStack compass, String f, Consumer<Optional<GlobalPos>> then) {
                 filter.set(f);
-                return Optional.ofNullable(target);
+                then.accept(Optional.ofNullable(target));
             }
 
             @Override

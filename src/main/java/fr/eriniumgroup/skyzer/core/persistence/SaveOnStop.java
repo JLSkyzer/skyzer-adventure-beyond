@@ -37,6 +37,10 @@ public final class SaveOnStop {
     public static void onStopped(ServerStoppedEvent e) {
         // Sécurité : si la sauvegarde finale n'a pas posé LevelEvent.Save, on écrit ici (plus aucun tick).
         SkyzerData.saveAll(e.getServer());
+        SkyzerData.flush();
+        // une écriture ratée est retentée une fois, sur place
+        SkyzerData.saveAll(e.getServer());
+        SkyzerData.flush();
         AsyncJournal.closeAll();
         SkyzerData.clear();
     }

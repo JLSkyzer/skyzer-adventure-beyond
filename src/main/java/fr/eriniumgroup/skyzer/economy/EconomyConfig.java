@@ -22,11 +22,14 @@ public final class EconomyConfig {
 
     private EconomyConfig() {}
 
+    public static ForgeConfigSpec.IntValue JOURNAL_DAYS;
+
     public static void define(ForgeConfigSpec.Builder b) {
         b.push("economy");
         ENABLED = b.comment("If false: the economy is inactive.").define("enabled", true);
         STARTING_CENTS = b.comment("Starting balance (cents).").defineInRange("startingCents", 0L, 0L, Money.MAX_CENTS);
         PAY_TAX_PERCENT = b.comment("Tax on /pay (percent), destroyed.").defineInRange("payTaxPercent", 0.0, 0.0, 100.0);
+        JOURNAL_DAYS = b.comment("Days the money journal is kept on disk (0: forever). Old files are removed at startup.").defineInRange("journalDays", 365, 0, 36_500);
         b.push("values");
         for (int i = 0; i < NAMES.length; i++) {
             VALUES[i] = b.comment("Value in cents of " + NAMES[i]).defineInRange(NAMES[i], CurrencyMath.DEFAULT_VALUES[i], 1L, Money.MAX_CENTS);

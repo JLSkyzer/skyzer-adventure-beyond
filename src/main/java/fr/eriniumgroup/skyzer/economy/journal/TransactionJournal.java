@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.economy.journal;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.journal.AsyncJournal;
 import fr.eriniumgroup.skyzer.core.persistence.WorldPaths;
+import fr.eriniumgroup.skyzer.economy.EconomyConfig;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -21,6 +22,7 @@ public final class TransactionJournal {
 
     public static synchronized void open(MinecraftServer server) {
         journal = new AsyncJournal(WorldPaths.of(server, "economy"), "transactions");
+        journal.purge(EconomyConfig.JOURNAL_DAYS.get());
         journal.append(TxLine.marker(Instant.now(), "SERVER_START"));
     }
 

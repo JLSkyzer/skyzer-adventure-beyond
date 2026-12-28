@@ -46,23 +46,19 @@ public final class PersistenceGameTests {
         s.overworld().save(null, false, false); // poste LevelEvent.Save
         Path file = WorldPaths.root(s).resolve("gametest_probe.dat");
         Path old = s.getWorldPath(LevelResource.ROOT).resolve("data").resolve("skyzer_beyond_gametest_probe.dat");
-        if (!Files.exists(file)) {
-            h.fail("fichier absent : " + file);
-        }
-        if (Files.exists(old)) {
-            h.fail("écrit dans l'ancien dossier data/ : " + old);
-        }
         if (a.isDirty()) {
             h.fail("toujours sale après la sauvegarde");
         }
-        try (Stream<Path> l = Files.list(WorldPaths.root(s))) {
-            if (l.anyMatch(p -> p.getFileName().toString().endsWith(".tmp"))) {
-                h.fail("temporaire laissé");
+        // l'écriture se fait sur un autre fil
+        h.succeedWhen(() -> {
+            h.assertTrue(Files.exists(file), "fichier absent : " + file);
+            h.assertFalse(Files.exists(old), "écrit dans l'ancien dossier data/ : " + old);
+            try (Stream<Path> l = Files.list(WorldPaths.root(s))) {
+                h.assertFalse(l.anyMatch(p -> p.getFileName().toString().endsWith(".tmp")), "temporaire laissé");
+            } catch (IOException e) {
+                h.fail(e.toString());
             }
-        } catch (IOException e) {
-            h.fail(e.toString());
-        }
-        h.succeed();
+        });
     }
 
     @GameTest(template = "empty3x3x3")

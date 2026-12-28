@@ -34,6 +34,8 @@ public final class PendingLogins {
     private static final PendingLogins INSTANCE = new PendingLogins();
     /** Issue constatée sur le canal : "login", "new" ou "session" ; lue à l'entrée en jeu. */
     public static final AttributeKey<String> VERIFIED = AttributeKey.valueOf("skyzer_sceau_verified");
+    /** Fin de la visite précédente (ms), notée avant que cette connexion ne la remplace. */
+    public static final AttributeKey<Long> PREVIOUS = AttributeKey.valueOf("skyzer_sceau_previous");
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final class Pending {
@@ -120,6 +122,7 @@ public final class PendingLogins {
         Credentials cr = account.credentials().get();
         byte[] auth = ScramMath.authMessage(account.name(), cr.salt(), cr.iterations(), s.serverNonce, m.clientNonce);
         if (ScramMath.verifyProof(cr.storedKey(), auth, m.proof)) {
+            c.channel().attr(PREVIOUS).set(account.lastSeenAt());
             st.succeeded(s.ip, account.name());
             st.accounts().put(account.authenticated(System.currentTimeMillis(), s.ip));
             LoginWire.send(c, new S2CAccepted(ScramMath.serverSignature(cr.serverKey(), auth)));
@@ -131,6 +134,8 @@ public final class PendingLogins {
     }
 
     private void wrong(Pending s, String key) {
+        var accounts = SceauState.get().accounts();
+        accounts.byName(s.profile.getName()).ifPresent(a -> accounts.put(a.withFailures(a.failures() + 1)));
         if (SceauState.get().failed(s.ip, s.profile.getName())) {
             LOG.info("Sceau: {} too many failures from {}", s.profile.getName(), s.ip);
             refuse(s, Texts.tr("sceau.kick.too_many_attempts"));

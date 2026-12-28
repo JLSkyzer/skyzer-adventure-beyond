@@ -9,7 +9,9 @@ import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.essentials.EssentialsPermissions;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
+import fr.eriniumgroup.skyzer.essentials.player.PlayerRecord;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
+import fr.eriniumgroup.skyzer.sceau.SceauState;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -25,10 +27,15 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.network.NetworkHooks;
 
-import java.util.Comparator;
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
-/** {@code /hat /craft /enderchest /near /seen /playtime} (la corbeille est un écran hybride : {@code TrashMenu}). */
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** {@code /hat /craft /enderchest /near /seen /alts /playtime} (la corbeille est un écran hybride : {@code TrashMenu}). */
 public final class UtilityCommands {
 
     private UtilityCommands() {}
@@ -57,6 +64,8 @@ public final class UtilityCommands {
         d.register(Commands.literal("near").requires(Perms.command("near", true)).executes(UtilityCommands::near));
         d.register(Commands.literal("seen").requires(Perms.command("seen", true))
                 .then(Commands.argument("player", StringArgumentType.word()).executes(UtilityCommands::seen)));
+        d.register(Commands.literal("alts").requires(Perms.command("alts", false))
+                .then(Commands.argument("player", StringArgumentType.word()).executes(UtilityCommands::alts)));
         d.register(Commands.literal("playtime").requires(Perms.command("playtime", true))
                 .executes(c -> playtime(c, c.getSource().getPlayerOrException().getGameProfile().getName()))
                 .then(Commands.argument("player", StringArgumentType.word()).executes(c -> playtime(c, StringArgumentType.getString(c, "player")))));
@@ -103,6 +112,41 @@ public final class UtilityCommands {
         return list.size();
     }
 
+    /** Ce joueur, ou null s'il est caché à l'auteur de la commande. */
+    @Nullable
+    private static ServerPlayer visible(CommandContext<CommandSourceStack> c, @Nullable ServerPlayer target) {
+        return target != null && Hidden.isHidden(target) && c.getSource().getEntity() instanceof ServerPlayer viewer && viewer != target
+                && !fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents.canSeeHidden(viewer) ? null : target;
+    }
+
+    /** Autres comptes venus de la même adresse. */
+    private static int alts(CommandContext<CommandSourceStack> c) {
+        String name = StringArgumentType.getString(c, "player");
+        var server = c.getSource().getServer();
+        PlayerRecords records = PlayerRecords.get(server);
+        var rec = PlayerLookup.resolve(server, name).flatMap(p -> records.byId(p.getId()));
+        if (rec.isEmpty()) {
+            c.getSource().sendFailure(Texts.tr("essentials.util.unknown", name));
+            return 0;
+        }
+        Set<String> addresses = new HashSet<>(addresses(rec.get()));
+        List<String> others = records.all().stream().filter(r -> !r.id().equals(rec.get().id()) && addresses(r).stream().anyMatch(addresses::contains))
+                .map(r -> r.name()).sorted(String.CASE_INSENSITIVE_ORDER).toList();
+        c.getSource().sendSuccess(() -> others.isEmpty() ? Texts.tr("essentials.util.no_alts", rec.get().name())
+                : Texts.tr("essentials.util.alts", rec.get().name(), String.join(", ", others)), false);
+        return others.size();
+    }
+
+    /** Dernière adresse du joueur, et celles de son compte (inscription, dernière connexion). */
+    private static List<String> addresses(PlayerRecord r) {
+        List<String> out = new ArrayList<>(List.of(r.lastIp()));
+        if (SceauState.isOpen()) {
+            SceauState.get().accounts().byName(r.name()).ifPresent(a -> out.addAll(List.of(a.registrationIp(), a.lastIp())));
+        }
+        out.removeIf(a -> a.isEmpty() || a.equals("?"));
+        return out;
+    }
+
     private static int seen(CommandContext<CommandSourceStack> c) {
         String name = StringArgumentType.getString(c, "player");
         var server = c.getSource().getServer();
@@ -112,7 +156,7 @@ public final class UtilityCommands {
             return 0;
         }
         var rec = PlayerRecords.get(server).byId(profile.get().getId());
-        boolean online = server.getPlayerList().getPlayer(profile.get().getId()) != null;
+        boolean online = visible(c, server.getPlayerList().getPlayer(profile.get().getId())) != null;
         long now = System.currentTimeMillis();
         String pname = profile.get().getName();
         if (online) {
@@ -135,7 +179,7 @@ public final class UtilityCommands {
             c.getSource().sendFailure(Texts.tr("essentials.util.unknown", name));
             return 0;
         }
-        ServerPlayer online = server.getPlayerList().getPlayer(profile.get().getId());
+        ServerPlayer online = visible(c, server.getPlayerList().getPlayer(profile.get().getId()));
         long ticks = online != null ? online.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME))
                 : PlayerRecords.get(server).byId(profile.get().getId()).map(r -> r.playTicksAtLogout()).orElse(0L);
         String pname = profile.get().getName();

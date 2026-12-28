@@ -72,6 +72,10 @@ public final class WebActionRouter {
             refuse(p, m, "invalid screen or action");
             return;
         }
+        if (fr.eriniumgroup.skyzer.essentials.sanction.FreezeHandler.frozen(p)) {
+            refuse(p, m, "frozen by staff");
+            return;
+        }
         if (!LIMITER.tryAcquire(p.getUUID())) {
             refuse(p, m, "rate limit exceeded");
             return;

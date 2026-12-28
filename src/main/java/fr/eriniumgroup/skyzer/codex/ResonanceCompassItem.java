@@ -78,15 +78,31 @@ public final class ResonanceCompassItem extends Item {
     }
 
     private static void search(ServerPlayer p, ItemStack stack) {
-        Optional<GlobalPos> found = Optional.empty();
+        Optional<ResonanceLocator> locator = ResonanceCompass.locator();
+        if (locator.isEmpty()) {
+            answer(p, stack, Optional.empty());
+            return;
+        }
+        boolean[] answered = {false};
         try {
-            Optional<ResonanceLocator> locator = ResonanceCompass.locator();
-            if (locator.isPresent()) {
-                found = locator.get().locate(p, stack, filter(stack));
-            }
+            locator.get().locate(p, stack, filter(stack), found -> {
+                answered[0] = true;
+                // partie entre-temps, ou plus sur elle : la réponse se perd
+                if (!p.hasDisconnected() && p.getInventory().contains(stack)) {
+                    answer(p, stack, found);
+                }
+            });
         } catch (RuntimeException e) {
             SkyzerBeyond.LOGGER.error("[Codex] resonance search failed", e);
+            answer(p, stack, Optional.empty());
+            return;
         }
+        if (!answered[0]) {
+            p.displayClientMessage(Texts.tr("codex.compass.listening"), true);
+        }
+    }
+
+    private static void answer(ServerPlayer p, ItemStack stack, Optional<GlobalPos> found) {
         if (found.isEmpty()) {
             stack.getOrCreateTag().remove(TARGET);
             p.sendSystemMessage(Texts.tr("codex.compass.silent"));

@@ -25,6 +25,8 @@ public final class EssentialsPermissions {
     public static final PermissionKey<Boolean> SANCTIONS_EXEMPT = PermissionKeys.register(PermissionKey.bool("skyzer_beyond.sanctions.exempt", false, "Cannot be sanctioned"));
     public static final PermissionKey<Boolean> SUDO_EXEMPT = PermissionKeys.register(PermissionKey.bool("skyzer_beyond.sudo.exempt", false, "Protected from /sudo"));
 
+    public static final PermissionKey<Boolean> COMBAT_BYPASS = PermissionKeys.register(PermissionKey.bool("skyzer_beyond.combat.bypass", false, "Can teleport and log out during a fight"));
+
     /** Commandes à délai propre : {@code skyzer_beyond.teleport.cooldown.<cmd>} (-1 : configuration). */
     public static final List<String> COOLDOWN_COMMANDS = List.of("home", "spawn", "warp", "tpa", "tpahere", "back", "rtp");
     private static final Map<String, PermissionKey<Integer>> COOLDOWNS = new ConcurrentHashMap<>();
@@ -48,11 +50,17 @@ public final class EssentialsPermissions {
     }
 
     public static PermissionKey<Boolean> kit(String id, boolean def) {
-        return KITS.computeIfAbsent(id, k -> PermissionKeys.register(PermissionKey.bool("skyzer_beyond.kit." + k, def, "Kit " + k)));
+        return current(KITS, id, "skyzer_beyond.kit.", "Kit ", def);
     }
 
     public static PermissionKey<Boolean> warp(String name, boolean def) {
-        return WARPS.computeIfAbsent(name, k -> PermissionKeys.register(PermissionKey.bool("skyzer_beyond.warp." + k, def, "Warp " + k)));
+        return current(WARPS, name, "skyzer_beyond.warp.", "Warp ", def);
+    }
+
+    /** Public ou privé a pu changer depuis la dernière lecture : la clé suit le réglage du moment. */
+    private static PermissionKey<Boolean> current(Map<String, PermissionKey<Boolean>> keys, String id, String prefix, String label, boolean def) {
+        return keys.compute(id, (k, old) -> old != null && old.defaultValue() == def ? old
+                : PermissionKeys.register(PermissionKey.bool(prefix + k, def, label + k)));
     }
 
     /** Force le chargement de la classe. */

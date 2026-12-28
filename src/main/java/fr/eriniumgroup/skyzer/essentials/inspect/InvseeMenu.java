@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Inventaire d'un joueur en ligne : cases liées directement à l'inventaire de la cible (36 + 4 armure + main secondaire),
+ * Inventaire d'un joueur (ou copie en lecture seule de celui d'un absent) : cases liées directement à l'inventaire de la cible (36 + 4 armure + main secondaire),
  * puis l'inventaire du staff. Modification seulement avec {@code skyzer_beyond.invsee.modify}.
  */
 public final class InvseeMenu extends AbstractContainerMenu implements HybridMenu {
@@ -32,10 +32,14 @@ public final class InvseeMenu extends AbstractContainerMenu implements HybridMen
     @Nullable private final ServerPlayer target;
 
     public InvseeMenu(int id, Inventory staff, @Nullable ServerPlayer target, boolean modify) {
+        this(id, staff, target, target != null ? target.getInventory() : new SimpleContainer(41), modify);
+    }
+
+    /** {@code target} nul : {@code tc} est une copie, personne n'est là. */
+    public InvseeMenu(int id, Inventory staff, @Nullable ServerPlayer target, Container tc, boolean modify) {
         super(EssentialsContent.INVSEE_MENU.get(), id);
         this.target = target;
         this.modify = modify;
-        Container tc = target != null ? target.getInventory() : new SimpleContainer(41);
         // 0-35 : cases de la cible (3 rangées puis barre d'action), contiguës.
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {

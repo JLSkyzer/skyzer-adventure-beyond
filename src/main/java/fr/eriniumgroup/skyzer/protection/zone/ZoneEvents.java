@@ -3,11 +3,15 @@ package fr.eriniumgroup.skyzer.protection.zone;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.crew.CrewCombat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
@@ -20,8 +24,11 @@ import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.UUID;
 
 /** Règles des zones protégées côté événements Forge (contrat §3.14) : combat, explosions, monstres, projectiles. Le terrain passe par {@code protection.guard}. */
 public final class ZoneEvents {
@@ -53,12 +60,30 @@ public final class ZoneEvents {
 
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent e) {
-        if (e.getEntity() instanceof Player victim && e.getSource().getEntity() instanceof Player attacker
-                && (in(victim.level(), victim.blockPosition(), ZoneFlag.NO_PVP) || in(attacker.level(), attacker.blockPosition(), ZoneFlag.NO_PVP))
-                && !bypass(attacker, ZoneFlag.NO_PVP)) {
+        if (e.getEntity() instanceof Player victim && (noPvp(victim, e.getSource().getEntity()) || noPvp(victim, e.getSource().getDirectEntity()))) {
             e.setCanceled(true);
-            deny(attacker, "pvp");
         }
+    }
+
+    /** Coup, flèche, potion ou animal apprivoisé d'un autre joueur, quand l'un des deux est dans une zone sans combat. */
+    private static boolean noPvp(Player victim, @Nullable Entity source) {
+        UUID by = CrewCombat.ownerOf(source);
+        if (by == null || by.equals(victim.getUUID())) {
+            return false;
+        }
+        Player attacker = source instanceof Player p ? p : victim.level().getServer() == null ? null : victim.level().getServer().getPlayerList().getPlayer(by);
+        boolean zone = in(victim.level(), victim.blockPosition(), ZoneFlag.NO_PVP) || in(source.level(), source.blockPosition(), ZoneFlag.NO_PVP)
+                || attacker != null && in(attacker.level(), attacker.blockPosition(), ZoneFlag.NO_PVP);
+        if (!zone || attacker != null && bypass(attacker, ZoneFlag.NO_PVP)) {
+            return false;
+        }
+        deny(attacker, "pvp");
+        return true;
+    }
+
+    /** Vrai si cet effet néfaste d'un autre joueur est refusé ici (appelé par le mixin de {@code LivingEntity.addEffect}). */
+    public static boolean blocksEffect(LivingEntity victim, MobEffectInstance effect, @Nullable Entity source) {
+        return source != null && victim instanceof ServerPlayer p && effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && noPvp(p, source);
     }
 
     @SubscribeEvent
@@ -108,6 +133,10 @@ public final class ZoneEvents {
     public static void onChangeTarget(LivingChangeTargetEvent e) {
         LivingEntity target = e.getNewTarget();
         if (e.getEntity() instanceof Enemy && target instanceof Player p && in(p.level(), p.blockPosition(), ZoneFlag.NO_HOSTILE_TARGET)) {
+            e.setNewTarget(null);
+        }
+        // un animal apprivoisé n'est pas lâché sur quelqu'un dans une zone sans combat
+        if (target instanceof Player p && e.getEntity() instanceof OwnableEntity pet && pet.getOwnerUUID() != null && in(p.level(), p.blockPosition(), ZoneFlag.NO_PVP)) {
             e.setNewTarget(null);
         }
     }

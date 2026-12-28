@@ -14,7 +14,11 @@ public enum ActionType {
     ITEM_PUT(4, "put"),
     EXPLOSION(5, "explosion"),
     PLAYER_DEATH(6, "death"),
-    STAFF_COMMAND(7, "command");
+    STAFF_COMMAND(7, "command"),
+    ITEM_DROP(8, "drop"),
+    ITEM_PICKUP(9, "pickup"),
+    LOGIN(10, "login"),
+    LOGOUT(11, "logout");
 
     private final byte code;
     private final String alias;
@@ -42,7 +46,7 @@ public enum ActionType {
     }
 
     /**
-     * Liste séparée par des virgules d'alias ou de groupes ({@code block}, {@code container}). Un seul élément inconnu
+     * Liste séparée par des virgules d'alias ou de groupes ({@code block}, {@code container}, {@code item}). Un seul élément inconnu
      * rend l'ensemble vide : on ne cherche jamais autre chose que ce qui a été demandé.
      */
     public static Set<ActionType> parseAliases(String list) {
@@ -51,6 +55,7 @@ public enum ActionType {
             switch (token) {
                 case "block" -> out.addAll(EnumSet.of(BLOCK_PLACE, BLOCK_BREAK));
                 case "container" -> out.addAll(EnumSet.of(CONTAINER_OPEN, ITEM_TAKE, ITEM_PUT));
+                case "item" -> out.addAll(EnumSet.of(ITEM_TAKE, ITEM_PUT, ITEM_DROP, ITEM_PICKUP));
                 default -> {
                     ActionType found = null;
                     for (ActionType t : values()) {

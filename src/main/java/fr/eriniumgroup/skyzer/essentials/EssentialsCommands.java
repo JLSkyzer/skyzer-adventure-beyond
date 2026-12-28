@@ -42,6 +42,7 @@ public final class EssentialsCommands {
         fr.eriniumgroup.skyzer.essentials.sanction.SanctionCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.inspect.InspectCommands.register(d);
         fr.eriniumgroup.skyzer.essentials.world.WorldCommands.register(d);
+        fr.eriniumgroup.skyzer.essentials.report.ReportCommands.register(d);
         // Les autres sous-paquets branchent ici leur register.
     }
 }

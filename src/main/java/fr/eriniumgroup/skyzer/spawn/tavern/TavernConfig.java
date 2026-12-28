@@ -14,7 +14,7 @@ public final class TavernConfig {
         b.push("taverne");
         MAX_EFFECT_TICKS = b.comment("Longest tavern effect (ticks).").defineInRange("tavernMaxEffectTicks", 1200, 20, 6000);
         RUMOR_PRECISE_COST = b.comment("Price of a precise hint on the Rumour Board (cents).").defineInRange("rumorPreciseCost", 500, 0, 1_000_000);
-        DEMO_EVENT = b.comment("Registers the demo event skyzer_beyond:demo_event (turn off once real events exist).").define("demoEvent", true);
+        DEMO_EVENT = b.comment("Registers the demo event skyzer_beyond:demo_event (for tests only: players see it on the Pylon).").define("demoEvent", false);
         MUSIC = b.comment("Plays ambient music in the tavern.").define("tavernMusic", true);
         b.pop();
     }

@@ -62,6 +62,34 @@ public final class AsyncJournal {
         }
     }
 
+    /** Retire en arrière-plan les fichiers de plus de {@code days} jours ; 0 : tout est gardé. */
+    public void purge(int days) {
+        if (days <= 0) {
+            return;
+        }
+        LocalDate limit = LocalDate.now(clock).minusDays(days);
+        Thread t = new Thread(() -> {
+            try (var files = java.nio.file.Files.newDirectoryStream(dir, prefix + "-*.log")) {
+                for (Path f : files) {
+                    String name = f.getFileName().toString();
+                    try {
+                        if (LocalDate.parse(name.substring(prefix.length() + 1, name.length() - 4)).isBefore(limit)) {
+                            java.nio.file.Files.delete(f);
+                        }
+                    } catch (java.time.format.DateTimeParseException ignored) {
+                        // pas un fichier de ce journal
+                    }
+                }
+            } catch (java.nio.file.NoSuchFileException ignored) {
+                // rien n'a encore été écrit
+            } catch (java.io.IOException e) {
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] could not purge journal {}", prefix, e);
+            }
+        }, "skyzer-journal-purge");
+        t.setDaemon(true);
+        t.start();
+    }
+
     public void append(String line) {
         if (closed) {
             if (!warned) {

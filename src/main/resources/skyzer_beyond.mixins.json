@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BucketItemMixin",
+    "CombatLogoutMixin",
+    "ConnectionQueueAccessor",
     "ContainerButtonMixin",
     "ContainerClickMixin",
     "ContainerCloseMixin",

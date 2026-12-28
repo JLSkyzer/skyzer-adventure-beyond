@@ -3,7 +3,7 @@
 Notice réécrite par le mod à chaque démarrage.
 
 Un fichier `<name>.json` par warp. Le plus simple est en jeu : `/setwarp <nom> [coût] [public true|false]` (objet en
-main = icône), `/delwarp <nom>`. Après une retouche à la main : `/skz warp reload` (OP ou console).
+main = icône), `/skz warp image`, `/skz warp description`, `/delwarp <nom>`. Après une retouche à la main : `/skz warp reload` (OP ou console).
 
 | champ | requis | valeurs | défaut |
 |---|---|---|---|
@@ -13,7 +13,7 @@ main = icône), `/delwarp <nom>`. Après une retouche à la main : `/skz warp re
 | `description` | non | `{"fr_fr": "…", "en_us": "…"}` | vide |
 | `costCents` | non | prix en centimes | 0 |
 | `isPublic` | non | permission `skyzer_beyond.warp.<name>` accordée par défaut | `true` |
-| `image` | non | `nom.png` (`[a-z0-9_]`, 40 au plus) fourni par le mod ; aucune n'est livrée, laissez absent | aucune |
+| `image` | non | un décor du mod : `marche`, `observatoire`, `jardins`, `palais`, `taverne`, `lune`, `borne`, `entrepot`, `atelier`, `pont` ; ou `nom.png` ajouté par un pack de ressources | aucune |
 
 <!-- test: warp -->
 ```json

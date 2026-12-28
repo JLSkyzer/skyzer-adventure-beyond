@@ -7,8 +7,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.permission.StaffShield;
+import fr.eriniumgroup.skyzer.essentials.inspect.FlagsData;
+import fr.eriniumgroup.skyzer.essentials.inspect.InspectEvents;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerLookup;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -65,7 +69,19 @@ public final class MsgCommands {
             to.sendSystemMessage(Texts.tr("essentials.msg.from", fromName, text));
             LAST.put(to.getUUID(), from.getUUID());
         }
+        spies(from, to, text);
         return 1;
+    }
+
+    /** Copie au staff qui a activé /spyprivate, sauf si l'un des deux est au-dessus de lui. */
+    private static void spies(ServerPlayer from, ServerPlayer to, String text) {
+        FlagsData flags = FlagsData.get(from.server);
+        for (ServerPlayer s : from.server.getPlayerList().getPlayers()) {
+            if (s != from && s != to && flags.has(FlagsData.Flag.SPY, s.getUUID()) && InspectEvents.allowed(s, FlagsData.Flag.SPY)
+                    && !StaffShield.blocks(s.createCommandSourceStack(), from.getGameProfile()) && !StaffShield.blocks(s.createCommandSourceStack(), to.getGameProfile())) {
+                s.sendSystemMessage(Texts.tr("essentials.msg.spy", from.getGameProfile().getName(), to.getGameProfile().getName(), text).withStyle(ChatFormatting.DARK_GRAY));
+            }
+        }
     }
 
     private static int toggle(CommandContext<CommandSourceStack> c, String name) throws CommandSyntaxException {

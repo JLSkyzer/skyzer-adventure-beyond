@@ -42,6 +42,13 @@ class LookupQueryTest {
         assertEquals("skyzer_beyond.actionlog.lookup.bad_time", erreur("u:A t:0s"));
     }
 
+    @Test void parObjet() {
+        StoreQuery q = LookupQuery.parse("i:Diamond", J3, 100).query().toStoreQuery(null, null, 1_000_000_000L);
+        assertTrue(q.filter().test(new ActionRecord(1, ActionType.ITEM_DROP, 0, 64, 0, null, "Steve", "minecraft:diamond", 1, "")));
+        assertFalse(q.filter().test(new ActionRecord(1, ActionType.ITEM_DROP, 0, 64, 0, null, "Steve", "minecraft:dirt", 1, "")));
+        assertFalse(q.filter().test(new ActionRecord(1, ActionType.STAFF_COMMAND, 0, 64, 0, null, "Steve", "give diamond", 1, "")));
+    }
+
     @Test void filtre() {
         StoreQuery q = LookupQuery.parse("u:steve r:5 a:break", J3, 100).query()
                 .toStoreQuery("minecraft:overworld", new BlockPos(0, 64, 0), 1_000_000_000L);

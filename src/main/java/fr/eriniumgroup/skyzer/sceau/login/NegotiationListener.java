@@ -54,7 +54,10 @@ public final class NegotiationListener {
                 SceauPerms.bypassIpLimit(server, e.getProfile()), st.lock(ip, name), st.accounts().broken(), SceauConfig.rules());
         LogManager.getLogger("skyzer-sceau").info("Sceau: {} decision {} from {}", name, d.outcome(), ip);
         switch (d.outcome()) {
-            case ACCEPT_SESSION -> c.channel().attr(PendingLogins.VERIFIED).set("session");
+            case ACCEPT_SESSION -> {
+                c.channel().attr(PendingLogins.PREVIOUS).set(acct.orElseThrow().lastSeenAt());
+                c.channel().attr(PendingLogins.VERIFIED).set("session");
+            }
             case ASK_LOGIN, ASK_REGISTER, ASK_RESET -> {
                 if (PendingLogins.get().waiting(ip) >= SceauConfig.MAX_PENDING_PER_IP.get()) {
                     LoginRefusal.refuse(c, Texts.tr("sceau.kick.too_many_pending"));

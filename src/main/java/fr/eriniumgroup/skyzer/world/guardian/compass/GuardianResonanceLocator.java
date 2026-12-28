@@ -17,18 +17,13 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /** Boussole de résonance : le grand complexe le plus proche de la famille choisie, dans la dimension du joueur. */
 public final class GuardianResonanceLocator implements ResonanceLocator {
 
     private static final List<String> FILTERS = List.of("all", "seve", "engrenage", "etoiles");
 
-    /** La recherche vanilla coûte cher et ne trouve rien tant que les Ruines ne se génèrent pas. */
-    private static final StructureLocator VANILLA = (level, tag, from, radius) -> {
-        BlockPos born = WorldFlags.enabled(WorldFlags.RUINS) ? level.findNearestMapStructure(tag, from, radius, false) : null;
-        BlockPos known = knownArena(level, tag, from);
-        return known == null || born != null && flat(born, from) <= flat(known, from) ? born : known;
-    };
 
     /** Un complexe posé par le staff n'est pas sur la grille du monde : son arène, elle, est inscrite au registre. */
     @Nullable
@@ -43,11 +38,13 @@ public final class GuardianResonanceLocator implements ResonanceLocator {
         return dx * dx + dz * dz;
     }
 
-    private static volatile StructureLocator structures = VANILLA;
+    /** Réponse des essais, sinon {@code null}. */
+    @Nullable
+    private static volatile StructureLocator forTest;
 
-    /** {@code null} rétablit la recherche vanilla. */
+    /** {@code null} rétablit la vraie recherche. */
     public static void structureLocatorForTest(@Nullable StructureLocator l) {
-        structures = l == null ? VANILLA : l;
+        forTest = l;
     }
 
     public static TagKey<Structure> tag(String filter) {
@@ -55,17 +52,31 @@ public final class GuardianResonanceLocator implements ResonanceLocator {
         return TagKey.create(Registries.STRUCTURE, SkyzerBeyond.id(path));
     }
 
-    @Nullable
-    public static BlockPos find(ServerLevel level, String filter, BlockPos from) {
-        String known = FILTERS.contains(filter) ? filter : "all";
-        return structures.find(level, tag(known), from, GuardianConfig.COMPASS_RADIUS_CHUNKS.get());
+    /** {@code then} reçoit la réponse tout de suite si elle est connue, sinon quelques instants plus tard. */
+    public static void find(ServerLevel level, String filter, BlockPos from, Consumer<Optional<BlockPos>> then) {
+        TagKey<Structure> tag = tag(FILTERS.contains(filter) ? filter : "all");
+        int radius = GuardianConfig.COMPASS_RADIUS_CHUNKS.get();
+        StructureLocator test = forTest;
+        if (test != null) {
+            then.accept(Optional.ofNullable(test.find(level, tag, from, radius)));
+            return;
+        }
+        Consumer<Optional<BlockPos>> nearest = born -> {
+            BlockPos known = knownArena(level, tag, from);
+            then.accept(known == null || born.isPresent() && flat(born.get(), from) <= flat(known, from) ? born : Optional.of(known));
+        };
+        // rien à chercher tant que les Ruines ne se génèrent pas
+        if (WorldFlags.enabled(WorldFlags.RUINS)) {
+            ComplexSearch.find(level, tag, from, radius, nearest);
+        } else {
+            nearest.accept(Optional.empty());
+        }
     }
 
     @Override
-    public Optional<GlobalPos> locate(ServerPlayer player, ItemStack compass, String filter) {
+    public void locate(ServerPlayer player, ItemStack compass, String filter, Consumer<Optional<GlobalPos>> then) {
         ServerLevel level = player.serverLevel();
-        BlockPos found = find(level, filter, player.blockPosition());
-        return found == null ? Optional.empty() : Optional.of(GlobalPos.of(level.dimension(), found));
+        find(level, filter, player.blockPosition(), found -> then.accept(found.map(p -> GlobalPos.of(level.dimension(), p))));
     }
 
     @Override

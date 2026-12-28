@@ -13,6 +13,7 @@ import fr.eriniumgroup.skyzer.web.WebScreens;
 import fr.eriniumgroup.skyzer.web.WebSessions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -33,6 +34,14 @@ public final class RumorScreen {
 
     public static void open(ServerPlayer p, BlockPos pos) {
         WebNet.open(p, SCREEN, state(p, pos), pos);
+    }
+
+    static void refresh(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (WebSessions.current(p).filter(SCREEN::equals).isPresent()) {
+                WebSessions.pos(p).ifPresent(pos -> WebNet.push(p, SCREEN, state(p, pos)));
+            }
+        }
     }
 
     static JsonObject state(ServerPlayer p, BlockPos pos) {

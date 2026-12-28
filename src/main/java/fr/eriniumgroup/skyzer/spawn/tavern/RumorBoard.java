@@ -2,6 +2,10 @@ package fr.eriniumgroup.skyzer.spawn.tavern;
 
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -30,6 +34,9 @@ public final class RumorBoard extends SavedData {
     public static Supplier<String> day = () -> LocalDate.now().toString();
 
     private String currentDay = "";
+    /** Dernier Tableau consulté : les rumeurs du lendemain se préparent sans attendre un visiteur. */
+    @Nullable private BlockPos board;
+    @Nullable private ResourceKey<Level> boardDim;
     private final List<Rumor> rumors = new ArrayList<>();
     private final Map<UUID, Set<Integer>> bought = new HashMap<>();
 
@@ -37,10 +44,22 @@ public final class RumorBoard extends SavedData {
         return SkyzerData.get(server, "skyzer_beyond_rumors", RumorBoard::load, RumorBoard::new);
     }
 
-    /** Renouvelle les rumeurs si le jour a changé. */
+    /** Renouvelle les rumeurs si le jour a changé ; tant qu'une source cherche encore, celles de la veille restent. */
     public void ensureToday(ServerLevel level, BlockPos boardPos) {
         String today = day.get();
         if (today.equals(currentDay)) {
+            return;
+        }
+        if (!boardPos.equals(board) || !level.dimension().equals(boardDim)) {
+            board = boardPos.immutable();
+            boardDim = level.dimension();
+            setDirty();
+        }
+        boolean ready = true;
+        for (RumorSource s : RumorSources.all()) {
+            ready &= s.ready(level, boardPos);
+        }
+        if (!ready) {
             return;
         }
         currentDay = today;
@@ -58,6 +77,16 @@ public final class RumorBoard extends SavedData {
         java.util.Collections.shuffle(all, new java.util.Random(random.nextLong()));
         rumors.addAll(all.subList(0, Math.min(MAX_RUMORS, all.size())));
         setDirty();
+    }
+
+    /** Prépare les rumeurs du jour en avance ; vrai quand elles viennent de changer. */
+    boolean prepare(MinecraftServer server) {
+        ServerLevel level = board == null || boardDim == null || day.get().equals(currentDay) ? null : server.getLevel(boardDim);
+        if (level == null) {
+            return false;
+        }
+        ensureToday(level, board);
+        return day.get().equals(currentDay);
     }
 
     public String day() {
@@ -85,6 +114,10 @@ public final class RumorBoard extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag) {
         tag.putString("Day", currentDay);
+        if (board != null && boardDim != null) {
+            tag.putLong("Board", board.asLong());
+            tag.putString("BoardDim", boardDim.location().toString());
+        }
         ListTag list = new ListTag();
         for (Rumor r : rumors) {
             CompoundTag t = new CompoundTag();
@@ -113,6 +146,11 @@ public final class RumorBoard extends SavedData {
     static RumorBoard load(CompoundTag tag) {
         RumorBoard r = new RumorBoard();
         r.currentDay = tag.getString("Day");
+        ResourceLocation dim = tag.contains("Board") ? ResourceLocation.tryParse(tag.getString("BoardDim")) : null;
+        if (dim != null) {
+            r.board = BlockPos.of(tag.getLong("Board"));
+            r.boardDim = ResourceKey.create(Registries.DIMENSION, dim);
+        }
         for (Tag t : tag.getList("Rumors", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             Component vague = Component.Serializer.fromJson(c.getString("Vague"));

@@ -11,5 +11,10 @@ public interface RumorSource {
 
     String id();
 
+    /** Vrai si {@link #rumors} peut répondre sans attendre ; sinon la source se prépare, et on redemande plus tard. */
+    default boolean ready(ServerLevel spawnLevel, BlockPos boardPos) {
+        return true;
+    }
+
     List<Rumor> rumors(ServerLevel spawnLevel, BlockPos boardPos, RandomSource random);
 }

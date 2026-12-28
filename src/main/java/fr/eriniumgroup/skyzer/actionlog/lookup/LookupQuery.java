@@ -15,11 +15,11 @@ import java.util.OptionalLong;
 import java.util.Set;
 
 /**
- * Paramètres de {@code /skz lookup}, à la façon de CoreProtect : {@code u:<joueur> r:<rayon> t:<durée> a:<actions>},
- * dans n'importe quel ordre, au moins {@code u:}, {@code r:} ou {@code a:}. {@code radius} vaut -1 sans {@code r:} ;
+ * Paramètres de {@code /skz lookup}, à la façon de CoreProtect : {@code u:<joueur> r:<rayon> t:<durée> a:<actions> i:<objet>},
+ * dans n'importe quel ordre, au moins {@code u:}, {@code r:}, {@code a:} ou {@code i:} (un morceau de l'identifiant). {@code radius} vaut -1 sans {@code r:} ;
  * {@code actions} vide vaut toutes.
  */
-public record LookupQuery(@Nullable String player, int radius, long sinceMillis, Set<ActionType> actions) {
+public record LookupQuery(@Nullable String player, int radius, long sinceMillis, Set<ActionType> actions, @Nullable String item) {
 
     /** Soit la requête, soit la clé de traduction de l'erreur. */
     public record Result(@Nullable LookupQuery query, @Nullable String errorKey) {}
@@ -28,6 +28,7 @@ public record LookupQuery(@Nullable String player, int radius, long sinceMillis,
 
     public static Result parse(String args, long defaultSinceMillis, int maxRadius) {
         String player = null;
+        String item = null;
         int radius = -1;
         long since = defaultSinceMillis;
         Set<ActionType> actions = EnumSet.noneOf(ActionType.class);
@@ -38,6 +39,7 @@ public record LookupQuery(@Nullable String player, int radius, long sinceMillis,
             String value = token.substring(2);
             switch (token.substring(0, 1).toLowerCase(Locale.ROOT)) {
                 case "u" -> player = value;
+                case "i" -> item = value.toLowerCase(Locale.ROOT);
                 case "r" -> {
                     try {
                         radius = Integer.parseInt(value);
@@ -70,10 +72,10 @@ public record LookupQuery(@Nullable String player, int radius, long sinceMillis,
                 }
             }
         }
-        if (player == null && radius < 0 && actions.isEmpty()) {
+        if (player == null && item == null && radius < 0 && actions.isEmpty()) {
             return error("need_filter");
         }
-        return new Result(new LookupQuery(player, radius, since, actions), null);
+        return new Result(new LookupQuery(player, radius, since, actions, item), null);
     }
 
     private static Result error(String key) {
@@ -92,6 +94,9 @@ public record LookupQuery(@Nullable String player, int radius, long sinceMillis,
             return false;
         }
         if (!actions.isEmpty() && !actions.contains(r.type())) {
+            return false;
+        }
+        if (item != null && (r.type() == ActionType.STAFF_COMMAND || r.type() == ActionType.PLAYER_DEATH || !r.target().contains(item))) {
             return false;
         }
         return radius < 0 || center == null || Math.abs(r.x() - center.getX()) <= radius

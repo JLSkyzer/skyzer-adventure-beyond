@@ -191,6 +191,27 @@ public final class ZoneGameTests {
         fin(h, z, intact, "la victime a perdu de la santé dans la zone NO_PVP");
     }
 
+    @GameTest(template = "empty3x3x3", batch = "zone_pvpdetourne")
+    public static void pvpDetourneAnnule(GameTestHelper h) {
+        scene(h);
+        Zone z = poser(h, ZoneFlag.NO_PVP);
+        BlockPos c = centre(h);
+        ServerPlayer a = joueur(h, "Zd", c.offset(-1, 0, 0)), b = joueur(h, "Ze", c.offset(1, 0, 0));
+        float avant = b.getHealth();
+        var arrow = EntityType.ARROW.create(h.getLevel());
+        arrow.setOwner(a);
+        b.hurt(h.getLevel().damageSources().arrow(arrow, a), 3);
+        var wolf = EntityType.WOLF.create(h.getLevel());
+        wolf.tame(a);
+        wolf.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+        b.hurt(h.getLevel().damageSources().mobAttack(wolf), 3);
+        b.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200), a);
+        boolean intact = b.getHealth() >= avant && !b.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+        TestPlayers.leave(a);
+        TestPlayers.leave(b);
+        fin(h, z, intact, "flèche, loup ou poison passés dans la zone NO_PVP");
+    }
+
     // ------------------------------------------------------------------ NO_EXPLOSION
 
     @GameTest(template = "empty3x3x3", timeoutTicks = 100, batch = "zone_tntsansdegats")

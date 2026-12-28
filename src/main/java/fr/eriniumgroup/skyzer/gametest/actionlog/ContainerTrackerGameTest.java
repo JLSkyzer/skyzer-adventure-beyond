@@ -91,7 +91,8 @@ public final class ContainerTrackerGameTest {
         p.openMenu(new SimpleMenuProvider((id, inv, pl) -> ChestMenu.threeRows(id, inv, bag), Component.literal("sac")));
         p.containerMenu.clicked(0, 0, ClickType.QUICK_MOVE, p);
         p.closeContainer();
-        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogSac", since);
+        // la connexion est notée elle aussi : seuls les objets comptent ici
+        List<ActionRecord> records = ActionLogTestSupport.by(h, "LogSac", since).stream().filter(r -> r.type() != ActionType.LOGIN).toList();
         need(h, records.isEmpty(), "menu sans bloc journalisé : " + records);
         TestPlayers.leave(p);
         h.succeed();

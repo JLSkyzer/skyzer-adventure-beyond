@@ -21,11 +21,7 @@ import java.util.Optional;
 /** Rumeur « Gardien invaincu » : direction et distance approximatives depuis le spawn, jamais de coordonnées. */
 public final class GuardianRumors implements RumorSource {
 
-    /** Le repaire cherché dans le monde n'est recalculé qu'une fois par jour de jeu. */
-    private record Lair(long day, @Nullable BlockPos pos) {
-    }
-
-    private final Map<SkyzerOrder, Lair> searched = new EnumMap<>(SkyzerOrder.class);
+    private final Map<SkyzerOrder, Optional<BlockPos>> searched = new EnumMap<>(SkyzerOrder.class);
 
     @Override
     public String id() {
@@ -44,11 +40,7 @@ public final class GuardianRumors implements RumorSource {
             if (registry.everDefeated(order)) {
                 continue;
             }
-            Optional<BlockPos> known = registry.all().stream()
-                    .filter(a -> a.order() == order && a.dim() == level.dimension())
-                    .map(ArenaRegistry.ArenaInfo::pos)
-                    .min((a, b) -> Double.compare(a.distSqr(spawn), b.distSqr(spawn)));
-            BlockPos lair = known.orElseGet(() -> search(level, order, spawn));
+            BlockPos lair = known(registry, level, order).or(() -> searched.getOrDefault(order, Optional.empty())).orElse(null);
             if (lair == null) {
                 continue;
             }
@@ -61,14 +53,27 @@ public final class GuardianRumors implements RumorSource {
         return out;
     }
 
-    @Nullable
-    private BlockPos search(ServerLevel level, SkyzerOrder order, BlockPos spawn) {
-        long day = level.getGameTime() / 24_000;
-        Lair cached = searched.get(order);
-        if (cached == null || cached.day() != day) {
-            cached = new Lair(day, GuardianResonanceLocator.find(level, order.id(), spawn));
-            searched.put(order, cached);
+    private static Optional<BlockPos> known(ArenaRegistry registry, ServerLevel level, SkyzerOrder order) {
+        BlockPos spawn = level.getSharedSpawnPos();
+        return registry.all().stream().filter(a -> a.order() == order && a.dim() == level.dimension())
+                .map(ArenaRegistry.ArenaInfo::pos).min((a, b) -> Double.compare(a.distSqr(spawn), b.distSqr(spawn)));
+    }
+
+    /** Cherche les repaires encore inconnus ; vrai quand les trois réponses sont là. */
+    @Override
+    public boolean ready(ServerLevel level, BlockPos board) {
+        if (!WorldFlags.enabled(WorldFlags.GUARDIANS)) {
+            return true;
         }
-        return cached.pos();
+        ArenaRegistry registry = ArenaRegistry.get(level.getServer());
+        searched.clear();
+        int wanted = 0;
+        for (SkyzerOrder order : SkyzerOrder.values()) {
+            if (!registry.everDefeated(order) && known(registry, level, order).isEmpty()) {
+                wanted++;
+                GuardianResonanceLocator.find(level, order.id(), level.getSharedSpawnPos(), found -> searched.put(order, found));
+            }
+        }
+        return searched.size() == wanted;
     }
 }

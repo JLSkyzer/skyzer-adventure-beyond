@@ -1,7 +1,12 @@
 package fr.eriniumgroup.skyzer.sceau;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.core.text.Formats;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.sceau.account.AccountStore;
+import fr.eriniumgroup.skyzer.sceau.account.SceauAccount;
 import fr.eriniumgroup.skyzer.sceau.login.PendingLogins;
+import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -33,6 +38,22 @@ public final class SceauLoginPublisher {
         String how = p.connection.connection.channel().attr(PendingLogins.VERIFIED).get();
         if (how != null) {
             MinecraftForge.EVENT_BUS.post(new SceauAuthenticatedEvent(p, true, how.equals("new"), how.equals("session")));
+            lastVisit(p);
+        }
+    }
+
+    /** Quand ce compte a servi pour la dernière fois, et si quelqu'un a essayé d'y entrer depuis. */
+    private static void lastVisit(ServerPlayer p) {
+        Long previous = p.connection.connection.channel().attr(PendingLogins.PREVIOUS).get();
+        AccountStore accounts = SceauState.get().accounts();
+        SceauAccount a = accounts.byName(p.getGameProfile().getName()).orElse(null);
+        if (previous == null || previous <= 0 || a == null) {
+            return;
+        }
+        p.sendSystemMessage(Texts.tr("sceau.last_visit", Formats.duration(System.currentTimeMillis() - previous)).withStyle(ChatFormatting.GRAY));
+        if (a.failures() > 0) {
+            p.sendSystemMessage(Texts.tr("sceau.failures", a.failures()).withStyle(ChatFormatting.RED));
+            accounts.put(a.withFailures(0));
         }
     }
 

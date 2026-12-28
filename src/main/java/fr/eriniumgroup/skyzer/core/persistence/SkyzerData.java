@@ -14,6 +14,12 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -28,6 +34,10 @@ public final class SkyzerData {
     private static final Map<String, SavedData> REGISTRY = new LinkedHashMap<>();
     /** Données gardées en double : la version précédente reste dans {@code <nom>.dat.sain}. */
     private static final Set<String> DOUBLED = new HashSet<>();
+
+    /** Données dont la dernière écriture a échoué. */
+    private static final Queue<String> FAILED = new ConcurrentLinkedQueue<>();
+    private static ExecutorService writer;
 
     private SkyzerData() {}
 
@@ -82,27 +92,76 @@ public final class SkyzerData {
         return loaded;
     }
 
-    /** Écrit chaque donnée sale ; une erreur d'écriture laisse la donnée sale (réessai à la sauvegarde suivante). */
+    /**
+     * Fige chaque donnée sale en mémoire, puis la compresse et l'écrit sur un autre fil. Une écriture ratée rend la donnée
+     * sale de nouveau (réessai à la sauvegarde suivante).
+     */
     public static synchronized void saveAll(MinecraftServer server) {
+        for (String name; (name = FAILED.poll()) != null; ) {
+            SavedData d = REGISTRY.get(name);
+            if (d != null) {
+                d.setDirty();
+            }
+        }
         for (Map.Entry<String, SavedData> e : REGISTRY.entrySet()) {
             SavedData d = e.getValue();
             if (!d.isDirty()) {
                 continue;
             }
+            String name = e.getKey();
             try {
                 CompoundTag root = new CompoundTag();
                 root.putInt("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
                 root.put("data", d.save(new CompoundTag()));
-                Path file = WorldPaths.root(server).resolve(e.getKey() + ".dat");
-                if (DOUBLED.contains(e.getKey()) && Files.isRegularFile(file)) {
-                    AtomicFiles.writeBytes(file.resolveSibling(file.getFileName() + ".sain"), Files.readAllBytes(file));
-                }
-                SkyzerDataFiles.write(file, root);
+                // des octets, pas l'arbre : il peut partager des morceaux avec des données encore vivantes
+                byte[] frozen = SkyzerDataFiles.freeze(root);
+                Path file = WorldPaths.root(server).resolve(name + ".dat");
+                boolean doubled = DOUBLED.contains(name);
                 d.setDirty(false);
+                writer().execute(() -> write(name, file, frozen, doubled));
             } catch (IOException | RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write {}", e.getKey(), ex);
+                d.setDirty();
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write {}", name, ex);
             }
         }
+    }
+
+    private static void write(String name, Path file, byte[] frozen, boolean doubled) {
+        try {
+            if (doubled && Files.isRegularFile(file)) {
+                AtomicFiles.writeBytes(file.resolveSibling(file.getFileName() + ".sain"), Files.readAllBytes(file));
+            }
+            SkyzerDataFiles.write(file, frozen);
+        } catch (IOException | RuntimeException ex) {
+            FAILED.add(name);
+            SkyzerBeyond.LOGGER.error("[skyzer_beyond] could not write {}", name, ex);
+        }
+    }
+
+    private static ExecutorService writer() {
+        if (writer == null) {
+            ThreadPoolExecutor one = new ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> new Thread(r, "skyzer-data"));
+            // le fil s'éteint au repos : il ne retient jamais un jeu qui se ferme
+            one.allowCoreThreadTimeOut(true);
+            writer = one;
+        }
+        return writer;
+    }
+
+    /** Attend la fin des écritures. À l'arrêt : le fil n'est pas un démon, le jeu ne finit pas sans lui. */
+    static synchronized void flush() {
+        if (writer == null) {
+            return;
+        }
+        writer.shutdown();
+        try {
+            while (!writer.awaitTermination(30, TimeUnit.SECONDS)) {
+                SkyzerBeyond.LOGGER.warn("[skyzer_beyond] still writing data...");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        writer = null;
     }
 
     static synchronized void markAllDirty() {
@@ -112,5 +171,6 @@ public final class SkyzerData {
     static synchronized void clear() {
         REGISTRY.clear();
         DOUBLED.clear();
+        FAILED.clear();
     }
 }

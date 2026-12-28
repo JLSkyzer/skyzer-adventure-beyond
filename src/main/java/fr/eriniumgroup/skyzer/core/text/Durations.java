@@ -5,7 +5,7 @@ import net.minecraft.network.chat.MutableComponent;
 import java.util.Locale;
 import java.util.OptionalLong;
 
-/** Durées saisies par les joueurs : {@code 1w2d12h}, unités s m h d w (comme /rank give d'Erinium). */
+/** Durées saisies par les joueurs : {@code 1w2d12h}, unités s m h d w (comme /rank give d'Erinium), et les formes courantes : {@code 10min}, {@code 2j}. */
 public final class Durations {
 
     private Durations() {}
@@ -27,12 +27,16 @@ public final class Durations {
                     return OptionalLong.empty();
                 }
                 long n = Long.parseLong(s.substring(start, i));
-                long unit = switch (s.charAt(i++)) {
-                    case 's' -> 1_000L;
-                    case 'm' -> 60_000L;
-                    case 'h' -> 3_600_000L;
-                    case 'd' -> 86_400_000L;
-                    case 'w' -> 604_800_000L;
+                int word = i;
+                while (i < s.length() && Character.isLetter(s.charAt(i))) {
+                    i++;
+                }
+                long unit = switch (s.substring(word, i)) {
+                    case "s", "sec" -> 1_000L;
+                    case "m", "mn", "min" -> 60_000L;
+                    case "h" -> 3_600_000L;
+                    case "d", "j" -> 86_400_000L;
+                    case "w", "sem" -> 604_800_000L;
                     default -> -1L;
                 };
                 if (unit < 0) {

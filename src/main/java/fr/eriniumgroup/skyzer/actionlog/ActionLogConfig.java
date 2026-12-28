@@ -21,7 +21,7 @@ public final class ActionLogConfig {
     private static final List<String> DEFAULT_STAFF_COMMANDS = List.of(("gamemode give tp teleport kill effect enchant xp "
             + "experience op deop ban ban-ip pardon pardon-ip kick whitelist clear fill setblock summon time weather gamerule "
             + "rank eco skz sceau mute unmute tempban unban warn freeze invsee ecsee vanish god fly heal feed setspawn setwarp "
-            + "delwarp broadcast sudo").split(" "));
+            + "delwarp broadcast sudo spyprivate alts realname reports").split(" "));
 
     private ActionLogConfig() {}
 

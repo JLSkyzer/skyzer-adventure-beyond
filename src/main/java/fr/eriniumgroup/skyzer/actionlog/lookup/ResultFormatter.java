@@ -24,8 +24,9 @@ public final class ResultFormatter {
         Component ago = Formats.duration(now - r.time());
         String key = "actionlog.line." + r.type().alias();
         return switch (r.type()) {
-            case ITEM_TAKE, ITEM_PUT -> Texts.tr(key, ago, r.actor(), r.count(), subject.apply(r), r.x(), r.y(), r.z());
+            case ITEM_TAKE, ITEM_PUT, ITEM_DROP, ITEM_PICKUP -> Texts.tr(key, ago, r.actor(), r.count(), subject.apply(r), r.x(), r.y(), r.z());
             case EXPLOSION, PLAYER_DEATH -> Texts.tr(key, ago, r.actor(), subject.apply(r), r.extra(), r.x(), r.y(), r.z());
+            case LOGIN, LOGOUT -> Texts.tr(key, ago, r.actor(), r.x(), r.y(), r.z());
             default -> Texts.tr(key, ago, r.actor(), subject.apply(r), r.x(), r.y(), r.z());
         };
     }
@@ -34,7 +35,7 @@ public final class ResultFormatter {
     private static Component subject(ActionRecord r) {
         String target = r.target();
         switch (r.type()) {
-            case ITEM_TAKE, ITEM_PUT -> {
+            case ITEM_TAKE, ITEM_PUT, ITEM_DROP, ITEM_PICKUP -> {
                 ResourceLocation id = ResourceLocation.tryParse(target);
                 if (id != null && ForgeRegistries.ITEMS.containsKey(id)) {
                     return Component.translatable(ForgeRegistries.ITEMS.getValue(id).getDescriptionId());
@@ -52,7 +53,7 @@ public final class ResultFormatter {
                     return Component.translatable(ForgeRegistries.ENTITY_TYPES.getValue(id).getDescriptionId());
                 }
             }
-            case STAFF_COMMAND -> { }
+            case STAFF_COMMAND, LOGIN, LOGOUT -> { }
         }
         return Component.literal(target);
     }

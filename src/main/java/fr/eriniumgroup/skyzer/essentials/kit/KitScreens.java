@@ -85,7 +85,7 @@ public final class KitScreens {
         KitService.ClaimResult r = KitService.get(p.server).claim(p, id);
         switch (r) {
             case OK -> p.sendSystemMessage(Texts.tr("essentials.kit.claimed", id));
-            case COOLDOWN -> p.sendSystemMessage(Texts.tr("essentials.kit.cooldown", id));
+            case COOLDOWN -> p.sendSystemMessage(KitCommands.waiting(p, id));
             default -> p.sendSystemMessage(Texts.tr("essentials.kit.unknown", id));
         }
         WebNet.push(p, "kits", state(p));

@@ -7,6 +7,7 @@
   const PLACES = ['spawn', 'marche', 'observatoire', 'jardins', 'palais', 'taverne', 'entrepot', 'atelier', 'lune'];
   const plain = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function image(w) {
+    if (w.image && /^[\w-]+$/.test(w.image)) { return ART + w.image + '.webp'; }
     if (w.image && /^[\w.-]+$/.test(w.image)) { return 'mod://skyzer_beyond/warps/img/' + w.image; }
     if (/spawn|accueil|depart/.test(plain(w.name))) { return 'mod://skyzer_beyond/pause/img/chronicles.webp'; }
     const s = SCENES.find(x => new RegExp(x[0]).test(plain(w.name))); return ART + (s ? s[1] : 'pont') + '.webp';

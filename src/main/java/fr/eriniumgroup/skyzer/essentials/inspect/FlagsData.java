@@ -16,9 +16,13 @@ import java.util.UUID;
 /** États persistants du staff : invisible, invulnérable, vol. */
 public final class FlagsData extends SavedData {
 
-    public enum Flag { VANISH, GOD, FLY }
+    public enum Flag {
+        VANISH, GOD, FLY,
+        /** Lit les messages privés des autres. */
+        SPY
+    }
 
-    private final Set<UUID> vanish = new HashSet<>(), god = new HashSet<>(), fly = new HashSet<>();
+    private final Set<UUID> vanish = new HashSet<>(), god = new HashSet<>(), fly = new HashSet<>(), spy = new HashSet<>();
 
     public static FlagsData get(MinecraftServer server) {
         FlagsData d = SkyzerData.get(server, "essentials_flags", FlagsData::load, FlagsData::new);
@@ -31,6 +35,7 @@ public final class FlagsData extends SavedData {
             case VANISH -> vanish;
             case GOD -> god;
             case FLY -> fly;
+            case SPY -> spy;
         };
     }
 

@@ -322,7 +322,7 @@
     },
     {
      "k": "text",
-     "t": "The spawn is protected. No building. No fighting. Player stalls go in your base, never at spawn."
+     "t": "The spawn is protected. No building. No fighting. Elsewhere, trading blows with a player blocks teleports for 15 seconds; quitting then leaves your body there for a minute. Player stalls go in your base, never at spawn."
     }
    ],
    "staff": "The spawn is placed by itself when the world is created. /skz spawn commands and settings: see the Staff articles."
@@ -4057,8 +4057,13 @@
        "Staff"
       ],
       [
-       "/skz kit save <id> [délai]",
-       "Creates or updates a kit from your main inventory. Delay: 0 (none), once, or a duration (1h, 1d12h).",
+       "/skz kit save <id> [delay]",
+       "Creates or updates a kit from your main inventory. A new kit is private. Delay: 0 (none), once, or a duration (1h, 1d12h); without one, the kit keeps its own.",
+       "Staff"
+      ],
+      [
+       "/skz kit public <id> <true|false>",
+       "Opens a kit to everyone, or keeps it for skyzer_beyond.kit.<id>.",
        "Staff"
       ],
       [
@@ -4075,6 +4080,21 @@
        "/skz warp reload",
        "Reloads every warp.",
        "Staff"
+      ],
+      [
+       "/skz warp image <name> <scene|file.png|none>",
+       "Picture of the warp on the destinations screen: marche, observatoire, jardins, palais, taverne, lune, borne, entrepot, atelier, pont.",
+       "Staff"
+      ],
+      [
+       "/skz warp description <name> <language> [text]",
+       "Description of the warp in one language (fr_fr, en_us); without text, it is removed.",
+       "Staff"
+      ],
+      [
+       "/skz transfer <old> <new>",
+       "Name change: on the next start, everything the old name owns (inventory, money, homes, crew, quests, rank) moves to the new one. Backup in <world>/skyzer_beyond/transfers. Running it again undoes the swap; /skz transfer cancel empties the list.",
+       "Console"
       ],
       [
        "/skz schem place <name> <x y z> [rotation] [miroir]",
@@ -4240,12 +4260,12 @@
      ],
      "rows": [
       [
-       "/home [nom]",
+       "/home [name]",
        "Back to a home (no name: the only home, or \"home\"). Warm-up and cooldown come from the configuration.",
        "Everyone"
       ],
       [
-       "/sethome [nom]",
+       "/sethome [name]",
        "Saves a home (name: a-z, 0-9, _; 16 characters). Limit: skyzer_beyond.home.max (3 by default).",
        "Everyone"
       ],
@@ -4266,12 +4286,22 @@
       ],
       [
        "/tpa <player>, /tpahere <player>",
-       "Teleport request to a player, or to yourself. Expires after essentials.tpa.expireSeconds (60 s).",
+       "Teleport request to a player, or to yourself. You arrive where they are at that moment. Expires after essentials.tpa.expireSeconds (60 s).",
        "Everyone"
       ],
       [
-       "/tpaccept [joueur], /tpdeny [joueur]",
+       "/tpaccept [player], /tpdeny [player]",
        "Accepts or denies a received request.",
+       "Everyone"
+      ],
+      [
+       "/tpcancel",
+       "Cancels your pending requests.",
+       "Everyone"
+      ],
+      [
+       "/tptoggle",
+       "Refuses every teleport request, or accepts them again.",
        "Everyone"
       ],
       [
@@ -4290,8 +4320,8 @@
        "Staff"
       ],
       [
-       "/setwarp <name> [coût] [public]",
-       "Creates or replaces a warp at your position; the icon is the held item (compass otherwise), the cost is in Eclats (0: free), public defaults to true.",
+       "/setwarp <name> [cost] [public]",
+       "Creates a warp at your position, or moves the one with that name: cost, access, image and description stay unless you give them again. The icon is the held item; cost in Eclats (0: free).",
        "Staff"
       ],
       [
@@ -4319,13 +4349,13 @@
        "Everyone"
       ],
       [
-       "/ignore [joueur]",
+       "/ignore [player]",
        "No name: the list; with a name: toggles. An ignored message looks sent to the sender. Staff members cannot be ignored.",
        "Everyone"
       ],
       [
-       "/nick <pseudo|off> [joueur]",
-       "Display nickname. Colours, styles and another player's nickname depend on skyzer_beyond.nick.color, format and others.",
+       "/nick <pseudo|off> [player]",
+       "Display nickname, unique on the server. Colours (&c), styles and another player's nickname depend on skyzer_beyond.nick.color, format and others.",
        "Everyone"
       ],
       [
@@ -4349,8 +4379,18 @@
        "Everyone"
       ],
       [
-       "/seen <player>, /playtime [joueur]",
+       "/seen <player>, /playtime [player]",
        "Last and first login; play time. The IP only shows with skyzer_beyond.seen.ip (or from the console).",
+       "Everyone"
+      ],
+      [
+       "/afk",
+       "Marks you as away in the player list. Happens by itself after essentials.afk.minutes without looking around.",
+       "Everyone"
+      ],
+      [
+       "/report <message>",
+       "Alerts the staff; kept until they handle it.",
        "Everyone"
       ]
      ]
@@ -4368,8 +4408,8 @@
      ],
      "rows": [
       [
-       "/mute <player> [durée] [motif]",
-       "Mutes. The first word is taken as a duration if it is one (units s, m, h, d, w: 1w2d12h); without a duration the sanction is permanent.",
+       "/mute <player> [duration] [reason]",
+       "Mutes. A duration reads 30min, 12h, 7d or 1d12h (units s, m or min, h, d or j, w); if it cannot be read, nothing happens. Without a duration the sanction is permanent.",
        "Staff"
       ],
       [
@@ -4389,21 +4429,26 @@
       ],
       [
        "/freeze <player>",
-       "Freezes or unfreezes a player (must be online to be frozen).",
+       "Freezes or unfreezes a player (must be online to be frozen). While frozen, they cannot drop items or open any screen.",
        "Staff"
       ],
       [
-       "/kick <player> [motif]",
+       "/reports, /reports close <number>",
+       "Pending reports; closing one tells its author.",
+       "Staff"
+      ],
+      [
+       "/kick <player> [reason]",
        "Kicks an online player. Replaces the vanilla command.",
        "Staff"
       ],
       [
-       "/ban <player> [ip] [motif]",
+       "/ban <player> [ip] [reason]",
        "Bans; the word ip also bans the last IP address (default: essentials.sanctions.banIpByDefault). Replaces the vanilla command.",
        "Staff"
       ],
       [
-       "/tempban <player> <durée> [ip] [motif]",
+       "/tempban <player> <duration> [ip] [reason]",
        "Temporary ban.",
        "Staff"
       ],
@@ -4428,12 +4473,12 @@
      "rows": [
       [
        "/invsee <player>",
-       "Opens an online player's inventory (not your own). Read-only without skyzer_beyond.invsee.modify.",
+       "Opens a player's inventory (not your own), with what they wear in Curios slots. Offline: a read-only copy. Also read-only without skyzer_beyond.invsee.modify.",
        "Staff"
       ],
       [
        "/ecsee <player>",
-       "Opens an online player's ender chest. Read-only without skyzer_beyond.ecsee.modify.",
+       "Opens a player's ender chest. Offline: a read-only copy. Also read-only without skyzer_beyond.ecsee.modify.",
        "Staff"
       ],
       [
@@ -4442,12 +4487,27 @@
        "Staff"
       ],
       [
+       "/realname <nickname>",
+       "The real name behind a nickname.",
+       "Staff"
+      ],
+      [
+       "/alts <player>",
+       "Other accounts from the same address. Two people from the same home show up too.",
+       "Staff"
+      ],
+      [
+       "/spyprivate",
+       "Read private messages, or stop. The rules tell players about it; messages of staff above you stay hidden.",
+       "Staff"
+      ],
+      [
        "/god, /fly",
        "Toggles invulnerability; toggles flight.",
        "Staff"
       ],
       [
-       "/heal [joueur], /feed [joueur]",
+       "/heal [player], /feed [player]",
        "Heals (health, hunger, fire, harmful effects); fills hunger.",
        "Staff"
       ],
@@ -4457,7 +4517,7 @@
        "Staff"
       ],
       [
-       "/sudo <player> <commande>",
+       "/sudo <player> <command>",
        "Runs a command as a player; refused if the player holds skyzer_beyond.sudo.exempt, and on a staff member without skyzer_beyond.staff.manage.",
        "Staff"
       ]
@@ -4481,8 +4541,8 @@
        "Staff"
       ],
       [
-       "/skz lookup u:<player> r:<radius> t:<time> a:<actions>",
-       "Searches the log. At least u:, r: or a:, in any order; t: defaults to 3d; r: (100 at most) is limited to your current dimension. Actions: place, break, block, open, take, put, container, explosion, death, command, comma separated.",
+       "/skz lookup u:<player> r:<radius> t:<time> a:<actions> i:<item>",
+       "Searches the log. At least u:, r:, a: or i:, in any order; i: takes part of an id (i:diamond); t: defaults to 3d; r: (100 at most) is limited to your current dimension. Actions: place, break, block, open, take, put, container, drop, pickup, item, explosion, death, command, login, logout, comma separated.",
        "Staff"
       ],
       [
@@ -5056,6 +5116,16 @@
        "Everyone"
       ],
       [
+       "/tpcancel",
+       "skyzer_beyond.command.tpcancel",
+       "Everyone"
+      ],
+      [
+       "/tptoggle",
+       "skyzer_beyond.command.tptoggle",
+       "Everyone"
+      ],
+      [
        "/back",
        "skyzer_beyond.command.back",
        "Everyone"
@@ -5136,6 +5206,16 @@
        "Everyone"
       ],
       [
+       "/afk",
+       "skyzer_beyond.command.afk",
+       "Everyone"
+      ],
+      [
+       "/report",
+       "skyzer_beyond.command.report",
+       "Everyone"
+      ],
+      [
        "/playtime",
        "skyzer_beyond.command.playtime",
        "Everyone"
@@ -5164,6 +5244,11 @@
        "/freeze",
        "skyzer_beyond.command.freeze",
        "Staff (op 2)"
+      ],
+      [
+       "/reports",
+       "skyzer_beyond.command.reports",
+       "Staff (OP 2)"
       ],
       [
        "/kick",
@@ -5199,6 +5284,21 @@
        "/vanish",
        "skyzer_beyond.command.vanish",
        "Staff (op 2)"
+      ],
+      [
+       "/realname",
+       "skyzer_beyond.command.realname",
+       "Staff (OP 2)"
+      ],
+      [
+       "/alts",
+       "skyzer_beyond.command.alts",
+       "Staff (OP 2)"
+      ],
+      [
+       "/spyprivate",
+       "skyzer_beyond.command.spyprivate",
+       "Staff (OP 2)"
       ],
       [
        "/god",
@@ -5538,6 +5638,12 @@
        "boolean",
        "false",
        "Act on another staff member: Seal account, sanctions, /sudo."
+      ],
+      [
+       "skyzer_beyond.combat.bypass",
+       "boolean",
+       "false",
+       "Teleport and log out during a fight as if nothing happened."
       ],
       [
        "skyzer_beyond.kit.<id>",
@@ -6031,6 +6137,11 @@
        "Economy active; starting balance; /pay tax (destroyed)."
       ],
       [
+       "economy.journalDays",
+       "365",
+       "Days the money journal is kept (0: forever)."
+      ],
+      [
        "economy.values.*",
        "see the file",
        "Value in cents of the 9 denominations; inconsistent set: defaults and a log error."
@@ -6076,6 +6187,16 @@
        "Commands forbidden to a muted player."
       ],
       [
+       "essentials.combat.enabled / seconds / logoutSeconds",
+       "true / 15 / 60",
+       "Fights between players: time without teleport after a hit; time the body stays when logging out (0: never)."
+      ],
+      [
+       "essentials.afk.minutes",
+       "5",
+       "Minutes without looking around before being marked away (0: never)."
+      ],
+      [
        "schem.enabled / fallbackBlock",
        "true / minecraft:stone",
        "Structure placement; fallback for an unknown block."
@@ -6102,7 +6223,7 @@
       ],
       [
        "taverne.tavernMaxEffectTicks / rumorPreciseCost / demoEvent",
-       "1200 / 500 / true",
+       "1200 / 500 / false",
        "Max effect duration; price of a precise clue (cents); demo event."
       ],
       [

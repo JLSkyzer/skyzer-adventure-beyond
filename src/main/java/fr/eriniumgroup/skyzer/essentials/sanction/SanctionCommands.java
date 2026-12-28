@@ -99,13 +99,19 @@ public final class SanctionCommands {
         return r.isBlank() ? "-" : r.strip();
     }
 
+    /** « 2 h » ou « pour toujours ». */
+    private static Component lengthOf(long expires) {
+        return expires == 0 ? Texts.tr("essentials.sanction.forever")
+                : Texts.tr("essentials.sanction.for_time", Formats.duration(expires - System.currentTimeMillis() + 500));
+    }
+
     private static void notifyStaff(CommandContext<CommandSourceStack> c, Component msg) {
         c.getSource().sendSuccess(() -> msg, true);
     }
 
     // ----- mute -----
 
-    /** Format : [durée] [motif] ; une durée valide en premier mot est prise pour telle. */
+    /** Format : [durée] [motif]. Un premier mot qui commence par un chiffre est une durée : illisible, rien n'est fait. */
     private static int mute(CommandContext<CommandSourceStack> c, String unused, String rest) {
         Optional<GameProfile> t = target(c);
         if (t.isEmpty()) {
@@ -119,16 +125,20 @@ public final class SanctionCommands {
             if (ms.isPresent()) {
                 expires = System.currentTimeMillis() + ms.getAsLong();
                 reason = parts.length > 1 ? parts[1] : "";
+            } else if (Character.isDigit(parts[0].charAt(0))) {
+                c.getSource().sendFailure(Texts.tr("essentials.sanction.bad_duration"));
+                return 0;
             }
         }
+        Component length = lengthOf(expires);
         var svc = SanctionService.get(c.getSource().getServer());
         svc.deactivate(t.get().getId(), SanctionType.MUTE);
         svc.add(SanctionType.MUTE, t.get().getId(), t.get().getName(), staffName(c), reasonOrDefault(reason), expires, null);
         ServerPlayer online = c.getSource().getServer().getPlayerList().getPlayer(t.get().getId());
         if (online != null) {
-            online.sendSystemMessage(Texts.tr("essentials.sanction.you_muted", reasonOrDefault(reason)));
+            online.sendSystemMessage(Texts.tr("essentials.sanction.you_muted", length, reasonOrDefault(reason)));
         }
-        notifyStaff(c, Texts.tr("essentials.sanction.muted_done", t.get().getName()));
+        notifyStaff(c, Texts.tr("essentials.sanction.muted_done", t.get().getName(), length));
         return 1;
     }
 
@@ -213,6 +223,7 @@ public final class SanctionCommands {
             return 0;
         }
         svc.freeze(t.get().getId(), TeleportTarget.of(online));
+        FreezeHandler.stop(online);
         svc.add(SanctionType.FREEZE, t.get().getId(), t.get().getName(), staffName(c), "-", 0, null);
         online.sendSystemMessage(Texts.tr("essentials.sanction.you_frozen"));
         notifyStaff(c, Texts.tr("essentials.sanction.frozen_done", t.get().getName()));
@@ -280,9 +291,9 @@ public final class SanctionCommands {
         SanctionService.get(server).add(expires == 0 ? SanctionType.BAN : SanctionType.TEMPBAN, t.get().getId(), t.get().getName(), who, r, expires, lastIp);
         ServerPlayer online = server.getPlayerList().getPlayer(t.get().getId());
         if (online != null) {
-            online.connection.disconnect(Texts.tr("essentials.sanction.banned", r));
+            online.connection.disconnect(Texts.tr("essentials.sanction.banned", lengthOf(expires), r));
         }
-        notifyStaff(c, Texts.tr("essentials.sanction.banned_done", t.get().getName()));
+        notifyStaff(c, Texts.tr("essentials.sanction.banned_done", t.get().getName(), lengthOf(expires)));
         return 1;
     }
 

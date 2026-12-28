@@ -25,7 +25,7 @@ public final class TpaService {
         REQUESTS.clear();
     }
 
-    /** Envoie une demande ; le cooldown est celui de la commande ({@code tpa}/{@code tpahere}), vérifié par l'appelant. */
+    /** Enregistre une demande ; le délai entre deux demandes est vérifié par {@link TpaCommands#ask}. */
     public static void request(ServerPlayer from, ServerPlayer to, boolean here) {
         long now = from.server.getTickCount();
         REQUESTS.removeIf(r -> r.from().equals(from.getUUID()) && r.to().equals(to.getUUID()));
@@ -45,6 +45,13 @@ public final class TpaService {
         return Optional.ofNullable(best);
     }
 
+    /** Annule les demandes envoyées par ce joueur ; rend leur nombre. */
+    public static int cancelFrom(UUID from) {
+        int before = REQUESTS.size();
+        REQUESTS.removeIf(r -> r.from().equals(from));
+        return before - REQUESTS.size();
+    }
+
     public static void remove(TpaRequest r) {
         REQUESTS.remove(r);
     }
@@ -60,6 +67,11 @@ public final class TpaService {
             return false;
         }
         ServerPlayer mover = r.here() ? to : from, dest = r.here() ? from : to;
-        return TeleportService.start(mover, TeleportTarget.of(dest), "tpa", true);
+        UUID destId = dest.getUUID();
+        // le délai de la commande a compté à l'envoi de la demande
+        return TeleportService.start(mover, () -> {
+            ServerPlayer d = server.getPlayerList().getPlayer(destId);
+            return d == null || !d.isAlive() ? null : TeleportTarget.of(d);
+        }, "tpa_accept", true, x -> true);
     }
 }

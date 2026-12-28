@@ -355,6 +355,24 @@ public final class ZoneGameTests {
         }, () -> "la boule de feu a abîmé le mur de la zone");
     }
 
+    /** Un feu allumé juste dehors ne saute pas dans la zone, même pour s'y éteindre aussitôt. */
+    @GameTest(template = "empty3x3x3", timeoutTicks = 100, batch = "zone_feududehorsnesautepas")
+    public static void feuDuDehorsNeSautePas(GameTestHelper h) {
+        scene(h);
+        Zone z = poser(h, ZoneFlag.NO_FIRE_SPREAD);
+        BlockPos dedans = centre(h).offset(HALF, 0, 0), dehors = dedans.east();
+        h.getLevel().setBlock(dedans.above(), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+        h.getLevel().setBlock(dehors.below(), Blocks.NETHERRACK.defaultBlockState(), 2);
+        boolean entre = false;
+        for (int i = 0; i < 2000 && !entre; i++) {
+            h.getLevel().setBlock(dehors, Blocks.FIRE.defaultBlockState(), 2);
+            h.getLevel().getBlockState(dehors).tick(h.getLevel(), dehors, h.getLevel().random);
+            entre = h.getLevel().getBlockState(dedans).is(Blocks.FIRE);
+        }
+        h.getLevel().removeBlock(dehors, false);
+        fin(h, z, !entre, "le feu du dehors a sauté dans la zone");
+    }
+
     @GameTest(template = "empty3x3x3", timeoutTicks = 100, batch = "zone_bouledefeudeblazesansfeu")
     public static void bouleDeFeuDeBlazeSansFeu(GameTestHelper h) {
         scene(h);

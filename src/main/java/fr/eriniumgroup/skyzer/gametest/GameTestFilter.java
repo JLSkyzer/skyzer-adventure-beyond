@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.gametest;
 
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import net.minecraft.gametest.framework.GameTestBatch;
 import net.minecraft.gametest.framework.GameTestServer;
@@ -22,6 +24,14 @@ import java.util.Locale;
 public final class GameTestFilter {
 
     private GameTestFilter() {}
+
+    /** La nuit tombe pendant les essais : un creeper attiré par un joueur d'essai casserait les blocs du voisin. */
+    @SubscribeEvent
+    public static void noMonsters(ServerStartedEvent e) {
+        if (e.getServer() instanceof GameTestServer server) {
+            server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        }
+    }
 
     @SubscribeEvent
     public static void onStart(ServerAboutToStartEvent e) throws IllegalAccessException {

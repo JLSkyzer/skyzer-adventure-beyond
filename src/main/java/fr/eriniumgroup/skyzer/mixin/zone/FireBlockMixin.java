@@ -1,5 +1,9 @@
 package fr.eriniumgroup.skyzer.mixin.zone;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.world.level.LevelReader;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
 import net.minecraft.core.BlockPos;
@@ -33,5 +37,11 @@ public abstract class FireBlockMixin {
         if (ZoneService.hasFlag(level, pos, ZoneFlag.NO_FIRE_SPREAD)) {
             ci.cancel();
         }
+    }
+
+    /** Un feu du dehors ne saute pas dans la zone. */
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/FireBlock;getIgniteOdds(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)I"))
+    private int skyzer$noJumpIntoZone(FireBlock self, LevelReader reader, BlockPos to, Operation<Integer> original, @Local(argsOnly = true) ServerLevel level) {
+        return ZoneService.hasFlag(level, to, ZoneFlag.NO_FIRE_SPREAD) ? 0 : original.call(self, reader, to);
     }
 }

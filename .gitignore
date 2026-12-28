@@ -43,3 +43,6 @@ structures/ruines/apercus/
 
 # Films et planches de validation (textures d autres mods) : jamais dans le dépôt
 videos/
+
+# Notes de travail locales (audit) : jamais dans le dépôt public
+prive/

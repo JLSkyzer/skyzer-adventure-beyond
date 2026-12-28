@@ -501,3 +501,30 @@ Règle : rien dans le mod avant sa validation de la maquette. Le menu Échap ne 
 - [x] Deuxième passage : tailles et échelles, JEI, films de l’Entrepôt, noms français de 276 lieux ; GameTests 680/680.
 - [x] Images du wiki (40) et vidéo finale (`Videos\Skyzer Adventure Beyond\2026-12-28 Les interfaces, refaites.mp4`).
 - [ ] Rumeurs : le premier qui ouvre le tableau de la journée fige le serveur environ 1 s (recherche de Ruine sur le fil du serveur, mesuré le 2026-12-28) ; la faire en tâche de fond.
+
+## Audit du mod, corrections — réponses de Killian du 2026-12-28
+**Toutes ses réponses, une case par point : `prive/audit/REPONSES.md`** (hors git, comme les fiches `prive/audit/fiches/`) ; y cocher chaque point corrigé. Ordre voulu : tout ce qui est grave d'abord, dans tous les systèmes.
+Tout est accepté, sauf : c9 (la récompense de connexion ne change pas), a13 (pas de changement de prix d'une offre d'Étal).
+
+Décisions :
+- Acte 2 en entrant dans le Nether, Acte 3 en arrivant dans l'espace.
+- Prime de la Cité gardée telle quelle (z3), alors que c6 est coché « Corriger » : les deux se contredisent, le lui demander avant d'y toucher.
+- Rejoindre quelqu'un sur la Lune : seulement après y être allé une fois en fusée (w5).
+- Fermes : limite de vente par joueur, par jour et par article (a15).
+- Combat : pas de fuite, et le personnage reste 60 s sur place après une déconnexion ; permission pour passer outre (s18).
+- Récompenses d'un exclu d'Équipage : dans son courrier (q6).
+- Messages privés : le staff peut les lire par `/spyprivate`, et c'est écrit dans les règles.
+- a14 : Killian demande si ce n'est pas au modpack de remplir le Comptoir. À trancher avec lui.
+- Les limites de Balises et de chunks par défaut ne changent pas ; les 9 chunks gratuits par Balise non plus.
+
+Lots :
+- [ ] A1. Les 9 défauts graves : s1, s2, s3, t1, a1, e1, q1, c1, w1.
+- [ ] A2. Connexion, staff, combat (s4 à s28, `/spyprivate`).
+- [ ] A3. Équipages et territoires (t2 à t27).
+- [ ] A4. Argent et commerce (a2 à a20).
+- [ ] A5. Quêtes (q2 à q30).
+- [ ] A6. Contrats, réputation, Codex (c2 à c20).
+- [ ] A7. Ruines, Gardiens, espace (w2 à w22).
+- [ ] A8. Entrepôt et Vigie (e2 à e24).
+- [ ] A9. Écrans et réglages (i1 à i22).
+- [ ] Wiki et vidéo de ce qui se voit, à la fin de chaque lot concerné.

@@ -9,8 +9,8 @@ import java.util.Optional;
 public final class SceauGate {
 
     public enum Outcome {
-        REFUSE_STORE_BROKEN, REFUSE_INVALID_NAME, REFUSE_IP_LOCKED, REFUSE_NAME_CASE, REFUSE_TOO_MANY_ACCOUNTS,
-        ACCEPT_SESSION, ASK_LOGIN, ASK_REGISTER
+        REFUSE_STORE_BROKEN, REFUSE_INVALID_NAME, REFUSE_IP_LOCKED, REFUSE_NAME_CASE, REFUSE_TOO_MANY_ACCOUNTS, REFUSE_NO_CODE,
+        ACCEPT_SESSION, ASK_LOGIN, ASK_REGISTER, ASK_RESET
     }
 
     public record Decision(Outcome outcome, String registeredName, long lockRemainingMillis) {}
@@ -34,7 +34,8 @@ public final class SceauGate {
                 return new Decision(Outcome.REFUSE_NAME_CASE, a.name(), 0);
             }
             if (a.credentials().isEmpty()) {
-                return new Decision(Outcome.ASK_REGISTER, a.name(), 0);
+                // jamais une inscription libre : le premier venu prendrait le compte
+                return new Decision(a.resetCode().isPresent() ? Outcome.ASK_RESET : Outcome.REFUSE_NO_CODE, a.name(), 0);
             }
             return new Decision(SessionPolicy.valid(a, ip, now, rules.sessionMillis()) ? Outcome.ACCEPT_SESSION : Outcome.ASK_LOGIN, a.name(), 0);
         }

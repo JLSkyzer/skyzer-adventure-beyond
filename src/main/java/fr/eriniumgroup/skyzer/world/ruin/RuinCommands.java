@@ -2,12 +2,14 @@ package fr.eriniumgroup.skyzer.world.ruin;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.command.SkzRoot;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -23,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** {@code /skz ruins info|reset|overlap <rayon>} (staff). */
+/** {@code /skz ruins info|reset|overlap <rayon>|place <famille>} (staff). */
 public final class RuinCommands {
 
     private static final int MAX_REPORTED = 10;
@@ -36,6 +38,9 @@ public final class RuinCommands {
         d.register(SkzRoot.literal().then(Commands.literal("ruins").requires(Perms.command("skz.ruins", false))
                 .then(Commands.literal("info").executes(c -> info(c.getSource())))
                 .then(Commands.literal("reset").executes(c -> reset(c.getSource())))
+                .then(Commands.literal("place").then(Commands.argument("family", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(RuinLocator.FAMILIES, b))
+                        .executes(c -> place(c.getSource(), StringArgumentType.getString(c, "family")))))
                 .then(Commands.literal("overlap").then(Commands.argument("radius", IntegerArgumentType.integer(1, 64))
                         .executes(c -> overlap(c.getSource(), IntegerArgumentType.getInteger(c, "radius")))))));
     }
@@ -55,6 +60,22 @@ public final class RuinCommands {
         src.sendSuccess(() -> Texts.tr("ruins.command.info", id, ruin.start().x, ruin.start().z,
                 Texts.tr(tracker.isExplored(ruin) ? "ruins.command.yes" : "ruins.command.no"),
                 tracker.pillagerCount(ruin)), false);
+        return 1;
+    }
+
+    private static int place(CommandSourceStack src, String family) {
+        if (!List.of(RuinLocator.FAMILIES).contains(family)) {
+            src.sendFailure(Texts.tr("ruins.command.place.family", String.join(", ", RuinLocator.FAMILIES)));
+            return 0;
+        }
+        var result = RuinPlacer.placeComplex(src.getLevel(), family, BlockPos.containing(src.getPosition()));
+        if (result.placed().isEmpty()) {
+            src.sendFailure(Texts.tr(result.refusal() == RuinPlacer.Refusal.OCCUPIED ? "ruins.command.place.occupied"
+                    : "ruins.command.place.no_spot"));
+            return 0;
+        }
+        BlockPos at = result.placed().get();
+        src.sendSuccess(() -> Texts.tr("ruins.command.place.done", at.getX(), at.getY(), at.getZ()), true);
         return 1;
     }
 

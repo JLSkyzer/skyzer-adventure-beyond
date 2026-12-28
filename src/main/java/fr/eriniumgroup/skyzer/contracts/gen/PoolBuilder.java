@@ -66,9 +66,14 @@ public final class PoolBuilder {
                 exclusions.add(excluded.get());
                 continue;
             }
+            if (!boss && info.health() > diff.huntMaxHealth()) {
+                exclusions.add(new Exclusion(id, ExclusionReason.TOO_STRONG, "health=" + (long) info.health()));
+                continue;
+            }
             (boss ? bosses : entities).add(new PoolTarget(TargetKind.ENTITY, id,
                     Math.max(modAct(cfg, id), worldActs.entity(id)),
-                    boss ? Difficulty.HARD : Difficulty.EASY, 0, boss, namespace(id)));
+                    boss ? Difficulty.HARD : DifficultyScale.ofMonster(diff, info.health(), info.share()), 0, boss,
+                    namespace(id)));
         }
 
         // l'Acte d'un biome ou d'une structure suit aussi sa dimension : la plus basse l'emporte

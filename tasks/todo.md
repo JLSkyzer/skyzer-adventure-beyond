@@ -518,7 +518,7 @@ Décisions :
 - Les limites de Balises et de chunks par défaut ne changent pas ; les 9 chunks gratuits par Balise non plus.
 
 Lots :
-- [ ] A1. Les 9 défauts graves : s1, s2, s3, t1, a1, e1, q1, c1, w1.
+- [x] A1. Les 9 défauts graves : s1, s2, s3, t1, a1, e1, q1, c1, w1.
 - [ ] A2. Connexion, staff, combat (s4 à s28, `/spyprivate`).
 - [ ] A3. Équipages et territoires (t2 à t27).
 - [ ] A4. Argent et commerce (a2 à a20).

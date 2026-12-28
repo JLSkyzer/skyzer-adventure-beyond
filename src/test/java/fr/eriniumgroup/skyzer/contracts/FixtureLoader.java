@@ -84,7 +84,8 @@ public final class FixtureLoader {
         w.getAsJsonObject("entities").entrySet().forEach(e -> {
             JsonObject o = e.getValue().getAsJsonObject();
             entities.put(e.getKey(), new WorldInfo.EntityInfo(o.get("category").getAsString(),
-                    o.get("boss").getAsBoolean()));
+                    o.get("boss").getAsBoolean(), o.has("health") ? o.get("health").getAsDouble() : 20,
+                    o.has("share") ? o.get("share").getAsDouble() : 1));
         });
         WorldInfo world = new WorldInfo(dimensions, sets(w.getAsJsonObject("biome_spawns")),
                 sets(w.getAsJsonObject("structure_spawns")), entities, set(w.getAsJsonArray("registered_biomes")),

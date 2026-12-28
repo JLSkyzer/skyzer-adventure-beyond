@@ -32,7 +32,10 @@ Acte), `order_mods` (Ordre : liste de namespaces), `boss_summons` (boss : liste 
 |---|---|---|
 | `daily_by_depth` | profondeur de fabrication `"0"` à `"4"` : quantité (1 à 100000) | 32, 16, 8, 4, 2 |
 | `weekly_multiplier` | 1 à 100 (quantités d'objets) | 4 |
-| `hunt_daily` / `hunt_weekly` | 1 à 10000 | 10 / 30 |
+| `hunt_daily` / `hunt_weekly` | 1 à 10000, pour un monstre facile ; la moitié en moyen, un cinquième en difficile | 10 / 30 |
+| `hunt_medium_health` / `hunt_hard_health` | points de vie à partir desquels un monstre est moyen, puis difficile | 40 / 100 |
+| `hunt_max_health` | au-delà, le monstre n'est jamais demandé (les boss ont leur propre liste) | 300 |
+| `hunt_rare_share` | 0 à 1 : sous cette part des apparitions, un cran de difficulté en plus | 0.02 |
 | `item_overrides` | id d'objet : quantité (1 à 100000) | aucun |
 | `mod_multipliers` | namespace : 0.01 à 100 | aucun |
 | `rarity_depth_bonus` | rareté (`common`...`epic`) : 0 à 8 | aucun |

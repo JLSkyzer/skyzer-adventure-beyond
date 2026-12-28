@@ -14,7 +14,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -286,14 +289,19 @@ public final class ContentSnapshotCollector {
         }
 
         Map<String, Set<String>> biomeSpawns = new LinkedHashMap<>();
+        Map<String, Double> shares = new LinkedHashMap<>();
         Set<String> registeredBiomes = new LinkedHashSet<>();
         biomes.holders().forEach(h -> {
             String id = h.key().location().toString();
             registeredBiomes.add(id);
             Set<String> mobs = new LinkedHashSet<>();
             for (MobCategory category : MobCategory.values()) {
-                for (MobSpawnSettings.SpawnerData s : h.value().getMobSettings().getMobs(category).unwrap()) {
-                    mobs.add(BuiltInRegistries.ENTITY_TYPE.getKey(s.type).toString());
+                var spawns = h.value().getMobSettings().getMobs(category).unwrap();
+                double total = spawns.stream().mapToInt(s -> s.getWeight().asInt()).sum();
+                for (MobSpawnSettings.SpawnerData s : spawns) {
+                    String mob = BuiltInRegistries.ENTITY_TYPE.getKey(s.type).toString();
+                    mobs.add(mob);
+                    shares.merge(mob, total <= 0 ? 0 : s.getWeight().asInt() / total, Math::max);
                 }
             }
             biomeSpawns.put(id, mobs);
@@ -311,10 +319,20 @@ public final class ContentSnapshotCollector {
 
         Map<String, WorldInfo.EntityInfo> entities = new LinkedHashMap<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            entities.put(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(),
-                    new WorldInfo.EntityInfo(type.getCategory().name(), type.is(Tags.EntityTypes.BOSSES)));
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+            entities.put(id, new WorldInfo.EntityInfo(type.getCategory().name(), type.is(Tags.EntityTypes.BOSSES),
+                    health(type), shares.getOrDefault(id, 1.0)));
         }
         return new WorldInfo(dimensions, biomeSpawns, structureSpawns, entities, registeredBiomes, registeredStructures);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static double health(EntityType<?> type) {
+        if (!DefaultAttributes.hasSupplier(type)) {
+            return 0;
+        }
+        var stats = DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) type);
+        return stats.hasAttribute(Attributes.MAX_HEALTH) ? stats.getBaseValue(Attributes.MAX_HEALTH) : 0;
     }
 
     private static Optional<String> id(Holder<?> holder) {

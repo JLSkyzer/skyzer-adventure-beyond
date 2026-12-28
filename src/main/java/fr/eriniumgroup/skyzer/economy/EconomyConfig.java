@@ -3,6 +3,8 @@ package fr.eriniumgroup.skyzer.economy;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.apache.logging.log4j.LogManager;
 
+import java.util.Arrays;
+
 /** Section {@code economy} du fichier serveur. */
 public final class EconomyConfig {
 
@@ -12,6 +14,11 @@ public final class EconomyConfig {
     public static ForgeConfigSpec.LongValue STARTING_CENTS;
     public static ForgeConfigSpec.DoubleValue PAY_TAX_PERCENT;
     private static final ForgeConfigSpec.LongValue[] VALUES = new ForgeConfigSpec.LongValue[NAMES.length];
+
+    /** Dernières valeurs lues, et ce qu'il faut en faire : vérifier un système de coupures coûte des millisecondes. */
+    private record Checked(long[] raw, long[] kept) {}
+
+    private static volatile Checked checked;
 
     private EconomyConfig() {}
 
@@ -38,7 +45,12 @@ public final class EconomyConfig {
         } catch (RuntimeException e) {
             return CurrencyMath.DEFAULT_VALUES.clone();
         }
-        return valuesFrom(v);
+        Checked c = checked;
+        if (c == null || !Arrays.equals(c.raw(), v)) {
+            c = new Checked(v, valuesFrom(v));
+            checked = c;
+        }
+        return c.kept().clone();
     }
 
     /** Valide un jeu de valeurs : les valeurs elles-mêmes, ou les défauts (avec une erreur au journal). */

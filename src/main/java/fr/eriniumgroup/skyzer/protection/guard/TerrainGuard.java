@@ -86,6 +86,18 @@ public final class TerrainGuard {
                 || allows(d, to, Actor.machine(level, from, source), action);
     }
 
+    /** Un engin agit en {@code to} ; {@code from} : son lieu d'assemblage s'il est dans ce monde, sinon {@code null}. */
+    static boolean engine(Level level, @Nullable BlockPos from, BlockPos to, Actor actor, DomainAction action) {
+        if (level.isClientSide) {
+            return true;
+        }
+        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, to, ZoneFlag.NO_BUILD) && (from == null || !ZoneService.hasFlag(level, from, ZoneFlag.NO_BUILD))) {
+            return false;
+        }
+        Domain d = DomainIndex.at(level.dimension(), to);
+        return d == null || allows(d, to, actor, action);
+    }
+
     /** Machine dont l'origine est inconnue : refusée dans tout Domaine, et dans les zones du serveur pour le terrain. */
     public static boolean unknown(LevelReader reader, BlockPos to, DomainAction action, String source) {
         return allows(reader, to, Actor.unknown(source), action);

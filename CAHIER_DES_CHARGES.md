@@ -212,7 +212,7 @@ d'intégration isolées, chargées derrière `ModList.get().isLoaded(...)`.
 - À la première connexion : écran GUI **« Sceau »** à la DA du pack, choix du mot de passe + confirmation.
   Ensuite : saisie du mot de passe. Champ masqué. Pas de commandes `/login` `/register` en chat.
 - **Session** : pas de mot de passe si même IP **et** reconnexion dans les 12 h (configurable).
-- **Mot de passe oublié** : reset par le staff (`/seal reset <joueur>`) ; le joueur en rechoisit un au
+- **Mot de passe oublié** : reset par le staff (`/seal reset <joueur>`), qui reçoit un code à lui donner ; le joueur en rechoisit un au
   prochain login.
 - **Comptes par IP** : 3 au maximum par défaut, 0 = illimité, contournable par permission staff.
 - **Pseudo verrouillé** [proposé, indispensable en offline] : un pseudo enregistré ne peut pas être pris avec

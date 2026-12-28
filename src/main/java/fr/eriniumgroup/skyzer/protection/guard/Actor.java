@@ -78,16 +78,29 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
                 return of(owner, depth + 1);
             }
         }
-        // un wagon est recréé à chaque passage dans une zone chargée : seul le lieu d'assemblage ne change pas
-        if (e instanceof AbstractContraptionEntity engine && engine.getContraption() != null && engine.getContraption().anchor != null) {
-            return machine(e.level(), engine.getContraption().anchor, source);
+        // un wagon est recréé à chaque passage dans une zone chargée : son origine voyage avec ses blocs, pas avec l'entité
+        if (e instanceof AbstractContraptionEntity engine) {
+            return engine(engine.getContraption(), source);
         }
-        return new Actor(null, null, home(e), source);
+        return new Actor(null, null, home(e.getPersistentData()), source);
+    }
+
+    /** Un engin de Create agit au nom du lieu où il a été assemblé. Ses coordonnées ne suffisent pas : il change de dimension. */
+    static Actor engine(@Nullable Object contraption, String source) {
+        CompoundTag origin = contraption instanceof EngineOrigin o ? o.skyzer$origin() : null;
+        return origin == null ? unknown(source) : new Actor(null, null, home(origin), source);
+    }
+
+    /** À qui est ce lieu, sous la forme qu'un engin garde sur lui. */
+    public static CompoundTag originHere(Level level, BlockPos pos) {
+        CompoundTag t = new CompoundTag();
+        t.putString("dim", level.dimension().location().toString());
+        stamp(t, level, pos);
+        return t;
     }
 
     @Nullable
-    private static DomainOwner home(Entity e) {
-        CompoundTag data = e.getPersistentData();
+    private static DomainOwner home(CompoundTag data) {
         if (!data.hasUUID(ORIGIN)) {
             return null;
         }
@@ -104,12 +117,16 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
         if (e instanceof LivingEntity || e.getPersistentData().hasUUID(ORIGIN)) {
             return;
         }
-        Domain d = DomainIndex.at(e.level().dimension(), e.blockPosition());
+        stamp(e.getPersistentData(), e.level(), e.blockPosition());
+    }
+
+    private static void stamp(CompoundTag data, Level level, BlockPos pos) {
+        Domain d = DomainIndex.at(level.dimension(), pos);
         if (d != null) {
-            e.getPersistentData().putUUID(ORIGIN, d.id());
-            Plot plot = d.tenancy(e.blockPosition());
+            data.putUUID(ORIGIN, d.id());
+            Plot plot = d.tenancy(pos);
             if (plot != null && plot.holder() != null) {
-                e.getPersistentData().putUUID(TENANT, plot.holder());
+                data.putUUID(TENANT, plot.holder());
             }
         }
     }

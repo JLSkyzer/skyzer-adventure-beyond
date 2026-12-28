@@ -60,10 +60,10 @@ public final class ChangeService {
         Credentials c = a.get().credentials().get();
         byte[] auth = ScramMath.authMessage(a.get().name(), c.salt(), c.iterations(), pend.serverNonce, m.clientNonce());
         if (!ScramMath.verifyProof(c.storedKey(), auth, m.proofOfCurrent())) {
-            boolean locked = st.ipGuard().recordFailure(ip);
+            boolean locked = st.failed(ip, a.get().name());
             return new Outcome(new S2CChangeResult(false, "wrong_password"), locked);
         }
-        st.ipGuard().recordSuccess(ip);
+        st.succeeded(ip, a.get().name());
         st.accounts().put(a.get().withCredentials(new Credentials(pend.newSalt, pend.newIterations, m.newStoredKey(), m.newServerKey())));
         return new Outcome(new S2CChangeResult(true, "changed"), false);
     }

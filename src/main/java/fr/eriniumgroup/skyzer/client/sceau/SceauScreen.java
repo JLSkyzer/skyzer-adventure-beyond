@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.client.sceau;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.client.web.WebScreen;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.sceau.crypto.ResetCode;
 import fr.eriniumgroup.skyzer.sceau.login.SceauLoginNet;
 import fr.eriniumgroup.skyzer.sceau.login.msg.S2CChallenge;
 import fr.eriniumgroup.skyzer.sceau.net.Msgs.C2SChange;
@@ -72,7 +73,7 @@ public final class SceauScreen extends WebScreen {
 
     private static JsonObject stateOf(S2CChallenge c, boolean busy) {
         JsonObject o = new JsonObject();
-        o.addProperty("mode", c.mode == 0 ? "register" : "login");
+        o.addProperty("mode", c.mode == S2CChallenge.LOGIN ? "login" : c.mode == S2CChallenge.RESET ? "reset" : "register");
         o.addProperty("name", c.name);
         o.addProperty("attemptsLeft", c.attemptsLeft);
         o.addProperty("deadlineMillis", c.remainingSeconds * 1000L);
@@ -114,7 +115,8 @@ public final class SceauScreen extends WebScreen {
                 onState(stateOf(challenge, true));
                 S2CChallenge ch = challenge;
                 NetworkEvent.Context c = ctx;
-                SceauClientCrypto.compute(ch, pw).thenAccept(r -> {
+                String typed = payload.has("code") ? payload.get("code").getAsString() : "";
+                SceauClientCrypto.compute(ch, pw, typed.substring(0, Math.min(typed.length(), ResetCode.MAX_TYPED))).thenAccept(r -> {
                     expectedSignature = r.expectedServerSignature();
                     SceauLoginNet.channel().reply(r.message(), c);
                 });

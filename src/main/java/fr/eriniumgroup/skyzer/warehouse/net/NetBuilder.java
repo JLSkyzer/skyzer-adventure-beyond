@@ -48,14 +48,20 @@ public final class NetBuilder {
     }
 
     public static Result build(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded) {
-        return new NetBuilder(level, version, loaded).run();
+        return build(level, version, loaded, loaded);
     }
 
-    private Result run() {
+    /** @param seeds blocs dont on veut l'Entrepôt */
+    public static Result build(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded, Collection<WarehouseBlockEntity> seeds) {
+        return new NetBuilder(level, version, loaded).run(seeds);
+    }
+
+    private Result run(Collection<WarehouseBlockEntity> seeds) {
         List<WarehouseNet> nets = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
-        for (BlockPos start : blocks.keySet()) {
-            if (seen.contains(start) || !blocks.get(start).wired()) {
+        for (WarehouseBlockEntity seed : seeds) {
+            BlockPos start = seed.getBlockPos();
+            if (seen.contains(start) || !seed.wired()) {
                 continue;
             }
             WarehouseNet net = new WarehouseNet(version);
@@ -152,9 +158,11 @@ public final class NetBuilder {
             if (!net.rails.serves(c)) {
                 continue;
             }
+            net.tops.put(c, WarehouseNet.MAX_LEVEL + 1);
             for (int h = 0; h <= WarehouseNet.MAX_LEVEL; h++) {
                 BlockPos at = WarehouseNet.pos(c.up(h));
                 if (h > 0 && !free(level, at)) {
+                    net.tops.put(c, h);
                     break;
                 }
                 for (int d = 0; d < 4; d++) {

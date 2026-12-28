@@ -1,18 +1,23 @@
 package fr.eriniumgroup.skyzer.sceau.command;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.permission.StaffShield;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.sceau.SceauConfig;
 import fr.eriniumgroup.skyzer.sceau.SceauState;
 import fr.eriniumgroup.skyzer.sceau.account.SceauAccount;
+import fr.eriniumgroup.skyzer.sceau.crypto.ResetCode;
 import fr.eriniumgroup.skyzer.sceau.policy.IpGuard;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -61,13 +66,40 @@ public final class SceauCommand {
         return a;
     }
 
+    /** Rouvrir un compte, c'est pouvoir le prendre : celui d'un administrateur ne se touche que de la console. */
+    private static boolean shielded(CommandContext<CommandSourceStack> c, SceauAccount a) {
+        GameProfile p = new GameProfile(a.uuid(), a.name());
+        boolean admin = StaffShield.admin(c.getSource().getServer(), p);
+        if (admin ? StaffShield.console(c.getSource()) : !StaffShield.blocks(c.getSource(), p)) {
+            return false;
+        }
+        c.getSource().sendFailure(Texts.tr(admin ? "sceau.cmd.console_only" : "sceau.cmd.shielded", a.name()));
+        return true;
+    }
+
+    private static void kick(CommandContext<CommandSourceStack> c, SceauAccount a, String key) {
+        ServerPlayer online = c.getSource().getServer().getPlayerList().getPlayerByName(a.name());
+        if (online != null) {
+            online.connection.disconnect(Texts.tr(key));
+        }
+    }
+
     private static int reset(CommandContext<CommandSourceStack> c) {
         Optional<SceauAccount> a = account(c);
         if (a.isEmpty()) {
             return 0;
         }
+        if (shielded(c, a.get())) {
+            return 0;
+        }
         // Les identifiants disparaissent, le pseudo reste verrouillé ; plus de session possible (identifiants absents).
-        SceauState.get().accounts().put(a.get().withoutCredentials());
+        String code = ResetCode.create();
+        SceauState.get().accounts().put(a.get().withoutCredentials(ResetCode.hash(code)));
+        SceauState.get().unlock(a.get().name());
+        kick(c, a.get(), "sceau.kick.reset");
+        // le code n'est montré qu'à l'auteur, jamais aux autres membres du staff
+        c.getSource().sendSuccess(() -> Texts.tr("sceau.cmd.reset.code", a.get().name(), Component.literal(code).withStyle(s -> s.withBold(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, code)))), false);
         c.getSource().sendSuccess(() -> Texts.tr("sceau.cmd.reset.done", a.get().name()), true);
         return 1;
     }
@@ -77,11 +109,11 @@ public final class SceauCommand {
         if (a.isEmpty()) {
             return 0;
         }
-        SceauState.get().accounts().remove(a.get().name());
-        ServerPlayer online = c.getSource().getServer().getPlayerList().getPlayerByName(a.get().name());
-        if (online != null) {
-            online.connection.disconnect(Texts.tr("sceau.kick.unregistered"));
+        if (shielded(c, a.get())) {
+            return 0;
         }
+        SceauState.get().accounts().remove(a.get().name());
+        kick(c, a.get(), "sceau.kick.unregistered");
         c.getSource().sendSuccess(() -> Texts.tr("sceau.cmd.unregister.done", a.get().name()), true);
         return 1;
     }

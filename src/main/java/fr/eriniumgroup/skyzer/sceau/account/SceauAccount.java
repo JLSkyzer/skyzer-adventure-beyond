@@ -8,9 +8,18 @@ import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Un compte du Sceau. Sans identifiants : compte remis à zéro par le staff (le joueur se réinscrit). */
+/**
+ * Un compte du Sceau. Sans identifiants : compte remis à zéro par le staff, le joueur se réinscrit avec le code reçu.
+ *
+ * @param resetCode empreinte de ce code, jamais le code
+ */
 public record SceauAccount(String name, UUID uuid, Optional<Credentials> credentials, long registeredAt,
-                           String registrationIp, long lastAuthAt, long lastSeenAt, String lastIp) {
+                           String registrationIp, long lastAuthAt, long lastSeenAt, String lastIp, Optional<String> resetCode) {
+
+    public SceauAccount(String name, UUID uuid, Optional<Credentials> credentials, long registeredAt, String registrationIp,
+                        long lastAuthAt, long lastSeenAt, String lastIp) {
+        this(name, uuid, credentials, registeredAt, registrationIp, lastAuthAt, lastSeenAt, lastIp, Optional.empty());
+    }
 
     private static final Codec<byte[]> BASE64 = Codec.STRING.comapFlatMap(s -> {
         try {
@@ -43,10 +52,11 @@ public record SceauAccount(String name, UUID uuid, Optional<Credentials> credent
             Codec.STRING.fieldOf("registration_ip").forGetter(SceauAccount::registrationIp),
             Codec.LONG.fieldOf("last_auth_at").forGetter(SceauAccount::lastAuthAt),
             Codec.LONG.fieldOf("last_seen_at").forGetter(SceauAccount::lastSeenAt),
-            Codec.STRING.fieldOf("last_ip").forGetter(SceauAccount::lastIp)).apply(i, SceauAccount::new));
+            Codec.STRING.fieldOf("last_ip").forGetter(SceauAccount::lastIp),
+            Codec.STRING.optionalFieldOf("reset_code").forGetter(SceauAccount::resetCode)).apply(i, SceauAccount::new));
 
-    public SceauAccount withoutCredentials() {
-        return new SceauAccount(name, uuid, Optional.empty(), registeredAt, registrationIp, lastAuthAt, lastSeenAt, lastIp);
+    public SceauAccount withoutCredentials(String resetCode) {
+        return new SceauAccount(name, uuid, Optional.empty(), registeredAt, registrationIp, lastAuthAt, lastSeenAt, lastIp, Optional.of(resetCode));
     }
 
     public SceauAccount withCredentials(Credentials c) {

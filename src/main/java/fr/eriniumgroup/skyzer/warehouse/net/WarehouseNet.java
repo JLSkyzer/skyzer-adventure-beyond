@@ -44,6 +44,11 @@ public final class WarehouseNet {
     public final List<fr.eriniumgroup.skyzer.warehouse.craft.AutomationBlockEntity> automations = new ArrayList<>();
     public RailMap rails = new RailMap(java.util.Set.<Cell>of(), Map.of());
     public final Traffic traffic = new Traffic();
+    /** Pour chaque rail qui sert, la hauteur du premier obstacle au-dessus de lui ; {@link #MAX_LEVEL} + 1 : aucun. */
+    final Map<Cell, Integer> tops = new HashMap<>();
+    /** Une colonne s'est bouchée ou libérée : cet Entrepôt est à relire. */
+    public boolean stale;
+    public long builtAt;
     private final Map<UUID, List<Access>> access = new HashMap<>();
     private final Map<ItemKey, Long> stock = new HashMap<>();
     /** Change à chaque mouvement de stock : une page ouverte sait si elle doit se mettre à jour. */
@@ -89,6 +94,23 @@ public final class WarehouseNet {
         } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.panel.PanelBlockEntity p) {
             panels.add(p);
         }
+    }
+
+    /** Le bloc qui vient de changer ici ouvre-t-il ou ferme-t-il un passage ? Au-dessus d'un obstacle, plus rien ne compte. */
+    public boolean passageChanged(net.minecraft.world.level.Level level, BlockPos pos) {
+        Cell c = cell(pos);
+        for (int h = 1; h <= MAX_LEVEL; h++) {
+            Cell rail = c.up(-h);
+            if (!rails.has(rail)) {
+                continue;
+            }
+            Integer top = tops.get(rail);
+            boolean open = top != null ? h < top : rails.shape(rail).up() >= 0; // une pente veut une case libre au-dessus d'elle
+            if ((top != null ? h <= top : open && h == 1) && NetBuilder.free(level, pos) != open) {
+                return true;
+            }
+        }
+        return false;
     }
 
     void addAccess(UUID store, Access a) {

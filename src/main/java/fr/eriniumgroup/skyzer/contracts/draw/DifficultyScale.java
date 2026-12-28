@@ -16,13 +16,24 @@ public final class DifficultyScale {
         return depth <= 1 ? Difficulty.EASY : depth <= 3 ? Difficulty.MEDIUM : Difficulty.HARD;
     }
 
+    /** Un monstre ordinaire : ses points de vie, plus un cran s'il apparaît rarement. */
+    public static Difficulty ofMonster(DifficultyConfig c, double health, double share) {
+        int step = health >= c.huntHardHealth() ? 2 : health >= c.huntMediumHealth() ? 1 : 0;
+        return Difficulty.values()[Math.min(2, step + (share < c.huntRareShare() ? 1 : 0))];
+    }
+
     public static int effectiveDepth(DifficultyConfig c, int depth, String rarity, boolean lootOnly) {
         return depth + Math.max(c.rarityDepthBonus().getOrDefault(rarity, 0), lootOnly ? c.lootOnlyDepthBonus() : 0);
     }
 
     public static long quantity(DifficultyConfig c, PoolTarget t, ContractType type, ContractPeriod p) {
         if (t.kind() == TargetKind.ENTITY) {
-            return t.boss() ? 1 : p == ContractPeriod.DAILY ? c.huntDaily() : c.huntWeekly();
+            int full = p == ContractPeriod.DAILY ? c.huntDaily() : c.huntWeekly();
+            return t.boss() ? 1 : switch (t.difficulty()) {
+                case EASY -> full;
+                case MEDIUM -> Math.max(1, full / 2);
+                case HARD -> Math.max(1, full / 5);
+            };
         }
         if (t.kind() != TargetKind.ITEM) {
             return 1;

@@ -52,7 +52,7 @@ public final class SceauLoginNet {
         if (channel != null) {
             return;
         }
-        channel = SkyzerNetwork.channel("sceau_login", "1");
+        channel = SkyzerNetwork.channel("sceau_login", "2");
         reg(0, S2CChallenge.class, S2CChallenge::encode, S2CChallenge::decode, NetworkDirection.LOGIN_TO_CLIENT,
                 (m, c) -> client.challenge(m, c.get()));
         reg(1, S2CPing.class, S2CPing::encode, S2CPing::decode, NetworkDirection.LOGIN_TO_CLIENT,

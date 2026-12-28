@@ -2,8 +2,10 @@ package fr.eriniumgroup.skyzer.sceau.login.msg;
 
 import net.minecraft.network.FriendlyByteBuf;
 
-/** Défi du serveur : mode 0 = inscription, 1 = connexion. {@code messageKey} vide si aucun message. */
+/** Défi du serveur : inscription, connexion, ou réinscription avec un code du staff. {@code messageKey} vide si aucun message. */
 public final class S2CChallenge extends LoginMsg {
+
+    public static final byte REGISTER = 0, LOGIN = 1, RESET = 2;
 
     public final byte mode;
     public final String name;

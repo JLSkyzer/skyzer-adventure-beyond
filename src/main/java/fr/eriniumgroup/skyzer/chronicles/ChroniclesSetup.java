@@ -55,10 +55,22 @@ public final class ChroniclesSetup {
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> ChroniclesService.clear());
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ChroniclesCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> StarterBook.grantIfFirst(e.getPlayer()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> netherSeenBefore(e.getEntity()));
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) ->
                 BookActions.forget(e.getEntity().getUUID()));
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> fr.eriniumgroup.skyzer.client.chronicles.ChroniclesKeys.init(modBus));
+    }
+
+    /** Un joueur déjà passé par le Nether avant l'existence de cette règle garde son Acte 2. */
+    private static void netherSeenBefore(net.minecraft.world.entity.player.Player player) {
+        if (ChroniclesConfig.enabled() && player instanceof net.minecraft.server.level.ServerPlayer p) {
+            var seen = p.server.getAdvancements().getAdvancement(new net.minecraft.resources.ResourceLocation("story/enter_the_nether"));
+            if (seen != null && p.getAdvancements().getOrStartProgress(seen).isDone()) {
+                ChroniclesService.get(p.server).reachAct(p,
+                        ChroniclesConfig.actOf(net.minecraft.world.level.Level.NETHER.location()));
+            }
+        }
     }
 
     /** Écrans web des Chroniques (arguments littéraux, lus par un test des sources). */

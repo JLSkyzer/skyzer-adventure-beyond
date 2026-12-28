@@ -378,6 +378,39 @@ public final class RuinGameTests {
         h.succeed();
     }
 
+    /** Le staff pose un grand complexe dans un monde déjà créé : reconnu comme Ruine, avec son arène, et jamais deux au même endroit. */
+    @GameTest(template = "empty3x3x3", batch = "m13PoseComplexe", timeoutTicks = 600)
+    public static void complexePoseParLeStaff(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        var source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(new Vec3(90_008, 80, 90_008));
+        try {
+            var commands = level.getServer().getCommands().getDispatcher();
+            h.assertTrue(commands.execute("skz ruins place inconnue", source) == 0, "famille inconnue acceptée");
+            h.assertTrue(commands.execute("skz ruins place seve", source) == 1, "aucun complexe posé");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            h.fail("commande : " + e.getMessage());
+        }
+        var structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(SkyzerBeyond.id("ruins/seve/complex"));
+        StructureStart start = null;
+        for (int x = 90_008 / 16 - 6; x <= 90_008 / 16 + 6 && start == null; x++) {
+            for (int z = 90_008 / 16 - 6; z <= 90_008 / 16 + 6 && start == null; z++) {
+                start = level.getChunk(x, z).getStartForStructure(structure);
+            }
+        }
+        h.assertTrue(start != null && start.isValid(), "départ de structure non inscrit");
+        var box = start.getBoundingBox();
+        BlockPos core = null;
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(p).is(fr.eriniumgroup.skyzer.world.guardian.GuardianContent.ARENA_CORE.get())) {
+                core = p.immutable();
+                break;
+            }
+        }
+        h.assertTrue(core != null, "pas de cœur d'arène");
+        h.assertTrue(RuinKey.at(level, core).isPresent(), "Ruine non reconnue");
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3", batch = "m13Commande")
     public static void ruinsInfoRepond(GameTestHelper h) {
         BlockPos pos = new BlockPos(1, 1, 1);

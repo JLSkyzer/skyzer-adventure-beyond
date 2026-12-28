@@ -20,11 +20,11 @@ final class SceauClientCrypto {
 
     private SceauClientCrypto() {}
 
-    static CompletableFuture<Result> compute(S2CChallenge ch, String password) {
+    static CompletableFuture<Result> compute(S2CChallenge ch, String password, String code) {
         return CompletableFuture.supplyAsync(() -> {
-            if (ch.mode == 0) {
+            if (ch.mode != S2CChallenge.LOGIN) {
                 Credentials c = ScramClient.register(password, ch.salt, ch.iterations);
-                return new Result(new C2SRegister(c.storedKey(), c.serverKey()), new byte[0]);
+                return new Result(new C2SRegister(c.storedKey(), c.serverKey(), code), new byte[0]);
             }
             byte[] clientNonce = new byte[ScramMath.NONCE_BYTES];
             RANDOM.nextBytes(clientNonce);

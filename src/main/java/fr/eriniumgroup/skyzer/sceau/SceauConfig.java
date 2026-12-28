@@ -14,6 +14,7 @@ public final class SceauConfig {
     public static ForgeConfigSpec.IntValue SESSION_HOURS;
     public static ForgeConfigSpec.IntValue MAX_ACCOUNTS_PER_IP;
     public static ForgeConfigSpec.IntValue MAX_ATTEMPTS;
+    public static ForgeConfigSpec.IntValue MAX_PENDING_PER_IP;
     public static ForgeConfigSpec.ConfigValue<List<? extends Integer>> LOCK_MINUTES;
     public static ForgeConfigSpec.IntValue LOCK_RESET_HOURS;
     public static ForgeConfigSpec.IntValue LOGIN_TIMEOUT_SECONDS;
@@ -30,7 +31,8 @@ public final class SceauConfig {
         SESSION_HOURS = b.comment("Login without a password (same IP) for this many hours; 0 = never.")
                 .defineInRange("sessionHours", 12, 0, 720);
         MAX_ACCOUNTS_PER_IP = b.comment("Accounts an IP address can register; 0 = unlimited.").defineInRange("maxAccountsPerIp", 3, 0, 1000);
-        MAX_ATTEMPTS = b.comment("Password failures per IP before a lockout.").defineInRange("maxAttempts", 5, 1, 20);
+        MAX_ATTEMPTS = b.comment("Password failures before a lockout, per IP and per account.").defineInRange("maxAttempts", 5, 1, 20);
+        MAX_PENDING_PER_IP = b.comment("Logins an IP address can leave waiting for a password at the same time.").defineInRange("maxPendingPerIp", 6, 1, 1000);
         LOCK_MINUTES = b.comment("Successive lockout durations of an IP (minutes).")
                 .defineList("lockMinutes", List.of(1, 5, 30), o -> o instanceof Integer i && i > 0);
         LOCK_RESET_HOURS = b.comment("Hours without a failure after which the lockout level is forgotten.").defineInRange("lockResetHours", 24, 1, 720);

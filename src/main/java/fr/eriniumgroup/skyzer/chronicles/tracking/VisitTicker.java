@@ -32,6 +32,7 @@ public final class VisitTicker {
         }
         ChroniclesService service = ChroniclesService.get(p.server);
         ServerLevel level = p.serverLevel();
+        service.reachAct(p, ChroniclesConfig.actOf(level.dimension().location()));
         BlockPos pos = p.blockPosition();
         if (!level.hasChunkAt(pos)) {
             return;

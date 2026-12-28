@@ -95,6 +95,8 @@ public final class WarehouseService {
     private static final int PORT_EVERY = 8;
     /** Le tri attend un serveur à l'aise : au-delà de cette durée de tick, en ms, les robots se reposent. */
     private static final float SORT_TICK = 40;
+    /** Ticks entre deux relectures d'un Entrepôt dont les colonnes s'ouvrent et se ferment : une horloge ne fait pas mieux. */
+    private static final int PASSAGE_EVERY = 20;
     /** Une porte s'ouvre quand un robot n'en est plus qu'à ce nombre de cases, et reste ouverte ce nombre de ticks pour un joueur. */
     private static final int DOOR_AHEAD = 4, DOOR_HELD = 60;
 
@@ -203,7 +205,7 @@ public final class WarehouseService {
     /** Le plan de cette dimension sera relu au prochain battement. */
     public boolean stale(Level level) {
         Dim d = dims.get(level.dimension());
-        return d != null && d.dirty;
+        return d != null && (d.dirty || d.nets.stream().anyMatch(n -> n.stale));
     }
 
     /** Un feu passe au rouge ou au vert : le plan reste le même, les robots engagés vers lui s'arrêtent avant. */
@@ -224,15 +226,7 @@ public final class WarehouseService {
         if (d == null || d.dirty || !d.columns.contains(BlockPos.asLong(pos.getX(), 0, pos.getZ()))) {
             return;
         }
-        Cell c = WarehouseNet.cell(pos);
-        for (WarehouseNet n : d.nets) {
-            for (int h = 0; h <= WarehouseNet.MAX_LEVEL; h++) {
-                if (n.rails.has(c.up(-h))) {
-                    d.dirty = true;
-                    return;
-                }
-            }
-        }
+        d.nets.stream().filter(n -> !n.stale && n.passageChanged(level, pos)).forEach(n -> n.stale = true);
     }
 
     public void chunkLoaded(ServerLevel level, long chunk) {
@@ -891,6 +885,11 @@ public final class WarehouseService {
                     rebuild(level, d, now);
                 }
             }
+            for (WarehouseNet n : List.copyOf(d.nets)) {
+                if (n.stale && now - n.builtAt >= PASSAGE_EVERY && server.getLevel(e.getKey()) != null) {
+                    rebuild(server.getLevel(e.getKey()), d, n, now);
+                }
+            }
         }
         while (!persisting.isEmpty() && persisting.peek().at() <= now) {
             Persisting p = persisting.poll();
@@ -953,21 +952,47 @@ public final class WarehouseService {
         d.columns.clear();
         d.doors.keySet().forEach(pos -> d.heldOpen.putIfAbsent(pos, now)); // une porte qui sort du réseau se referme
         d.doors.clear();
-        for (WarehouseNet n : r.nets()) {
-            n.garages.forEach(g -> n.traffic.put(g.storeId(), WarehouseNet.cell(g.getBlockPos()), data.porters.get(g.storeId()).cell()));
-            // un robot dont le Garage est déchargé ne bouge pas, mais il occupe sa case
-            data.porters.values().stream().filter(p -> p.dim.equals(level.dimension()) && n.rails.has(p.cell())).forEach(p -> {
-                n.traffic.hold(p.id, p.path);
-                // après un redémarrage, ou quand un rail plat devient une pente sous lui
-                if (now >= p.motion.end() && Math.abs(p.motion.last().y() - n.rails.floor(p.cell())) > 0.01) {
-                    Pose at = p.motion.last();
-                    p.start(Motion.still(now, at.at(at.x(), n.rails.floor(p.cell()), at.z())), List.of());
-                }
-            });
-            n.rails.cells().stream().filter(c -> n.rails.shape(c).door()).forEach(c -> d.doors.put(WarehouseNet.pos(c), n));
-            n.stores.keySet().forEach(id -> d.netOf.put(id, n));
-            n.rails.cells().forEach(c -> d.columns.add(BlockPos.asLong(c.x(), 0, c.z())));
+        r.nets().forEach(n -> install(level, d, n, now));
+    }
+
+    /** Relit un seul Entrepôt ; les robots des autres ne perdent rien. */
+    private void rebuild(ServerLevel level, Dim d, WarehouseNet old, long now) {
+        NetBuilder.Result r = NetBuilder.build(level, ++versions, d.blocks.values(), old.stores.values().stream().filter(be -> !be.isRemoved()).limit(1).toList());
+        if (r.nets().size() != 1 || !r.nets().get(0).stores.keySet().equals(old.stores.keySet())) {
+            d.dirty = true; // coupé en deux, ou relié à un autre entre-temps
+            return;
         }
+        WarehouseNet n = r.nets().get(0);
+        List<WarehouseNet> nets = new ArrayList<>(d.nets);
+        nets.set(nets.indexOf(old), n);
+        d.nets = nets;
+        LongSet frontier = new LongOpenHashSet(d.frontier);
+        frontier.addAll(r.frontier());
+        d.frontier = frontier;
+        d.doors.entrySet().removeIf(e -> {
+            if (e.getValue() == old) {
+                d.heldOpen.putIfAbsent(e.getKey(), now);
+            }
+            return e.getValue() == old;
+        });
+        install(level, d, n, now);
+    }
+
+    private void install(ServerLevel level, Dim d, WarehouseNet n, long now) {
+        n.builtAt = now;
+        n.garages.forEach(g -> n.traffic.put(g.storeId(), WarehouseNet.cell(g.getBlockPos()), data.porters.get(g.storeId()).cell()));
+        // un robot dont le Garage est déchargé ne bouge pas, mais il occupe sa case
+        data.porters.values().stream().filter(p -> p.dim.equals(level.dimension()) && n.rails.has(p.cell())).forEach(p -> {
+            n.traffic.hold(p.id, p.path);
+            // après un redémarrage, ou quand un rail plat devient une pente sous lui
+            if (now >= p.motion.end() && Math.abs(p.motion.last().y() - n.rails.floor(p.cell())) > 0.01) {
+                Pose at = p.motion.last();
+                p.start(Motion.still(now, at.at(at.x(), n.rails.floor(p.cell()), at.z())), List.of());
+            }
+        });
+        n.rails.cells().stream().filter(c -> n.rails.shape(c).door()).forEach(c -> d.doors.put(WarehouseNet.pos(c), n));
+        n.stores.keySet().forEach(id -> d.netOf.put(id, n));
+        n.rails.cells().forEach(c -> d.columns.add(BlockPos.asLong(c.x(), 0, c.z())));
     }
 
     private void step(Porter p, long now) {

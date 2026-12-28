@@ -6,13 +6,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
-/** Anti-force brute par adresse IP : 5 échecs cumulés puis verrou 1 min, 5 min, 30 min. Fil serveur seulement. */
+/**
+ * Anti-force brute : 5 échecs cumulés puis verrou 1 min, 5 min, 30 min. La clé est une adresse, ou un compte. Réussir sur un
+ * pseudo n'efface que les échecs faits sur ce pseudo-là.
+ */
 public final class IpGuard {
 
     public record Status(boolean locked, long remainingMillis, int level) {}
 
     private static final class State {
-        int failures;
+        final Map<String, Integer> failures = new HashMap<>();
         int level;
         long lockedUntil;
         long lastFailure;
@@ -32,34 +35,47 @@ public final class IpGuard {
         State s = states.computeIfAbsent(ip, k -> new State());
         long now = clock.getAsLong();
         if (s.seen && now - s.lastFailure > rules.lockResetMillis() && now >= s.lockedUntil) {
-            s.failures = 0;
+            s.failures.clear();
             s.level = 0;
         }
         return s;
     }
 
-    public Status status(String ip) {
+    public synchronized Status status(String ip) {
         State s = state(ip);
         long left = s.lockedUntil - clock.getAsLong();
         return new Status(left > 0, Math.max(0, left), s.level);
     }
 
-    /** Vrai si cet échec verrouille l'IP (il faut alors déconnecter). */
-    public boolean recordFailure(String ip) {
+    /** Vrai si cet échec verrouille l'adresse (il faut alors déconnecter). */
+    public synchronized boolean recordFailure(String ip, String account) {
         State s = state(ip);
         long now = clock.getAsLong();
         s.lastFailure = now;
         s.seen = true;
-        if (++s.failures < rules.maxAttempts()) {
+        s.failures.merge(account, 1, Integer::sum);
+        if (s.failures.values().stream().mapToInt(Integer::intValue).sum() < rules.maxAttempts()) {
             return false;
         }
-        s.failures = 0;
+        s.failures.clear();
         s.level = Math.min(s.level + 1, rules.lockMillis().length);
         s.lockedUntil = now + rules.lockMillis()[s.level - 1];
         return true;
     }
 
-    public void recordSuccess(String ip) {
-        states.remove(ip);
+    public synchronized void recordSuccess(String ip, String account) {
+        State s = states.get(ip);
+        if (s == null) {
+            return;
+        }
+        s.failures.remove(account);
+        // un verrou déjà subi reste au compteur : réussir ailleurs ne rend pas de nouveaux essais
+        if (s.failures.isEmpty() && s.level == 0) {
+            states.remove(ip);
+        }
+    }
+
+    public synchronized void forget(String key) {
+        states.remove(key);
     }
 }

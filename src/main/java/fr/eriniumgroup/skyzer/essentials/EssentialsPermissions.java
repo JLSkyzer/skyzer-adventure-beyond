@@ -56,5 +56,7 @@ public final class EssentialsPermissions {
     }
 
     /** Force le chargement de la classe. */
-    public static void init() {}
+    public static void init() {
+        fr.eriniumgroup.skyzer.core.permission.StaffShield.init();
+    }
 }

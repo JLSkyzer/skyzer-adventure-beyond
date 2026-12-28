@@ -295,6 +295,45 @@ public final class DomainGameTests {
     }
 
     /** Un câble collé à la limite ne branche pas l'Entrepôt d'un Domaine à celui d'un inconnu, dans aucun sens. */
+    /** Un engin n'a que les droits du lieu où il a été assemblé, dimension comprise, et les garde une fois enregistré. */
+    @GameTest(template = T, batch = "domain_engine")
+    public static void enginSansDroitsAilleursQueChezLui(GameTestHelper h) {
+        try (DomainCast t = new DomainCast(h)) {
+            ServerPlayer a = t.join("Ca", 0);
+            BlockPos at = t.land(), inside = at.offset(2, 0, 0);
+            var wild = engine(t.level, inside);
+            t.domain(a, at, false);
+            var home = engine(t.level, inside);
+            var nether = engine(t.level.getServer().getLevel(net.minecraft.world.level.Level.NETHER), inside);
+            t.check(mayBuild(home, t, inside), "un engin assemblé chez soi n'y peut plus rien");
+            t.check(!mayBuild(nether, t, inside), "mêmes coordonnées dans une autre dimension : il passe pour une machine d'ici");
+            t.check(!mayBuild(wild, t, inside), "assemblé avant la Balise, il a hérité des droits du propriétaire");
+            var again = new com.simibubi.create.content.contraptions.bearing.BearingContraption();
+            again.readNBT(t.level, home.writeNBT(false), false);
+            t.check(mayBuild(again, t, inside), "l'origine se perd à l'enregistrement");
+            var old = home.writeNBT(false);
+            old.remove("skyzer_beyond:engine");
+            again.readNBT(t.level, old, false);
+            t.check(!mayBuild(again, t, inside), "origine inconnue : il devait être refusé");
+        }
+        h.succeed();
+    }
+
+    private static com.simibubi.create.content.contraptions.Contraption engine(net.minecraft.server.level.ServerLevel level, BlockPos at) {
+        var c = new com.simibubi.create.content.contraptions.bearing.BearingContraption(false, net.minecraft.core.Direction.UP);
+        try {
+            c.searchMovedStructure(level, at, null);
+        } catch (com.simibubi.create.content.contraptions.AssemblyException e) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException(e.toString());
+        }
+        c.getStorage().initialize(); // fait par Create à la mise en route ; sans quoi l'engin ne s'enregistre pas
+        return c;
+    }
+
+    private static boolean mayBuild(com.simibubi.create.content.contraptions.Contraption c, DomainCast t, BlockPos at) {
+        return fr.eriniumgroup.skyzer.protection.guard.ModBridge.contraption(c, t.level, at, DomainAction.BUILD);
+    }
+
     @GameTest(template = T, batch = "domain_warehouse")
     public static void entrepotCoupeALaLimite(GameTestHelper h) {
         try (DomainCast t = new DomainCast(h)) {

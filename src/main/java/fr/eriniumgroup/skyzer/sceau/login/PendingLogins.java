@@ -1,17 +1,22 @@
 package fr.eriniumgroup.skyzer.sceau.login;
 
 import com.mojang.authlib.GameProfile;
+import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.sceau.SceauConfig;
+import fr.eriniumgroup.skyzer.sceau.SceauPerms;
 import fr.eriniumgroup.skyzer.sceau.SceauRules;
 import fr.eriniumgroup.skyzer.sceau.SceauState;
 import fr.eriniumgroup.skyzer.sceau.account.SceauAccount;
 import fr.eriniumgroup.skyzer.sceau.crypto.Credentials;
+import fr.eriniumgroup.skyzer.sceau.crypto.ResetCode;
 import fr.eriniumgroup.skyzer.sceau.crypto.ScramMath;
 import fr.eriniumgroup.skyzer.sceau.login.msg.*;
+import fr.eriniumgroup.skyzer.sceau.policy.IpGuard;
 import fr.eriniumgroup.skyzer.sceau.policy.SceauGate;
 import io.netty.util.AttributeKey;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,7 +50,6 @@ public final class PendingLogins {
         boolean challengeSent;
         long nextPing;
         int seq;
-        Optional<SceauAccount> account = Optional.empty();
 
         Pending(Connection c, GameProfile p, CompletableFuture<Void> f, String ip, long deadline) {
             this.c = c;
@@ -67,9 +71,9 @@ public final class PendingLogins {
         Pending s = new Pending(c, p, f, SceauState.ipOf(c), System.currentTimeMillis() + rules.timeoutMillis());
         s.decision = d;
         s.attemptsLeft = rules.maxAttempts();
-        s.account = SceauState.get().accounts().byName(p.getName());
-        if (d.outcome() == SceauGate.Outcome.ASK_LOGIN && s.account.flatMap(SceauAccount::credentials).isPresent()) {
-            Credentials cr = s.account.get().credentials().get();
+        Optional<Credentials> known = SceauState.get().accounts().byName(p.getName()).flatMap(SceauAccount::credentials);
+        if (d.outcome() == SceauGate.Outcome.ASK_LOGIN && known.isPresent()) {
+            Credentials cr = known.get();
             s.salt = cr.salt();
             s.iterations = cr.iterations();
         } else {
@@ -80,11 +84,20 @@ public final class PendingLogins {
         pending.put(c, s);
     }
 
+    /** Connexions de cette adresse qui attendent encore une réponse. */
+    public synchronized long waiting(String ip) {
+        return pending.values().stream().filter(s -> s.ip.equals(ip) && s.c.isConnected()).count();
+    }
+
     private void challenge(Pending s, String messageKey) {
         RANDOM.nextBytes(s.serverNonce);
-        boolean login = s.decision.outcome() == SceauGate.Outcome.ASK_LOGIN;
+        byte mode = switch (s.decision.outcome()) {
+            case ASK_LOGIN -> S2CChallenge.LOGIN;
+            case ASK_RESET -> S2CChallenge.RESET;
+            default -> S2CChallenge.REGISTER;
+        };
         int remaining = (int) Math.max(0, (s.deadline - System.currentTimeMillis()) / 1000);
-        LoginWire.send(s.c, new S2CChallenge((byte) (login ? 1 : 0), s.profile.getName(), s.salt, s.iterations, s.serverNonce,
+        LoginWire.send(s.c, new S2CChallenge(mode, s.profile.getName(), s.salt, s.iterations, s.serverNonce,
                 s.attemptsLeft, remaining, SceauConfig.MIN_PASSWORD_LENGTH.get(), messageKey));
         s.challengeSent = true;
         s.nextPing = System.currentTimeMillis() + 10_000;
@@ -92,48 +105,82 @@ public final class PendingLogins {
 
     public synchronized void onProof(Connection c, C2SLoginProof m) {
         Pending s = pending.get(c);
-        if (s == null || !s.challengeSent || s.decision.outcome() != SceauGate.Outcome.ASK_LOGIN || s.account.flatMap(SceauAccount::credentials).isEmpty()) {
+        if (s == null || !s.challengeSent || s.decision.outcome() != SceauGate.Outcome.ASK_LOGIN) {
             return;
         }
         SceauState st = SceauState.get();
-        Credentials cr = s.account.get().credentials().get();
-        byte[] auth = ScramMath.authMessage(s.account.get().name(), cr.salt(), cr.iterations(), s.serverNonce, m.clientNonce);
+        // relu à chaque réponse : le compte a pu être remis à zéro, ou verrouillé, pendant la saisie
+        Optional<SceauAccount> now = st.accounts().byName(s.profile.getName());
+        IpGuard.Status lock = st.lock(s.ip, s.profile.getName());
+        if (now.flatMap(SceauAccount::credentials).isEmpty() || lock.locked()) {
+            refuse(s, lock.locked() ? Texts.tr("sceau.kick.ip_locked", Formats.duration(lock.remainingMillis())) : Texts.tr("sceau.kick.cancelled"));
+            return;
+        }
+        SceauAccount account = now.get();
+        Credentials cr = account.credentials().get();
+        byte[] auth = ScramMath.authMessage(account.name(), cr.salt(), cr.iterations(), s.serverNonce, m.clientNonce);
         if (ScramMath.verifyProof(cr.storedKey(), auth, m.proof)) {
-            st.ipGuard().recordSuccess(s.ip);
-            st.accounts().put(s.account.get().authenticated(System.currentTimeMillis(), s.ip));
+            st.succeeded(s.ip, account.name());
+            st.accounts().put(account.authenticated(System.currentTimeMillis(), s.ip));
             LoginWire.send(c, new S2CAccepted(ScramMath.serverSignature(cr.serverKey(), auth)));
             finish(s, "login");
             LOG.info("Sceau: {} login accepted from {}", s.profile.getName(), s.ip);
-        } else if (st.ipGuard().recordFailure(s.ip)) {
-            LOG.info("Sceau: {} too many failures from {}", s.profile.getName(), s.ip);
-            pending.remove(c);
-            LoginRefusal.refuse(c, Texts.tr("sceau.kick.too_many_attempts"));
         } else {
-            s.attemptsLeft = Math.max(0, s.attemptsLeft - 1);
-            LOG.info("Sceau: {} wrong password from {}", s.profile.getName(), s.ip);
-            challenge(s, "wrong_password");
+            wrong(s, "wrong_password");
         }
+    }
+
+    private void wrong(Pending s, String key) {
+        if (SceauState.get().failed(s.ip, s.profile.getName())) {
+            LOG.info("Sceau: {} too many failures from {}", s.profile.getName(), s.ip);
+            refuse(s, Texts.tr("sceau.kick.too_many_attempts"));
+            return;
+        }
+        s.attemptsLeft = Math.max(0, s.attemptsLeft - 1);
+        LOG.info("Sceau: {} {} from {}", s.profile.getName(), key, s.ip);
+        challenge(s, key);
+    }
+
+    private void refuse(Pending s, Component reason) {
+        pending.remove(s.c);
+        LoginRefusal.refuse(s.c, reason);
+    }
+
+    /** Issue d'une inscription : {@code decision} dit pourquoi non ; {@code wrongCode} : le code du staff ne va pas. */
+    public record Registration(boolean ok, boolean wrongCode, SceauGate.Decision decision) {}
+
+    /** Inscrit ce joueur si, à cet instant, c'est toujours ce qu'on lui demande. */
+    public static Registration register(GameProfile profile, String ip, SceauGate.Outcome asked, boolean bypass, Credentials cr, String code, long now) {
+        SceauState st = SceauState.get();
+        Optional<SceauAccount> known = st.accounts().byName(profile.getName());
+        SceauGate.Decision d = SceauGate.decide(profile.getName(), ip, now, known, st.accounts().countByRegistrationIp(ip), bypass,
+                st.lock(ip, profile.getName()), st.accounts().broken(), SceauConfig.rules());
+        if (d.outcome() != asked || asked != SceauGate.Outcome.ASK_REGISTER && asked != SceauGate.Outcome.ASK_RESET) {
+            return new Registration(false, false, d);
+        }
+        if (asked == SceauGate.Outcome.ASK_RESET && !ResetCode.matches(code, known.orElseThrow().resetCode().orElseThrow())) {
+            return new Registration(false, true, d);
+        }
+        st.accounts().put(known.map(x -> x.withCredentials(cr).authenticated(now, ip))
+                .orElseGet(() -> new SceauAccount(profile.getName(), SceauPerms.withId(profile).getId(), Optional.of(cr), now, ip, now, now, ip)));
+        return new Registration(true, false, d);
     }
 
     public synchronized void onRegister(Connection c, C2SRegister m) {
         Pending s = pending.get(c);
-        if (s == null || !s.challengeSent || s.decision.outcome() != SceauGate.Outcome.ASK_REGISTER) {
+        if (s == null || !s.challengeSent || s.decision.outcome() == SceauGate.Outcome.ASK_LOGIN) {
             return;
         }
-        SceauState st = SceauState.get();
-        long now = System.currentTimeMillis();
-        SceauGate.Decision again = SceauGate.decide(s.profile.getName(), s.ip, now, s.account,
-                st.accounts().countByRegistrationIp(s.ip), fr.eriniumgroup.skyzer.sceau.SceauPerms.bypassIpLimit(serverOf(c), s.profile),
-                st.ipGuard().status(s.ip), st.accounts().broken(), SceauConfig.rules());
-        if (again.outcome() != SceauGate.Outcome.ASK_REGISTER) {
-            pending.remove(c);
-            LoginRefusal.refuse(c, NegotiationListener.reasonFor(again));
+        Registration r = register(s.profile, s.ip, s.decision.outcome(), SceauPerms.bypassIpLimit(serverOf(c), s.profile),
+                new Credentials(s.salt, s.iterations, m.storedKey, m.serverKey), m.code, System.currentTimeMillis());
+        if (r.wrongCode()) {
+            wrong(s, "wrong_code");
             return;
         }
-        Credentials cr = new Credentials(s.salt, s.iterations, m.storedKey, m.serverKey);
-        SceauAccount a = s.account.map(x -> x.withCredentials(cr).authenticated(now, s.ip))
-                .orElseGet(() -> new SceauAccount(s.profile.getName(), fr.eriniumgroup.skyzer.sceau.SceauPerms.withId(s.profile).getId(), Optional.of(cr), now, s.ip, now, now, s.ip));
-        st.accounts().put(a);
+        if (!r.ok()) {
+            refuse(s, NegotiationListener.reasonFor(r.decision()));
+            return;
+        }
         LoginWire.send(c, new S2CAccepted(new byte[0]));
         finish(s, "new");
         LOG.info("Sceau: {} registered from {}", s.profile.getName(), s.ip);

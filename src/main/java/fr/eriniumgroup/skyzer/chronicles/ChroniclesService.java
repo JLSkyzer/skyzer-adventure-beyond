@@ -207,7 +207,33 @@ public final class ChroniclesService {
         if (forced != null) {
             return forced;
         }
-        return QuestRules.actOf(defs().quests().values().stream().filter(q -> completions(team, q.id()) > 0).toList());
+        int act = QuestRules.actOf(defs().quests().values().stream().filter(q -> completions(team, q.id()) > 0).toList());
+        Map<UUID, Integer> reached = data().reachedAct;
+        if (!reached.isEmpty()) {
+            for (UUID member : TeamResolvers.active().members(team)) {
+                act = Math.max(act, reached.getOrDefault(member, 1));
+            }
+        }
+        return act;
+    }
+
+    /** Le joueur a mis les pieds dans un monde de cet Acte : il l'ouvre pour toute son équipe, sans retour en arrière. */
+    public void reachAct(ServerPlayer p, int act) {
+        int kept = Math.min(3, act);
+        if (kept <= data().reachedAct.getOrDefault(p.getUUID(), 1)) {
+            return;
+        }
+        int before = currentAct(p.getUUID());
+        data().reachedAct.put(p.getUUID(), kept);
+        data().setDirty();
+        int now = currentAct(p.getUUID());
+        if (now > before) {
+            UUID team = teamOf(p.getUUID());
+            for (ServerPlayer m : TeamResolvers.active().onlineMembers(server, team)) {
+                m.sendSystemMessage(Texts.tr("chronicles.act.reached", now, Texts.tr("chronicles.act.reached." + now)));
+            }
+            notifyChanged(team, Set.of());
+        }
     }
 
     /** {@code 0} retire l'Acte imposé. */

@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.essentials.world;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.permission.StaffShield;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.essentials.EssentialsPermissions;
 import fr.eriniumgroup.skyzer.essentials.nick.NickFormat;
@@ -38,15 +39,33 @@ public final class WorldCommands {
                 .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("command", StringArgumentType.greedyString()).executes(c -> {
                             ServerPlayer t = EntityArgument.getPlayer(c, "player");
-                            if (Perms.get(t, EssentialsPermissions.SUDO_EXEMPT)) {
+                            CommandSourceStack src = c.getSource();
+                            boolean self = src.getEntity() == t;
+                            if (!self && (Perms.get(t, EssentialsPermissions.SUDO_EXEMPT) || StaffShield.blocks(src, t.getGameProfile()))) {
                                 c.getSource().sendFailure(Texts.tr("essentials.broadcast.sudo_exempt"));
                                 return 0;
                             }
                             String cmd = StringArgumentType.getString(c, "command");
+                            if (!src.hasPermission(4) && beyond(src, t.createCommandSourceStack(), cmd)) {
+                                src.sendFailure(Texts.tr("essentials.broadcast.sudo_beyond"));
+                                return 0;
+                            }
                             c.getSource().getServer().getCommands().performPrefixedCommand(t.createCommandSourceStack(), cmd);
                             c.getSource().sendSuccess(() -> Texts.tr("essentials.broadcast.sudo_done", t.getGameProfile().getName(), cmd), true);
                             return 1;
                         }))));
+    }
+
+    /** Vrai si la cible a droit à cette commande et pas l'auteur : passer par elle serait prendre ses droits. */
+    private static boolean beyond(CommandSourceStack author, CommandSourceStack target, String command) {
+        String line = command.startsWith("/") ? command.substring(1) : command;
+        CommandDispatcher<CommandSourceStack> d = author.getServer().getCommands().getDispatcher();
+        return accepts(d, line, target) && !accepts(d, line, author);
+    }
+
+    private static boolean accepts(CommandDispatcher<CommandSourceStack> d, String line, CommandSourceStack src) {
+        var parsed = d.parse(line, src);
+        return !parsed.getReader().canRead() && parsed.getExceptions().isEmpty();
     }
 
     /** Texte libre du staff avec codes &couleur et &style (tous permis) ; sans règle de caractères d'un pseudo. */

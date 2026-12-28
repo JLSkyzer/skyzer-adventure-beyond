@@ -10,5 +10,9 @@ public record WorldInfo(Map<String, DimensionInfo> dimensions, Map<String, Set<S
 
     public record DimensionInfo(Set<String> biomes, Map<String, Set<String>> structureSets, Set<String> naturalBlocks) {}
 
-    public record EntityInfo(String category, boolean boss) {}
+    /**
+     * @param health points de vie à l'apparition
+     * @param share  plus grande part des apparitions de sa famille dans un biome (0 à 1) ; 1 : inconnue
+     */
+    public record EntityInfo(String category, boolean boss, double health, double share) {}
 }

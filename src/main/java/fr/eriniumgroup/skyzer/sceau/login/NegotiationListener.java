@@ -31,6 +31,9 @@ public final class NegotiationListener {
             case REFUSE_IP_LOCKED -> Texts.tr("sceau.kick.ip_locked", Formats.duration(d.lockRemainingMillis()));
             case REFUSE_NAME_CASE -> Texts.tr("sceau.kick.name_case", d.registeredName());
             case REFUSE_TOO_MANY_ACCOUNTS -> Texts.tr("sceau.kick.too_many_accounts");
+            case REFUSE_NO_CODE -> Texts.tr("sceau.kick.no_code");
+            // deux inscriptions au même instant : la première a pris le pseudo
+            case ASK_LOGIN, ACCEPT_SESSION -> Texts.tr("sceau.kick.name_taken");
             default -> Texts.tr("sceau.kick.cancelled");
         };
     }
@@ -48,11 +51,16 @@ public final class NegotiationListener {
         long now = System.currentTimeMillis();
         var acct = st.accounts().byName(name);
         SceauGate.Decision d = SceauGate.decide(name, ip, now, acct, st.accounts().countByRegistrationIp(ip),
-                SceauPerms.bypassIpLimit(server, e.getProfile()), st.ipGuard().status(ip), st.accounts().broken(), SceauConfig.rules());
+                SceauPerms.bypassIpLimit(server, e.getProfile()), st.lock(ip, name), st.accounts().broken(), SceauConfig.rules());
         LogManager.getLogger("skyzer-sceau").info("Sceau: {} decision {} from {}", name, d.outcome(), ip);
         switch (d.outcome()) {
             case ACCEPT_SESSION -> c.channel().attr(PendingLogins.VERIFIED).set("session");
-            case ASK_LOGIN, ASK_REGISTER -> {
+            case ASK_LOGIN, ASK_REGISTER, ASK_RESET -> {
+                if (PendingLogins.get().waiting(ip) >= SceauConfig.MAX_PENDING_PER_IP.get()) {
+                    LoginRefusal.refuse(c, Texts.tr("sceau.kick.too_many_pending"));
+                    e.enqueueWork(new CompletableFuture<Void>());
+                    return;
+                }
                 CompletableFuture<Void> f = new CompletableFuture<>();
                 e.enqueueWork(f);
                 PendingLogins.get().start(c, e.getProfile(), d, f);

@@ -8,6 +8,7 @@
   function errorText(key) {
     switch (key) {
       case 'wrong_password': return Kit.t('sceau.page.err.wrong_password');
+      case 'wrong_code': return Kit.t('sceau.page.err.wrong_code');
       case 'mismatch': return Kit.t('sceau.page.err.mismatch');
       case 'too_short': return Kit.t('sceau.page.err.too_short', st.minLength);
       case 'timeout': return Kit.t('sceau.page.err.timeout');
@@ -19,10 +20,11 @@
 
   function render(s) {
     st = s;
-    var change = s.mode === 'change', reg = s.mode === 'register';
-    $('hint').textContent = reg ? Kit.t('sceau.page.hint.register') : change ? Kit.t('sceau.page.hint.change') : Kit.t('sceau.page.hint.login');
+    var change = s.mode === 'change', reset = s.mode === 'reset', reg = reset || s.mode === 'register';
+    $('hint').textContent = reset ? Kit.t('sceau.page.hint.reset') : reg ? Kit.t('sceau.page.hint.register') : change ? Kit.t('sceau.page.hint.change') : Kit.t('sceau.page.hint.login');
     $('name').textContent = s.name || '';
     $('current').hidden = !change;
+    $('code').hidden = !reset;
     $('confirm').hidden = !(reg || change);
     $('password').setAttribute('autocomplete', (reg || change) ? 'new-password' : 'current-password');
     $('password').setAttribute('placeholder', change ? Kit.t('sceau.page.new') : Kit.t('sceau.page.password'));
@@ -31,12 +33,12 @@
     $('error').textContent = s.busy ? Kit.t('sceau.page.computing') : errorText(s.messageKey || '');
     deadlineAt = typeof s.deadlineMillis === 'number' ? Date.now() + s.deadlineMillis : 0;
     tick();
-    if (!focused) { focused = true; $('password').focus(); }
+    if (!focused) { focused = true; $(reset ? 'code' : 'password').focus(); }
   }
 
   function tick() {
     var parts = [];
-    if (st.attemptsLeft != null && st.mode === 'login') { parts.push(Kit.t('sceau.page.attempts', st.attemptsLeft)); }
+    if (st.attemptsLeft != null && (st.mode === 'login' || st.mode === 'reset')) { parts.push(Kit.t('sceau.page.attempts', st.attemptsLeft)); }
     if (deadlineAt) { parts.push(Kit.t('sceau.page.time', Math.max(0, Math.round((deadlineAt - Date.now()) / 1000)))); }
     $('meta').textContent = parts.join('  ·  ');
   }
@@ -48,10 +50,11 @@
     if (st.busy) { return; }
     var pw = $('password').value, cf = $('confirm').value, cur = $('current').value;
     if (st.mode !== 'login' && pw.length < st.minLength) { localError('too_short'); return; }
-    if ((st.mode === 'register' || st.mode === 'change') && pw !== cf) { localError('mismatch'); return; }
+    if (st.mode !== 'login' && pw !== cf) { localError('mismatch'); return; }
     var payload = { password: pw };
     if (st.mode !== 'login') { payload.confirm = cf; }
     if (st.mode === 'change') { payload.current = cur; }
+    if (st.mode === 'reset') { payload.code = $('code').value; }
     Kit.send('submit', payload);
     $('password').value = ''; $('confirm').value = ''; $('current').value = '';   // vidés dès l'envoi
   }

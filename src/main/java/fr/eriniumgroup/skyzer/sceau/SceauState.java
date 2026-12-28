@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.persistence.WorldPaths;
 import fr.eriniumgroup.skyzer.sceau.account.AccountStore;
 import fr.eriniumgroup.skyzer.sceau.policy.IpGuard;
+import fr.eriniumgroup.skyzer.sceau.policy.NamePolicy;
 import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -24,11 +25,14 @@ public final class SceauState {
 
     private final AccountStore accounts;
     private final IpGuard ipGuard;
+    /** Échecs par compte, venus d'adresses que son propriétaire n'utilise pas : changer d'adresse n'aide pas à deviner. */
+    private final IpGuard accountGuard;
     private final ExecutorService io;
 
     private SceauState(AccountStore accounts, IpGuard ipGuard, ExecutorService io) {
         this.accounts = accounts;
         this.ipGuard = ipGuard;
+        this.accountGuard = new IpGuard(System::currentTimeMillis, SceauConfig.rules());
         this.io = io;
     }
 
@@ -64,6 +68,32 @@ public final class SceauState {
 
     public IpGuard ipGuard() {
         return ipGuard;
+    }
+
+    private boolean foreign(String ip, String name) {
+        return accounts.byName(name).map(a -> !a.lastIp().equals(ip)).orElse(false);
+    }
+
+    /** Verrou qui empêche cette adresse d'essayer ce compte : le sien, ou celui du compte si l'adresse lui est inconnue. */
+    public IpGuard.Status lock(String ip, String name) {
+        IpGuard.Status byIp = ipGuard.status(ip);
+        return byIp.locked() || !foreign(ip, name) ? byIp : accountGuard.status(NamePolicy.key(name));
+    }
+
+    /** Vrai s'il faut couper : l'adresse ou le compte vient de se verrouiller. */
+    public boolean failed(String ip, String name) {
+        String key = NamePolicy.key(name);
+        boolean byIp = ipGuard.recordFailure(ip, key);
+        return foreign(ip, name) && accountGuard.recordFailure(key, key) || byIp;
+    }
+
+    public void succeeded(String ip, String name) {
+        ipGuard.recordSuccess(ip, NamePolicy.key(name));
+    }
+
+    /** Le staff a remis ce compte à zéro : son propriétaire peut entrer d'où il veut avec son code. */
+    public void unlock(String name) {
+        accountGuard.forget(NamePolicy.key(name));
     }
 
     /** Vrai si le Sceau s'applique à cette connexion (jamais en mémoire : solo, hôte LAN). */

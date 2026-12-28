@@ -41,6 +41,21 @@ class AccountStoreTest {
     }
 
     @Test
+    void codeDeRemiseAZeroRelu() {
+        Path f = dir.resolve("accounts.json");
+        AccountStore s = AccountStore.open(f, Runnable::run);
+        String code = fr.eriniumgroup.skyzer.sceau.crypto.ResetCode.create();
+        s.put(account("Steve", "1.2.3.4").withoutCredentials(fr.eriniumgroup.skyzer.sceau.crypto.ResetCode.hash(code)));
+        s.flush();
+        SceauAccount relu = AccountStore.open(f, Runnable::run).byName("Steve").orElseThrow();
+        String garde = relu.resetCode().orElseThrow();
+        assertFalse(garde.contains(code));
+        assertTrue(fr.eriniumgroup.skyzer.sceau.crypto.ResetCode.matches(" " + code.toLowerCase().replace("-", " "), garde));
+        assertFalse(fr.eriniumgroup.skyzer.sceau.crypto.ResetCode.matches("", garde));
+        assertTrue(relu.withCredentials(creds()).resetCode().isEmpty(), "le code ne sert qu'une fois");
+    }
+
+    @Test
     void fichierInvalideJamaisEcrase() throws IOException {
         Path f = dir.resolve("accounts.json");
         Files.writeString(f, "{ cassé");

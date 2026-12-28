@@ -55,24 +55,24 @@ class PolicyTest {
         long[] now = {0};
         IpGuard g = new IpGuard(() -> now[0], R);
         for (int i = 0; i < 4; i++) {
-            assertFalse(g.recordFailure("1.2.3.4"));
+            assertFalse(g.recordFailure("1.2.3.4", "steve"));
         }
-        assertTrue(g.recordFailure("1.2.3.4"));
+        assertTrue(g.recordFailure("1.2.3.4", "steve"));
         assertEquals(new IpGuard.Status(true, 60_000, 1), g.status("1.2.3.4"));
         now[0] += 60_001;
         assertFalse(g.status("1.2.3.4").locked());
         for (int i = 0; i < 5; i++) {
-            g.recordFailure("1.2.3.4");
+            g.recordFailure("1.2.3.4", "steve");
         }
         assertEquals(300_000, g.status("1.2.3.4").remainingMillis());
         now[0] += 300_001;
         for (int i = 0; i < 5; i++) {
-            g.recordFailure("1.2.3.4");
+            g.recordFailure("1.2.3.4", "steve");
         }
         assertEquals(1_800_000, g.status("1.2.3.4").remainingMillis());
         now[0] += 1_800_001;
         for (int i = 0; i < 5; i++) {
-            g.recordFailure("1.2.3.4");
+            g.recordFailure("1.2.3.4", "steve");
         }
         assertEquals(1_800_000, g.status("1.2.3.4").remainingMillis()); // plafond 30 min
     }
@@ -81,9 +81,9 @@ class PolicyTest {
     void reconnexionNeRemetPasAZero() {
         IpGuard g = new IpGuard(() -> 0, R);
         for (int i = 0; i < 4; i++) {
-            g.recordFailure("5.6.7.8");
+            g.recordFailure("5.6.7.8", "steve");
         }
-        assertTrue(g.recordFailure("5.6.7.8"));
+        assertTrue(g.recordFailure("5.6.7.8", "steve"));
     }
 
     @Test
@@ -91,18 +91,43 @@ class PolicyTest {
         long[] now = {0};
         IpGuard g = new IpGuard(() -> now[0], R);
         for (int i = 0; i < 4; i++) {
-            g.recordFailure("9.9.9.9");
+            g.recordFailure("9.9.9.9", "steve");
         }
-        g.recordSuccess("9.9.9.9");
-        assertFalse(g.recordFailure("9.9.9.9"));
+        g.recordSuccess("9.9.9.9", "steve");
+        assertFalse(g.recordFailure("9.9.9.9", "steve"));
         for (int i = 0; i < 5; i++) {
-            g.recordFailure("8.8.8.8");
+            g.recordFailure("8.8.8.8", "steve");
         }
         now[0] += 24L * 3_600_000 + 60_001;
         for (int i = 0; i < 5; i++) {
-            g.recordFailure("8.8.8.8");
+            g.recordFailure("8.8.8.8", "steve");
         }
         assertEquals(1, g.status("8.8.8.8").level()); // niveau oublié après 24 h
+    }
+
+    @Test
+    void reussirSurSonCompteNEffacePasLesEchecsSurUnAutre() {
+        IpGuard g = new IpGuard(() -> 0, R);
+        for (int i = 0; i < 4; i++) {
+            g.recordFailure("7.7.7.7", "victime");
+            g.recordSuccess("7.7.7.7", "attaquant");
+        }
+        assertTrue(g.recordFailure("7.7.7.7", "victime"));
+    }
+
+    @Test
+    void reussirNEffacePasUnVerrouDejaSubi() {
+        long[] now = {0};
+        IpGuard g = new IpGuard(() -> now[0], R);
+        for (int i = 0; i < 5; i++) {
+            g.recordFailure("7.7.7.7", "victime");
+        }
+        now[0] += 60_001;
+        g.recordSuccess("7.7.7.7", "attaquant");
+        for (int i = 0; i < 5; i++) {
+            g.recordFailure("7.7.7.7", "victime");
+        }
+        assertEquals(2, g.status("7.7.7.7").level());
     }
 
     // ---------------------------------------------------------------- SessionPolicy
@@ -112,7 +137,7 @@ class PolicyTest {
         assertTrue(SessionPolicy.valid(a, "1.2.3.4", 1_000 + H12, H12));
         assertFalse(SessionPolicy.valid(a, "1.2.3.4", 1_001 + H12, H12));
         assertFalse(SessionPolicy.valid(a, "4.3.2.1", 2_000, H12));
-        assertFalse(SessionPolicy.valid(a.withoutCredentials(), "1.2.3.4", 2_000, H12));
+        assertFalse(SessionPolicy.valid(a.withoutCredentials("x"), "1.2.3.4", 2_000, H12));
     }
 
     // ---------------------------------------------------------------- SceauGate
@@ -146,7 +171,10 @@ class PolicyTest {
                 new IpGuard.Status(true, 42_000, 1), false, R);
         assertEquals(REFUSE_IP_LOCKED, locked.outcome());
         assertEquals(42_000, locked.lockRemainingMillis());
-        assertEquals(ASK_REGISTER, decide("Steve", "1.2.3.4", Optional.of(account("Steve", "1.2.3.4").withoutCredentials()), 99, false).outcome());
+        // compte remis à zéro : jamais une inscription libre
+        assertEquals(ASK_RESET, decide("Steve", "6.6.6.6", Optional.of(account("Steve", "1.2.3.4").withoutCredentials("x")), 99, false).outcome());
+        SceauAccount sansCode = new SceauAccount("Steve", UUID.randomUUID(), Optional.empty(), 0, "1.2.3.4", 0, 0, "1.2.3.4");
+        assertEquals(REFUSE_NO_CODE, decide("Steve", "1.2.3.4", Optional.of(sansCode), 0, false).outcome());
         assertEquals(ACCEPT_SESSION, decide("Steve", "1.2.3.4", Optional.of(account("Steve", "1.2.3.4", 0, 500)), 0, false).outcome());
     }
 

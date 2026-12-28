@@ -190,6 +190,21 @@ public final class EconomyGameTests {
         h.succeed();
     }
 
+    /** Une action de la Borne lit les valeurs une vingtaine de fois : elles ne sont vérifiées qu'à leur changement. */
+    @GameTest(template = "empty3x3x3")
+    public static void valeursDesCoupuresSansRecalcul(GameTestHelper h) {
+        long[] v = fr.eriniumgroup.skyzer.economy.EconomyConfig.values();
+        v[0] = -1; // ce que rend la méthode n'est pas partagé
+        long t = System.nanoTime();
+        for (int i = 0; i < 1000; i++) {
+            v = fr.eriniumgroup.skyzer.economy.EconomyConfig.values();
+        }
+        long ms = (System.nanoTime() - t) / 1_000_000;
+        h.assertTrue(v[0] > 0, "un appelant a changé les valeurs de tous");
+        h.assertTrue(ms < 200, "mille lectures en " + ms + " ms");
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3")
     public static void configIncoherenteRevientAuxDefauts(GameTestHelper h) {
         long[] bad = {10, 30, 40, 100, 500, 1_000, 5_000, 10_000, 50_000};

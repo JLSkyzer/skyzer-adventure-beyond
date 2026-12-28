@@ -114,10 +114,9 @@ public final class ModBridge {
 
     /** Un engin de Create agit au nom du lieu où il a été assemblé. */
     public static boolean contraption(@Nullable Contraption engine, Level level, BlockPos to, DomainAction action) {
-        if (engine == null || engine.anchor == null) {
-            return TerrainGuard.unknown(level, to, action, "create");
-        }
-        return TerrainGuard.machine(level, engine.anchor, to, action, "create");
+        var origin = (Object) engine instanceof EngineOrigin o ? o.skyzer$origin() : null;
+        boolean here = origin != null && engine.anchor != null && origin.getString("dim").equals(level.dimension().location().toString());
+        return TerrainGuard.engine(level, here ? engine.anchor : null, to, Actor.engine(engine, "create"), action);
     }
 
     /** Un engin démonté chez le voisin : le bloc tombe en objet, avec le contenu de son coffre. */

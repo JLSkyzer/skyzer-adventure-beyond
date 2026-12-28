@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.codex.ResonanceLocator;
 import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianConfig;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
@@ -23,8 +24,24 @@ public final class GuardianResonanceLocator implements ResonanceLocator {
     private static final List<String> FILTERS = List.of("all", "seve", "engrenage", "etoiles");
 
     /** La recherche vanilla coûte cher et ne trouve rien tant que les Ruines ne se génèrent pas. */
-    private static final StructureLocator VANILLA = (level, tag, from, radius) ->
-            WorldFlags.enabled(WorldFlags.RUINS) ? level.findNearestMapStructure(tag, from, radius, false) : null;
+    private static final StructureLocator VANILLA = (level, tag, from, radius) -> {
+        BlockPos born = WorldFlags.enabled(WorldFlags.RUINS) ? level.findNearestMapStructure(tag, from, radius, false) : null;
+        BlockPos known = knownArena(level, tag, from);
+        return known == null || born != null && flat(born, from) <= flat(known, from) ? born : known;
+    };
+
+    /** Un complexe posé par le staff n'est pas sur la grille du monde : son arène, elle, est inscrite au registre. */
+    @Nullable
+    private static BlockPos knownArena(ServerLevel level, TagKey<Structure> tag, BlockPos from) {
+        return ArenaRegistry.get(level.getServer()).all().stream()
+                .filter(a -> a.dim().equals(level.dimension()) && (tag.equals(tag("all")) || tag.equals(tag(a.order().id()))))
+                .map(ArenaRegistry.ArenaInfo::pos).min(java.util.Comparator.comparingDouble(p -> flat(p, from))).orElse(null);
+    }
+
+    private static double flat(BlockPos a, BlockPos b) {
+        double dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
+    }
 
     private static volatile StructureLocator structures = VANILLA;
 

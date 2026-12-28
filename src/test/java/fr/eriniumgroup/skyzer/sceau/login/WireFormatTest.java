@@ -46,7 +46,7 @@ class WireFormatTest {
         C2SLoginProof.encode(new C2SLoginProof(cn, ScramClient.prove(mdp, "Steve", salt, 210_000, sn, cn).clientProof()), a);
         Credentials c = ScramClient.register(mdp, salt, 210_000);
         FriendlyByteBuf b = new FriendlyByteBuf(Unpooled.buffer());
-        C2SRegister.encode(new C2SRegister(c.storedKey(), c.serverKey()), b);
+        C2SRegister.encode(new C2SRegister(c.storedKey(), c.serverKey(), ""), b);
         for (FriendlyByteBuf buf : List.of(a, b)) {
             byte[] all = new byte[buf.readableBytes()];
             buf.readBytes(all);

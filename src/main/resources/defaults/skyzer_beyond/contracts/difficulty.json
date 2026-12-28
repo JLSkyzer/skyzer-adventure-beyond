@@ -9,6 +9,10 @@
   "weekly_multiplier": 4,
   "hunt_daily": 10,
   "hunt_weekly": 30,
+  "hunt_medium_health": 40,
+  "hunt_hard_health": 100,
+  "hunt_max_health": 300,
+  "hunt_rare_share": 0.02,
   "item_overrides": {},
   "mod_multipliers": {},
   "rarity_depth_bonus": {

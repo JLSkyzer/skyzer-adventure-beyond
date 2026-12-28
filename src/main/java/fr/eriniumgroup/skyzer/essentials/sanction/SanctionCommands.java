@@ -7,7 +7,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import fr.eriniumgroup.api.RankAPI;
 import fr.eriniumgroup.skyzer.core.permission.Perms;
+import fr.eriniumgroup.skyzer.core.permission.StaffShield;
 import fr.eriniumgroup.skyzer.core.text.Durations;
 import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
@@ -80,8 +82,8 @@ public final class SanctionCommands {
                 c.getSource().sendFailure(Texts.tr("essentials.sanction.self"));
                 return Optional.empty();
             }
-            ServerPlayer online = server.getPlayerList().getPlayer(p.get().getId());
-            if (online != null && Perms.get(online, EssentialsPermissions.SANCTIONS_EXEMPT)) {
+            // une cible déconnectée garde ses droits : on les lit par identifiant
+            if (RankAPI.get(p.get().getId(), EssentialsPermissions.SANCTIONS_EXEMPT) || StaffShield.blocks(c.getSource(), p.get())) {
                 c.getSource().sendFailure(Texts.tr("essentials.sanction.exempt"));
                 return Optional.empty();
             }

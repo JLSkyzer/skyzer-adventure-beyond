@@ -707,6 +707,32 @@ public final class EssentialsGameTests {
         h.succeed();
     }
 
+    /** Un membre du staff n'agit ni par un administrateur, ni sur lui, même déconnecté. */
+    @GameTest(template = "empty3x3x3")
+    public static void staffSansPriseSurUnAdministrateur(GameTestHelper h) {
+        ServerPlayer admin = TestPlayers.join(h, name("Ad")), staff = TestPlayers.join(h, name("St")), joueur = TestPlayers.join(h, name("Jo"));
+        var ops = admin.server.getPlayerList().getOps();
+        var profil = admin.getGameProfile();
+        try {
+            ops.add(new net.minecraft.server.players.ServerOpListEntry(profil, 4, false));
+            TestPlayers.op(staff);
+            cmd(staff, "sudo " + profil.getName() + " op " + joueur.getGameProfile().getName());
+            h.assertTrue(ops.get(joueur.getGameProfile()) == null, "/sudo a servi à prendre les droits d'un administrateur");
+            cmd(staff, "sudo " + joueur.getGameProfile().getName() + " sethome cabane");
+            h.assertTrue(fr.eriniumgroup.skyzer.essentials.home.HomeData.get(staff.server).get(joueur.getUUID(), "cabane").isPresent(), "/sudo refusé sur un joueur");
+            admin.server.getPlayerList().remove(admin);
+            cmd(staff, "tempban " + profil.getName() + " 2h test");
+            boolean banni = staff.server.getPlayerList().getBans().isBanned(profil);
+            staff.server.getPlayerList().getBans().remove(profil);
+            h.assertTrue(!banni, "un administrateur déconnecté a été banni");
+        } finally {
+            ops.remove(profil);
+            TestPlayers.leave(staff);
+            TestPlayers.leave(joueur);
+        }
+        h.succeed();
+    }
+
     // ---- Invsee (tâche 15) ----
 
     @GameTest(template = "empty3x3x3", timeoutTicks = 60)

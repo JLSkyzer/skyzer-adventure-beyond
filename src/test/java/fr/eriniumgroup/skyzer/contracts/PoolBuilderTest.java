@@ -48,6 +48,31 @@ class PoolBuilderTest {
         assertEquals(1, DifficultyScale.quantity(DIFF, pools.bosses().get(0), ContractType.HUNT, ContractPeriod.WEEKLY));
     }
 
+    /** Un monstre de 10 000 points de vie ne se demande jamais par dix, et surtout pas en « Facile ». */
+    @Test
+    void chasseSelonLaForceEtLaRarete() {
+        assertEquals(Difficulty.EASY, DifficultyScale.ofMonster(DIFF, 20, 0.2));
+        assertEquals(Difficulty.MEDIUM, DifficultyScale.ofMonster(DIFF, 60, 0.2));
+        assertEquals(Difficulty.HARD, DifficultyScale.ofMonster(DIFF, 150, 0.2));
+        assertEquals(Difficulty.MEDIUM, DifficultyScale.ofMonster(DIFF, 20, 0.001));
+        long[] daily = new long[3];
+        for (Difficulty d : Difficulty.values()) {
+            daily[d.ordinal()] = DifficultyScale.quantity(DIFF, new PoolTarget(TargetKind.ENTITY, "a:b", 1, d, 0, false, "a"),
+                    ContractType.HUNT, ContractPeriod.DAILY);
+        }
+        org.junit.jupiter.api.Assertions.assertArrayEquals(new long[]{10, 5, 2}, daily);
+        ContentSnapshot s = FixtureLoader.snapshot();
+        WorldInfo w = s.world();
+        java.util.Map<String, WorldInfo.EntityInfo> entities = new java.util.LinkedHashMap<>(w.entities());
+        entities.put("minecraft:zombie", new WorldInfo.EntityInfo("MONSTER", false, 10_000, 0.2));
+        ContractPools built = PoolBuilder.build(new ContentSnapshot(s.items(), s.itemTags(), s.fluidTags(), s.recipes(),
+                s.loot(), new WorldInfo(w.dimensions(), w.biomeSpawns(), w.structureSpawns(), entities, w.registeredBiomes(),
+                w.registeredStructures()), s.tradeResults(), s.blockItem(), s.blockTags()), FixtureLoader.filters(), DIFF);
+        assertTrue(built.entities().stream().noneMatch(t -> t.id().equals("minecraft:zombie")));
+        assertTrue(built.report().lines().stream().anyMatch(l -> l.startsWith("minecraft:zombie TOO_STRONG")));
+        assertTrue(pools.entities().stream().anyMatch(t -> t.id().equals("minecraft:zombie")));
+    }
+
     @Test
     void bonusDeRarete() {
         DifficultyConfig c = difficulty("{\"rarity_depth_bonus\":{\"rare\":1}}");

@@ -188,6 +188,38 @@ public final class ChronicleGameTests {
         h.succeed();
     }
 
+    /** Le Nether ouvre l'Acte 2, l'espace l'Acte 3, et on ne redescend pas en rentrant. */
+    @GameTest(template = "empty3x3x3", batch = "chron_act_travel")
+    public static void travelOpensTheNextAct(GameTestHelper h) {
+        ServerPlayer p = join(h, "ChVoyage");
+        MinecraftServer server = h.getLevel().getServer();
+        try {
+            fr.eriniumgroup.skyzer.chronicles.tracking.VisitTicker.check(p);
+            h.assertTrue(ActProvider.currentAct(server, p.getUUID()) == 1, "Acte initial");
+            travel(p, server.getLevel(net.minecraft.world.level.Level.NETHER));
+            h.assertTrue(ActProvider.currentAct(server, p.getUUID()) == 2, "Acte dans le Nether");
+            travel(p, server.overworld());
+            h.assertTrue(ActProvider.currentAct(server, p.getUUID()) == 2, "Acte perdu en rentrant");
+            var saved = service(h).data().save(new net.minecraft.nbt.CompoundTag());
+            h.assertTrue(Integer.valueOf(2).equals(fr.eriniumgroup.skyzer.chronicles.progress.ChroniclesData.load(saved)
+                    .reachedAct.get(p.getUUID())), "Acte non enregistré");
+            h.assertTrue(fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.actOf(new net.minecraft.resources.ResourceLocation("ad_astra", "moon")) == 3
+                    && fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig.actOf(new net.minecraft.resources.ResourceLocation("the_end")) == 1, "Actes des mondes");
+            service(h).reachAct(p, 3);
+            h.assertTrue(ActProvider.currentAct(server, p.getUUID()) == 3, "Acte dans l'espace");
+        } finally {
+            service(h).data().reachedAct.remove(p.getUUID());
+            TestPlayers.leave(p);
+        }
+        h.succeed();
+    }
+
+    private static void travel(ServerPlayer p, net.minecraft.server.level.ServerLevel to) {
+        to.getChunk(0, 0);
+        p.teleportTo(to, 8.5, 80, 8.5, 0, 0);
+        fr.eriniumgroup.skyzer.chronicles.tracking.VisitTicker.check(p);
+    }
+
     @GameTest(template = "empty3x3x3", batch = "chron_team")
     public static void progressIsSharedAndEachMemberClaimsOnce(GameTestHelper h) {
         ChronicleTestData.install(quest("gt_team", "{'type':'command'}", COINS));

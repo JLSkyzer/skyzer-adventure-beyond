@@ -9,7 +9,8 @@ import java.util.Map;
 /** {@code config/skyzer_beyond/contracts/difficulty.json}. */
 public record DifficultyConfig(Map<Integer, Integer> dailyByDepth, int weeklyMultiplier, int huntDaily, int huntWeekly,
                                Map<String, Integer> itemOverrides, Map<String, Double> modMultipliers,
-                               Map<String, Integer> rarityDepthBonus, int lootOnlyDepthBonus) {
+                               Map<String, Integer> rarityDepthBonus, int lootOnlyDepthBonus,
+                               int huntMediumHealth, int huntHardHealth, int huntMaxHealth, double huntRareShare) {
 
     public static DifficultyConfig parse(JsonElement root) {
         JsonObject o = JsonRead.object(root, "difficulty.json");
@@ -30,6 +31,10 @@ public record DifficultyConfig(Map<Integer, Integer> dailyByDepth, int weeklyMul
                 (int) JsonRead.integer(o, "hunt_weekly", 30, 1, 10_000),
                 JsonRead.intMap(o, "item_overrides", 1, 100_000), mods,
                 JsonRead.intMap(o, "rarity_depth_bonus", 0, 8),
-                (int) JsonRead.integer(o, "loot_only_depth_bonus", 4, 0, 8));
+                (int) JsonRead.integer(o, "loot_only_depth_bonus", 4, 0, 8),
+                (int) JsonRead.integer(o, "hunt_medium_health", 40, 1, 1_000_000),
+                (int) JsonRead.integer(o, "hunt_hard_health", 100, 1, 1_000_000),
+                (int) JsonRead.integer(o, "hunt_max_health", 300, 1, 1_000_000),
+                o.has("hunt_rare_share") ? JsonRead.number(o.get("hunt_rare_share"), "hunt_rare_share", 0, 1) : 0.02);
     }
 }

@@ -105,6 +105,71 @@ public final class SceauGameTests {
         h.succeed();
     }
 
+    /** Le code affiché à l'auteur de la remise à zéro. */
+    private static String code(List<String> lines) {
+        var m = java.util.regex.Pattern.compile("[A-Z2-9]{5}-[A-Z2-9]{5}").matcher(String.join("\n", lines));
+        return m.find() ? m.group() : "";
+    }
+
+    /** Un compte remis à zéro ne se reprend qu'avec le code donné par le staff, une seule fois. */
+    @GameTest(template = "empty3x3x3")
+    public static void compteRemisAZeroNeSeReprendQuAvecLeCode(GameTestHelper h) {
+        SceauState st = fresh();
+        st.accounts().put(account("Steve"));
+        String code = code(run(h, "seal reset Steve"));
+        h.assertTrue(!code.isEmpty(), "aucun code affiché");
+        var profil = new com.mojang.authlib.GameProfile(null, "Steve");
+        var neuf = new Credentials(new byte[16], 210_000, STORED, SERVER);
+        var libre = fr.eriniumgroup.skyzer.sceau.login.PendingLogins.register(profil, "6.6.6.6", SceauGate.Outcome.ASK_REGISTER, false, neuf, "", 5_000);
+        var faux = fr.eriniumgroup.skyzer.sceau.login.PendingLogins.register(profil, "6.6.6.6", SceauGate.Outcome.ASK_RESET, false, neuf, "AAAAA-AAAAA", 5_000);
+        h.assertTrue(!libre.ok() && !faux.ok() && faux.wrongCode(), "un inconnu a repris le compte");
+        h.assertTrue(st.accounts().byName("Steve").orElseThrow().credentials().isEmpty(), "le compte a reçu des identifiants");
+        var bon = fr.eriniumgroup.skyzer.sceau.login.PendingLogins.register(profil, "8.8.8.8", SceauGate.Outcome.ASK_RESET, false, neuf, code, 5_000);
+        h.assertTrue(bon.ok(), "le bon code est refusé : " + bon.decision());
+        h.assertTrue(st.accounts().byName("Steve").orElseThrow().uuid().equals(account("Steve").uuid()), "le compte a changé d'identifiant");
+        h.assertTrue(!fr.eriniumgroup.skyzer.sceau.login.PendingLogins.register(profil, "6.6.6.6", SceauGate.Outcome.ASK_RESET, false, neuf, code, 5_000).ok(),
+                "le code a servi deux fois");
+        h.succeed();
+    }
+
+    /** Un membre du staff ne peut ni rouvrir ni supprimer le compte d'un administrateur ; la console, si. */
+    @GameTest(template = "empty3x3x3")
+    public static void compteAdministrateurSeulementDeLaConsole(GameTestHelper h) {
+        SceauState st = fresh();
+        ServerPlayer admin = TestPlayers.join(h, "SceauAdmin"), staff = TestPlayers.join(h, "SceauStaff");
+        try {
+            var ops = admin.server.getPlayerList().getOps();
+            ops.add(new net.minecraft.server.players.ServerOpListEntry(admin.getGameProfile(), 4, false));
+            TestPlayers.op(staff);
+            st.accounts().put(real("SceauAdmin", "ancien"));
+            for (String c : List.of("seal reset SceauAdmin", "seal unregister SceauAdmin")) {
+                staff.server.getCommands().performPrefixedCommand(staff.createCommandSourceStack(), c);
+                h.assertTrue(st.accounts().byName("SceauAdmin").flatMap(SceauAccount::credentials).isPresent(), c + " a touché un administrateur");
+            }
+            h.assertTrue(!code(run(h, "seal reset SceauAdmin")).isEmpty(), "la console est refusée");
+        } finally {
+            TestPlayers.leave(admin);
+            TestPlayers.leave(staff);
+        }
+        h.succeed();
+    }
+
+    /** Cinq échecs contre un compte le ferment aux adresses inconnues, jamais à celle de son propriétaire. */
+    @GameTest(template = "empty3x3x3")
+    public static void echecsComptesParCompteSansPunirSonProprietaire(GameTestHelper h) {
+        SceauState st = fresh();
+        st.accounts().put(account("Steve"));
+        for (int i = 1; i <= 5; i++) {
+            st.failed("10.0.0." + i, "Steve");
+        }
+        h.assertTrue(st.lock("10.0.0.99", "Steve").locked(), "changer d'adresse redonne des essais");
+        h.assertTrue(!st.lock("1.2.3.4", "Steve").locked(), "le propriétaire est enfermé dehors");
+        h.assertTrue(!st.lock("10.0.0.99", "Alex").locked(), "un autre compte est touché");
+        run(h, "seal reset Steve");
+        h.assertTrue(!st.lock("10.0.0.99", "Steve").locked(), "le verrou survit à la remise à zéro");
+        h.succeed();
+    }
+
     @GameTest(template = "empty3x3x3")
     public static void evenementPublieQuandSceauInactif(GameTestHelper h) {
         List<SceauAuthenticatedEvent> recus = new ArrayList<>();

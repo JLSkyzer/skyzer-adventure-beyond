@@ -36,6 +36,8 @@ public final class ChroniclesData extends SavedData {
     public final Set<UUID> starterBookGiven = new HashSet<>();
     /** Acte imposé par le staff, par équipe. */
     public final Map<UUID, Integer> actOverride = new HashMap<>();
+    /** Acte ouvert par le voyage, par joueur : 2 en entrant dans le Nether, 3 en arrivant dans l'espace. */
+    public final Map<UUID, Integer> reachedAct = new HashMap<>();
 
     public static ChroniclesData load(CompoundTag tag) {
         ChroniclesData d = new ChroniclesData();
@@ -65,6 +67,10 @@ public final class ChroniclesData extends SavedData {
         for (Tag t : tag.getList("actOverride", Tag.TAG_COMPOUND)) {
             CompoundTag a = (CompoundTag) t;
             d.actOverride.put(a.getUUID("id"), a.getInt("act"));
+        }
+        for (Tag t : tag.getList("reachedAct", Tag.TAG_COMPOUND)) {
+            CompoundTag a = (CompoundTag) t;
+            d.reachedAct.put(a.getUUID("id"), a.getInt("act"));
         }
         return d;
     }
@@ -121,14 +127,19 @@ public final class ChroniclesData extends SavedData {
         ListTag books = new ListTag();
         starterBookGiven.forEach(id -> books.add(NbtUtils.createUUID(id)));
         tag.put("starterBook", books);
-        ListTag acts = new ListTag();
-        actOverride.forEach((id, act) -> {
+        tag.put("actOverride", acts(actOverride));
+        tag.put("reachedAct", acts(reachedAct));
+        return tag;
+    }
+
+    private static ListTag acts(Map<UUID, Integer> from) {
+        ListTag list = new ListTag();
+        from.forEach((id, act) -> {
             CompoundTag a = new CompoundTag();
             a.putUUID("id", id);
             a.putInt("act", act);
-            acts.add(a);
+            list.add(a);
         });
-        tag.put("actOverride", acts);
-        return tag;
+        return list;
     }
 }

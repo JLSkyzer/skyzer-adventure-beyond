@@ -165,6 +165,40 @@ public final class WarehouseGameTests {
                 .thenExecute(() -> TestPlayers.leave(p)).thenSucceed();
     }
 
+    /** Un bloc qui change au-dessus d'un rail ne fait relire l'Entrepôt que s'il ouvre ou ferme le passage. */
+    @GameTest(template = "empty3x3x3", timeoutTicks = 200)
+    public static void warehouse_reads_again_only_when_the_way_changes(GameTestHelper h) {
+        build(h, 6);
+        RackBlockEntity low = be(h, RACK.above(1)), high = be(h, RACK.above(5));
+        fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet[] seen = {null};
+        h.startSequence().thenIdle(25)
+                .thenExecute(() -> {
+                    need(h, high.status() == BlockStatus.OK, "départ : " + high.status());
+                    seen[0] = svc(h).net(low);
+                    for (int i = 0; i < 20; i++) {
+                        h.setBlock(RAIL.above(4), i % 2 == 0 ? Blocks.TORCH : Blocks.AIR);
+                    }
+                    need(h, !seen[0].stale, "une torche ne bouche rien");
+                    h.setBlock(RAIL.above(3), Blocks.STONE);
+                    need(h, seen[0].stale, "la colonne est bouchée et rien ne le dit");
+                })
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    need(h, svc(h).net(low) != seen[0] && high.status() == BlockStatus.OUT_OF_REACH && low.status() == BlockStatus.OK, "pas relu : " + high.status());
+                    seen[0] = svc(h).net(low);
+                    for (int i = 0; i < 20; i++) {
+                        h.setBlock(RAIL.above(5), i % 2 == 0 ? Blocks.STONE : Blocks.AIR);
+                        h.setBlock(RAIL.above(3), i % 2 == 0 ? Blocks.REDSTONE_LAMP : Blocks.STONE);
+                    }
+                    need(h, !seen[0].stale, "au-dessus d'un obstacle, rien ne compte");
+                    h.setBlock(RAIL.above(3), Blocks.AIR);
+                })
+                .thenIdle(3)
+                .thenExecute(() -> need(h, svc(h).net(low) == seen[0], "relu trop tôt : une horloge en abuserait"))
+                .thenWaitUntil(() -> h.assertTrue(high.status() == BlockStatus.OK, "toujours hors d'atteinte"))
+                .thenSucceed();
+    }
+
     @GameTest(template = "empty3x3x3", timeoutTicks = 200)
     public static void warehouse_tells_what_is_missing(GameTestHelper h) {
         build(h, 10);

@@ -7,6 +7,7 @@
 #views button, .small { padding: 3px 10px; font-size: 12px; }
 #views button.on { border-color: var(--gold); color: var(--gold-light); }
 #notice { min-height: 16px; font-size: 12px; color: var(--error); flex: none; }
+#notice.good { color: var(--seve-light); }
 #body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
 .card { background: rgba(22, 27, 34, .8); border: 1px solid var(--border); border-left: 3px solid var(--order, var(--gold)); padding: 8px 10px; min-width: 0; }

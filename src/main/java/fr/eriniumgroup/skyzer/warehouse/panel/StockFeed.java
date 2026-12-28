@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.warehouse.panel;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
 import fr.eriniumgroup.skyzer.web.WebJson;
@@ -18,8 +19,11 @@ import java.util.Map;
 /** Le stock tel qu'un joueur l'a déjà sous les yeux : on ne lui envoie que ce qui change. */
 public final class StockFeed {
 
-    /** Types envoyés au plus, les plus nombreux d'abord, et taille totale : une page ne reçoit pas un état sans fin. */
-    private static final int MAX_TYPES = 1500, MAX_CHARS = 200_000, MAX_TAG = 800;
+    /**
+     * Types gardés au plus, et taille d'un envoi : un grand stock part en plusieurs fois, les plus nombreux d'abord. Un objet rare arrive
+     * donc un peu après, mais il arrive.
+     */
+    private static final int MAX_TYPES = 20_000, MAX_CHARS = 200_000, MAX_TAG = 800;
 
     private final Map<String, long[]> sent = new HashMap<>();
 
@@ -46,9 +50,12 @@ public final class StockFeed {
                     x.addProperty("n", v[0]);
                     x.addProperty("kept", v[1]);
                     x.addProperty("max", e.getKey().maxStack());
+                    if (DropItem.is(e.getKey())) {
+                        x.addProperty("mb", true);
+                    }
                     chars += x.toString().length() + token.length();
-                    if (chars > MAX_CHARS) {
-                        break;
+                    if (chars > MAX_CHARS && out.size() > 0) {
+                        continue; // au prochain envoi
                     }
                     out.add(token, x);
                 } else if (old[0] != v[0] || old[1] != v[1]) {

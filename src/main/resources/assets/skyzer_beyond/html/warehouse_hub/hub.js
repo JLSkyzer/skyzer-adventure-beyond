@@ -12,7 +12,12 @@
   }
   function full(n) { return Number(n).toLocaleString(Kit.lang.replace('_', '-')); }
   function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function stock() { return (Kit.state && Kit.state.stock) || {}; }
+  // un fluide ne passe pas par le Hub : il se prend à la Cuve
+  function stock() {
+    var all = (Kit.state && Kit.state.stock) || {}, s = {};
+    Object.keys(all).forEach(function (k) { if (all[k].item.id !== 'skyzer_beyond:warehouse_drop') { s[k] = all[k]; } });
+    return s;
+  }
   function free(e) { return Math.max(0, e.n - e.kept); }
 
   // Une case par type, gardée d'un envoi à l'autre : la page ne clignote pas et garde sa position.

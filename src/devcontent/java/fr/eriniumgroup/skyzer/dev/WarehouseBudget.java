@@ -10,6 +10,8 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
 import fr.eriniumgroup.skyzer.warehouse.rail.RailBlock;
+import fr.eriniumgroup.skyzer.warehouse.screen.ScreenBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.screen.WallView;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,6 +88,7 @@ public final class WarehouseBudget {
             work(server, l);
         } else if (ticks == WORK) {
             report("au travail");
+            screens(server, l);
             LOG.info("[budget] {} racks, {} Porteurs, {} demandes acceptées", racks, WarehouseService.get(server).porters().size(), served);
         } else if (ticks == BREAK) {
             TIMES.clear();
@@ -120,6 +123,27 @@ public final class WarehouseBudget {
             String name = "budget" + RANDOM.nextInt(20);
             var p = FakePlayerFactory.get(l, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
             served += WarehouseService.get(server).ask(p, HUBS.get(RANDOM.nextInt(HUBS.size())), KINDS.get(RANDOM.nextInt(KINDS.size())), 1 + RANDOM.nextInt(300)).count() > 0 ? 1 : 0;
+        }
+    }
+
+    /** Ce que coûte une vue d'un grand écran mural, calculée quand un joueur est à portée. */
+    private static void screens(MinecraftServer server, ServerLevel l) {
+        for (int x = 0; x < 5; x++) {
+            for (int y = 0; y < 3; y++) {
+                l.setBlock(new BlockPos(x, Y + 6 + y, 0), facing(WarehouseContent.SCREEN.get(), Direction.NORTH), Block.UPDATE_ALL);
+            }
+        }
+        ScreenBlockEntity s = ((ScreenBlockEntity) l.getBlockEntity(new BlockPos(2, Y + 7, 0))).whole();
+        WarehouseService service = WarehouseService.get(server);
+        for (ScreenBlockEntity.Mode ignored : ScreenBlockEntity.Mode.values()) {
+            TIMES.clear();
+            for (int i = 0; i < 400; i++) {
+                long t = System.nanoTime();
+                WallView.of(service, service.net(HUBS.get(0)), s);
+                TIMES.add(System.nanoTime() - t);
+            }
+            report("un écran mural de " + s.width() + " sur " + s.height() + ", vue " + s.mode().id());
+            s.next();
         }
     }
 

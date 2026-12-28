@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "GCG",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "C": {
+      "item": "skyzer_beyond:warehouse_cable"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:warehouse_wall_screen",
+    "count": 3
+  }
+}

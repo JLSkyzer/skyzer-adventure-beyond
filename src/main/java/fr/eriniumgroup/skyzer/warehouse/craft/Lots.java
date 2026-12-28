@@ -8,6 +8,8 @@ public final class Lots {
 
     /** Ticks de travail en dessous desquels un second poste coûte plus de trajet qu'il ne fait gagner. */
     private static final int TRIP = 300;
+    /** Tours en dessous desquels un lot est petit, quand on ne sait pas encore à quelle vitesse va le poste. */
+    private static final int BATCH = 16;
 
     private Lots() {}
 
@@ -30,6 +32,11 @@ public final class Lots {
     public static long share(long left, int free, long holds, double pace) {
         long worth = pace <= 0 ? 1 : (long) (TRIP / pace);
         return left <= 0 || free <= 0 || holds <= 0 ? 0 : Math.min(holds, Math.max((left - 1) / free + 1, Math.min(left, worth)));
+    }
+
+    /** Un lot trop petit pour valoir à lui seul une livraison et une récolte. */
+    public static boolean crumb(long runs, double pace) {
+        return pace <= 0 ? runs < BATCH : runs * pace < TRIP;
     }
 
     /** Tours que ce stock permet. */

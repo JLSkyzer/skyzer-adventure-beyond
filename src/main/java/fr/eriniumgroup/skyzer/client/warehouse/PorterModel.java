@@ -44,24 +44,28 @@ final class PorterModel {
     }
 
     private static void box(PoseStack pose, VertexConsumer vc, int light, Skin s, float w, float h, float d, float x, float y, float z) {
+        box(pose, vc, s.lit() ? LightTexture.FULL_BRIGHT : light, s, 0xFFFFFF, w, h, d, x, y, z);
+    }
+
+    /** @param rgb teinte de la matière */
+    private static void box(PoseStack pose, VertexConsumer vc, int l, Skin s, int rgb, float w, float h, float d, float x, float y, float z) {
         PoseStack.Pose p = pose.last();
-        int l = s.lit() ? LightTexture.FULL_BRIGHT : light;
         float x0 = x - w / 2, x1 = x + w / 2, y0 = y - h / 2, y1 = y + h / 2, z0 = z - d / 2, z1 = z + d / 2;
-        face(p, vc, l, s, Direction.UP, w, d, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
-        face(p, vc, l, s, Direction.DOWN, w, d, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
-        face(p, vc, l, s, Direction.SOUTH, w, h, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
-        face(p, vc, l, s, Direction.NORTH, w, h, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
-        face(p, vc, l, s, Direction.EAST, d, h, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
-        face(p, vc, l, s, Direction.WEST, d, h, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
+        face(p, vc, l, s, rgb, Direction.UP, w, d, x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0);
+        face(p, vc, l, s, rgb, Direction.DOWN, w, d, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1);
+        face(p, vc, l, s, rgb, Direction.SOUTH, w, h, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1);
+        face(p, vc, l, s, rgb, Direction.NORTH, w, h, x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0);
+        face(p, vc, l, s, rgb, Direction.EAST, d, h, x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1);
+        face(p, vc, l, s, rgb, Direction.WEST, d, h, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0);
     }
 
     /** Quatre coins dans l'ordre bas-gauche, bas-droite, haut-droite, haut-gauche. */
-    private static void face(PoseStack.Pose p, VertexConsumer vc, int light, Skin s, Direction n, float w, float h, float... c) {
+    private static void face(PoseStack.Pose p, VertexConsumer vc, int light, Skin s, int rgb, Direction n, float w, float h, float... c) {
         boolean whole = s == Skin.CREST;
         float du = whole ? 0.25F : Math.min(0.25F, Math.max(w, 0.07F) / 4), dv = whole ? 0.25F : Math.min(0.25F, Math.max(h, 0.07F) / 4);
         float[] us = {0, du, du, 0}, vs = {dv, dv, 0, 0};
         for (int i = 0; i < 4; i++) {
-            vc.vertex(p.pose(), c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).color(255, 255, 255, 255).uv(s.u + us[i], s.v + vs[i])
+            vc.vertex(p.pose(), c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).color(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, 255).uv(s.u + us[i], s.v + vs[i])
                     .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(p.normal(), n.getStepX(), n.getStepY(), n.getStepZ()).endVertex();
         }
     }
@@ -76,7 +80,8 @@ final class PorterModel {
     }
 
     /** Chariot : châssis bordé d'or, roues, phares, plateau de la soute à l'arrière. */
-    static void base(PoseStack pose, VertexConsumer vc, int light) {
+    /** @param crew couleur de l'Équipage sur les feux de côté ; négatif : les feux d'origine et le blason du mod */
+    static void base(PoseStack pose, VertexConsumer vc, int light, int crew) {
         pose.pushPose();
         pose.translate(0, RAIL, 0);
         box(pose, vc, light, Skin.SHELL, .70F, .20F, .86F, 0, .19F, 0);
@@ -84,9 +89,12 @@ final class PorterModel {
         box(pose, vc, light, Skin.SHELL, .69F, .02F, .85F, 0, .32F, 0);
         box(pose, vc, light, Skin.SHELL, .50F, .07F, .92F, 0, .17F, 0);
         for (float s : new float[] {-.356F, .356F}) {
-            box(pose, vc, light, Skin.AMBER, .012F, .035F, .20F, s, .23F, .29F);
-            box(pose, vc, light, Skin.AMBER, .012F, .035F, .20F, s, .23F, -.29F);
-            box(pose, vc, light, Skin.CREST, .014F, .16F, .16F, s, .195F, 0);
+            for (float z : new float[] {-.29F, .29F}) {
+                box(pose, vc, LightTexture.FULL_BRIGHT, crew < 0 ? Skin.AMBER : Skin.PALE, crew < 0 ? 0xFFFFFF : crew, .012F, .035F, .20F, s, .23F, z);
+            }
+            if (crew < 0) {
+                box(pose, vc, light, Skin.CREST, .014F, .16F, .16F, s, .195F, 0);
+            }
             for (float z : new float[] {-.28F, .28F}) {
                 float x = Math.signum(s) * .33F;
                 box(pose, vc, light, Skin.CHROME, .07F, .19F, .12F, x, .10F, z);
@@ -102,6 +110,25 @@ final class PorterModel {
         box(pose, vc, light, Skin.CHROME, .02F, .07F, .27F, -.31F, .38F, -.28F);
         box(pose, vc, light, Skin.CHROME, .62F, .07F, .02F, 0, .38F, -.415F);
         pose.popPose();
+    }
+
+    /** Le blason de l'Équipage, sur les deux flancs. {@code vc} se sert de sa texture entière. */
+    static void crest(PoseStack pose, VertexConsumer vc, int light) {
+        PoseStack.Pose p = pose.last();
+        float r = .105F, y = RAIL + .195F;
+        for (int side : new int[] {-1, 1}) {
+            float x = side * .366F, z = side * r;
+            float[][] c = {{y - r, z, 0, 1}, {y - r, -z, 1, 1}, {y + r, -z, 1, 0}, {y + r, z, 0, 0}};
+            for (float[] v : c) {
+                vc.vertex(p.pose(), x, v[0], v[1]).color(255, 255, 255, 255).uv(v[2], v[3]).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+                        .normal(p.normal(), side, 0, 0).endVertex();
+            }
+        }
+    }
+
+    /** Hauteur du sigle, à l'arrière entre les deux feux rouges. */
+    static float tagY() {
+        return RAIL + .19F;
     }
 
     /** Mât à cinq tubes emboîtés, du sol de la soute jusqu'à la tête. */

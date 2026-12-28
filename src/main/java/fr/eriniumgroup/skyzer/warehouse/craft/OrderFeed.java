@@ -137,6 +137,7 @@ public final class OrderFeed {
             JsonObject x = new JsonObject();
             x.addProperty("id", o.id.toString());
             x.add("item", StockFeed.item(o.card.result().key()));
+            x.addProperty("token", o.card.result().key().token());
             x.addProperty("n", o.wanted());
             x.addProperty("made", Math.min(o.made, o.wanted()));
             x.addProperty("name", o.playerName);
@@ -182,6 +183,7 @@ public final class OrderFeed {
             x.add("item", StockFeed.item(r.key()));
             x.addProperty("min", r.min());
             x.addProperty("banned", r.banned());
+            x.addProperty("again", r.again());
             x.addProperty("low", r.min() > net.stock().getOrDefault(r.key(), 0L));
             out.add(x);
         }

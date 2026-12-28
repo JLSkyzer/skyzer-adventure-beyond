@@ -29,14 +29,18 @@ public final class ItemSearchScreen extends PageWebScreen {
 
     @Override
     public void onPageMessage(String action, JsonObject payload) {
-        String key = action.equals("search") ? "item" : "text";
+        join(action.equals("search") ? "item" : "text", payload);
+        super.onPageMessage(action, payload);
+    }
+
+    /** Ajoute à cette recherche les objets dont le nom affiché contient le texte. */
+    public static void join(String key, JsonObject payload) {
         if (payload.has(key) && payload.get(key).isJsonPrimitive()) {
             String text = DirectorySearch.normalize(payload.get(key).getAsString());
             if (!text.isEmpty()) {
                 payload.add("ids", matching(text));
             }
         }
-        super.onPageMessage(action, payload);
     }
 
     private static JsonArray matching(String text) {

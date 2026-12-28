@@ -18,6 +18,14 @@ class LotsTest {
     }
 
     @Test
+    void unPetitLotSeReconnaitASonTempsDeTravail() {
+        assertTrue(Lots.crumb(9, 0));
+        assertFalse(Lots.crumb(16, 0));
+        assertTrue(Lots.crumb(9, 10));
+        assertFalse(Lots.crumb(9, 100)); // un four occupé un long moment : autant commencer
+    }
+
+    @Test
     void quatreFoursSePartagentUneCommande() {
         long left = 64;
         for (int free = 4; free > 0; free--) {

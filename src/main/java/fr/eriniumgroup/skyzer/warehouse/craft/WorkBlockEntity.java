@@ -4,12 +4,12 @@ import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
+import fr.eriniumgroup.skyzer.warehouse.net.WetBin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
@@ -37,7 +37,7 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
     /** Un résultat attend au plus ce temps, en ticks, qu'une pile se forme. */
     private static final int PATIENCE = 400, BATCH = 16;
 
-    protected final class Bin extends ItemStackHandler {
+    protected final class Bin extends WetBin {
         Bin(int slots) {
             super(slots);
         }
@@ -93,7 +93,7 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
 
     /** Tours de cette carte que le poste peut recevoir d'un coup, résultats compris. */
     public final long holds(Card<ItemKey> card) {
-        return Math.min(Lots.holds(card.needs(), ItemKey::maxStack, input.getSlots()), Lots.holds(card.gives(), ItemKey::maxStack, output.getSlots()));
+        return Math.min(Lots.holds(card.needs(), WetBin::stackOf, input.getSlots()), Lots.holds(card.gives(), WetBin::stackOf, output.getSlots()));
     }
 
     public final void assign(UUID order, Card<ItemKey> card, long runs) {

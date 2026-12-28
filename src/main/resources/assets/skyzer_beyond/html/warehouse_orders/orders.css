@@ -32,6 +32,7 @@
 .order .gauge i { display: block; height: 100%; background: var(--seve-light); }
 .act { flex: none; width: 1.5em; height: 1.5em; padding: .25em; border: 1px solid var(--border); cursor: pointer; display: block; }
 .act svg { display: block; width: 100%; height: 100%; fill: var(--text-bright); }
+.act.star { border-color: transparent; } .act.star svg { fill: none; stroke: var(--text); stroke-width: 1.2; } .act.star.on svg { fill: var(--gold); stroke: var(--gold-light); }
 .act:hover { border-color: var(--gold); } .act.stop:hover { border-color: var(--error); } .act.stop:hover svg { fill: var(--error); }
 .quote .found { display: flex; flex-direction: column; gap: .4em; }
 .way { display: flex; flex-wrap: wrap; gap: .25em 1.1em; }

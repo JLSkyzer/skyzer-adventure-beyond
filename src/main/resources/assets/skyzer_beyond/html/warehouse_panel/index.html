@@ -32,9 +32,15 @@
   <section id="crew">
     <div id="energy"><svg viewBox="0 0 16 16"><path d="M10 0 3 9h4l-1 7 7-9H9z"/></svg><span class="gauge"><i></i></span><b></b></div>
     <div id="problems"></div>
-    <nav id="tabs"><button data-to="robots" data-i18n="warehouse.panel.robots"></button><button data-to="orders" data-i18n="warehouse.order.running"></button></nav>
+    <nav id="tabs"><button data-to="robots" data-i18n="warehouse.panel.robots"></button><button data-to="orders" data-i18n="warehouse.order.running"></button><button data-to="journal" data-i18n="warehouse.journal"></button></nav>
     <div id="robots"></div>
+    <div id="again"></div>
     <div class="orders" id="orders"></div>
+    <div id="journal" hidden>
+      <div class="trend" id="soon"><span data-i18n="warehouse.journal.soon"></span><nav></nav></div>
+      <div class="trend" id="more"><span data-i18n="warehouse.journal.more"></span><nav></nav></div>
+      <div id="lines"></div>
+    </div>
     <div id="idle" data-i18n="warehouse.order.nothing"></div>
   </section>
   <nav id="views">

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.remote;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
@@ -63,6 +64,11 @@ public final class RemoteBlockEntity extends WarehouseBlockEntity {
         }
     };
     private final Bin in = new Bin(SLOTS) {
+        @Override
+        public boolean isItemValid(int slot, ItemStack s) {
+            return !(s.getItem() instanceof DropItem);
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             super.onContentsChanged(slot);

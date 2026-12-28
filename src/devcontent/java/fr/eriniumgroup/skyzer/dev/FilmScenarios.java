@@ -8,7 +8,7 @@ public final class FilmScenarios {
     private static final List<FilmScenario> ALL = List.of(new M0aScenario(), new M0bScenario(), new M1Scenario(false), new M1Scenario(true), new M2Scenario(), new M3Scenario(),
             new M4Scenario("m4"), new M4Scenario("m4r1"), new M4Scenario("m4r2"), new Lot3Scenario(), new Lot4Scenario(), new Lot5Scenario(),
             new Lot6Scenario(), new Lot7Scenario(), new Lot8Scenario(), new Lot9Scenario(), new Lot10Scenario(), new PackScenario(false), new PackScenario(true), new MenusScenario(),
-            new InventoryScenario(), new PulseScenario(), new WarehouseScenario("entrepot"), new WarehouseScenario("entrepot-racks"), new WarehouseScenario("entrepot-fps"), new WarehouseAisleScenario(), new WarehouseSortScenario(), new WarehouseCraftScenario(), new WarehouseJeiScenario(), new WarehousePlanScenario(), new WarehouseAwayScenario(), new WorldsScenario());
+            new InventoryScenario(), new WarehouseScenario("entrepot"), new WarehouseScenario("entrepot-racks"), new WarehouseScenario("entrepot-fps"), new WarehouseAisleScenario(), new WarehouseSortScenario(), new WarehouseCraftScenario(), new WarehouseJeiScenario(), new WarehousePlanScenario(), new WarehouseAwayScenario(), new WarehouseFinishScenario(), new WorldsScenario());
 
     private FilmScenarios() {}
 

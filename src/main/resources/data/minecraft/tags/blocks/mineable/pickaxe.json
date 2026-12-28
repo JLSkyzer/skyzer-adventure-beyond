@@ -67,6 +67,8 @@
     "skyzer_beyond:warehouse_output",
     "skyzer_beyond:warehouse_automation",
     "skyzer_beyond:warehouse_registrar",
-    "skyzer_beyond:warehouse_remote"
+    "skyzer_beyond:warehouse_remote",
+    "skyzer_beyond:warehouse_tank",
+    "skyzer_beyond:warehouse_wall_screen"
   ]
 }

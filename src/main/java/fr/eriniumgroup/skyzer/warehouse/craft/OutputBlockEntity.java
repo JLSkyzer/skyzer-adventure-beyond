@@ -57,6 +57,11 @@ public final class OutputBlockEntity extends WarehouseBlockEntity {
         return delta > 0 ? delta - Bins.take(bin, key, delta) : Bins.put(bin, key, -delta);
     }
 
+    /** Combien de ces objets sont là, au plus {@code most}. */
+    public long has(ItemKey key, long most) {
+        return Math.min(most, Bins.content(bin).getOrDefault(key, 0L));
+    }
+
     public void dropAll(Consumer<ItemStack> to) {
         for (int i = 0; i < SLOTS; i++) {
             if (!bin.getStackInSlot(i).isEmpty()) {

@@ -120,6 +120,7 @@ public final class WarehouseSetup {
             CraftHandlers.clear();
             CouplerHandlers.clear();
             PanelHandlers.clear();
+            fr.eriniumgroup.skyzer.warehouse.screen.WallScreens.clear();
             RemoteHandlers.clear();
             LAST_TAKE.clear();
         });
@@ -134,6 +135,12 @@ public final class WarehouseSetup {
             LAST_TAKE.remove(e.getEntity().getUUID());
         });
         MinecraftForge.EVENT_BUS.addListener(WarehouseSetup::onLeftClick);
+        // un Porteur passe sous des plafonds bas : son passager n'y étouffe pas
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent e) -> {
+            if (e.getEntity().getVehicle() instanceof fr.eriniumgroup.skyzer.warehouse.porter.SeatEntity && e.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
+                e.setCanceled(true);
+            }
+        });
     }
 
     /** Clic gauche sur une case remplie : prendre une pile au lieu de casser le rack. Accroupi, on casse. */

@@ -8,7 +8,7 @@
   function stock() {
     var s = Object.assign({}, state().stock);
     function add(c) { if (!s[c.token]) { s[c.token] = { item: c.item, n: 0 }; } }
-    cards().forEach(add); (state().rules || []).forEach(add);
+    cards().forEach(add); (state().rules || []).forEach(function (r) { if (r.min || r.banned || !far()) { add(r); } });
     if ($('search').value.trim()) { (state().wanted || []).forEach(add); }
     // l'objet choisi reste là même quand la recherche change
     if (chosen && s[chosen]) { held = { token: chosen, item: s[chosen].item }; } else if (chosen && held && held.token === chosen) { add(held); }
@@ -23,6 +23,8 @@
     var k = n < 1e6, v = n / (k ? 1e3 : 1e6), s = v < 10 ? String(Math.floor(v * 10) / 10) : String(Math.floor(v));
     return (Kit.lang.indexOf('fr') === 0 ? s.replace('.', ',') : s) + (k ? 'k' : 'M');
   }
+  // un fluide se compte en seaux
+  function amount(e, n) { return e.mb ? (n < 1e6 ? Number((n / 1000).toFixed(1)).toLocaleString(Kit.lang.replace('_', '-')) : short(Math.floor(n / 1000))) : short(n); }
   function button(key, cls, fn) {
     var b = Kit.el('button', { 'class': 'kit-btn ' + cls, text: Kit.t(T + key), title: Kit.t(T + key) });
     b.addEventListener('click', fn); return b;
@@ -70,27 +72,43 @@
       if (box.children[i] !== c) { box.insertBefore(c, box.children[i] || null); }
       var on = !q || plain(e.item.name).indexOf(q) >= 0;
       c.style.display = on ? '' : 'none'; shown += on ? 1 : 0;
-      c.lastChild.textContent = short(e.n);
+      c.lastChild.textContent = amount(e, e.n);
       c.className = 'cell' + (k === chosen ? ' on' : '') + (made[k] ? ' made' : '') + (e.n ? '' : ' none') + (rule[k] ? (rule[k].banned ? ' banned' : ' kept') + (rule[k].low ? ' low' : '') : '');
     });
     box.hidden = !shown; $('empty').hidden = !!shown;
     $('empty').textContent = Kit.t(T + (keys.length ? 'ui.nothing' : 'ui.empty'));
     var bar = $('chosen'), e = chosen && s[chosen]; empty(bar);
     if (e) {
-      var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: full(e.n) }));
+      var name = Kit.el('span', { 'class': 'nm', text: e.item.name }); name.appendChild(Kit.el('small', { text: e.mb ? Kit.t(T + 'tank.buckets', amount(e, e.n)) : full(e.n) }));
       bar.appendChild(Kit.icon(e.item)); bar.appendChild(name);
-      if (e.n && !wished()) { bar.appendChild(button('order.make', '', function () { want(chosen); })); }
+      if (e.n && !e.mb && !wished()) { bar.appendChild(button('order.make', '', function () { want(chosen); })); }
       if (e.n && !far()) { bar.appendChild(button('panel.show', cardsOf(chosen).length ? '' : 'seve', function () { Kit.send('show', { item: chosen }); })); }
     }
     machines(); rules(rule[chosen]);
+  }
+  // ---- favoris : une étoile pour garder, un clic pour refaire
+  function kept(k) { return (state().rules || []).filter(function (r) { return r.token === k && r.again; })[0]; }
+  function star(o) {
+    var on = !!kept(o.token), b = Orders.act('star', on ? 'unstar' : 'star', function () { Kit.send('star', { item: o.token, count: on ? 0 : o.n }); });
+    b.classList.toggle('on', on); return b;
+  }
+  function favourites() {
+    var box = $('again'), list = (state().rules || []).filter(function (r) { return r.again; }); empty(box);
+    box.hidden = !list.length || (!far() && tabs.now() !== 'orders');
+    list.forEach(function (r) {
+      var b = Kit.el('button', { title: Kit.t(T + 'order.again', full(r.again), r.item.name) }, Kit.icon(r.item), Kit.el('b', { text: short(r.again) }));
+      b.addEventListener('click', function () { Kit.send('again', { item: r.token }); }); box.appendChild(b);
+    });
   }
   function wished() { var w = (state().wish || [])[0]; return !!w && w.token === chosen; }
   function want(k) { asked = k; Kit.send('wish', { item: k || '', count: 1 }); }
   // garder un minimum, ne jamais utiliser
   function rules(r) {
-    $('rule').hidden = !chosen || !!far();
+    $('rule').hidden = !chosen || !!far() || !!((state().stock || {})[chosen] || {}).mb;
     if (document.activeElement !== $('min')) { $('min').value = r && r.min ? String(r.min) : ''; }
     $('ban').classList.toggle('on', !!r && r.banned);
+    var old = $('rule').querySelector('.act'); if (old) { old.remove(); }
+    if (chosen) { $('rule').appendChild(star({ token: chosen, n: wished() ? state().wish[0].n : 1 })); }
   }
   function rule(min, banned) { if (chosen) { Kit.send('rule', { item: chosen, min: min, banned: banned }); } }
   function least() { return parseInt($('min').value.replace(/\D/g, ''), 10) || 0; }
@@ -130,8 +148,35 @@
   function orders() {
     var list = state().orders || [], on = !!far() || tabs.now() === 'orders';
     tabs.count('orders', list.length);
-    $('robots').hidden = on; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length;
-    Orders.list($('orders'), list);
+    var read = !far() && tabs.now() === 'journal';
+    if (read !== reading) { reading = read; Kit.send('journal', { on: read }); }
+    $('robots').hidden = on || read; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length; $('journal').hidden = !read;
+    Orders.list($('orders'), list, function (o) { return star(o); }); favourites();
+  }
+
+  // ---- journal : ce qui va manquer, ce qui monte, qui a pris quoi
+  var reading = false, ARROWS = { take: 'M8 2l5 6H10v6H6V8H3z', put: 'M8 14l5-6H10V2H6v6H3z', craft: 'M2 3h8v3H7v8H5V6H2zM11 2h3v5h-3z' };
+  function lasts(min) { return min < 60 ? Kit.t(T + 'journal.min', Math.max(1, min)) : min < 2880 ? Kit.t(T + 'journal.h', Math.round(min / 60)) : Kit.t(T + 'journal.d', Math.round(min / 1440)); }
+  function when(at) {
+    var d = new Date(at), lang = Kit.lang.replace('_', '-'), h = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' }) + ' ' + h;
+  }
+  function trend(id, list, text) {
+    var box = document.querySelector('#' + id + ' nav'); empty(box); $(id).hidden = !list.length;
+    list.forEach(function (x) { box.appendChild(Kit.el('span', { title: x.item.name }, Kit.icon(x.item), Kit.el('b', { text: text(x) }))); });
+  }
+  function journal() {
+    var j = state().journal || { soon: [], more: [], lines: [] }, box = $('lines'), top = box.scrollTop; empty(box);
+    trend('soon', j.soon, function (x) { return lasts(x.minutes); });
+    trend('more', j.more, function (x) { return '+' + amount(x, x.n); });
+    j.lines.forEach(function (l) {
+      var svg = document.createElementNS('http' + '://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http' + '://www.w3.org/2000/svg', 'path');
+      svg.setAttribute('viewBox', '0 0 16 16'); p.setAttribute('d', ARROWS[l.act]); svg.appendChild(p);
+      var who = Kit.el('span', { 'class': 'who', text: l.who }); who.appendChild(Kit.el('small', { text: when(l.at) }));
+      box.appendChild(Kit.el('div', { 'class': 'line ' + l.act, title: Kit.t(T + 'journal.' + l.act, l.who, amount(l, l.n), l.item.name) }, svg, Kit.icon(l.item), Kit.el('b', { text: amount(l, l.n) }), who));
+    });
+    if (!j.lines.length) { box.appendChild(Kit.el('div', { 'class': 'none', text: Kit.t(T + 'journal.none') })); }
+    box.scrollTop = top;
   }
 
   // ---- Porteurs
@@ -171,7 +216,7 @@
     list.forEach(function (r, i) {
       var stuck = r.problem !== 'none', on = r.id === Plan.robot;
       var head = Kit.el('div', { 'class': 'top' }, Kit.el('span', { 'class': 'tag' }), Kit.el('span', { 'class': 'who', text: name(r, i) }));
-      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing', sort: 'sorting', export: 'delivering', supply: 'supplying', harvest: 'harvesting' }[r.doing] || r.doing))) }));
+      head.lastChild.appendChild(Kit.el('small', { text: Kit.t(T + (stuck ? 'problem.' + r.problem : r.slow ? 'panel.slow' : 'panel.' + ({ fetch: 'delivering', store: 'storing', sort: 'sorting', export: 'delivering', supply: 'supplying', harvest: 'harvesting', ridden: 'ridden' }[r.doing] || r.doing))) }));
       head.addEventListener('click', function () { pick(r.id); });
       var card = Kit.el('div', { 'class': 'robot' + (on ? ' on' : '') + (stuck ? ' stuck' : '') }, head, on ? settings(r, i) : null);
       card.style.setProperty('--mine', Plan.colorOf(r.id));
@@ -221,7 +266,7 @@
     Plan.size();
   }
 
-  function all() { Plan.state = state(); away(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); families(); $('tidy').classList.toggle('on', tidying()); }
+  function all() { Plan.state = state(); away(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); journal(); families(); $('tidy').classList.toggle('on', tidying()); }
   document.addEventListener('DOMContentLoaded', function () {
     Plan.onPick = pick; Plan.onAisle = families;
     $('tidy').addEventListener('click', function () { Kit.send('sort', { on: !tidying() }); });
@@ -243,7 +288,8 @@
       Plan.state = state();
       if (p.away) { away(); }
       if (p.stock || p.cards || p.rules || p.wanted || p.wish) { grid(); } else if (p.quote) { machines(); }
-      if (p.orders) { orders(); }
+      if (p.orders || p.rules) { orders(); }
+      if (p.journal) { journal(); }
       if (p.message) { message(p.message); }
       if (p.energy !== undefined) { energy(); }
       if (p.problems) { problems(); }

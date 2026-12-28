@@ -1,0 +1,169 @@
+{
+ "variants": {
+  "facing=north,tier=base": {
+   "model": "skyzer_beyond:block/warehouse_tank"
+  },
+  "facing=east,tier=base": {
+   "model": "skyzer_beyond:block/warehouse_tank",
+   "y": 90
+  },
+  "facing=south,tier=base": {
+   "model": "skyzer_beyond:block/warehouse_tank",
+   "y": 180
+  },
+  "facing=west,tier=base": {
+   "model": "skyzer_beyond:block/warehouse_tank",
+   "y": 270
+  },
+  "facing=north,tier=copper": {
+   "model": "skyzer_beyond:block/warehouse_tank_copper"
+  },
+  "facing=east,tier=copper": {
+   "model": "skyzer_beyond:block/warehouse_tank_copper",
+   "y": 90
+  },
+  "facing=south,tier=copper": {
+   "model": "skyzer_beyond:block/warehouse_tank_copper",
+   "y": 180
+  },
+  "facing=west,tier=copper": {
+   "model": "skyzer_beyond:block/warehouse_tank_copper",
+   "y": 270
+  },
+  "facing=north,tier=iron": {
+   "model": "skyzer_beyond:block/warehouse_tank_iron"
+  },
+  "facing=east,tier=iron": {
+   "model": "skyzer_beyond:block/warehouse_tank_iron",
+   "y": 90
+  },
+  "facing=south,tier=iron": {
+   "model": "skyzer_beyond:block/warehouse_tank_iron",
+   "y": 180
+  },
+  "facing=west,tier=iron": {
+   "model": "skyzer_beyond:block/warehouse_tank_iron",
+   "y": 270
+  },
+  "facing=north,tier=gold": {
+   "model": "skyzer_beyond:block/warehouse_tank_gold"
+  },
+  "facing=east,tier=gold": {
+   "model": "skyzer_beyond:block/warehouse_tank_gold",
+   "y": 90
+  },
+  "facing=south,tier=gold": {
+   "model": "skyzer_beyond:block/warehouse_tank_gold",
+   "y": 180
+  },
+  "facing=west,tier=gold": {
+   "model": "skyzer_beyond:block/warehouse_tank_gold",
+   "y": 270
+  },
+  "facing=north,tier=diamond": {
+   "model": "skyzer_beyond:block/warehouse_tank_diamond"
+  },
+  "facing=east,tier=diamond": {
+   "model": "skyzer_beyond:block/warehouse_tank_diamond",
+   "y": 90
+  },
+  "facing=south,tier=diamond": {
+   "model": "skyzer_beyond:block/warehouse_tank_diamond",
+   "y": 180
+  },
+  "facing=west,tier=diamond": {
+   "model": "skyzer_beyond:block/warehouse_tank_diamond",
+   "y": 270
+  },
+  "facing=north,tier=netherite": {
+   "model": "skyzer_beyond:block/warehouse_tank_netherite"
+  },
+  "facing=east,tier=netherite": {
+   "model": "skyzer_beyond:block/warehouse_tank_netherite",
+   "y": 90
+  },
+  "facing=south,tier=netherite": {
+   "model": "skyzer_beyond:block/warehouse_tank_netherite",
+   "y": 180
+  },
+  "facing=west,tier=netherite": {
+   "model": "skyzer_beyond:block/warehouse_tank_netherite",
+   "y": 270
+  },
+  "facing=north,tier=emerald": {
+   "model": "skyzer_beyond:block/warehouse_tank_emerald"
+  },
+  "facing=east,tier=emerald": {
+   "model": "skyzer_beyond:block/warehouse_tank_emerald",
+   "y": 90
+  },
+  "facing=south,tier=emerald": {
+   "model": "skyzer_beyond:block/warehouse_tank_emerald",
+   "y": 180
+  },
+  "facing=west,tier=emerald": {
+   "model": "skyzer_beyond:block/warehouse_tank_emerald",
+   "y": 270
+  },
+  "facing=north,tier=seve": {
+   "model": "skyzer_beyond:block/warehouse_tank_seve"
+  },
+  "facing=east,tier=seve": {
+   "model": "skyzer_beyond:block/warehouse_tank_seve",
+   "y": 90
+  },
+  "facing=south,tier=seve": {
+   "model": "skyzer_beyond:block/warehouse_tank_seve",
+   "y": 180
+  },
+  "facing=west,tier=seve": {
+   "model": "skyzer_beyond:block/warehouse_tank_seve",
+   "y": 270
+  },
+  "facing=north,tier=engrenage": {
+   "model": "skyzer_beyond:block/warehouse_tank_engrenage"
+  },
+  "facing=east,tier=engrenage": {
+   "model": "skyzer_beyond:block/warehouse_tank_engrenage",
+   "y": 90
+  },
+  "facing=south,tier=engrenage": {
+   "model": "skyzer_beyond:block/warehouse_tank_engrenage",
+   "y": 180
+  },
+  "facing=west,tier=engrenage": {
+   "model": "skyzer_beyond:block/warehouse_tank_engrenage",
+   "y": 270
+  },
+  "facing=north,tier=etoiles": {
+   "model": "skyzer_beyond:block/warehouse_tank_etoiles"
+  },
+  "facing=east,tier=etoiles": {
+   "model": "skyzer_beyond:block/warehouse_tank_etoiles",
+   "y": 90
+  },
+  "facing=south,tier=etoiles": {
+   "model": "skyzer_beyond:block/warehouse_tank_etoiles",
+   "y": 180
+  },
+  "facing=west,tier=etoiles": {
+   "model": "skyzer_beyond:block/warehouse_tank_etoiles",
+   "y": 270
+  },
+  "facing=north,tier=fusion": {
+   "model": "skyzer_beyond:block/warehouse_tank_fusion"
+  },
+  "facing=east,tier=fusion": {
+   "model": "skyzer_beyond:block/warehouse_tank_fusion",
+   "y": 90
+  },
+  "facing=south,tier=fusion": {
+   "model": "skyzer_beyond:block/warehouse_tank_fusion",
+   "y": 180
+  },
+  "facing=west,tier=fusion": {
+   "model": "skyzer_beyond:block/warehouse_tank_fusion",
+   "y": 270
+  }
+ }
+}

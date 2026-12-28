@@ -13,6 +13,7 @@ import fr.eriniumgroup.skyzer.contracts.profile.CosmeticService;
 import fr.eriniumgroup.skyzer.contracts.profile.TitleService;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import fr.eriniumgroup.skyzer.web.WebSessions;
@@ -36,6 +37,7 @@ public final class ContractsScreen {
         WebActionRouter.register(SCREEN, "init", (p, in) -> push(p));
         WebActionRouter.register(SCREEN, "reroll", (p, in) -> contract(in).ifPresent(id -> reroll(p, SCREEN, id)));
         WebActionRouter.register(SCREEN, "deliver", (p, in) -> contract(in).ifPresent(id -> deliver(p, id)));
+        WebActionRouter.register(SCREEN, "warehouse", (p, in) -> contract(in).ifPresent(id -> fromWarehouse(p, SCREEN, id)));
         WebActionRouter.register(SCREEN, "title.set", (p, in) -> choose(p, in, (player, id) ->
                 TitleService.get(player.server).setActive(player, id)));
         WebActionRouter.register(SCREEN, "particle.set", (p, in) -> choose(p, in, (player, id) ->
@@ -84,7 +86,7 @@ public final class ContractsScreen {
         }
         RerollResult result = ContractService.get(p.server).reroll(p, contract);
         if (!result.ok()) {
-            notice(p, screen, "contracts.ui.reroll." + result.name().toLowerCase(Locale.ROOT));
+            notice(p, screen, "contracts.ui.reroll." + result.name().toLowerCase(Locale.ROOT), false);
         }
     }
 
@@ -94,11 +96,21 @@ public final class ContractsScreen {
         }
     }
 
-    private static void notice(ServerPlayer p, String screen, String key) {
+    /** Un Porteur de l'Entrepôt apporte ce qui manque. */
+    static void fromWarehouse(ServerPlayer p, String screen, UUID contract) {
+        if (usable(p)) {
+            boolean sent = WarehouseService.get(p.server).contracts().send(p, contract).count() > 0;
+            notice(p, screen, sent ? "contracts.ui.warehouse.sent" : "contracts.ui.warehouse.none", sent);
+            changed(p, java.util.List.of(contract));
+        }
+    }
+
+    private static void notice(ServerPlayer p, String screen, String key, boolean good) {
         JsonObject patch = new JsonObject();
         JsonObject n = new JsonObject();
         n.addProperty("seq", ++notices);
         n.addProperty("key", key);
+        n.addProperty("good", good);
         patch.add("notice", n);
         WebNet.patch(p, screen, patch);
     }

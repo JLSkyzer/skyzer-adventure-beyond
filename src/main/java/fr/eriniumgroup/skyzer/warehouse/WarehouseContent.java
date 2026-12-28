@@ -21,7 +21,9 @@ import fr.eriniumgroup.skyzer.warehouse.rack.RackBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlock;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.SpecialShelfBlock;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.LockerBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.rack.TankBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.CompactorBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackKitItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.RackTier;
@@ -34,6 +36,11 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
+import fr.eriniumgroup.skyzer.warehouse.porter.SeatEntity;
+import fr.eriniumgroup.skyzer.warehouse.screen.ScreenBlock;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import fr.eriniumgroup.skyzer.warehouse.screen.ScreenBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlock;
 import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlock;
@@ -73,6 +80,9 @@ public final class WarehouseContent {
 
     public static final RegistryObject<Block> LOCKER = block("warehouse_locker", () -> new SpecialShelfBlock(SpecialShelfBlock.Kind.LOCKER, metal()), WarehouseContent::shelf);
     public static final RegistryObject<Block> COMPACTOR = block("warehouse_compactor", () -> new SpecialShelfBlock(SpecialShelfBlock.Kind.COMPACTOR, metal()), WarehouseContent::shelf);
+    public static final RegistryObject<Block> TANK = block("warehouse_tank", () -> new SpecialShelfBlock(SpecialShelfBlock.Kind.TANK, metal()), WarehouseContent::shelf);
+    /** Hors de tout onglet : un fluide rangé n'est jamais un objet entre les mains de quelqu'un. */
+    public static final RegistryObject<Item> DROP = ModRegistries.ITEMS.register("warehouse_drop", () -> new DropItem(new Item.Properties()));
     public static final RegistryObject<Block> CABLE = block("warehouse_cable", () -> new CableBlock(metal().strength(0.4F).noOcclusion().sound(WarehouseSounds.CABLE)), WarehouseContent::item);
     /** Câble derrière une façade : sans objet à lui, il rend le câble et le bloc. */
     public static final RegistryObject<Block> FACADE = ModRegistries.BLOCKS.register("warehouse_facade", () -> new FacadeBlock(metal().noLootTable()));
@@ -88,6 +98,15 @@ public final class WarehouseContent {
     public static final RegistryObject<Block> HUB = block("warehouse_hub", () -> new HubBlock(metal().noOcclusion().lightLevel(s -> 7)), WarehouseContent::item);
 
     public static final RegistryObject<Block> PANEL = block("warehouse_panel", () -> new PanelBlock(metal().noOcclusion().lightLevel(s -> 5)), WarehouseContent::item);
+
+    public static final RegistryObject<Block> SCREEN = block("warehouse_wall_screen", () -> new ScreenBlock(metal().noOcclusion().lightLevel(s -> 6)), WarehouseContent::item);
+    public static final RegistryObject<BlockEntityType<ScreenBlockEntity>> SCREEN_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_wall_screen",
+            () -> BlockEntityType.Builder.of(ScreenBlockEntity::new, SCREEN.get()).build(null));
+
+    /** Place d'un joueur sur un Porteur. */
+    public static final RegistryObject<EntityType<SeatEntity>> SEAT = ModRegistries.ENTITY_TYPES.register("warehouse_seat",
+            () -> EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(0.4F, 0.1F).clientTrackingRange(10).updateInterval(10).fireImmune().noSave().noSummon()
+                    .build("warehouse_seat"));
 
     public static final RegistryObject<Block> IMPORTER = block("warehouse_importer", () -> new PortBlock(false, metal().noOcclusion()), WarehouseContent::item);
     public static final RegistryObject<Block> EXPORTER = block("warehouse_exporter", () -> new PortBlock(true, metal().noOcclusion()), WarehouseContent::item);
@@ -112,6 +131,8 @@ public final class WarehouseContent {
             () -> BlockEntityType.Builder.of(LockerBlockEntity::new, LOCKER.get()).build(null));
     public static final RegistryObject<BlockEntityType<CompactorBlockEntity>> COMPACTOR_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_compactor",
             () -> BlockEntityType.Builder.of(CompactorBlockEntity::new, COMPACTOR.get()).build(null));
+    public static final RegistryObject<BlockEntityType<TankBlockEntity>> TANK_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_tank",
+            () -> BlockEntityType.Builder.of(TankBlockEntity::new, TANK.get()).build(null));
     public static final RegistryObject<BlockEntityType<GarageBlockEntity>> GARAGE_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_garage",
             () -> BlockEntityType.Builder.of(GarageBlockEntity::new, GARAGE.get()).build(null));
     public static final RegistryObject<BlockEntityType<HubBlockEntity>> HUB_BE = ModRegistries.BLOCK_ENTITIES.register("warehouse_hub",
@@ -189,9 +210,9 @@ public final class WarehouseContent {
 
     /** Dans l'ordre de l'onglet créatif. */
     public static List<ItemLike> all() {
-        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), CRAFT_STATION.get(), COUPLER.get(), OUTPUT.get(), AUTOMATION.get(), RECIPE_CARD.get(), REGISTRAR.get(), CHIP.get(), TABLET.get(), REMOTE.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
+        List<ItemLike> out = new java.util.ArrayList<>(List.of(HUB.get(), IMPORTER.get(), EXPORTER.get(), PANEL.get(), SCREEN.get(), CRAFT_STATION.get(), COUPLER.get(), OUTPUT.get(), AUTOMATION.get(), RECIPE_CARD.get(), REGISTRAR.get(), CHIP.get(), TABLET.get(), REMOTE.get(), GARAGE.get(), MOTOR.get(), ARM.get(), RAIL.get(), SLOPE.get(), LIFT.get(), DOOR.get(), ONE_WAY.get(), SIGNAL.get(), CABLE.get()));
         RACKS.values().forEach(r -> out.add(r.get()));
-        out.addAll(List.of(LOCKER.get(), COMPACTOR.get()));
+        out.addAll(List.of(LOCKER.get(), COMPACTOR.get(), TANK.get()));
         KITS.values().forEach(k -> out.add(k.get()));
         return out;
     }

@@ -78,6 +78,8 @@ public final class PanelHandlers {
         final WishFeed wish = new WishFeed();
         /** Objets trouvés par la recherche et absents du stock. */
         com.google.gson.JsonArray found = new com.google.gson.JsonArray();
+        /** Le journal est à l'écran : sinon, rien n'en est envoyé. */
+        boolean journal;
         /** De loin : la puce regardée, {@code null} si le joueur n'y a plus accès d'ici. */
         @Nullable Function<ServerPlayer, ItemStack> away;
         /** Cette puce est dans une Tablette : on la change depuis la page. */
@@ -126,6 +128,7 @@ public final class PanelHandlers {
                 c.net.rested.clear();
             }
         });
+        reg("journal", (p, c) -> c.seen.journal = flag(c.in, "on"));
         reg("choose", (p, c) -> c.seen.card = string(c.in, "id"));
         reg("search", (p, c) -> c.seen.found = search(c.net != null || c.at.link != null, c.in));
         reg("wish", (p, c) -> c.seen.wish.want(wanted(p, c), OrderFeed.count(c.in, "count")));
@@ -147,6 +150,20 @@ public final class PanelHandlers {
             ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
             if (k != null && c.panel != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), flag(c.in, "banned"))) {
                 CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.rule.many"), false);
+            }
+        });
+        reg("star", (p, c) -> {
+            ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
+            if (k != null && c.panel != null && !WarehouseService.get(p.server).favourite(p, c.panel, k, OrderFeed.count(c.in, "count"))) {
+                CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.rule.many"), false);
+            }
+        });
+        reg("again", (p, c) -> {
+            WarehouseService service = WarehouseService.get(p.server);
+            String token = string(c.in, "item");
+            if (c.net != null) {
+                service.rules(c.net).stream().filter(r -> r.again() > 0 && r.key().token().equals(token)).findFirst().ifPresent(r ->
+                        service.make(p, c.panel, r.key(), r.again()).thenAccept(a -> CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0)));
             }
         });
         reg("order", (p, c) -> {
@@ -207,7 +224,7 @@ public final class PanelHandlers {
     }
 
     /** Ce qu'on peut faire de loin (S9.1) : voir et faire fabriquer. Le reste se règle sur place. */
-    private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "chip");
+    private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "chip", "star", "again");
 
     /** D'où ce joueur regarde : un Panneau, ou une puce ({@code away}) dans une Tablette ou un Terminal distant. */
     private record Place(@Nullable WarehouseBlockEntity block, @Nullable Link link, String why) {}
@@ -338,18 +355,26 @@ public final class PanelHandlers {
     /** Le client joint les objets dont le nom affiché contient le texte : ce n'est qu'un filtre, relu ici. */
     private static com.google.gson.JsonArray search(boolean any, JsonObject in) {
         com.google.gson.JsonArray out = new com.google.gson.JsonArray();
-        if (!any || !(in.get("ids") instanceof com.google.gson.JsonArray ids)) {
+        for (ItemKey k : any ? named(in) : List.<ItemKey>of()) {
+            JsonObject x = new JsonObject();
+            x.addProperty("token", k.token());
+            x.add("item", StockFeed.item(k));
+            out.add(x);
+        }
+        return out;
+    }
+
+    /** Objets du jeu que nomme cette recherche, relus et comptés ici. */
+    public static List<ItemKey> named(JsonObject in) {
+        List<ItemKey> out = new java.util.ArrayList<>();
+        if (!(in.get("ids") instanceof com.google.gson.JsonArray ids)) {
             return out;
         }
         for (JsonElement e : ids) {
             ResourceLocation id = e instanceof JsonPrimitive v && v.isString() ? ResourceLocation.tryParse(v.getAsString()) : null;
             net.minecraft.world.item.Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
             if (item != null && item != Items.AIR && out.size() < MAX_FOUND) {
-                ItemKey k = ItemKey.of(new net.minecraft.world.item.ItemStack(item));
-                JsonObject x = new JsonObject();
-                x.addProperty("token", k.token());
-                x.add("item", StockFeed.item(k));
-                out.add(x);
+                out.add(ItemKey.of(new net.minecraft.world.item.ItemStack(item)));
             }
         }
         return out;
@@ -432,6 +457,7 @@ public final class PanelHandlers {
                 seen.put(o, "quote", CraftHandlers.whole(OrderFeed.quote(service, live, OrderFeed.find(live, seen.card))));
                 seen.put(o, "wish", CraftHandlers.whole(net == null && at.link != null ? seen.wish.asleep() : seen.wish.json(p, service, net)));
                 seen.put(o, "wanted", at.why.isEmpty() ? seen.found : new JsonArray());
+                seen.put(o, "rules", OrderFeed.rules(service, live));
                 seen.put(o, "orders", waiting(p, at, OrderFeed.orders(service, live, p)));
             }
             return o;
@@ -460,6 +486,9 @@ public final class PanelHandlers {
             seen.put(o, "found", seen.plan.where(holding(net, StockFeed.find(net, seen.chosen))));
             seen.put(o, "zones", zones(net, seen.plan));
             seen.put(o, "problems", problems(service, net));
+            if (seen.journal && at.block instanceof PanelBlockEntity panel) {
+                seen.put(o, "journal", JournalFeed.json(panel, net));
+            }
             seen.put(o, "energy", new JsonPrimitive(net.energyCapacity() == 0 ? 0 : (int) (100 * net.energy() / net.energyCapacity())));
         }
         return o;
@@ -487,7 +516,7 @@ public final class PanelHandlers {
             x.addProperty("z", Math.round(at.z() * 100) / 100.0);
             x.addProperty("floor", plan.below(at.y()));
             x.addProperty("yaw", Math.floorMod(Math.round(at.yaw()), 360));
-            x.addProperty("doing", r.waiting ? "waiting" : r.trip == null ? "idle" : r.trip.kind.name().toLowerCase(Locale.ROOT));
+            x.addProperty("doing", r.ridden() ? "ridden" : r.waiting ? "waiting" : r.trip == null ? "idle" : r.trip.kind.name().toLowerCase(Locale.ROOT));
             x.addProperty("problem", r.problem.name().toLowerCase(Locale.ROOT));
             x.addProperty("slow", r.slow);
             x.addProperty("load", r.carrying());

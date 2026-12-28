@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.hub;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
@@ -37,6 +38,12 @@ public final class HubBlockEntity extends WarehouseBlockEntity {
     }
 
     private final Bin input = new Bin() {
+        /** Une goutte n'est pas un objet : elle ne vit que dans une Cuve, un bocal ou un réservoir. */
+        @Override
+        public boolean isItemValid(int slot, ItemStack s) {
+            return !(s.getItem() instanceof DropItem);
+        }
+
         @Override
         protected void onContentsChanged(int slot) {
             super.onContentsChanged(slot);

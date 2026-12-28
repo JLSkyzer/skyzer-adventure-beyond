@@ -19,6 +19,7 @@ public final class Oc2rCompat {
 
     public static void init(IEventBus modBus) {
         PROVIDERS.register("terminal", TerminalDeviceProvider::new);
+        PROVIDERS.register("warehouse", WarehouseDeviceProvider::new);
         PROVIDERS.register(modBus);
     }
 }

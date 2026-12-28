@@ -216,19 +216,28 @@ final class WarehouseOrders {
     }
 
     boolean rule(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long min, boolean banned) {
+        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, Math.max(0, Math.min(MAX_WANTED, min)), banned, old.again()));
+    }
+
+    /** Garde cet objet en favori, avec la quantité à refaire ; 0 l'enlève. */
+    boolean favourite(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long again) {
+        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, old.min(), old.banned(), Math.max(0, Math.min(MAX_WANTED, again))));
+    }
+
+    private boolean change(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, java.util.function.UnaryOperator<Rule> edit) {
         WarehouseNet net = service.net(from);
         if (net == null) {
             return false;
         }
         List<Rule> now = rules(net);
-        long wanted = Math.max(0, Math.min(MAX_WANTED, min));
-        boolean known = now.stream().anyMatch(r -> r.key().equals(key));
-        if (!known && now.size() >= MAX_RULES) {
+        Rule old = now.stream().filter(r -> r.key().equals(key)).findFirst().orElse(null);
+        if (old == null && now.size() >= MAX_RULES) {
             return false;
         }
         data.rules.removeAll(now.stream().filter(r -> r.key().equals(key)).toList());
-        if (wanted > 0 || banned) {
-            data.rules.add(new Rule(from.storeId(), p.getUUID(), p.getGameProfile().getName(), key, wanted, banned));
+        Rule next = edit.apply(new Rule(from.storeId(), p.getUUID(), p.getGameProfile().getName(), key, old == null ? 0 : old.min(), old != null && old.banned(), old == null ? 0 : old.again()));
+        if (!next.empty()) {
+            data.rules.add(next);
         }
         data.setDirty();
         return true;
@@ -377,13 +386,23 @@ final class WarehouseOrders {
             return engaged ? Cause.NONE : Cause.BUSY;
         }
         int places = free.size();
+        boolean more = fed(o);
         for (WorkBlockEntity w : free) {
-            long runs = Math.min(Lots.share(left, places--, w.holds(o.card), w.pace()), Lots.possible(stock(net, o.card), o.card.needs()));
+            long share = Lots.share(left, places--, w.holds(o.card), w.pace()), runs = Math.min(share, Lots.possible(stock(net, o.card), o.card.needs()));
+            if (more && runs < share && Lots.crumb(runs, w.pace())) {
+                continue; // le reste arrive : un seul lot, au lieu d'un second voyage pour quelques objets
+            }
             runs = launch(net, w, o, runs);
             left -= runs;
             engaged |= runs > 0;
         }
         return engaged ? Cause.NONE : Cause.MISSING;
+    }
+
+    /** Une étape d'avant fait-elle encore un ingrédient de celle-ci, sans rien qui la retienne ? */
+    private boolean fed(Order o) {
+        return group(o.group == null ? o.id : o.group).stream()
+                .anyMatch(x -> x != o && !x.paused && !x.cancelled && x.cause == Cause.NONE && x.card.gives().keySet().stream().anyMatch(o.card.needs()::containsKey));
     }
 
     private static boolean recipe(WarehouseNet net, Order o) {
@@ -523,9 +542,13 @@ final class WarehouseOrders {
         Order o = t.order != null && t.order.equals(w.order()) ? find(t.order) : null;
         if (o != null) {
             long got = w.taken(key, n);
+            boolean before = o.done();
             o.made += got;
             WarehouseNet net = got > 0 ? service.net(w) : null;
             if (net != null) {
+                if (!before && o.done()) {
+                    service.note(net, o.playerName, fr.eriniumgroup.skyzer.warehouse.panel.History.Act.CRAFT, o.card.result().key(), o.wanted());
+                }
                 net.automations.forEach(a -> a.flag(o.card, false));
             }
         }

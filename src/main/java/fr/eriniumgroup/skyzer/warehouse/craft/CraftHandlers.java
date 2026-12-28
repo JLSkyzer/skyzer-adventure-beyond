@@ -10,6 +10,8 @@ import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import fr.eriniumgroup.skyzer.warehouse.net.BlockStatus;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
+import fr.eriniumgroup.skyzer.warehouse.panel.PanelHandlers;
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines;
 import fr.eriniumgroup.skyzer.warehouse.panel.StockFeed;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
@@ -45,6 +47,8 @@ public final class CraftHandlers {
         /** Carte ouverte dans la fenêtre de commande. */
         String chosen = "";
         final WishFeed wish = new WishFeed();
+        /** Objets de tout le jeu trouvés par la recherche, pour la carte intelligente. */
+        List<ItemKey> found = List.of();
 
         void put(JsonObject out, String key, JsonElement value) {
             String text = value.toString();
@@ -71,8 +75,12 @@ public final class CraftHandlers {
     public static void register() {
         for (String screen : List.of(StationMenu.SCREEN, AutomationMenu.SCREEN)) {
             reg(screen, "pick", (p, c) -> {
-                ItemKey k = StockFeed.find(c.net, OrderFeed.string(c.in, "item"));
+                String token = OrderFeed.string(c.in, "item");
+                ItemKey k = StockFeed.find(c.net, token);
                 GhostMenu m = (GhostMenu) c.menu;
+                if (m instanceof AutomationMenu) {
+                    k = k != null ? k : c.seen.found.stream().filter(f -> f.token().equals(token)).findFirst().orElse(null);
+                }
                 if (m instanceof AutomationMenu a && a.machine.equals(Card.SMART)) {
                     a.setGhost(Card.GRID, k == null ? ItemStack.EMPTY : k.stack(1));
                     return;
@@ -96,6 +104,7 @@ public final class CraftHandlers {
                 c.cards().machine = id;
             }
         });
+        reg(AutomationMenu.SCREEN, "search", (p, c) -> c.seen.found = PanelHandlers.named(c.in));
         reg(AutomationMenu.SCREEN, "write", (p, c) -> {
             Card<ItemKey> card = c.cards().card(p.level());
             boolean ok = card != null && c.station().write(card);
@@ -154,7 +163,9 @@ public final class CraftHandlers {
             return;
         }
         if (g instanceof AutomationMenu a) {
-            String id = m.machines().stream().filter(OrderFeed.ids(net)::contains).findFirst().orElse(null);
+            // JEI nomme les blocs un par un : une presse sur un bassin se reconnaît à son outil ; celle déjà choisie passe d'abord
+            List<String> able = OrderFeed.ids(net).stream().filter(x -> m.machines().contains(x) || m.machines().contains(Machines.shown(x))).toList();
+            String id = able.contains(a.machine) ? a.machine : able.isEmpty() ? null : able.get(0);
             if (id == null) {
                 say(p, AutomationMenu.SCREEN, Texts.tr("warehouse.jei.no_machine"), false);
                 return;
@@ -269,6 +280,14 @@ public final class CraftHandlers {
                 live.addProperty("resultCount", drawn.result().count());
             }
             seen.put(o, "machines", OrderFeed.machines(net));
+            com.google.gson.JsonArray found = new com.google.gson.JsonArray();
+            seen.found.forEach(k -> {
+                JsonObject x = new JsonObject();
+                x.addProperty("token", k.token());
+                x.add("item", StockFeed.item(k));
+                found.add(x);
+            });
+            seen.put(o, "found", found);
             com.google.gson.JsonArray cards = new com.google.gson.JsonArray();
             a.cards().forEach(w -> cards.add(OrderFeed.card(w)));
             seen.put(o, "cards", cards);

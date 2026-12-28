@@ -15,7 +15,7 @@ public final class RackBlockEntity extends ShelfBlockEntity {
 
     public RackBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.RACK_BE.get(), pos, state);
-        storage = new RackStorage<>(tier(state).stacks(), ItemKey::maxStack);
+        storage = new RackStorage<>(tier(state).stacks(), k -> DropItem.is(k) ? 0 : k.maxStack());
     }
 
     /** Lecture seule hors de ce paquet. */
@@ -40,6 +40,10 @@ public final class RackBlockEntity extends ShelfBlockEntity {
 
     @Override
     public int usedCases() {
+        return used(storage);
+    }
+
+    static int used(RackStorage<ItemKey> storage) {
         int n = 0;
         for (int i = 0; i < RackStorage.SLOTS; i++) {
             n += storage.key(i) != null ? 1 : 0;
@@ -83,6 +87,10 @@ public final class RackBlockEntity extends ShelfBlockEntity {
 
     @Override
     protected void saveShelf(CompoundTag tag) {
+        tag.put("Slots", save(storage));
+    }
+
+    static ListTag save(RackStorage<ItemKey> storage) {
         ListTag l = new ListTag();
         for (int i = 0; i < RackStorage.SLOTS; i++) {
             if (storage.key(i) != null) {
@@ -94,11 +102,15 @@ public final class RackBlockEntity extends ShelfBlockEntity {
                 l.add(t);
             }
         }
-        tag.put("Slots", l);
+        return l;
     }
 
     @Override
     protected void loadShelf(CompoundTag tag) {
+        load(storage, tag);
+    }
+
+    static void load(RackStorage<ItemKey> storage, CompoundTag tag) {
         if (!tag.contains("Slots")) {
             return;
         }

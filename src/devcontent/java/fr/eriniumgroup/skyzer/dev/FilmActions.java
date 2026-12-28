@@ -145,6 +145,12 @@ public final class FilmActions {
         mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
     }
 
+    /** Clic droit sur la façade d'un bloc, dans son quart haut gauche. */
+    public static void useFront(Minecraft mc, BlockPos pos, Direction front) {
+        Vec3 left = Vec3.atLowerCornerOf(front.getClockWise().getNormal()).scale(.25), out = Vec3.atLowerCornerOf(front.getNormal()).scale(.5);
+        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(left).add(out).add(0, .25, 0), front, pos, false));
+    }
+
     /** Maj+clic sur toutes les piles dont l'identifiant d'objet commence par le préfixe (menu ouvert). */
     public static void quickMove(Minecraft mc, String idPrefix) {
         var menu = mc.player.containerMenu;

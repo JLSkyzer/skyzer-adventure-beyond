@@ -6,9 +6,13 @@
 #machines .now { position: relative; width: 25px; height: 25px; padding: 0; background: rgba(8, 12, 20, .6); border: 1px solid var(--border); cursor: pointer; }
 #machines .now:hover { border-color: var(--gold); }
 #machines .now .kit-icon { width: 21px; height: 21px; }
-#machines .turn { display: flex; gap: 2px; height: 5px; }
-#machines .turn i { width: 4px; height: 4px; background: var(--border); transform: rotate(45deg); }
-#machines .turn i.on { background: var(--gold); }
+#machines .now::after { content: ''; position: absolute; right: 1px; bottom: 1px; border: 3px solid transparent; border-bottom-color: var(--gold); border-right-color: var(--gold); }
+#machines .now.open { border-color: var(--gold-light); }
+#choices { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.choice { flex: none; display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 5px; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; }
+.choice:hover { border-color: var(--gold); } .choice.on { border-color: var(--gold-light); background: rgba(255, 122, 69, .16); }
+.choice .kit-icon { width: 18px; height: 18px; }
+.choice span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-bright); }
 #machines svg { width: 24px; height: 12px; }
 #machines svg path { fill: #263042; }
 body.ready #machines svg path { fill: var(--seve-light); }

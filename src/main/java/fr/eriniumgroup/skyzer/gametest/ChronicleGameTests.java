@@ -554,7 +554,7 @@ public final class ChronicleGameTests {
             LoadReport report = repo.reload();
             h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
                     "démonstration invalide : " + report.errors() + report.warnings());
-            h.assertTrue(report.groups() == 3 && report.chapters() == 2 && report.quests() == 14 && report.rewardTables() == 1,
+            h.assertTrue(report.groups() == 3 && report.chapters() == 3 && report.quests() == 24 && report.rewardTables() == 1,
                     "contenu inattendu : " + report);
             h.assertTrue(repo.definitions().quests().get("prologue_signal").hiddenUntilUnlocked(), "signal non caché");
         } catch (IOException e) {

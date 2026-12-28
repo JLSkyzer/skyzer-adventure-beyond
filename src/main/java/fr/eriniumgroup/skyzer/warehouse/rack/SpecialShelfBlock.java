@@ -1,5 +1,15 @@
 package fr.eriniumgroup.skyzer.warehouse.rack;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidUtil;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import net.minecraft.core.BlockPos;
@@ -11,10 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** Casier ou Rack compacteur : un seul bloc, dont le palier est un état. Les kits des racks y vont aussi. */
+/** Casier, Rack compacteur ou Cuve : un seul bloc, dont le palier est un état. Les kits des racks y vont aussi. */
 public final class SpecialShelfBlock extends ShelfBlock {
 
-    public enum Kind { LOCKER, COMPACTOR }
+    public enum Kind { LOCKER, COMPACTOR, TANK }
 
     public static final EnumProperty<RackTier> TIER = EnumProperty.create("tier", RackTier.class);
 
@@ -53,8 +63,11 @@ public final class SpecialShelfBlock extends ShelfBlock {
 
     @Override
     public Component capacity(RackTier tier) {
-        return kind == Kind.LOCKER ? Texts.tr("warehouse.locker.capacity", LockerBlockEntity.cases(tier))
-                : Texts.tr("warehouse.compactor.capacity", CompactorBlockEntity.stacks(tier));
+        return switch (kind) {
+            case LOCKER -> Texts.tr("warehouse.locker.capacity", LockerBlockEntity.cases(tier));
+            case COMPACTOR -> Texts.tr("warehouse.compactor.capacity", CompactorBlockEntity.stacks(tier));
+            case TANK -> Texts.tr("warehouse.tank.capacity", DropItem.buckets(4 * TankBlockEntity.capacity(tier)));
+        };
     }
 
     @Override
@@ -64,6 +77,9 @@ public final class SpecialShelfBlock extends ShelfBlock {
 
     @Override
     protected String refusal(ShelfBlockEntity be, int slot, ItemKey key) {
+        if (kind == Kind.TANK) {
+            return "warehouse.tank.items";
+        }
         if (kind == Kind.LOCKER) {
             return key.maxStack() == 1 ? "warehouse.rack.full" : "warehouse.locker.stacks";
         }
@@ -72,6 +88,31 @@ public final class SpecialShelfBlock extends ShelfBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return kind == Kind.LOCKER ? new LockerBlockEntity(pos, state) : new CompactorBlockEntity(pos, state);
+        return switch (kind) {
+            case LOCKER -> new LockerBlockEntity(pos, state);
+            case COMPACTOR -> new CompactorBlockEntity(pos, state);
+            case TANK -> new TankBlockEntity(pos, state);
+        };
+    }
+
+    /** Cuve : un seau, ou tout récipient à fluide, se vide ou se remplit dans la case visée. */
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        int slot = kind == Kind.TANK ? slotAt(state, pos, hit.getDirection(), hit.getLocation()) : -1;
+        if (slot < 0 || !player.getItemInHand(hand).copyWithCount(1).getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent()) {
+            return super.use(state, level, pos, player, hand, hit);
+        }
+        if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof TankBlockEntity be) {
+            ItemKey was = be.shownKey(slot);
+            long had = be.shownCount(slot);
+            if (!WarehouseAccess.may(sp, be)) {
+                WarehouseAccess.refuse(sp, "warehouse.denied");
+            } else if (FluidUtil.interactWithFluidHandler(sp, hand, be.hand(slot))) {
+                WarehouseService.get(sp.server).byHand(be, sp.getGameProfile().getName(), was == null ? be.shownKey(slot) : was, be.shownCount(slot) - had);
+            } else {
+                sp.displayClientMessage(Texts.tr(be.shownKey(slot) == null ? "warehouse.tank.none" : "warehouse.tank.no"), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

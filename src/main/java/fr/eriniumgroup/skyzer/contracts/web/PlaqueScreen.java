@@ -29,6 +29,8 @@ public final class PlaqueScreen {
         WebActionRouter.register(SCREEN, "init", (p, in) -> push(p));
         WebActionRouter.register(SCREEN, "reroll", (p, in) -> ContractsScreen.contract(in)
                 .filter(id -> ofPlaque(p, id)).ifPresent(id -> ContractsScreen.reroll(p, SCREEN, id)));
+        WebActionRouter.register(SCREEN, "warehouse", (p, in) -> ContractsScreen.contract(in)
+                .filter(id -> ofPlaque(p, id)).ifPresent(id -> ContractsScreen.fromWarehouse(p, SCREEN, id)));
         WebActionRouter.register(SCREEN, "deliver", (p, in) -> ContractsScreen.contract(in)
                 .filter(id -> ofPlaque(p, id)).ifPresent(id -> ContractsScreen.deliver(p, id)));
     }

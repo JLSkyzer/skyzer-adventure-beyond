@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.warehouse.journal.Ledger;
 import fr.eriniumgroup.skyzer.warehouse.journal.Op;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
+import fr.eriniumgroup.skyzer.warehouse.trip.Delivery;
 import fr.eriniumgroup.skyzer.warehouse.trip.Trip;
 import fr.eriniumgroup.skyzer.warehouse.remote.Link;
 import fr.eriniumgroup.skyzer.warehouse.remote.Memory;
@@ -31,6 +32,8 @@ public final class WarehouseData extends SavedData {
     final Map<UUID, Porter> porters = new LinkedHashMap<>();
     /** Demandes en attente d'un robot, la plus ancienne d'abord. */
     final List<Trip> queue = new ArrayList<>();
+    /** Objets posés pour un Contrat, à remettre à son joueur. */
+    final List<Delivery> deliveries = new ArrayList<>();
     /** Fabrications demandées, la prioritaire d'abord. */
     final List<Order> orders = new ArrayList<>();
     /** Stocks minimums et objets interdits. */
@@ -65,6 +68,12 @@ public final class WarehouseData extends SavedData {
         }
         for (Tag t : tag.getList("Queue", Tag.TAG_COMPOUND)) {
             d.queue.add(Trip.load((CompoundTag) t));
+        }
+        for (Tag t : tag.getList("Deliveries", Tag.TAG_COMPOUND)) {
+            Delivery x = Delivery.load((CompoundTag) t);
+            if (x != null) {
+                d.deliveries.add(x);
+            }
         }
         for (Tag t : tag.getList("Orders", Tag.TAG_COMPOUND)) {
             Order o = Order.load((CompoundTag) t);
@@ -123,6 +132,9 @@ public final class WarehouseData extends SavedData {
         ListTag q = new ListTag();
         queue.forEach(t -> q.add(t.save()));
         tag.put("Queue", q);
+        ListTag given = new ListTag();
+        deliveries.forEach(x -> given.add(x.save()));
+        tag.put("Deliveries", given);
         ListTag made = new ListTag();
         orders.forEach(o -> made.add(o.save()));
         tag.put("Orders", made);

@@ -67,7 +67,7 @@ final class WarehouseJeiScenario extends WarehouseCraftScenario {
     }
 
     /** À part : ces classes n'existent que si JEI est là. */
-    private static final class Jei {
+    static final class Jei {
 
         static void show(String type, String out) {
             IJeiRuntime rt = mezz.jei.common.Internal.getJeiRuntime();

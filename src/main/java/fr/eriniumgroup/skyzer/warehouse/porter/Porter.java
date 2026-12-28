@@ -47,6 +47,10 @@ public final class Porter {
     public long retryAt;
     /** Version du réseau pour laquelle le mouvement a été calculé. */
     public long netVersion;
+    /** Joueur assis dessus. Non sauvegardé. */
+    @Nullable public SeatEntity seat;
+    /** Où la promenade est déjà passée, du plus ancien au plus récent. */
+    public final List<Cell> strolled = new java.util.ArrayList<>();
     /** Change à chaque nouveau mouvement : ce que les clients comparent. */
     public int serial;
 
@@ -70,6 +74,15 @@ public final class Porter {
             }
         }
         return best;
+    }
+
+    /** Quelqu'un est assis dessus : il se promène, et ne travaille pas. */
+    public boolean ridden() {
+        if (seat != null && (seat.isRemoved() || !seat.isVehicle())) {
+            seat = null;
+            strolled.clear();
+        }
+        return seat != null;
     }
 
     /** Case où finit le mouvement en cours. */

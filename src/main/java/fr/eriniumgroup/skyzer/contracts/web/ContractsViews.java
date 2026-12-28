@@ -25,6 +25,7 @@ import fr.eriniumgroup.skyzer.core.progress.ReputationTiers;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -72,6 +73,9 @@ public final class ContractsViews {
         }
         o.addProperty("category", category);
         o.addProperty("deliverable", service.countDeliverable(p, c));
+        var warehouse = WarehouseService.get(p.server).contracts();
+        o.addProperty("warehouse", warehouse.offer(p, c));
+        o.addProperty("coming", warehouse.coming(c.id));
         o.addProperty("canReroll", !c.completed && !(c.type == ContractType.DELIVERY && c.progress > 0));
         return o;
     }

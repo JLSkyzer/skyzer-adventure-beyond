@@ -1,5 +1,9 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.net.WetBin;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
 import fr.eriniumgroup.skyzer.crew.CrewIndex;
 import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
@@ -91,8 +95,44 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
 
     @Override
     public boolean suits(Card<ItemKey> card) {
-        return !card.grid() && card.machine().equals(machineId()) && slots(level.getGameTime()).stream().anyMatch(s -> !fixes.containsKey(s.key())
+        return !card.grid() && card.machine().equals(machineId()) && card.needs().keySet().stream().filter(DropItem::is).allMatch(this::holdsFluid) && slots(level.getGameTime()).stream().anyMatch(s -> !fixes.containsKey(s.key())
                 || s.role() == SlotProbe.Role.INPUT || s.role() == SlotProbe.Role.RESERVED);
+    }
+
+    // --- réservoirs de la machine ---
+
+    /** Les réservoirs que montre la machine, une face après l'autre, sans doublon. */
+    private static List<IFluidHandler> tanks(@Nullable BlockEntity m) {
+        return m == null ? List.of() : SlotProbe.faces().stream().map(f -> m.getCapability(ForgeCapabilities.FLUID_HANDLER, f).resolve().orElse(null))
+                .filter(java.util.Objects::nonNull).distinct().toList();
+    }
+
+    /** La machine a-t-elle un réservoir où ce fluide est permis ? */
+    private boolean holdsFluid(ItemKey drop) {
+        FluidStack f = DropItem.fluid(drop, 1);
+        return tanks(machine()).stream().anyMatch(h -> java.util.stream.IntStream.range(0, h.getTanks()).anyMatch(i -> h.isFluidValid(i, f)));
+    }
+
+    /** Verse d'un coup, ou ne verse rien : un réservoir à moitié servi fausserait le tour. */
+    private static long fill(BlockEntity m, ItemKey drop, long n, boolean simulate) {
+        FluidStack f = DropItem.fluid(drop, n);
+        for (IFluidHandler h : tanks(m)) {
+            if (h.fill(f, IFluidHandler.FluidAction.SIMULATE) >= n) {
+                return simulate ? n : h.fill(f, IFluidHandler.FluidAction.EXECUTE);
+            }
+        }
+        return 0;
+    }
+
+    /** Retire jusqu'à {@code n} de ce fluide. */
+    private static long drain(BlockEntity m, ItemKey drop, long n) {
+        for (IFluidHandler h : n <= 0 ? List.<IFluidHandler>of() : tanks(m)) {
+            FluidStack out = h.drain(DropItem.fluid(drop, n), IFluidHandler.FluidAction.EXECUTE);
+            if (!out.isEmpty()) {
+                return out.getAmount();
+            }
+        }
+        return 0;
     }
 
     public boolean failed(UUID order) {
@@ -118,7 +158,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         } else if (probedAt < 0 || now - probedAt >= 100 || !id.equals(machineId)) {
             List<ItemStack> samples = new ArrayList<>();
             if (ticket() != null) {
-                ticket().card().needs().keySet().forEach(k -> samples.add(k.stack(1)));
+                ticket().card().needs().keySet().stream().filter(k -> !DropItem.is(k)).forEach(k -> samples.add(k.stack(1)));
             }
             slots = SlotProbe.probe(m, samples).stream().map(s -> fixes.containsKey(s.key()) ? new SlotProbe.Slot(s.face(), s.index(), fixes.get(s.key())) : s).toList();
             probedAt = now;
@@ -250,6 +290,16 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
                     net.minecraft.world.level.block.Block.popResource(level, worldPosition, real.stack(over));
                 }
                 count(card, real, took.getCount());
+            }
+        }
+        for (Map.Entry<ItemKey, Long> e : card.gives().entrySet()) {
+            if (DropItem.is(e.getKey()) && !card.needs().containsKey(e.getKey())) {
+                long n = drain(m, e.getKey(), Bins.room(output, e.getKey(), WetBin.STACK, Map.of()));
+                if (n > 0) {
+                    moved = true;
+                    Bins.put(output, e.getKey(), n);
+                    count(card, e.getKey(), n);
+                }
             }
         }
         because(full ? Cause.OUTPUT_FULL : cause() == Cause.OUTPUT_FULL ? Cause.NONE : cause());
@@ -392,6 +442,10 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     private void reclaim(BlockEntity m, List<SlotProbe.Slot> all, Card<ItemKey> card) {
         for (Map.Entry<ItemKey, Long> e : card.needs().entrySet()) {
             long left = Bins.room(input, e.getKey(), e.getValue() * loaded, Map.of());
+            if (DropItem.is(e.getKey())) {
+                Bins.put(input, e.getKey(), drain(m, e.getKey(), left));
+                continue;
+            }
             for (SlotProbe.Slot s : all) {
                 IItemHandler h = s.role() == SlotProbe.Role.INPUT || s.role() == SlotProbe.Role.RESERVED ? SlotProbe.handler(m, s.face()) : null;
                 if (left > 0 && h != null && s.index() < h.getSlots() && e.getKey().matches(h.extractItem(s.index(), (int) left, true))) {
@@ -456,6 +510,9 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
 
     /** Pose dans les cases de ce rôle, une même case n'étant essayée qu'à travers une face à la fois ; rend ce qui est entré. */
     private static long insert(BlockEntity m, List<SlotProbe.Slot> all, ItemKey key, long n, SlotProbe.Role role, boolean simulate) {
+        if (DropItem.is(key)) {
+            return fill(m, key, n, simulate);
+        }
         long left = n;
         net.minecraft.core.Direction only = null;
         boolean chosen = false;

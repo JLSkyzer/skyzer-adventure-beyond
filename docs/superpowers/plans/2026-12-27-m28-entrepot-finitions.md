@@ -42,29 +42,30 @@ registre et reprise après coupure servent donc tels quels. Tout le reste lit ce
 ## Tâches
 
 ### 1. Cuve
-- [ ] JUnit `TankStorageTest` : 4 fluides, capacité exacte, 5e refusé. GameTests : seau versé et repris ; Importeur et Exporteur collés à un
+- [x] JUnit `TankStorageTest` : 4 fluides, capacité exacte, 5e refusé. GameTests : seau versé et repris ; Importeur et Exporteur collés à un
   réservoir ; Garage cassé avec du fluide ; goutte refusée partout où la contrainte le dit.
-- [ ] `DropItem`, `TankBlock`, `TankBlockEntity`, façade avec la couleur du fluide et son niveau, citerne dessinée sur le Porteur.
-- [ ] Coupleur : un ingrédient fluide d'une recette vient d'une Cuve quand la machine a un réservoir standard.
+- [x] `DropItem`, `TankBlock`, `TankBlockEntity`, façade avec la couleur du fluide et son niveau, citerne dessinée sur le Porteur.
+- [x] Coupleur : un ingrédient fluide d'une recette vient d'une Cuve quand la machine a un réservoir standard.
 
 ### 2. Historique et statistiques
-- [ ] JUnit `FlowTest` : 7 jours glissants, un jour vide, `daysLeft`.
-- [ ] Onglet « Historique » du Panneau : qui, quoi, combien, quand ; en haut, ce qui va manquer et ce qui monte.
+- [x] JUnit `FlowTest` : 7 jours glissants, un jour vide, `daysLeft`.
+- [x] Onglet « Historique » du Panneau : qui, quoi, combien, quand ; en haut, ce qui va manquer et ce qui monte.
 
 ### 3. Écran mural
-- [ ] GameTests : 5 × 3 posé bloc par bloc donne un seul écran ; un bloc retiré le coupe en deux ; un étranger ne le règle pas.
-- [ ] Dessin des trois vues, réglage d'un clic.
+- [x] GameTests : 5 × 3 posé bloc par bloc donne un seul écran ; un bloc retiré le coupe en deux ; un étranger ne le règle pas.
+- [x] Dessin des trois vues, réglage d'un clic.
 
 ### 4. Monter sur un Porteur
-- [ ] GameTests : assis, il visite sans lever le mât ; Maj descend sur une case libre ; chunk quitté, le siège disparaît.
-- [ ] `SeatEntity`, clic droit sur un Porteur, promenade d'un bout à l'autre des rails.
+- [x] GameTests : assis, il visite sans lever le mât ; Maj descend sur une case libre ; le siège disparaît une fois descendu (chunk quitté : non essayé).
+- [x] `SeatEntity`, clic droit sur un Porteur, promenade d'un bout à l'autre des rails.
 
 ### 5. Contrats, Étal, ordinateurs, Chroniques
-- [ ] GameTests : Contrat livré par un Porteur, compte exact ; Contrat clos en route ; Exporteur collé à un Étal remplit son stockage.
-- [ ] Bouton « Livrer depuis l'Entrepôt » sur la page des Contrats.
-- [ ] OC2R, sur le Panneau : `getStock()`, `find(item)`, `craft(item, count)`, `getPorters()`, `getOrders()` ; mêmes droits que le propriétaire.
-- [ ] Un chapitre « L'Entrepôt » : dix quêtes, du premier rack à la première fabrication sans carte.
+- [x] GameTests : Contrat livré par un Porteur, compte exact ; Contrat clos en route ; Exporteur collé à un Étal remplit son stockage.
+- [x] Bouton « Livrer depuis l'Entrepôt » sur la page des Contrats.
+- [x] OC2R, sur le Panneau : `getStock()`, `find(item)`, `craft(item, count)`, `getPorters()`, `getOrders()` ; mêmes droits que le propriétaire.
+- [x] Un chapitre « L'Entrepôt » : dix quêtes, du premier rack à la première fabrication sans carte.
 
 ### 6. Preuves
-- [ ] Arrêt brutal avec du fluide en voyage. Mesures de S13.3 avec un écran mural.
-- [ ] Modèles, recettes, wiki, **vidéo finale de l'étape 7**, ménage, note du réveil.
+- [x] Arrêt brutal avec du fluide en voyage : 6 coupures (`arret-eau`), eau à bord à chaque fois, compte exact ; 4 coupures ordinaires exactes.
+  Mesures de S13.3 avec un écran mural : écrites dans le cahier.
+- [x] Modèles, recettes, wiki, **vidéo finale de l'étape 7**, ménage, note du réveil.

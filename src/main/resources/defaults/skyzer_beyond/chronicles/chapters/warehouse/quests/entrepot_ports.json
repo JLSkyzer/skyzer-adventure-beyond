@@ -1,0 +1,41 @@
+{
+  "id": "entrepot_ports",
+  "title": {
+    "fr_fr": "Entrer, sortir",
+    "en_us": "In and out"
+  },
+  "description": {
+    "fr_fr": "L'Importeur vide un coffre collé. L'Exporteur en remplit un.",
+    "en_us": "The Importer empties the chest it touches. The Exporter fills one."
+  },
+  "icon": {
+    "item": "skyzer_beyond:warehouse_importer"
+  },
+  "x": 8,
+  "y": 1.5,
+  "shape": "square",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "entrepot_hub"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "place",
+      "block": "skyzer_beyond:warehouse_importer",
+      "count": 1
+    },
+    {
+      "type": "place",
+      "block": "skyzer_beyond:warehouse_exporter",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 4000
+    }
+  ]
+}

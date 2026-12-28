@@ -35,6 +35,7 @@ public final class WarehouseNet {
     public final List<GarageBlockEntity> garages = new ArrayList<>();
     public final List<PortBlockEntity> ports = new ArrayList<>();
     public final List<fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity> registrars = new ArrayList<>();
+    public final List<fr.eriniumgroup.skyzer.warehouse.panel.PanelBlockEntity> panels = new ArrayList<>();
     /** Une partie de l'Entrepôt est peut-être dans un chunk non chargé : ce qu'on en voit n'est pas tout. */
     public boolean cut;
     /** Postes de travail et Terminaux de dépôt. */
@@ -85,6 +86,8 @@ public final class WarehouseNet {
             outputs.add(o);
         } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.craft.AutomationBlockEntity a) {
             automations.add(a);
+        } else if (be instanceof fr.eriniumgroup.skyzer.warehouse.panel.PanelBlockEntity p) {
+            panels.add(p);
         }
     }
 

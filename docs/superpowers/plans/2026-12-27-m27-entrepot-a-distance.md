@@ -46,7 +46,7 @@ connu** gardé dans `warehouse.dat`, et les demandes attendent dans la même don
 - [x] `Link`, `ChipItem`, `RegistrarBlockEntity`, son écran (la liste des puces, un nom, une couleur, un bouton pour révoquer).
 
 ### 2. Tablette
-- [ ] (essai à ajouter avec l'étape 7 ; seul l'envoi vers une autre dimension est essayé) GameTests : trois Entrepôts, trois puces, dont un dans une autre dimension (critère 89) ; aucun objet ne passe par elle (81).
+- [x] GameTests : trois Entrepôts, trois puces, dont un dans une autre dimension (critère 89) ; aucun objet ne passe par elle (81).
 - [x] `TabletItem`, son menu à une case, la page du Panneau sans le plan.
 
 ### 3. Entrepôt endormi

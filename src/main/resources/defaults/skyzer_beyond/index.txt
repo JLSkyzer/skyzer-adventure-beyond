@@ -65,3 +65,14 @@ codex/cite_figee.json
 crests/LISEZMOI.md
 crests/examples/shape_example.png
 crests/examples/pattern_example.png
+chronicles/chapters/warehouse/chapter.json
+chronicles/chapters/warehouse/quests/entrepot_rack.json
+chronicles/chapters/warehouse/quests/entrepot_rail.json
+chronicles/chapters/warehouse/quests/entrepot_garage.json
+chronicles/chapters/warehouse/quests/entrepot_hub.json
+chronicles/chapters/warehouse/quests/entrepot_panel.json
+chronicles/chapters/warehouse/quests/entrepot_ports.json
+chronicles/chapters/warehouse/quests/entrepot_station.json
+chronicles/chapters/warehouse/quests/entrepot_tank.json
+chronicles/chapters/warehouse/quests/entrepot_screen.json
+chronicles/chapters/warehouse/quests/entrepot_away.json

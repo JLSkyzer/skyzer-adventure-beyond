@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.dev;
 
+import fr.eriniumgroup.skyzer.warehouse.net.Bins;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidUtil;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -50,6 +53,14 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fluids.FluidStack;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.TankBlockEntity;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -63,15 +74,17 @@ import java.util.Random;
 /**
  * Arrêt brutal réel d'un Entrepôt au travail ({@code -Dskyzer.film=arret}, serveur dédié) : chaque lancement recompte tout,
  * fait travailler le robot en écrivant chunks et {@code SavedData} chacun de son côté, puis tue le programme sans prévenir
- * ({@code halt}). Deux Stations font et défont des blocs de fer, un Coupleur fond du minerai, un Terminal distant posé dans le Nether reçoit et renvoie. Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
+ * ({@code halt}). Deux Stations font et défont des blocs de fer, un Coupleur fond du minerai, un Terminal distant posé dans le Nether reçoit et renvoie,
+ * de l'eau tourne entre deux Cuves et un réservoir. Le compte doit être exact au lancement suivant. L'Entrepôt couvre trois chunks : racks, Hub, racks.
  */
 @Mod.EventBusSubscriber(modid = SkyzerBeyond.MOD_ID)
 public final class WarehouseCrash {
 
     private static final Logger LOG = LogManager.getLogger("skyzer-arret");
     private static final String FILM = System.getProperty("skyzer.film", "");
-    /** {@code arret-plein} : coupe aussitôt, avec un Importeur plein à qui la reprise doit encore rendre une pile. */
-    private static final boolean FULL = "arret-plein".equals(FILM), ALL_STEPS = "arret-etapes".equals(FILM), ON = FULL || ALL_STEPS || "arret".equals(FILM);
+    /** {@code arret-eau} : aucune commande ni demande, le Porteur a donc le temps de porter l'eau, et la coupure l'attend ;
+     * {@code arret-plein} : coupe aussitôt, avec un Importeur plein à qui la reprise doit encore rendre une pile. */
+    private static final boolean FULL = "arret-plein".equals(FILM), ALL_STEPS = "arret-etapes".equals(FILM), WET = "arret-eau".equals(FILM), ON = FULL || ALL_STEPS || WET || "arret".equals(FILM);
     private static final BlockPos BASE = new BlockPos(8, 0, 4);
     private static final int LENGTH = 30, HUB_X = 14, Y = 100;
     /** Exporteur et Importeur, chacun dans un chunk, avec un coffre dans le dos. */
@@ -81,6 +94,12 @@ public final class WarehouseCrash {
     private static final ItemKey IRON = ItemKey.of(new ItemStack(Items.IRON_INGOT)), GOLD = ItemKey.of(new ItemStack(Items.GOLD_INGOT)),
             BLOCK = ItemKey.of(new ItemStack(Items.IRON_BLOCK)), RAW = ItemKey.of(new ItemStack(Items.RAW_IRON)), COAL = ItemKey.of(new ItemStack(Items.COAL)),
             NUGGET = ItemKey.of(new ItemStack(Items.IRON_NUGGET)), CHAIN = ItemKey.of(new ItemStack(Items.CHAIN));
+    /**
+     * L'Exporteur remplit un réservoir, l'Importeur en vide un autre, l'essai porte l'eau du premier au second : un seul
+     * réservoir serait une boucle, que l'Exporteur refuse. Tout est dans le même chunk, donc écrit au même instant.
+     */
+    private static final int POUR_X = 8, POOL_X = 9, DRAW_X = 10;
+    private static final long WATERS = 20_000;
     private static final long IRONS = 6000, GOLDS = 1500, RAWS = 500;
 
     private static final Random RANDOM = new Random();
@@ -88,6 +107,8 @@ public final class WarehouseCrash {
     private static final boolean STEPS = ALL_STEPS || RANDOM.nextBoolean();
     private static int ticks, end;
     private static int chunkSaves, dataSaves, wishes;
+    private static long flown, wasAboard, seen;
+    private static String last = "";
     /** Commandes retrouvées au lancement ({@code arret-etapes}) : rien d'autre n'est demandé tant qu'elles ne sont pas finies. */
     private static java.util.Set<java.util.UUID> resumed;
     /**
@@ -148,6 +169,9 @@ public final class WarehouseCrash {
         MinecraftServer server = e.getServer();
         ServerLevel l = server.overworld();
         ticks++;
+        if (WET) {
+            watch(l);
+        }
         if (ticks == 20) {
             for (int c = BASE.getX() >> 4; c <= BASE.getX() + LENGTH + 1 >> 4; c++) {
                 l.setChunkForced(c, BASE.getZ() >> 4, true);
@@ -159,14 +183,28 @@ public final class WarehouseCrash {
             server.saveEverything(true, true, true);
             LOG.info("[arret] Entrepôt posé et sauvegardé");
         } else if (ticks == 200) {
-            long iron = irons(l), gold = count(l, GOLD);
+            long iron = irons(l), gold = count(l, GOLD), water = count(l, water());
             long[] due = expected();
-            LOG.info("[arret] compte : fer {} sur {}, or {} sur {} : {}", iron, due[0], gold, due[1], iron == due[0] && gold == due[1] ? "EXACT" : "ÉCART");
-            LOG.info("[arret] où : fer {} ; blocs {} ; brut {} ; or {}", where(l, IRON), where(l, BLOCK), where(l, RAW), where(l, GOLD));
+            LOG.info("[arret] compte : fer {} sur {}, or {} sur {}, eau {} sur {} : {}", iron, due[0], gold, due[1], water, WATERS, iron == due[0] && gold == due[1] && water == WATERS ? "EXACT" : "ÉCART");
+            LOG.info("[arret] où : fer {} ; blocs {} ; brut {} ; or {} ; eau {}", where(l, IRON), where(l, BLOCK), where(l, RAW), where(l, GOLD), where(l, water()));
             end = ticks + (FULL ? 20 : ALL_STEPS ? 9000 : 600 + RANDOM.nextInt(2000));
         } else if (ticks > 200) {
             work(server, l);
         }
+    }
+
+    /** Écrit le détail de l'eau dès que son total change : l'instant et le bloc de la perte. */
+    private static void watch(ServerLevel l) {
+        if (!l.isLoaded(at(0, 0, 0)) || !(l.getBlockEntity(at(DRAW_X, 0, 2)) instanceof net.minecraft.world.level.block.entity.BlockEntity) || remote(l) == null) {
+            return;
+        }
+        long n = count(l, water());
+        String now = where(l, water()) + ", réservoirs " + pool(l);
+        if (n != seen) {
+            LOG.info("[arret] eau : {} puis {} au tick {} ; avant : {} ; après : {}", seen, n, ticks, last, now);
+        }
+        seen = n;
+        last = now;
     }
 
     private static void work(MinecraftServer server, ServerLevel l) {
@@ -183,9 +221,12 @@ public final class WarehouseCrash {
             for (int i = 0; i < OutputBlockEntity.SLOTS; i++) {
                 done.bin().setStackInSlot(i, ItemHandlerHelper.insertItem(hub.input(), done.bin().getStackInSlot(i), false));
             }
-            craft(server, l, hub);
-            travel(server, l);
+            if (!WET) {
+                craft(server, l, hub);
+                travel(server, l);
+            }
             // l'essai porte à l'Importeur ce que l'Exporteur a livré : la matière tourne sans fin
+            FluidUtil.tryFluidTransfer(tank(l, DRAW_X, 2), tank(l, POOL_X, 1), Integer.MAX_VALUE, true);
             ChestBlockEntity from = (ChestBlockEntity) l.getBlockEntity(at(OUT_X, 0, 2)), to = (ChestBlockEntity) l.getBlockEntity(at(IN_X, 0, 2));
             for (int i = 0; i < 27; i++) {
                 if (to.getItem(i).isEmpty() && RANDOM.nextInt(3) == 0) {
@@ -196,7 +237,7 @@ public final class WarehouseCrash {
                     from.setChanged();
                 }
             }
-            if (RANDOM.nextInt(3) == 0) {
+            if (!WET && RANDOM.nextInt(3) == 0) {
                 WarehouseService.get(server).ask(FakePlayerFactory.getMinecraft(l), hub, RANDOM.nextBoolean() ? IRON : GOLD, 1 + RANDOM.nextInt(900));
             }
         }
@@ -221,8 +262,12 @@ public final class WarehouseCrash {
             LogManager.shutdown();
             Runtime.getRuntime().halt(137);
         }
-        if (ticks >= end) {
+        long aboard = WarehouseService.get(server).porters().stream().mapToLong(p -> p.cargo.getOrDefault(water(), 0L)).sum();
+        flown += Math.max(0, aboard - wasAboard);
+        wasAboard = aboard;
+        if (ticks >= end && (!WET || aboard > 0 || ticks > end + 2400)) {
             boolean busy = WarehouseService.get(server).porters().stream().anyMatch(p -> !p.cargo.isEmpty());
+            LOG.info("[arret] eau à bord : {}, dans les réservoirs : {}, chargée depuis le lancement : {}", aboard, pool(l), flown);
             LOG.info("[arret] coupure au tick {} : robot {}, {} chunks et {} données écrits à part, compte {} et {}", ticks, busy ? "chargé" : "vide", chunkSaves, dataSaves, irons(l), count(l, GOLD));
             long[] due = expected();
             long iron = TO_SAVED[0] - FROM_SAVED[0], gold = TO_SAVED[1] - FROM_SAVED[1];
@@ -319,12 +364,22 @@ public final class WarehouseCrash {
         chunkSaves++;
     }
 
+    /** Fluides compris : un port les garde à part de ses cases. */
     private static long in(ItemStackHandler h, ItemKey key) {
-        long n = 0;
-        for (int i = 0; i < h.getSlots(); i++) {
-            n += key.matches(h.getStackInSlot(i)) ? h.getStackInSlot(i).getCount() : 0;
-        }
-        return n;
+        return Bins.count(h, key);
+    }
+
+    /** Pas une constante : la goutte n'existe pas encore quand cette classe se charge. */
+    private static ItemKey water() {
+        return DropItem.key(new FluidStack(Fluids.WATER, 1));
+    }
+
+    private static IFluidHandler tank(ServerLevel l, int x, int z) {
+        return l.getBlockEntity(at(x, 0, z)).getCapability(ForgeCapabilities.FLUID_HANDLER).orElseThrow(() -> new IllegalStateException("pas de réservoir en " + x));
+    }
+
+    private static long pool(ServerLevel l) {
+        return tank(l, POOL_X, 1).getFluidInTank(0).getAmount() + tank(l, DRAW_X, 2).getFluidInTank(0).getAmount();
     }
 
     private static long count(ServerLevel l, ItemKey key) {
@@ -333,6 +388,8 @@ public final class WarehouseCrash {
             n += l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.kept().getOrDefault(key, 0L) - b.owed(key) : 0;
             if (l.getBlockEntity(p) instanceof RackBlockEntity r) {
                 n += r.storage().count(key);
+            } else if (l.getBlockEntity(p) instanceof TankBlockEntity t) {
+                n += t.shelf().count(key);
             } else if (l.getBlockEntity(p) instanceof RegistrarBlockEntity d) {
                 n += d.content().getOrDefault(key, 0L);
             } else if (l.getBlockEntity(p) instanceof HubBlockEntity h) {
@@ -351,6 +408,7 @@ public final class WarehouseCrash {
                 n += g.carried().getOrDefault(key, 0L);
             }
         }
+        n += key.equals(water()) ? pool(l) : 0;
         RemoteBlockEntity far = remote(l);
         n += in(far.in(), key) + in(far.out(), key) + far.kept().getOrDefault(key, 0L) - far.owed(key);
         for (var p : WarehouseService.get(l.getServer()).porters()) {
@@ -366,7 +424,7 @@ public final class WarehouseCrash {
     private static String where(ServerLevel l, ItemKey key) {
         StringBuilder t = new StringBuilder("Nether " + in(remote(l).in(), key) + " + " + in(remote(l).out(), key) + " dû " + remote(l).owed(key) + ", ");
         for (BlockPos p : BlockPos.betweenClosed(at(0, 0, -1), at(LENGTH, 3, 2))) {
-            long n = l.getBlockEntity(p) instanceof RackBlockEntity r ? r.storage().count(key) : l.getBlockEntity(p) instanceof HubBlockEntity h ? in(h.input(), key) + in(h.output(), key)
+            long n = l.getBlockEntity(p) instanceof RackBlockEntity r ? r.storage().count(key) : l.getBlockEntity(p) instanceof TankBlockEntity tank ? tank.shelf().count(key) : l.getBlockEntity(p) instanceof HubBlockEntity h ? in(h.input(), key) + in(h.output(), key)
                     : l.getBlockEntity(p) instanceof PortBlockEntity b ? in(b.buffer(), key) : l.getBlockEntity(p) instanceof ChestBlockEntity c ? c.countItem(key.item())
                     : l.getBlockEntity(p) instanceof RegistrarBlockEntity d ? d.content().getOrDefault(key, 0L) : 0;
             long due = l.getBlockEntity(p) instanceof WarehouseBlockEntity b ? b.owed(key) : 0;
@@ -418,6 +476,19 @@ public final class WarehouseCrash {
         for (int x : new int[] {2, 3, LENGTH - 2, LENGTH - 1}) {
             for (int y = 0; y < 3; y++) {
                 l.setBlock(at(x, y, -1), facing(WarehouseContent.rack(RackTier.BASE), Direction.SOUTH), Block.UPDATE_ALL);
+            }
+        }
+        for (BlockPos q : List.of(at(POOL_X, 0, 1), at(DRAW_X, 0, 2))) {
+            l.setBlock(q, BuiltInRegistries.BLOCK.get(new ResourceLocation("create", "fluid_tank")).defaultBlockState(), Block.UPDATE_ALL);
+        }
+        l.setBlock(at(POUR_X, 0, 1), facing(WarehouseContent.EXPORTER.get(), Direction.NORTH).setValue(PortBlock.TO, Direction.EAST), Block.UPDATE_ALL);
+        l.setBlock(at(DRAW_X, 0, 1), facing(WarehouseContent.IMPORTER.get(), Direction.NORTH).setValue(PortBlock.TO, Direction.SOUTH), Block.UPDATE_ALL);
+        ((PortBlockEntity) l.getBlockEntity(at(POUR_X, 0, 1))).choose(new ItemStack(Items.WATER_BUCKET));
+        for (int x : new int[] {5, LENGTH - 4}) {
+            l.setBlock(at(x, 0, -1), facing(WarehouseContent.TANK.get(), Direction.SOUTH), Block.UPDATE_ALL);
+            long in = ((TankBlockEntity) l.getBlockEntity(at(x, 0, -1))).handInsert(0, water(), WATERS / 2);
+            if (in != WATERS / 2) {
+                throw new IllegalStateException("eau de départ incomplète : " + in);
             }
         }
         for (BlockPos q : BlockPos.betweenClosed(at(1, 0, 0), at(LENGTH, 0, 0))) {

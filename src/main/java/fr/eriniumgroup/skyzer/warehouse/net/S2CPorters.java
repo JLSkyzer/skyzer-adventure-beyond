@@ -1,10 +1,12 @@
 package fr.eriniumgroup.skyzer.warehouse.net;
 
+import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.warehouse.porter.Ease;
 import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,12 +17,16 @@ public record S2CPorters(long serverTick, List<Track> tracks, List<UUID> removed
 
     private static final int MAX = 1024, MAX_FRAMES = 4096;
 
+    /** Ce que porte la coque : le sigle et le blason de l'Équipage à qui est le Garage (S6). */
+    public record Livery(String tag, Crest crest) {}
+
     /**
+     * @param livery {@code null} : son propriétaire n'a pas d'Équipage
      * @param taken objet que le bras vient de prendre, visible tant qu'il se replie
      * @param given objet qu'il va poser, visible une fois devant le bloc
      * @param cargo quelques piles de la soute, visibles sur son dos
      */
-    public record Track(UUID id, Motion motion, boolean slow, ItemStack taken, ItemStack given, List<ItemStack> cargo) {}
+    public record Track(UUID id, Motion motion, boolean slow, ItemStack taken, ItemStack given, List<ItemStack> cargo, @Nullable Livery livery) {}
 
     public static void encode(S2CPorters m, FriendlyByteBuf buf) {
         buf.writeLong(m.serverTick);
@@ -46,6 +52,7 @@ public record S2CPorters(long serverTick, List<Track> tracks, List<UUID> removed
             buf.writeItem(t.taken);
             buf.writeItem(t.given);
             buf.writeCollection(t.cargo, FriendlyByteBuf::writeItem);
+            buf.writeNullable(t.livery, (b, l) -> b.writeUtf(l.tag, 16).writeNbt(l.crest.save()));
         }
         buf.writeCollection(m.removed, FriendlyByteBuf::writeUUID);
     }
@@ -65,7 +72,8 @@ public record S2CPorters(long serverTick, List<Track> tracks, List<UUID> removed
                 frames.add(new Motion.Frame(at, new Pose(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat()), ease, buf.readList(FriendlyByteBuf::readVarInt)));
             }
-            tracks.add(new Track(id, new Motion(start, frames), buf.readBoolean(), buf.readItem(), buf.readItem(), buf.readList(FriendlyByteBuf::readItem)));
+            tracks.add(new Track(id, new Motion(start, frames), buf.readBoolean(), buf.readItem(), buf.readItem(), buf.readList(FriendlyByteBuf::readItem),
+                    buf.readNullable(b -> new Livery(b.readUtf(16), Crest.load(java.util.Objects.requireNonNull(b.readNbt()))))));
         }
         return new S2CPorters(tick, tracks, buf.readList(FriendlyByteBuf::readUUID));
     }

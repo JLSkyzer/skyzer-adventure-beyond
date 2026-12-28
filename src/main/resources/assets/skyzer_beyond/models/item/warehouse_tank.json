@@ -1,0 +1,65 @@
+{
+ "parent": "skyzer_beyond:block/warehouse_tank",
+ "overrides": [
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 1
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_copper"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 2
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_iron"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 3
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_gold"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 4
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_diamond"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 5
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_netherite"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 6
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_emerald"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 7
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_seve"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 8
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_engrenage"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 9
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_etoiles"
+  },
+  {
+   "predicate": {
+    "skyzer_beyond:tier": 10
+   },
+   "model": "skyzer_beyond:item/warehouse_tank_fusion"
+  }
+ ]
+}

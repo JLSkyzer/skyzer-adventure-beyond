@@ -303,6 +303,26 @@ public final class ContractService {
         return (int) taken;
     }
 
+    /** Compte des objets apportés autrement que par l'inventaire ; rend le nombre accepté, que l'appelant doit retirer. */
+    public long credit(ServerPlayer p, UUID contractId, long n) {
+        if (n <= 0 || !ContractsConfig.enabled() || !Guard.realPlayer(p) || !p.isAlive()) {
+            return 0;
+        }
+        ContractsData.Entry e = current(p);
+        Contract c = e == null ? null : find(e, contractId);
+        if (c == null || c.completed || c.type != ContractType.DELIVERY) {
+            return 0;
+        }
+        long taken = Math.min(n, c.required - c.progress);
+        c.progress += taken;
+        data.setDirty();
+        if (c.progress >= c.required) {
+            complete(p, e, c);
+        }
+        changed(p, List.of(c.id));
+        return taken;
+    }
+
     /** Prend dans l'inventaire jusqu'à {@code missing} objets livrables de cet identifiant ; rend le nombre pris. */
     public static long takeDeliverable(ServerPlayer p, String target, long missing) {
         Inventory inv = p.getInventory();
@@ -335,7 +355,7 @@ public final class ContractService {
      * (livre enchanté, potion, cellule ou réservoir rempli…). Un Contrat ne vise que l'identifiant : on ne détruit
      * jamais un objet qui porte autre chose.
      */
-    static boolean deliverable(ItemStack s, String itemId) {
+    public static boolean deliverable(ItemStack s, String itemId) {
         if (s.isEmpty() || !BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals(itemId)) {
             return false;
         }

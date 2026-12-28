@@ -44,7 +44,7 @@ import static fr.eriniumgroup.skyzer.dev.FilmKit.souple;
 class WarehouseCraftScenario extends WarehouseScenario {
 
     static final int WEST = 2, EAST = 22, RACKS = 2, WORK = 6, FIRST = 4, LAST = 20, TABLE_1 = 5, TABLE_2 = 7, OUT = 18;
-    private static final int[] MELT = {10, 12, 14, 16};
+    static final int[] MELT = {10, 12, 14, 16};
     private static final BlockPos[] GARAGES = {new BlockPos(1, 0, RACKS), new BlockPos(1, 0, WORK), new BlockPos(23, 0, RACKS), new BlockPos(23, 0, WORK)};
     static final BlockPos PANEL = new BlockPos(4, 0, 10), CARDS = new BlockPos(20, 0, 10);
     private static final String[] STOCK = {"minecraft:oak_planks", "minecraft:cobblestone", "minecraft:iron_ingot", "minecraft:redstone", "minecraft:raw_iron", "minecraft:coal", "minecraft:copper_ingot", "minecraft:oak_log",

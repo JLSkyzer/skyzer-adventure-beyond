@@ -125,6 +125,7 @@ public abstract class ShelfBlock extends WarehouseBlock {
                 ItemKey key = ItemKey.of(held);
                 long n = WarehouseService.get(sp.server).handInsert(be, slot, key, held.getCount());
                 if (n > 0) {
+                    WarehouseService.get(sp.server).byHand(be, sp.getGameProfile().getName(), key, n);
                     if (!sp.getAbilities().instabuild) {
                         held.shrink((int) n);
                     }
@@ -170,6 +171,7 @@ public abstract class ShelfBlock extends WarehouseBlock {
         ItemKey key = be.handKey(slot);
         long n = key == null ? 0 : WarehouseService.get(p.server).handExtract(be, slot, key.maxStack());
         if (n > 0) {
+            WarehouseService.get(p.server).byHand(be, p.getGameProfile().getName(), key, -n);
             ItemHandlerHelper.giveItemToPlayer(p, key.stack(n));
             p.level().playSound(null, pos, WarehouseSounds.RACK_OUT.get(), SoundSource.BLOCKS, 1F, 1F);
         } else {

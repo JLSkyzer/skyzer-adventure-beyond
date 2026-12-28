@@ -2840,6 +2840,137 @@
    ]
   },
   {
+   "id": "entrepot-finitions",
+   "topic": "machines",
+   "title": "Fluids, screens, rides",
+   "short": "The Warehouse’s final touches",
+   "lead": "Store water and lava, show your stock on the wall, and ride a Porter.",
+   "cover": "media/entrepot-ecrans.webp",
+   "caption": "Fifteen plates side by side, one screen.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Store a fluid"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-cuve.webp",
+     "alt": "Three Tanks in a rack aisle.",
+     "caption": "Three Tanks in a rack aisle."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place a Tank where a rack would go",
+       "d": "Four windows, one fluid each."
+      },
+      {
+       "t": "Put an Importer against your reservoir",
+       "d": "Porters carry it away, in jars."
+      },
+      {
+       "t": "Or click with a bucket",
+       "d": "Full to pour, empty to take."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "A screen on the wall"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-ecran-plan.webp",
+     "alt": "The map, with Porters moving live.",
+     "caption": "The map, with Porters moving live."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Put plates side by side",
+       "d": "Up to 5 wide and 3 high."
+      },
+      {
+       "t": "Click with an empty hand",
+       "d": "Stock, crafting, map."
+      },
+      {
+       "t": "Click with an item",
+       "d": "It stays on screen."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ride a Porter"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-promenade.webp",
+     "alt": "It strolls, another one does its work.",
+     "caption": "It strolls, another one does its work."
+    },
+    {
+     "k": "text",
+     "t": "Empty hand, right-click a Porter. Sneak to get off."
+    },
+    {
+     "k": "h2",
+     "t": "Fill a Contract"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-contrat.webp",
+     "alt": "The purple button, on the Contract card.",
+     "caption": "The purple button, on the Contract card."
+    },
+    {
+     "k": "text",
+     "t": "You need an Output Terminal. The items go through it and the Contract fills up by itself."
+    },
+    {
+     "k": "h2",
+     "t": "With Mekanism machines"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-mekanism.webp",
+     "alt": "Crushers and an enrichment chamber, one Coupler each.",
+     "caption": "Crushers and an enrichment chamber, one Coupler each."
+    },
+    {
+     "k": "text",
+     "t": "Bring the energy. In the machine’s settings, set the Coupler’s side to “input and output”."
+    },
+    {
+     "k": "h2",
+     "t": "Make it again in one click"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-favori.webp",
+     "alt": "Favourites, above the crafts in progress.",
+     "caption": "Favourites, above the crafts in progress."
+    },
+    {
+     "k": "text",
+     "t": "Click the star on a craft. It stays there, ready to go again."
+    },
+    {
+     "k": "h2",
+     "t": "The journal"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-journal.webp",
+     "alt": "Who took what, and what is running out.",
+     "caption": "Who took what, and what is running out."
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "The Watchtower",

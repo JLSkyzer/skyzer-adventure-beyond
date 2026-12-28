@@ -2840,6 +2840,137 @@
    ]
   },
   {
+   "id": "entrepot-finitions",
+   "topic": "machines",
+   "title": "Fluides, écrans, promenades",
+   "short": "Les derniers plaisirs de l’Entrepôt",
+   "lead": "Range l’eau et la lave, affiche ton stock au mur, et monte sur un Porteur.",
+   "cover": "media/entrepot-ecrans.webp",
+   "caption": "Quinze plaques collées, un seul écran.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Ranger un fluide"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-cuve.webp",
+     "alt": "Trois Cuves dans une allée de racks.",
+     "caption": "Trois Cuves dans une allée de racks."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose une Cuve à la place d’un rack",
+       "d": "Quatre hublots, un fluide par hublot."
+      },
+      {
+       "t": "Colle un Importeur à ton réservoir",
+       "d": "Des Porteurs l’emportent, en bocal."
+      },
+      {
+       "t": "Ou clique avec un seau",
+       "d": "Plein pour verser, vide pour prendre."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Un écran au mur"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-ecran-plan.webp",
+     "alt": "Le plan, avec les Porteurs en direct.",
+     "caption": "Le plan, avec les Porteurs en direct."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Colle des plaques côte à côte",
+       "d": "Jusqu’à 5 de large et 3 de haut."
+      },
+      {
+       "t": "Clique main vide",
+       "d": "Stock, fabrications, plan."
+      },
+      {
+       "t": "Clique avec un objet",
+       "d": "Il reste affiché."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Monter sur un Porteur"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-promenade.webp",
+     "alt": "Il se promène, un autre fait son travail.",
+     "caption": "Il se promène, un autre fait son travail."
+    },
+    {
+     "k": "text",
+     "t": "Main vide, clic droit sur un Porteur. Accroupis-toi pour descendre."
+    },
+    {
+     "k": "h2",
+     "t": "Remplir un Contrat"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-contrat.webp",
+     "alt": "Le bouton violet, sur la carte du Contrat.",
+     "caption": "Le bouton violet, sur la carte du Contrat."
+    },
+    {
+     "k": "text",
+     "t": "Il te faut un Terminal de dépôt. Les objets y passent, et le Contrat avance tout seul."
+    },
+    {
+     "k": "h2",
+     "t": "Avec des machines de Mekanism"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-mekanism.webp",
+     "alt": "Broyeurs et chambre d’enrichissement, chacun son Coupleur.",
+     "caption": "Broyeurs et chambre d’enrichissement, chacun son Coupleur."
+    },
+    {
+     "k": "text",
+     "t": "Amène l’énergie. Dans les réglages de la machine, mets « entrée et sortie » sur la face du Coupleur."
+    },
+    {
+     "k": "h2",
+     "t": "Refaire en un clic"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-favori.webp",
+     "alt": "Les favoris, au-dessus des fabrications.",
+     "caption": "Les favoris, au-dessus des fabrications."
+    },
+    {
+     "k": "text",
+     "t": "Clique l’étoile d’une fabrication. Elle reste là, prête à repartir."
+    },
+    {
+     "k": "h2",
+     "t": "Le journal"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-journal.webp",
+     "alt": "Qui a pris quoi, et ce qui va manquer.",
+     "caption": "Qui a pris quoi, et ce qui va manquer."
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "La Vigie",

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft.smart;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
@@ -28,7 +29,7 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Traduit les recettes du serveur en façons de fabriquer (S8.4). Une recette illisible, à fluide, à chaud ou sans résultat sûr est
+ * Traduit les recettes du serveur en façons de fabriquer (S8.4). Une recette illisible, à chaud ou sans résultat sûr est
  * ignorée. Sans effet de bord : se fait hors du fil du serveur, sur la liste des recettes prise dans le fil.
  */
 public final class WayReader {
@@ -155,13 +156,16 @@ public final class WayReader {
     }
 
     private static Raw create(ProcessingRecipe<?> p) {
-        if (!p.getFluidIngredients().isEmpty() || !p.getFluidResults().isEmpty() || p.getRequiredHeat() != HeatCondition.NONE) {
+        if (p.getRequiredHeat() != HeatCondition.NONE) {
             return null;
         }
         List<Way.Need<ItemKey>> in = new ArrayList<>();
         p.getIngredients().forEach(i -> in.add(need(Arrays.asList(i.getItems()), 1)));
+        p.getFluidIngredients().forEach(f -> in.add(new Way.Need<>(f.getMatchingFluidStacks().stream().limit(MAX_ANY).map(DropItem::key).distinct().toList(), f.getRequiredAmount())));
         // un résultat au hasard n'est pas promis
-        return new Raw(merged(in), parts(p.getRollableResults().stream().filter(o -> o.getChance() >= 1).map(o -> o.getStack()).toList()));
+        List<Card.Part<ItemKey>> out = new ArrayList<>(parts(p.getRollableResults().stream().filter(o -> o.getChance() >= 1).map(o -> o.getStack()).toList()));
+        p.getFluidResults().stream().filter(f -> !f.isEmpty()).forEach(f -> out.add(new Card.Part<>(DropItem.key(f), f.getAmount())));
+        return new Raw(merged(in), out);
     }
 
     /** Une ligne par ingrédient : trois fois le même en font une de trois. */

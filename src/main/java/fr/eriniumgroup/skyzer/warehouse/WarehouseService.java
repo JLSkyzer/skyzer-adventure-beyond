@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.warehouse;
 
 import fr.eriniumgroup.skyzer.warehouse.craft.Card;
 import fr.eriniumgroup.skyzer.warehouse.craft.Order;
+import fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.craft.smart.Planner;
 import fr.eriniumgroup.skyzer.warehouse.garage.Duty;
@@ -22,12 +23,16 @@ import fr.eriniumgroup.skyzer.warehouse.net.PorterTracks;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CAlert;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseNet;
+import fr.eriniumgroup.skyzer.warehouse.panel.History;
+import fr.eriniumgroup.skyzer.warehouse.screen.WallScreens;
 import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
 import fr.eriniumgroup.skyzer.warehouse.porter.MotionPlanner;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
+import fr.eriniumgroup.skyzer.warehouse.porter.SeatEntity;
 import fr.eriniumgroup.skyzer.warehouse.porter.Porter;
 import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.Shelf;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
@@ -123,6 +128,7 @@ public final class WarehouseService {
     private final WarehouseOrders orders;
     private final WarehousePlans plans;
     private final WarehouseLinks links;
+    private final WarehouseContracts contracts;
     private long versions;
 
     private WarehouseService(MinecraftServer server) {
@@ -132,6 +138,7 @@ public final class WarehouseService {
         this.plans = new WarehousePlans(server);
         this.orders = new WarehouseOrders(this, data, plans);
         this.links = new WarehouseLinks(server, this, data);
+        this.contracts = new WarehouseContracts(this, data);
     }
 
     public static WarehouseService get(MinecraftServer server) {
@@ -276,6 +283,9 @@ public final class WarehouseService {
 
     /** Le bloc disparaît : ce qu'il gardait à part tombe avec le reste. */
     private void spill(WarehouseBlockEntity be, ItemKey key, long n) {
+        if (DropItem.is(key)) {
+            return;
+        }
         for (long left = n; left > 0; left -= key.maxStack()) {
             Block.popResource(be.getLevel(), be.getBlockPos(), key.stack(left));
         }
@@ -297,6 +307,7 @@ public final class WarehouseService {
         be.kept().forEach((k, n) -> spill(be, k, n));
         orders.moved(be, net(be));
         links.gone(be);
+        contracts.gone(be.storeId());
         forget(be);
         if (data.ledger.dropStore(be.storeId())) {
             data.setDirty();
@@ -491,7 +502,8 @@ public final class WarehouseService {
 
     // --- main du joueur sur la façade ---
 
-    public long handInsert(ShelfBlockEntity r, int slot, ItemKey key, long n) {
+    /** Ce que la main peut poser là maintenant. */
+    public long handRoom(ShelfBlockEntity r, int slot, ItemKey key, long n) {
         Shelf<ItemKey> future = r.shelf().copy();
         Map<ItemKey, Long> coming = coming(r.storeId());
         // la main ne prend pas la place promise à un robot : le plus grand dépôt après lequel ce qui arrive entre autant qu'avant
@@ -509,7 +521,17 @@ public final class WarehouseService {
                 high = mid - 1;
             }
         }
-        return low == 0 ? 0 : r.handInsert(slot, key, low);
+        return low;
+    }
+
+    public long handInsert(ShelfBlockEntity r, int slot, ItemKey key, long n) {
+        long fits = handRoom(r, slot, key, n);
+        return fits == 0 ? 0 : r.handInsert(slot, key, fits);
+    }
+
+    /** Ce que la main peut prendre là maintenant : rien de ce qui est promis à un robot. */
+    public long handFree(ShelfBlockEntity r, ItemKey key) {
+        return Math.max(0, r.shelf().free(key, leaving(r.storeId())));
     }
 
     public long handExtract(ShelfBlockEntity r, int slot, long n) {
@@ -517,8 +539,8 @@ public final class WarehouseService {
         if (key == null) {
             return 0;
         }
-        long free = r.shelf().free(key, leaving(r.storeId()));
-        return free <= 0 ? 0 : r.handExtract(slot, Math.min(n, free));
+        long free = handFree(r, key);
+        return free == 0 ? 0 : r.handExtract(slot, Math.min(n, free));
     }
 
     // --- demandes ---
@@ -532,6 +554,28 @@ public final class WarehouseService {
         return a;
     }
 
+    /** Demande au Terminal de dépôt des objets pour un Contrat. */
+    Asked contract(ServerPlayer player, OutputBlockEntity out, UUID contract, ItemKey key, long n) {
+        int before = data.queue.size();
+        Asked a = bring(player.getUUID(), player.getGameProfile().getName(), out, null, key, n, want -> out.room(key, want, coming(out.storeId())));
+        if (data.queue.size() > before) {
+            data.queue.get(data.queue.size() - 1).contract = contract;
+        }
+        return a;
+    }
+
+    MinecraftServer server() {
+        return server;
+    }
+
+    List<WarehouseNet> nets() {
+        return dims.values().stream().flatMap(d -> d.nets.stream()).toList();
+    }
+
+    public WarehouseContracts contracts() {
+        return contracts;
+    }
+
     /** Demande {@code n} objets au quai d'un Terminal d'enregistrement, pour un Terminal distant. */
     /** @param who {@code null} : un remboursement après une coupure, que personne n'a demandé */
     Asked send(@Nullable UUID who, String name, RegistrarBlockEntity at, UUID remote, ItemKey key, long n) {
@@ -540,6 +584,9 @@ public final class WarehouseService {
 
     private Asked bring(@Nullable UUID who, String name, WarehouseBlockEntity hub, @Nullable UUID remote, ItemKey key, long n, LongUnaryOperator room) {
         WarehouseNet net = net(hub);
+        if (DropItem.is(key)) {
+            return new Asked(0, Texts.tr("warehouse.tank.bucket"));
+        }
         if (net == null || net.garages.isEmpty() || net.access(hub.storeId()).isEmpty()) {
             return new Asked(0, Texts.tr("warehouse.status." + hub.status().id()));
         }
@@ -616,7 +663,7 @@ public final class WarehouseService {
         return make(player.getUUID(), player.getGameProfile().getName(), from, key, n);
     }
 
-    CompletableFuture<Asked> make(UUID who, String name, WarehouseBlockEntity from, ItemKey key, long n) {
+    public CompletableFuture<Asked> make(UUID who, String name, WarehouseBlockEntity from, ItemKey key, long n) {
         return orders.make(who, name, from, key, n);
     }
 
@@ -634,6 +681,11 @@ public final class WarehouseService {
     /** Garde toujours {@code min} de cet objet (0 : non), ou interdit de le prendre pour fabriquer ; faux s'il y a trop de règles. */
     public boolean rule(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long min, boolean banned) {
         return orders.rule(player, from, key, min, banned);
+    }
+
+    /** Garde cet objet en favori, à refaire par {@code again} (0 : l'oublie) ; faux s'il y a trop de réglages. */
+    public boolean favourite(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long again) {
+        return orders.favourite(player, from, key, again);
     }
 
     public List<Order> orders(WarehouseNet net) {
@@ -782,7 +834,9 @@ public final class WarehouseService {
             dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
         }
         links.tick(now, dims.values().stream().flatMap(d -> d.nets.stream()).toList(), stores.values().stream());
-        PorterTracks.tick(server, data.porters.values(), now);
+        contracts.tick(now);
+        PorterTracks.tick(server, data.porters.values(), id -> stores.get(id) instanceof GarageBlockEntity g ? g.owner() : null, now);
+        WallScreens.tick(server, stores.values().stream(), now);
     }
 
     private void rebuild(ServerLevel level, Dim d, long now) {
@@ -840,8 +894,12 @@ public final class WarehouseService {
             arrive(p, s, now);
         }
         if (now >= p.retryAt) {
-            decide(p, net, garage, now);
-            tellProblem(p, garage);
+            if (p.ridden()) {
+                stroll(p, net, garage, now);
+            } else {
+                decide(p, net, garage, now);
+                tellProblem(p, garage);
+            }
         }
     }
 
@@ -943,6 +1001,7 @@ public final class WarehouseService {
                 }
                 be.apply(data.ledger.begin(be.storeId(), s.key(), -n));
                 p.addCargo(s.key(), n);
+                moved(t, be, s.key(), -n);
             }
             if (n < s.count()) {
                 t.reducePuts(s.key(), s.count() - n);
@@ -956,6 +1015,10 @@ public final class WarehouseService {
         if (n > 0) {
             be.apply(data.ledger.begin(be.storeId(), s.key(), n));
             p.addCargo(s.key(), -n);
+            moved(t, be, s.key(), n);
+            if (be instanceof OutputBlockEntity) {
+                contracts.landed(t, be.storeId(), s.key(), n);
+            }
             if (t.kind == Trip.Kind.SORT && be instanceof ShelfBlockEntity r && net(be) != null && net(be).home(r, Families.of(s.key()))) {
                 r.tidied(s.key(), now);
             }
@@ -968,8 +1031,35 @@ public final class WarehouseService {
         }
     }
 
+    /** Ce qui entre dans les racks ou en sort, pour les statistiques ; un tri ne change rien au stock. */
+    private void moved(Trip t, WarehouseBlockEntity be, ItemKey key, long delta) {
+        WarehouseNet net = t.kind != Trip.Kind.SORT && be instanceof ShelfBlockEntity ? net(be) : null;
+        if (net != null) {
+            net.panels.forEach(x -> x.moved(key, delta));
+        }
+    }
+
+    /** Une ligne au journal de chaque Panneau de cet Entrepôt. */
+    void note(@Nullable WarehouseNet net, String who, History.Act act, ItemKey key, long n) {
+        if (net != null && n > 0) {
+            net.panels.forEach(x -> x.note(who, act, key, n));
+        }
+    }
+
+    /** Un joueur s'est servi, ou a posé, à la main. */
+    public void byHand(ShelfBlockEntity r, String who, ItemKey key, long delta) {
+        WarehouseNet net = net(r);
+        note(net, who, delta < 0 ? History.Act.TAKE : History.Act.PUT, key, Math.abs(delta));
+        if (net != null && delta != 0) {
+            net.panels.forEach(x -> x.moved(key, delta));
+        }
+    }
+
     private void decide(Porter p, WarehouseNet net, GarageBlockEntity garage, long now) {
         if (p.trip != null && p.trip.stops.isEmpty()) {
+            if (p.trip.kind == Trip.Kind.FETCH && p.trip.wanted != null) {
+                note(net, p.trip.playerName, History.Act.TAKE, p.trip.wanted, p.trip.wantedCount);
+            }
             finished(p.trip);
             p.trip = null;
             data.setDirty();
@@ -1096,6 +1186,85 @@ public final class WarehouseService {
         ride(p, net, path, planner(p).retract().roll(path, net.rails), 0, now);
     }
 
+    // --- promenade ---
+
+    private static final double MOUNT_REACH = 6;
+    private static final int STROLL_MEMORY = 3;
+
+    /** Posture d'un robot de cette dimension en ce moment ; {@code null} s'il n'existe plus. */
+    @Nullable
+    public Pose pose(UUID porter, ResourceKey<Level> dim) {
+        Porter p = data.porters.get(porter);
+        return p == null || !p.dim.equals(dim) || !stores.containsKey(porter) ? null : p.motion.at(now());
+    }
+
+    /** Un joueur monte sur un robot. */
+    public void ride(ServerPlayer player, UUID porter) {
+        Porter p = data.porters.get(porter);
+        if (p == null || !WarehouseConfig.enabled() || player.isPassenger() || player.isSpectator() || !p.dim.equals(player.level().dimension())
+                || !(stores.get(porter) instanceof GarageBlockEntity garage)) {
+            return;
+        }
+        Pose at = p.motion.at(now());
+        if (player.distanceToSqr(at.x(), at.y() + 0.5, at.z()) > MOUNT_REACH * MOUNT_REACH) {
+            return;
+        }
+        if (!WarehouseAccess.may(player, garage)) {
+            WarehouseAccess.refuse(player, "warehouse.denied");
+            return;
+        }
+        if (p.ridden()) {
+            WarehouseAccess.refuse(player, "warehouse.seat.taken");
+            return;
+        }
+        SeatEntity seat = SeatEntity.on(player.serverLevel(), porter, at);
+        if (player.serverLevel().addFreshEntity(seat)) {
+            if (player.startRiding(seat)) {
+                p.seat = seat;
+                p.retryAt = 0;
+            } else {
+                seat.discard();
+            }
+        }
+    }
+
+    /**
+     * Il porte quelqu'un : il va d'un bout à l'autre des rails, mât baissé. Son travail passe aux autres ; s'il a déjà des
+     * objets dans la soute, il finira sa tournée quand le joueur sera descendu.
+     */
+    private void stroll(Porter p, WarehouseNet net, GarageBlockEntity garage, long now) {
+        if (p.trip != null && p.cargo.isEmpty()) {
+            if (p.trip.kind == Trip.Kind.FETCH && !p.trip.stops.isEmpty()) {
+                data.queue.add(0, p.trip);
+            }
+            p.trip = null;
+            data.setDirty();
+        }
+        p.problem = Porter.Problem.NONE;
+        p.netVersion = net.version;
+        p.retryAt = now + 5;
+        Set<Cell> back = net.rails.roundTrip(WarehouseNet.cell(garage.getBlockPos()));
+        Cell to = net.rails.secondsFrom(p.cell()).entrySet().stream()
+                .filter(e -> back.contains(e.getKey()) && !net.rails.isDock(e.getKey()) && !e.getKey().equals(p.cell()) && !p.strolled.contains(e.getKey()))
+                .max(Map.Entry.<Cell, Double>comparingByValue().thenComparing(e -> e.getKey().hashCode())).map(Map.Entry::getKey).orElse(null);
+        if (to == null) {
+            p.strolled.clear();
+            net.traffic.content(p.id);
+            fold(p, now);
+            return;
+        }
+        List<Cell> path = path(p, net, to, now);
+        if (path.size() < 2) {
+            fold(p, now);
+            return;
+        }
+        p.strolled.add(to);
+        if (p.strolled.size() > STROLL_MEMORY) {
+            p.strolled.remove(0);
+        }
+        ride(p, net, path, planner(p).retract().roll(path, net.rails), 0, now);
+    }
+
     /** Un autre robot est mieux placé pour ce travail : on le lui laisse. */
     boolean othersCloser(Porter p, WarehouseNet net, List<GarageBlockEntity> crew, UUID store, long now) {
         if (net.access(store).isEmpty()) {
@@ -1105,7 +1274,7 @@ public final class WarehouseService {
         double mine = net.seconds(p.cell(), to);
         for (GarageBlockEntity g : crew) {
             Porter q = data.porters.get(g.storeId());
-            if (q == null || q == p) {
+            if (q == null || q == p || q.ridden()) {
                 continue;
             }
             double his = net.seconds(q.cell(), to);
@@ -1132,13 +1301,28 @@ public final class WarehouseService {
         if (debt != null) {
             return debt;
         }
+        // S6.3 : les joueurs, puis les fabrications, puis le rangement
+        Trip asked = queued(p, net, true);
+        if (asked != null) {
+            return asked;
+        }
         List<GarageBlockEntity> pickers = crew(net.garages, d -> d.does(Trip.Kind.HARVEST));
         Trip made = net.works.isEmpty() || !has(pickers, p) ? null : orders.harvest(p, net, pickers);
         if (made != null) {
             return made;
         }
+        Trip next = queued(p, net, false);
+        if (next == null) {
+            next = storeTrip(p, net);
+        }
+        return next != null ? next : exportTrip(p, net);
+    }
+
+    /** Première tournée en attente que ce Porteur peut prendre : demandes de joueurs, ou toutes les autres. */
+    @Nullable
+    private Trip queued(Porter p, WarehouseNet net, boolean players) {
         for (Trip t : data.queue) {
-            if (t.stops.isEmpty() || !net.stores.containsKey(t.stops.get(0).store())) {
+            if (players != (t.kind == Trip.Kind.FETCH) || t.stops.isEmpty() || !net.stores.containsKey(t.stops.get(0).store())) {
                 continue;
             }
             List<GarageBlockEntity> crew = crew(net, t);
@@ -1147,8 +1331,7 @@ public final class WarehouseService {
                 return t;
             }
         }
-        Trip store = storeTrip(p, net);
-        return store != null ? store : exportTrip(p, net);
+        return null;
     }
 
     /** Après une coupure : rapporter des racks ce qu'un bloc a laissé partir en double, voir {@link WarehouseBlockEntity#owe}. */
@@ -1301,7 +1484,7 @@ public final class WarehouseService {
     private void finished(Trip t) {
         orders.finished(t);
         ServerPlayer player = t.player == null ? null : server.getPlayerList().getPlayer(t.player);
-        if (player != null && t.wanted != null && t.remote == null) {
+        if (player != null && t.wanted != null && t.remote == null && t.contract == null) {
             alert(player, true, Texts.tr("warehouse.alert.ready"), Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName()), t.wanted.stack(1));
         }
     }

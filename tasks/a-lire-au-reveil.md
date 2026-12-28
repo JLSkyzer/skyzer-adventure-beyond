@@ -9,6 +9,7 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Étape 4 : prête**, même dossier : la Station de craft, le Coupleur sur des hauts fourneaux, les cartes de recette.
 - **Étape 5 : prête**, même dossier : tu demandes une grande roue dentée, il part du bois brut et trouve les sept étapes seul.
 - **Étape 6 : prête**, même dossier, 73 Mo : la puce, la Tablette, le Terminal distant du campement, la demande faite pendant qu'il dort.
+- **Étape 7 : prête**, même dossier, 99 Mo : les Cuves, Mekanism, le blason, les écrans, la promenade, les Contrats, le journal.
 
 ## Perte d'objets trouvée et corrigée cette nuit
 En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
@@ -16,6 +17,7 @@ le reste au sol. Il le garde maintenant en réserve et le range dès qu'il peut.
 
 ## Un très grand Entrepôt ne fait pas ramer le serveur
 1 002 racks et 20 Porteurs au travail : 0,21 ms par tick en moyenne, tout le jeu compris, sur les 50 disponibles. L'objectif du cahier était 0,5.
+Remesuré le 28/12 sur le mini PC, avec tout l'ajout de l'étape 7 : 0,37 ms.
 Une seule secousse, à la pose des 1 002 racks d'un coup : 0,2 seconde.
 
 ## Wiki
@@ -94,6 +96,14 @@ survie, multijoueur.
 - Un Casier cassé, plein d'objets à données, pouvait déconnecter les joueurs. En créatif seulement, un Casier très lourd
   (plus de 32 Ko) déplacé dans l'inventaire perd son contenu : à déplacer en survie.
 - Et sept petits : livraison impossible retentée sans fin, seuil franchi avec un compacteur, calculs inutiles, clic à côté.
+
+## Choix faits à l'étape 7, à changer si tu veux
+- **Ordinateurs (OC2R)** : coupés au départ. Le propriétaire les autorise en s'accroupissant et en cliquant main vide sur le Panneau.
+- **Porteur monté** : s'il porte des objets, il finit sa livraison quand tu descends.
+- **Contrats** : la livraison marche depuis n'importe lequel de tes Entrepôts chargés, s'il a un Terminal de dépôt.
+- **Blason** : le sigle de l'Équipage est sur la coque, pas son nom entier, illisible à cette taille.
+- **Favoris** : partagés par tout l'Entrepôt, pas un jeu par joueur.
+- **Fluides** : le Hub et le Terminal distant les refusent. Ils passent par les Cuves, les ports et les Coupleurs.
 
 ## Défauts trouvés à l'étape 6, corrigés
 - Puce liée en main, le Terminal d'enregistrement ne s'ouvrait pas : vu au premier film.

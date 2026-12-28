@@ -42,6 +42,8 @@ public final class Trip {
     public final List<Stop> stops;
     /** Fabrication servie par cette tournée. */
     @Nullable public UUID order;
+    /** Contrat que ces objets vont remplir, ou {@code null}. */
+    @Nullable public UUID contract;
     /** Terminal distant pour qui cet objet va au quai. */
     @Nullable public UUID remote;
 
@@ -135,6 +137,9 @@ public final class Trip {
         if (order != null) {
             t.putUUID("Order", order);
         }
+        if (contract != null) {
+            t.putUUID("Contract", contract);
+        }
         if (remote != null) {
             t.putUUID("Remote", remote);
         }
@@ -153,6 +158,7 @@ public final class Trip {
         Trip trip = new Trip(t.getUUID("Id"), Kind.valueOf(t.getString("Kind")), t.hasUUID("Player") ? t.getUUID("Player") : null, t.getString("Name"),
                 w.isEmpty() ? null : ItemKey.load(w), w.getLong("Count"), stops);
         trip.order = t.hasUUID("Order") ? t.getUUID("Order") : null;
+        trip.contract = t.hasUUID("Contract") ? t.getUUID("Contract") : null;
         trip.remote = t.hasUUID("Remote") ? t.getUUID("Remote") : null;
         return trip;
     }

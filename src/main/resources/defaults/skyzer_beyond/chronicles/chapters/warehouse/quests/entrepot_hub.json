@@ -1,0 +1,36 @@
+{
+  "id": "entrepot_hub",
+  "title": {
+    "fr_fr": "Demander",
+    "en_us": "Ask"
+  },
+  "description": {
+    "fr_fr": "Pose un Hub contre un rail. Dépose un objet, puis demande-le.",
+    "en_us": "Place a Hub against a rail. Drop an item in, then ask for it."
+  },
+  "icon": {
+    "item": "skyzer_beyond:warehouse_hub"
+  },
+  "x": 6,
+  "y": 0,
+  "shape": "square",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "entrepot_garage"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "place",
+      "block": "skyzer_beyond:warehouse_hub",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 3000
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Bloc relié aux données qui ne contient rien et qu'aucun robot ne sert : Panneau, Vigie. */
+/** Bloc relié aux données qui ne range rien et qu'aucun robot ne sert : Panneau, Vigie. */
 public abstract class WarehouseNode extends WarehouseBlockEntity {
 
     protected WarehouseNode(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -38,6 +38,7 @@ public abstract class WarehouseNode extends WarehouseBlockEntity {
         return Math.abs(delta);
     }
 
+    /** Un nœud ne garde que ses réglages, s'il en a. */
     @Override
     protected void saveContent(CompoundTag tag) {}
 

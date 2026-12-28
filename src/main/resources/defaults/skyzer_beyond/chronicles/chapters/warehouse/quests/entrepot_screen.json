@@ -1,0 +1,36 @@
+{
+  "id": "entrepot_screen",
+  "title": {
+    "fr_fr": "Au mur",
+    "en_us": "On the wall"
+  },
+  "description": {
+    "fr_fr": "Six écrans côte à côte n'en font qu'un. Clique dessus pour changer ce qu'il montre.",
+    "en_us": "Six screens side by side become one. Click it to change what it shows."
+  },
+  "icon": {
+    "item": "skyzer_beyond:warehouse_wall_screen"
+  },
+  "x": 12,
+  "y": 1.5,
+  "shape": "circle",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "entrepot_station"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "place",
+      "block": "skyzer_beyond:warehouse_wall_screen",
+      "count": 6
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 4000
+    }
+  ]
+}

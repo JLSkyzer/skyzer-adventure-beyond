@@ -14,6 +14,7 @@ import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.RegistrarHandlers;
 import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.RemoteMenu;
+import fr.eriniumgroup.skyzer.warehouse.remote.TabletItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -363,5 +364,45 @@ public final class WarehouseRemoteGameTests {
             need(h, asked.equals(fr.eriniumgroup.skyzer.warehouse.remote.Pending.load(asked.save())), "demande relue");
         }
         h.succeed();
+    }
+
+    /** Critère 89 : une Tablette, trois puces, trois Entrepôts dont un dans le Nether ; chaque puce mène au sien. */
+    @GameTest(template = "empty11x3x5", timeoutTicks = 1000)
+    public static void warehouse_tablet_reaches_three_warehouses(GameTestHelper h) {
+        office(h);
+        ServerPlayer p = TestPlayers.join(h, "wh_trois");
+        h.setBlock(FAR, facing(WarehouseContent.REGISTRAR.get(), Direction.NORTH));
+        ServerLevel nether = h.getLevel().getServer().getLevel(Level.NETHER);
+        need(h, nether != null, "pas de Nether");
+        BlockPos at = h.absolutePos(FAR).atY(74);
+        ChunkPos c = new ChunkPos(at);
+        nether.setChunkForced(c.x, c.z, true);
+        nether.getChunkAt(at);
+        nether.setBlockAndUpdate(at, facing(WarehouseContent.REGISTRAR.get(), Direction.NORTH));
+        List<RegistrarBlockEntity> desks = List.of(be(h, DESK), be(h, FAR), (RegistrarBlockEntity) nether.getBlockEntity(at));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(desks.stream().allMatch(d -> svc(h).store(d.storeId()) == d && svc(h).net(d) != null), "blocs pas encore chargés"))
+                .thenExecute(() -> {
+                    need(h, desks.stream().map(d -> svc(h).net(d)).distinct().count() == 3, "trois Entrepôts séparés attendus");
+                    ItemStack tablet = new ItemStack(WarehouseContent.TABLET.get());
+                    List<ItemStack> chips = new ArrayList<>();
+                    for (RegistrarBlockEntity d : desks) {
+                        d.setOwner(p);
+                        ItemStack s = new ItemStack(WarehouseContent.CHIP.get());
+                        ChipItem.write(s, links(h).create(d));
+                        chips.add(s);
+                    }
+                    for (int i = 0; i < 3; i++) {
+                        TabletItem.setChip(tablet, chips.get(i));
+                        Link l = links(h).of(TabletItem.chip(tablet));
+                        need(h, l != null && links(h).may(p, l) && links(h).awake(l) == desks.get(i), "puce " + i + " : " + l);
+                        need(h, svc(h).net(links(h).awake(l)).stock().getOrDefault(IRON, 0L) == (i == 0 ? 640 : 0), "stock " + i);
+                    }
+                    links(h).revoke(ChipItem.id(chips.get(2)));
+                    need(h, links(h).of(TabletItem.chip(tablet)) == null, "la puce coupée ouvre encore");
+                    nether.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                    nether.setChunkForced(c.x, c.z, false);
+                    TestPlayers.leave(p);
+                }).thenSucceed();
     }
 }

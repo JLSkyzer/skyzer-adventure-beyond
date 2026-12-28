@@ -10,6 +10,11 @@ var Orders = (function () {
     var k = n < 1e6, v = n / (k ? 1e3 : 1e6), s = v < 10 ? String(Math.floor(v * 10) / 10) : String(Math.floor(v));
     return (Kit.lang.indexOf('fr') === 0 ? s.replace('.', ',') : s) + (k ? 'k' : 'M');
   }
+  // un fluide se compte en millièmes de seau et s'affiche en seaux
+  function qty(item, n) {
+    if (item.id !== 'skyzer_beyond:warehouse_drop') { return short(n); }
+    return n < 1e6 ? Number((n / 1000).toFixed(1)).toLocaleString(Kit.lang.replace('_', '-')) : short(Math.floor(n / 1000));
+  }
   function time(s) {
     if (s < 60) { return Kit.t(T + 'ui.seconds', Math.max(1, Math.round(s))); }
     return Math.round(s / 60) + ' min';
@@ -34,7 +39,7 @@ var Orders = (function () {
         var on = !q || plain(s[k].item.name).indexOf(q) >= 0;
         c.style.display = on ? '' : 'none';
         shown += on ? 1 : 0;
-        c.lastChild.textContent = short(s[k].n);
+        c.lastChild.textContent = qty(s[k].item, s[k].n);
         c.className = 'cell' + (k === chosen ? ' on' : '');
       });
       box.hidden = !shown;
@@ -51,7 +56,7 @@ var Orders = (function () {
       empty(needs);
       q.needs.forEach(function (n) {
         var want = n.n * Math.max(1, runs()), ok = n.have >= want;
-        needs.appendChild(Kit.el('span', { 'class': 'need' + (ok ? '' : ' lack'), title: n.item.name }, Kit.icon(n.item), Kit.el('b', { text: short(n.have) + '/' + short(want) })));
+        needs.appendChild(Kit.el('span', { 'class': 'need' + (ok ? '' : ' lack'), title: n.item.name }, Kit.icon(n.item), Kit.el('b', { text: qty(n.item, n.have) + '/' + qty(n.item, want) })));
       });
       var secs = q.ticks < 0 ? '' : '≈ ' + time(q.ticks * runs() / 20);
       empty(info);
@@ -90,7 +95,7 @@ var Orders = (function () {
   /* L'objet voulu : les étapes en images, ce qui sera pris, ce qui manque, puis on lance. */
   function Wish(box, send) {
     var last = '', w = null, amount = 1, input, body, go, buy, wait = 0;
-    function chip(x, lack) { return Kit.el('span', { 'class': 'need' + (lack ? ' lack' : ''), title: x.item.name }, Kit.icon(x.item), Kit.el('b', { text: short(x.n) })); }
+    function chip(x, lack) { return Kit.el('span', { 'class': 'need' + (lack ? ' lack' : ''), title: x.item.name }, Kit.icon(x.item), Kit.el('b', { text: qty(x.item, x.n) })); }
     function set(n) {
       amount = Math.max(1, Math.min(99999, n)); input.value = String(amount);
       clearTimeout(wait); wait = setTimeout(function () { send('wish', { item: w.token, count: amount }); }, 250);
@@ -102,7 +107,7 @@ var Orders = (function () {
       if (!can) { body.appendChild(Kit.el('div', { 'class': 'note' + (w.state === 'searching' ? '' : ' lack'), text: Kit.t(T + 'wish.' + w.state) })); }
       (can ? w.steps : []).forEach(function (s) {
         var by = Kit.icon(s.machine); by.classList.add('by');
-        way.appendChild(Kit.el('span', { 'class': 'step', title: s.item.name + ' (' + s.machine.name + ')' }, Kit.icon(s.item), by, Kit.el('b', { text: short(s.n) })));
+        way.appendChild(Kit.el('span', { 'class': 'step', title: s.item.name + ' (' + s.machine.name + ')' }, Kit.icon(s.item), by, Kit.el('b', { text: qty(s.item, s.n) })));
       });
       if (can) {
         w.missing.forEach(function (x) { needs.appendChild(chip(x, true)); });
@@ -148,7 +153,7 @@ var Orders = (function () {
   }
 
   var ICONS = {
-    pause: 'M4 3h3v10H4zM9 3h3v10H9z', play: 'M4 2l10 6-10 6z', first: 'M8 2l6 7h-4v5H6V9H2z', stop: 'M3 5l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3z'
+    pause: 'M4 3h3v10H4zM9 3h3v10H9z', play: 'M4 2l10 6-10 6z', star: 'M8 1l2.1 4.6 5 .6-3.7 3.4 1 5L8 12.1 3.6 14.6l1-5L.9 6.2l5-.6z', first: 'M8 2l6 7h-4v5H6V9H2z', stop: 'M3 5l2-2 3 3 3-3 2 2-3 3 3 3-2 2-3-3-3 3-2-2 3-3z'
   };
   function act(name, tip, fn) {
     var b = Kit.el('span', { 'class': 'act ' + name, title: Kit.t(T + 'order.' + tip) });
@@ -162,14 +167,14 @@ var Orders = (function () {
   }
 
   /* Commandes en cours : l'objet, la barre, ce qui la retient, trois actions en images. */
-  function list(box, orders) {
+  function list(box, orders, star) {
     var top = box.scrollTop;
     empty(box);
     (orders || []).forEach(function (o, i) {
       var bar = Kit.el('i', {});
       bar.style.width = Math.round(100 * o.made / o.n) + '%';
       var why = o.paused ? 'paused' : o.cause === 'none' ? '' : o.cause;
-      var text = Kit.el('div', { 'class': 'what' }, Kit.el('span', { 'class': 'n', text: full(o.made) + ' / ' + full(o.n) }),
+      var text = Kit.el('div', { 'class': 'what' }, Kit.el('span', { 'class': 'n', text: (o.item.id === 'skyzer_beyond:warehouse_drop' ? qty(o.item, o.made) + ' / ' + qty(o.item, o.n) : full(o.made) + ' / ' + full(o.n)) }),
         why ? Kit.el('small', { text: Kit.t(T + 'cause.' + why) }) : o.places ? Kit.el('small', { 'class': 'at' }, Kit.icon(o.machine), Kit.el('span', { text: '× ' + o.places })) : null);
       o.missing.forEach(function (m) { text.lastChild.appendChild(Kit.icon(m)); });
       var row = Kit.el('div', { 'class': 'order' + (o.paused ? ' paused' : o.alarm ? ' alarm' : why ? ' wait' : ''), title: o.item.name + ' (' + (o.auto ? Kit.t(T + 'rule.min') : o.mine ? Kit.t(T + 'ui.you') : o.name) + ')' },
@@ -177,10 +182,11 @@ var Orders = (function () {
       if ((o.steps || []).length) {
         var chain = Kit.el('div', { 'class': 'chain' });
         o.steps.forEach(function (s) {
-          chain.appendChild(Kit.el('span', { 'class': s.on ? 'on' : '', title: s.item.name + ' ' + full(s.made) + ' / ' + full(s.n) }, Kit.icon(s.item), Kit.el('b', { text: short(s.n - s.made) })));
+          chain.appendChild(Kit.el('span', { 'class': s.on ? 'on' : '', title: s.item.name + ' ' + qty(s.item, s.made) + ' / ' + qty(s.item, s.n) }, Kit.icon(s.item), Kit.el('b', { text: qty(s.item, s.n - s.made) })));
         });
         text.appendChild(chain);
       }
+      if (star) { row.appendChild(star(o)); }
       if (!o.ending) {
         if (i > 0 && o.cause !== 'asleep') { row.appendChild(act('first', 'first', function () { Kit.send('first', { id: o.id }); })); }
         if (o.cause !== 'asleep') { row.appendChild(act(o.paused ? 'play' : 'pause', o.paused ? 'resume' : 'pause', function () { Kit.send('pause', { id: o.id, on: !o.paused }); })); }
@@ -191,5 +197,5 @@ var Orders = (function () {
     box.scrollTop = top;
   }
 
-  return { Stock: Stock, Quote: Quote, Wish: Wish, list: list, tabs: tabs, short: short, empty: empty };
+  return { Stock: Stock, Quote: Quote, Wish: Wish, list: list, act: act, tabs: tabs, short: short, empty: empty };
 })();

@@ -1,11 +1,19 @@
 package fr.eriniumgroup.skyzer.warehouse.port;
 
-import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
-import fr.eriniumgroup.skyzer.crew.CrewIndex;
-import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
 import fr.eriniumgroup.skyzer.messenger.TerminalKind;
 import fr.eriniumgroup.skyzer.messenger.auto.AbstractAutoTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity;
+import fr.eriniumgroup.skyzer.warehouse.net.WetBin;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
+import fr.eriniumgroup.skyzer.crew.CrewIndex;
+import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
+import fr.eriniumgroup.skyzer.exchange.stall.StallBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
@@ -51,8 +59,10 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     private static final int MOVE = 64, SCAN = 128;
     /** Un Porteur ne se déplace pas pour quelques objets : il attend un lot, ou ce temps en ticks. */
     private static final int BATCH = 16, PATIENCE = 100;
+    /** Millièmes de seau déplacés par passage. */
+    private static final int DRAW = 4000;
 
-    private final ItemStackHandler buffer = new ItemStackHandler(SLOTS) {
+    private final WetBin buffer = new WetBin(SLOTS) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
@@ -118,9 +128,20 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
     // --- filtre ---
 
-    /** Types choisis ; pour l'Importeur, aucun choix veut dire tout. */
+    /** Types choisis ; pour l'Importeur, aucun choix veut dire tout. Un seau plein devant un réservoir désigne son fluide. */
     public Set<ItemKey> chosen() {
-        return new java.util.LinkedHashSet<>(Bins.content(filter).keySet());
+        Set<ItemKey> out = new java.util.LinkedHashSet<>();
+        IFluidHandler tank = tank();
+        for (ItemKey k : Bins.content(filter).keySet()) {
+            ItemKey drop = tank == null ? null : drop(k);
+            out.add(drop == null ? k : drop);
+        }
+        return out;
+    }
+
+    @Nullable
+    private static ItemKey drop(ItemKey bucket) {
+        return bucket.stack(1).getItem() instanceof BucketItem ? FluidUtil.getFluidContained(bucket.stack(1)).map(DropItem::key).orElse(null) : null;
     }
 
     private boolean filtered(ItemStack s) {
@@ -199,12 +220,23 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
             // un terminal simple n'ouvre ses cases à aucune machine : seul un port du même propriétaire vide ses achats ou remplit ses envois
             return t.isPublic() || t.kind() != (exporter() ? TerminalKind.SHIPPING : TerminalKind.ORDER) ? null : t.buffer();
         }
+        if (be instanceof StallBlockEntity stall) {
+            // l'Étal ne range rien lui-même : l'Exporteur remplit le stockage où il vend, jamais un bloc de l'Entrepôt
+            return !exporter() || level.getBlockEntity(stall.getBlockPos().relative(stall.linkFace())) instanceof WarehouseBlockEntity ? null : stall.linkedHandler().orElse(null);
+        }
         return be == null || be instanceof WarehouseBlockEntity ? null : be.getCapability(ForgeCapabilities.ITEM_HANDLER, to().getOpposite()).resolve().orElse(null);
+    }
+
+    /** Le réservoir collé, s'il y en a un. */
+    @Nullable
+    private IFluidHandler tank() {
+        BlockEntity be = neighbour();
+        return be == null || be instanceof WarehouseBlockEntity ? null : be.getCapability(ForgeCapabilities.FLUID_HANDLER, to().getOpposite()).resolve().orElse(null);
     }
 
     private PortState check(WarehouseNet net, @Nullable IItemHandler h) {
         BlockEntity be = neighbour();
-        return h == null ? PortState.NO_INVENTORY : foreign(be) ? PortState.FOREIGN : !runs() ? PortState.PAUSED
+        return h == null && tank() == null ? PortState.NO_INVENTORY : foreign(be) ? PortState.FOREIGN : !runs() ? PortState.PAUSED
                 : exporter() && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
     }
 
@@ -219,11 +251,46 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
             return;
         }
         if (exporter()) {
-            push(net, h);
+            boolean held = h != null && push(net, h), full = pour(tank());
+            if ((held || full) && state == PortState.OK) {
+                state = PortState.BLOCKED;
+            }
         } else {
-            pull(h);
+            if (h != null) {
+                pull(h);
+            }
+            draw(net, tank());
             repay();
         }
+    }
+
+    /** Aspire les fluides choisis, seulement s'il existe une Cuve pour les recevoir. */
+    private void draw(WarehouseNet net, @Nullable IFluidHandler h) {
+        Set<ItemKey> chosen = h == null ? Set.of() : chosen();
+        for (int i = 0; h != null && i < Math.min(SLOTS, h.getTanks()); i++) {
+            FluidStack in = h.getFluidInTank(i);
+            ItemKey k = in.isEmpty() ? null : DropItem.key(in);
+            long n = k == null || !chosen.isEmpty() && !chosen.contains(k) || net.racks.stream().noneMatch(r -> r.room(k, 1) > 0) ? 0 : Bins.room(buffer, k, Math.min(DRAW, in.getAmount()), Map.of());
+            if (n > 0) {
+                FluidStack out = h.drain(DropItem.fluid(k, n), IFluidHandler.FluidAction.EXECUTE);
+                if (!out.isEmpty()) {
+                    Bins.put(buffer, DropItem.key(out), out.getAmount());
+                }
+            }
+        }
+    }
+
+    /** Verse les fluides choisis dans le réservoir ; vrai si rien n'y entre plus. */
+    private boolean pour(@Nullable IFluidHandler h) {
+        boolean held = false, moved = false;
+        for (ItemKey k : h == null ? Set.<ItemKey>of() : chosen()) {
+            long have = DropItem.is(k) ? Math.min(DRAW, Bins.count(buffer, k)) : 0;
+            int in = have == 0 ? 0 : h.fill(DropItem.fluid(k, have), IFluidHandler.FluidAction.EXECUTE);
+            Bins.take(buffer, k, in);
+            held |= have > 0 && in == 0;
+            moved |= in > 0;
+        }
+        return held && !moved;
     }
 
     /** Ce qui repasse par le tampon paie aussi la dette, sans attendre un robot. */
@@ -252,7 +319,8 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         }
     }
 
-    private void push(WarehouseNet net, IItemHandler h) {
+    /** Vrai si rien n'entre plus. */
+    private boolean push(WarehouseNet net, IItemHandler h) {
         BlockEntity target = neighbour();
         int left = MOVE;
         boolean held = false, moved = false;
@@ -271,9 +339,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
                 buffer.setStackInSlot(i, s.copyWithCount(s.getCount() - gone));
             }
         }
-        if (held && !moved && state == PortState.OK) {
-            state = PortState.BLOCKED;
-        }
+        return held && !moved;
     }
 
     /**
@@ -290,11 +356,13 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         Set<ItemKey> chosen = chosen();
         Map<ItemKey, Long> promised = new LinkedHashMap<>(coming);
         for (ItemKey k : chosen) {
-            long cap = (long) Math.max(1, SLOTS / chosen.size()) * k.maxStack();
+            boolean wet = DropItem.is(k);
+            long pile = wet ? DropItem.PILE : k.maxStack(), cap = wet ? WetBin.STACK : Math.max(1, SLOTS / chosen.size()) * pile;
             long have = Bins.count(buffer, k) + coming.getOrDefault(k, 0L);
-            long n = Math.min(Math.min(cap, accepts(h, k, cap) + k.maxStack()) - have, free.applyAsLong(k) - keep);
+            long takes = wet ? tank().fill(DropItem.fluid(k, cap), IFluidHandler.FluidAction.SIMULATE) : h == null ? 0 : accepts(h, k, cap);
+            long n = Math.min(Math.min(cap, takes + pile) - have, free.applyAsLong(k) - keep);
             n = n <= 0 || loops(net, neighbour(), k) ? 0 : Bins.room(buffer, k, n, promised);
-            if (n >= Math.min(BATCH, k.maxStack()) || n > 0 && have == 0 && now - servedAt >= PATIENCE) {
+            if (n >= (wet ? FluidType.BUCKET_VOLUME : Math.min(BATCH, k.maxStack())) || n > 0 && have == 0 && now - servedAt >= PATIENCE) {
                 out.put(k, n);
                 promised.merge(k, n, Long::sum);
             }
@@ -322,7 +390,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     public Map<ItemKey, Long> deposited() {
         Map<ItemKey, Long> m = Bins.content(buffer);
         if (exporter()) {
-            m.keySet().removeIf(k -> filtered(k.stack(1)));
+            m.keySet().removeAll(chosen());
         }
         if (m.isEmpty()) {
             waitingSince = -1;
@@ -335,7 +403,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         if (waitingSince < 0) {
             waitingSince = now;
         }
-        int used = 0;
+        int used = Bins.content(buffer).entrySet().stream().anyMatch(x -> DropItem.is(x.getKey()) && x.getValue() >= WetBin.STACK / 2) ? SLOTS : 0;
         for (int i = 0; i < SLOTS; i++) {
             used += buffer.getStackInSlot(i).isEmpty() ? 0 : 1;
         }

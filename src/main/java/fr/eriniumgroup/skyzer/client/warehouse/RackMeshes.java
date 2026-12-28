@@ -8,6 +8,8 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.math.Axis;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import fr.eriniumgroup.skyzer.warehouse.rack.TankBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -69,13 +71,15 @@ public final class RackMeshes {
         }
     }
 
+    /** Hauteur d'un hublot de Cuve, en blocs. */
+    private static final float WINDOW = 0.25F;
     private static final Map<Key, Panel> PANELS = new HashMap<>();
     private static final Map<BlockPos, Key> WHERE = new HashMap<>();
     /** Tampons réutilisés : leur mémoire n'est jamais rendue par le jeu. */
     private static final ArrayDeque<BufferBuilder> SPARE = new ArrayDeque<>();
     private static ClientLevel level;
 
-    private static final BooleanSupplier SHADERS = shaders();
+    static final BooleanSupplier SHADERS = shaders();
     private static final MethodHandle MARK_SPRITE = markSprite();
 
     private RackMeshes() {}
@@ -164,7 +168,7 @@ public final class RackMeshes {
         // les sommets préparés sont dans le repère du monde : la lumière et le brouillard aussi
         Matrix3f view = new Matrix3f(RenderSystem.getInverseViewRotationMatrix());
         RenderSystem.setInverseViewRotationMatrix(new Matrix3f());
-        lights(new Matrix4f());
+        lights(level, new Matrix4f());
         for (Panel p : seen) {
             pose.pushPose();
             p.toOrigin(pose, cam);
@@ -176,7 +180,7 @@ public final class RackMeshes {
             pose.popPose();
         }
         VertexBuffer.unbind();
-        lights(pose.last().pose());
+        lights(level, pose.last().pose());
         RenderSystem.setInverseViewRotationMatrix(view);
         boolean live = false;
         for (Panel p : seen) {
@@ -194,7 +198,7 @@ public final class RackMeshes {
         }
     }
 
-    private static void lights(Matrix4f m) {
+    static void lights(ClientLevel level, Matrix4f m) {
         if (level.effects().constantAmbientLight()) {
             Lighting.setupNetherLevel(m);
         } else {
@@ -202,13 +206,42 @@ public final class RackMeshes {
         }
     }
 
-    private static void draw(Map<RenderType, VertexBuffer> meshes, Matrix4f m) {
+    static void draw(Map<RenderType, VertexBuffer> meshes, Matrix4f m) {
         meshes.forEach((type, vb) -> {
             type.setupRenderState();
             vb.bind();
             vb.drawWithShader(m, RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
             type.clearRenderState();
         });
+    }
+
+    /** Dessine une fois dans des tampons gardés par la carte graphique. */
+    static void bake(Map<RenderType, VertexBuffer> into, Consumer<MultiBufferSource> what) {
+        into.values().forEach(VertexBuffer::close);
+        into.clear();
+        Map<RenderType, BufferBuilder> open = new LinkedHashMap<>();
+        what.accept(type -> open.computeIfAbsent(type, x -> {
+            BufferBuilder b = SPARE.isEmpty() ? new BufferBuilder(1 << 15) : SPARE.pop();
+            b.begin(type.mode(), type.format());
+            return b;
+        }));
+        open.forEach((type, b) -> {
+            BufferBuilder.RenderedBuffer done = b.endOrDiscardIfEmpty();
+            if (done != null) {
+                VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
+                vb.bind();
+                vb.upload(done);
+                into.put(type, vb);
+            }
+            SPARE.push(b);
+        });
+        VertexBuffer.unbind();
+    }
+
+    /** Le nombre écrit sous une case ; un fluide se compte en seaux. */
+    private static String label(ShelfBlockEntity be, int slot) {
+        long n = be.shownCount(slot);
+        return !DropItem.is(be.shownKey(slot)) ? shortCount(n) : n < 1_000_000 ? DropItem.buckets(n) : shortCount(n / 1000);
     }
 
     /** 999, 1.2k, 34k, 1.5M : trois chiffres au plus. */
@@ -287,7 +320,10 @@ public final class RackMeshes {
                 t.add(e.getKey());
                 for (int k = 0; k < ShelfBlockEntity.SHOWN; k++) {
                     i.add(s.shownKey(k) == null ? "" : s.shownKey(k));
-                    t.add(s.shownKey(k) == null ? "" : (s.shownLocked(k) ? "*" : "") + shortCount(s.shownCount(k)));
+                    if (s instanceof TankBlockEntity tank) {
+                        i.add(tank.level(k));
+                    }
+                    t.add(s.shownKey(k) == null ? "" : (s.shownLocked(k) ? "*" : "") + label(s, k));
                 }
             }
             box = b == null ? box : b;
@@ -335,25 +371,7 @@ public final class RackMeshes {
         }
 
         private void build(Map<RenderType, VertexBuffer> into, Consumer<MultiBufferSource> what) {
-            into.values().forEach(VertexBuffer::close);
-            into.clear();
-            Map<RenderType, BufferBuilder> open = new LinkedHashMap<>();
-            what.accept(type -> open.computeIfAbsent(type, x -> {
-                BufferBuilder b = SPARE.isEmpty() ? new BufferBuilder(1 << 15) : SPARE.pop();
-                b.begin(type.mode(), type.format());
-                return b;
-            }));
-            open.forEach((type, b) -> {
-                BufferBuilder.RenderedBuffer done = b.endOrDiscardIfEmpty();
-                if (done != null) {
-                    VertexBuffer vb = new VertexBuffer(VertexBuffer.Usage.STATIC);
-                    vb.bind();
-                    vb.upload(done);
-                    into.put(type, vb);
-                }
-                SPARE.push(b);
-            });
-            VertexBuffer.unbind();
+            bake(into, what);
         }
 
         /** Repère d'une case : +X à droite pour qui regarde la façade, +Z vers lui. */
@@ -373,8 +391,14 @@ public final class RackMeshes {
                     }
                     pose.pushPose();
                     toSlot(pose, pos, be, k);
-                    pose.translate(0, 0.045, 0.405);
-                    pose.scale(0.5F, 0.5F, 0.32F);
+                    if (be instanceof TankBlockEntity tank) { // le fluide monte du bas du hublot
+                        float high = WINDOW * tank.level(k) / 8;
+                        pose.translate(0, high / 2 - 0.069, 0.395);
+                        pose.scale(0.36F, high, 0.32F);
+                    } else {
+                        pose.translate(0, 0.045, 0.405);
+                        pose.scale(0.5F, 0.5F, 0.32F);
+                    }
                     // FIXED montre l'objet de dos : on le retourne vers le joueur
                     pose.mulPose(Axis.YP.rotationDegrees(180));
                     Minecraft.getInstance().getItemRenderer().renderStatic(key.stack(1), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
@@ -406,7 +430,7 @@ public final class RackMeshes {
                     if (be.shownKey(k) == null) {
                         continue;
                     }
-                    String n = shortCount(be.shownCount(k));
+                    String n = label(be, k);
                     pose.pushPose();
                     toSlot(pose, pos, be, k);
                     pose.translate(0, -0.108, 0.47);
@@ -454,7 +478,7 @@ public final class RackMeshes {
         }
     }
 
-    private static void mark(TextureAtlasSprite s) {
+    static void mark(TextureAtlasSprite s) {
         if (MARK_SPRITE != null) {
             try {
                 MARK_SPRITE.invoke(s);

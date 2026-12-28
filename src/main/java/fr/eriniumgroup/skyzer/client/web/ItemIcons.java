@@ -101,7 +101,8 @@ public final class ItemIcons {
                 stack = new ItemStack(item);
             }
             if (stack != null && !stack.isEmpty()) {
-                out = drawn(stack);
+                byte[] drop = stack.getItem() instanceof fr.eriniumgroup.skyzer.warehouse.rack.DropItem ? fr.eriniumgroup.skyzer.client.warehouse.DropModel.icon(stack) : null;
+                out = drop != null ? drop : drawn(stack);
             }
         } catch (RuntimeException | IOException e) {
             LOG.warn("[web] icon {} not rendered", key, e);
@@ -217,7 +218,9 @@ public final class ItemIcons {
                         }
                     }
                 }
-                LOG.debug("[web] icon rendered: {} non-transparent pixels", opaque);
+                if (opaque == 0) {
+                    LOG.warn("[web] icon of {} is empty", ForgeRegistries.ITEMS.getKey(stack.getItem()));
+                }
                 return image.asByteArray();
             } finally {
                 pose.popPose();

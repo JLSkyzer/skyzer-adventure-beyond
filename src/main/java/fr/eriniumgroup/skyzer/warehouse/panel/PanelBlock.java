@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse.panel;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import net.minecraftforge.fml.ModList;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlock;
@@ -48,7 +50,10 @@ public final class PanelBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof PanelBlockEntity be) {
-            if (WarehouseAccess.may(sp, be)) {
+            if (sp.isSecondaryUseActive() && hand == InteractionHand.MAIN_HAND && sp.getMainHandItem().isEmpty() && ModList.get().isLoaded("oc2r") && sp.getUUID().equals(be.owner())) {
+                be.setComputers(!be.computers());
+                sp.displayClientMessage(Texts.tr(be.computers() ? "warehouse.panel.computers.on" : "warehouse.panel.computers.off"), true);
+            } else if (WarehouseAccess.may(sp, be)) {
                 PanelHandlers.open(sp, be);
             } else {
                 WarehouseAccess.refuse(sp, "warehouse.denied");

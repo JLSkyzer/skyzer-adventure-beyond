@@ -4,11 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.client.web.CrestImages;
 import fr.eriniumgroup.skyzer.warehouse.net.S2CPorters;
 import fr.eriniumgroup.skyzer.warehouse.porter.Motion;
 import fr.eriniumgroup.skyzer.warehouse.porter.Pose;
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.rail.LiftBlock;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -37,6 +41,7 @@ final class PorterRenderer {
     private static final ResourceLocation TEXTURE = SkyzerBeyond.id("textures/entity/porter.png");
     /** Durée du passage d'un objet entre le bras et le plateau, en ticks. */
     private static final double HAND_OVER = 8;
+    private static final ItemStack JAR = new ItemStack(Items.GLASS);
 
     private PorterRenderer() {}
 
@@ -67,7 +72,7 @@ final class PorterRenderer {
             pose.mulPose(Axis.YP.rotationDegrees(-p.yaw()));
             // l'avant est vers +Z : monter relève l'avant
             pose.mulPose(Axis.XP.rotationDegrees(-t.motion().climb(now)));
-            PorterModel.base(pose, vc, low);
+            PorterModel.base(pose, vc, low, t.livery() == null ? -1 : t.livery().crest().textColor());
             PorterModel.mast(pose, vc, high, p.mast());
             // la tête tourne autour du mât, un peu en avant du centre
             pose.translate(0, PorterModel.headY(p.mast()), 0);
@@ -75,10 +80,28 @@ final class PorterRenderer {
             PorterModel.head(pose, vc, high, p.arm(), blink);
             pose.popPose();
             buffers.endBatch(type);
+            if (t.livery() != null) {
+                livery(mc, t.livery(), p, t.motion().climb(now), pose, buffers, low);
+            }
             items(mc, level, t, p, now, pose, buffers, low, high);
             pose.popPose();
         }
         buffers.endBatch();
+    }
+
+    /** Blason sur les flancs, sigle à l'arrière. */
+    private static void livery(Minecraft mc, S2CPorters.Livery l, Pose p, double climb, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-p.yaw()));
+        pose.mulPose(Axis.XP.rotationDegrees((float) -climb));
+        PorterModel.crest(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(CrestImages.texture(l.crest()))), light);
+        int wide = Math.max(1, mc.font.width(l.tag()));
+        float s = Math.min(.0115F, .32F / wide);
+        pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.translate(0, PorterModel.tagY() + 3.5F * s, .4635);
+        pose.scale(s, -s, s);
+        mc.font.drawInBatch(l.tag(), -wide / 2F + .5F, 0, 0xFF000000 | l.crest().textColor(), false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
+        pose.popPose();
     }
 
     /** Le plateau d'un monte-charge attend au niveau du robot dès que celui-ci approche, et monte avec lui. */
@@ -150,6 +173,20 @@ final class PorterRenderer {
 
     private static void draw(Minecraft mc, ClientLevel level, ItemStack s, float scale, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.scale(scale, scale, scale);
+        if (s.getItem() instanceof DropItem) {
+            // un fluide voyage dans un petit bocal : la plaque du modèle, épaissie en cube, derrière du verre
+            pose.pushPose();
+            pose.scale(0.62F, 0.62F, 0.62F * 8);
+            show(mc, level, s, pose, buffers, light);
+            pose.popPose();
+            pose.scale(1.4F, 1.4F, 1.4F);
+            show(mc, level, JAR, pose, buffers, light);
+            return;
+        }
+        show(mc, level, s, pose, buffers, light);
+    }
+
+    private static void show(Minecraft mc, ClientLevel level, ItemStack s, PoseStack pose, MultiBufferSource buffers, int light) {
         mc.getItemRenderer().renderStatic(s, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0);
     }
 }

@@ -16,10 +16,10 @@ class WarehouseDataTest {
 
     private static final Path MAIN = Path.of("src/main/resources"), DATA = MAIN.resolve("data");
 
-    /** Racks, Casiers, compacteurs, façades et Garage rendent leur objet par le code. */
+    /** Racks, Cuves, Casiers, compacteurs, façades et Garage rendent leur objet par le code. */
     private static List<String> blocks() throws IOException {
         try (Stream<Path> files = Files.list(MAIN.resolve("assets/skyzer_beyond/blockstates"))) {
-            return files.map(p -> p.getFileName().toString().replace(".json", "")).filter(n -> n.startsWith("warehouse_") && !n.matches("warehouse_(rack|locker|compactor|facade|garage).*")).sorted().toList();
+            return files.map(p -> p.getFileName().toString().replace(".json", "")).filter(n -> n.startsWith("warehouse_") && !n.matches("warehouse_(rack|tank|locker|compactor|facade|garage).*")).sorted().toList();
         }
     }
 

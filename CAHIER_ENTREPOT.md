@@ -466,6 +466,10 @@ position à chaque tick.
 - Écrans par pages. Façades des racks et robots lointains simplifiés.
 - Objectif **à mesurer** avec Spark : 20 robots et 1 000 racks sous 0,5 ms par tick en moyenne côté serveur, et moins de
   5 % d'images par seconde perdues devant une allée de 512 racks.
+- Mesuré le 28/12 sur le mini PC (critère 97) : 1 002 racks, 20 Porteurs, 95 demandes. **0,365 ms par tick** en moyenne, tout le jeu
+  compris (0,094 sans Entrepôt), 99 % sous 1,4 ms. Un écran mural de 5 × 3 se recalcule une fois par seconde, et seulement près d'un
+  joueur : 0,15 ms pour le stock, moins de 0,01 pour les fabrications, 1,6 pour le plan, soit 0,08 ms par tick au plus. La pose des
+  1 002 racks d'un coup coûte un tick de 0,33 s. Les images par seconde devant 512 racks ne sont pas mesurées.
 - Le tri automatique ne travaille que si le temps de tick le permet.
 
 ### S13.4 Paquets

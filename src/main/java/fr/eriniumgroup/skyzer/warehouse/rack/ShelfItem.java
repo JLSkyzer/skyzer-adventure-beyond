@@ -123,7 +123,7 @@ public final class ShelfItem extends BlockItem {
     private static void line(List<Component> lines, CompoundTag c, long n) {
         ItemKey k = ItemKey.load(c);
         if (k != null && n > 0) {
-            lines.add(Component.literal(String.format("%,d × ", n)).append(k.stack(1).getHoverName()).withStyle(ChatFormatting.GOLD));
+            lines.add((DropItem.is(k) ? Texts.tr("warehouse.tank.line", DropItem.buckets(n)) : Component.literal(String.format("%,d × ", n))).append(k.stack(1).getHoverName()).withStyle(ChatFormatting.GOLD));
         }
     }
 }

@@ -51,6 +51,14 @@
     box.appendChild(Kit.el('div', { 'class': 'foot' },
       Kit.el('span', { 'class': 'rewards', text: (c.rewards || []).join(' · ') }),
       Kit.el('span', { 'class': 'num', text: c.progress + ' / ' + c.required })));
+    if (!c.completed && (c.warehouse > 0 || c.coming > 0)) {
+      var send = c.warehouse > 0 ? button(Kit.t('contracts.ui.warehouse', c.warehouse), 'warehouse', function () {
+        Kit.send('warehouse', { contract: c.id });
+      }) : Kit.el('span', { text: Kit.t('contracts.ui.warehouse.coming', c.coming) });
+      send.style.marginTop = '7px';
+      if (c.warehouse > 0) { send.style.borderColor = COLORS.etoiles; }
+      box.appendChild(Kit.el('div', { 'class': 'line' }, send));
+    }
     return box;
   }
 
@@ -88,6 +96,7 @@
     lastNotice = n.seq;
     var key = n.key;
     el.textContent = Kit.t(key);
+    el.classList.toggle('good', !!n.good);
     if (noticeTimer) { clearTimeout(noticeTimer); }
     noticeTimer = setTimeout(function () { el.textContent = ''; }, 5000);
   }

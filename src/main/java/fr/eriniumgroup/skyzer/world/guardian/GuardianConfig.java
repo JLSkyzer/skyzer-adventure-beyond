@@ -16,6 +16,7 @@ public final class GuardianConfig {
     public static ForgeConfigSpec.DoubleValue DAMAGE_PER_PLAYER;
     public static ForgeConfigSpec.IntValue MAX_SCALE_PLAYERS;
     public static ForgeConfigSpec.IntValue ARENA_RADIUS;
+    public static ForgeConfigSpec.IntValue PROTECTED_RADIUS;
     public static ForgeConfigSpec.IntValue RESET_AFTER_EMPTY_TICKS;
     public static ForgeConfigSpec.IntValue REARM_DELAY_TICKS;
     public static ForgeConfigSpec.IntValue COMPASS_RADIUS_CHUNKS;
@@ -36,6 +37,8 @@ public final class GuardianConfig {
         DAMAGE_PER_PLAYER = b.defineInRange("damagePerExtraPlayer", 0.2, 0.0, 1.0);
         MAX_SCALE_PLAYERS = b.defineInRange("maxScalePlayers", 8, 1, 32);
         ARENA_RADIUS = b.comment("Radius of the arena around its core.").defineInRange("arenaRadius", 24, 8, 64);
+        PROTECTED_RADIUS = b.comment("Blocks around the core that players can neither break nor build on (0: none). The rest of the Ruin can always be mined.")
+                .defineInRange("protectedRadius", 16, 0, 32);
         RESET_AFTER_EMPTY_TICKS = b.comment("After this long without a player, the Guardian withdraws (full health at the next awakening).")
                 .defineInRange("resetAfterEmptyTicks", 1_200, 20, 72_000);
         REARM_DELAY_TICKS = b.comment("Rearm delay after a victory, in game ticks.")

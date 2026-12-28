@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.world.miniboss;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.essentials.rtp.ClaimCheck;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
 import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.fauna.FaunaConfig;
@@ -19,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -173,6 +175,21 @@ public final class MiniBossDirector {
         }
     }
 
+    /** Zone du serveur, ou Domaine dans ce chunk ou un chunk voisin. */
+    private static boolean guarded(ServerLevel level, BlockPos at) {
+        if (ZoneService.get(level.getServer()).isProtected(level, at)) {
+            return true;
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (ClaimCheck.current().isClaimed(level.dimension(), new ChunkPos((at.getX() >> 4) + dx, (at.getZ() >> 4) + dz))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static double nearestBoss(MiniBossRegistry registry, ResourceKey<Level> dim, BlockPos at) {
         double best = Double.MAX_VALUE;
         for (MiniBossRegistry.Active a : registry.active()) {
@@ -214,7 +231,7 @@ public final class MiniBossDirector {
             biomeOk = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_BADLANDS);
         }
         Long last = registry.lastSpawnFor(player.getUUID());
-        if (!MiniBossRules.eligible(night, biomeOk, ZoneService.get(level.getServer()).isProtected(level, at),
+        if (!MiniBossRules.eligible(night, biomeOk, guarded(level, at),
                 fromSpawn(level, at), FaunaConfig.read(MiniBossConfig.MIN_DISTANCE_FROM_SPAWN, 512),
                 registry.active().size(), FaunaConfig.read(MiniBossConfig.MAX_ACTIVE, 3),
                 last == null ? Long.MAX_VALUE : now - last,
@@ -232,7 +249,7 @@ public final class MiniBossDirector {
     /** Pose un mini-boss en {@code at} et l'annonce ; {@code null} si la place ou une règle le refuse. */
     @Nullable
     public static MiniBossEntity spawn(ServerLevel level, BlockPos at, MiniBossKind kind) {
-        if (ZoneService.get(level.getServer()).isProtected(level, at)) {
+        if (guarded(level, at)) {
             return null;
         }
         MiniBossEntity boss = MiniBossContent.type(kind).create(level);

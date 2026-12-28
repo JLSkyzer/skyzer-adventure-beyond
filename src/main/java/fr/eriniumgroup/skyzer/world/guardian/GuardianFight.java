@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.world.guardian;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -172,8 +173,9 @@ public final class GuardianFight {
         for (UUID id : rewarded) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             List<ItemStack> items = new ArrayList<>();
-            if (settings.lootTable() != null) {
-                items.addAll(roll(level, p));
+            ResourceLocation table = settings.lootTable().apply(id);
+            if (table != null) {
+                items.addAll(roll(level, table, p));
             }
             items.addAll(settings.extraLoot().apply(p, level.getRandom()));
             LootDelivery.give(server, id, items, Texts.tr("guardian.mail.subject", settings.title()));
@@ -181,8 +183,8 @@ public final class GuardianFight {
         return rewarded;
     }
 
-    private List<ItemStack> roll(ServerLevel level, @Nullable ServerPlayer p) {
-        LootTable table = level.getServer().getLootData().getLootTable(settings.lootTable());
+    private List<ItemStack> roll(ServerLevel level, ResourceLocation id, @Nullable ServerPlayer p) {
+        LootTable table = level.getServer().getLootData().getLootTable(id);
         LootParams.Builder b = new LootParams.Builder(level)
                 .withParameter(LootContextParams.THIS_ENTITY, boss)
                 .withParameter(LootContextParams.ORIGIN, boss.position())

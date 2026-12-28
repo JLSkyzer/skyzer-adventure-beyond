@@ -34,6 +34,8 @@ public final class QuarterProgress extends SavedData {
         /** 0 : jamais vaincu l'Écho. */
         public long bossFirstDefeat;
         public int bossDefeats;
+        /** Dernier butin complet de l'Écho (0 : jamais). */
+        public long bossLoot;
         /** A atteint le système Skyzer (lune, Cité ou orbites). */
         public boolean visited;
         /** Dernière Résonance dont le bonus a été pris. */
@@ -92,6 +94,10 @@ public final class QuarterProgress extends SavedData {
         return true;
     }
 
+    public void markBossLoot(UUID id, long now) {
+        entry(id).bossLoot = now;
+    }
+
     public void markVisited(UUID id) {
         if (!peek(id).visited) {
             entry(id).visited = true;
@@ -128,6 +134,7 @@ public final class QuarterProgress extends SavedData {
         Entry e = entry(id);
         e.bossFirstDefeat = 0;
         e.bossDefeats = 0;
+        e.bossLoot = 0;
     }
 
     /** Premiers vainqueurs de l'Écho, du plus ancien au plus récent. */
@@ -158,6 +165,7 @@ public final class QuarterProgress extends SavedData {
             }
             e.bossFirstDefeat = c.getLong("boss_first");
             e.bossDefeats = c.getInt("boss_count");
+            e.bossLoot = c.getLong("boss_loot");
             e.visited = c.getBoolean("visited");
             e.resonanceUsed = c.getString("resonance");
             for (Tag s : c.getList("pending", Tag.TAG_STRING)) {
@@ -179,6 +187,7 @@ public final class QuarterProgress extends SavedData {
             e.everDone.forEach(q -> c.putBoolean("done_" + q.id(), true));
             c.putLong("boss_first", e.bossFirstDefeat);
             c.putInt("boss_count", e.bossDefeats);
+            c.putLong("boss_loot", e.bossLoot);
             c.putBoolean("visited", e.visited);
             c.putString("resonance", e.resonanceUsed);
             ListTag pending = new ListTag();

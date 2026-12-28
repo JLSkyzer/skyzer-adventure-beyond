@@ -1,0 +1,17 @@
+{
+  "id": "ruins",
+  "title": {
+    "fr_fr": "Ce que la Rupture a laissé",
+    "en_us": "What the Rupture Left"
+  },
+  "description": {
+    "fr_fr": "Des Ruines, leurs Sentinelles, trois Gardiens. Au bout, de quoi quitter ce monde.",
+    "en_us": "Ruins, their Sentinels, three Guardians. At the end, what it takes to leave this world."
+  },
+  "icon": {
+    "item": "skyzer_beyond:seve_heart"
+  },
+  "group": "acte_2",
+  "act": 2,
+  "order": 2
+}

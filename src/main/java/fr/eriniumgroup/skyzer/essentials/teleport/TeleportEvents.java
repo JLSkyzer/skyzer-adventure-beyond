@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -26,7 +27,8 @@ public final class TeleportEvents {
 
     @SubscribeEvent
     public static void onHurt(LivingHurtEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && e.getAmount() > 0 && TeleportService.isPending(p.getUUID())) {
+        // le froid n'empêche pas de fuir
+        if (e.getEntity() instanceof ServerPlayer p && e.getAmount() > 0 && !e.getSource().is(DamageTypeTags.IS_FREEZING) && TeleportService.isPending(p.getUUID())) {
             TeleportService.cancel(p, Texts.tr("essentials.teleport.cancelled_damage"));
         }
     }

@@ -7,6 +7,9 @@ import fr.eriniumgroup.skyzer.schem.SchemLibrary;
 import fr.eriniumgroup.skyzer.schem.SchemMarker;
 import fr.eriniumgroup.skyzer.schem.SchemMarkers;
 import fr.eriniumgroup.skyzer.schem.SchemPiece;
+import fr.eriniumgroup.skyzer.spawn.tavern.Rumor;
+import fr.eriniumgroup.skyzer.spawn.tavern.RumorBoard;
+import fr.eriniumgroup.skyzer.spawn.tavern.RumorSources;
 import fr.eriniumgroup.skyzer.world.SkyzerMaterials;
 import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.ruin.RuinContent;
@@ -222,25 +225,36 @@ public final class RuinGameTests {
     public static void rumeurNommeUneRuine(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos board = h.absolutePos(BlockPos.ZERO);
-        Supplier<Optional<RuinLocator.Found>> search =
-                () -> RuinLocator.nearestUnexplored(level, board, (s, c) -> true, (s, c) -> true);
-        RuinRumorSource source = new RuinRumorSource((l, b) -> search.get());
+        RuinRumorSource source = new RuinRumorSource((l, b) -> RuinLocator.nearest(level, board, 8, (s, c) -> true, (s, c) -> true));
         RuinTracker tracker = RuinTracker.get(level.getServer());
-        RuinLocator.Found first = null;
+        ServerPlayer visiteur = TestPlayers.join(h, "RuV"), autre = TestPlayers.join(h, "RuA");
+        RuinKey first = null;
+        RumorSources.unregister("ruin");
+        RumorSources.register(source);
+        RumorBoard.day = () -> "ruines-" + System.nanoTime() / 60_000_000_000L;
         try {
-            first = search.get().orElse(null);
-            h.assertTrue(first != null, "aucune Ruine candidate");
             var rumors = source.rumors(level, board, level.getRandom());
-            h.assertTrue(rumors.size() == 1, "rumeurs : " + rumors.size());
-            String text = rumors.get(0).vague().toString();
-            h.assertTrue(text.contains("rumor.ruin.family." + first.family()), "famille absente : " + text);
-            tracker.markExplored(first.key());
-            RuinLocator.Found next = search.get().orElse(null);
-            h.assertTrue(next != null && !next.key().equals(first.key()), "Ruine explorée encore proposée");
+            h.assertTrue(rumors.size() == 8, "rumeurs : " + rumors.size());
+            first = RuinKey.parse(rumors.get(0).place()).orElseThrow();
+            tracker.discover(first, visiteur.getUUID());
+            h.assertTrue(source.known(visiteur, rumors.get(0).place()) && !source.known(autre, rumors.get(0).place()),
+                    "l'exploration ne se compte pas joueur par joueur");
+            RumorBoard tableau = RumorBoard.get(level.getServer());
+            tableau.ensureToday(level, board);
+            List<String> lieux = tableau.rumors().stream().filter(r -> r.sourceId().equals("ruin")).map(Rumor::place).toList();
+            java.util.function.Function<ServerPlayer, List<String>> lus = p -> tableau.visibleTo(p).stream().map(tableau::rumor)
+                    .filter(r -> r.sourceId().equals("ruin")).map(Rumor::place).toList();
+            h.assertTrue(lieux.isEmpty() || lus.apply(visiteur).equals(List.of(lieux.get(1))) && lus.apply(autre).equals(List.of(lieux.get(0))),
+                    "lieux lus : " + lus.apply(visiteur) + " et " + lus.apply(autre) + " parmi " + lieux);
         } finally {
+            RumorBoard.day = () -> java.time.LocalDate.now().toString();
+            RumorSources.unregister("ruin");
+            RumorSources.register(new RuinRumorSource());
             if (first != null) {
-                tracker.reset(first.key());
+                tracker.reset(first);
             }
+            TestPlayers.leave(visiteur);
+            TestPlayers.leave(autre);
         }
         h.succeed();
     }

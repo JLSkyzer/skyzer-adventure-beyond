@@ -1,0 +1,36 @@
+{
+  "id": "ruines_boussole",
+  "title": {
+    "fr_fr": "Écouter la résonance",
+    "en_us": "Listen to the Resonance"
+  },
+  "description": {
+    "fr_fr": "Obtiens la boussole de résonance : la collection Résonance du Codex la donne. Ses pages dorment dans les coffres des Ruines moyennes et grandes.",
+    "en_us": "Get the resonance compass: the Resonance collection of the Codex gives it. Its pages lie in the chests of medium and large Ruins."
+  },
+  "icon": {
+    "item": "skyzer_beyond:resonance_compass"
+  },
+  "x": 1,
+  "y": -1,
+  "shape": "diamond",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "ruines_seuil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "item": "skyzer_beyond:resonance_compass",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 3000
+    }
+  ]
+}

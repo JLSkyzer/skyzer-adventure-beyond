@@ -4,6 +4,10 @@ import earth.terrarium.adastra.api.planets.Planet;
 import earth.terrarium.adastra.common.utils.ModUtils;
 import fr.eriniumgroup.skyzer.space.Space;
 import fr.eriniumgroup.skyzer.space.system.SkyzerDimensions;
+import fr.eriniumgroup.skyzer.space.system.SpaceLandings;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,6 +26,14 @@ public abstract class ModUtilsMixin {
         if (SkyzerDimensions.SKYZER_SYSTEM.equals(planet.solarSystem()) && !Space.active(player.level())
                 && !player.hasPermissions(2)) {
             cir.setReturnValue(false);
+        }
+    }
+
+    /** Seul passage d'Ad Astra vers un autre monde : l'atterrissage, et la chute depuis une orbite. */
+    @Inject(method = "teleportToDimension", at = @At("RETURN"), require = 1)
+    private static void skyzer$landed(Entity entity, ServerLevel level, CallbackInfoReturnable<Entity> cir) {
+        if (entity instanceof ServerPlayer p) {
+            SpaceLandings.get(p.server).landed(p.getUUID(), level.dimension());
         }
     }
 }

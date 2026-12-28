@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.codex;
 
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,6 +17,11 @@ public interface ResonanceLocator {
      * peut venir plusieurs ticks plus tard.
      */
     void locate(ServerPlayer player, ItemStack compass, String filter, Consumer<Optional<GlobalPos>> then);
+
+    /** Ce que ce joueur trouverait là-bas, si on le sait déjà. */
+    default Optional<Component> describe(ServerPlayer player, GlobalPos found) {
+        return Optional.empty();
+    }
 
     /** Filtres proposés, dans l'ordre du cycle. */
     default List<String> filters() {

@@ -15,7 +15,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -35,10 +34,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -60,18 +57,16 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
             SynchedEntityData.defineId(GuardianEntity.class, EntityDataSerializers.INT);
     /** Portée d'un Gardien sans arène (créé par le staff). */
     private static final double LOOSE_RANGE = 24;
-    private static final int UNREACHABLE_BEFORE_BOLT = 100;
 
     /** Frappe annoncée : particules jusqu'à {@code when}, puis dégâts autour du point marqué. */
     private record Strike(Vec3 at, long when, double radius, float damage, boolean slows, ParticleOptions particle) {
     }
 
     private final TickThrottle targeting = new TickThrottle(20);
-    private final AbilityClock fallback = new AbilityClock(60);
+    private final DistantRiposte riposte = new DistantRiposte(this, () -> triggerAnim("corps", "attack"), 1.4F);
     private final List<Strike> strikes = new ArrayList<>();
     @Nullable
     private BlockPos arena;
-    private int unreachable;
     protected int attackCooldown;
 
     protected GuardianEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -124,7 +119,7 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
             setTarget(null);
             setDeltaMovement(Vec3.ZERO);
             strikes.clear();
-            unreachable = 0;
+            riposte.reset();
             resetAbilities();
         }
     }
@@ -250,13 +245,13 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
         }
         resolveStrikes(level, now);
         if (target == null) {
-            unreachable = 0;
+            riposte.reset();
             idle();
             return;
         }
         getLookControl().setLookAt(target, 30f, 30f);
         abilities(level, target, now);
-        distantRiposte(level, target, now);
+        riposte.tick(level, target, ranged() ? hasLineOfSight(target) : inReach(target), cooldownFactor(), true);
     }
 
     private void chooseTarget(ServerLevel level) {
@@ -267,39 +262,6 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
             }
         }
         setTarget(best);
-    }
-
-    /**
-     * Un joueur perché ou retranché hors d'atteinte reçoit un trait à distance ; si un obstacle arrête le trait, il
-     * est frappé à travers l'abri : pas de victoire sans riposte.
-     */
-    private void distantRiposte(ServerLevel level, LivingEntity target, long now) {
-        if (ranged() ? hasLineOfSight(target) : inReach(target)) {
-            unreachable = 0;
-            return;
-        }
-        if (++unreachable <= UNREACHABLE_BEFORE_BOLT || !fallback.tryUse(now, cooldownFactor())) {
-            return;
-        }
-        float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5F;
-        if (clearShot(level, target)) {
-            shoot(level, target, damage);
-        } else if (target instanceof ServerPlayer p) {
-            triggerAnim("corps", "attack");
-            level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
-            playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 0.7F);
-            hurtOpponent(p, damage);
-        }
-    }
-
-    private Vec3 boltOrigin() {
-        return new Vec3(getX(), getY() + getBbHeight() * 0.7, getZ());
-    }
-
-    /** Aucun bloc sur la trajectoire du trait (la ligne de vue entre les yeux ne suffit pas au bord d'un pilier). */
-    private boolean clearShot(ServerLevel level, LivingEntity target) {
-        return level.clip(new ClipContext(boltOrigin(), target.position().add(0, target.getBbHeight() * 0.5, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
     }
 
     protected boolean ranged() {
@@ -316,11 +278,7 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
     }
 
     protected void shoot(ServerLevel level, LivingEntity target, float damage) {
-        triggerAnim("corps", "attack");
-        Vec3 from = boltOrigin();
-        Vec3 dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from).normalize();
-        level.addFreshEntity(new StarBolt(level, this, from.add(dir.scale(getBbWidth())), dir, damage));
-        playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 1.4F);
+        riposte.shoot(level, target, damage);
     }
 
     protected boolean inReach(LivingEntity target) {
@@ -375,15 +333,9 @@ public abstract class GuardianEntity extends SkyzerGeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            if (isNoAi()) {
-                return false;
-            }
-            // hors de l'arène, le Gardien ne peut pas répondre : le coup ne compte pas
-            Entity attacker = source.getEntity();
-            if (arena != null && attacker instanceof Player p && !inArena(p.position())) {
-                return false;
-            }
+        if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && (isNoAi() || arena != null && BossShield.ignores(source, this::inArena))) {
+            return false;
         }
         return super.hurt(source, amount);
     }

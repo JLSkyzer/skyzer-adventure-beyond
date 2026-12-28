@@ -1,6 +1,5 @@
 package fr.eriniumgroup.skyzer.space.city.boss;
 
-import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.space.city.City;
@@ -80,11 +79,12 @@ public class RuptureAltarBlockEntity extends BlockEntity {
                 .orElse(worldPosition.north(5))
                 : worldPosition.north(3);
         boss.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        boss.bindArena(worldPosition);
         server.addFreshEntity(boss);
         echo = boss;
         fight = new GuardianFight(boss, new FightSettings(boss.getType().getDescription(),
-                BossEvent.BossBarColor.PURPLE, 40.0, new ScalingRule(0.7, 0.15, 12), 0.02,
-                SkyzerBeyond.id("entities/echo_of_rupture"),
+                BossEvent.BossBarColor.PURPLE, EchoOfRupture.ARENA_RADIUS, new ScalingRule(0.7, 0.15, 12), 0.02,
+                id -> FinalBoss.lootTable(server.getServer(), id),
                 (pl, r) -> pl == null ? List.of() : FinalBoss.extraLoot(server.getServer(), pl.getUUID())));
         fight.tick(server, worldPosition);
         state = State.ACTIVE;

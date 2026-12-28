@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -71,9 +72,14 @@ public final class FrostStormEvent extends CityEvent {
         }
     }
 
-    /** Selon la protection : sans tenue le froid blesse, tenue partielle il ralentit, complète rien. */
-    static void chill(ServerPlayer p) {
-        if (p.isCreative()) {
+    /** Un toit au-dessus de la tête, à n'importe quelle hauteur. */
+    static boolean sheltered(ServerPlayer p) {
+        return p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) > p.getEyeY() + 0.5;
+    }
+
+    /** Rien sous un toit. Dehors, selon la protection : sans doublure le froid blesse, avec il ralentit, complète rien. */
+    public static void chill(ServerPlayer p) {
+        if (p.isCreative() || p.isSpectator() || sheltered(p)) {
             return;
         }
         int level = ThermalProtection.coldLevel(p);

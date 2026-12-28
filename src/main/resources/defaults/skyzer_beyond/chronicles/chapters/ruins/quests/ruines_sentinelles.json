@@ -1,0 +1,35 @@
+{
+  "id": "ruines_sentinelles",
+  "title": {
+    "fr_fr": "Elles veillent encore",
+    "en_us": "Still Standing Guard"
+  },
+  "description": {
+    "fr_fr": "Abats cinq Sentinelles.",
+    "en_us": "Defeat five Sentinels."
+  },
+  "icon": {
+    "item": "minecraft:iron_sword"
+  },
+  "x": 1,
+  "y": 0,
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "ruines_seuil"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "kill",
+      "entity_tag": "skyzer_beyond:sentinels",
+      "count": 5
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 3000
+    }
+  ]
+}

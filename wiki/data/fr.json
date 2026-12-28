@@ -1779,7 +1779,7 @@
     },
     {
      "k": "text",
-     "t": "Le Tableau des rumeurs, à la Taverne, peut t’indiquer la direction d’une ruine encore inexplorée."
+     "t": "Le Tableau des rumeurs, à la Taverne, t'indique la direction d'une ruine où tu n'es jamais allé, même si d'autres l'ont visitée."
     },
     {
      "k": "h2",
@@ -1830,7 +1830,7 @@
     },
     {
      "k": "text",
-     "t": "Elles ne t'attaquent pas tant que tu ne les frappes pas et que tu ne pilles pas. Ouvrir un coffre ou casser un bloc d'une ruine fait de toi, et de ton équipe, un pillard : les Sentinelles de cette ruine-là te seront hostiles pour de bon. Les autres ruines ne le savent pas. Une Sentinelle que tu frappes te poursuit jusqu'à 32 blocs de son poste ; au-delà, hors de sa portée, tes coups et tes tirs ne la blessent plus."
+     "t": "Elles ne t'attaquent pas tant que tu ne les frappes pas et que tu ne pilles pas. Ouvrir un coffre ou casser un bloc d'une ruine fait de toi, et de ton équipe, un pillard : les Sentinelles de cette ruine-là te seront hostiles pour de bon. Les autres ruines ne le savent pas. Une ruine sans visite pendant sept jours se réveille : ses Sentinelles reviennent, et tu peux la restaurer de nouveau. Une Sentinelle que tu frappes te poursuit jusqu'à 32 blocs de son poste ; au-delà, hors de sa portée, tes coups et tes tirs ne la blessent plus."
     },
     {
      "k": "h2",
@@ -1853,7 +1853,7 @@
      "caption": "La Sève (en vert) et la Fusionite (en violet)."
     }
    ],
-   "staff": "Actif par défaut : config/skyzer_beyond-world.toml, ruins.generate et sapGeodes.generate. Seuls les chunks neufs sont concernés. Un skyzer_beyond-world.toml déjà écrit garde ses valeurs. Commandes /skz ruins info, reset, overlap <rayon> et place <famille> (nœud skyzer_beyond.command.skz.ruins)."
+   "staff": "Actif par défaut : config/skyzer_beyond-world.toml, ruins.generate et sapGeodes.generate. Seuls les chunks neufs sont concernés. Réveil des Sentinelles : [ruins] wakeDays du fichier serveur (7 jours réels, 0 : jamais). Un skyzer_beyond-world.toml déjà écrit garde ses valeurs. Commandes /skz ruins info, reset, overlap <rayon> et place <famille> (nœud skyzer_beyond.command.skz.ruins)."
   },
   {
    "id": "gardiens",
@@ -1897,7 +1897,7 @@
      "items": [
       {
        "t": "Trouve l'arène",
-       "d": "Dans un grand complexe de la famille. La Boussole de résonance et le Tableau des rumeurs aident à la trouver.",
+       "d": "Dans un grand complexe de la famille. La Boussole de résonance et le Tableau des rumeurs aident à la trouver ; la Boussole dit aussi si le Gardien se repose ou si tu l'as déjà vaincu.",
        "you": true
       },
       {
@@ -1907,7 +1907,7 @@
       },
       {
        "t": "Combats dans l'arène",
-       "d": "Les coups donnés depuis l'extérieur ne comptent pas. Un Gardien qui ne peut pas t'atteindre riposte à distance, et frappe à travers ton abri si rien d'autre ne passe. Pas de combat en difficulté Paisible.",
+       "d": "Les coups donnés depuis l'extérieur ou par une machine ne comptent pas, et l'arène ne se casse pas. Un Gardien qui ne peut pas t'atteindre riposte à distance, et frappe à travers ton abri si rien d'autre ne passe. Pas de combat en difficulté Paisible.",
        "you": true
       },
       {
@@ -1926,7 +1926,7 @@
      "t": "Sans joueur, le Gardien s'endort puis se retire et repart à pleine vie la fois suivante. Après une victoire, l'arène attend avant de se réarmer (30 minutes par défaut)."
     }
    ],
-   "staff": "Actif par défaut : config/skyzer_beyond-world.toml, guardians.enabled. Un skyzer_beyond-world.toml déjà écrit garde ses valeurs. Les arènes sont dans les grands complexes des Ruines (ruins.generate). Commandes /skz guardian list, reset et rearm. Réglages : section [guardian] du fichier serveur."
+   "staff": "Actif par défaut : config/skyzer_beyond-world.toml, guardians.enabled. Un skyzer_beyond-world.toml déjà écrit garde ses valeurs. Les arènes sont dans les grands complexes des Ruines (ruins.generate). Commandes /skz guardian list, reset et rearm. Rayon de l'arène incassable : protectedRadius (16, 0 pour aucun). Réglages : section [guardian] du fichier serveur."
   },
   {
    "id": "mini-boss",
@@ -1963,10 +1963,10 @@
     },
     {
      "k": "text",
-     "t": "Une Ruine est restaurée quand sa dernière Sentinelle tombe sous les coups d'un joueur. Chaque participant reçoit son propre butin (matériaux, fragment des Échos errants, parfois une relique) : rien ne tombe au sol, et le courrier prend le relais. Les coups portés à plus de 32 blocs ne comptent pas, et un joueur hors d'atteinte est visé à distance. Jamais en zone protégée ni en Paisible ; sans joueur à proximité, il s'en va."
+     "t": "Une Ruine est restaurée quand sa dernière Sentinelle tombe. Chaque participant reçoit son propre butin (matériaux, fragment des Échos errants, parfois une relique) : rien ne tombe au sol, et le courrier prend le relais. Les coups portés à plus de 32 blocs ne comptent pas, et un joueur hors d'atteinte est visé à distance. Jamais en zone protégée, dans un Domaine ou juste à côté, ni en Paisible ; et il laisse tranquille un joueur chez lui qui ne l'attaque pas ; sans joueur à proximité, il s'en va."
     }
    ],
-   "staff": "Section [miniboss] du fichier serveur. /skz miniboss list, spawn <type>, clear (spawn marche même si le contenu est coupé ; refusé en zone protégée). La collection codex/echos_errants.json est installée au démarrage quand fauna.enabled = true. Son titre chasseur_d_echos doit exister dans titles/titles_codex.json : un fichier déjà installé n'est jamais réécrit, ajoute l'entrée à la main sur un serveur existant."
+   "staff": "Actifs par défaut (skyzer_beyond-world.toml, fauna.enabled). Section [miniboss] du fichier serveur. /skz miniboss list, spawn <type>, clear (spawn marche même si le contenu est coupé ; refusé en zone protégée). La collection codex/echos_errants.json est installée au démarrage quand fauna.enabled = true. Son titre chasseur_d_echos doit exister dans titles/titles_codex.json : un fichier déjà installé n'est jamais réécrit, ajoute l'entrée à la main sur un serveur existant."
   },
   {
    "id": "reliques",
@@ -2155,6 +2155,11 @@
        "t": "Vole",
        "d": "Saut chargé : un battement d'ailes (5 par défaut, ils reviennent au sol). En l'air il plane ; regarde vers le bas pour plonger. Aucun dégât de chute.",
        "you": true
+      },
+      {
+       "t": "Emmène-le",
+       "d": "Fais-le asseoir, puis clique dessus la main vide : il se range dans son harnais. Clique sur un bloc avec le harnais pour le faire sortir, même sur une autre planète.",
+       "you": true
       }
      ]
     },
@@ -2252,7 +2257,7 @@
     },
     {
      "k": "text",
-     "t": "À la descente, maintiens Espace pour freiner."
+     "t": "À la descente, maintiens Espace pour freiner. Une fois posé sur une planète, /tpa et les autres téléportations peuvent t'y ramener ; jamais avant."
     },
     {
      "k": "h2",
@@ -2275,7 +2280,7 @@
     },
     {
      "k": "text",
-     "t": "Propulseur : maintiens Saut en l’air pour monter ; il consomme de l’énergie. Doublure thermique : protège mieux du froid, et de la chaleur avec une combinaison."
+     "t": "Propulseur : maintiens Saut en l’air pour monter ; il consomme de l’énergie. Doublure thermique : protège mieux du froid, et de la chaleur avec une combinaison. Les butins des habitants de la Lune servent aussi : membrane pour le propulseur, essence d'ombre pour le réservoir, toison pour la doublure."
     },
     {
      "k": "h2",
@@ -2283,7 +2288,7 @@
     },
     {
      "k": "text",
-     "t": "Elle est annoncée à l’avance. Mets-toi à l’abri, puis ramasse les météorites de Fusionite. Les claims et les zones protégées ne sont pas abîmés."
+     "t": "Elle est annoncée à l’avance. Mets-toi à l’abri, puis ramasse les météorites de Fusionite. Un météore ne creuse que le sol naturel de la Lune : ta base ne risque rien."
     }
    ],
    "staff": "Actif par défaut : config/skyzer_beyond-world.toml, space.enabled (redémarrer après un changement). Réglages : section [space] du fichier serveur ; notice dans config/skyzer_beyond/space/LISEZMOI.md. Pluie : /skz event start skyzer_beyond:meteor_shower. Les recettes de Fusion et de la fusée demandent aussi fusion.enabled."
@@ -2312,7 +2317,7 @@
       {
        "src": "media/observatoire.webp",
        "t": "L’Observatoire",
-       "d": "Remets les symboles dans l’ordre."
+       "d": "Remets les étoiles dans l'ordre. La suite change à chaque fois."
       },
       {
        "src": "media/atelier.webp",
@@ -2339,7 +2344,7 @@
     },
     {
      "k": "text",
-     "t": "Les quatre quartiers réussis, l’autel du Palais appelle l’Écho de la Rupture. Ta première victoire donne la Couronne de l’Écho."
+     "t": "Les quatre quartiers réussis, l’autel du Palais appelle l’Écho de la Rupture. Ta première victoire donne la Couronne de l'Écho. Le butin complet revient chaque jour ; entre-temps, il est réduit."
     },
     {
      "k": "h2",
@@ -2365,7 +2370,7 @@
     },
     {
      "k": "text",
-     "t": "Aux Jardins, tous ceux qui ont vraiment combattu sont récompensés. La victoire contre l’Écho ouvre aussi le sanctuaire et clôt les Chroniques."
+     "t": "Aux Jardins, tous ceux qui ont vraiment combattu sont récompensés, sauf si leur quartier se repose encore. La victoire contre l’Écho ouvre aussi le sanctuaire et clôt les Chroniques."
     },
     {
      "k": "h2",
@@ -2384,7 +2389,7 @@
       ],
       [
        "Tempête de givre",
-       "Brouillard, froid et Échos. La combinaison protège selon sa doublure."
+       "Brouillard, froid et Échos. Mets-toi sous un toit, ou porte une combinaison doublée."
       ],
       [
        "Résonance",
@@ -3350,7 +3355,7 @@
     },
     {
      "k": "text",
-     "t": "Une fusion commencée garde sa recette et attend ses ingrédients. Casser le Noyau l’abandonne. Certaines recettes demandent les Cœurs des trois Gardiens. Jusqu’à deux ports d’objets permettent de l’automatiser. Un port ne sert qu’à un seul Noyau. Démonté, un port de mana ou d’énergie garde son contenu."
+     "t": "Une fusion commencée garde sa recette et attend ses ingrédients. Le bouton « Abandonner » la libère : tes ingrédients restent, le mana et l'énergie déjà brûlés sont perdus. Certaines recettes demandent les Cœurs des trois Gardiens. Jusqu’à deux ports d’objets permettent de l’automatiser. Un port ne sert qu’à un seul Noyau. Démonté, un port de mana ou d’énergie garde son contenu."
     },
     {
      "k": "h2",

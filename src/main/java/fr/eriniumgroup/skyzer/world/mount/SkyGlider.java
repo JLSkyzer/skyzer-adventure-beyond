@@ -151,7 +151,7 @@ public class SkyGlider extends TamableAnimal implements GeoEntity, PlayerRideabl
             return InteractionResult.PASS;
         }
         if (held.is(FaunaContent.GLIDER_HARNESS.get())) {
-            if (!isSaddleable() || isSaddled()) {
+            if (!isSaddleable() || isSaddled() || GliderHarnessItem.isFilled(held)) {
                 return InteractionResult.PASS;
             }
             if (!client) {
@@ -179,6 +179,12 @@ public class SkyGlider extends TamableAnimal implements GeoEntity, PlayerRideabl
             }
             return InteractionResult.sidedSuccess(client);
         }
+        if (isSaddled() && isOrderedToSit() && !isVehicle() && held.isEmpty()) {
+            if (!client) {
+                store(player, hand);
+            }
+            return InteractionResult.sidedSuccess(client);
+        }
         if (isSaddled() && !isOrderedToSit() && !isVehicle()) {
             if (!client) {
                 player.startRiding(this);
@@ -186,6 +192,16 @@ public class SkyGlider extends TamableAnimal implements GeoEntity, PlayerRideabl
             return InteractionResult.sidedSuccess(client);
         }
         return super.mobInteract(player, hand);
+    }
+
+    /** Assis et harnaché, il se range dans son harnais. */
+    private void store(Player player, InteractionHand hand) {
+        dropLeash(true, true);
+        ItemStack harness = GliderHarnessItem.fill(this);
+        discard();
+        player.setItemInHand(hand, harness);
+        level().playSound(null, player.blockPosition(), SoundEvents.HORSE_SADDLE, SoundSource.NEUTRAL, 0.8f, 0.8f);
+        player.displayClientMessage(Texts.tr("mount.harness.stored"), true);
     }
 
     private static void consume(Player player, ItemStack held) {

@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
 import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
 import fr.eriniumgroup.skyzer.codex.CodexItems;
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.essentials.rtp.ClaimCheck;
 import fr.eriniumgroup.skyzer.relic.RelicContent;
 import fr.eriniumgroup.skyzer.relic.RelicType;
 import fr.eriniumgroup.skyzer.world.entity.SkyzerGeoEntity;
@@ -11,15 +12,14 @@ import fr.eriniumgroup.skyzer.world.entity.ai.TickThrottle;
 import fr.eriniumgroup.skyzer.world.fauna.FaunaAnimations;
 import fr.eriniumgroup.skyzer.world.fauna.FaunaConfig;
 import fr.eriniumgroup.skyzer.world.fauna.ThrottledMeleeGoal;
+import fr.eriniumgroup.skyzer.world.guardian.BossShield;
+import fr.eriniumgroup.skyzer.world.guardian.DistantRiposte;
 import fr.eriniumgroup.skyzer.world.guardian.FightSettings;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianFight;
 import fr.eriniumgroup.skyzer.world.guardian.ScalingRule;
-import fr.eriniumgroup.skyzer.world.guardian.StarBolt;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
@@ -37,15 +37,15 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * Mini-boss errant : combat partagé ({@code GuardianFight}), butin uniquement par participant, jamais rien au sol.
@@ -56,14 +56,14 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
 
     /** Rayon du combat : au-delà, un coup ne compte pas. */
     public static final double FIGHT_RADIUS = 32;
-    private static final int UNREACHABLE_BEFORE_BOLT = 100;
 
     private final TickThrottle targeting = new TickThrottle(20);
     private final TickThrottle fightTick = new TickThrottle(20);
-    private final TickThrottle riposte = new TickThrottle(60);
+    private final DistantRiposte riposte = new DistantRiposte(this, () -> act("attack"), 1.2F);
+    /** Qui l'a blessé : lui seul peut être poursuivi dans un Domaine ou frappé à travers un mur. */
+    private final Set<UUID> attackers = new HashSet<>();
     @Nullable
     private GuardianFight fight;
-    private int unreachable;
 
     protected MiniBossEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -169,11 +169,16 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
                 && distanceToSqr(p) <= FIGHT_RADIUS * FIGHT_RADIUS;
     }
 
+    /** Un joueur chez lui, dans un Domaine, n'est pas concerné tant qu'il n'a pas attaqué. */
+    private boolean concerned(ServerPlayer p) {
+        return eligible(p) && (attackers.contains(p.getUUID()) || !ClaimCheck.current().isClaimed(level().dimension(), p.chunkPosition()));
+    }
+
     /** Joueurs que le mini-boss peut viser et blesser. */
     protected List<ServerPlayer> opponents(ServerLevel level) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : level.players()) {
-            if (eligible(p)) {
+            if (concerned(p)) {
                 out.add(p);
             }
         }
@@ -195,16 +200,17 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
             setTarget(best);
         }
         LivingEntity target = getTarget();
-        if (target != null && !(target instanceof ServerPlayer p && eligible(p))) {
+        if (target != null && !(target instanceof ServerPlayer p && concerned(p))) {
             setTarget(null);
             target = null;
         }
         if (target == null) {
-            unreachable = 0;
+            riposte.reset();
             return;
         }
         abilities(level, target, now, getHealth() <= getMaxHealth() * 0.5F);
-        distantRiposte(level, target, now);
+        riposte.tick(level, target, ranged() ? hasLineOfSight(target) : ThrottledMeleeGoal.inReach(this, target), 1,
+                attackers.contains(target.getUUID()));
     }
 
     /** Attaque à distance : n'a pas besoin de s'approcher. */
@@ -212,44 +218,8 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
         return false;
     }
 
-    /**
-     * Un joueur perché ou retranché hors d'atteinte reçoit un trait ; si un obstacle l'arrête, il est frappé à travers
-     * l'abri : pas de victoire sans riposte.
-     */
-    private void distantRiposte(ServerLevel level, LivingEntity target, long now) {
-        if (ranged() ? hasLineOfSight(target) : ThrottledMeleeGoal.inReach(this, target)) {
-            unreachable = 0;
-            return;
-        }
-        if (++unreachable <= UNREACHABLE_BEFORE_BOLT || !riposte.ready(now)) {
-            return;
-        }
-        float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5F;
-        if (clearShot(level, target)) {
-            shoot(level, target, damage);
-        } else if (target instanceof ServerPlayer p) {
-            act("attack");
-            level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
-            playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 0.7F);
-            hurtOpponent(p, damage);
-        }
-    }
-
-    private Vec3 boltOrigin() {
-        return new Vec3(getX(), getY() + getBbHeight() * 0.7, getZ());
-    }
-
-    private boolean clearShot(ServerLevel level, LivingEntity target) {
-        return level.clip(new ClipContext(boltOrigin(), target.position().add(0, target.getBbHeight() * 0.5, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
-    }
-
     protected void shoot(ServerLevel level, LivingEntity target, float damage) {
-        act("attack");
-        Vec3 from = boltOrigin();
-        Vec3 dir = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from).normalize();
-        level.addFreshEntity(new StarBolt(level, this, from.add(dir.scale(getBbWidth())), dir, damage));
-        playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 1.2F);
+        riposte.shoot(level, target, damage);
     }
 
     protected void act(String animation) {
@@ -263,11 +233,14 @@ public abstract class MiniBossEntity extends SkyzerGeoEntity implements Enemy {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         // hors du rayon de combat, le mini-boss ne peut pas répondre : le coup ne compte pas
-        if (!level().isClientSide && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                && source.getEntity() instanceof Player p && distanceToSqr(p) > FIGHT_RADIUS * FIGHT_RADIUS) {
+        if (!level().isClientSide && BossShield.ignores(source, at -> distanceToSqr(at) <= FIGHT_RADIUS * FIGHT_RADIUS)) {
             return false;
         }
-        return super.hurt(source, amount);
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && source.getEntity() instanceof ServerPlayer p) {
+            attackers.add(p.getUUID());
+        }
+        return hurt;
     }
 
     @Override

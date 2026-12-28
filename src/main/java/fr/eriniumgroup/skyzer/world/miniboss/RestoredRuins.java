@@ -14,7 +14,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Ruines déjà restaurées (dimension + chunk de départ) : une Ruine ne se restaure qu'une fois. */
+/** Ruines déjà restaurées (dimension + chunk de départ) : une Ruine ne se restaure qu'une fois, jusqu'à son réveil. */
 public final class RestoredRuins extends SavedData {
 
     private static final String NAME = "restored_ruins";
@@ -36,6 +36,13 @@ public final class RestoredRuins extends SavedData {
             setDirty();
         }
         return added;
+    }
+
+    /** Elle pourra être restaurée de nouveau. */
+    public void forget(ResourceKey<Level> dim, ChunkPos start) {
+        if (keys.remove(key(dim, start))) {
+            setDirty();
+        }
     }
 
     @Override

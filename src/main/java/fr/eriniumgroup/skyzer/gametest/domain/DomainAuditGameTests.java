@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.domain.AccessLevel;
 import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainContent;
+import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainOwner;
 import fr.eriniumgroup.skyzer.domain.DomainPlots;
 import fr.eriniumgroup.skyzer.domain.DomainUpgrades;
@@ -17,6 +18,8 @@ import fr.eriniumgroup.skyzer.domain.web.DomainScreen;
 import fr.eriniumgroup.skyzer.gametest.TestPlayers;
 import fr.eriniumgroup.skyzer.messenger.auto.AutoContent;
 import fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity;
+import fr.eriniumgroup.skyzer.world.miniboss.MiniBossDirector;
+import fr.eriniumgroup.skyzer.world.miniboss.MiniBossKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -312,6 +315,22 @@ public final class DomainAuditGameTests {
             cow.discard();
             zombie.discard();
             ball.discard();
+        }
+        h.succeed();
+    }
+
+    /** Un mini-boss n'apparaît ni dans un Domaine, ni dans le chunk d'à côté. */
+    @GameTest(template = "empty3x3x3", batch = "dom11MiniBoss")
+    public static void aucunMiniBossChezUnJoueur(GameTestHelper h) {
+        try (DomainCast c = new DomainCast(h)) {
+            BlockPos at = c.land();
+            Domain d = c.domain(c.join("Mb", 1_000_000), at, false);
+            int east = 0;
+            while (DomainIndex.at(c.level.dimension(), (at.getX() >> 4) + east, at.getZ() >> 4) != null) {
+                east++;
+            }
+            c.check(MiniBossDirector.spawn(c.level, at.above(), MiniBossKind.ROGUE_AUTOMATON) == null, "apparu dans le Domaine");
+            c.check(MiniBossDirector.spawn(c.level, at.offset(east * 16, 1, 0), MiniBossKind.ROGUE_AUTOMATON) == null, "apparu contre le Domaine");
         }
         h.succeed();
     }

@@ -91,6 +91,16 @@ public final class FusionCoreBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Oublie la fusion entamée : les ingrédients restent, le mana et l'énergie déjà brûlés sont perdus. */
+    public void abandon() {
+        process = null;
+        recipe = null;
+        savedRecipe = null;
+        savedProgress = 0;
+        recipeStale = true;
+        setChanged();
+    }
+
     public boolean uses(BlockPos port) {
         return structure.formed() && structure.ports().contains(port);
     }

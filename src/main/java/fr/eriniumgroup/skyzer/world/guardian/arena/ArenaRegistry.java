@@ -46,6 +46,7 @@ public final class ArenaRegistry extends SavedData {
     public void register(ArenaInfo info) {
         arenas.put(GlobalPos.of(info.dim(), info.pos().immutable()), info);
         setDirty();
+        ArenaGuard.publish(arenas.values());
     }
 
     public Optional<ArenaInfo> get(ResourceKey<Level> dim, BlockPos pos) {
@@ -55,6 +56,7 @@ public final class ArenaRegistry extends SavedData {
     public void remove(ResourceKey<Level> dim, BlockPos pos) {
         if (arenas.remove(GlobalPos.of(dim, pos)) != null) {
             setDirty();
+            ArenaGuard.publish(arenas.values());
         }
     }
 
@@ -143,6 +145,7 @@ public final class ArenaRegistry extends SavedData {
                         .put(id, new Victory(id, t.getString("Name"), t.getLong("At")));
             });
         }
+        ArenaGuard.publish(r.arenas.values());
         return r;
     }
 }

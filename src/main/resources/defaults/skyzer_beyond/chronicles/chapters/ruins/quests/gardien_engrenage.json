@@ -1,0 +1,36 @@
+{
+  "id": "gardien_engrenage",
+  "title": {
+    "fr_fr": "Forgeaxe",
+    "en_us": "Forgeaxe"
+  },
+  "description": {
+    "fr_fr": "Bats le Gardien de l'Engrenage et garde son Cœur.",
+    "en_us": "Defeat the Guardian of the Gear and keep its Heart."
+  },
+  "icon": {
+    "item": "skyzer_beyond:gear_heart"
+  },
+  "x": 4,
+  "y": 0,
+  "shape": "hexagon",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "gardien_seve"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "item": "skyzer_beyond:gear_heart",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 10000
+    }
+  ]
+}

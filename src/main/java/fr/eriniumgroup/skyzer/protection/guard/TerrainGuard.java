@@ -13,6 +13,7 @@ import fr.eriniumgroup.skyzer.domain.DomainRules;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneRules;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -29,17 +30,22 @@ public final class TerrainGuard {
 
     private TerrainGuard() {}
 
-    /** Vrai s'il n'y a rien à garder ici : ni zone {@code NO_BUILD}, ni Domaine. */
+    /** Zone du serveur, ou arène d'un Gardien : personne n'y bâtit. */
+    public static boolean noBuild(Level level, BlockPos pos) {
+        return ZoneService.hasFlag(level, pos, ZoneFlag.NO_BUILD) || ArenaGuard.protects(level, pos);
+    }
+
+    /** Vrai s'il n'y a rien à garder ici : ni zone {@code NO_BUILD}, ni arène, ni Domaine. */
     public static boolean free(LevelReader reader, BlockPos pos) {
         return !(reader instanceof Level level) || level.isClientSide
-                || DomainIndex.at(level.dimension(), pos) == null && !ZoneService.hasFlag(level, pos, ZoneFlag.NO_BUILD);
+                || DomainIndex.at(level.dimension(), pos) == null && !noBuild(level, pos);
     }
 
     public static boolean allows(LevelReader reader, BlockPos pos, Actor actor, DomainAction action) {
         if (!(reader instanceof Level level) || level.isClientSide) {
             return true;
         }
-        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, pos, ZoneFlag.NO_BUILD) && !zoneBypass(actor.player())) {
+        if (action == DomainAction.BUILD && noBuild(level, pos) && !zoneBypass(actor.player())) {
             return false;
         }
         Domain d = DomainIndex.at(level.dimension(), pos);
@@ -78,7 +84,7 @@ public final class TerrainGuard {
         if (!(reader instanceof Level level) || level.isClientSide) {
             return true;
         }
-        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, to, ZoneFlag.NO_BUILD) && !ZoneService.hasFlag(level, from, ZoneFlag.NO_BUILD)) {
+        if (action == DomainAction.BUILD && noBuild(level, to) && !noBuild(level, from)) {
             return false;
         }
         Domain d = DomainIndex.at(level.dimension(), to);
@@ -91,7 +97,7 @@ public final class TerrainGuard {
         if (level.isClientSide) {
             return true;
         }
-        if (action == DomainAction.BUILD && ZoneService.hasFlag(level, to, ZoneFlag.NO_BUILD) && (from == null || !ZoneService.hasFlag(level, from, ZoneFlag.NO_BUILD))) {
+        if (action == DomainAction.BUILD && noBuild(level, to) && (from == null || !noBuild(level, from))) {
             return false;
         }
         Domain d = DomainIndex.at(level.dimension(), to);
@@ -137,7 +143,9 @@ public final class TerrainGuard {
             return;
         }
         Domain d = DomainIndex.at(level.dimension(), pos);
-        if (d == null) {
+        if (d == null && ArenaGuard.protects(level, pos)) {
+            p.displayClientMessage(Texts.tr("zone.denied.arena"), true);
+        } else if (d == null) {
             p.displayClientMessage(DomainIndex.locked() ? Texts.tr("domain.denied.data_lost") : Texts.tr("zone.denied.build"), true);
         } else if (d.tenancy(pos) != null) {
             Plot plot = d.tenancy(pos);

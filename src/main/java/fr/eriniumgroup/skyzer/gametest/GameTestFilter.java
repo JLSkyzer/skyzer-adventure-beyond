@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.gametest;
 
+import com.electronwill.nightconfig.core.file.FileWatcher;
 import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
@@ -8,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ConfigTracker;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -30,7 +32,17 @@ public final class GameTestFilter {
     public static void noMonsters(ServerStartedEvent e) {
         if (e.getServer() instanceof GameTestServer server) {
             server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+            stopWatchingConfigs();
         }
+    }
+
+    /**
+     * Un essai qui coupe un réglage puis le rétablit écrit deux fois le fichier. Relu par Forge entre les deux, il garderait la
+     * première valeur pour tous les essais suivants.
+     */
+    private static void stopWatchingConfigs() {
+        ConfigTracker.INSTANCE.fileMap().values().stream().filter(c -> c.getModId().equals(SkyzerBeyond.MOD_ID) && c.getConfigData() != null)
+                .forEach(c -> FileWatcher.defaultInstance().removeWatch(c.getFullPath()));
     }
 
     @SubscribeEvent

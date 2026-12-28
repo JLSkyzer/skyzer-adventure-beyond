@@ -42,11 +42,16 @@ public final class QuarterRewards {
 
     /** Vrai si le joueur peut tenter le quartier maintenant. */
     public static boolean available(ServerPlayer p, Quarter q) {
-        QuarterProgress progress = QuarterProgress.get(p.server);
+        return available(p.server, p.getUUID(), q);
+    }
+
+    /** Même question pour un joueur absent. */
+    public static boolean available(MinecraftServer server, UUID player, Quarter q) {
+        QuarterProgress progress = QuarterProgress.get(server);
         long now = System.currentTimeMillis();
-        QuarterProgress.Entry e = progress.peek(p.getUUID());
+        QuarterProgress.Entry e = progress.peek(player);
         return now >= e.lockedUntil(q)
-                && QuarterRules.available(now, e.lastSuccess(q), cooldownMs(), bonusUnused(progress, p.getUUID(), q));
+                && QuarterRules.available(now, e.lastSuccess(q), cooldownMs(), bonusUnused(progress, player, q));
     }
 
     public static void succeed(ServerPlayer p, Quarter q) {

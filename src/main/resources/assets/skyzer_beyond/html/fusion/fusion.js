@@ -11,6 +11,7 @@
     view(s) {
       const running = s.status === 'running', calm = running || s.status === 'idle' || s.status === 'paused', part = s.time ? s.progress / s.time : 0;
       const pause = { label: t(s.paused ? 'resume' : 'pause'), do: () => Kit.send('toggle_pause', {}) };
+      const abandon = { label: t('abandon'), sure: true, tip: t('abandon_text'), do: () => Kit.send('abandon', {}) };
       return {
         status: t('status.' + s.status), ok: running, bad: !calm, bag: true, title: t('view'),
         body: [
@@ -27,7 +28,7 @@
           : s.result ? [head({ icon: icon(s.result, 'l'), title: s.resultName || s.result.name, sub: running ? t('left', clock(s.time - s.progress)) : h('span', { class: calm ? '' : 'bad', text: t('status.' + s.status) }) }),
             kv(t('progress'), Math.floor(part * 100) + ' %'), kv(t('duration'), clock(s.time)), s.result.count > 1 ? kv(t('gives'), String(s.result.count)) : null]
             : [h('h3', { class: 'tt', text: t('status.' + s.status) }), h('p', { class: 'sub', text: t('fill') })],
-        alts: s.formed ? null : [pause], go: s.formed ? pause : null
+        alts: s.formed ? (s.progress > 0 ? [abandon] : null) : [pause], go: s.formed ? pause : null
       };
     }
   });

@@ -1,13 +1,17 @@
 package fr.eriniumgroup.skyzer.space.city.boss;
 
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.objective.QuestEvent;
 import fr.eriniumgroup.skyzer.chronicles.tracking.QuestEvents;
+import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.relic.RelicContent;
 import fr.eriniumgroup.skyzer.relic.RelicType;
+import fr.eriniumgroup.skyzer.space.city.CityConfig;
 import fr.eriniumgroup.skyzer.space.city.CityNetwork;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterProgress;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterRewards;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -29,13 +33,31 @@ public final class FinalBoss {
                 ? List.of(new ItemStack(RelicContent.item(RelicType.ECHO_CROWN))) : List.of();
     }
 
+    /** Attente avant un nouveau butin complet, en millisecondes ; 0 : il est dû. */
+    public static long untilFullLoot(MinecraftServer server, UUID player) {
+        long last = QuarterProgress.get(server).peek(player).bossLoot;
+        return last == 0 ? 0 : Math.max(0, last + CityConfig.BOSS_LOOT_HOURS.get() * 3_600_000L - System.currentTimeMillis());
+    }
+
+    /** La table de ce participant : complète une fois par période, réduite ensuite. */
+    public static ResourceLocation lootTable(MinecraftServer server, UUID player) {
+        return SkyzerBeyond.id(untilFullLoot(server, player) == 0 ? "entities/echo_of_rupture" : "entities/echo_of_rupture_repeat");
+    }
+
     public static void defeated(MinecraftServer server, UUID id) {
         QuarterProgress progress = QuarterProgress.get(server);
+        long wait = untilFullLoot(server, id);
+        if (wait == 0) {
+            progress.markBossLoot(id, System.currentTimeMillis());
+        }
         boolean first = progress.recordBossDefeat(id, System.currentTimeMillis());
         @Nullable ServerPlayer p = server.getPlayerList().getPlayer(id);
         if (p == null) {
             progress.addPending(id, "chronicle:" + QUEST);
             return;
+        }
+        if (wait > 0) {
+            p.sendSystemMessage(Texts.tr("city.boss.reduced", Formats.duration(wait)));
         }
         QuarterRewards.completeQuest(p, QUEST);
         QuestEvents.fire(p, QuestEvent.CITY_BOSS);

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Lecture de {@code city/riddles.json}. Les entrées invalides sont écartées et signalées. */
 public final class RiddleBook {
@@ -34,6 +35,25 @@ public final class RiddleBook {
             errors.add("unreadable riddles.json: " + ex.getMessage());
         }
         return out;
+    }
+
+    /** Le tirage de l'Observatoire (clé {@code sky}) ; vide : il pose les suites fixes du fichier. */
+    public static Optional<Sky> sky(String json, List<String> errors) {
+        try {
+            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+            if (!root.has("sky")) {
+                return Optional.empty();
+            }
+            JsonObject o = root.getAsJsonObject("sky");
+            List<Sky.Star> stars = new ArrayList<>();
+            o.getAsJsonArray("stars").forEach(s -> stars.add(new Sky.Star(texts(s.getAsJsonObject().getAsJsonObject("name")),
+                    texts(s.getAsJsonObject().getAsJsonObject("clue")))));
+            return Optional.of(new Sky(texts(o.getAsJsonObject("question")), o.get("length").getAsInt(), o.get("choices").getAsInt(),
+                    List.copyOf(stars)));
+        } catch (RuntimeException ex) {
+            errors.add("unreadable sky: " + ex.getMessage());
+            return Optional.empty();
+        }
     }
 
     private static Riddle one(JsonObject o) {

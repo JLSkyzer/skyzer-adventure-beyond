@@ -4,10 +4,13 @@ import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.spawn.tavern.Rumor;
 import fr.eriniumgroup.skyzer.spawn.tavern.RumorSource;
+import fr.eriniumgroup.skyzer.spawn.tavern.RumorText;
+import fr.eriniumgroup.skyzer.spawn.tavern.TavernConfig;
 import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaRegistry;
 import fr.eriniumgroup.skyzer.world.guardian.compass.GuardianResonanceLocator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 
@@ -18,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Rumeur « Gardien invaincu » : direction et distance approximatives depuis le spawn, jamais de coordonnées. */
+/** Repaire de chaque Gardien, vaincu ou non : direction et distance approximatives depuis le spawn, jamais de coordonnées. */
 public final class GuardianRumors implements RumorSource {
 
     private final Map<SkyzerOrder, Optional<BlockPos>> searched = new EnumMap<>(SkyzerOrder.class);
@@ -37,18 +40,18 @@ public final class GuardianRumors implements RumorSource {
         BlockPos spawn = level.getSharedSpawnPos();
         List<Rumor> out = new ArrayList<>();
         for (SkyzerOrder order : SkyzerOrder.values()) {
-            if (registry.everDefeated(order)) {
-                continue;
-            }
             BlockPos lair = known(registry, level, order).or(() -> searched.getOrDefault(order, Optional.empty())).orElse(null);
             if (lair == null) {
                 continue;
             }
             double dx = lair.getX() - spawn.getX(), dz = lair.getZ() - spawn.getZ();
             long distance = Math.max(250, ApproxDirection.roundDistance(Math.sqrt(dx * dx + dz * dz), 250));
-            out.add(new Rumor(id(), Texts.tr("guardian.rumor.undefeated",
-                    Texts.tr("guardian.name." + order.id()), distance,
-                    net.minecraft.network.chat.Component.translatable(ApproxDirection.eightWind(dx, dz))), null, 0));
+            var name = Texts.tr("guardian.name." + order.id());
+            out.add(new Rumor(id(), Texts.tr(registry.everDefeated(order) ? "guardian.rumor.defeated" : "guardian.rumor.undefeated",
+                    name, distance, Component.translatable(ApproxDirection.eightWind(dx, dz))),
+                    Texts.tr("guardian.rumor.precise", name, RumorText.bearing((int) dx, (int) dz, 15),
+                            Math.max(50, ApproxDirection.roundDistance(Math.sqrt(dx * dx + dz * dz), 50))),
+                    TavernConfig.RUMOR_PRECISE_COST.get()));
         }
         return out;
     }
@@ -69,7 +72,7 @@ public final class GuardianRumors implements RumorSource {
         searched.clear();
         int wanted = 0;
         for (SkyzerOrder order : SkyzerOrder.values()) {
-            if (!registry.everDefeated(order) && known(registry, level, order).isEmpty()) {
+            if (known(registry, level, order).isEmpty()) {
                 wanted++;
                 GuardianResonanceLocator.find(level, order.id(), level.getSharedSpawnPos(), found -> searched.put(order, found));
             }

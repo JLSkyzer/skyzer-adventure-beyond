@@ -221,7 +221,11 @@ public final class FusionGameTests {
                     boolean kept = progress > 0 && core(h).progress() == progress && core(h).mana() == mana
                             && core(h).energy() == energy;
                     String status = core(h).status();
+                    core(h).abandon();
+                    int after = core(h).progress();
+                    boolean paid = core(h).mana() == mana && core(h).energy() == energy;
                     demolish(h);
+                    h.assertTrue(after == 0 && paid, "fusion abandonnée encore tenue : " + after);
                     h.assertTrue(kept && "inputs".equals(status), "fusion perdue : " + status + ", " + progress);
                     h.succeed();
                 });

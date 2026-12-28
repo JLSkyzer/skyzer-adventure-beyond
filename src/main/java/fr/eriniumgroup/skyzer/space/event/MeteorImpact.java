@@ -1,16 +1,18 @@
 package fr.eriniumgroup.skyzer.space.event;
 
+import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.essentials.rtp.ClaimCheck;
-import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
 import fr.eriniumgroup.skyzer.space.SpaceConfig;
 import fr.eriniumgroup.skyzer.space.SpaceContent;
 import fr.eriniumgroup.skyzer.world.SkyzerMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -21,9 +23,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Impact : dans un terrain revendiqué ou une zone protégée, aucun bloc n'est touché et la Fusionite tombe en objets.
- * Ailleurs, un petit cratère, case par case : le bord ne déborde ni sur un voisin protégé ni sur un chunk absent.
+ * Ailleurs, un petit cratère dans le seul sol naturel de la Lune, case par case : le bord ne déborde ni sur un voisin protégé ni sur un chunk absent.
  */
 public final class MeteorImpact {
+
+    /** Le sol tel que le monde le crée : une base n'en est pas faite, elle ne se troue pas. */
+    public static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, SkyzerBeyond.id("meteor_ground"));
 
     private MeteorImpact() {}
 
@@ -66,7 +71,6 @@ public final class MeteorImpact {
 
     private static boolean breakable(ServerLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
-        return !s.isAir() && !s.hasBlockEntity() && !(s.getBlock() instanceof ProtectedBlock)
-                && s.getDestroySpeed(level, p) >= 0 && s.getFluidState().isEmpty();
+        return s.is(GROUND);
     }
 }

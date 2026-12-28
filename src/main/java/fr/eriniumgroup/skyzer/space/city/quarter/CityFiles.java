@@ -8,6 +8,8 @@ import fr.eriniumgroup.skyzer.core.config.DataDir;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.space.city.quarter.riddle.Riddle;
 import fr.eriniumgroup.skyzer.space.city.quarter.riddle.RiddleBook;
+import fr.eriniumgroup.skyzer.space.city.quarter.riddle.Sky;
+import net.minecraft.util.RandomSource;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** {@code config/skyzer_beyond/city/} : récompenses des quartiers et énigmes, relues au démarrage. */
 public final class CityFiles {
@@ -25,6 +28,7 @@ public final class CityFiles {
 
     private static volatile Map<Quarter, Rewards> rewards = new EnumMap<>(Quarter.class);
     private static volatile List<Riddle> riddles = List.of();
+    private static volatile Optional<Sky> sky = Optional.empty();
     private static volatile List<Reward> resonance = List.of();
 
     /** Bonus d'une réussite pendant la Résonance (clé {@code resonance}). */
@@ -42,6 +46,15 @@ public final class CityFiles {
         return riddles.stream().filter(r -> r.quarter().equals(q.id())).toList();
     }
 
+    /** Une énigme pour ce quartier ; à l'Observatoire, une suite d'étoiles différente à chaque fois. */
+    public static Optional<Riddle> draw(Quarter q, RandomSource random) {
+        if (q == Quarter.OBSERVATORY && sky.isPresent()) {
+            return sky.map(s -> s.draw(q.id(), random));
+        }
+        List<Riddle> pool = riddles(q);
+        return pool.isEmpty() ? Optional.empty() : Optional.of(pool.get(random.nextInt(pool.size())));
+    }
+
     public static void reload() {
         Path dir = DataDir.of("city");
         String quarters = read(dir.resolve("quarters.json"));
@@ -57,6 +70,7 @@ public final class CityFiles {
         if (json != null) {
             List<String> errors = new ArrayList<>();
             riddles = RiddleBook.parse(json, errors);
+            sky = RiddleBook.sky(json, errors);
             errors.forEach(e -> SkyzerBeyond.LOGGER.error("[City] {}", e));
         }
     }

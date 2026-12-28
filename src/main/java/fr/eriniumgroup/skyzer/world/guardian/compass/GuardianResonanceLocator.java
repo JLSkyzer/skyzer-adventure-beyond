@@ -2,12 +2,16 @@ package fr.eriniumgroup.skyzer.world.guardian.compass;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.codex.ResonanceLocator;
+import fr.eriniumgroup.skyzer.core.text.Formats;
+import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.world.WorldFlags;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianConfig;
 import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaRegistry;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -22,6 +26,8 @@ import java.util.function.Consumer;
 /** Boussole de résonance : le grand complexe le plus proche de la famille choisie, dans la dimension du joueur. */
 public final class GuardianResonanceLocator implements ResonanceLocator {
 
+    /** Un complexe et son arène se touchent. */
+    private static final double SAME_COMPLEX = 96;
     private static final List<String> FILTERS = List.of("all", "seve", "engrenage", "etoiles");
 
 
@@ -77,6 +83,25 @@ public final class GuardianResonanceLocator implements ResonanceLocator {
     public void locate(ServerPlayer player, ItemStack compass, String filter, Consumer<Optional<GlobalPos>> then) {
         ServerLevel level = player.serverLevel();
         find(level, filter, player.blockPosition(), found -> then.accept(found.map(p -> GlobalPos.of(level.dimension(), p))));
+    }
+
+    /** Une arène déjà visitée est connue : son Gardien se repose-t-il, ce joueur l'a-t-il déjà vaincu ? */
+    @Override
+    public Optional<Component> describe(ServerPlayer player, GlobalPos found) {
+        ArenaRegistry registry = ArenaRegistry.get(player.server);
+        ArenaRegistry.ArenaInfo arena = registry.all().stream()
+                .filter(a -> a.dim().equals(found.dimension()) && flat(a.pos(), found.pos()) <= SAME_COMPLEX * SAME_COMPLEX)
+                .min(java.util.Comparator.comparingDouble(a -> flat(a.pos(), found.pos()))).orElse(null);
+        if (arena == null) {
+            return Optional.empty();
+        }
+        Component name = Texts.tr("guardian.name." + arena.order().id());
+        long rest = arena.cooldownUntil() - player.server.overworld().getGameTime();
+        if (arena.state() == ArenaState.COOLDOWN && rest > 0) {
+            return Optional.of(Texts.tr("codex.compass.resting", name, Formats.duration(rest * 50)));
+        }
+        boolean beaten = registry.firstVictories(arena.order()).stream().anyMatch(v -> v.player().equals(player.getUUID()));
+        return Optional.of(Texts.tr(beaten ? "codex.compass.beaten" : "codex.compass.awaits", name));
     }
 
     @Override

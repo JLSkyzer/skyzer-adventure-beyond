@@ -65,6 +65,7 @@ public final class RuinEvents {
             if (RuinTracker.get(p.server).discover(key, p.getUUID())) {
                 QuestEvents.fire(p, QuestEvent.RUIN_FOUND);
             }
+            RuinAwakening.visit(key, p);
         });
     }
 

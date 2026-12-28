@@ -1,0 +1,36 @@
+{
+  "id": "gardien_seve",
+  "title": {
+    "fr_fr": "Vélarbre",
+    "en_us": "Vélarbre"
+  },
+  "description": {
+    "fr_fr": "Bats le Gardien de la Sève et garde son Cœur.\n\n[Les Gardiens](wiki:gardiens)",
+    "en_us": "Defeat the Guardian of the Sap and keep its Heart.\n\n[The Guardians](wiki:gardiens)"
+  },
+  "icon": {
+    "item": "skyzer_beyond:seve_heart"
+  },
+  "x": 3,
+  "y": 0,
+  "shape": "hexagon",
+  "dependencies": {
+    "mode": "all",
+    "quests": [
+      "ruines_sentinelles"
+    ]
+  },
+  "objectives": [
+    {
+      "type": "item",
+      "item": "skyzer_beyond:seve_heart",
+      "count": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "eclats",
+      "cents": 8000
+    }
+  ]
+}

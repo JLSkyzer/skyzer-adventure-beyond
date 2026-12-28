@@ -118,5 +118,6 @@ public final class ResonanceCompassItem extends Item {
         double dz = pos.pos().getZ() - p.getZ();
         long rounded = Math.max(100, Math.round(Math.sqrt(dx * dx + dz * dz) / 100) * 100);
         p.sendSystemMessage(Texts.tr("codex.compass.found", rounded));
+        ResonanceCompass.locator().flatMap(l -> l.describe(p, pos)).ifPresent(p::sendSystemMessage);
     }
 }

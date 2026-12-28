@@ -4,7 +4,9 @@ import fr.eriniumgroup.skyzer.space.city.CityContent;
 import fr.eriniumgroup.skyzer.world.entity.SkyzerGeoEntity;
 import fr.eriniumgroup.skyzer.world.fauna.ThrottledMeleeGoal;
 import fr.eriniumgroup.skyzer.world.guardian.AbilityClock;
+import fr.eriniumgroup.skyzer.world.guardian.BossShield;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianPhases;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
@@ -41,6 +44,10 @@ public class FrostWarden extends SkyzerGeoEntity implements Enemy {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
 
+    private static final double ARENA_RADIUS = 32;
+
+    @Nullable
+    private BlockPos arena;
     private final AbilityClock brambles = new AbilityClock(160);
     private final AbilityClock shards = new AbilityClock(120);
     private final AbilityClock call = new AbilityClock(400);
@@ -61,6 +68,11 @@ public class FrostWarden extends SkyzerGeoEntity implements Enemy {
         goalSelector.addGoal(2, new ThrottledMeleeGoal(this, 1.0));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16f));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, null));
+    }
+
+    /** Les coups venus de plus loin que {@link #ARENA_RADIUS} autour du phare ne comptent pas. */
+    public void bindArena(BlockPos beacon) {
+        arena = beacon.immutable();
     }
 
     public int phase() {
@@ -127,7 +139,11 @@ public class FrostWarden extends SkyzerGeoEntity implements Enemy {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return !source.is(DamageTypeTags.IS_FREEZING) && super.hurt(source, amount);
+        if (source.is(DamageTypeTags.IS_FREEZING) || !level().isClientSide && arena != null
+                && BossShield.ignores(source, at -> arena.getCenter().distanceToSqr(at) <= ARENA_RADIUS * ARENA_RADIUS)) {
+            return false;
+        }
+        return super.hurt(source, amount);
     }
 
     @Override

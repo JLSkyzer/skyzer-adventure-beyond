@@ -5,7 +5,10 @@ import fr.eriniumgroup.skyzer.space.city.mob.EchoEntity;
 import fr.eriniumgroup.skyzer.world.entity.SkyzerGeoEntity;
 import fr.eriniumgroup.skyzer.world.fauna.ThrottledMeleeGoal;
 import fr.eriniumgroup.skyzer.world.guardian.AbilityClock;
+import fr.eriniumgroup.skyzer.world.guardian.BossShield;
+import fr.eriniumgroup.skyzer.world.guardian.DistantRiposte;
 import fr.eriniumgroup.skyzer.world.guardian.GuardianPhases;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +28,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
@@ -43,6 +47,8 @@ import java.util.UUID;
 public class EchoOfRupture extends SkyzerGeoEntity implements Enemy {
 
     public static final float[] PHASES = {0.66f, 0.33f};
+    /** Rayon du combat autour de l'autel : au-delà, ni coup porté, ni coup reçu. */
+    public static final double ARENA_RADIUS = 40;
     private static final int WAVE_RADIUS = 20;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation FLOAT = RawAnimation.begin().thenLoop("float");
@@ -52,6 +58,11 @@ public class EchoOfRupture extends SkyzerGeoEntity implements Enemy {
     private final AbilityClock rupture = new AbilityClock(200);
     private final List<EchoEntity> echoes = new ArrayList<>();
     private final Set<UUID> struck = new HashSet<>();
+    private final DistantRiposte riposte = new DistantRiposte(this, () -> triggerAnim("corps", "attack"), 0.8F);
+    @Nullable
+    private BlockPos arena;
+    @Nullable
+    private Vec3 home;
     private int wave = -1;
     private int phase = 1;
 
@@ -76,6 +87,31 @@ public class EchoOfRupture extends SkyzerGeoEntity implements Enemy {
         return phase;
     }
 
+    /** À appeler une fois l'Écho à sa place : il y revient s'il sort de l'arène. */
+    public void bindArena(BlockPos altar) {
+        arena = altar.immutable();
+        home = position();
+    }
+
+    private boolean inArena(Vec3 at) {
+        return arena == null || arena.getCenter().distanceToSqr(at) <= ARENA_RADIUS * ARENA_RADIUS;
+    }
+
+    /** Reste dans l'arène, et répond à qui vole ou se cache. */
+    private void hold(ServerLevel level) {
+        if (home != null && !inArena(position())) {
+            teleportTo(home.x, home.y, home.z);
+        }
+        if (getTarget() != null && !inArena(getTarget().position())) {
+            setTarget(null);
+        }
+        if (getTarget() == null) {
+            riposte.reset();
+        } else {
+            riposte.tick(level, getTarget(), ThrottledMeleeGoal.inReach(this, getTarget()), 1, true);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -90,6 +126,7 @@ public class EchoOfRupture extends SkyzerGeoEntity implements Enemy {
         if (isNoAi()) {
             return;
         }
+        hold(level);
         if (wave >= 0) {
             stepWave(level);
         }
@@ -188,7 +225,8 @@ public class EchoOfRupture extends SkyzerGeoEntity implements Enemy {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.IS_FREEZING) || isNoAi() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (source.is(DamageTypeTags.IS_FREEZING) || isNoAi() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || !level().isClientSide && arena != null && BossShield.ignores(source, this::inArena)) {
             return false;
         }
         return super.hurt(source, amount);

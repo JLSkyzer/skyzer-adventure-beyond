@@ -1,0 +1,26 @@
+{
+  "conditions": [
+    {
+      "type": "skyzer_beyond:world_content",
+      "content": "space"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " U ",
+    " G ",
+    " U "
+  ],
+  "key": {
+    "U": {
+      "item": "skyzer_beyond:umbral_essence"
+    },
+    "G": {
+      "item": "ad_astra:large_gas_tank"
+    }
+  },
+  "result": {
+    "item": "skyzer_beyond:oxygen_tank",
+    "count": 1
+  }
+}

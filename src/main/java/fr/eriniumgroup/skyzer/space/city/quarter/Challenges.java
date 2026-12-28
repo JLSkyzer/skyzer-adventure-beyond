@@ -107,16 +107,16 @@ public final class Challenges {
     // ------------------------------------------------------------------ énigmes
 
     private static boolean startRiddle(ServerPlayer p, Quarter q, BlockPos beacon) {
-        List<Riddle> pool = CityFiles.riddles(q);
-        if (pool.isEmpty()) {
-            p.sendSystemMessage(Texts.tr("city.riddle.none"));
-            return false;
-        }
         Riddling r = RIDDLES.get(p.getUUID());
         // la même énigme et le même compte d'essais tant que la session dure : fermer l'écran ne les remet pas à neuf
         if (r == null || r.quarter != q) {
+            Riddle drawn = CityFiles.draw(q, p.getRandom()).orElse(null);
+            if (drawn == null) {
+                p.sendSystemMessage(Texts.tr("city.riddle.none"));
+                return false;
+            }
             r = new Riddling();
-            r.riddle = pool.get(p.getRandom().nextInt(pool.size()));
+            r.riddle = drawn;
             r.quarter = q;
             r.attempts = CityConfig.RIDDLE_ATTEMPTS.get();
             RIDDLES.put(p.getUUID(), r);
@@ -280,6 +280,7 @@ public final class Challenges {
                 ? CityState.get(p.server).points(Quarter.GARDENS, "warden").stream().findFirst().orElse(beacon.north(5))
                 : beacon.north(3);
         warden.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        warden.bindArena(beacon);
         level.addFreshEntity(warden);
         g = new Garden();
         g.level = level;
@@ -287,7 +288,10 @@ public final class Challenges {
         g.warden = warden;
         Component title = warden.getType().getDescription();
         g.fight = new GuardianFight(warden, new FightSettings(title, BossEvent.BossBarColor.BLUE, 28.0,
-                new ScalingRule(0.6, 0.15, 8), 0.02, SkyzerBeyond.id("entities/frost_warden"), (pl, r) -> List.of()));
+                new ScalingRule(0.6, 0.15, 8), 0.02,
+                // rien pour qui aide un ami pendant son attente du quartier
+                id -> QuarterRewards.available(level.getServer(), id, Quarter.GARDENS) ? SkyzerBeyond.id("entities/frost_warden") : null,
+                (pl, r) -> List.of()));
         g.fight.tick(level, g.center);
         GARDENS.put(g.center, g);
         return true;

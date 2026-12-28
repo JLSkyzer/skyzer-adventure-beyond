@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -20,13 +21,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/** Rumeurs du jour : tirées une fois par jour (minuit, fuseau du serveur), 6 au plus, indices précis révélés joueur par joueur. */
+/** Rumeurs du jour : tirées une fois par jour (minuit, fuseau du serveur), 6 au plus par joueur, indices précis révélés joueur par joueur. */
 public final class RumorBoard extends SavedData {
 
     public static final int MAX_RUMORS = 6;
@@ -65,17 +67,28 @@ public final class RumorBoard extends SavedData {
         currentDay = today;
         rumors.clear();
         bought.clear();
-        List<Rumor> all = new ArrayList<>();
+        // les lieux d'une même source tiennent ensemble : chaque joueur n'en lit qu'un
+        List<List<Rumor>> all = new ArrayList<>();
         var random = net.minecraft.util.RandomSource.create(today.hashCode() * 31L + level.getSeed());
         for (RumorSource s : RumorSources.all()) {
             try {
-                all.addAll(s.rumors(level, boardPos, random));
+                List<Rumor> places = new ArrayList<>();
+                for (Rumor r : s.rumors(level, boardPos, random)) {
+                    if (r.place().isEmpty()) {
+                        all.add(List.of(r));
+                    } else {
+                        places.add(r);
+                    }
+                }
+                if (!places.isEmpty()) {
+                    all.add(places);
+                }
             } catch (RuntimeException e) {
                 fr.eriniumgroup.skyzer.SkyzerBeyond.LOGGER.error("[skyzer_beyond] rumour source {} failed", s.id(), e);
             }
         }
         java.util.Collections.shuffle(all, new java.util.Random(random.nextLong()));
-        rumors.addAll(all.subList(0, Math.min(MAX_RUMORS, all.size())));
+        all.subList(0, Math.min(MAX_RUMORS, all.size())).forEach(rumors::addAll);
         setDirty();
     }
 
@@ -95,6 +108,23 @@ public final class RumorBoard extends SavedData {
 
     public List<Rumor> rumors() {
         return List.copyOf(rumors);
+    }
+
+    /** Les rumeurs que ce joueur lit : d'une source qui parle de lieux, le premier qu'il ne connaît pas. */
+    public Set<Integer> visibleTo(ServerPlayer player) {
+        Set<Integer> out = new LinkedHashSet<>();
+        Set<String> told = new HashSet<>();
+        for (int i = 0; i < rumors.size(); i++) {
+            Rumor r = rumors.get(i);
+            if (r.place().isEmpty()) {
+                out.add(i);
+            } else if (!told.contains(r.sourceId())
+                    && RumorSources.all().stream().noneMatch(s -> s.id().equals(r.sourceId()) && s.known(player, r.place()))) {
+                told.add(r.sourceId());
+                out.add(i);
+            }
+        }
+        return out;
     }
 
     public boolean isRevealed(UUID player, int index) {
@@ -130,6 +160,7 @@ public final class RumorBoard extends SavedData {
             CompoundTag langs = new CompoundTag();
             r.byLang().forEach(langs::putString);
             t.put("Langs", langs);
+            t.putString("Place", r.place());
             list.add(t);
         }
         tag.put("Rumors", list);
@@ -158,7 +189,7 @@ public final class RumorBoard extends SavedData {
             Map<String, String> langs = new HashMap<>();
             CompoundTag lt = c.getCompound("Langs");
             lt.getAllKeys().forEach(k -> langs.put(k, lt.getString(k)));
-            r.rumors.add(new Rumor(c.getString("Source"), vague == null ? Component.empty() : vague, precise, c.getLong("Cost"), langs));
+            r.rumors.add(new Rumor(c.getString("Source"), vague == null ? Component.empty() : vague, precise, c.getLong("Cost"), langs, c.getString("Place")));
         }
         CompoundTag b = tag.getCompound("Bought");
         for (String k : b.getAllKeys()) {

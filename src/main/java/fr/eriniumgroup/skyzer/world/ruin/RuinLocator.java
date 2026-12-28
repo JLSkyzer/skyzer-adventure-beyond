@@ -16,12 +16,10 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiPredicate;
 
 /**
- * Petite ou moyenne Ruine non explorée la plus proche, sans générer ni charger un chunk : grille de
+ * Petites et moyennes Ruines les plus proches, sans générer ni charger un chunk : grille de
  * {@code random_spread}, biome au centre, puis présence (comme {@code /locate} : un chunk déjà généré sans la Ruine
  * est écarté) sur {@link #MAX_FULL_CHECKS} candidats au plus.
  */
@@ -30,7 +28,7 @@ public final class RuinLocator {
     public static final String[] FAMILIES = {"seve", "engrenage", "etoiles"};
     private static final String[] SIZES = {"small", "medium"};
     private static final int RINGS = 3;
-    private static final int MAX_FULL_CHECKS = 16;
+    private static final int MAX_FULL_CHECKS = 24;
 
     /** Un chunk quelconque d'une case de la grille (son coin). */
     public record Cell(int chunkX, int chunkZ) {}
@@ -55,10 +53,11 @@ public final class RuinLocator {
         return deltas.stream().map(d -> new Cell((baseX + d[0]) * spacing, (baseZ + d[1]) * spacing)).toList();
     }
 
-    public static Optional<Found> nearestUnexplored(ServerLevel level, BlockPos from) {
+    /** Les {@code limit} plus proches, dans l'ordre ; déjà visitées ou non : cela dépend du joueur. */
+    public static List<Found> nearest(ServerLevel level, BlockPos from, int limit) {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         var random = level.getChunkSource().randomState();
-        return nearestUnexplored(level, from,
+        return nearest(level, from, limit,
                 (structure, chunk) -> structure.biomes().contains(generator.getBiomeSource().getNoiseBiome(
                         QuartPos.fromBlock(chunk.getMiddleBlockX()), QuartPos.fromBlock(level.getSeaLevel()),
                         QuartPos.fromBlock(chunk.getMiddleBlockZ()), random.sampler())),
@@ -69,9 +68,8 @@ public final class RuinLocator {
     /**
      * Même recherche, biome et présence fournis par l'appelant : le monde plat des GameTests n'a aucun biome de Ruine.
      */
-    public static Optional<Found> nearestUnexplored(ServerLevel level, BlockPos from,
-                                                    BiPredicate<Structure, ChunkPos> biomeFits,
-                                                    BiPredicate<Structure, ChunkPos> present) {
+    public static List<Found> nearest(ServerLevel level, BlockPos from, int limit, BiPredicate<Structure, ChunkPos> biomeFits,
+                                      BiPredicate<Structure, ChunkPos> present) {
         var access = level.registryAccess();
         var sets = access.registryOrThrow(Registries.STRUCTURE_SET);
         var structures = access.registryOrThrow(Registries.STRUCTURE);
@@ -94,22 +92,21 @@ public final class RuinLocator {
             }
         }
         candidates.sort(Comparator.comparingDouble(Candidate::distance));
-        Set<RuinKey> explored = RuinTracker.get(level.getServer()).explored();
+        List<Found> out = new ArrayList<>();
         int checks = 0;
         for (Candidate c : candidates) {
-            RuinKey key = new RuinKey(level.dimension(), c.chunk());
-            if (explored.contains(key) || !c.placement().isStructureChunk(state, c.chunk().x, c.chunk().z)
+            if (!c.placement().isStructureChunk(state, c.chunk().x, c.chunk().z)
                     || !biomeFits.test(c.structure(), c.chunk())) {
                 continue;
             }
-            if (++checks > MAX_FULL_CHECKS) {
+            if (out.size() >= limit || ++checks > MAX_FULL_CHECKS) {
                 break;
             }
             if (present.test(c.structure(), c.chunk())) {
                 BlockPos pos = new BlockPos(c.chunk().getMiddleBlockX(), from.getY(), c.chunk().getMiddleBlockZ());
-                return Optional.of(new Found(key, c.family(), pos));
+                out.add(new Found(new RuinKey(level.dimension(), c.chunk()), c.family(), pos));
             }
         }
-        return Optional.empty();
+        return out;
     }
 }

@@ -9,8 +9,7 @@ import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainService;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
-import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
-import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -231,7 +230,7 @@ public final class GuardEvents {
 
     /** Créature tolérée chez elle : le villageois qui moissonne, le mouton qui broute. */
     private static boolean tolerated(Entity e, BlockPos pos) {
-        return !(e instanceof Player) && e.getType().is(DomainTags.MAY_GRIEF) && !ZoneService.hasFlag(e.level(), pos, ZoneFlag.NO_BUILD)
+        return !(e instanceof Player) && e.getType().is(DomainTags.MAY_GRIEF) && !TerrainGuard.noBuild(e.level(), pos)
                 && !TerrainGuard.crosses(e.level(), e.blockPosition(), pos);
     }
 
@@ -305,8 +304,8 @@ public final class GuardEvents {
     }
 
     private static boolean pistonMay(Level level, BlockPos piston, BlockPos moved) {
-        if (ZoneService.hasFlag(level, moved, ZoneFlag.NO_BUILD)) {
-            return false; // dans une zone du serveur, aucun piston ne bouge rien
+        if (TerrainGuard.noBuild(level, moved)) {
+            return false; // dans une zone du serveur ou une arène, aucun piston ne bouge rien
         }
         return !TerrainGuard.crosses(level, piston, moved);
     }
@@ -314,7 +313,11 @@ public final class GuardEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDetonate(ExplosionEvent.Detonate e) {
         Level level = e.getLevel();
-        if (level.isClientSide || DomainIndex.isEmpty()) {
+        if (level.isClientSide) {
+            return;
+        }
+        e.getAffectedBlocks().removeIf(p -> ArenaGuard.protects(level, p));
+        if (DomainIndex.isEmpty()) {
             return;
         }
         Entity cause = e.getExplosion().getDirectSourceEntity() != null ? e.getExplosion().getDirectSourceEntity() : e.getExplosion().getIndirectSourceEntity();

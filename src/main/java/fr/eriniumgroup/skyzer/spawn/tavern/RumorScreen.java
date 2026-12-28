@@ -49,8 +49,8 @@ public final class RumorScreen {
         board.ensureToday(p.serverLevel(), pos);
         JsonObject out = new JsonObject();
         JsonArray list = new JsonArray();
-        int i = 0;
-        for (Rumor r : board.rumors()) {
+        for (int i : board.visibleTo(p)) {
+            Rumor r = board.rumor(i);
             JsonObject o = new JsonObject();
             o.addProperty("index", i);
             o.add("text", WebJson.text(vagueFor(p, r)));
@@ -63,7 +63,6 @@ public final class RumorScreen {
                 }
             }
             list.add(o);
-            i++;
         }
         out.add("rumors", list);
         return out;
@@ -82,7 +81,7 @@ public final class RumorScreen {
     public static boolean buy(ServerPlayer p, BlockPos pos, int index) {
         RumorBoard board = RumorBoard.get(p.server);
         Rumor r = board.rumor(index);
-        if (r == null || r.precise() == null || board.isRevealed(p.getUUID(), index)) {
+        if (r == null || r.precise() == null || board.isRevealed(p.getUUID(), index) || !board.visibleTo(p).contains(index)) {
             return false;
         }
         var result = EconomyService.get(p.server).debit(p.getUUID(), r.preciseCostCents(), TxType.FEE, "rumor:" + board.day() + ":" + index);

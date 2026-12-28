@@ -10,6 +10,7 @@ public final class CityConfig {
     public static ForgeConfigSpec.IntValue LAMPS_LIT_MINUTES;
     public static ForgeConfigSpec.BooleanValue REQUIRE_QUARTERS;
     public static ForgeConfigSpec.IntValue ALTAR_REARM_TICKS;
+    public static ForgeConfigSpec.IntValue BOSS_LOOT_HOURS;
     public static ForgeConfigSpec.IntValue ALTAR_EMPTY_RADIUS;
     public static ForgeConfigSpec.IntValue ALTAR_RESET_AFTER_EMPTY_TICKS;
     public static ForgeConfigSpec.IntValue WAVE_FIRST;
@@ -40,6 +41,8 @@ public final class CityConfig {
         LAMPS_LIT_MINUTES = b.defineInRange("lamps_lit_minutes", 30, 1, 1440);
         REQUIRE_QUARTERS = b.comment("The altar requires the four quarters to be completed.").define("require_quarters", true);
         ALTAR_REARM_TICKS = b.defineInRange("altar_rearm_ticks", 2400, 200, 72_000);
+        BOSS_LOOT_HOURS = b.comment("Real hours before a player receives the full loot of the final boss again (reduced loot meanwhile, 0: always full).")
+                .defineInRange("boss_full_loot_hours", 24, 0, 720);
         ALTAR_EMPTY_RADIUS = b.defineInRange("altar_empty_radius", 40, 16, 128);
         ALTAR_RESET_AFTER_EMPTY_TICKS = b.defineInRange("altar_reset_after_empty_ticks", 1200, 200, 72_000);
         WAVE_FIRST = b.comment("Workshop waves: size of the first one, extra per wave, number of waves.")

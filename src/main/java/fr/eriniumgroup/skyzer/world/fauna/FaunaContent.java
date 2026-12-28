@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.world.companion.Gleaner;
+import fr.eriniumgroup.skyzer.world.mount.GliderHarnessItem;
 import fr.eriniumgroup.skyzer.world.mount.SkyGlider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -52,7 +53,8 @@ public final class FaunaContent {
     public static final RegistryObject<Item> ASTRAL_DUST = item("astral_dust");
     public static final RegistryObject<Item> RUPTURE_RESIDUE = item("rupture_residue");
     public static final RegistryObject<Item> SAP_TREAT = item("sap_treat");
-    public static final RegistryObject<Item> GLIDER_HARNESS = item("glider_harness");
+    public static final RegistryObject<Item> GLIDER_HARNESS = shown(ModRegistries.ITEMS.register("glider_harness",
+            () -> new GliderHarnessItem(new Item.Properties())));
     public static final RegistryObject<Item> AWAKENING_CORE = item("awakening_core");
 
     static {

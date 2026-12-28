@@ -7,6 +7,7 @@ import fr.eriniumgroup.skyzer.essentials.EssentialsConfig;
 import fr.eriniumgroup.skyzer.essentials.EssentialsPermissions;
 import fr.eriniumgroup.skyzer.essentials.combat.CombatTag;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
+import fr.eriniumgroup.skyzer.space.system.SpaceLandings;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -29,6 +31,7 @@ public final class TeleportService {
     private record Pending(Supplier<TeleportTarget> target, String cooldownKey, long dueTick, Vec3 start, boolean cancelOnMove,
                            Predicate<ServerPlayer> beforeArrival) {}
 
+    private static final Set<String> FREE_KEYS = Set.of("warp", "home", "back", "spawn");
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
     private static final Map<UUID, Map<String, Long>> LAST_USE = new HashMap<>();
 
@@ -76,6 +79,10 @@ public final class TeleportService {
         if (!ready(p, cooldownKey)) {
             return false;
         }
+        TeleportTarget first = target.get();
+        if (first != null && !reachable(p, first, cooldownKey)) {
+            return false;
+        }
         long now = p.server.getTickCount();
         int warmup = Perms.get(p, EssentialsPermissions.BYPASS_WARMUP) ? 0
                 : TeleportRules.warmupSeconds(Perms.get(p, EssentialsPermissions.TELEPORT_WARMUP), EssentialsConfig.WARMUP_SECONDS.get());
@@ -84,6 +91,19 @@ public final class TeleportService {
         }
         PENDING.put(p.getUUID(), new Pending(target, cooldownKey, now + warmup * 20L, p.position(), cancelOnMove, beforeArrival));
         return true;
+    }
+
+    /**
+     * Une planète se gagne en fusée : ces commandes n'y mènent qu'un joueur qui s'y est déjà posé. Les warps du staff,
+     * ses propres résidences et le retour à son dernier lieu restent libres.
+     */
+    private static boolean reachable(ServerPlayer p, TeleportTarget target, String key) {
+        if (FREE_KEYS.contains(key) || target.dim() == p.level().dimension()
+                || SpaceLandings.get(p.server).mayJump(p.getUUID(), target.dim())) {
+            return true;
+        }
+        p.sendSystemMessage(Texts.tr("essentials.teleport.needs_rocket"));
+        return false;
     }
 
     /** Note l'usage d'une commande sans se téléporter (une demande envoyée). */
@@ -147,6 +167,10 @@ public final class TeleportService {
         TeleportTarget target = pd.target().get();
         if (target == null) {
             p.sendSystemMessage(Texts.tr("essentials.teleport.target_gone"));
+            return false;
+        }
+        // la cible d'un /tpa a pu changer de monde pendant le délai
+        if (!reachable(p, target, pd.cooldownKey())) {
             return false;
         }
         ServerLevel level = p.server.getLevel(target.dim());

@@ -524,7 +524,7 @@ Lots :
 - [x] A4. Argent et commerce (a2 à a20).
 - [x] A5. Quêtes (q2 à q30).
 - [x] A6. Contrats, réputation, Codex (c2 à c20).
-- [ ] A7. Ruines, Gardiens, espace (w2 à w22).
+- [x] A7. Ruines, Gardiens, espace (w2 à w21). w22 (Ruines plus vivantes) : aperçu 3D envoyé, attend l'accord de Killian.
 - [ ] A8. Entrepôt et Vigie (e2 à e24).
 - [ ] A9. Écrans et réglages (i1 à i22).
 - [ ] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.

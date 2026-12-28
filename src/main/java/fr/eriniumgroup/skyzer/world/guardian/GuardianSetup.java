@@ -5,12 +5,16 @@ import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.schem.SchemMarkers;
 import fr.eriniumgroup.skyzer.spawn.tavern.RumorSources;
 import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaCoreMarker;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaGuard;
+import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaRegistry;
 import fr.eriniumgroup.skyzer.world.guardian.compass.GuardianResonanceLocator;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
@@ -39,6 +43,9 @@ public final class GuardianSetup {
             }
         });
         MinecraftForge.EVENT_BUS.register(GuardianFightHooks.class);
+        // les arènes sont gardées dès le premier tick, avant même qu'un joueur n'en approche une
+        MinecraftForge.EVENT_BUS.addListener((ServerStartedEvent e) -> ArenaRegistry.get(e.getServer()));
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> ArenaGuard.clear());
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> GuardianCommands.register(e.getDispatcher()));
     }
 

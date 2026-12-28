@@ -15,6 +15,16 @@
     },
     {
       "tables": [
+        "skyzer_beyond:chests/ruins/*/medium"
+      ],
+      "chance": 0.2,
+      "collections": {
+        "resonance": 1,
+        "archives_skyzer": 1
+      }
+    },
+    {
+      "tables": [
         "skyzer_beyond:chests/moon_outpost"
       ],
       "chance": 0.35,

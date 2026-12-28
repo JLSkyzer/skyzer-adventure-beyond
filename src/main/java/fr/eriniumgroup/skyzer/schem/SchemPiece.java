@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
@@ -74,6 +76,20 @@ public final class SchemPiece extends StructurePiece {
     private BlockPos worldOf(SchemFile f, int x, int y, int z) {
         BlockPos o = f.offset();
         return anchor.offset(SchemTransform.apply(new BlockPos(o.getX() + x, o.getY() + y, o.getZ() + z), rotation, mirror));
+    }
+
+    /** Rejoue les repères de ce type là où la place est restée libre ; rend le nombre de repères rejoués. */
+    public int replay(ServerLevel level, String type) {
+        SchemFile f = SchemLibrary.get(schemName).orElse(null);
+        int done = 0;
+        for (SchemMarker m : f == null ? List.<SchemMarker>of() : f.markers()) {
+            BlockPos pos = worldOf(f, m.pos().getX(), m.pos().getY(), m.pos().getZ());
+            if (m.type().equals(type) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                SchemMarkers.apply(m, level, pos, rotation, level.random);
+                done++;
+            }
+        }
+        return done;
     }
 
     @Override

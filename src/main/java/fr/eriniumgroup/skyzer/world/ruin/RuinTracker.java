@@ -30,6 +30,8 @@ public final class RuinTracker extends SavedData {
     private static final class Entry {
         boolean explored;
         long alertUntil;
+        /** Dernier passage d'un joueur, heure réelle (0 : inconnu). */
+        long lastVisit;
         final Set<UUID> pillagers = new LinkedHashSet<>();
         final Set<UUID> finders = new HashSet<>();
     }
@@ -64,6 +66,27 @@ public final class RuinTracker extends SavedData {
         return added;
     }
 
+    /** Ce joueur y est-il déjà venu lui-même ? */
+    public boolean found(RuinKey key, UUID player) {
+        Entry e = entries.get(key);
+        return e != null && e.finders.contains(player);
+    }
+
+    /** Personne n'y est venu depuis {@code after} millisecondes. */
+    public boolean deserted(RuinKey key, long now, long after) {
+        Entry e = entries.get(key);
+        return e != null && e.lastVisit > 0 && now - e.lastVisit >= after;
+    }
+
+    public void visited(RuinKey key, long now) {
+        Entry e = entry(key);
+        // à la minute près : pas une écriture par passage
+        if (Math.abs(now - e.lastVisit) >= 60_000) {
+            e.lastVisit = now;
+            setDirty();
+        }
+    }
+
     /** @param who joueur ou clé d'équipe */
     public boolean isPillager(RuinKey key, UUID who) {
         Entry e = entries.get(key);
@@ -89,16 +112,6 @@ public final class RuinTracker extends SavedData {
         return e == null ? 0 : e.alertUntil;
     }
 
-    public Set<RuinKey> explored() {
-        Set<RuinKey> out = new HashSet<>();
-        entries.forEach((k, e) -> {
-            if (e.explored) {
-                out.add(k);
-            }
-        });
-        return out;
-    }
-
     /** Oublie une Ruine (commande du staff). */
     public void reset(RuinKey key) {
         if (entries.remove(key) != null) {
@@ -118,6 +131,7 @@ public final class RuinTracker extends SavedData {
             t.put("Key", k);
             t.putBoolean("Explored", e.explored);
             t.putLong("Alert", e.alertUntil);
+            t.putLong("Visit", e.lastVisit);
             ListTag who = new ListTag();
             e.pillagers.forEach(id -> who.add(NbtUtils.createUUID(id)));
             t.put("Pillagers", who);
@@ -139,6 +153,7 @@ public final class RuinTracker extends SavedData {
                 Entry e = new Entry();
                 e.explored = t.getBoolean("Explored");
                 e.alertUntil = t.getLong("Alert");
+                e.lastVisit = t.getLong("Visit");
                 for (Tag id : t.getList("Pillagers", Tag.TAG_INT_ARRAY)) {
                     e.pillagers.add(NbtUtils.loadUUID(id));
                 }

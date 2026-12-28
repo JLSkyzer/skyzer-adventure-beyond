@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Interfaces de Skyzer</title>
+<meta name="claude:search" content="Maquette cliquable des interfaces d'un mod de jeu : on part du menu Échap, on ouvre chaque page et chaque bloc, on choisit, on règle, on agit. Fond nuit, orange et vert d'eau, grandes images, trois zones fixes. Aussi : prototype d'interface de jeu, refonte d'écrans, game UI mockup.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="cinzel.css">
+<link rel="stylesheet" href="ecran.css">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #0b0f1a; color: #e8eefc; font: 16px/1.6 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; overflow-x: clip; }
+.w { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+h1, h2.h { font-family: Cinzel, Georgia, serif; font-weight: 500; color: #ffc9a8; line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); padding-top: clamp(26px, 4vw, 48px); }
+h2.h { font-size: clamp(24px, 3vw, 34px); margin-bottom: 10px; }
+p { margin: 0; max-width: 66ch; color: #c3cce0; }
+.lead { margin: 12px 0 22px; }
+section { padding-top: clamp(44px, 6vw, 84px); }
+#hold { scroll-margin-top: 12px; }
+#stage { position: relative; overflow: hidden; background: #060911; outline: 1px solid #263042; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 12px; }
+.under b { font: 500 19px Cinzel, Georgia, serif; color: #ffc9a8; margin-right: auto; }
+.cta { min-height: 44px; padding: 0 20px; border: 0; background: #ff7a45; color: #1a0d06; font: 600 15px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.cta:hover { background: #ff9468; }
+:focus-visible { outline: 2px solid #3ee6c4; outline-offset: 2px; }
+.big { overflow: hidden; }
+.big #stage { position: fixed; inset: 0; z-index: 50; outline: 0; background: #060911; }
+#close { position: fixed; z-index: 51; right: 8px; bottom: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #3a4862; background: #0b0f1a; color: #e8eefc; font: 14px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; margin-top: 18px; }
+.mini { position: relative; }
+.fr { position: relative; aspect-ratio: 16 / 9; overflow: hidden; outline: 1px solid #263042; contain: strict; }
+.mini > button { display: flex; align-items: flex-end; width: 100%; min-height: 34px; padding: 7px 0 0; border: 0; background: none; color: inherit; font: 15px 'Segoe UI', system-ui, sans-serif; text-align: left; cursor: pointer; }
+.mini > button::after { content: ''; position: absolute; inset: 0; }
+.mini:hover .fr, .mini:has([aria-current=true]) .fr { outline: 2px solid #ff7a45; }
+h3.k { font-size: 17px; font-weight: 600; margin: 30px 0 0; }
+.cadre { display: grid; grid-template-columns: 236fr 452fr 272fr; margin-top: 22px; border: 1px solid #263042; min-height: 330px; background: linear-gradient(90deg, rgba(6,9,17,.5), rgba(6,9,17,.3)), url(img/w-spawn.webp) center / cover; }
+.cadre > div { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.cadre > div:not(:nth-child(2)) { background: #0b0f1a; }
+.cadre > div:nth-child(2) { background: rgba(6,9,17,.62); }
+.cadre b { font: 500 21px/1.2 Cinzel, Georgia, serif; color: #ffc9a8; }
+.cadre em { font-style: normal; margin-top: auto; min-height: 44px; display: flex; align-items: center; margin-inline: -22px; margin-bottom: -22px; padding: 0 22px; border-top: 1px solid #263042; font-size: 15px; }
+.cadre em.o { background: #ff7a45; color: #1a0d06; font-weight: 600; }
+.avant { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; align-items: start; }
+.avant img { display: block; width: 100%; height: auto; }
+.avant figure { margin: 0; } .avant figcaption { font-size: 14px; color: #9ba7bf; padding-top: 5px; }
+.rep { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; margin-top: 20px; } .rep strong { display: block; color: #e8eefc; font-size: 18px; line-height: 1.35; margin-bottom: 4px; }
+dl { margin: 20px 0 0; display: grid; grid-template-columns: minmax(150px, 220px) 1fr; } dt, dd { padding: 13px 0; border-top: 1px solid #263042; margin: 0; } dt { color: #ffc9a8; } dd { color: #c3cce0; }
+.fin { margin-top: clamp(44px, 6vw, 84px); padding: clamp(28px, 4vw, 48px) 0; background: #101728; } .fin ul { margin: 14px 0 0; padding-left: 20px; color: #c3cce0; } .fin li { padding: 4px 0; }
+.note { font-size: 14px; color: #9ba7bf; margin-top: 18px; }
+@media (max-width: 760px) {
+  .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; } .avant { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rep { grid-template-columns: 1fr; }
+  .cadre { grid-template-columns: 1fr; } .cadre > div { padding: 18px 22px; } .cadre em { margin-top: 8px; margin-bottom: -18px; }
+  dl { grid-template-columns: 1fr; } dt { padding-bottom: 0; } dd { border: 0; padding-top: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Chaque interface devient une pièce du menu Échap</h1>
+  <p class="lead">Clique une carte du menu : elle devient l'en-tête de sa page. Tout se touche, et sur téléphone la scène s'ouvre en grand, à tourner sur le côté.</p>
+  <div id="hold"><div id="stage"><div id="scr" class="scr"></div></div></div>
+  <div class="under"><b id="nom"></b><button class="cta" id="grand">Ouvrir en grand</button></div>
+</div>
+<button id="close" hidden>Fermer</button>
+
+<div class="w">
+  <section>
+    <h2 class="h">Les 18 scènes de la maquette</h2>
+    <p>Regarde-les ensemble : même colonne, même fiche, même bouton, partout.</p>
+    <h3 class="k">Depuis le menu Échap</h3><div class="minis" id="menu"></div>
+    <h3 class="k">Devant un bloc, un joueur ou par une commande</h3><div class="minis" id="blocs"></div>
+  </section>
+
+  <section>
+    <h2 class="h">La règle : trois zones qui ne bougent jamais</h2>
+    <div class="cadre">
+      <div><b>Où je suis</b><p>L'image du lieu, puis ses pages.</p><em>Sortir, toujours ici</em></div>
+      <div><b>Ce que je regarde</b><p>Liste, objets, carte ou machine. Le jeu reste visible derrière. Pour un petit bloc, cette zone est vide : tu vois le bloc travailler.</p></div>
+      <div><b>Ce que je vais faire</b><p>La fiche du choix, puis ton sac s'il y a des objets à déplacer.</p><em class="o">Agir, toujours ici</em></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h">Pourquoi ça ne se suivait pas</h2>
+    <div class="avant">
+      <figure><img src="img/a-borne-ecran.webp" alt="La Borne actuelle, en deux fenêtres"><figcaption>Borne : deux fenêtres de hauteurs différentes</figcaption></figure>
+      <figure><img src="img/a-comptoir-ecran.webp" alt="Le Comptoir actuel"><figcaption>Comptoir : onglets en bas</figcaption></figure>
+      <figure><img src="img/a-equipage.webp" alt="La page Équipage actuelle"><figcaption>Équipage : onglets en haut, sur deux rangées</figcaption></figure>
+      <figure><img src="img/a-etal-ecran.webp" alt="L'Étal actuel"><figcaption>Étal : pas d'onglets, tout à la suite</figcaption></figure>
+      <figure><img src="img/a-fusion-ecran.webp" alt="Le Noyau de Fusion actuel"><figcaption>Fusion : action en bas à gauche</figcaption></figure>
+      <figure><img src="img/a-entrepot-demande.webp" alt="Le Hub actuel"><figcaption>Hub : action au milieu</figcaption></figure>
+      <figure><img src="img/a-create-coupleur.webp" alt="Le Coupleur actuel"><figcaption>Coupleur : fenêtre centrée, il cache la chaîne</figcaption></figure>
+      <figure><img src="img/a-pantheon.webp" alt="Le Panthéon actuel"><figcaption>Panthéon : encore une autre largeur</figcaption></figure>
+    </div>
+    <div class="rep">
+      <p><strong>Le plein écran ? À moitié.</strong>Le menu Échap est en plein écran et il a une seule composition. Mais Équipage, Domaine et Contrats remplissent déjà presque tout l'écran, et ne se ressemblent pas pour autant.</p>
+      <p><strong>Voir le jeu autour ? Oui, ça a pesé.</strong>Pour laisser voir le jeu, chaque fenêtre a pris sa propre taille : neuf largeurs différentes. Ici le jeu se voit au milieu, dans un cadre fixe.</p>
+      <p><strong>La vraie cause : aucun cadre commun.</strong>Les pages partagent les couleurs et les boutons, pas la disposition. Chacune décide où vont son titre, ses onglets et son action.</p>
+      <p><strong>Ce qui change.</strong>Le cadre est écrit une seule fois. Une page ne fournit plus que son contenu, donc la prochaine interface suivra toute seule.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h">Où va chaque interface</h2>
+    <dl>
+      <dt>Liste et fiche</dt><dd>Équipage, Contrats, plaque d'Ordre, Achats, Étals, Courrier, Rumeurs, Panthéon, Kits, Taverne, Registre de l'Entrepôt</dd>
+      <dt>Objets et fiche</dt><dd>Comptoir et son éditeur, Étal, terminaux de commande et d'expédition (manuels et automatiques), Hub, Tablette, Station de craft, Destinations</dd>
+      <dt>Carte et fiche</dt><dd>Domaine, Parcelles, Chroniques et leur éditeur, Panneau d'Entrepôt</dd>
+      <dt>Machine et sac</dt><dd>Borne, Noyau de Fusion, Automate, Sortie, Équipement spatial, Échange, Corbeille, inventaire d'un joueur (staff)</dd>
+      <dt>Petit bloc, jeu visible</dt><dd>Coupleur, Importeur, Exporteur, Vigie, plaque de parcelle, énigme de la Cité, réglages</dd>
+      <dt>Lecture</dt><dd>Codex, Connexion, Bienvenue</dd>
+      <dt>On n'y touche pas</dt><dd>Menu Échap, accueil, chargement, TAB, F3, écran du Sceau, wiki</dd>
+    </dl>
+  </section>
+</div>
+
+<div class="fin"><div class="w">
+  <h2 class="h">Ce que tu valides</h2>
+  <ul>
+    <li>Le cadre : colonne à gauche, jeu au milieu, fiche à droite.</li>
+    <li>Un seul bouton orange par écran, toujours en bas à droite.</li>
+    <li>La carte du menu qui devient l'en-tête de sa page.</li>
+    <li>Le sac toujours au même endroit, même taille.</li>
+  </ul>
+  <p class="note">Noms, prix et quantités sont des exemples. Les icônes d'objets de Minecraft sont redessinées pour la maquette ; en jeu ce seront les vraies.</p>
+</div></div>
+<script src="ecrans.js"></script>
+<script src="maquette.js"></script>
+</body>
+</html>

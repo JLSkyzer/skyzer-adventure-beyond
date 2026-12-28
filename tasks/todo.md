@@ -495,5 +495,5 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 Règle : rien dans le mod avant sa validation de la maquette. Le menu Échap ne change pas, c'est la référence.
 - [x] Constat : 51 dossiers de pages, couleurs et boutons communs (`kit.css`), mais aucun cadre commun ; neuf largeurs de fenêtre, onglets et action placés page par page.
 - [x] Maquette cliquable (artifact privé « Interfaces de Skyzer », source `build/maquette/`, hors git) : 18 scènes, une colonne, le jeu au milieu, une fiche à droite, une seule action orange.
-- [ ] **Validation de Killian (en attente).** Ensuite : copier la maquette dans `docs/maquettes/interfaces/`, supprimer l'artifact s'il le demande, écrire le plan, coder.
+- [x] **Validée par Killian le 2026-12-28.** Copie gardée dans `docs/maquettes/interfaces/`. Artifact à supprimer seulement s'il le demande.
 - À prévoir au plan : les vraies cases suivent l'échelle d'interface de Minecraft, la fiche doit donc s'élargir avec elles.

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -30,10 +31,10 @@ public abstract class WorkBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof WorkBlockEntity be) {
-            if (WarehouseAccess.may(sp, be)) {
+            if (WarehouseAccess.may(sp, be, WarehouseRight.MANAGE)) {
                 open(sp, be);
             } else {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+                WarehouseAccess.refuse(sp, WarehouseRight.MANAGE);
             }
         }
         return InteractionResult.CONSUME;

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -39,6 +40,11 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
                     return false;
                 }
 
+                @Override
+                public boolean mayPickup(Player p) {
+                    return super.mayPickup(p) && (be == null || !(p instanceof ServerPlayer sp) || WarehouseAccess.may(sp, be, WarehouseRight.TAKE));
+                }
+
                 /** Un maj + clic modifie la pile en place : sans ce rappel le bloc ne serait pas marqué modifié. */
                 @Override
                 public void setChanged() {
@@ -61,7 +67,7 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
     @Override
     public ItemStack quickMoveStack(Player p, int index) {
         Slot slot = slots.get(index);
-        if (index >= N || !slot.hasItem()) {
+        if (index >= N || !slot.hasItem() || !slot.mayPickup(p)) {
             return ItemStack.EMPTY;
         }
         ItemStack s = slot.getItem(), before = s.copy();
@@ -109,6 +115,6 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
     @Override
     public boolean stillValid(Player p) {
         return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
-                && p.level().getBlockEntity(pos) instanceof OutputBlockEntity be && WarehouseAccess.may(sp, be);
+                && p.level().getBlockEntity(pos) instanceof OutputBlockEntity be && WarehouseAccess.may(sp, be, WarehouseRight.SEE);
     }
 }

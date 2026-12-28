@@ -87,6 +87,7 @@ final class WarehouseOrders {
             return new WarehouseService.Asked(0, Texts.tr("warehouse.cause.no_place"));
         }
         Order o = new Order(UUID.randomUUID(), p.getUUID(), p.getGameProfile().getName(), from.storeId(), card, card.runsFor(Math.min(wanted, MAX_WANTED)));
+        o.output = nearest(net, p.getUUID());
         data.orders.add(o);
         data.setDirty();
         return new WarehouseService.Asked(o.wanted(), Texts.tr("warehouse.order.sent"));
@@ -164,6 +165,14 @@ final class WarehouseOrders {
         return CompletableFuture.completedFuture(new WarehouseService.Asked(n, text));
     }
 
+    /** Le Terminal de dépôt le plus proche de ce joueur, s'il est dans le même monde. */
+    @Nullable
+    private UUID nearest(@Nullable WarehouseNet net, UUID player) {
+        ServerPlayer p = service.online(player);
+        return p == null || net == null ? null : net.outputs.stream().filter(t -> t.getLevel() == p.level() && !net.access(t.storeId()).isEmpty())
+                .min(Comparator.comparingDouble(t -> t.getBlockPos().distSqr(p.blockPosition()))).map(OutputBlockEntity::storeId).orElse(null);
+    }
+
     /** Une commande par étape. La dernière donne l'objet voulu ; les autres travaillent pour elle. */
     private Order launch(Planner.Plan<ItemKey> plan, UUID id, UUID player, String name, UUID store, long wanted, boolean quiet) {
         Planner.Step<ItemKey> last = plan.steps().get(plan.steps().size() - 1);
@@ -176,6 +185,7 @@ final class WarehouseOrders {
         Order head = new Order(id, player, name, store, last.card(), last.card().runsFor(wanted));
         head.smart = true;
         head.quiet = quiet;
+        head.output = quiet ? null : nearest(service.netOf(store), player);
         data.orders.add(head);
         data.setDirty();
         return head;
@@ -501,7 +511,7 @@ final class WarehouseOrders {
             in.forEach((k, n) -> {
                 List<Stop> puts = new ArrayList<>();
                 if (o != null && o.awaited() && !o.cancelled && k.equals(o.card.result().key())) {
-                    puts.addAll(outputs(net, w, k, n));
+                    puts.addAll(outputs(net, w, k, n, o.output));
                 }
                 long placed = puts.stream().mapToLong(Stop::count).sum();
                 if (placed < n) {
@@ -522,12 +532,12 @@ final class WarehouseOrders {
         return null;
     }
 
-    private List<Stop> outputs(WarehouseNet net, WorkBlockEntity w, ItemKey key, long n) {
+    private List<Stop> outputs(WarehouseNet net, WorkBlockEntity w, ItemKey key, long n, @Nullable UUID first) {
         List<Stop> out = new ArrayList<>();
         long left = n;
         var from = net.access(w.storeId()).get(0).cell();
         for (OutputBlockEntity t : net.outputs.stream().filter(t -> net.best(from, t.storeId()) != null)
-                .sorted(Comparator.comparingDouble(t -> net.cost(from, net.best(from, t.storeId())))).toList()) {
+                .sorted(Comparator.comparingDouble(t -> t.storeId().equals(first) ? -1 : net.cost(from, net.best(from, t.storeId())))).toList()) {
             long fits = left <= 0 ? 0 : t.room(key, left, service.coming(t.storeId()));
             if (fits > 0) {
                 out.add(new Stop(t.storeId(), key, fits, false));
@@ -558,6 +568,7 @@ final class WarehouseOrders {
     void finished(Trip t) {
         Order o = t.kind == Trip.Kind.HARVEST ? find(t.order) : null;
         if (o != null && o.awaited() && !o.cancelled && o.done() && service.trips().stream().noneMatch(x -> x != t && x.kind == Trip.Kind.HARVEST && o.id.equals(x.order))) {
+            service.made(o, t);
             service.alert(o.player, true, Texts.tr("warehouse.alert.made"), Texts.tr("warehouse.alert.items", o.wanted(), o.card.result().key().stack(1).getHoverName()), o.card.result().key().stack(1));
         }
     }

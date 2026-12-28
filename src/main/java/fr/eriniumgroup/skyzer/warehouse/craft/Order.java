@@ -27,6 +27,8 @@ public final class Order {
     public boolean smart;
     /** Lancée par un stock minimum : elle finit dans les racks, sans alerte. */
     public boolean quiet;
+    /** Terminal de dépôt le plus proche de celui qui commande ; {@code null} : le plus proche de la machine. */
+    @Nullable public UUID output;
     /** Pas gardé : relu à chaque passage. */
     public Cause cause = Cause.NONE;
     public Cause told = Cause.NONE;
@@ -49,6 +51,7 @@ public final class Order {
         o.group = group;
         o.smart = smart;
         o.quiet = quiet;
+        o.output = output;
         o.cause = cause;
         o.told = told;
         return o;
@@ -88,6 +91,9 @@ public final class Order {
         }
         t.putBoolean("Smart", smart);
         t.putBoolean("Quiet", quiet);
+        if (output != null) {
+            t.putUUID("Output", output);
+        }
         return t;
     }
 
@@ -105,6 +111,7 @@ public final class Order {
         o.group = t.hasUUID("Group") ? t.getUUID("Group") : null;
         o.smart = t.getBoolean("Smart");
         o.quiet = t.getBoolean("Quiet");
+        o.output = t.hasUUID("Output") ? t.getUUID("Output") : null;
         return o;
     }
 }

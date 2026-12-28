@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.hub;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -36,10 +37,10 @@ public final class HubBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof HubBlockEntity be) {
-            if (WarehouseAccess.may(sp, be)) {
+            if (WarehouseAccess.may(sp, be, WarehouseRight.SEE)) {
                 HubHandlers.open(sp, be);
             } else {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+                WarehouseAccess.refuse(sp, WarehouseRight.SEE);
             }
         }
         return InteractionResult.CONSUME;

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.port;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -28,7 +29,7 @@ public final class PortMenu extends AbstractContainerMenu implements HybridMenu 
 
     public static final String SCREEN = "warehouse_port";
     private static final int N = PortBlockEntity.SLOTS;
-    private static final int FILTER_Y = 29, BUFFER_Y = 85, INV_Y = 117;
+    private static final int FILTER_Y = 29, BUFFER_Y = 105, INV_Y = 137;
     public static final int PANEL_WIDTH = 176, PANEL_HEIGHT = INV_Y + 81, SIDE_WIDTH = 214;
 
     private final BlockPos pos;
@@ -168,6 +169,6 @@ public final class PortMenu extends AbstractContainerMenu implements HybridMenu 
     @Override
     public boolean stillValid(Player p) {
         return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
-                && p.level().getBlockEntity(pos) instanceof PortBlockEntity be && WarehouseAccess.may(sp, be);
+                && p.level().getBlockEntity(pos) instanceof PortBlockEntity be && WarehouseAccess.may(sp, be, WarehouseRight.MANAGE);
     }
 }

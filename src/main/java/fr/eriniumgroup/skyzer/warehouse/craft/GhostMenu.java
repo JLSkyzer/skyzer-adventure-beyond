@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
@@ -152,6 +153,6 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
     @Override
     public boolean stillValid(Player p) {
         return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
-                && p.level().getBlockEntity(pos) instanceof WarehouseBlockEntity be && mine(be) && WarehouseAccess.may(sp, be);
+                && p.level().getBlockEntity(pos) instanceof WarehouseBlockEntity be && mine(be) && WarehouseAccess.may(sp, be, WarehouseRight.MANAGE);
     }
 }

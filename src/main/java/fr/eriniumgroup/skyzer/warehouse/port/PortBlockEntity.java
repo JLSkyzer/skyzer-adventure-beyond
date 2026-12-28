@@ -81,6 +81,12 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         }
     };
     private long keep;
+    /** Quantité à ne pas dépasser, dans l'inventaire collé pour l'Exporteur, dans l'Entrepôt pour l'Importeur ; 0 : pas de limite. */
+    private long upTo;
+    /** « Tout sauf » les objets choisis, et « peu importe l'usure ». */
+    private boolean except, anyWear;
+    /** Ce que l'Entrepôt a déjà de chaque objet, Porteurs compris ; connu au premier passage. */
+    private java.util.function.ToLongFunction<ItemKey> held = k -> 0;
     private PortMode mode = PortMode.ALWAYS;
     private PortState state = PortState.OK;
     private int cursor;
@@ -113,6 +119,33 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         setChanged();
     }
 
+    public long upTo() {
+        return upTo;
+    }
+
+    public void setUpTo(long n) {
+        upTo = Math.max(0, Math.min(MAX_KEEP, n));
+        setChanged();
+    }
+
+    public boolean except() {
+        return except;
+    }
+
+    public void setExcept(boolean on) {
+        except = on;
+        setChanged();
+    }
+
+    public boolean anyWear() {
+        return anyWear;
+    }
+
+    public void setAnyWear(boolean on) {
+        anyWear = on;
+        setChanged();
+    }
+
     public PortMode mode() {
         return mode;
     }
@@ -120,6 +153,11 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     public void setMode(PortMode m) {
         mode = m;
         setChanged();
+    }
+
+    /** Aucun rack n'a de place pour ce qui attend ici. */
+    public void full() {
+        state = PortState.FULL;
     }
 
     public PortState state() {
@@ -146,16 +184,73 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
     private boolean filtered(ItemStack s) {
         for (int i = 0; i < SLOTS; i++) {
-            if (!filter.getStackInSlot(i).isEmpty() && ItemStack.isSameItemSameTags(filter.getStackInSlot(i), s)) {
+            if (!filter.getStackInSlot(i).isEmpty() && same(filter.getStackInSlot(i), s)) {
                 return true;
             }
         }
         return false;
     }
 
+    /** Le même objet, sans regarder l'usure si c'est réglé ainsi. */
+    private boolean same(ItemStack a, ItemStack b) {
+        return anyWear && a.isDamageableItem() && a.is(b.getItem()) ? ItemStack.isSameItemSameTags(unworn(a), unworn(b)) : ItemStack.isSameItemSameTags(a, b);
+    }
+
+    private static ItemStack unworn(ItemStack s) {
+        ItemStack c = s.copy();
+        c.setDamageValue(0);
+        if (c.getTag() != null) {
+            c.removeTagKey(ItemStack.TAG_DAMAGE); // le dernier tag parti, la pile redevient sans tag
+        }
+        return c;
+    }
+
+    /** Vrai si le réglage laisse passer cet objet. */
+    private boolean passes(ItemKey k, Set<ItemKey> chosen) {
+        return (chosen.contains(k) || !DropItem.is(k) && filtered(k.stack(1))) != except;
+    }
+
+    /** Combien il y en a là-dedans, toutes usures confondues si c'est réglé ainsi. */
+    private long count(Map<ItemKey, Long> in, ItemKey k) {
+        return !anyWear || !k.stack(1).isDamageableItem() ? in.getOrDefault(k, 0L)
+                : in.entrySet().stream().filter(e -> same(e.getKey().stack(1), k.stack(1))).mapToLong(Map.Entry::getValue).sum();
+    }
+
+    /** Ce que l'inventaire collé a déjà de cet objet. */
+    private long there(@Nullable IItemHandler h, ItemKey k) {
+        long n = 0;
+        if (DropItem.is(k)) {
+            IFluidHandler tank = tank();
+            for (int i = 0; tank != null && i < tank.getTanks(); i++) {
+                n += !tank.getFluidInTank(i).isEmpty() && DropItem.key(tank.getFluidInTank(i)).equals(k) ? tank.getFluidInTank(i).getAmount() : 0;
+            }
+            return n;
+        }
+        ItemStack one = k.stack(1);
+        for (int i = 0; h != null && i < h.getSlots(); i++) {
+            ItemStack s = h.getStackInSlot(i);
+            n += !s.isEmpty() && same(s, one) ? s.getCount() : 0;
+        }
+        return n;
+    }
+
+    /** Les quantités réglées se comptent en objets, ou en seaux pour un fluide. */
+    private static long scaled(ItemKey k, long n) {
+        return DropItem.is(k) ? n * FluidType.BUCKET_VOLUME : n;
+    }
+
+    public long keep(ItemKey k) {
+        return scaled(k, keep);
+    }
+
+    /** Ce que l'Importeur peut encore faire entrer. */
+    private long wants(ItemKey k) {
+        return upTo == 0 ? Long.MAX_VALUE : Math.max(0, scaled(k, upTo) - held.applyAsLong(k) - count(Bins.content(buffer), k));
+    }
+
     /** Un rack plein ne se range pas dans un rack : il reste où il est. */
     private boolean pulls(ItemStack s) {
-        return !s.isEmpty() && !ShelfItem.hasContent(s) && (filtered(s) || chosen().isEmpty());
+        return !s.isEmpty() && !ShelfItem.hasContent(s) && (except ? !filtered(s) : filtered(s) || chosen().isEmpty());
     }
 
     /** Ajoute un objet au filtre, dans la première case libre ; faux s'il y est déjà ou s'il n'y a plus de place. */
@@ -237,11 +332,12 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     private PortState check(WarehouseNet net, @Nullable IItemHandler h) {
         BlockEntity be = neighbour();
         return h == null && tank() == null ? PortState.NO_INVENTORY : foreign(be) ? PortState.FOREIGN : !runs() ? PortState.PAUSED
-                : exporter() && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
+                : exporter() && !except && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && !except && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
     }
 
     /** Un passage : tirer de l'inventaire, ou y pousser. */
-    public void work(WarehouseNet net) {
+    public void work(WarehouseNet net, java.util.function.ToLongFunction<ItemKey> aboard) {
+        held = k -> count(net.stock(), k) + aboard.applyAsLong(k);
         repay();
         IItemHandler h = inventory();
         state = check(net, h);
@@ -270,7 +366,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         for (int i = 0; h != null && i < Math.min(SLOTS, h.getTanks()); i++) {
             FluidStack in = h.getFluidInTank(i);
             ItemKey k = in.isEmpty() ? null : DropItem.key(in);
-            long n = k == null || !chosen.isEmpty() && !chosen.contains(k) || net.racks.stream().noneMatch(r -> r.room(k, 1) > 0) ? 0 : Bins.room(buffer, k, Math.min(DRAW, in.getAmount()), Map.of());
+            long n = k == null || !(!except && chosen.isEmpty()) && !passes(k, chosen) || net.racks.stream().noneMatch(r -> r.room(k, 1) > 0) ? 0 : Bins.room(buffer, k, Math.min(Math.min(DRAW, wants(k)), in.getAmount()), Map.of());
             if (n > 0) {
                 FluidStack out = h.drain(DropItem.fluid(k, n), IFluidHandler.FluidAction.EXECUTE);
                 if (!out.isEmpty()) {
@@ -283,14 +379,20 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     /** Verse les fluides choisis dans le réservoir ; vrai si rien n'y entre plus. */
     private boolean pour(@Nullable IFluidHandler h) {
         boolean held = false, moved = false;
-        for (ItemKey k : h == null ? Set.<ItemKey>of() : chosen()) {
-            long have = DropItem.is(k) ? Math.min(DRAW, Bins.count(buffer, k)) : 0;
+        Set<ItemKey> chosen = h == null ? Set.of() : chosen();
+        for (ItemKey k : h == null ? Set.<ItemKey>of() : Bins.content(buffer).keySet()) {
+            long have = DropItem.is(k) && passes(k, chosen) ? Math.min(Math.min(DRAW, more(null, k)), Bins.count(buffer, k)) : 0;
             int in = have == 0 ? 0 : h.fill(DropItem.fluid(k, have), IFluidHandler.FluidAction.EXECUTE);
             Bins.take(buffer, k, in);
             held |= have > 0 && in == 0;
             moved |= in > 0;
         }
         return held && !moved;
+    }
+
+    /** Ce que l'Exporteur peut encore mettre dans l'inventaire collé. */
+    private long more(@Nullable IItemHandler h, ItemKey k) {
+        return upTo == 0 ? Long.MAX_VALUE : Math.max(0, scaled(k, upTo) - there(h, k));
     }
 
     /** Ce qui repasse par le tampon paie aussi la dette, sans attendre un robot. */
@@ -306,7 +408,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
             if (!pulls(s)) {
                 continue;
             }
-            int n = (int) Bins.room(buffer, ItemKey.of(s), Math.min(left, s.getCount()), Map.of());
+            int n = (int) Bins.room(buffer, ItemKey.of(s), Math.min(Math.min(left, wants(ItemKey.of(s))), s.getCount()), Map.of());
             ItemStack out = n <= 0 ? ItemStack.EMPTY : h.extractItem(cursor, n, false);
             if (!out.isEmpty()) {
                 left -= out.getCount();
@@ -324,12 +426,16 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         BlockEntity target = neighbour();
         int left = MOVE;
         boolean held = false, moved = false;
+        Set<ItemKey> chosen = chosen();
         for (int i = 0; i < SLOTS && left > 0; i++) {
             ItemStack s = buffer.getStackInSlot(i);
-            if (s.isEmpty() || !filtered(s) || loops(net, target, ItemKey.of(s))) {
+            if (s.isEmpty() || DropItem.is(ItemKey.of(s)) || !passes(ItemKey.of(s), chosen) || loops(net, target, ItemKey.of(s))) {
                 continue;
             }
-            int n = Math.min(left, s.getCount());
+            int n = (int) Math.min(Math.min(left, s.getCount()), more(h, ItemKey.of(s)));
+            if (n == 0) {
+                continue;
+            }
             ItemStack rest = ItemHandlerHelper.insertItem(h, s.copyWithCount(n), false);
             int gone = n - rest.getCount();
             held |= gone == 0;
@@ -353,20 +459,42 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         if (check(net, h) != PortState.OK) {
             return out;
         }
-        Set<ItemKey> chosen = chosen();
-        Map<ItemKey, Long> promised = new LinkedHashMap<>(coming);
+        Set<ItemKey> chosen = targets(net, h);
+        Map<ItemKey, Long> promised = new LinkedHashMap<>(coming), here = Bins.content(buffer);
         for (ItemKey k : chosen) {
             boolean wet = DropItem.is(k);
             long pile = wet ? DropItem.PILE : k.maxStack(), cap = wet ? WetBin.STACK : Math.max(1, SLOTS / chosen.size()) * pile;
             long have = Bins.count(buffer, k) + coming.getOrDefault(k, 0L);
             long takes = wet ? tank().fill(DropItem.fluid(k, cap), IFluidHandler.FluidAction.SIMULATE) : h == null ? 0 : accepts(h, k, cap);
-            long n = Math.min(Math.min(cap, takes + pile) - have, free.applyAsLong(k) - keep);
+            long n = Math.min(Math.min(cap, takes + pile) - have, free.applyAsLong(k) - keep(k));
+            if (except && takes == 0) {
+                n = 0; // « tout sauf » : inutile de garder d'avance ce qui n'entre pas ici
+            }
+            if (upTo > 0) {
+                n = Math.min(n, scaled(k, upTo) - there(h, k) - count(here, k) - count(promised, k));
+            }
             n = n <= 0 || loops(net, neighbour(), k) ? 0 : Bins.room(buffer, k, n, promised);
             if (n >= (wet ? FluidType.BUCKET_VOLUME : Math.min(BATCH, k.maxStack())) || n > 0 && have == 0 && now - servedAt >= PATIENCE) {
                 out.put(k, n);
                 promised.merge(k, n, Long::sum);
             }
         }
+        return out;
+    }
+
+    /** Objets à apporter : ceux qu'on a choisis, ou neuf à la fois parmi tout ce que le réglage laisse passer. */
+    private Set<ItemKey> targets(WarehouseNet net, @Nullable IItemHandler h) {
+        Set<ItemKey> chosen = chosen();
+        if (!except && !anyWear) {
+            return chosen;
+        }
+        boolean tank = tank() != null;
+        java.util.List<ItemKey> all = net.stock().keySet().stream().filter(k -> (DropItem.is(k) ? tank : h != null) && passes(k, chosen) && !ShelfItem.hasContent(k.stack(1))).toList();
+        Set<ItemKey> out = new java.util.LinkedHashSet<>();
+        for (int i = 0; i < Math.min(SLOTS, all.size()); i++) {
+            out.add(all.get((int) Math.floorMod((long) cursor + i, (long) all.size())));
+        }
+        cursor = all.isEmpty() ? 0 : (cursor + SLOTS) % all.size();
         return out;
     }
 
@@ -390,7 +518,8 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     public Map<ItemKey, Long> deposited() {
         Map<ItemKey, Long> m = Bins.content(buffer);
         if (exporter()) {
-            m.keySet().removeAll(chosen());
+            Set<ItemKey> chosen = chosen();
+            m.keySet().removeIf(k -> passes(k, chosen));
         }
         if (m.isEmpty()) {
             waitingSince = -1;
@@ -464,7 +593,12 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         @NotNull
         @Override
         public ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
-            return pulls(stack) && runs() ? buffer.insertItem(slot, stack, simulate) : stack;
+            long n = pulls(stack) && runs() ? Math.min(stack.getCount(), wants(ItemKey.of(stack))) : 0;
+            if (n <= 0) {
+                return stack;
+            }
+            ItemStack rest = buffer.insertItem(slot, stack.copyWithCount((int) n), simulate);
+            return n == stack.getCount() ? rest : stack.copyWithCount(stack.getCount() - (int) n + rest.getCount());
         }
 
         @NotNull
@@ -507,6 +641,9 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         tag.put("Buffer", buffer.serializeNBT());
         tag.put("Filter", filter.serializeNBT());
         tag.putLong("Keep", keep);
+        tag.putLong("UpTo", upTo);
+        tag.putBoolean("Except", except);
+        tag.putBoolean("AnyWear", anyWear);
         tag.putByte("Mode", (byte) mode.ordinal());
     }
 
@@ -518,6 +655,9 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
         buffer.deserializeNBT(tag.getCompound("Buffer"));
         filter.deserializeNBT(tag.getCompound("Filter"));
         keep = Math.max(0, Math.min(MAX_KEEP, tag.getLong("Keep")));
+        upTo = Math.max(0, Math.min(MAX_KEEP, tag.getLong("UpTo")));
+        except = tag.getBoolean("Except");
+        anyWear = tag.getBoolean("AnyWear");
         mode = PortMode.at(tag.getByte("Mode"));
     }
 

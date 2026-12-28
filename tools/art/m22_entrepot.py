@@ -169,8 +169,29 @@ def textures():
     sheet.save(ENTITY / "porter.png")
 
 
+def fit(e):
+    """Une face hors du bloc sans découpe lirait la texture voisine dans l'atlas : on ramène sa découpe automatique dans la sienne."""
+    (x1, y1, z1), (x2, y2, z2) = e["from"], e["to"]
+    auto = {"down": (x1, 16 - z2, x2, 16 - z1), "up": (x1, z1, x2, z2), "north": (16 - x2, 16 - y2, 16 - x1, 16 - y1),
+            "south": (x1, 16 - y2, x2, 16 - y1), "west": (z1, 16 - y2, z2, 16 - y1), "east": (16 - z2, 16 - y2, 16 - z1, 16 - y1)}
+    for side, face in e["faces"].items():
+        u1, v1, u2, v2 = auto[side]
+        if "uv" in face or min(u1, v1) >= 0 and max(u2, v2) <= 16:
+            continue
+
+        def slide(lo, hi):
+            if hi - lo >= 16:
+                return 0, 16
+            d = -lo if lo < 0 else min(0, 16 - hi)
+            return round(lo + d, 3), round(hi + d, 3)
+
+        (u1, u2), (v1, v2) = slide(u1, u2), slide(v1, v2)
+        face["uv"] = [u1, v1, u2, v2]
+    return e
+
+
 def el(a, b, faces, **k):
-    return {"from": a, "to": b, "faces": faces, **k}
+    return fit({"from": a, "to": b, "faces": {s: dict(v) for s, v in faces.items()}, **k})
 
 
 def f(tex, uv=None, cull=None):

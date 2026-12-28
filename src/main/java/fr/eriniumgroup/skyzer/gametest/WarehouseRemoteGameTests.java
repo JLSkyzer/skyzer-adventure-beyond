@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseLinks;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
@@ -115,7 +116,7 @@ public final class WarehouseRemoteGameTests {
         need(h, l != null && l.store().equals(desk.storeId()), "la puce mène à ce Terminal");
         links(h).set(l.named("Base", 3));
         need(h, "Base".equals(links(h).of(mine).name()), "le nom suit la puce");
-        need(h, links(h).may(p, l) && !links(h).may(other, l), "seul le propriétaire y a droit");
+        need(h, links(h).may(p, l, fr.eriniumgroup.skyzer.warehouse.WarehouseRight.SEE) && !links(h).may(other, l, fr.eriniumgroup.skyzer.warehouse.WarehouseRight.SEE), "seul le propriétaire y a droit");
         ItemStack forged = new ItemStack(WarehouseContent.CHIP.get());
         ChipItem.write(forged, new Link(java.util.UUID.randomUUID(), l.store(), l.at(), other.getUUID(), "", 0));
         need(h, links(h).of(forged) == null, "une puce forgée ne mène nulle part");
@@ -395,7 +396,7 @@ public final class WarehouseRemoteGameTests {
                     for (int i = 0; i < 3; i++) {
                         TabletItem.setChip(tablet, chips.get(i));
                         Link l = links(h).of(TabletItem.chip(tablet));
-                        need(h, l != null && links(h).may(p, l) && links(h).awake(l) == desks.get(i), "puce " + i + " : " + l);
+                        need(h, l != null && links(h).may(p, l, WarehouseRight.SEE) && links(h).awake(l) == desks.get(i), "puce " + i + " : " + l);
                         need(h, svc(h).net(links(h).awake(l)).stock().getOrDefault(IRON, 0L) == (i == 0 ? 640 : 0), "stock " + i);
                     }
                     links(h).revoke(ChipItem.id(chips.get(2)));

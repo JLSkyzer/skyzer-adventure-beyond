@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.port;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -79,10 +80,10 @@ public final class PortBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof PortBlockEntity be) {
-            if (WarehouseAccess.may(sp, be)) {
+            if (WarehouseAccess.may(sp, be, WarehouseRight.MANAGE)) {
                 PortHandlers.open(sp, be);
             } else {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+                WarehouseAccess.refuse(sp, WarehouseRight.MANAGE);
             }
         }
         return InteractionResult.CONSUME;

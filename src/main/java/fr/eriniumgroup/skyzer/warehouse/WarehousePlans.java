@@ -72,6 +72,15 @@ public final class WarehousePlans {
                 .collect(Collectors.toSet());
     }
 
+    /** Une machine qui ferait cet objet et que cet Entrepôt n'a pas ; {@code null} s'il en a déjà une, ou si aucune ne le fait. */
+    @org.jetbrains.annotations.Nullable
+    public String machineFor(WarehouseNet net, ItemKey k) {
+        WayReader.Book b = book == null ? null : book.getNow(null);
+        Set<String> have = machines(net);
+        List<String> all = b == null ? List.of() : b.of(k).stream().map(Way::machine).distinct().toList();
+        return all.isEmpty() || all.stream().anyMatch(have::contains) ? null : all.get(0);
+    }
+
     CompletableFuture<Planner.Plan<ItemKey>> plan(WarehouseNet net, ItemKey goal, long wanted, Map<ItemKey, Long> free, Set<ItemKey> banned) {
         return search(machines(net), goal, wanted, new HashMap<>(free), Set.copyOf(banned), RETRIES);
     }

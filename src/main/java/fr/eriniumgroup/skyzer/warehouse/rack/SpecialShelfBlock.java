@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.rack;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,10 +106,11 @@ public final class SpecialShelfBlock extends ShelfBlock {
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof TankBlockEntity be) {
             ItemKey was = be.shownKey(slot);
             long had = be.shownCount(slot);
-            if (!WarehouseAccess.may(sp, be)) {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
-            } else if (FluidUtil.interactWithFluidHandler(sp, hand, be.hand(slot))) {
+            boolean deposit = WarehouseAccess.may(sp, be, WarehouseRight.DEPOSIT), take = WarehouseAccess.may(sp, be, WarehouseRight.TAKE);
+            if (FluidUtil.interactWithFluidHandler(sp, hand, be.hand(slot, deposit, take))) {
                 WarehouseService.get(sp.server).byHand(be, sp.getGameProfile().getName(), was == null ? be.shownKey(slot) : was, be.shownCount(slot) - had);
+            } else if (!deposit || !take) {
+                WarehouseAccess.refuse(sp, deposit ? WarehouseRight.TAKE : WarehouseRight.DEPOSIT);
             } else {
                 sp.displayClientMessage(Texts.tr(be.shownKey(slot) == null ? "warehouse.tank.none" : "warehouse.tank.no"), true);
             }

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.remote;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -37,8 +38,8 @@ public final class RegistrarBlock extends WarehouseBlock {
         }
         if (player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof RegistrarBlockEntity be) {
-            if (!WarehouseAccess.may(sp, be)) {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+            if (!WarehouseAccess.may(sp, be, WarehouseRight.MANAGE)) {
+                WarehouseAccess.refuse(sp, WarehouseRight.MANAGE);
             } else if (player.getItemInHand(hand).getItem() instanceof ChipItem && WarehouseService.get(sp.server).links().of(player.getItemInHand(hand)) == null) {
                 RegistrarHandlers.link(sp, be, player.getItemInHand(hand));
             } else {

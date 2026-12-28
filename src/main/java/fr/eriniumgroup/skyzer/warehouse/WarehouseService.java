@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.garage.Beacon;
+import fr.eriniumgroup.skyzer.warehouse.trip.Basket;
 import fr.eriniumgroup.skyzer.warehouse.craft.Card;
 import fr.eriniumgroup.skyzer.warehouse.craft.Order;
 import fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity;
@@ -196,6 +198,12 @@ public final class WarehouseService {
         if (level instanceof ServerLevel sl) {
             get(sl.getServer()).dim(sl).dirty = true;
         }
+    }
+
+    /** Le plan de cette dimension sera relu au prochain battement. */
+    public boolean stale(Level level) {
+        Dim d = dims.get(level.dimension());
+        return d != null && d.dirty;
     }
 
     /** Un feu passe au rouge ou au vert : le plan reste le même, les robots engagés vers lui s'arrêtent avant. */
@@ -554,6 +562,74 @@ public final class WarehouseService {
         return a;
     }
 
+    /** Tout un panier en une seule tournée. Ce qui manque n'empêche pas le reste de venir. */
+    public Asked ask(ServerPlayer player, HubBlockEntity hub, Map<ItemKey, Long> basket) {
+        if (basket.size() == 1) {
+            Map.Entry<ItemKey, Long> e = basket.entrySet().iterator().next();
+            return ask(player, hub, e.getKey(), e.getValue());
+        }
+        Map<ItemKey, Long> coming = new HashMap<>(coming(hub.storeId())), got = new java.util.LinkedHashMap<>();
+        List<Stop> takes = new ArrayList<>(), puts = new ArrayList<>();
+        WarehouseNet net = net(hub);
+        if (net == null || net.garages.isEmpty() || net.access(hub.storeId()).isEmpty()) {
+            return new Asked(0, Texts.tr("warehouse.status." + hub.status().id()));
+        }
+        Map<ItemKey, Long> promised = promised(net);
+        boolean full = false;
+        for (Map.Entry<ItemKey, Long> e : basket.entrySet()) {
+            ItemKey k = e.getKey();
+            long free = DropItem.is(k) ? 0 : net.stock().getOrDefault(k, 0L) - promised.getOrDefault(k, 0L), fits = free <= 0 ? 0 : hub.room(k, Math.min(e.getValue(), free), coming);
+            full |= free > 0 && fits <= 0;
+            List<Stop> from = fits <= 0 ? List.of() : gather(net, net.access(hub.storeId()).get(0).cell(), k, fits, takes);
+            long n = from.stream().mapToLong(Stop::count).sum();
+            if (n > 0) {
+                takes.addAll(from);
+                puts.add(new Stop(hub.storeId(), k, n, false));
+                coming.merge(k, n, Long::sum);
+                got.put(k, n);
+            }
+        }
+        if (got.isEmpty()) {
+            return new Asked(0, Texts.tr(full ? "warehouse.hub.full" : "warehouse.hub.none"));
+        }
+        takes.addAll(puts);
+        Map.Entry<ItemKey, Long> first = got.entrySet().iterator().next();
+        Trip t = new Trip(UUID.randomUUID(), Trip.Kind.FETCH, player.getUUID(), player.getGameProfile().getName(), first.getKey(), first.getValue(), takes);
+        t.basket = got.size() > 1 ? got : Map.of();
+        data.queue.add(t);
+        data.setDirty();
+        hub.asked(Families.of(first.getKey()));
+        return new Asked(got.values().stream().mapToLong(Long::longValue).sum(), got.equals(basket) ? Texts.tr("warehouse.hub.sent") : Texts.tr(full ? "warehouse.basket.full" : "warehouse.basket.partial"));
+    }
+
+    // --- paniers enregistrés ---
+
+    public List<Basket> baskets(UUID player) {
+        return List.copyOf(data.baskets.getOrDefault(player, List.of()));
+    }
+
+    /** Garde ce panier ; le même nom remplace l'ancien. Faux s'il y en a déjà trop. */
+    public boolean keep(UUID player, Basket b) {
+        List<Basket> mine = data.baskets.computeIfAbsent(player, k -> new ArrayList<>());
+        int at = java.util.stream.IntStream.range(0, mine.size()).filter(i -> mine.get(i).name().equalsIgnoreCase(b.name())).findFirst().orElse(-1);
+        if (at < 0 && mine.size() >= Basket.MAX) {
+            return false;
+        }
+        if (at < 0) {
+            mine.add(b);
+        } else {
+            mine.set(at, b);
+        }
+        data.setDirty();
+        return true;
+    }
+
+    public void drop(UUID player, String basket) {
+        if (data.baskets.getOrDefault(player, new ArrayList<>()).removeIf(b -> b.name().equals(basket))) {
+            data.setDirty();
+        }
+    }
+
     /** Demande au Terminal de dépôt des objets pour un Contrat. */
     Asked contract(ServerPlayer player, OutputBlockEntity out, UUID contract, ItemKey key, long n) {
         int before = data.queue.size();
@@ -656,6 +732,12 @@ public final class WarehouseService {
     /** Cherche comment en fabriquer {@code n} de plus, sans rien lancer. */
     public CompletableFuture<Planner.Plan<ItemKey>> plan(WarehouseNet net, ItemKey key, long n) {
         return plans.plan(net, key, n, free(net), orders.banned(net));
+    }
+
+    /** Voir {@link WarehousePlans#machineFor}. */
+    @Nullable
+    public String machineFor(WarehouseNet net, ItemKey key) {
+        return plans.machineFor(net, key);
     }
 
     /** Fabrique {@code n} de cet objet par le chemin que l'Entrepôt trouve ; répond quand le calcul est fini. */
@@ -827,12 +909,28 @@ public final class WarehouseService {
         }
         if (now % 2 == 0) {
             dims.values().forEach(d -> d.nets.forEach(n -> n.ports.stream().filter(b -> Math.floorMod(b.getBlockPos().hashCode() + now / 2, PORT_EVERY / 2) == 0)
-                    .forEach(b -> b.work(n))));
+                    .forEach(b -> work(n, b))));
         }
         dims.values().forEach(d -> d.nets.forEach(n -> orders.tick(n, now)));
         if (now % 5 == 0) {
             dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
         }
+        if (now % 40 == 0) {
+            dims.values().forEach(d -> d.nets.forEach(this::beacons));
+        }
+        if (now % 200 == 0) {
+            dims.values().forEach(d -> d.nets.forEach(this::crowding));
+        }
+        arriving.entrySet().removeIf(e -> {
+            ServerPlayer p = online(e.getKey());
+            if (p != null && (now < e.getValue() || !fr.eriniumgroup.skyzer.core.network.Guard.realPlayer(p))) {
+                return false;
+            }
+            if (p != null) {
+                hello(p, System.currentTimeMillis());
+            }
+            return true;
+        });
         links.tick(now, dims.values().stream().flatMap(d -> d.nets.stream()).toList(), stores.values().stream());
         contracts.tick(now);
         PorterTracks.tick(server, data.porters.values(), id -> stores.get(id) instanceof GarageBlockEntity g ? g.owner() : null, now);
@@ -927,8 +1025,8 @@ public final class WarehouseService {
     public void openDoor(ServerPlayer player, BlockPos pos) {
         Dim d = dim(player.level());
         WarehouseNet net = d.doors.get(pos);
-        if (net != null && net.garages.stream().noneMatch(g -> WarehouseAccess.may(player, g))) {
-            WarehouseAccess.refuse(player, "warehouse.denied");
+        if (net != null && net.garages.stream().noneMatch(g -> WarehouseAccess.may(player, g, WarehouseRight.SEE))) {
+            WarehouseAccess.refuse(player, WarehouseRight.SEE);
             return;
         }
         d.heldOpen.put(pos.immutable(), now() + DOOR_HELD);
@@ -1058,7 +1156,7 @@ public final class WarehouseService {
     private void decide(Porter p, WarehouseNet net, GarageBlockEntity garage, long now) {
         if (p.trip != null && p.trip.stops.isEmpty()) {
             if (p.trip.kind == Trip.Kind.FETCH && p.trip.wanted != null) {
-                note(net, p.trip.playerName, History.Act.TAKE, p.trip.wanted, p.trip.wantedCount);
+                p.trip.asked().forEach((k, n) -> note(net, p.trip.playerName, History.Act.TAKE, k, n));
             }
             finished(p.trip);
             p.trip = null;
@@ -1198,6 +1296,141 @@ public final class WarehouseService {
         return p == null || !p.dim.equals(dim) || !stores.containsKey(porter) ? null : p.motion.at(now());
     }
 
+    // --- ce que l'Entrepôt raconte ---
+
+    /** Objets différents gardés pour le résumé d'un absent. */
+    private static final int MAX_AWAY = 64;
+    /** Attente avant le résumé : le temps d'arriver et de s'identifier. */
+    private static final int HELLO = 100;
+    /** Racks presque pleins : prévenu à partir de là, et de nouveau seulement s'ils se sont vidés entre-temps. */
+    private static final int CROWDED = 90, EASED = 85;
+    private static final int GLOW_RANGE = 64;
+    private final Map<UUID, Long> arriving = new HashMap<>();
+    /** Garages des Entrepôts dont le propriétaire est déjà prévenu. */
+    private final Set<UUID> crowded = new java.util.HashSet<>();
+
+    @Nullable
+    ServerPlayer online(UUID player) {
+        return server.getPlayerList().getPlayer(player);
+    }
+
+    @Nullable
+    WarehouseNet netOf(UUID store) {
+        WarehouseBlockEntity be = stores.get(store);
+        return be == null ? null : net(be);
+    }
+
+    /** Une commande vient d'arriver : le Terminal brille pour celui qui l'attend, ou elle est gardée pour son retour. */
+    void made(Order o, Trip t) {
+        ServerPlayer p = online(o.player);
+        if (p == null) {
+            Map<ItemKey, Long> m = data.away.computeIfAbsent(o.player, k -> new java.util.LinkedHashMap<>());
+            if (m.size() < MAX_AWAY || m.containsKey(o.card.result().key())) {
+                m.merge(o.card.result().key(), o.wanted(), Long::sum);
+                data.setDirty();
+            }
+            return;
+        }
+        List<BlockPos> at = t.stops.stream().filter(s -> !s.take()).map(s -> stores.get(s.store()))
+                .filter(b -> b instanceof fr.eriniumgroup.skyzer.warehouse.craft.OutputBlockEntity && b.getLevel() == p.level() && b.getBlockPos().closerThan(p.blockPosition(), GLOW_RANGE))
+                .map(WarehouseBlockEntity::getBlockPos).distinct().toList();
+        if (!at.isEmpty()) {
+            PorterPackets.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new fr.eriniumgroup.skyzer.warehouse.net.S2CGlow(at));
+        }
+    }
+
+    /** Ce qui est arrivé en son absence, pas encore annoncé. */
+    public Map<ItemKey, Long> away(UUID player) {
+        return Map.copyOf(data.away.getOrDefault(player, Map.of()));
+    }
+
+    public void arrived(ServerPlayer p) {
+        arriving.put(p.getUUID(), now() + HELLO);
+    }
+
+    /** Le résumé de ce qui s'est passé sans lui : trois alertes au plus. */
+    private void hello(ServerPlayer p, long real) {
+        Map<ItemKey, Long> m = data.away.remove(p.getUUID());
+        if (m != null && !m.isEmpty()) {
+            data.setDirty();
+            Map.Entry<ItemKey, Long> most = java.util.Collections.max(m.entrySet(), Map.Entry.comparingByValue());
+            alert(p, true, Texts.tr("warehouse.alert.away"), m.size() == 1 ? Texts.tr("warehouse.alert.items", most.getValue(), most.getKey().stack(1).getHoverName())
+                    : Texts.tr("warehouse.alert.away.more", most.getValue(), most.getKey().stack(1).getHoverName(), m.size() - 1), most.getKey().stack(1));
+        }
+        data.orders.stream().filter(o -> o.player.equals(p.getUUID()) && o.awaited() && !o.cancelled && o.cause.alarming()).findFirst()
+                .ifPresent(o -> alert(p, false, Texts.tr("warehouse.alert.blocked"), Texts.tr("warehouse.cause." + o.cause.id()), o.card.result().key().stack(1)));
+        dims.values().stream().flatMap(d -> d.nets.stream()).flatMap(n -> n.panels.stream()
+                        .filter(b -> p.getUUID().equals(b.owner())).limit(1)
+                        .flatMap(b -> b.flow().keys().stream().filter(k -> !DropItem.is(k)).toList().stream()
+                                .map(k -> Map.entry(k, b.flow().left(k, n.stock().getOrDefault(k, 0L), real).orElse(Long.MAX_VALUE)))))
+                .filter(e -> e.getValue() < fr.eriniumgroup.skyzer.warehouse.panel.Flow.DAY).min(Map.Entry.comparingByValue())
+                .ifPresent(e -> alert(p, false, Texts.tr("warehouse.alert.soon"), Texts.tr("warehouse.alert.soon.item", e.getKey().stack(1).getHoverName()), e.getKey().stack(1)));
+    }
+
+    /** Part des cases de racks déjà prises, en pour cent. */
+    public static int fill(WarehouseNet net) {
+        long used = 0, all = 0;
+        for (ShelfBlockEntity r : net.racks) {
+            used += r.usedCases();
+            all += r.cases();
+        }
+        return all == 0 ? 0 : (int) (100 * used / all);
+    }
+
+    private void crowding(WarehouseNet net) {
+        int fill = fill(net);
+        List<UUID> ids = net.garages.stream().map(GarageBlockEntity::storeId).toList();
+        if (fill < EASED) {
+            ids.forEach(crowded::remove);
+        } else if (fill >= CROWDED && !ids.isEmpty() && ids.stream().noneMatch(crowded::contains)) {
+            crowded.addAll(ids);
+            WarehouseAccess.keepers(server, net.garages.get(0)).forEach(p -> alert(p, false, Texts.tr("warehouse.alert.crowded"), Texts.tr("warehouse.alert.crowded.now", fill),
+                    new net.minecraft.world.item.ItemStack(WarehouseContent.rack(fr.eriniumgroup.skyzer.warehouse.rack.RackTier.BASE))));
+        }
+    }
+
+    private void beacons(WarehouseNet net) {
+        boolean late = data.queue.stream().anyMatch(t -> t.stops.stream().anyMatch(s -> net.stores.containsKey(s.store())));
+        for (GarageBlockEntity g : net.garages) {
+            Porter p = data.porters.get(g.storeId());
+            Beacon b = p == null || p.problem == Porter.Problem.UNLOADED ? Beacon.OFF : p.problem != Porter.Problem.NONE ? Beacon.STUCK : late && p.trip != null ? Beacon.WAITING : Beacon.OFF;
+            if (g.getBlockState().getValue(GarageBlock.BEACON) != b) {
+                g.getLevel().setBlock(g.getBlockPos(), g.getBlockState().setValue(GarageBlock.BEACON, b), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+    }
+
+    // --- liste blanche ---
+
+    /** Joueurs qu'un propriétaire laisse entrer dans ses Entrepôts. */
+    private static final int MAX_GUESTS = 64;
+
+    @Nullable
+    public Guest guest(UUID owner, UUID player) {
+        return data.guests.getOrDefault(owner, Map.of()).get(player);
+    }
+
+    public List<Guest> guests(UUID owner) {
+        return List.copyOf(data.guests.getOrDefault(owner, Map.of()).values());
+    }
+
+    /** Ajoute ce joueur, ou change ses droits ; faux si la liste est pleine. */
+    public boolean welcome(UUID owner, Guest g) {
+        Map<UUID, Guest> list = data.guests.computeIfAbsent(owner, k -> new java.util.LinkedHashMap<>());
+        if (!list.containsKey(g.id()) && list.size() >= MAX_GUESTS) {
+            return false;
+        }
+        list.put(g.id(), g);
+        data.setDirty();
+        return true;
+    }
+
+    public void expel(UUID owner, UUID player) {
+        if (data.guests.getOrDefault(owner, Map.of()).remove(player) != null) {
+            data.setDirty();
+        }
+    }
+
     /** Un joueur monte sur un robot. */
     public void ride(ServerPlayer player, UUID porter) {
         Porter p = data.porters.get(porter);
@@ -1209,8 +1442,7 @@ public final class WarehouseService {
         if (player.distanceToSqr(at.x(), at.y() + 0.5, at.z()) > MOUNT_REACH * MOUNT_REACH) {
             return;
         }
-        if (!WarehouseAccess.may(player, garage)) {
-            WarehouseAccess.refuse(player, "warehouse.denied");
+        if (!WarehouseAccess.check(player, garage, WarehouseRight.SEE)) {
             return;
         }
         if (p.ridden()) {
@@ -1424,7 +1656,7 @@ public final class WarehouseService {
             Cell from = net.access(port.storeId()).get(0).cell();
             List<Stop> stops = new ArrayList<>(), puts = new ArrayList<>();
             want.forEach((k, n) -> {
-                List<Stop> takes = gather(net, from, k, Math.min(n, spare(net, k, stops) - port.keep()), stops);
+                List<Stop> takes = gather(net, from, k, Math.min(n, spare(net, k, stops) - port.keep(k)), stops);
                 long got = takes.stream().mapToLong(Stop::count).sum();
                 if (got > 0) {
                     stops.addAll(takes);
@@ -1472,8 +1704,16 @@ public final class WarehouseService {
         return m;
     }
 
+    private void work(WarehouseNet net, PortBlockEntity port) {
+        port.work(net, k -> trips().stream().filter(t -> t.kind == Trip.Kind.STORE).flatMap(t -> t.stops.stream())
+                .filter(x -> !x.take() && x.key().equals(k) && net.stores.containsKey(x.store())).mapToLong(Stop::count).sum());
+        if (!port.exporter() && port.state() == fr.eriniumgroup.skyzer.warehouse.port.PortState.OK && full(net, port)) {
+            port.full();
+        }
+    }
+
     /** Un dépôt attend mais aucun rack n'a de place. */
-    public boolean full(WarehouseNet net, HubBlockEntity hub) {
+    public boolean full(WarehouseNet net, WarehouseBlockEntity hub) {
         if (net.access(hub.storeId()).isEmpty()) {
             return false;
         }
@@ -1485,7 +1725,8 @@ public final class WarehouseService {
         orders.finished(t);
         ServerPlayer player = t.player == null ? null : server.getPlayerList().getPlayer(t.player);
         if (player != null && t.wanted != null && t.remote == null && t.contract == null) {
-            alert(player, true, Texts.tr("warehouse.alert.ready"), Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName()), t.wanted.stack(1));
+            alert(player, true, Texts.tr("warehouse.alert.ready"), t.basket.isEmpty() ? Texts.tr("warehouse.alert.items", t.wantedCount, t.wanted.stack(1).getHoverName())
+                    : Texts.tr("warehouse.alert.basket", t.basket.size()), t.wanted.stack(1));
         }
     }
 

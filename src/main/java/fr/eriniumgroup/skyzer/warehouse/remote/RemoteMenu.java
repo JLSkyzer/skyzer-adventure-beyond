@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.remote;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfItem;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
@@ -49,7 +50,12 @@ public final class RemoteMenu extends AbstractContainerMenu implements HybridMen
         addSlot(new BinSlot(be == null ? new ItemStackHandler(1) : be.chip(), 0, CHIP_X, CHIP_Y) {
             @Override
             public boolean mayPlace(ItemStack s) {
-                return s.getItem() instanceof ChipItem && allowed(inv.player, s);
+                return s.getItem() instanceof ChipItem && may(inv.player, be, WarehouseRight.TAKE) && allowed(inv.player, s, WarehouseRight.SEE);
+            }
+
+            @Override
+            public boolean mayPickup(Player p) {
+                return may(p, be, WarehouseRight.TAKE);
             }
 
             @Override
@@ -64,13 +70,23 @@ public final class RemoteMenu extends AbstractContainerMenu implements HybridMen
                 public boolean mayPlace(ItemStack s) {
                     return false;
                 }
+
+                @Override
+                public boolean mayPickup(Player p) {
+                    return may(p, be, WarehouseRight.TAKE);
+                }
             });
         }
         for (int i = 0; i < N; i++) {
             addSlot(new BinSlot(in, i, 8 + i % 9 * 18, IN_Y + i / 9 * 18) {
                 @Override
                 public boolean mayPlace(ItemStack s) {
-                    return !ShelfItem.hasContent(s) && super.mayPlace(s) && (be == null || allowed(inv.player, be.chip().getStackInSlot(0)));
+                    return !ShelfItem.hasContent(s) && super.mayPlace(s) && may(inv.player, be, WarehouseRight.DEPOSIT) && (be == null || allowed(inv.player, be.chip().getStackInSlot(0), WarehouseRight.DEPOSIT));
+                }
+
+                @Override
+                public boolean mayPickup(Player p) {
+                    return may(p, be, WarehouseRight.TAKE);
                 }
             });
         }
@@ -82,14 +98,18 @@ public final class RemoteMenu extends AbstractContainerMenu implements HybridMen
         }
     }
 
+    private static boolean may(Player p, @Nullable RemoteBlockEntity be, WarehouseRight right) {
+        return be == null || !(p instanceof ServerPlayer sp) || WarehouseAccess.may(sp, be, right);
+    }
+
     /** La puce d'un Entrepôt où ce joueur n'a aucun droit ne sert pas à remplir ses racks. */
-    private static boolean allowed(Player p, ItemStack chip) {
+    private static boolean allowed(Player p, ItemStack chip, WarehouseRight right) {
         if (!(p instanceof ServerPlayer sp)) {
             return true;
         }
         WarehouseLinks links = WarehouseService.get(sp.server).links();
         Link l = links.of(chip);
-        return l == null || links.may(sp, l);
+        return l == null || links.may(sp, l, right);
     }
 
     public BlockPos pos() {
@@ -149,6 +169,6 @@ public final class RemoteMenu extends AbstractContainerMenu implements HybridMen
     @Override
     public boolean stillValid(Player p) {
         return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
-                && p.level().getBlockEntity(pos) instanceof RemoteBlockEntity be && WarehouseAccess.may(sp, be);
+                && p.level().getBlockEntity(pos) instanceof RemoteBlockEntity be && WarehouseAccess.may(sp, be, WarehouseRight.SEE);
     }
 }

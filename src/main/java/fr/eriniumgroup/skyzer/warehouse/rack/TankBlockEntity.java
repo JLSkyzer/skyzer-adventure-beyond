@@ -97,7 +97,7 @@ public final class TankBlockEntity extends ShelfBlockEntity {
     }
 
     /** Une case, vue par un seau tenu en main : ce qui est promis à un robot n'est ni pris ni gêné. */
-    IFluidHandler hand(int slot) {
+    IFluidHandler hand(int slot, boolean deposit, boolean take) {
         return new IFluidHandler() {
             private WarehouseService service() {
                 return WarehouseService.get(((ServerLevel) level).getServer());
@@ -125,7 +125,7 @@ public final class TankBlockEntity extends ShelfBlockEntity {
 
             @Override
             public int fill(FluidStack from, FluidAction action) {
-                if (from.isEmpty()) {
+                if (from.isEmpty() || !deposit) {
                     return 0;
                 }
                 ItemKey k = DropItem.key(from);
@@ -140,7 +140,7 @@ public final class TankBlockEntity extends ShelfBlockEntity {
             @Override
             public @NotNull FluidStack drain(int max, FluidAction action) {
                 ItemKey k = storage.key(slot);
-                long n = k == null ? 0 : Math.min(Math.min(max, storage.count(slot)), service().handFree(TankBlockEntity.this, k));
+                long n = k == null || !take ? 0 : Math.min(Math.min(max, storage.count(slot)), service().handFree(TankBlockEntity.this, k));
                 if (n <= 0) {
                     return FluidStack.EMPTY;
                 }

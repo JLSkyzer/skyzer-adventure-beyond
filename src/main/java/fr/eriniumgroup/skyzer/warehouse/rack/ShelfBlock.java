@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.rack;
 
+import fr.eriniumgroup.skyzer.protection.guard.HandPicked;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
@@ -39,7 +41,7 @@ import java.util.Map;
  * Bloc de rangement posé. Clic droit sur sa façade : déposer la pile tenue ; clic gauche : prendre une pile ; Maj + clic
  * droit, main vide : réserver la case. Cassé, il garde son contenu.
  */
-public abstract class ShelfBlock extends WarehouseBlock {
+public abstract class ShelfBlock extends WarehouseBlock implements HandPicked {
 
     /** Creux des cases, côté façade : ne cache pas ce qui est devant, laisse entrer la lumière. */
     private static final Map<Direction, VoxelShape> HOLLOW = new EnumMap<>(Direction.class);
@@ -111,9 +113,10 @@ public abstract class ShelfBlock extends WarehouseBlock {
             return InteractionResult.SUCCESS;
         }
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof ShelfBlockEntity be) {
-            if (!WarehouseAccess.may(sp, be)) {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
-            } else if (reserve) {
+            if (!WarehouseAccess.check(sp, be, reserve ? WarehouseRight.MANAGE : WarehouseRight.DEPOSIT)) {
+                return InteractionResult.CONSUME;
+            }
+            if (reserve) {
                 String done = be.toggle(slot);
                 if (done != null) {
                     sp.displayClientMessage(Texts.tr(done), true);
@@ -159,13 +162,18 @@ public abstract class ShelfBlock extends WarehouseBlock {
         return slot >= 0 && be.canTake(slot) ? slot : -1;
     }
 
+    /** Accroupi, on casse. */
+    @Override
+    public boolean picks(Player p, BlockPos pos) {
+        return !p.isShiftKeyDown() && !p.isSpectator() && aimedSlot(p, pos) >= 0;
+    }
+
     /** Clic gauche sur une case remplie : prend une pile. */
     public static void takeByHand(ServerPlayer p, BlockPos pos, int slot) {
         if (!(p.level().getBlockEntity(pos) instanceof ShelfBlockEntity be)) {
             return;
         }
-        if (!WarehouseAccess.may(p, be)) {
-            WarehouseAccess.refuse(p, "warehouse.denied");
+        if (!WarehouseAccess.check(p, be, WarehouseRight.TAKE)) {
             return;
         }
         ItemKey key = be.handKey(slot);

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.panel;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import net.minecraftforge.fml.ModList;
@@ -53,10 +54,10 @@ public final class PanelBlock extends WarehouseBlock {
             if (sp.isSecondaryUseActive() && hand == InteractionHand.MAIN_HAND && sp.getMainHandItem().isEmpty() && ModList.get().isLoaded("oc2r") && sp.getUUID().equals(be.owner())) {
                 be.setComputers(!be.computers());
                 sp.displayClientMessage(Texts.tr(be.computers() ? "warehouse.panel.computers.on" : "warehouse.panel.computers.off"), true);
-            } else if (WarehouseAccess.may(sp, be)) {
+            } else if (WarehouseAccess.may(sp, be, WarehouseRight.SEE)) {
                 PanelHandlers.open(sp, be);
             } else {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+                WarehouseAccess.refuse(sp, WarehouseRight.SEE);
             }
         }
         return InteractionResult.CONSUME;

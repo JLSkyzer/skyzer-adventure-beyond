@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.trip;
 
+import java.util.Map;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -40,6 +41,8 @@ public final class Trip {
     @Nullable public final ItemKey wanted;
     public final long wantedCount;
     public final List<Stop> stops;
+    /** Tout ce qui est demandé d'un coup, s'il y a plusieurs objets ; {@link #wanted} en est le premier. */
+    public Map<ItemKey, Long> basket = Map.of();
     /** Fabrication servie par cette tournée. */
     @Nullable public UUID order;
     /** Contrat que ces objets vont remplir, ou {@code null}. */
@@ -55,6 +58,11 @@ public final class Trip {
         this.wanted = wanted;
         this.wantedCount = wantedCount;
         this.stops = new ArrayList<>(stops);
+    }
+
+    /** Ce que le joueur recevra, objet par objet. */
+    public Map<ItemKey, Long> asked() {
+        return !basket.isEmpty() ? basket : wanted == null ? Map.of() : Map.of(wanted, wantedCount);
     }
 
     /** Tournée sans joueur : rangement ou tri. */
@@ -131,6 +139,9 @@ public final class Trip {
         if (wanted != null) {
             t.put("Wanted", wanted.save(wantedCount));
         }
+        if (!basket.isEmpty()) {
+            t.put("Basket", Basket.write(basket));
+        }
         ListTag l = new ListTag();
         stops.forEach(s -> l.add(s.save()));
         t.put("Stops", l);
@@ -157,6 +168,7 @@ public final class Trip {
         CompoundTag w = t.getCompound("Wanted");
         Trip trip = new Trip(t.getUUID("Id"), Kind.valueOf(t.getString("Kind")), t.hasUUID("Player") ? t.getUUID("Player") : null, t.getString("Name"),
                 w.isEmpty() ? null : ItemKey.load(w), w.getLong("Count"), stops);
+        trip.basket = Basket.read(t.getList("Basket", Tag.TAG_COMPOUND));
         trip.order = t.hasUUID("Order") ? t.getUUID("Order") : null;
         trip.contract = t.hasUUID("Contract") ? t.getUUID("Contract") : null;
         trip.remote = t.hasUUID("Remote") ? t.getUUID("Remote") : null;

@@ -19,8 +19,9 @@ public final class CrewRules {
     /** Droits de départ (tableau d'E3.2). Le Capitaine n'y figure pas : il a tout. */
     public static Map<CrewRank, Set<CrewRight>> defaultRights() {
         Map<CrewRank, Set<CrewRight>> m = new EnumMap<>(CrewRank.class);
-        m.put(CrewRank.RECRUIT, EnumSet.of(CrewRight.OPEN, CrewRight.DEPOSIT));
-        m.put(CrewRank.MEMBER, EnumSet.of(CrewRight.OPEN, CrewRight.BUILD, CrewRight.DEPOSIT));
+        m.put(CrewRank.RECRUIT, EnumSet.of(CrewRight.OPEN, CrewRight.DEPOSIT, CrewRight.WAREHOUSE_SEE, CrewRight.WAREHOUSE_DEPOSIT));
+        m.put(CrewRank.MEMBER, EnumSet.of(CrewRight.OPEN, CrewRight.BUILD, CrewRight.DEPOSIT,
+                CrewRight.WAREHOUSE_SEE, CrewRight.WAREHOUSE_DEPOSIT, CrewRight.WAREHOUSE_TAKE, CrewRight.WAREHOUSE_CRAFT));
         m.put(CrewRank.SECOND, EnumSet.complementOf(EnumSet.of(CrewRight.MANAGE)));
         return m;
     }

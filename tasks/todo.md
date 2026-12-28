@@ -475,13 +475,14 @@ Serveur d'essai en `online-mode=true` (hors ligne, le Sceau bloque les faux joue
 - [x] M27, étape 6, « À distance » : puces, Tablette, Terminal distant, Entrepôt endormi, coupures brutales exactes, vidéo, wiki.
 - [x] M28, étape 7, « Finitions » : Cuves, écrans muraux, promenade, Contrats, journal, OC2R, blason, favoris, vidéo, wiki. 81 GameTests, 10 coupures brutales exactes.
   - [x] Critère 89 : une Tablette, trois puces, trois Entrepôts dont un dans une autre dimension.
-  - [ ] Recherche « Coffre » : un objet du pack garde une case vide. Le journal dit maintenant son nom (`[web] icon of … is empty`), mais le film 7 ne fait pas cette recherche : à refaire dans un film suivant.
+  - [x] Recherche « Coffre » : la case vide était le coffre de l'Ender d'EnderStorage, dessiné par CodeChickenLib. Corrigé et vu dans le film 8.
   - [x] Demandé par Killian le 27/12 (appel vocal) : montrer des machines de Mekanism automatisées dans la vidéo de l'étape 7.
   - [x] Demandé le 27/12 : dans la Station d'automatisation, la liste des machines reliées (au lieu d'un clic qui passe à la suivante) ; choisir une machine ouvre ses recettes dans JEI, « + » remplit la carte. Écrit dans `build/m28` le 27/12, essais en jeu à passer avec l'étape 7.
   - [x] Demandé le 27/12 : carte intelligente, chercher parmi tous les objets du pack (aujourd'hui la Station ne cherche que dans le stock ; le Panneau et la Tablette cherchent partout). Écrit dans `build/m28` le 27/12, essais en jeu à passer avec l'étape 7.
   - [x] Défauts trouvés par la relecture du 27/12, à corriger à l'étape 7 : la récolte des machines passe avant les demandes des joueurs (`WarehouseService.nextTrip`, contraire à S6.3) ; le stock envoyé s'arrête aux 1 500 types les plus nombreux, les objets rares disparaissent du Hub (`StockFeed.MAX_TYPES`). Écrit dans `build/m28` le 27/12, essais en jeu à passer avec l'étape 7.
   - [x] Promis `[décidé]` et absents, à faire à l'étape 7 : favoris à relancer d'un clic (S7.1) ; nom, couleur et blason d'Équipage sur le Porteur (S6).
-- [ ] M29, étape 8, « Confort » (S17 et S11 du cahier, idées toutes prises par Killian le 27/12) : plan et code écrits (`build/m29`), à intégrer après M28, puis essais, wiki, vidéo. Avant d'ouvrir le serveur à des Équipages : les droits. Gardées pour plus tard, pas encore montrées en détail : carte des bouchons, colonne à vider.
+- [x] M29, étape 8, « Confort » (S17 et S11 du cahier) : droits par liste ou par rang, panier, « au plus » et « sauf » des ports, gyrophare, alertes, vidéo, wiki.
+  - [ ] Gardées pour plus tard, pas encore montrées en détail à Killian : carte des bouchons, colonne à vider.
 - [ ] M30, étape 9, « Create » (demandée par Killian le 27/12, appel vocal) : rendre l'Entrepôt compatible avec les machines de Create, puis une page de wiki par type de machine (la monter, la relier, l'automatiser) et une vidéo. Code, essais, film et wiki écrits (`build/m30`), à intégrer après M29.
   - [ ] Essais en jeu de ce qui est seulement déclaré (`data/.../warehouse_machines/create.json`, aucun essai) : meule, bassin + mélangeur, bassin + presse, dépôt + presse.
   - [ ] « + » de JEI sur une recette de presse : bassin et dépôt portent le même outil, c'est la machine choisie dans la Station qui tranche ; envoyer plutôt le type de recette.

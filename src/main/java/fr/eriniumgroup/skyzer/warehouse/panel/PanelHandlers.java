@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.panel;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseLinks;
 import fr.eriniumgroup.skyzer.warehouse.remote.ChipItem;
 import fr.eriniumgroup.skyzer.warehouse.remote.Link;
@@ -80,6 +81,8 @@ public final class PanelHandlers {
         com.google.gson.JsonArray found = new com.google.gson.JsonArray();
         /** Le journal est à l'écran : sinon, rien n'en est envoyé. */
         boolean journal;
+        /** L'onglet « Accès » est à l'écran. */
+        boolean access;
         /** De loin : la puce regardée, {@code null} si le joueur n'y a plus accès d'ici. */
         @Nullable Function<ServerPlayer, ItemStack> away;
         /** Cette puce est dans une Tablette : on la change depuis la page. */
@@ -145,6 +148,10 @@ public final class PanelHandlers {
                 c.seen.wish.buy(p, c.panel, c.net, OrderFeed.count(c.in, "total"), (text, ok) -> CraftHandlers.say(p, SCREEN, text, ok));
             }
         });
+        reg("access", (p, c) -> c.seen.access = flag(c.in, "on"));
+        reg("invite", (p, c) -> AccessFeed.invite(p, c.panel, string(c.in, "name")));
+        reg("expel", (p, c) -> AccessFeed.expel(p, c.panel, uuid(string(c.in, "id"))));
+        reg("right", (p, c) -> AccessFeed.right(p, c.panel, uuid(string(c.in, "id")), WarehouseRight.byId(string(c.in, "right")), flag(c.in, "on")));
         reg("chip", (p, c) -> swapChip(p, string(c.in, "id")));
         reg("rule", (p, c) -> {
             ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
@@ -197,7 +204,10 @@ public final class PanelHandlers {
         WebActionRouter.register(SCREEN, action, (p, in) -> {
             Seen seen = SEEN.get(p.getUUID());
             Place at = seen == null ? null : place(p, seen);
-            if (at != null && (seen.away == null || AWAY.contains(action))) {
+            WarehouseRight need = NEEDS.getOrDefault(action, WarehouseRight.SEE);
+            if (at != null && need != WarehouseRight.SEE && !may(p, at, need)) {
+                CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.denied." + need.id()), false);
+            } else if (at != null && (seen.away == null || AWAY.contains(action))) {
                 body.accept(p, new Ctx(at.block, at.block == null ? null : WarehouseService.get(p.server).net(at.block), seen, at, in));
                 Place now = place(p, seen);
                 if (now != null) {
@@ -226,6 +236,18 @@ public final class PanelHandlers {
     /** Ce qu'on peut faire de loin (S9.1) : voir et faire fabriquer. Le reste se règle sur place. */
     private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "chip", "star", "again");
 
+    /** Droit que demande chaque action ; les autres ne font que regarder. */
+    private static final Map<String, WarehouseRight> NEEDS = new HashMap<>();
+
+    static {
+        List.of("make", "buy", "order", "again", "stop", "pause", "first", "star").forEach(a -> NEEDS.put(a, WarehouseRight.CRAFT));
+        List.of("jobs", "sort", "family", "rule", "rename", "zone", "invite", "expel", "right").forEach(a -> NEEDS.put(a, WarehouseRight.MANAGE));
+    }
+
+    private static boolean may(ServerPlayer p, Place at, WarehouseRight right) {
+        return at.link != null ? WarehouseService.get(p.server).links().may(p, at.link, right) : at.block != null && WarehouseAccess.may(p, at.block, right);
+    }
+
     /** D'où ce joueur regarde : un Panneau, ou une puce ({@code away}) dans une Tablette ou un Terminal distant. */
     private record Place(@Nullable WarehouseBlockEntity block, @Nullable Link link, String why) {}
 
@@ -242,7 +264,7 @@ public final class PanelHandlers {
         }
         WarehouseLinks links = WarehouseService.get(p.server).links();
         Link l = links.of(chip);
-        String why = chip.isEmpty() ? "no_chip" : ChipItem.id(chip) == null ? "blank" : l == null ? "revoked" : !links.may(p, l) ? "denied" : "";
+        String why = chip.isEmpty() ? "no_chip" : ChipItem.id(chip) == null ? "blank" : l == null ? "revoked" : !links.may(p, l, WarehouseRight.SEE) ? "denied" : "";
         return why.isEmpty() ? new Place(links.awake(l), l, "") : new Place(null, null, why);
     }
 
@@ -254,7 +276,7 @@ public final class PanelHandlers {
     /** Le Terminal distant devant lequel il est. */
     public static void openRemote(ServerPlayer p, RemoteBlockEntity at) {
         BlockPos pos = at.getBlockPos();
-        openAway(p, q -> Guard.near(q, q.level().dimension(), pos, 8.0) && q.level().getBlockEntity(pos) instanceof RemoteBlockEntity r && WarehouseAccess.may(q, r)
+        openAway(p, q -> Guard.near(q, q.level().dimension(), pos, 8.0) && q.level().getBlockEntity(pos) instanceof RemoteBlockEntity r && WarehouseAccess.may(q, r, WarehouseRight.SEE)
                 ? r.chip().getStackInSlot(0) : null, pos);
     }
 
@@ -341,7 +363,7 @@ public final class PanelHandlers {
     @Nullable
     private static PanelBlockEntity usable(ServerPlayer p, BlockPos pos) {
         return Guard.realPlayer(p) && Guard.near(p, p.level().dimension(), pos, 8.0) && p.level().getBlockEntity(pos) instanceof PanelBlockEntity be
-                && WarehouseAccess.may(p, be) ? be : null;
+                && WarehouseAccess.may(p, be, WarehouseRight.SEE) ? be : null;
     }
 
     /** Le Garage visé, s'il est bien dans l'Entrepôt de ce Panneau. */
@@ -378,6 +400,15 @@ public final class PanelHandlers {
             }
         }
         return out;
+    }
+
+    @Nullable
+    private static UUID uuid(String s) {
+        try {
+            return UUID.fromString(s);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private static String string(JsonObject in, String k) {
@@ -448,6 +479,7 @@ public final class PanelHandlers {
         if (seen.away != null) {
             if (all) {
                 seen.put(o, "away", away(p, at, seen.tablet));
+                seen.put(o, "can", AccessFeed.mine(r -> may(p, at, r)));
                 JsonObject stock = net == null ? seen.stock.diff(remembered(p, at), Map.of()) : seen.stock.diff(service, net);
                 if (stock.size() > 0) {
                     o.add("stock", stock);
@@ -486,9 +518,14 @@ public final class PanelHandlers {
             seen.put(o, "found", seen.plan.where(holding(net, StockFeed.find(net, seen.chosen))));
             seen.put(o, "zones", zones(net, seen.plan));
             seen.put(o, "problems", problems(service, net));
+            seen.put(o, "can", AccessFeed.mine(r -> may(p, at, r)));
+            if (seen.access && at.block != null) {
+                seen.put(o, "access", AccessFeed.json(p.server, at.block));
+            }
             if (seen.journal && at.block instanceof PanelBlockEntity panel) {
                 seen.put(o, "journal", JournalFeed.json(panel, net));
             }
+            seen.put(o, "fill", new JsonPrimitive(WarehouseService.fill(net)));
             seen.put(o, "energy", new JsonPrimitive(net.energyCapacity() == 0 ? 0 : (int) (100 * net.energy() / net.energyCapacity())));
         }
         return o;

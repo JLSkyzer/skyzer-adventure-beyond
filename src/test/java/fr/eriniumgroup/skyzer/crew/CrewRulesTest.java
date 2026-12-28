@@ -41,10 +41,11 @@ class CrewRulesTest {
     @Test
     void lesDroitsDeDepartSuiventLeCahier() {
         Map<CrewRank, Set<CrewRight>> m = CrewRules.defaultRights();
-        assertEquals(Set.of(CrewRight.OPEN, CrewRight.DEPOSIT), m.get(CrewRank.RECRUIT));
-        assertEquals(Set.of(CrewRight.OPEN, CrewRight.BUILD, CrewRight.DEPOSIT), m.get(CrewRank.MEMBER));
+        assertEquals(Set.of(CrewRight.OPEN, CrewRight.DEPOSIT, CrewRight.WAREHOUSE_SEE, CrewRight.WAREHOUSE_DEPOSIT), m.get(CrewRank.RECRUIT));
+        assertEquals(Set.of(CrewRight.OPEN, CrewRight.BUILD, CrewRight.DEPOSIT, CrewRight.WAREHOUSE_SEE, CrewRight.WAREHOUSE_DEPOSIT,
+                CrewRight.WAREHOUSE_TAKE, CrewRight.WAREHOUSE_CRAFT), m.get(CrewRank.MEMBER));
         assertEquals(Set.of(CrewRight.OPEN, CrewRight.BUILD, CrewRight.DEPOSIT, CrewRight.WITHDRAW, CrewRight.INVITE,
-                CrewRight.KICK, CrewRight.DOMAIN), m.get(CrewRank.SECOND));
+                CrewRight.KICK, CrewRight.DOMAIN, CrewRight.WAREHOUSE_SEE, CrewRight.WAREHOUSE_DEPOSIT, CrewRight.WAREHOUSE_TAKE, CrewRight.WAREHOUSE_CRAFT, CrewRight.WAREHOUSE_MANAGE), m.get(CrewRank.SECOND));
     }
 
     @Test

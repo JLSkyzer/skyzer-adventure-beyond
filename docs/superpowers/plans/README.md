@@ -42,6 +42,7 @@ telles dans les plans, regardent vers l'avant).
 | 29 | M26 | `2026-12-27-m26-entrepot-intelligence.md` | `CAHIER_ENTREPOT.md` S8.3 à S8.5 | 85, 86 | M25 | 7 |
 | 30 | M27 | `2026-12-27-m27-entrepot-a-distance.md` | `CAHIER_ENTREPOT.md` S9, S11 | 81, 89, 91, 95 | M26 | 5 |
 | 31 | M28 | `2026-12-27-m28-entrepot-finitions.md` | `CAHIER_ENTREPOT.md` S4.4, S6.1, S7.1, S12.3 | 75, 88, 91, 97 | M27 | 6 |
+| 32 | M29 | `2026-12-27-m29-entrepot-confort.md` | `CAHIER_ENTREPOT.md` S11, S17 | — | M28 | 6 |
 
 M18 à M21 : sections notées E, de `CAHIER_EQUIPAGES_DOMAINES.md`.
 

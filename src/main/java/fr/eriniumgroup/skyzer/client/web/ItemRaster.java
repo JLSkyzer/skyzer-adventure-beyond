@@ -19,7 +19,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -62,17 +61,15 @@ final class ItemRaster {
     static byte[] png(ItemStack stack) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         BakedModel model = mc.getItemRenderer().getModel(stack, null, null, 0);
-        boolean coded = model.isCustomRenderer();
-        PoseStack pose = new PoseStack();
-        pose.translate(WIDE / 2f, WIDE / 2f, 0);
-        pose.scale(WIDE, WIDE, WIDE);
-        model = model.applyTransform(ItemDisplayContext.GUI, pose, false);
-        pose.translate(-.5f, -.5f, -.5f);
         ItemRaster r = new ItemRaster();
-        if (coded) {
-            r.coded(stack, pose, model.usesBlockLight());
+        if (model.isCustomRenderer()) {
+            r.coded(stack, model);
             return r.drawn == 0 ? null : r.encoded();
         }
+        PoseStack pose = centred();
+        BakedModel whole = model;
+        model = model.applyTransform(ItemDisplayContext.GUI, pose, false);
+        pose.translate(-.5f, -.5f, -.5f);
         RandomSource random = RandomSource.create();
         for (BakedModel pass : model.getRenderPasses(stack, true)) {
             for (int side = 0; side <= 6; side++) {
@@ -82,14 +79,25 @@ final class ItemRaster {
                 }
             }
         }
+        if (r.drawn == 0) {
+            r.coded(stack, whole);
+        }
         return r.drawn == 0 ? null : r.encoded();
     }
 
-    /** Fait dessiner l'objet par son propre code, dans nos listes de faces. */
-    private void coded(ItemStack stack, PoseStack pose, boolean solid) {
+    private static PoseStack centred() {
+        PoseStack pose = new PoseStack();
+        pose.translate(WIDE / 2f, WIDE / 2f, 0);
+        pose.scale(WIDE, WIDE, WIDE);
+        return pose;
+    }
+
+    /** Fait dessiner l'objet par le jeu, dans nos listes de faces : les mods qui se greffent sur ce dessin (CodeChickenLib) sont servis aussi. */
+    private void coded(ItemStack stack, BakedModel model) {
+        boolean solid = model.usesBlockLight();
         Map<RenderType, Faces> all = new LinkedHashMap<>();
         MultiBufferSource into = type -> all.computeIfAbsent(type, t -> new Faces());
-        IClientItemExtensions.of(stack).getCustomRenderer().renderByItem(stack, ItemDisplayContext.GUI, pose, into, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        Minecraft.getInstance().getItemRenderer().render(stack, ItemDisplayContext.GUI, false, centred(), into, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, model);
         all.forEach((type, faces) -> {
             if (type.mode() != VertexFormat.Mode.QUADS || faces.corners.size() < 4 || type.toString().contains("glint")) {
                 return; // traits, et reflet des objets enchantés

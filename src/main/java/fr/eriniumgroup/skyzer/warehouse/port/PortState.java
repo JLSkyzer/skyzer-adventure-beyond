@@ -14,7 +14,9 @@ public enum PortState {
     /** Un Importeur reprend ici ce que l'Exporteur y mettrait. */
     LOOP,
     /** L'inventaire collé est plein. */
-    BLOCKED;
+    BLOCKED,
+    /** L'Importeur a de quoi ranger, mais plus aucun rack n'a de place. */
+    FULL;
 
     public String id() {
         return name().toLowerCase(java.util.Locale.ROOT);

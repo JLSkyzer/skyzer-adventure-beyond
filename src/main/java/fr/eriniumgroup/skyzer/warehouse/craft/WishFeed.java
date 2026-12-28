@@ -113,6 +113,10 @@ public final class WishFeed {
         o.addProperty("ticks", Math.round(ticks));
         o.add("taken", counts(plan.taken()));
         o.add("missing", counts(plan.missing()));
+        JsonArray lack = new JsonArray();
+        java.util.stream.Stream.concat(plan.outcome() == Planner.Outcome.NO_WAY ? java.util.stream.Stream.of(key) : java.util.stream.Stream.empty(), plan.missing().keySet().stream())
+                .map(k -> service.machineFor(net, k)).filter(java.util.Objects::nonNull).distinct().limit(3).forEach(m -> lack.add(OrderFeed.machine(m)));
+        o.add("lack", lack);
         Purchases.Offer offer = plan.missing().isEmpty() ? null : Purchases.offer(p, net, plan.missing());
         if (offer != null) {
             o.add("offer", offer.json());

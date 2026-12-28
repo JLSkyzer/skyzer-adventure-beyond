@@ -150,8 +150,57 @@
     tabs.count('orders', list.length);
     var read = !far() && tabs.now() === 'journal';
     if (read !== reading) { reading = read; Kit.send('journal', { on: read }); }
-    $('robots').hidden = on || read; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length; $('journal').hidden = !read;
+    var who = !far() && tabs.now() === 'access';
+    if (who !== guarding) { guarding = who; Kit.send('access', { on: who }); }
+    $('robots').hidden = on || read || who; $('access').hidden = !who; $('orders').hidden = !on; $('idle').hidden = !on || !!list.length; $('journal').hidden = !read;
     Orders.list($('orders'), list, function (o) { return star(o); }); favourites();
+  }
+
+  // ---- droits : ce que je ne peux pas faire ne se montre pas ; la liste blanche, ou les rangs de l'Équipage
+  var guarding = false, RIGHTS = ['see', 'deposit', 'take', 'craft', 'manage'], SIGNS = {
+    see: 'M8 3C4 3 1.5 6 .5 8 1.5 10 4 13 8 13s6.5-3 7.5-5C14.5 6 12 3 8 3zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z', deposit: 'M6 1h4v5h3L8 11 3 6h3zM1 10h2v3h10v-3h2v5H1z',
+    take: 'M8 1l5 5h-3v5H6V6H3zM1 10h2v3h10v-3h2v5H1z', craft: 'M2 2h9l3 3-2 2-2-2v2L4 14l-2-2 6-6H2z', manage: 'M7 1h2l.4 2 1.500.7L12.700 2.500l1.400 1.400-1.200 1.700.7 1.500 2 .4v2l-2 .4-.7 1.500 1.200 1.700-1.400 1.400-1.700-1.200-1.500.7L9 15H7l-.4-2-1.500-.7-1.700 1.200-1.400-1.400 1.200-1.700-.7-1.500L.5 9V7l2-.4.7-1.500L2 3.400 3.400 2l1.700 1.200L6.600 2.500zM8 5.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z' };
+  function can() { RIGHTS.forEach(function (r) { $('root').classList.toggle('no-' + r, !!state().can && state().can.indexOf(r) < 0); }); }
+  function may(r) { return !state().can || state().can.indexOf(r) >= 0; }
+  function sign(r, on, fn) {
+    var svg = document.createElementNS('http' + '://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http' + '://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 16 16'); p.setAttribute('d', SIGNS[r]); p.setAttribute('fill-rule', 'evenodd'); svg.appendChild(p);
+    var b = Kit.el(fn ? 'button' : 'span', { 'class': 'sign' + (on ? ' on' : ''), title: Kit.t(T + 'right.' + r) }, svg);
+    if (fn) { b.addEventListener('click', fn); }
+    return b;
+  }
+  function access() {
+    var a = state().access, box = $('access'), top = box.scrollTop, edit = may('manage'); 
+    if (!a || document.activeElement && document.activeElement.id === 'who') { return; }
+    empty(box);
+    if (a.mode === 'crew') {
+      box.appendChild(Kit.el('div', { 'class': 'head' }, Kit.crest(a.crest, 40), Kit.el('b', { text: a.name })));
+      a.ranks.slice().reverse().forEach(function (r) {
+        var row = Kit.el('div', { 'class': 'guest' }, Kit.el('span', { 'class': 'who', text: r.name || Kit.t(T + 'rank.' + r.id) }));
+        RIGHTS.forEach(function (x) { row.appendChild(sign(x, r.rights[x])); }); box.appendChild(row);
+      });
+      box.appendChild(Kit.el('small', { text: Kit.t(T + 'access.crew') }));
+      return;
+    }
+    if (a.mode === 'open') { box.appendChild(Kit.el('small', { text: Kit.t(T + 'access.open') })); return; }
+    box.appendChild(Kit.el('div', { 'class': 'head' }, Kit.renderAvatar(a.owner, 32), Kit.el('b', { text: a.owner.name })));
+    a.guests.forEach(function (g) {
+      var row = Kit.el('div', { 'class': 'guest' }, Kit.renderAvatar(g.avatar, 24), Kit.el('span', { 'class': 'who', text: g.name }));
+      RIGHTS.forEach(function (x) { row.appendChild(sign(x, g.rights[x], edit && x !== 'see' ? function () { Kit.send('right', { id: g.id, right: x, on: !g.rights[x] }); } : null)); });
+      if (edit) { row.appendChild(Orders.act('stop', 'stop', function () { Kit.send('expel', { id: g.id }); })); row.lastChild.title = Kit.t(T + 'access.expel'); }
+      box.appendChild(row);
+    });
+    if (!a.guests.length) { box.appendChild(Kit.el('small', { text: Kit.t(T + 'access.none') })); }
+    if (edit) {
+      var input = Kit.el('input', { 'class': 'kit-input', id: 'who', maxlength: '16', placeholder: Kit.t(T + 'access.name') });
+      function add() { var n = input.value.trim(); input.blur(); if (n) { Kit.send('invite', { name: n }); } }
+      input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13) { add(); } });
+      box.appendChild(Kit.el('div', { 'class': 'add' }, input, button('access.add', 'seve', add)));
+      var near = Kit.el('nav', {});
+      a.near.forEach(function (x) { var b = Kit.el('button', { title: x.name }, Kit.renderAvatar(x.avatar, 28)); b.addEventListener('click', function () { Kit.send('invite', { name: x.name }); }); near.appendChild(b); });
+      box.appendChild(near);
+    }
+    box.scrollTop = top;
   }
 
   // ---- journal : ce qui va manquer, ce qui monte, qui a pris quoi
@@ -235,7 +284,13 @@
   }
   function energy() {
     var e = state().energy || 0;
-    document.querySelector('.gauge i').style.width = e + '%'; document.querySelector('#energy b').textContent = e + '\u00a0%';
+    document.querySelector('#energy i').style.width = e + '%'; document.querySelector('#energy b').textContent = e + '\u00a0%';
+  }
+
+  function fill() {
+    var n = state().fill; $('fill').hidden = n === undefined || !!far(); if (n === undefined) { return; }
+    $('fill').className = n >= 90 ? 'full' : n >= 75 ? 'soon' : ''; $('fill').title = Kit.t(T + 'panel.fill', n + '\u00a0%');
+    document.querySelector('#fill i').style.width = n + '%'; document.querySelector('#fill b').textContent = n + '\u00a0%';
   }
 
   // ---- plan
@@ -266,7 +321,7 @@
     Plan.size();
   }
 
-  function all() { Plan.state = state(); away(); sorted(); grid(); energy(); problems(); Plan.changed(); floors(); robots(); orders(); journal(); families(); $('tidy').classList.toggle('on', tidying()); }
+  function all() { Plan.state = state(); can(); away(); sorted(); grid(); energy(); fill(); problems(); Plan.changed(); floors(); robots(); orders(); journal(); access(); families(); $('tidy').classList.toggle('on', tidying()); }
   document.addEventListener('DOMContentLoaded', function () {
     Plan.onPick = pick; Plan.onAisle = families;
     $('tidy').addEventListener('click', function () { Kit.send('sort', { on: !tidying() }); });
@@ -287,11 +342,14 @@
     Kit.onPatch(function (p) {
       Plan.state = state();
       if (p.away) { away(); }
+      if (p.can) { can(); }
+      if (p.access || p.can) { access(); }
       if (p.stock || p.cards || p.rules || p.wanted || p.wish) { grid(); } else if (p.quote) { machines(); }
       if (p.orders || p.rules) { orders(); }
       if (p.journal) { journal(); }
       if (p.message) { message(p.message); }
       if (p.energy !== undefined) { energy(); }
+      if (p.fill !== undefined) { fill(); }
       if (p.problems) { problems(); }
       if (p.map) { floors(); }
       if (p.racks) { families(); }

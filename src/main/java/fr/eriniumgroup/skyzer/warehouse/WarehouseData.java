@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
+import fr.eriniumgroup.skyzer.warehouse.trip.Basket;
 import fr.eriniumgroup.skyzer.warehouse.craft.Order;
 import fr.eriniumgroup.skyzer.warehouse.journal.Ledger;
 import fr.eriniumgroup.skyzer.warehouse.journal.Op;
@@ -38,6 +39,12 @@ public final class WarehouseData extends SavedData {
     final List<Order> orders = new ArrayList<>();
     /** Stocks minimums et objets interdits. */
     final List<Rule> rules = new ArrayList<>();
+    /** Listes blanches, par propriétaire (S11). Gardées même quand un Équipage les remplace. */
+    final Map<UUID, Map<UUID, Guest>> guests = new LinkedHashMap<>();
+    /** Paniers enregistrés, par joueur. */
+    final Map<UUID, List<Basket>> baskets = new LinkedHashMap<>();
+    /** Fabriqué pendant qu'un joueur était absent. */
+    final Map<UUID, Map<ItemKey, Long>> away = new LinkedHashMap<>();
     /** Puces, par identifiant. */
     final Map<UUID, Link> links = new LinkedHashMap<>();
     /** Dernier état connu, par Terminal d'enregistrement. */
@@ -85,6 +92,19 @@ public final class WarehouseData extends SavedData {
             Rule r = Rule.load((CompoundTag) t);
             if (r != null) {
                 d.rules.add(r);
+            }
+        }
+        for (Tag t : tag.getList("Guests", Tag.TAG_COMPOUND)) {
+            Guest g = Guest.load((CompoundTag) t);
+            d.guests.computeIfAbsent(((CompoundTag) t).getUUID("Owner"), k -> new LinkedHashMap<>()).put(g.id(), g);
+        }
+        for (Tag t : tag.getList("Baskets", Tag.TAG_COMPOUND)) {
+            d.baskets.computeIfAbsent(((CompoundTag) t).getUUID("Player"), k -> new ArrayList<>()).add(Basket.load((CompoundTag) t));
+        }
+        for (Tag t : tag.getList("Away", Tag.TAG_COMPOUND)) {
+            ItemKey k = ItemKey.load((CompoundTag) t);
+            if (k != null) {
+                d.away.computeIfAbsent(((CompoundTag) t).getUUID("Player"), x -> new LinkedHashMap<>()).merge(k, ((CompoundTag) t).getLong("Count"), Long::sum);
             }
         }
         for (Tag t : tag.getList("Links", Tag.TAG_COMPOUND)) {
@@ -141,6 +161,27 @@ public final class WarehouseData extends SavedData {
         ListTag set = new ListTag();
         rules.forEach(r -> set.add(r.save()));
         tag.put("Rules", set);
+        ListTag listed = new ListTag();
+        guests.forEach((owner, l) -> l.values().forEach(g -> {
+            CompoundTag t = g.save();
+            t.putUUID("Owner", owner);
+            listed.add(t);
+        }));
+        tag.put("Guests", listed);
+        ListTag kept = new ListTag();
+        baskets.forEach((player, l) -> l.forEach(b -> {
+            CompoundTag t = b.save();
+            t.putUUID("Player", player);
+            kept.add(t);
+        }));
+        tag.put("Baskets", kept);
+        ListTag done = new ListTag();
+        away.forEach((player, m) -> m.forEach((k, n) -> {
+            CompoundTag t = k.save(n);
+            t.putUUID("Player", player);
+            done.add(t);
+        }));
+        tag.put("Away", done);
         ListTag chips = new ListTag();
         links.values().forEach(l -> chips.add(l.save()));
         tag.put("Links", chips);

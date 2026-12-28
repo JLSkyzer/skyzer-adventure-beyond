@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.screen;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
@@ -88,8 +89,8 @@ public final class ScreenBlock extends WarehouseBlock {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && Guard.near(sp, level.dimension(), pos, 8.0) && WarehouseConfig.enabled()
                 && level.getBlockEntity(pos) instanceof ScreenBlockEntity be) {
             ScreenBlockEntity whole = be.whole();
-            if (whole == null || !WarehouseAccess.may(sp, whole)) {
-                WarehouseAccess.refuse(sp, "warehouse.denied");
+            if (whole == null || !WarehouseAccess.may(sp, whole, WarehouseRight.MANAGE)) {
+                WarehouseAccess.refuse(sp, WarehouseRight.MANAGE);
             } else {
                 set(sp, whole, held);
                 WallScreens.show(sp.server, whole);

@@ -46,3 +46,6 @@
 .chain { display: flex; flex-wrap: wrap; gap: .15em .5em; padding-top: .2em; }
 .chain span { display: flex; align-items: center; gap: .15em; font-size: .8em; opacity: .6; } .chain span.on { opacity: 1; color: var(--gold-light); }
 .chain .kit-icon { width: 1.4em; height: 1.4em; }
+
+.place { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 7px; margin-bottom: 6px; background: rgba(251, 191, 36, .1); border: 1px solid rgba(251, 191, 36, .45); }
+.place .kit-icon { width: 26px; height: 26px; } .place b { color: var(--gold-light); font-weight: 600; } .place .one { display: flex; align-items: center; gap: 6px; }

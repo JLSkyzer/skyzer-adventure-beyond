@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -39,8 +40,8 @@ public final class AutomationBlock extends WarehouseBlock {
                 || !(level.getBlockEntity(pos) instanceof AutomationBlockEntity be)) {
             return InteractionResult.CONSUME;
         }
-        if (!WarehouseAccess.may(sp, be)) {
-            WarehouseAccess.refuse(sp, "warehouse.denied");
+        if (!WarehouseAccess.may(sp, be, WarehouseRight.MANAGE)) {
+            WarehouseAccess.refuse(sp, WarehouseRight.MANAGE);
             return InteractionResult.CONSUME;
         }
         ItemStack held = player.getItemInHand(hand);

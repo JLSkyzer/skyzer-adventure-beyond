@@ -42,8 +42,13 @@ public final class DomainAccess {
             return false;
         }
         // casser un conteneur verrouillé, c'est aussi l'ouvrir
-        Domain.Lock lock = pos == null || action != DomainAction.CONTAINER && action != DomainAction.BUILD ? null : d.lockAt(pos);
-        return lock == null || relation == Relation.OWNER || opens(lock, player);
+        return pos == null || action != DomainAction.CONTAINER && action != DomainAction.BUILD || unlocked(d, player, pos);
+    }
+
+    /** Aucun verrou sur ce bloc, ou un verrou que ce joueur ouvre. */
+    public static boolean unlocked(Domain d, UUID player, BlockPos pos) {
+        Domain.Lock lock = d.lockAt(pos);
+        return lock == null || relation(d, player) == Relation.OWNER || opens(lock, player);
     }
 
     private static boolean opens(Domain.Lock lock, UUID player) {

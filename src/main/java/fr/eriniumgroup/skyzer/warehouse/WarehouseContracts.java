@@ -63,7 +63,7 @@ public final class WarehouseContracts {
         }
         Source best = null;
         for (WarehouseNet net : service.nets()) {
-            OutputBlockEntity out = net.outputs.stream().filter(o -> !net.access(o.storeId()).isEmpty() && WarehouseAccess.may(player, o)).findFirst().orElse(null);
+            OutputBlockEntity out = net.outputs.stream().filter(o -> !net.access(o.storeId()).isEmpty() && WarehouseAccess.may(player, o, WarehouseRight.TAKE)).findFirst().orElse(null);
             if (out == null || net.garages.isEmpty()) {
                 continue;
             }

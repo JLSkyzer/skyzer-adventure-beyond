@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.remote;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -48,7 +49,9 @@ public final class RemoteHandlers {
         reg("ask", (p, c) -> {
             ItemKey key = c.see.stock.keySet().stream().filter(k -> k.token().equals(string(c.in, "item"))).findFirst().orElse(null);
             long n = c.in.get("count") instanceof JsonPrimitive v && v.isNumber() ? Math.max(1, Math.min(MAX_ASK, v.getAsLong())) : 1;
-            if (key != null && c.see.link != null) {
+            if (key != null && c.see.link != null && !WarehouseService.get(p.server).links().may(p, c.see.link, WarehouseRight.TAKE)) {
+                CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.denied.take"), false);
+            } else if (key != null && c.see.link != null) {
                 WarehouseService.Asked a = WarehouseService.get(p.server).links().fetch(p, c.at, c.see.link, key, n);
                 CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0);
             }
@@ -76,7 +79,7 @@ public final class RemoteHandlers {
         WarehouseLinks links = service.links();
         ItemStack chip = at.chip().getStackInSlot(0);
         Link l = links.of(chip);
-        String bad = chip.isEmpty() ? "no_chip" : ChipItem.id(chip) == null ? "blank" : l == null ? "revoked" : !links.may(p, l) ? "denied" : "";
+        String bad = chip.isEmpty() ? "no_chip" : ChipItem.id(chip) == null ? "blank" : l == null ? "revoked" : !links.may(p, l, WarehouseRight.SEE) ? "denied" : "";
         if (!bad.isEmpty()) {
             return new See(null, null, Map.of(), bad);
         }
@@ -165,6 +168,7 @@ public final class RemoteHandlers {
         Memory old = see.link == null || see.awake != null ? null : service.links().memory(see.link);
         o.addProperty("seen", old == null ? 0 : old.at());
         o.addProperty("price", see.link == null ? 0 : Teleport.cost(1, 1, see.link.at().dimension().equals(p.level().dimension())));
+        o.addProperty("take", see.link == null || service.links().may(p, see.link, WarehouseRight.TAKE));
         if (see.link == null) {
             return o;
         }

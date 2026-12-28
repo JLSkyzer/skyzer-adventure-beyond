@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.gametest;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
@@ -322,8 +323,8 @@ public final class WarehouseGameTests {
         RackBlockEntity r = be(h, RACK);
         hub.setOwner(owner);
         r.setOwner(owner);
-        need(h, WarehouseAccess.may(owner, hub) && WarehouseAccess.may(owner, r), "le poseur est refusé");
-        need(h, !WarehouseAccess.may(other, hub) && !WarehouseAccess.may(other, r), "un étranger est accepté");
+        need(h, WarehouseAccess.may(owner, hub, WarehouseRight.MANAGE) && WarehouseAccess.may(owner, r, WarehouseRight.MANAGE), "le poseur est refusé");
+        need(h, !WarehouseAccess.may(other, hub, WarehouseRight.SEE) && !WarehouseAccess.may(other, r, WarehouseRight.SEE), "un étranger est accepté");
         need(h, !new HubMenu(1, other.getInventory(), h.absolutePos(HUB), hub).stillValid(other), "menu ouvert à un étranger");
         // livraison faite pour le poseur : elle l'attend cinq minutes
         hub.deliverTo(owner.getUUID(), h.getLevel().getGameTime() + 6000);

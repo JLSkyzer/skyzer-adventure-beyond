@@ -137,3 +137,30 @@ section { min-width: 0; min-height: 0; display: flex; flex-direction: column; ga
 .line .who { flex: 1; min-width: 0; line-height: 1.2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line .who small { display: block; font-size: 11px; color: var(--text); }
 #lines .none { padding: 24px 8px; text-align: center; }
+
+/* Accès : qui fait quoi. Cinq signes, allumés ou éteints. */
+#tabs button { letter-spacing: 0; font-size: 12px; padding-left: 2px; padding-right: 2px; white-space: nowrap; }
+#access { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+#access[hidden] { display: none; }
+#access > * { flex: none; }
+#access .head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+#access .head b { color: var(--gold-light); font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.guest { display: flex; align-items: center; gap: 3px; padding: 4px 5px; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; }
+.guest .who { flex: 1; min-width: 0; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); }
+.sign { flex: none; width: 24px; height: 24px; padding: 4px; background: #0a101c; border: 1px solid var(--border); }
+.sign svg { display: block; width: 100%; height: 100%; fill: #44516a; }
+.sign.on { background: rgba(52, 211, 153, .13); border-color: rgba(52, 211, 153, .6); } .sign.on svg { fill: #6ee7b7; }
+button.sign { cursor: pointer; } button.sign:hover { border-color: var(--gold); }
+.guest .act { width: 22px; height: 22px; margin-left: 2px; }
+#access .add { display: flex; gap: 4px; } #access .add .kit-input { flex: 1; min-width: 0; padding: 4px 8px; }
+#access nav { display: flex; flex-wrap: wrap; gap: 4px; }
+#access nav button { padding: 2px; background: none; border: 1px solid var(--border); cursor: pointer; } #access nav button:hover { border-color: var(--gold); }
+.no-craft .order .act:not(.star), .no-craft #wish .kit-btn, .no-craft #quote .kit-btn, .no-craft .act.star { display: none; }
+.no-craft #again button { pointer-events: none; opacity: .5; }
+.no-manage #tidy, .no-manage #families, .no-manage #rule, .no-manage .robot .set { display: none; }
+
+/* Place prise dans les racks */
+#fill { flex: none; display: flex; align-items: center; gap: 8px; }
+#fill .gauge { flex: 1; height: 6px; background: #010409; border: 1px solid var(--border); } #fill .gauge i { display: block; height: 100%; background: var(--seve-light); }
+#fill b { width: 36px; text-align: right; font-size: 12px; color: var(--text-bright); font-variant-numeric: tabular-nums; }
+#fill.soon i { background: #fbbf24 !important; } #fill.full i { background: var(--error) !important; } #fill.full b { color: #ffb4a8; }

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.garage;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -49,8 +50,8 @@ public final class GarageUpgradeItem extends Item {
         if (!(ctx.getPlayer() instanceof ServerPlayer p) || !(level.getBlockEntity(pos) instanceof GarageBlockEntity g)) {
             return InteractionResult.SUCCESS;
         }
-        if (!WarehouseAccess.may(p, g)) {
-            WarehouseAccess.refuse(p, "warehouse.denied");
+        if (!WarehouseAccess.may(p, g, WarehouseRight.MANAGE)) {
+            WarehouseAccess.refuse(p, WarehouseRight.MANAGE);
         } else if (!g.upgrade(kind)) {
             WarehouseAccess.refuse(p, "warehouse.upgrade.max");
         } else {

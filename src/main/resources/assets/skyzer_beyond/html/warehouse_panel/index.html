@@ -5,6 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src mod:; style-src mod: 'unsafe-inline'; img-src mod: data:; font-src mod: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/cinzel.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/kit/kit.css">
+<link rel="stylesheet" href="mod://skyzer_beyond/kit/frames.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/warehouse_orders/orders.css">
 <link rel="stylesheet" href="mod://skyzer_beyond/warehouse_panel/panel.css">
 </head>
@@ -13,6 +14,7 @@
   <header id="away" hidden><i class="chip"></i><b></b><span></span><nav></nav></header>
   <section id="stock">
     <div id="tools"><input class="kit-input" id="search" maxlength="48" data-i18n-placeholder="warehouse.ui.search"><button class="kit-btn" id="sort"></button></div>
+    <div id="fill"><span class="gauge"><i></i></span><b></b></div>
     <div id="grid"></div>
     <div id="empty"></div>
     <div id="chosen"></div>
@@ -32,7 +34,7 @@
   <section id="crew">
     <div id="energy"><svg viewBox="0 0 16 16"><path d="M10 0 3 9h4l-1 7 7-9H9z"/></svg><span class="gauge"><i></i></span><b></b></div>
     <div id="problems"></div>
-    <nav id="tabs"><button data-to="robots" data-i18n="warehouse.panel.robots"></button><button data-to="orders" data-i18n="warehouse.order.running"></button><button data-to="journal" data-i18n="warehouse.journal"></button></nav>
+    <nav id="tabs"><button data-to="robots" data-i18n="warehouse.panel.robots"></button><button data-to="orders" data-i18n="warehouse.order.running"></button><button data-to="journal" data-i18n="warehouse.journal"></button><button data-to="access" data-i18n="warehouse.access"></button></nav>
     <div id="robots"></div>
     <div id="again"></div>
     <div class="orders" id="orders"></div>
@@ -41,6 +43,7 @@
       <div class="trend" id="more"><span data-i18n="warehouse.journal.more"></span><nav></nav></div>
       <div id="lines"></div>
     </div>
+    <div id="access" hidden></div>
     <div id="idle" data-i18n="warehouse.order.nothing"></div>
   </section>
   <nav id="views">
@@ -50,6 +53,8 @@
   </nav>
 </div>
 <script src="mod://skyzer_beyond/kit/kit.js"></script>
+<script src="mod://skyzer_beyond/kit/avatar.js"></script>
+<script src="mod://skyzer_beyond/kit/crest.js"></script>
 <script src="mod://skyzer_beyond/warehouse_orders/orders.js"></script>
 <script src="mod://skyzer_beyond/warehouse_panel/plan.js"></script>
 <script src="mod://skyzer_beyond/warehouse_panel/panel.js"></script>

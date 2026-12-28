@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.rack;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -42,8 +43,8 @@ public final class RackKitItem extends Item {
         if (!(ctx.getPlayer() instanceof ServerPlayer p) || !(level.getBlockEntity(pos) instanceof ShelfBlockEntity be)) {
             return InteractionResult.SUCCESS;
         }
-        if (!WarehouseAccess.may(p, be)) {
-            WarehouseAccess.refuse(p, "warehouse.denied");
+        if (!WarehouseAccess.may(p, be, WarehouseRight.MANAGE)) {
+            WarehouseAccess.refuse(p, WarehouseRight.MANAGE);
         } else if (shelf.tier(state) != tier.below()) {
             p.displayClientMessage(Texts.tr("warehouse.kit.wrong", WarehouseContent.rack(tier.below()).getName()), true);
         } else {

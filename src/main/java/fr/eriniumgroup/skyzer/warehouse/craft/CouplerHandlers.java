@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -83,7 +84,7 @@ public final class CouplerHandlers {
     @Nullable
     private static CouplerBlockEntity usable(ServerPlayer p, BlockPos pos) {
         return Guard.realPlayer(p) && Guard.near(p, p.level().dimension(), pos, 8.0) && p.level().getBlockEntity(pos) instanceof CouplerBlockEntity be
-                && WarehouseAccess.may(p, be) ? be : null;
+                && WarehouseAccess.may(p, be, WarehouseRight.MANAGE) ? be : null;
     }
 
     public static void open(ServerPlayer p, CouplerBlockEntity c) {

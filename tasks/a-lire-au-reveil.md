@@ -11,9 +11,23 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 - **Étape 6 : prête**, même dossier, 73 Mo : la puce, la Tablette, le Terminal distant du campement, la demande faite pendant qu'il dort.
 - **Étape 7 : prête**, même dossier, 99 Mo : les Cuves, Mekanism, le blason, les écrans, la promenade, les Contrats, le journal.
 
+- **Étape 8 : prête**, même dossier : la liste d'accès, le panier, « au plus 64 », le gyrophare du Garage.
+
+## Étape 8, « Confort » : à savoir
+- **Qui a le droit** : sans Équipage, ta liste, avec cinq droits par joueur. En Équipage, les rangs décident, dans la page de l'Équipage.
+- **Plus strict qu'avant** : un invité ou un allié de ton Domaine n'utilise plus ton Entrepôt s'il n'est ni sur ta liste, ni dans ton Équipage.
+- **Une Recrue** dépose, mais ne reprend pas ce qu'elle a posé par erreur. Un clic dans les Droits suffit à changer ça.
+- **Gardés pour plus tard** : la carte des bouchons et la colonne à vider. Dis-moi si tu les veux.
+- **Deux défauts vus en relisant le film et corrigés** : le gyrophare avait de mauvaises couleurs sur ses côtés ; le coffre de l'Ender
+  (EnderStorage) n'avait pas d'image dans les listes. La cause du premier touchait aussi les bords des racks et d'autres blocs : corrigée partout.
+
 ## Perte d'objets trouvée et corrigée cette nuit
 En tuant le serveur en boucle, un essai sur quatre perdait 64 lingots : au redémarrage, l'Importeur récupérait plus que sa place et jetait
 le reste au sol. Il le garde maintenant en réserve et le range dès qu'il peut.
+
+## Coupures brutales : rien ne se perd, eau comprise
+Six coupures avec de l'eau à bord d'un Porteur, quatre ordinaires : fer, or et eau exacts à chaque fois. Dans la nuit j'ai cru voir de l'eau
+disparaître : c'était mon compteur qui oubliait celle en attente dans un Importeur ou un Exporteur. Le mod n'avait rien.
 
 ## Un très grand Entrepôt ne fait pas ramer le serveur
 1 002 racks et 20 Porteurs au travail : 0,21 ms par tick en moyenne, tout le jeu compris, sur les 50 disponibles. L'objectif du cahier était 0,5.

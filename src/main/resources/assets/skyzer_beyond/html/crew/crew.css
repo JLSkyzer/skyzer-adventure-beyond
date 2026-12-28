@@ -91,3 +91,5 @@ td .kit-input { width: 84px; padding: 3px 5px; font-size: 12px; text-align: cent
 .bar { height: 10px; background: #0d1117; border: 1px solid var(--border); margin: 8px 0 4px; }
 .bar i { display: block; height: 100%; background: var(--signature); }
 .reward { color: var(--gear-light); padding: 1px 4px; }
+
+tr.group td { padding-top: 14px; color: var(--gold-light); text-align: left; }

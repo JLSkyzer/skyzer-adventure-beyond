@@ -4,7 +4,7 @@
   var s = null, view = 'members', open = null, sure = null, draft = {};
   var pick = { shape: 'hexagon', pattern: 'chevron', primary: '#ff7a45', secondary: '#3ee6c4' }, crestOf = null, well = 'primary';
   var RANKS = ['recruit', 'member', 'second', 'captain'];
-  var RIGHTS = ['open', 'build', 'deposit', 'withdraw', 'invite', 'kick', 'domain', 'manage'];
+  var RIGHTS = ['open', 'build', 'deposit', 'withdraw', 'invite', 'kick', 'domain', 'manage', 'warehouse_see', 'warehouse_deposit', 'warehouse_take', 'warehouse_craft', 'warehouse_manage'];
 
   function clear(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
   function key(name) { return 'crew.ui.' + name; }
@@ -247,6 +247,7 @@
     RANKS.forEach(function (r) { head.appendChild(Kit.el('th', { text: rankName(r) })); });
     var table = Kit.el('table', {}, head), captain = c.me.captain;
     RIGHTS.forEach(function (right) {
+      if (right === 'warehouse_see') { table.appendChild(Kit.el('tr', { 'class': 'group' }, Kit.el('td', { colspan: '5', text: tr('right.warehouse') }))); }
       var line = Kit.el('tr', {}, Kit.el('td', { text: tr('right.' + right) }));
       c.ranks.forEach(function (r) {
         line.appendChild(Kit.el('td', {}, tick(r.rights[right], captain && r.id !== 'captain', function () {

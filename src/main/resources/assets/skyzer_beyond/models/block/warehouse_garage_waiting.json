@@ -1,0 +1,387 @@
+{
+ "parent": "skyzer_beyond:block/warehouse_garage",
+ "textures": {
+  "beacon": "skyzer_beyond:block/warehouse_beacon_waiting"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    15,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#top",
+     "cullface": "up"
+    },
+    "down": {
+     "texture": "#in"
+    },
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    1,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#in"
+    },
+    "down": {
+     "texture": "#in",
+     "cullface": "down"
+    },
+    "north": {
+     "texture": "#gold"
+    },
+    "south": {
+     "texture": "#gold"
+    },
+    "east": {
+     "texture": "#gold"
+    },
+    "west": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    1,
+    0
+   ],
+   "to": [
+    1,
+    15,
+    16
+   ],
+   "faces": {
+    "west": {
+     "texture": "#side",
+     "uv": [
+      0,
+      1,
+      16,
+      15
+     ],
+     "cullface": "west"
+    },
+    "east": {
+     "texture": "#in"
+    },
+    "north": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    15,
+    1,
+    0
+   ],
+   "to": [
+    16,
+    15,
+    16
+   ],
+   "faces": {
+    "east": {
+     "texture": "#side",
+     "uv": [
+      0,
+      1,
+      16,
+      15
+     ],
+     "cullface": "east"
+    },
+    "west": {
+     "texture": "#in"
+    },
+    "north": {
+     "texture": "#gold"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    1,
+    15
+   ],
+   "to": [
+    15,
+    15,
+    16
+   ],
+   "faces": {
+    "south": {
+     "texture": "#side",
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ],
+     "cullface": "south"
+    },
+    "north": {
+     "texture": "#in"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    1,
+    0
+   ],
+   "to": [
+    4,
+    2.5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel"
+    },
+    "east": {
+     "texture": "#steel"
+    },
+    "west": {
+     "texture": "#steel"
+    },
+    "up": {
+     "texture": "#steel"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    1,
+    0
+   ],
+   "to": [
+    13,
+    2.5,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel"
+    },
+    "east": {
+     "texture": "#steel"
+    },
+    "west": {
+     "texture": "#steel"
+    },
+    "up": {
+     "texture": "#steel"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    14.8,
+    5
+   ],
+   "to": [
+    11,
+    15,
+    11
+   ],
+   "faces": {
+    "down": {
+     "texture": "#light",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    15.3,
+    -0.1
+   ],
+   "to": [
+    12,
+    15.7,
+    0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     }
+    }
+   }
+  },
+  {
+   "from": [
+    11,
+    16,
+    1
+   ],
+   "to": [
+    15,
+    16.8,
+    5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel",
+     "uv": [
+      1,
+      0.0,
+      5,
+      0.8
+     ]
+    },
+    "south": {
+     "texture": "#steel",
+     "uv": [
+      11,
+      0.0,
+      15,
+      0.8
+     ]
+    },
+    "east": {
+     "texture": "#steel",
+     "uv": [
+      11,
+      0.0,
+      15,
+      0.8
+     ]
+    },
+    "west": {
+     "texture": "#steel",
+     "uv": [
+      1,
+      0.0,
+      5,
+      0.8
+     ]
+    },
+    "up": {
+     "texture": "#steel"
+    }
+   }
+  },
+  {
+   "from": [
+    11.7,
+    16.8,
+    1.7
+   ],
+   "to": [
+    14.3,
+    19.4,
+    4.3
+   ],
+   "faces": {
+    "north": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     },
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     },
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     },
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     },
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#beacon",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15
+     },
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

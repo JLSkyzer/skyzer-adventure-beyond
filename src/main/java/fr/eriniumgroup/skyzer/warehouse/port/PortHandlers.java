@@ -46,6 +46,13 @@ public final class PortHandlers {
                 port.setKeep(v.getAsLong());
             }
         });
+        reg("up_to", (port, in) -> {
+            if (in.get("n") instanceof JsonPrimitive v && v.isNumber()) {
+                port.setUpTo(v.getAsLong());
+            }
+        });
+        reg("except", (port, in) -> port.setExcept(in.get("on") instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean()));
+        reg("wear", (port, in) -> port.setAnyWear(in.get("on") instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean()));
         reg("mode", (port, in) -> {
             if (in.get("mode") instanceof JsonPrimitive v && v.isNumber()) {
                 port.setMode(PortMode.at(v.getAsInt()));
@@ -118,6 +125,9 @@ public final class PortHandlers {
         o.addProperty("state", port.state().id());
         o.addProperty("mode", port.mode().ordinal());
         o.addProperty("keep", port.keep());
+        o.addProperty("upTo", port.upTo());
+        o.addProperty("except", port.except());
+        o.addProperty("wear", port.anyWear());
         o.addProperty("all", port.chosen().isEmpty());
         return o;
     }

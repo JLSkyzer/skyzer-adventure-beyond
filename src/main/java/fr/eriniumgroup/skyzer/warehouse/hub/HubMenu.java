@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.hub;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
@@ -61,12 +62,23 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
 
                 @Override
                 public boolean mayPickup(Player p) {
-                    return be == null || !be.keptFrom(getSlotIndex(), p.getUUID(), p.level().getGameTime());
+                    return be == null || may(p, be, WarehouseRight.TAKE) && !be.keptFrom(getSlotIndex(), p.getUUID(), p.level().getGameTime());
                 }
             });
         }
         for (int i = 0; i < BIN; i++) {
-            addSlot(new BinSlot(in, i, 8 + i % 9 * 18, INPUT_Y + i / 9 * 18));
+            addSlot(new BinSlot(in, i, 8 + i % 9 * 18, INPUT_Y + i / 9 * 18) {
+                @Override
+                public boolean mayPlace(ItemStack s) {
+                    return super.mayPlace(s) && may(inv.player, be, WarehouseRight.DEPOSIT);
+                }
+
+                /** Le dépôt des autres y est aussi : reprendre, c'est prendre. */
+                @Override
+                public boolean mayPickup(Player p) {
+                    return may(p, be, WarehouseRight.TAKE);
+                }
+            });
         }
         for (int i = 0; i < 27; i++) {
             addSlot(new Slot(inv, 9 + i, 8 + i % 9 * 18, INV_Y + i / 9 * 18));
@@ -74,6 +86,11 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
         for (int i = 0; i < 9; i++) {
             addSlot(new Slot(inv, i, 8 + i * 18, INV_Y + 58));
         }
+    }
+
+    /** Côté client, tout est permis : le serveur corrige. */
+    private static boolean may(Player p, @Nullable HubBlockEntity be, WarehouseRight right) {
+        return be == null || !(p instanceof ServerPlayer sp) || WarehouseAccess.may(sp, be, right);
     }
 
     public BlockPos pos() {
@@ -133,6 +150,6 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
     @Override
     public boolean stillValid(Player p) {
         return !(p instanceof ServerPlayer sp) || Guard.realPlayer(sp) && Guard.near(sp, p.level().dimension(), pos, 8.0)
-                && p.level().getBlockEntity(pos) instanceof HubBlockEntity be && WarehouseAccess.may(sp, be);
+                && p.level().getBlockEntity(pos) instanceof HubBlockEntity be && WarehouseAccess.may(sp, be, WarehouseRight.SEE);
     }
 }

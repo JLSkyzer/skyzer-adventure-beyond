@@ -45,3 +45,25 @@
 .req .t { color: var(--gold-light); font-variant-numeric: tabular-nums; }
 .req .x { width: 13px; height: 13px; line-height: 11px; text-align: center; border: 1px solid var(--border); color: var(--text); cursor: pointer; }
 .req .x:hover { border-color: var(--error); color: var(--error); }
+
+/* Panier */
+#root .sq, .kit-btn.sq { width: 21px; padding: 3px !important; }
+.sq svg { display: block; width: 100%; height: 11px; fill: currentColor; }
+#cart { display: flex; align-items: flex-end; gap: 4px; padding: 4px; background: rgba(251, 191, 36, .07); border: 1px solid rgba(251, 191, 36, .35); }
+#cart:empty, #kept:empty { display: none; }
+#cart nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px; max-height: 40px; overflow-y: auto; }
+#cart nav button, #kept button { display: flex; align-items: center; gap: 3px; height: 19px; padding: 0 4px 0 2px; font: inherit; font-size: 8.5px; color: var(--text-bright); background: rgba(8, 12, 20, .7); border: 1px solid #1d2738; cursor: pointer; }
+#cart nav button { position: relative; width: 20px; padding: 0; justify-content: center; align-items: flex-start; }
+#cart nav b { position: absolute; right: 1px; bottom: 0; font-size: 7.5px; line-height: 8px; text-shadow: 0 0 2px #000, 0 1px 2px #000; pointer-events: none; }
+#cart nav button:hover { border-color: var(--error); } #kept button:hover { border-color: var(--gold); }
+#cart .kit-icon, #kept .kit-icon { width: 14px; height: 14px; pointer-events: none; }
+#cart .kit-btn { padding: 2px 6px; font-size: 10px; line-height: 13px; }
+#cart .kit-input { width: 96px; padding: 2px 4px; font-size: 10px; line-height: 13px; }
+#kept { display: flex; flex-wrap: wrap; gap: 3px; max-height: 41px; overflow-y: auto; }
+#kept button { max-width: 112px; border-color: rgba(251, 191, 36, .35); }
+#kept span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kept .x { flex: none; padding: 0 2px; color: var(--text); } #kept .x:hover { color: var(--error); }
+/* Droit de voir, pas de prendre */
+.look #ask .kit-btn, .look #ask input, .look #cart, .look #kept { display: none; }
+.filling #kept, .heavy #queue { display: none; } .tight #queue { max-height: 19px; } .tight #grid { min-height: 56px; }
+.req { flex: none; }

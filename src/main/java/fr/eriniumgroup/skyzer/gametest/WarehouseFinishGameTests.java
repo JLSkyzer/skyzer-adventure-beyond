@@ -131,7 +131,7 @@ public final class WarehouseFinishGameTests {
                     PortBlockEntity out = place(h, WarehouseContent.EXPORTER.get(), OUT);
                     to[0] = reservoir(h, OUT.south());
                     need(h, out.choose(new ItemStack(Items.WATER_BUCKET)), "choix du seau");
-                    out.setKeep(1000);
+                    out.setKeep(1); // un seau
                 })
                 .thenWaitUntil(() -> h.assertTrue(to[0].getFluidInTank(0).getAmount() == 5500, "livré : " + to[0].getFluidInTank(0).getAmount()))
                 .thenExecute(() -> need(h, tank.shelf().count(WATER) == 1000 && carried(h, WATER) == 0, "il doit en rester 1000 : " + tank.shelf().count(WATER)))

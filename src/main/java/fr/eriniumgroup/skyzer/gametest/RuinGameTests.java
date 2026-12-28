@@ -419,7 +419,8 @@ public final class RuinGameTests {
             LoadReport report = repo.reload();
             h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
                     "quête de la Sève invalide : " + report.errors() + report.warnings());
-            h.assertTrue(report.quests() == 15, "quêtes : " + report.quests());
+            long wanted = files.stream().filter(f -> f.contains("/quests/")).count();
+            h.assertTrue(report.quests() == wanted, "quêtes : " + report.quests() + " sur " + wanted);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

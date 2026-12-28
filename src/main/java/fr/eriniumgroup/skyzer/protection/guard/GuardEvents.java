@@ -374,6 +374,9 @@ public final class GuardEvents {
         if (level.isClientSide || DomainIndex.at(level.dimension(), e.getPos()) == null || level.getBlockState(e.getPos()).getBlock() instanceof ProtectedBlock) {
             return;
         }
+        if (level.getBlockState(e.getPos()).getBlock() instanceof HandPicked h && h.picks(e.getEntity(), e.getPos())) {
+            return;
+        }
         if (!TerrainGuard.check(level, e.getPos(), e.getEntity(), DomainAction.BUILD)) {
             e.setCanceled(true);
         }

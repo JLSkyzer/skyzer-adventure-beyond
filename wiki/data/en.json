@@ -2971,6 +2971,135 @@
    ]
   },
   {
+   "id": "entrepot-confort",
+   "topic": "machines",
+   "title": "Shared, without the fuss",
+   "short": "Who may enter, baskets, signals",
+   "lead": "Choose who enters your Warehouse, ask for ten items at once, and see at a glance if all is well.",
+   "cover": "media/entrepot-acces.webp",
+   "caption": "Five rights, one click each.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Let someone in"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-acces.webp",
+     "alt": "Without a Crew: your own list.",
+     "caption": "Without a Crew: your own list."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open the Panel, Access tab",
+       "d": "Write a name, or click a face."
+      },
+      {
+       "t": "Light up their rights",
+       "d": "See, deposit, take, craft, manage."
+      },
+      {
+       "t": "The cross removes them",
+       "d": "Right away."
+      }
+     ]
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-rangs.webp",
+     "alt": "In a Crew: ranks decide.",
+     "caption": "In a Crew: ranks decide."
+    },
+    {
+     "k": "text",
+     "t": "Set it on the Crew page, in the Rights chapter. Your list waits until you are on your own again."
+    },
+    {
+     "k": "h2",
+     "t": "Ask for several items"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panier.webp",
+     "alt": "One trip for the whole basket.",
+     "caption": "One trip for the whole basket."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pick an item, click the cart",
+       "d": "Up to 18 items."
+      },
+      {
+       "t": "Ask for everything",
+       "d": "A missing item does not stop the others."
+      },
+      {
+       "t": "The star keeps the basket",
+       "d": "Name it, and it comes back in one click."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Fill up to a number"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-port.webp",
+     "alt": "“At most 128”: the chest never overflows.",
+     "caption": "“At most 128”: the chest never overflows."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "At most",
+       "cause": "The Exporter stops when the chest has enough."
+      },
+      {
+       "msg": "Except",
+       "cause": "It takes everything but the chosen items."
+      },
+      {
+       "msg": "Worn",
+       "cause": "It also takes damaged tools."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "One look is enough"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-gyrophare.webp",
+     "alt": "Orange: requests are waiting.",
+     "caption": "Orange: requests are waiting."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Orange",
+       "cause": "All your Porters are busy. Add one."
+      },
+      {
+       "msg": "Red",
+       "cause": "A Porter is stuck. The Panel says why."
+      },
+      {
+       "msg": "The Panel’s gauge is red",
+       "cause": "Your racks are almost full."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "The Watchtower",

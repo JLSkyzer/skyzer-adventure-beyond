@@ -1,18 +1,48 @@
 {
  "variants": {
-  "facing=north": {
-   "model": "skyzer_beyond:block/warehouse_garage"
+  "beacon=off,facing=north": {
+   "model": "skyzer_beyond:block/warehouse_garage_off"
   },
-  "facing=east": {
-   "model": "skyzer_beyond:block/warehouse_garage",
+  "beacon=off,facing=east": {
+   "model": "skyzer_beyond:block/warehouse_garage_off",
    "y": 90
   },
-  "facing=south": {
-   "model": "skyzer_beyond:block/warehouse_garage",
+  "beacon=off,facing=south": {
+   "model": "skyzer_beyond:block/warehouse_garage_off",
    "y": 180
   },
-  "facing=west": {
-   "model": "skyzer_beyond:block/warehouse_garage",
+  "beacon=off,facing=west": {
+   "model": "skyzer_beyond:block/warehouse_garage_off",
+   "y": 270
+  },
+  "beacon=waiting,facing=north": {
+   "model": "skyzer_beyond:block/warehouse_garage_waiting"
+  },
+  "beacon=waiting,facing=east": {
+   "model": "skyzer_beyond:block/warehouse_garage_waiting",
+   "y": 90
+  },
+  "beacon=waiting,facing=south": {
+   "model": "skyzer_beyond:block/warehouse_garage_waiting",
+   "y": 180
+  },
+  "beacon=waiting,facing=west": {
+   "model": "skyzer_beyond:block/warehouse_garage_waiting",
+   "y": 270
+  },
+  "beacon=stuck,facing=north": {
+   "model": "skyzer_beyond:block/warehouse_garage_stuck"
+  },
+  "beacon=stuck,facing=east": {
+   "model": "skyzer_beyond:block/warehouse_garage_stuck",
+   "y": 90
+  },
+  "beacon=stuck,facing=south": {
+   "model": "skyzer_beyond:block/warehouse_garage_stuck",
+   "y": 180
+  },
+  "beacon=stuck,facing=west": {
+   "model": "skyzer_beyond:block/warehouse_garage_stuck",
    "y": 270
   }
  }

@@ -85,9 +85,9 @@ public final class WarehouseLinks {
     }
 
     /** Une puce n'ajoute aucun droit : ceux du joueur là où est l'Entrepôt, relus à chaque fois, même s'il dort. */
-    public boolean may(ServerPlayer p, Link l) {
+    public boolean may(ServerPlayer p, Link l, WarehouseRight right) {
         ServerLevel level = server.getLevel(l.at().dimension());
-        return level != null && WarehouseAccess.may(p, level, l.at().pos(), l.owner());
+        return level != null && WarehouseAccess.may(p, level, l.at().pos(), l.owner(), right);
     }
 
     /** Le Terminal de cette puce, si son Entrepôt travaille ; {@code null} s'il dort. */
@@ -212,7 +212,7 @@ public final class WarehouseLinks {
                     if (p == null) {
                         continue;
                     }
-                    boolean may = WarehouseAccess.may(p, (ServerLevel) at.getLevel(), at.getBlockPos(), at.owner());
+                    boolean may = WarehouseAccess.may(p, at, x.remote() == null ? WarehouseRight.CRAFT : WarehouseRight.TAKE);
                     if (may && (x.remote() == null ? service.busy(x.player()) : net.access(at.storeId()).isEmpty() || at.departureRoom(x.key(), 1, service.coming(at.storeId())) <= 0)) {
                         continue; // pas encore son tour
                     }

@@ -109,6 +109,11 @@ var Orders = (function () {
         var by = Kit.icon(s.machine); by.classList.add('by');
         way.appendChild(Kit.el('span', { 'class': 'step', title: s.item.name + ' (' + s.machine.name + ')' }, Kit.icon(s.item), by, Kit.el('b', { text: qty(s.item, s.n) })));
       });
+      if ((w.lack || []).length) {
+        var lack = Kit.el('div', { 'class': 'place' }, Kit.el('span', { text: Kit.t(T + 'wish.place') }));
+        w.lack.forEach(function (m) { lack.appendChild(Kit.el('span', { 'class': 'one' }, Kit.icon(m), Kit.el('b', { text: m.name }))); });
+        body.appendChild(lack);
+      }
       if (can) {
         w.missing.forEach(function (x) { needs.appendChild(chip(x, true)); });
         w.taken.forEach(function (x) { needs.appendChild(chip(x, false)); });

@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.remote;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -55,7 +56,7 @@ public final class RegistrarHandlers {
     private static void reg(String action, BiConsumer<ServerPlayer, Ctx> body) {
         WebActionRouter.register(SCREEN, action, (p, in) -> {
             RegistrarBlockEntity at = WebSessions.pos(p).map(pos -> p.level().getBlockEntity(pos)).filter(RegistrarBlockEntity.class::isInstance).map(RegistrarBlockEntity.class::cast).orElse(null);
-            if (at == null || !Guard.near(p, p.level().dimension(), at.getBlockPos(), 8.0) || !WarehouseAccess.may(p, at)) {
+            if (at == null || !Guard.near(p, p.level().dimension(), at.getBlockPos(), 8.0) || !WarehouseAccess.may(p, at, WarehouseRight.MANAGE)) {
                 WebNet.close(p, SCREEN);
                 return;
             }

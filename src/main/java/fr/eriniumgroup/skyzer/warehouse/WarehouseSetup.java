@@ -124,6 +124,11 @@ public final class WarehouseSetup {
             RemoteHandlers.clear();
             LAST_TAKE.clear();
         });
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
+                WarehouseService.get(p.server).arrived(p);
+            }
+        });
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             PorterTracks.forget(e.getEntity().getUUID());
             HubHandlers.forget(e.getEntity().getUUID());
@@ -146,13 +151,10 @@ public final class WarehouseSetup {
     /** Clic gauche sur une case remplie : prendre une pile au lieu de casser le rack. Accroupi, on casse. */
     private static void onLeftClick(PlayerInteractEvent.LeftClickBlock e) {
         var p = e.getEntity();
-        if (p.isShiftKeyDown() || p.isSpectator() || !(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof ShelfBlock)) {
+        if (!(e.getLevel().getBlockState(e.getPos()).getBlock() instanceof ShelfBlock shelf) || !shelf.picks(p, e.getPos())) {
             return;
         }
         int slot = ShelfBlock.aimedSlot(p, e.getPos());
-        if (slot < 0) {
-            return;
-        }
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
         long now = e.getLevel().getGameTime();

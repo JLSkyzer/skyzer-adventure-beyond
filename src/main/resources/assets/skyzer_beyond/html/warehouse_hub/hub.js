@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var T = 'warehouse.';
-  var chosen = null, amount = null, cells = {}, typed = false, said = null, hide = 0;
+  var chosen = null, amount = null, cells = {}, typed = false, said = null, hide = 0, shelf = '';
   function $(id) { return document.getElementById(id); }
   function empty(e) { while (e.firstChild) { e.removeChild(e.firstChild); } }
 
@@ -50,6 +50,60 @@
     if (chosen && n > 0) { Kit.send('ask', { item: chosen, count: n }); }
   }
 
+  // ---- panier : plusieurs objets, une seule tournée ; on le garde sous un nom et un clic le redemande
+  var cart = {}, naming = false, sent = false, MAX = 18, ICONS = {
+    star: 'M8 1l2.1 4.6 5 .6-3.7 3.4 1 5L8 12.1 3.6 14.6l1-5L.9 6.2l5-.6z', cart: 'M1 2h3l.6 2H15l-2 7H5L3 4H1zM5 12h2v2H5zM11 12h2v2h-2z'
+  };
+  function send(name, data) { data.items = Object.keys(cart).map(function (k) { return { item: k, count: cart[k].n }; }); Kit.send(name, data); }
+  function draws(name) {
+    var ns = 'http' + '://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 16 16'); p.setAttribute('d', ICONS[name]); svg.appendChild(p); return svg;
+  }
+  function put() {
+    var e = stock()[chosen], had = cart[chosen];
+    if (!e || !(amount > 0) || !had && Object.keys(cart).length >= MAX) { return; }
+    cart[chosen] = { item: e.item, n: (had ? had.n : 0) + amount };
+    basket();
+  }
+  function basket() {
+    var box = $('cart'), keys = Object.keys(cart); tight();
+    if (!box || naming && document.activeElement && document.activeElement.id === 'name') { return; }
+    empty(box); if (!keys.length) { naming = false; return; }
+    var list = Kit.el('nav', {});
+    keys.forEach(function (k) {
+      var b = Kit.el('button', { title: cart[k].item.name + ' × ' + full(cart[k].n) + ' : ' + Kit.t(T + 'basket.remove') }, Kit.icon(cart[k].item), Kit.el('b', { text: short(cart[k].n) }));
+      b.addEventListener('click', function () { delete cart[k]; basket(); }); list.appendChild(b);
+    });
+    var star = Kit.el('button', { 'class': 'kit-btn sq', title: Kit.t(T + 'basket.keep') }, draws('star'));
+    star.addEventListener('click', function () { naming = true; basket(); $('name').focus(); });
+    var go = Kit.el('button', { 'class': 'kit-btn seve', text: Kit.t(T + 'basket.ask', keys.length) });
+    go.addEventListener('click', function () { sent = true; send('basket', {}); });
+    box.appendChild(list);
+    if (naming) {
+      var input = Kit.el('input', { 'class': 'kit-input', id: 'name', maxlength: '16', placeholder: Kit.t(T + 'basket.name') });
+      input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13 && input.value.trim()) { var n = input.value.trim(); input.blur(); send('keep', { name: n }); } });
+      input.addEventListener('blur', function () { setTimeout(function () { naming = false; basket(); }, 0); });
+      box.appendChild(input);
+    } else { box.appendChild(star); box.appendChild(go); }
+  }
+  /** La place manque quand tout est ouvert : le stock garde toujours deux rangées. */
+  function tight() {
+    var n = Object.keys(cart).length, full = n > 0, l = (Kit.state && Kit.state.live) || {};
+    $('side').classList.toggle('filling', full); $('side').classList.toggle('heavy', n > 5); $('side').classList.toggle('tight', full || !!chosen && (l.kept || []).length > 0);
+  }
+  function kept(list) {
+    var box = $('kept'); if (!box) { return; }
+    empty(box);
+    (list || []).forEach(function (b) {
+      var tip = b.items.map(function (x) { return x.item.name + ' × ' + full(x.n); }).join('\n');
+      var x = Kit.el('span', { 'class': 'x', title: Kit.t(T + 'basket.drop'), text: '×' });
+      var c = Kit.el('button', { title: tip }, Kit.icon(b.items[0].item), Kit.el('span', { text: b.name }), x);
+      x.addEventListener('click', function (e) { e.stopPropagation(); Kit.send('drop', { name: b.name }); });
+      c.addEventListener('click', function () { Kit.send('again', { name: b.name }); });
+      box.appendChild(c);
+    });
+  }
+
   function askBar() {
     var box = $('ask'), e = chosen && stock()[chosen];
     if (typed && e && document.activeElement && document.activeElement.id === 'n') { return; }
@@ -65,6 +119,10 @@
     function button(key, cls, fn) { var b = Kit.el('button', { 'class': 'kit-btn ' + cls, text: Kit.t(T + key) }); b.addEventListener('click', fn); return b; }
     [Kit.icon(e.item), name, input, button('ui.stack', '', set(Math.min(e.max, free(e)))), button('ui.all', '', set(free(e))),
       button('ui.ask', 'seve', function () { ask(amount); })].forEach(function (x) { box.appendChild(x); });
+    if ($('cart')) {
+      var add = Kit.el('button', { 'class': 'kit-btn sq', title: Kit.t(T + 'basket.add') }, draws('cart')); add.addEventListener('click', put);
+      box.insertBefore(add, box.lastChild);
+    }
   }
 
   function live() {
@@ -72,10 +130,13 @@
     $('robot').className = said ? (said.ok ? 'said' : 'bad') : bad ? 'bad' : r && r.doing !== 'idle' ? 'busy' : '';
     $('doing').textContent = said ? said.text : Kit.t(T + (bad || (r ? (r.slow ? 'robot.slow' : 'robot.' + r.doing) : 'status.no_data'))) + (!said && r && r.total > 1 ? '  ' + r.busy + '/' + r.total : '');
     document.querySelector('.power i').style.width = (r ? r.energy : 0) + '%';
+    $('side').classList.toggle('look', l.take === false);
+    if (JSON.stringify(l.kept) !== shelf) { shelf = JSON.stringify(l.kept); kept(l.kept); }
     var q = $('queue'); empty(q);
     (l.queue || []).forEach(function (x) {
-      var row = Kit.el('div', { 'class': 'req' + (x.active ? ' active' : '') }, Kit.icon(x.item), Kit.el('span', { 'class': 'n', text: '× ' + full(x.n) }),
+      var row = Kit.el('div', { 'class': 'req' + (x.active ? ' active' : '') }, Kit.icon(x.item), Kit.el('span', { 'class': 'n', text: (x.more || []).length ? '+ ' + x.more.length : '× ' + full(x.n) }),
         Kit.el('span', { 'class': 'who', text: x.mine ? Kit.t(T + 'ui.you') : x.name }), Kit.el('span', { 'class': 't', text: x.wait < 0 ? '…' : Kit.t(T + 'ui.seconds', x.wait) }));
+      if ((x.more || []).length) { row.firstChild.title = [x.item].concat(x.more).map(function (i) { return i.name; }).join('\n'); }
       if (x.mine && !x.active) {
         var c = Kit.el('span', { 'class': 'x', title: Kit.t(T + 'ui.cancel'), text: '×' });
         c.addEventListener('click', function () { Kit.send('cancel', { id: x.id }); });
@@ -85,11 +146,12 @@
     });
   }
 
-  function draw() { grid(); askBar(); live(); }
+  function draw() { grid(); askBar(); live(); tight(); }
 
   // La réponse à une demande prend quelques secondes la place de l'état du robot.
   function message(m) {
-    said = m; live();
+    if (sent && m.ok) { cart = {}; basket(); }
+    sent = false; said = m; live();
     clearTimeout(hide); hide = setTimeout(function () { said = null; live(); }, 4000);
   }
 

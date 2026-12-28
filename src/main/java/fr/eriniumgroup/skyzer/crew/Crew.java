@@ -25,6 +25,8 @@ public final class Crew {
 
     /** Lignes gardées dans l'historique de la Caisse. */
     public static final int LEDGER_MAX = 200;
+    /** 1 : les droits d'Entrepôt existent. */
+    private static final int RIGHTS_VERSION = 1;
 
     /** Invitation envoyée ou candidature reçue. */
     public record Pending(String name, String by, long expiresAt) {}
@@ -182,6 +184,7 @@ public final class Crew {
             table.putInt(r.id(), bits);
         });
         t.put("rights", table);
+        t.putInt("rightsVersion", RIGHTS_VERSION);
         CompoundTag limits = new CompoundTag();
         caps.forEach((r, c) -> limits.putLong(r.id(), c));
         t.put("caps", limits);
@@ -236,6 +239,9 @@ public final class Crew {
                     if ((bits & 1 << right.ordinal()) != 0) {
                         set.add(right);
                     }
+                }
+                if (t.getInt("rightsVersion") < RIGHTS_VERSION) { // enregistré avant l'Entrepôt : ses droits de départ
+                    c.rights.get(r).stream().filter(CrewRight.WAREHOUSE::contains).forEach(set::add);
                 }
                 c.rights.put(r, set);
             }

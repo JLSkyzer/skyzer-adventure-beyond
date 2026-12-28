@@ -2971,6 +2971,135 @@
    ]
   },
   {
+   "id": "entrepot-confort",
+   "topic": "machines",
+   "title": "À plusieurs, sans y penser",
+   "short": "Qui a le droit, paniers, signaux",
+   "lead": "Choisis qui entre dans ton Entrepôt, demande dix objets d’un coup, et vois d’un regard si tout va bien.",
+   "cover": "media/entrepot-acces.webp",
+   "caption": "Cinq droits, un clic chacun.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Laisser entrer quelqu’un"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-acces.webp",
+     "alt": "Sans Équipage : ta liste.",
+     "caption": "Sans Équipage : ta liste."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre le Panneau, onglet Accès",
+       "d": "Écris un pseudo, ou clique un visage."
+      },
+      {
+       "t": "Allume ses droits",
+       "d": "Voir, déposer, prendre, fabriquer, régler."
+      },
+      {
+       "t": "La croix le retire",
+       "d": "Tout de suite."
+      }
+     ]
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-rangs.webp",
+     "alt": "Dans un Équipage : les rangs décident.",
+     "caption": "Dans un Équipage : les rangs décident."
+    },
+    {
+     "k": "text",
+     "t": "Ça se règle dans la page de l’Équipage, au chapitre Droits. Ta liste attend que tu sois de nouveau seul."
+    },
+    {
+     "k": "h2",
+     "t": "Demander plusieurs objets"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-panier.webp",
+     "alt": "Un seul voyage pour tout le panier.",
+     "caption": "Un seul voyage pour tout le panier."
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Choisis un objet, clique le chariot",
+       "d": "Jusqu’à 18 objets."
+      },
+      {
+       "t": "Demande tout",
+       "d": "Ce qui manque n’arrête pas le reste."
+      },
+      {
+       "t": "L’étoile garde le panier",
+       "d": "Donne-lui un nom, il revient en un clic."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Remplir jusqu’à un nombre"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-port.webp",
+     "alt": "« Au plus 128 » : le coffre ne déborde plus.",
+     "caption": "« Au plus 128 » : le coffre ne déborde plus."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Au plus",
+       "cause": "L’Exporteur s’arrête quand le coffre en a assez."
+      },
+      {
+       "msg": "Sauf",
+       "cause": "Il prend tout, sauf les objets choisis."
+      },
+      {
+       "msg": "Usés",
+       "cause": "Il prend aussi les outils abîmés."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Un regard suffit"
+    },
+    {
+     "k": "hero",
+     "src": "media/entrepot-gyrophare.webp",
+     "alt": "Orange : des demandes attendent.",
+     "caption": "Orange : des demandes attendent."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Orange",
+       "cause": "Tes Porteurs sont tous occupés. Ajoutes-en un."
+      },
+      {
+       "msg": "Rouge",
+       "cause": "Un Porteur est bloqué. Le Panneau dit pourquoi."
+      },
+      {
+       "msg": "La jauge du Panneau est rouge",
+       "cause": "Tes racks sont presque pleins."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "vigie",
    "topic": "machines",
    "title": "La Vigie",

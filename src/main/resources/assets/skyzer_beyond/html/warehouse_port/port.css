@@ -1,15 +1,17 @@
 /* Importeur et Exporteur : mêmes bacs et même stock que le Hub, plus les réglages. */
-#side { width: 214px; height: 198px; }
+#side { width: 214px; height: 218px; }
 #grid { grid-template-columns: repeat(7, 1fr); }
 .bin em { font-style: normal; color: #34d399; margin-left: 3px; }
 .bin em[hidden] { display: none; }
 body.importer .bin.way i { background: #34d399; transform: rotate(180deg); }
-#modes { display: flex; gap: 2px; }
-#modes button { flex: 1; padding: 0; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-#modes button:hover { border-color: var(--gold); }
-#modes button.on { border-color: var(--gold-light); background: rgba(255, 122, 69, .16); }
+#modes, #how { display: flex; gap: 2px; }
+#modes button, #how button { flex: 1; min-width: 0; color: var(--text); font: inherit; padding: 0; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#modes button:hover, #how button:hover { border-color: var(--gold); }
+#modes button.on, #how button.on { color: #fff; border-color: var(--gold-light); background: rgba(255, 122, 69, .16); }
 #modes svg { width: 76%; height: 76%; }
-#keep { display: flex; align-items: center; gap: 4px; }
-#keep[hidden] { display: none; }
-#keep span { flex: 1; min-width: 0; line-height: 1.05; text-align: right; }
-#keep input { width: 46%; height: 100%; padding: 0 3px; font-size: inherit; text-align: right; }
+#how button { gap: 2px; } #how svg { flex: none; width: 34%; height: 70%; } #how span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.importer #most { left: 8px; }
+.num { display: flex; align-items: center; gap: 4px; }
+.num[hidden] { display: none; }
+.num span { flex: 1; min-width: 0; line-height: 1.05; text-align: right; }
+.num input { width: 46%; height: 100%; padding: 0 3px; font-size: inherit; text-align: right; }

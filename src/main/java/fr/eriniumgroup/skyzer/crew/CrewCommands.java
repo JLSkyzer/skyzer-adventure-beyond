@@ -45,6 +45,8 @@ public final class CrewCommands {
     private static final SuggestionProvider<CommandSourceStack> TAGS = (c, b) ->
             SharedSuggestionProvider.suggest(CrewService.get(c.getSource().getServer()).all().stream().map(Crew::tag), b);
 
+    private static final int LOG_LINES = 20;
+
     private CrewCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
@@ -65,6 +67,15 @@ public final class CrewCommands {
                         return answer(c, CrewResult.fail("no_crew"));
                     }
                     return CrewChat.send(p, StringArgumentType.getString(c, "message")) ? 1 : 0;
+                })));
+        d.register(Commands.literal("ca").requires(Perms.command("ca", true))
+                .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Crew crew = CrewService.get(p.server).of(p.getUUID()).orElse(null);
+                    if (crew == null || crew.allies().isEmpty()) {
+                        return answer(c, CrewResult.fail(crew == null ? "no_crew" : "no_ally"));
+                    }
+                    return CrewChat.sendAllies(p, StringArgumentType.getString(c, "message")) ? 1 : 0;
                 })));
         staff(d);
     }
@@ -141,6 +152,8 @@ public final class CrewCommands {
                     c.getSource().sendSuccess(() -> Texts.tr("crew.staff.members", names), false);
                     return null;
                 }))))
+                .then(Commands.literal("log").then(crewArg().executes(c -> log(c, ""))
+                        .then(Commands.argument("text", StringArgumentType.greedyString()).executes(c -> log(c, StringArgumentType.getString(c, "text"))))))
                 .then(Commands.literal("rename").then(crewArg().then(Commands.argument("tag", StringArgumentType.word())
                         .then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> onCrew(c, crew ->
                                 CrewService.get(c.getSource().getServer()).staffRename(crew, StringArgumentType.getString(c, "name"),
@@ -158,6 +171,19 @@ public final class CrewCommands {
                 })))
                 .then(Commands.literal("disband").then(crewArg().then(Commands.literal("confirm")
                         .executes(c -> onCrew(c, crew -> CrewService.get(c.getSource().getServer()).staffDissolve(crew))))))));
+    }
+
+    /** Dernières actions de l'Équipage, ou celles qui contiennent ce texte. */
+    private static int log(CommandContext<CommandSourceStack> c, String text) throws CommandSyntaxException {
+        return onCrew(c, crew -> {
+            String find = text.toLowerCase(Locale.ROOT);
+            List<Crew.Act> found = crew.acts().stream().filter(a -> (a.who() + " " + a.kind() + " " + String.join(" ", a.with()) + " " + a.text().getString())
+                    .toLowerCase(Locale.ROOT).contains(find)).limit(LOG_LINES).toList();
+            c.getSource().sendSuccess(() -> Texts.tr("crew.staff.log", crew.name(), found.size()), false);
+            var day = new java.text.SimpleDateFormat("dd/MM HH:mm", Locale.ROOT);
+            found.forEach(a -> c.getSource().sendSuccess(() -> Texts.tr("crew.staff.log_line", day.format(a.time()), a.who(), a.text()), false));
+            return null;
+        });
     }
 
     /** Sigle, ou nom entre guillemets. */

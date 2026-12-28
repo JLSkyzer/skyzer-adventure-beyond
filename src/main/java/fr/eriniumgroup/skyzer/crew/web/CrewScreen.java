@@ -12,6 +12,8 @@ import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.crew.Crew;
+import fr.eriniumgroup.skyzer.crew.CrewChat;
+import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.crew.CrewConfig;
 import fr.eriniumgroup.skyzer.crew.CrewEvent;
 import fr.eriniumgroup.skyzer.crew.CrewMember;
@@ -50,6 +52,7 @@ public final class CrewScreen {
     public static final String SCREEN = "crew";
     private static final int OPEN_CREWS = 30;
     private static final int LEDGER = 60;
+    private static final int ACTS = 100;
 
     private CrewScreen() {}
 
@@ -93,6 +96,19 @@ public final class CrewScreen {
                     : other == null ? CrewResult.fail("unknown_crew") : service(p).ally(p, other.id());
         });
         on("unally", (p, in) -> withId(in, id -> service(p).unally(p, id)));
+        on("ally_right", (p, in) -> withId(in, id -> {
+            DomainAction a = DomainAction.byId(str(in, "action"));
+            return service(p).setAllyRight(p, id, a == null ? java.util.Set.of() : java.util.Set.of(a), bool(in, "on"));
+        }));
+        WebActionRouter.register(SCREEN, "say", (p, in) -> {
+            if (Guard.realPlayer(p) && CrewConfig.enabled()) {
+                if (bool(in, "allies")) {
+                    CrewChat.sendAllies(p, str(in, "text"));
+                } else {
+                    CrewChat.send(p, str(in, "text"));
+                }
+            }
+        });
         on("deliver", (p, in) -> CrewContracts.get(p.server).deliver(p) > 0 ? CrewResult.ok("delivered") : CrewResult.fail("nothing_to_deliver"));
     }
 
@@ -116,6 +132,11 @@ public final class CrewScreen {
 
     private static void push(ServerPlayer p, @Nullable CrewResult message) {
         WebNet.push(p, SCREEN, state(p, message));
+    }
+
+    /** Un message arrive : les écrans ouverts de cet Équipage suivent. */
+    public static void refresh(net.minecraft.server.MinecraftServer server, Crew crew) {
+        CrewService.get(server).online(crew).stream().filter(p -> WebSessions.current(p).filter(SCREEN::equals).isPresent()).forEach(p -> push(p, null));
     }
 
     /** Un Équipage change : l'écran ouvert de chaque joueur concerné suit. */
@@ -306,7 +327,16 @@ public final class CrewScreen {
             j.add("invited", pending(crew.invites()));
             j.add("applications", pending(crew.applications()));
         }
-        j.add("allies", crewList(crews, crew.allies()));
+        JsonArray allies = crewList(crews, crew.allies());
+        allies.forEach(a -> {
+            java.util.Set<DomainAction> denied = crew.allyDenied().getOrDefault(UUID.fromString(a.getAsJsonObject().get("id").getAsString()), java.util.Set.of());
+            JsonObject may = new JsonObject();
+            for (DomainAction x : DomainAction.values()) {
+                may.addProperty(x.id(), !denied.contains(x));
+            }
+            a.getAsJsonObject().add("may", may);
+        });
+        j.add("allies", allies);
         j.add("allyRequests", crewList(crews, crew.allyRequests()));
 
         JsonArray ledger = new JsonArray();
@@ -321,6 +351,28 @@ public final class CrewScreen {
             ledger.add(e);
         });
         j.add("ledger", ledger);
+
+        JsonArray acts = new JsonArray();
+        crew.acts().stream().limit(ACTS).forEach(a -> {
+            JsonObject e = new JsonObject();
+            e.addProperty("minutes", Math.max(0, (CrewService.now() - a.time()) / 60_000L));
+            e.addProperty("who", a.who());
+            e.add("text", WebJson.text(a.text()));
+            acts.add(e);
+        });
+        j.add("acts", acts);
+        JsonArray chat = new JsonArray();
+        CrewChat.recent(p, crew.id()).forEach(l -> {
+            JsonObject e = new JsonObject();
+            e.addProperty("minutes", Math.max(0, (CrewService.now() - l.time()) / 60_000L));
+            e.addProperty("who", l.who());
+            e.addProperty("text", l.text());
+            if (l.from() != null) {
+                e.addProperty("from", l.from());
+            }
+            chat.add(e);
+        });
+        j.add("chat", chat);
 
         CrewContracts contracts = CrewContracts.get(p.server);
         Contract c = contracts.current(crew);

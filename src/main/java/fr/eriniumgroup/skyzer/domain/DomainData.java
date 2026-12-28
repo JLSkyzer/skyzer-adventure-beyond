@@ -32,6 +32,8 @@ final class DomainData extends SavedData {
     record Return(UUID player, ResourceLocation dim, long chunk) {}
 
     final Deque<Return> returns = new ArrayDeque<>();
+    /** Départ des joueurs dont une Veille garde la terre : à leur retour, on leur dit qui est passé. */
+    final Map<UUID, Long> left = new HashMap<>();
     /** Temps passé serveur allumé, en millisecondes : entretien, baux et sursis ne courent que là. */
     long clock;
     /** Tout a été perdu : plus rien ne se construit tant que le staff n'a pas déverrouillé. */
@@ -79,6 +81,12 @@ final class DomainData extends SavedData {
                 d.returns.add(new Return(t.getUUID("player"), dim, t.getLong("chunk")));
             }
         }
+        for (Tag raw : tag.getList("left", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) raw;
+            if (t.hasUUID("player")) {
+                d.left.put(t.getUUID("player"), t.getLong("at"));
+            }
+        }
         return d;
     }
 
@@ -116,6 +124,14 @@ final class DomainData extends SavedData {
             r.add(t);
         });
         tag.put("returns", r);
+        ListTag gone = new ListTag();
+        left.forEach((player, at) -> {
+            CompoundTag t = new CompoundTag();
+            t.putUUID("player", player);
+            t.putLong("at", at);
+            gone.add(t);
+        });
+        tag.put("left", gone);
         return tag;
     }
 }

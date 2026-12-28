@@ -44,6 +44,12 @@ public final class Domain {
     final UUID id;
     DomainOwner owner;
     String ownerName;
+    /** Nom choisi par le propriétaire ; vide : aucun. */
+    String name = "";
+    /** Celui qui a apporté ce Domaine à l'Équipage : le Capitaine peut le lui rendre. */
+    @Nullable
+    UUID broughtBy;
+    String broughtName = "";
     final ResourceKey<Level> dim;
     final BlockPos beacon;
     boolean outpost;
@@ -62,6 +68,8 @@ public final class Domain {
     long paidUntil;
     UpkeepRules.Stage stage = UpkeepRules.Stage.PAID;
     long lastShrink;
+    /** Prévenu que la prochaine échéance ne passera pas. */
+    boolean upkeepWarned;
     long lastSeen;
     int idleWarned;
     /** Le Domaine s'en va : il ne garde que ses Parcelles prises, jusqu'à {@link #evictAt}. */
@@ -112,6 +120,19 @@ public final class Domain {
     /** Nom du joueur ou de l'Équipage, tel que connu la dernière fois. */
     public String ownerName() {
         return ownerName;
+    }
+
+    public String name() {
+        return name;
+    }
+
+    @Nullable
+    public UUID broughtBy() {
+        return broughtBy;
+    }
+
+    public String broughtName() {
+        return broughtName;
     }
 
     public ResourceKey<Level> dim() {
@@ -171,6 +192,22 @@ public final class Domain {
     public boolean granted(UUID player, DomainAction action, long now) {
         Grant g = grants.get(player);
         return g != null && g.covers(action, now);
+    }
+
+    /** Autorisé ici d'une façon ou d'une autre : on ne l'annonce pas comme un intrus. */
+    public boolean invited(UUID player, long now) {
+        Grant g = grants.get(player);
+        return g != null && (g.until() == 0 || g.until() > now) || tenant(player);
+    }
+
+    /** Occupant d'une Parcelle d'ici, ou invité par lui. */
+    public boolean tenant(UUID player) {
+        for (Plot p : held) {
+            if (p.allows(player, DomainAction.INTERACT)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Nullable
@@ -293,6 +330,12 @@ public final class Domain {
         t.putBoolean("crew", owner.crew());
         t.putUUID("owner", owner.id());
         t.putString("ownerName", ownerName);
+        t.putString("name", name);
+        t.remove("broughtBy");
+        if (broughtBy != null) {
+            t.putUUID("broughtBy", broughtBy);
+            t.putString("broughtName", broughtName);
+        }
         t.putString("dim", dim.location().toString());
         t.putLong("beacon", beacon.asLong());
         t.putBoolean("outpost", outpost);
@@ -331,6 +374,7 @@ public final class Domain {
         t.putLong("paidUntil", paidUntil);
         t.putString("stage", stage.name());
         t.putLong("lastShrink", lastShrink);
+        t.putBoolean("upkeepWarned", upkeepWarned);
         t.putLong("lastSeen", lastSeen);
         t.putInt("idleWarned", idleWarned);
         t.putBoolean("closing", closing);
@@ -374,6 +418,9 @@ public final class Domain {
                 ResourceKey.create(Registries.DIMENSION, dim), BlockPos.of(t.getLong("beacon")), t.getBoolean("outpost"), t.getLong("created"), t.copy());
         d.visible = !t.contains("visible") || t.getBoolean("visible");
         d.endsAt = t.getLong("endsAt");
+        d.name = t.getString("name");
+        d.broughtBy = t.hasUUID("broughtBy") ? t.getUUID("broughtBy") : null;
+        d.broughtName = t.getString("broughtName");
         for (int i = 0; i < chunks.length; i++) {
             d.bought.put(chunks[i], paid[i]);
         }
@@ -409,6 +456,7 @@ public final class Domain {
             }
         }
         d.lastShrink = t.getLong("lastShrink");
+        d.upkeepWarned = t.getBoolean("upkeepWarned");
         d.lastSeen = t.getLong("lastSeen");
         d.idleWarned = t.getInt("idleWarned");
         d.closing = t.getBoolean("closing");

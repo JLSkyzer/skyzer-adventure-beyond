@@ -26,7 +26,8 @@ public final class DomainWatch {
             p.sendSystemMessage(Component.literal(d.welcome).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         }
         int level = d.active(Upgrade.WATCH);
-        if (level == 0 || Hidden.isHidden(p) || p.isSpectator() || DomainAccess.relation(d, p.getUUID()) != Relation.STRANGER) {
+        if (level == 0 || Hidden.isHidden(p) || p.isSpectator() || DomainAccess.relation(d, p.getUUID()) != Relation.STRANGER
+                || d.invited(p.getUUID(), DomainService.now())) {
             return;
         }
         long now = DomainService.now();

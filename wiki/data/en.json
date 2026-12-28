@@ -653,6 +653,27 @@
       {
        "v": "/c",
        "l": "All your messages go there, until the next /c."
+      },
+      {
+       "v": "/ca <message>",
+       "l": "A message for your Crew and its allies."
+      },
+      {
+       "v": "Chat",
+       "l": "A Crew page: the latest messages, even those sent before you came."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The Log"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Who did what",
+       "l": "Lands, guests, ranks, settings: everyone’s latest actions."
       }
      ]
     },
@@ -666,6 +687,10 @@
       {
        "v": "Allies",
        "l": "5 Crews at most, on the Allies page."
+      },
+      {
+       "v": "An ally’s rights",
+       "l": "Choose, ally by ally, what they may do on your lands."
       },
       {
        "v": "/crew leave",
@@ -812,11 +837,15 @@
      "items": [
       {
        "v": "A guest",
-       "l": "Write their name in Access, for a few days or forever."
+       "l": "Write their name in Access, for a few days or forever, and tick what they may do."
       },
       {
        "v": "/domain lock",
        "l": "Look at a chest: it alone opens to one rank or one person."
+      },
+      {
+       "v": "Crew member",
+       "l": "You can lock your own chest, in your name, from the Domain page."
       }
      ]
     },
@@ -838,6 +867,10 @@
       {
        "v": "/domain borders",
        "l": "Shows or hides borders."
+      },
+      {
+       "v": "/domain name <name>",
+       "l": "Names your Domain."
       },
       {
        "v": "/domain leave",
@@ -998,7 +1031,7 @@
       },
       {
        "t": "Set a price",
-       "d": "Rent by the week, or sell forever."
+       "d": "Rent by the week, sell forever, or lend."
       }
      ]
     },
@@ -1019,7 +1052,11 @@
       },
       {
        "v": "End of the lease",
-       "l": "7 days to take your things back."
+       "l": "A letter 3 days before, then 7 days to take your things back."
+      },
+      {
+       "v": "Loan",
+       "l": "Free, with no end. The owner can take the Plot back: 7 days to move out."
       },
       {
        "v": "The Domain closes",
@@ -4826,13 +4863,23 @@
        "Everyone"
       ],
       [
+       "/ca <message>",
+       "Talks to your Crew and its allies.",
+       "Everyone"
+      ],
+      [
        "/domain",
-       "Opens the Domain screen. Sub-commands: borders, leave, info, plot, visit <domain>, allow <player> [days], revoke <player>, lock rank|player, unlock.",
+       "Opens the Domain screen. Sub-commands: borders, leave, info, plot, visit <domain>, allow <player> [days], revoke <player>, lock [rank|player], unlock, name <name>, give <member>.",
        "Everyone"
       ],
       [
        "/skz crew info <tag>",
        "Members, ranks, vault and identifier.",
+       "Staff"
+      ],
+      [
+       "/skz crew log <tag> [text]",
+       "The Crew’s last 20 actions, or those containing this text.",
        "Staff"
       ],
       [
@@ -4878,6 +4925,16 @@
       [
        "/skz domain release confirm",
        "Releases the Domain you stand in. Occupied Plots get 14 days; run it again to finish at once.",
+       "Staff"
+      ],
+      [
+       "/skz domain plot release confirm",
+       "Releases the Plot you stand in; the deposit is returned.",
+       "Staff"
+      ],
+      [
+       "/skz domain plot transfer <player>",
+       "Gives the Plot you stand in to another player.",
        "Staff"
       ],
       [

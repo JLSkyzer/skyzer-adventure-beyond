@@ -40,6 +40,13 @@ public final class DomainUpkeep {
         }
         while (d.paidUntil <= clock && s.pay(d.owner, s.weekly(d), "upkeep", "")) {
             d.paidUntil += UpkeepRules.WEEK;
+            d.upkeepWarned = false;
+            s.dirty();
+        }
+        // deux jours avant, et seulement si le compte n'y suffit pas
+        if (!d.upkeepWarned && d.paidUntil > clock && d.paidUntil - clock <= 2 * UpkeepRules.DAY && s.balance(d.owner) < s.weekly(d)) {
+            d.upkeepWarned = true;
+            s.mailManagers(d, "upkeep_soon", Money.format(s.weekly(d), java.util.Locale.FRANCE), Math.max(1, (d.paidUntil - clock + UpkeepRules.DAY - 1) / UpkeepRules.DAY));
             s.dirty();
         }
         settle(s, d, UpkeepRules.stage(clock, d.paidUntil));
@@ -155,6 +162,7 @@ public final class DomainUpkeep {
             return DomainResult.fail(d.owner.crew() ? "vault_poor" : "too_poor");
         }
         d.paidUntil += weeks * UpkeepRules.WEEK;
+        d.upkeepWarned = false;
         s.dirty();
         settle(s, d, UpkeepRules.stage(s.clock(), d.paidUntil));
         return DomainResult.ok("paid_ahead", weeks);

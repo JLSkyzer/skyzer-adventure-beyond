@@ -10,6 +10,8 @@
     "minecraft:water_bucket",
     "minecraft:lava_bucket",
     "minecraft:powder_snow_bucket",
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
     { "id": "electrodynamics:canisterreinforced", "required": false },
     { "id": "nuclearscience:canisterlead", "required": false }
   ]

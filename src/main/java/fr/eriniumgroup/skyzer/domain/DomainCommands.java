@@ -50,7 +50,7 @@ public final class DomainCommands {
             SharedSuggestionProvider.suggest(DomainService.get(c.getSource().getServer()).backups().keySet().stream().map(UUID::toString), b);
 
     private static final SuggestionProvider<CommandSourceStack> VISITS = (c, b) -> c.getSource().getEntity() instanceof ServerPlayer p
-            ? SharedSuggestionProvider.suggest(DomainUpgrades.visitable(DomainService.get(p.server), p).stream().map(Domain::ownerName), b) : b.buildFuture();
+            ? SharedSuggestionProvider.suggest(DomainUpgrades.names(DomainUpgrades.visitable(DomainService.get(p.server), p)).keySet(), b) : b.buildFuture();
 
     private DomainCommands() {}
 
@@ -94,7 +94,14 @@ public final class DomainCommands {
                     return x.grants().entrySet().stream().filter(g -> g.getValue().name().equalsIgnoreCase(name)).findFirst()
                             .map(g -> DomainService.get(p.server).revoke(p, x, g.getKey())).orElse(DomainResult.fail("unknown_player"));
                 }))))
-                .then(Commands.literal("lock")
+                .then(Commands.literal("name")
+                        .executes(c -> onMine(c, (p, x) -> DomainService.get(p.server).rename(p, x, "")))
+                        .then(Commands.argument("name", StringArgumentType.greedyString()).executes(c -> onMine(c, (p, x) ->
+                                DomainService.get(p.server).rename(p, x, StringArgumentType.getString(c, "name"))))))
+                .then(Commands.literal("give").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE).executes(c -> onMine(c, (p, x) ->
+                        PlayerLookup.resolve(p.server, StringArgumentType.getString(c, "player")).map(to -> DomainService.get(p.server).giveBack(p, x, to.getId()))
+                                .orElse(DomainResult.fail("unknown_player"))))))
+                .then(Commands.literal("lock").executes(c -> lock(c, p -> new Domain.Lock(p.getUUID(), p.getGameProfile().getName(), null)))
                         .then(Commands.literal("rank").then(Commands.argument("rank", StringArgumentType.word()).suggests(RANKS).executes(c -> lock(c, p -> {
                             CrewRank r = CrewRank.byId(StringArgumentType.getString(c, "rank"));
                             return r == null ? null : new Domain.Lock(null, "", r.id());
@@ -141,7 +148,7 @@ public final class DomainCommands {
     }
 
     /** Conteneur regardé, et l'autre moitié d'un grand coffre. */
-    private static List<BlockPos> container(ServerPlayer p) {
+    public static List<BlockPos> container(ServerPlayer p) {
         List<BlockPos> l = new ArrayList<>();
         HitResult aim = p.pick(6, 1, false);
         if (aim.getType() == HitResult.Type.BLOCK) {
@@ -185,6 +192,13 @@ public final class DomainCommands {
                 })))
                 .then(Commands.literal("release").then(Commands.literal("confirm").executes(c -> onHere(c, x ->
                         DomainService.get(c.getSource().getServer()).staffRelease(x, c.getSource().getTextName())))))
+                .then(Commands.literal("plot")
+                        .then(Commands.literal("release").then(Commands.literal("confirm").executes(c -> onHere(c, x ->
+                                DomainPlots.staffFree(DomainService.get(c.getSource().getServer()), x, x.plotAt(BlockPos.containing(c.getSource().getPosition())))))))
+                        .then(Commands.literal("transfer").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE).executes(c -> onHere(c, x ->
+                                PlayerLookup.resolve(c.getSource().getServer(), StringArgumentType.getString(c, "player")).map(to -> DomainPlots.staffTransfer(
+                                        DomainService.get(c.getSource().getServer()), x, x.plotAt(BlockPos.containing(c.getSource().getPosition())), to))
+                                        .orElse(DomainResult.fail("unknown_player")))))))
                 .then(Commands.literal("give").then(owner(c -> {
                     DomainResult r = owned(c).map(o -> DomainService.get(c.getSource().getServer()).staffGive(o, c.getSource().getLevel(),
                             BlockPos.containing(c.getSource().getPosition()))).orElse(DomainResult.fail("unknown_player"));

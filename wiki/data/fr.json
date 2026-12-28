@@ -653,6 +653,27 @@
       {
        "v": "/c",
        "l": "Tous tes messages y vont, jusqu’au prochain /c."
+      },
+      {
+       "v": "/ca <message>",
+       "l": "Un message pour ton Équipage et ses alliés."
+      },
+      {
+       "v": "Discussion",
+       "l": "Une page de l’Équipage : les derniers messages, même arrivés avant toi."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Le Registre"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Qui a fait quoi",
+       "l": "Terres, invités, rangs, réglages : les derniers gestes de chacun."
       }
      ]
     },
@@ -666,6 +687,10 @@
       {
        "v": "Alliés",
        "l": "5 Équipages au plus, dans la page Alliés."
+      },
+      {
+       "v": "Droits d’un allié",
+       "l": "Choisis allié par allié ce qu’il peut faire sur vos terres."
       },
       {
        "v": "/crew leave",
@@ -812,11 +837,15 @@
      "items": [
       {
        "v": "Un invité",
-       "l": "Écris son nom dans Accès, pour quelques jours ou pour toujours."
+       "l": "Écris son nom dans Accès, pour quelques jours ou pour toujours, et coche ce qu’il peut faire."
       },
       {
        "v": "/domain lock",
        "l": "Regarde un coffre : lui seul s’ouvre à un rang ou à une personne."
+      },
+      {
+       "v": "Membre d’un Équipage",
+       "l": "Tu peux verrouiller ton propre coffre, à ton nom, dans la page du Domaine."
       }
      ]
     },
@@ -838,6 +867,10 @@
       {
        "v": "/domain borders",
        "l": "Montre ou cache les frontières."
+      },
+      {
+       "v": "/domain name <nom>",
+       "l": "Donne un nom à ton Domaine."
       },
       {
        "v": "/domain leave",
@@ -998,7 +1031,7 @@
       },
       {
        "t": "Fixe un prix",
-       "d": "Louer à la semaine, ou vendre pour toujours."
+       "d": "Louer à la semaine, vendre pour toujours, ou prêter."
       }
      ]
     },
@@ -1019,7 +1052,11 @@
       },
       {
        "v": "Fin du bail",
-       "l": "7 jours pour reprendre tes affaires."
+       "l": "Un courrier 3 jours avant, puis 7 jours pour reprendre tes affaires."
+      },
+      {
+       "v": "Prêt",
+       "l": "Gratuit, sans fin. Le propriétaire peut reprendre la Parcelle : 7 jours pour déménager."
       },
       {
        "v": "Le Domaine ferme",
@@ -4826,13 +4863,23 @@
        "Tous"
       ],
       [
+       "/ca <message>",
+       "Parle à son Équipage et à ses alliés.",
+       "Tous"
+      ],
+      [
        "/domain",
-       "Ouvre l’écran du Domaine. Sous-commandes : borders, leave, info, plot, visit <domaine>, allow <joueur> [jours], revoke <joueur>, lock rank|player, unlock.",
+       "Ouvre l’écran du Domaine. Sous-commandes : borders, leave, info, plot, visit <domaine>, allow <joueur> [jours], revoke <joueur>, lock [rank|player], unlock, name <nom>, give <membre>.",
        "Tous"
       ],
       [
        "/skz crew info <sigle>",
        "Membres, rangs, Caisse et identifiant.",
+       "Staff"
+      ],
+      [
+       "/skz crew log <sigle> [texte]",
+       "Les 20 dernières actions de l’Équipage, ou celles qui contiennent ce texte.",
        "Staff"
       ],
       [
@@ -4878,6 +4925,16 @@
       [
        "/skz domain release confirm",
        "Libère le Domaine où tu es. S’il a des Parcelles occupées, elles ont 14 jours ; relancer pour finir tout de suite.",
+       "Staff"
+      ],
+      [
+       "/skz domain plot release confirm",
+       "Libère la Parcelle où tu es ; la caution est rendue.",
+       "Staff"
+      ],
+      [
+       "/skz domain plot transfer <joueur>",
+       "Donne la Parcelle où tu es à un autre joueur.",
        "Staff"
       ],
       [

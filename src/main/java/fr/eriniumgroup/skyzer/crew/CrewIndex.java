@@ -1,16 +1,25 @@
 package fr.eriniumgroup.skyzer.crew;
 
+import fr.eriniumgroup.skyzer.domain.DomainAction;
+
 import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Instantané immuable, lisible de n'importe quel fil (tourelles, SecurityCraft, affichage). */
 public final class CrewIndex {
 
-    public record Info(UUID id, String name, String tag, int color, boolean friendlyFire, boolean protectAllies, Set<UUID> allies) {}
+    public record Info(UUID id, String name, String tag, int color, boolean friendlyFire, boolean protectAllies, Set<UUID> allies,
+                       Map<UUID, Set<DomainAction>> denied) {
+        /** Cet allié est-il privé de cela sur nos terres ? */
+        public boolean denies(@Nullable UUID ally, DomainAction action) {
+            return ally != null && denied.getOrDefault(ally, Set.of()).contains(action);
+        }
+    }
 
     private record Seat(CrewRank rank, Set<CrewRight> rights) {}
 
@@ -25,7 +34,8 @@ public final class CrewIndex {
         Map<UUID, Seat> seats = new HashMap<>();
         Map<UUID, Info> ids = new HashMap<>();
         for (Crew c : crews) {
-            Info info = new Info(c.id(), c.name(), c.tag(), c.crest().textColor(), c.friendlyFire(), c.protectAllies(), Set.copyOf(c.allies()));
+            Info info = new Info(c.id(), c.name(), c.tag(), c.crest().textColor(), c.friendlyFire(), c.protectAllies(), Set.copyOf(c.allies()),
+                    c.allyDenied().entrySet().stream().collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> Set.copyOf(e.getValue()))));
             ids.put(c.id(), info);
             c.members().forEach(x -> {
                 m.put(x.id(), info);

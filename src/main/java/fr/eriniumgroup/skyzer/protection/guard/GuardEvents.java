@@ -2,8 +2,12 @@ package fr.eriniumgroup.skyzer.protection.guard;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.domain.Domain;
+import fr.eriniumgroup.skyzer.domain.DomainAccess;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
+import fr.eriniumgroup.skyzer.domain.DomainService;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneFlag;
 import fr.eriniumgroup.skyzer.protection.zone.ZoneService;
@@ -15,13 +19,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.entity.projectile.ThrownEnderpearl;
@@ -29,6 +38,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -43,6 +53,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityMobGriefingEvent;
+import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDestroyBlockEvent;
@@ -59,6 +70,8 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import javax.annotation.Nullable;
 
 
 /**
@@ -79,8 +92,17 @@ public final class GuardEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBreak(BlockEvent.BreakEvent e) {
-        if (e.getLevel() instanceof Level level && !TerrainGuard.free(level, e.getPos()) && !TerrainGuard.check(level, e.getPos(), e.getPlayer(), DomainAction.BUILD)) {
+        if (e.getLevel() instanceof Level level && !TerrainGuard.free(level, e.getPos()) && !TerrainGuard.checkBreak(level, e.getPos(), e.getPlayer())) {
             e.setCanceled(true);
+        }
+    }
+
+    /** Le coffre est vraiment cassé : son verrou s'en va avec lui. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBroken(BlockEvent.BreakEvent e) {
+        Domain d = e.getLevel() instanceof ServerLevel level ? DomainIndex.at(level.dimension(), e.getPos()) : null;
+        if (d != null && d.lockAt(e.getPos()) != null) {
+            DomainService.get(((ServerLevel) e.getLevel()).getServer()).lockGone(d, e.getPos());
         }
     }
 
@@ -101,11 +123,38 @@ public final class GuardEvents {
     }
 
     private static boolean mayPlace(Level level, BlockPos pos, Entity by) {
+        if (touchesLock(level, pos, by)) {
+            return false;
+        }
         if (!TerrainGuard.free(level, pos)) {
             return by != null && tolerated(by, pos)
                     || TerrainGuard.check(level, pos, by, DomainAction.BUILD) && (!DomainIndex.tenants() || touchesForeignInventory(level, pos, by) == null);
         }
         return touchesForeignInventory(level, pos, by) == null;
+    }
+
+    /** Entonnoir, tuyau, second coffre ou rail contre un coffre verrouillé : seul celui qui l'ouvre peut les poser. */
+    private static boolean touchesLock(Level level, BlockPos pos, Entity by) {
+        if (DomainIndex.isEmpty()) {
+            return false;
+        }
+        BlockState placed = level.getBlockState(pos);
+        Actor actor = null;
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            Domain d = DomainIndex.at(level.dimension(), next);
+            if (d == null || d.lockAt(next) == null || d.tenancy(next) != null || !placed.hasBlockEntity() && !(placed.getBlock() instanceof BaseRailBlock)) {
+                continue;
+            }
+            actor = actor == null ? Actor.of(by) : actor;
+            if (actor.id() != null && !DomainAccess.unlocked(d, actor.id(), next) && !(actor.player() != null && DomainBypass.active(actor.player()))) {
+                if (actor.player() != null) {
+                    actor.player().displayClientMessage(Texts.tr("domain.denied.locked_beside"), true);
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -123,12 +172,20 @@ public final class GuardEvents {
         }
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
-            if (TerrainGuard.crosses(level, pos, next) && DomainIndex.at(level.dimension(), next) != null && level.hasChunkAt(next) && holdsItems(level, next, side.getOpposite())
+            if (TerrainGuard.crosses(level, pos, next) && DomainIndex.at(level.dimension(), next) != null && level.hasChunkAt(next) && holds(level, next, side.getOpposite())
                     && !TerrainGuard.check(level, next, by, DomainAction.CONTAINER)) {
                 return next;
             }
         }
         return null;
+    }
+
+    /** Objets, liquide ou énergie : ce qu'un tuyau ou un câble posé à côté pourrait vider. */
+    private static boolean holds(Level level, BlockPos pos, Direction side) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be != null && (holdsItems(level, pos, side) || be.getCapability(ForgeCapabilities.FLUID_HANDLER, side).isPresent()
+                || be.getCapability(ForgeCapabilities.FLUID_HANDLER, null).isPresent() || be.getCapability(ForgeCapabilities.ENERGY, side).isPresent()
+                || be.getCapability(ForgeCapabilities.ENERGY, null).isPresent());
     }
 
     static boolean holdsItems(Level level, BlockPos pos, Direction side) {
@@ -377,7 +434,7 @@ public final class GuardEvents {
         if (level.getBlockState(e.getPos()).getBlock() instanceof HandPicked h && h.picks(e.getEntity(), e.getPos())) {
             return;
         }
-        if (!TerrainGuard.check(level, e.getPos(), e.getEntity(), DomainAction.BUILD)) {
+        if (!TerrainGuard.checkBreak(level, e.getPos(), e.getEntity())) {
             e.setCanceled(true);
         }
     }
@@ -424,16 +481,40 @@ public final class GuardEvents {
         }
     }
 
-    /** Monstres et joueurs ne sont pas gardés ici ; tout le reste l'est. */
+    /** Joueurs et monstres ne sont pas gardés ici, sauf un monstre nommé : quelqu'un l'élève. Tout le reste l'est. */
     private static boolean guarded(Entity target) {
-        return !(target instanceof Player) && !(target instanceof Enemy) && DomainIndex.at(target.level().dimension(), target.blockPosition()) != null;
+        return !(target instanceof Player) && (!(target instanceof Enemy) || target.hasCustomName()) && DomainIndex.at(target.level().dimension(), target.blockPosition()) != null;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttackEntity(AttackEntityEvent e) {
         Entity target = e.getTarget();
-        if (!target.level().isClientSide && guarded(target) && !open(target, Actor.of(e.getEntity()))
+        if (!target.level().isClientSide && guarded(target) && !hunting(target, e.getEntity()) && !open(target, Actor.of(e.getEntity()))
                 && !TerrainGuard.check(target.level(), target.blockPosition(), e.getEntity(), DomainAction.ENTITY)) {
+            e.setCanceled(true);
+        }
+    }
+
+    /** Un monstre nommé qui s'en prend à ce joueur : il a le droit de se défendre. */
+    private static boolean hunting(Entity target, Entity by) {
+        return target instanceof Enemy && target instanceof Mob m && by != null && m.getTarget() == by;
+    }
+
+    /** Vrai si cet effet néfaste d'un étranger est refusé à cette créature (appelé par le mixin de {@code LivingEntity.addEffect}). */
+    public static boolean blocksEffect(LivingEntity victim, MobEffectInstance effect, @Nullable Entity source) {
+        if (source == null || victim.level().isClientSide || DomainIndex.isEmpty() || effect.getEffect().getCategory() != MobEffectCategory.HARMFUL
+                || !guarded(victim) || hunting(victim, source)) {
+            return false;
+        }
+        Actor actor = Actor.of(source);
+        return !(source instanceof LivingEntity && actor.id() == null && !(source instanceof Player)) && !mayHurt(victim, source);
+    }
+
+    /** L'éclair d'un trident frappe au nom de celui qui l'a lancé. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onLightning(EntityStruckByLightningEvent e) {
+        ServerPlayer by = e.getLightning().getCause();
+        if (by != null && !mayHurt(e.getEntity(), by)) {
             e.setCanceled(true);
         }
     }
@@ -443,7 +524,7 @@ public final class GuardEvents {
         LivingEntity victim = e.getEntity();
         Entity direct = e.getSource().getDirectEntity();
         Entity cause = e.getSource().getEntity() != null ? e.getSource().getEntity() : direct;
-        if (victim.level().isClientSide || cause == null || !guarded(victim)) {
+        if (victim.level().isClientSide || cause == null || !guarded(victim) || hunting(victim, cause)) {
             return;
         }
         Actor actor = Actor.of(cause);
@@ -469,8 +550,8 @@ public final class GuardEvents {
         if (hit instanceof EntityHitResult h && furniture(h.getEntity()) && guarded(h.getEntity())) {
             refused = !open(h.getEntity(), Actor.of(shot)) && !TerrainGuard.check(level, h.getEntity().blockPosition(), shot, DomainAction.ENTITY);
         }
-        // potions, œufs, boules de neige ; la perle ne fait que déplacer son lanceur
-        if (!refused && shot instanceof ThrowableItemProjectile && !(shot instanceof ThrownEnderpearl) && DomainIndex.at(level.dimension(), at) != null) {
+        // potions, œufs, boules de neige et de feu ; la perle ne fait que déplacer son lanceur
+        if (!refused && (shot instanceof ThrowableItemProjectile && !(shot instanceof ThrownEnderpearl) || shot instanceof AbstractHurtingProjectile) && DomainIndex.at(level.dimension(), at) != null) {
             refused = !TerrainGuard.check(level, at, shot, DomainAction.ITEM);
             if (refused) {
                 shot.discard();
@@ -485,6 +566,12 @@ public final class GuardEvents {
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent e) {
+        // l'éclair met le feu là où il tombe : chez autrui, il ne tombe pas
+        if (e.getEntity() instanceof LightningBolt bolt && bolt.getCause() != null && DomainIndex.at(e.getLevel().dimension(), bolt.blockPosition()) != null
+                && !TerrainGuard.check(e.getLevel(), bolt.blockPosition(), bolt.getCause(), DomainAction.ITEM)) {
+            e.setCanceled(true);
+            return;
+        }
         if (!e.loadedFromDisk() && !DomainIndex.isEmpty() && e.getLevel() instanceof ServerLevel && !(e.getEntity() instanceof ItemEntity)) {
             Actor.markOrigin(e.getEntity());
         }

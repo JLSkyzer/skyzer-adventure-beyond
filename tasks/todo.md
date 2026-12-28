@@ -520,11 +520,11 @@ Décisions :
 Lots :
 - [x] A1. Les 9 défauts graves : s1, s2, s3, t1, a1, e1, q1, c1, w1.
 - [x] A2. Connexion, staff, combat (s4 à s28, `/spyprivate`).
-- [ ] A3. Équipages et territoires (t2 à t27).
+- [x] A3. Équipages et territoires (t2 à t27).
 - [ ] A4. Argent et commerce (a2 à a20).
 - [ ] A5. Quêtes (q2 à q30).
 - [ ] A6. Contrats, réputation, Codex (c2 à c20).
 - [ ] A7. Ruines, Gardiens, espace (w2 à w22).
 - [ ] A8. Entrepôt et Vigie (e2 à e24).
 - [ ] A9. Écrans et réglages (i1 à i22).
-- [ ] Wiki et vidéo de ce qui se voit, à la fin de chaque lot concerné.
+- [ ] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.

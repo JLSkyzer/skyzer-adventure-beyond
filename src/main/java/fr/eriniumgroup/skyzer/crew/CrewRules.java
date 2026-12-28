@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Règles pures des Équipages. */
 public final class CrewRules {
@@ -34,6 +35,11 @@ public final class CrewRules {
     public static boolean withinCap(long cap, long withdrawnToday, long cents) {
         long left = remaining(cap, withdrawnToday);
         return left == UNLIMITED || cents <= left;
+    }
+
+    /** Le même, sans compter ceux qui ont eux aussi cessé de venir. */
+    public static Optional<CrewMember> successor(Collection<CrewMember> members, Predicate<CrewMember> present) {
+        return successor(members.stream().filter(present).toList());
     }
 
     /** Qui peut reprendre le commandement : le Second le plus ancien, sinon l'Équipier le plus ancien. */

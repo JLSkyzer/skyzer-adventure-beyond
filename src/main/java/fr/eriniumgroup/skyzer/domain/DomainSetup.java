@@ -102,6 +102,9 @@ public final class DomainSetup {
             }
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                DomainService.get(p.server).onLogout(p);
+            }
             DomainTracker.forget(e.getEntity().getUUID());
             BeaconPreview.forget(e.getEntity().getUUID());
             DomainScreen.forget(e.getEntity().getUUID());

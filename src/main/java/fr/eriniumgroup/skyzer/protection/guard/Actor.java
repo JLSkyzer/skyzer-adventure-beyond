@@ -34,6 +34,8 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
     /** Domaine d'où sort une entité sans auteur (TNT, obus, wagon) ; posé à son apparition. */
     private static final String ORIGIN = "skyzer_beyond:origin";
     private static final String TENANT = "skyzer_beyond:origin_tenant";
+    /** Joueur qui a lancé, tiré ou allumé : son projectile reste le sien, même s'il se déconnecte. */
+    private static final String SHOOTER = "skyzer_beyond:shooter";
 
     public static Actor unknown(String source) {
         return new Actor(null, null, null, source);
@@ -78,6 +80,9 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
                 return of(owner, depth + 1);
             }
         }
+        if (e.getPersistentData().hasUUID(SHOOTER)) {
+            return new Actor(null, e.getPersistentData().getUUID(SHOOTER), null, source);
+        }
         // un wagon est recréé à chaque passage dans une zone chargée : son origine voyage avec ses blocs, pas avec l'entité
         if (e instanceof AbstractContraptionEntity engine) {
             return engine(engine.getContraption(), source);
@@ -114,7 +119,16 @@ public record Actor(@Nullable ServerPlayer player, @Nullable UUID id, @Nullable 
 
     /** Retient d'où sort une entité non vivante : une fois lancée, elle garde l'origine de sa machine. */
     static void markOrigin(Entity e) {
-        if (e instanceof LivingEntity || e.getPersistentData().hasUUID(ORIGIN)) {
+        if (e instanceof LivingEntity) {
+            return;
+        }
+        if (e instanceof TraceableEntity t && t.getOwner() != null && t.getOwner() != e) {
+            Actor by = of(t.getOwner());
+            if (by.id() != null) {
+                e.getPersistentData().putUUID(SHOOTER, by.id());
+            }
+        }
+        if (e.getPersistentData().hasUUID(ORIGIN)) {
             return;
         }
         stamp(e.getPersistentData(), e.level(), e.blockPosition());

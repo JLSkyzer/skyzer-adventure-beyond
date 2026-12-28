@@ -41,7 +41,7 @@
     if (p.phase === 'leased') {
       v.card.push(kv(t('plot.rent'), week(p.rent)), kv(t('plot.next_rent'), h('span', { class: p.late ? 'bad' : '' }, p.late ? t('plot.late') : t('days_left', p.paidIn))), kv(t('plot.lease_end'), t('days_left', p.endIn)));
       if (p.renewable) { v.go = { label: t('plot.extend'), do: send('extend', { id: p.id }) }; }
-    } else if (p.phase === 'sold' && p.open) { v.card.push(kv(t('plot.for_sale'), price(p.price))); } else if (p.phase === 'sold') {
+    } else if (p.phase === 'lent') { v.card.push(gap(), h('p', { class: 'txt', text: t('plot.lent_you') })); } else if (p.phase === 'sold' && p.open) { v.card.push(kv(t('plot.for_sale'), price(p.price))); } else if (p.phase === 'sold') {
       v.card.push(lab(t('plot.resell_price')), field('price', { max: 16 }));
       v.go = { label: t('plot.resell'), off: !ui.f.price, do: () => { Kit.send('resell', { id: p.id, price: ui.f.price }); ui.f.price = ''; } };
     }

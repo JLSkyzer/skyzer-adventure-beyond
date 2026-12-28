@@ -4,8 +4,10 @@ import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.crew.Crew;
+import fr.eriniumgroup.skyzer.crew.CrewConfig;
 import fr.eriniumgroup.skyzer.crew.CrewEvent;
 import fr.eriniumgroup.skyzer.crew.CrewIndex;
+import fr.eriniumgroup.skyzer.crew.CrewNames;
 import fr.eriniumgroup.skyzer.crew.CrewRight;
 import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
@@ -46,6 +48,9 @@ public final class DomainService {
     public static final int BATCH_MAX = 128;
     public static final int GRANTS_MAX = 64;
     public static final int LOCKS_MAX = 256;
+    /** Coffres qu'un membre peut verrouiller à son nom. */
+    public static final int OWN_LOCKS_MAX = 32;
+    public static final int NAME_MAX = 24;
 
     private final MinecraftServer server;
     private final DomainData data;
@@ -124,6 +129,16 @@ public final class DomainService {
         return Math.max(Upgrade.anchored(d.active(Upgrade.ANCHOR)), DomainPermissions.best(server, d.owner, DomainPermissions.MAX_LOADED));
     }
 
+    /** Le même, quand le propriétaire en garde déjà {@code used} ailleurs : une amélioration compte pour son seul Domaine, une permission pour tous. */
+    int loadable(Domain d, int used) {
+        return Math.max(Upgrade.anchored(d.active(Upgrade.ANCHOR)), DomainPermissions.best(server, d.owner, DomainPermissions.MAX_LOADED) - used);
+    }
+
+    /** Chunks achetés par ce propriétaire, tous Domaines compris : le prix du suivant en dépend. */
+    public int boughtBy(DomainOwner owner) {
+        return of(owner).stream().mapToInt(d -> d.bought.size()).sum();
+    }
+
     /** Jamais d'entretien en solo : personne d'autre ne convoite la terre. */
     public boolean upkeepOn() {
         return DomainConfig.upkeep() && DomainConfig.upkeepCents() > 0 && !server.isSingleplayer();
@@ -153,7 +168,7 @@ public final class DomainService {
 
     /** Prix de ces {@code count} chunks pour ce Domaine, maintenant. */
     public long price(Domain d, int count) {
-        return DomainRules.price(DomainConfig.baseCents(), DomainConfig.step(), d.bought.size(), count);
+        return DomainRules.price(DomainConfig.baseCents(), DomainConfig.step(), boughtBy(d.owner), count);
     }
 
     // ---------------------------------------------------------------- outils
@@ -192,6 +207,25 @@ public final class DomainService {
 
     void mailManagers(Domain d, String key, Object... args) {
         managers(d.owner).forEach(id -> mail(id, key, args));
+    }
+
+    /** Une ligne au registre de l'Équipage à qui est cette terre. */
+    void note(Domain d, String who, String kind, Object... with) {
+        if (d.owner.crew()) {
+            CrewService crews = CrewService.get(server);
+            crews.byId(d.owner.id()).ifPresent(c -> crews.note(c, who, kind, with));
+        }
+    }
+
+    void note(Domain d, ServerPlayer p, String kind, Object... with) {
+        note(d, p.getGameProfile().getName(), kind, with);
+    }
+
+    /** Un autre que le Capitaine rend de la terre : il l'apprend. */
+    private void tellCaptain(ServerPlayer p, Domain d, String key, Object... args) {
+        if (d.owner.crew()) {
+            CrewService.get(server).byId(d.owner.id()).map(c -> c.captain().id()).filter(id -> !id.equals(p.getUUID())).ifPresent(id -> mail(id, key, args));
+        }
     }
 
     boolean pay(DomainOwner owner, long cents, String kind, String who) {
@@ -280,7 +314,7 @@ public final class DomainService {
         if (no != null) {
             return no;
         }
-        add(owner, level, pos);
+        note(add(owner, level, pos), p, "land_new", pos.getX() + ", " + pos.getZ());
         return DomainResult.ok(crew ? "created_crew" : "created");
     }
 
@@ -304,6 +338,9 @@ public final class DomainService {
         if (no != null) {
             return no;
         }
+        if (DomainAccess.relation(d, p.getUUID()) != Relation.OWNER) {
+            return fail("captain_only");
+        }
         return d.hasTenants() ? fail("plots_held") : d.bought.isEmpty() ? null : fail("release_first", d.bought.size());
     }
 
@@ -312,6 +349,8 @@ public final class DomainService {
         if (no != null) {
             return no;
         }
+        keep(d, p.getGameProfile().getName());
+        note(d, p, "land_gone", d.beacon.getX() + ", " + d.beacon.getZ());
         drop(d);
         return DomainResult.ok("removed");
     }
@@ -406,6 +445,10 @@ public final class DomainService {
         for (long c : chunks) {
             d.bought.put(c, price(d, 1));
         }
+        if (d.level(Upgrade.VEIL) > 0) {
+            d.veiled.addAll(chunks);
+        }
+        note(d, p, "land_buy", chunks.size());
         d.paidUntil = before == 0 ? data.clock + UpkeepRules.WEEK
                 : data.clock + UpkeepRules.rescale(d.paidUntil - data.clock, before, d.bought.size());
         changed(d, DomainEvent.Kind.CHANGED);
@@ -436,6 +479,9 @@ public final class DomainService {
         if (!refund(d.owner, back, "release", p.getGameProfile().getName())) {
             return fail("refund_failed");
         }
+        keep(d, p.getGameProfile().getName());
+        note(d, p, "land_release", chunks.size());
+        tellCaptain(p, d, "released", p.getGameProfile().getName(), chunks.size(), d.beacon.getX(), d.beacon.getZ());
         chunks.forEach(d.bought::remove);
         d.paidUntil = d.bought.isEmpty() ? 0 : data.clock + UpkeepRules.rescale(d.paidUntil - data.clock, before, d.bought.size());
         d.dropOutside();
@@ -451,6 +497,7 @@ public final class DomainService {
             return no;
         }
         d.levels.put(action, level);
+        note(d, p, "land_level", "@domain.ui.action." + action.id());
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("saved");
     }
@@ -478,8 +525,24 @@ public final class DomainService {
             return fail("too_many_grants", GRANTS_MAX);
         }
         d.grants.put(player, new Domain.Grant(name, Set.copyOf(actions), days == 0 ? 0 : now() + days * 86_400_000L));
+        note(d, p, "guest", name);
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("granted", name);
+    }
+
+    /** Change ce qu'un invité peut faire, sans toucher à sa durée. */
+    public DomainResult setGrant(ServerPlayer p, Domain d, UUID player, Set<DomainAction> actions) {
+        DomainResult no = refusal(p, d);
+        if (no != null) {
+            return no;
+        }
+        Domain.Grant g = d.grants.get(player);
+        if (g == null || actions.isEmpty()) {
+            return fail("bad_selection");
+        }
+        d.grants.put(player, new Domain.Grant(g.name(), Set.copyOf(actions), g.until()));
+        changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("saved");
     }
 
     public DomainResult revoke(ServerPlayer p, Domain d, UUID player) {
@@ -491,18 +554,22 @@ public final class DomainService {
         if (g == null) {
             return fail("bad_selection");
         }
+        note(d, p, "guest_gone", g.name());
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("revoked", g.name());
     }
 
     /** @param lock {@code null} : ouvre le verrou */
     public DomainResult setLock(ServerPlayer p, Domain d, Collection<BlockPos> container, @Nullable Domain.Lock lock) {
-        DomainResult no = refusal(p, d);
-        if (no != null) {
-            return no;
-        }
         if (container.isEmpty() || !container.stream().allMatch(x -> d.contains(ChunkPos.asLong(x.getX() >> 4, x.getZ() >> 4)))) {
             return fail("bad_selection");
+        }
+        DomainResult no = refusal(p, d);
+        if (no != null) {
+            no = no.key().equals("gone") ? no : whyNotOwnLock(p, d, container, lock);
+        }
+        if (no != null) {
+            return no;
         }
         if (lock != null && d.locks.size() + container.size() > LOCKS_MAX) {
             return fail("too_many_locks", LOCKS_MAX);
@@ -516,6 +583,96 @@ public final class DomainService {
         });
         changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok(lock == null ? "unlocked" : "locked");
+    }
+
+    /** Sans gérer le Domaine, un membre verrouille à son seul nom un coffre qu'il ouvre déjà, et rouvre les siens. */
+    @Nullable
+    private static DomainResult whyNotOwnLock(ServerPlayer p, Domain d, Collection<BlockPos> container, @Nullable Domain.Lock lock) {
+        UUID me = p.getUUID();
+        Relation r = DomainAccess.relation(d, me);
+        if (r != Relation.MEMBER && r != Relation.OWNER) {
+            return fail("no_right");
+        }
+        for (BlockPos at : container) {
+            Domain.Lock now = d.locks.get(at.asLong());
+            if (now != null ? !me.equals(now.player()) : lock == null) {
+                return fail("lock_other");
+            }
+            if (d.tenancy(at) != null || !DomainAccess.allows(d, me, DomainAction.CONTAINER, at)) {
+                return fail("no_right");
+            }
+        }
+        if (lock != null && !me.equals(lock.player())) {
+            return fail("lock_self");
+        }
+        long mine = d.locks.values().stream().filter(x -> me.equals(x.player())).count();
+        return lock != null && mine + container.size() > OWN_LOCKS_MAX ? fail("too_many_locks", OWN_LOCKS_MAX) : null;
+    }
+
+    /** Le bloc verrouillé n'est plus là : le verrou part avec lui. */
+    public void lockGone(Domain d, BlockPos pos) {
+        if (d.locks.remove(pos.asLong()) != null) {
+            changed(d, DomainEvent.Kind.CHANGED);
+        }
+    }
+
+    /** Verrous dont le bloc a disparu sans être cassé par un joueur. Seulement là où le monde est chargé. */
+    private void pruneLocks(Domain d) {
+        ServerLevel level = server.getLevel(d.dim);
+        if (level != null && !d.locks.isEmpty() && d.locks.keySet().removeIf(l -> level.isLoaded(BlockPos.of(l)) && level.getBlockEntity(BlockPos.of(l)) == null)) {
+            data.setDirty();
+        }
+    }
+
+    /** Nom libre du Domaine ; vide : on revient au nom de son propriétaire. */
+    public DomainResult rename(ServerPlayer p, Domain d, String name) {
+        DomainResult no = refusal(p, d);
+        if (no != null) {
+            return no;
+        }
+        String clean = name.replaceAll("[\\p{Cntrl}\\p{Cf}§]", "").strip().replaceAll("\\s+", " ");
+        clean = clean.substring(0, Math.min(NAME_MAX, clean.length())).strip();
+        if (CrewNames.forbidden(clean, CrewConfig.forbidden())) {
+            return fail("name_forbidden");
+        }
+        if (clean.equals(d.name)) {
+            return DomainResult.ok("saved");
+        }
+        d.name = clean;
+        note(d, p, "land_name", clean.isEmpty() ? d.ownerName : clean);
+        changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("saved");
+    }
+
+    /** Le Capitaine rend un Domaine de l'Équipage à l'un de ses membres. */
+    public DomainResult giveBack(ServerPlayer p, Domain d, UUID member) {
+        DomainResult no = refusal(p, d);
+        if (no != null) {
+            return no;
+        }
+        if (!d.owner.crew() || DomainAccess.relation(d, p.getUUID()) != Relation.OWNER) {
+            return fail("captain_only");
+        }
+        String name = CrewService.get(server).byId(d.owner.id()).flatMap(c -> c.member(member)).map(m -> m.name()).orElse(null);
+        if (name == null) {
+            return fail("unknown_player");
+        }
+        if (d.closing || d.endsAt != 0) {
+            return fail("ending");
+        }
+        DomainOwner to = DomainOwner.player(member);
+        if (of(to).size() >= maxDomains(to)) {
+            return fail("too_many_theirs", maxDomains(to));
+        }
+        if (chunksOf(to) + d.size() > maxChunks(to)) {
+            return fail("too_big_theirs", maxChunks(to));
+        }
+        note(d, p, "land_back", name);
+        giveTo(d, to);
+        if (!member.equals(p.getUUID())) {
+            mail(member, "given_back", d.beacon.getX(), d.beacon.getZ());
+        }
+        return DomainResult.ok("given_back", name);
     }
 
     /** « Apporter mon Domaine » : le Domaine personnel devient celui de l'Équipage, chunks achetés compris. */
@@ -535,6 +692,10 @@ public final class DomainService {
             return fail("too_big", maxChunks(crew));
         }
         giveTo(d, crew);
+        d.broughtBy = p.getUUID();
+        d.broughtName = p.getGameProfile().getName();
+        data.setDirty();
+        note(d, p, "land_bring", d.beacon.getX() + ", " + d.beacon.getZ());
         return DomainResult.ok("brought");
     }
 
@@ -543,6 +704,8 @@ public final class DomainService {
         d.owner = owner;
         d.ownerName = nameOf(owner);
         d.endsAt = 0;
+        d.broughtBy = null;
+        d.broughtName = "";
         d.locks.clear();
         d.resetLevels();
         changed(d, DomainEvent.Kind.CHANGED);
@@ -566,6 +729,14 @@ public final class DomainService {
             }
             return;
         }
+        if ((e.kind() == CrewEvent.Kind.LEFT || e.kind() == CrewEvent.Kind.JOINED) && e.player() != null) {
+            // une invitation d'avant ne survit ni à l'arrivée ni au départ : le rang a pris, ou perdu, sa place
+            for (Domain d : domains) {
+                if (d.grants.remove(e.player()) != null | d.locks.values().removeIf(l -> e.kind() == CrewEvent.Kind.LEFT && e.player().equals(l.player()))) {
+                    changed(d, DomainEvent.Kind.CHANGED);
+                }
+            }
+        }
         if (e.kind() == CrewEvent.Kind.LEFT && e.player() != null) {
             domains.forEach(d -> d.chunks().forEach(c -> data.returns.add(new DomainData.Return(e.player(), d.dim.location(), c))));
             data.setDirty();
@@ -578,6 +749,13 @@ public final class DomainService {
         }
     }
 
+    void returnLater(@Nullable UUID player, Domain d, Collection<Long> chunks) {
+        if (player != null) {
+            chunks.forEach(c -> data.returns.add(new DomainData.Return(player, d.dim.location(), c)));
+            data.setDirty();
+        }
+    }
+
     /** Un chunk par tick : les blocs protégés d'un membre parti lui reviennent par le Relais postal (E5.5). */
     void returnBlocks() {
         DomainData.Return r = data.returns.poll();
@@ -587,11 +765,13 @@ public final class DomainService {
         data.setDirty();
         ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, r.dim()));
         Domain d = level == null ? null : DomainIndex.at(level.dimension(), ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk()));
-        if (d == null || DomainAccess.relation(d, r.player()) == Relation.MEMBER || DomainAccess.relation(d, r.player()) == Relation.OWNER) {
-            return; // revenu entre-temps, ou terre libérée : ses blocs sont à sa portée
+        if (d == null) {
+            return; // terre libérée : ses blocs sont à sa portée
         }
+        Relation relation = DomainAccess.relation(d, r.player());
+        boolean home = relation == Relation.MEMBER || relation == Relation.OWNER; // revenu entre-temps
         List<ItemStack> items = ProtectedBlock.collect(level, level.getChunk(ChunkPos.getX(r.chunk()), ChunkPos.getZ(r.chunk())), r.player(),
-                pos -> !DomainAccess.allows(d, r.player(), DomainAction.BUILD, pos));
+                pos -> !(home && d.tenancy(pos) == null) && !DomainAccess.allows(d, r.player(), DomainAction.BUILD, pos));
         if (!items.isEmpty()) {
             MailService.get(server).deliver(r.player(), Mail.create(MailKind.SYSTEM, Texts.tr("domain.mail.sender").getString(),
                     Texts.tr("domain.mail.returned", d.ownerName), "", items, 0));
@@ -605,6 +785,27 @@ public final class DomainService {
                 d.ownerName = name;
                 changed(d, DomainEvent.Kind.CHANGED);
             }
+        }
+        Long left = data.left.remove(p.getUUID());
+        if (left == null) {
+            return;
+        }
+        data.setDirty();
+        for (Domain d : homesOf(p.getUUID())) {
+            List<String> names = d.visits.stream().filter(v -> v.at() > left).map(Domain.Visit::name).distinct().toList();
+            if (!names.isEmpty() && d.active(Upgrade.WATCH) >= 2) {
+                int more = names.size() - 5;
+                String some = String.join(", ", names.subList(0, Math.min(5, names.size())));
+                p.sendSystemMessage(Texts.tr(more > 0 ? "domain.notice.visits_more" : "domain.notice.visits", title(d), some, more).withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+        }
+    }
+
+    /** Depuis quand il est parti : les passages notés ensuite lui seront dits à son retour. */
+    void onLogout(ServerPlayer p) {
+        if (Guard.realPlayer(p) && homesOf(p.getUUID()).stream().anyMatch(d -> d.level(Upgrade.WATCH) >= 2)) {
+            data.left.put(p.getUUID(), now());
+            data.setDirty();
         }
     }
 
@@ -629,6 +830,7 @@ public final class DomainService {
             if (d.grants.values().removeIf(g -> g.until() != 0 && g.until() <= now)) {
                 data.setDirty();
             }
+            pruneLocks(d);
             DomainPlots.tick(this, d);
             if (d.closing) {
                 if (!d.hasTenants() || d.evictAt <= data.clock) {
@@ -654,6 +856,14 @@ public final class DomainService {
     }
 
     // ---------------------------------------------------------------- staff
+
+    /** Copie avant un geste d'un joueur : la plus ancienne des dernières vingt-quatre heures reste, elle en sait le plus. */
+    private void keep(Domain d, String by) {
+        DomainData.Backup last = data.backups.get(d.id);
+        if (last == null || now() - last.at() > 86_400_000L) {
+            backup(d, by);
+        }
+    }
 
     private void backup(Domain d, String by) {
         data.backups.put(d.id, new DomainData.Backup(d.save(), now(), by));
@@ -759,6 +969,7 @@ public final class DomainService {
         data.backups.clear();
         data.limits.clear();
         data.returns.clear();
+        data.left.clear();
         data.clock = 0;
         data.locked = false;
         rebuildIndex();
@@ -773,8 +984,11 @@ public final class DomainService {
         rebuildIndex();
     }
 
-    /** Texte d'entrée : « Domaine de X ». */
+    /** Texte d'entrée : « Domaine de X », ou le nom choisi suivi de son propriétaire. */
     public static Component title(Domain d) {
+        if (!d.name.isEmpty()) {
+            return Texts.tr("domain.title.named", d.name, d.ownerName);
+        }
         return Texts.tr(d.outpost ? "domain.title.outpost" : d.owner.crew() ? "domain.title.crew" : "domain.title.player", d.ownerName);
     }
 }

@@ -243,6 +243,13 @@
      "pattern": "star",
      "primary": "#2f57c9",
      "secondary": "#ffffff"
+    },
+    "may": {
+     "build": false,
+     "interact": true,
+     "container": true,
+     "entity": false,
+     "item": true
     }
    },
    {
@@ -255,6 +262,13 @@
      "pattern": "cross",
      "primary": "#5b1f1f",
      "secondary": "#fbbf24"
+    },
+    "may": {
+     "build": true,
+     "interact": true,
+     "container": true,
+     "entity": true,
+     "item": true
     }
    }
   ],
@@ -326,6 +340,121 @@
     "+ 1 200,00 ⟡",
     "+ 40 réputation"
    ]
-  }
+  },
+  "acts": [
+   {
+    "minutes": 12,
+    "who": "Lyra",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.land_buy",
+      "with": [
+       "6"
+      ]
+     }
+    }
+   },
+   {
+    "minutes": 95,
+    "who": "Killian_",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.rank",
+      "with": [
+       "Naïa",
+       {
+        "translate": "skyzer_beyond.crew.ui.rank.second",
+        "with": []
+       }
+      ]
+     }
+    }
+   },
+   {
+    "minutes": 240,
+    "who": "Naïa",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.guest",
+      "with": [
+       "Orso"
+      ]
+     }
+    }
+   },
+   {
+    "minutes": 1500,
+    "who": "Killian_",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.land_name",
+      "with": [
+       "Port-Braise"
+      ]
+     }
+    }
+   },
+   {
+    "minutes": 2900,
+    "who": "Killian_",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.kick",
+      "with": [
+       "Tobias"
+      ]
+     }
+    }
+   },
+   {
+    "minutes": 4400,
+    "who": "Orin",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.join",
+      "with": []
+     }
+    }
+   },
+   {
+    "minutes": 8800,
+    "who": "Lyra",
+    "text": {
+     "$text": {
+      "translate": "skyzer_beyond.crew.ui.act.land_upgrade",
+      "with": [
+       {
+        "translate": "skyzer_beyond.domain.ui.up.watch",
+        "with": []
+       },
+       "2"
+      ]
+     }
+    }
+   }
+  ],
+  "chat": [
+   {
+    "minutes": 1,
+    "who": "Lyra",
+    "text": "Le Gardien est réveillé, qui vient ?"
+   },
+   {
+    "minutes": 2,
+    "who": "Naïa",
+    "text": "J'arrive avec des potions."
+   },
+   {
+    "minutes": 8,
+    "who": "Maro",
+    "text": "On vous rejoint depuis la Forge.",
+    "from": "FORGE"
+   },
+   {
+    "minutes": 40,
+    "who": "Killian_",
+    "text": "Les coffres du nord sont rangés."
+   }
+  ]
  }
 }

@@ -27,6 +27,8 @@ public final class DomainPlots {
     public static final int GUESTS_MAX = 16;
     /** On signe sur place, à quelques blocs près. */
     private static final double NEAR = 8;
+    /** Le locataire est prévenu trois jours avant la fin. */
+    private static final long END_WARNING = 3 * UpkeepRules.DAY;
 
     /** Une Parcelle et son Domaine. */
     public record Found(Domain domain, Plot plot) {}
@@ -139,6 +141,85 @@ public final class DomainPlots {
         return DomainResult.ok("saved");
     }
 
+    /** Prête une Parcelle libre : ni loyer ni terme. */
+    public static DomainResult lend(DomainService s, ServerPlayer p, Domain d, Plot plot, GameProfile who) {
+        DomainResult no = s.refusal(p, d);
+        if (no != null) {
+            return no;
+        }
+        if (plot.held()) {
+            return DomainResult.fail("plot_taken");
+        }
+        if (d.closing || d.endsAt != 0) {
+            return DomainResult.fail("plot_closed");
+        }
+        if (DomainAccess.canManage(d, who.getId())) {
+            return DomainResult.fail("own_plot");
+        }
+        plot.clear();
+        plot.offer = Plot.Offer.NONE;
+        plot.holder = who.getId();
+        plot.holderName = who.getName();
+        plot.lent = true;
+        mail(s, plot.holder, 0, "plot_lent", plot.name, p.getGameProfile().getName(), plot.min.getX(), plot.min.getY(), plot.min.getZ());
+        s.note(d, p, "plot_lend", plot.name, plot.holderName);
+        s.changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("plot_lent", plot.name, plot.holderName);
+    }
+
+    /** Reprend une Parcelle prêtée : son occupant a sept jours pour la vider. */
+    public static DomainResult takeBack(DomainService s, ServerPlayer p, Domain d, Plot plot) {
+        DomainResult no = s.refusal(p, d);
+        if (no != null) {
+            return no;
+        }
+        if (plot.phase() != Plot.Phase.LENT) {
+            return DomainResult.fail("bad_selection");
+        }
+        grace(s, d, plot);
+        s.changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("plot_taking_back", plot.name);
+    }
+
+    /** Le staff libère une Parcelle tout de suite : la caution est rendue, les blocs protégés repartent chez leur propriétaire. */
+    public static DomainResult staffFree(DomainService s, Domain d, @Nullable Plot plot) {
+        if (plot == null || !plot.held()) {
+            return DomainResult.fail("plot_not_held");
+        }
+        mail(s, plot.holder, 0, "plot_staff_free", plot.name);
+        s.mailManagers(d, "plot_staff_free", plot.name);
+        free(s, d, plot);
+        s.changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("plot_staff_freed", plot.name);
+    }
+
+    /** Le staff change l'occupant ; le bail, ou la vente, continue aux mêmes conditions. */
+    public static DomainResult staffTransfer(DomainService s, Domain d, @Nullable Plot plot, GameProfile to) {
+        if (plot == null || !plot.held()) {
+            return DomainResult.fail("plot_not_held");
+        }
+        if (to.getId().equals(plot.holder)) {
+            return DomainResult.fail("own_plot");
+        }
+        if (plot.held > 0) { // la caution était à l'ancien occupant
+            mail(s, plot.holder, plot.held, "deposit_back", plot.name);
+            plot.held = 0;
+        }
+        mail(s, plot.holder, 0, "plot_staff_moved", plot.name, to.getName());
+        returns(s, d, plot);
+        plot.guests.clear();
+        plot.holder = to.getId();
+        plot.holderName = to.getName();
+        mail(s, plot.holder, 0, "plot_staff_yours", plot.name, plot.min.getX(), plot.min.getY(), plot.min.getZ());
+        s.changed(d, DomainEvent.Kind.CHANGED);
+        return DomainResult.ok("plot_staff_given", plot.name, plot.holderName);
+    }
+
+    /** Ce que l'occupant d'une Parcelle y laisse d'incassable lui revient par le courrier. */
+    private static void returns(DomainService s, Domain d, Plot plot) {
+        s.returnLater(plot.holder, d, plot.chunks());
+    }
+
     // ---------------------------------------------------------------- occupant
 
     /** @param expected total montré au joueur : une offre changée entre-temps ne se signe pas */
@@ -174,6 +255,7 @@ public final class DomainPlots {
             return DomainResult.fail("refund_failed");
         }
         if (plot.sold) {
+            returns(s, d, plot);
             mail(s, plot.holder, 0, "plot_sold", plot.name, name, Money.format(plot.price, java.util.Locale.FRANCE));
         } else {
             s.mailManagers(d, rent ? "plot_rented" : "plot_sold", plot.name, name, Money.format(plot.price, java.util.Locale.FRANCE));
@@ -204,7 +286,7 @@ public final class DomainPlots {
     /** Prolonge le bail d'une durée égale à celle signée. */
     public static DomainResult extend(DomainService s, ServerPlayer p, Domain d, Plot plot) {
         DomainResult no = notHolder(p, plot);
-        if (no != null || plot.sold) {
+        if (no != null || plot.sold || plot.lent) {
             return no != null ? no : DomainResult.fail("bad_selection");
         }
         long end = plot.leaseEnd + plot.leaseWeeks * UpkeepRules.WEEK;
@@ -212,6 +294,7 @@ public final class DomainPlots {
             return DomainResult.fail("no_renewal");
         }
         plot.leaseEnd = end;
+        plot.endWarned = false;
         s.changed(d, DomainEvent.Kind.CHANGED);
         return DomainResult.ok("extended", plot.leaseWeeks);
     }
@@ -240,6 +323,7 @@ public final class DomainPlots {
             return no;
         }
         if (plot.sold) {
+            returns(s, d, plot);
             plot.clear();
             plot.offer = Plot.Offer.NONE;
         } else {
@@ -253,6 +337,11 @@ public final class DomainPlots {
 
     static void tick(DomainService s, Domain d) {
         for (Plot plot : List.copyOf(d.plots.values())) {
+            if (plot.phase() == Plot.Phase.LEASED && !plot.endWarned && plot.leaseEnd - s.clock() <= END_WARNING) {
+                plot.endWarned = true;
+                mail(s, plot.holder, 0, plot.renewable && !d.closing ? "lease_ending" : "lease_ending_last", plot.name, Math.max(1, (plot.leaseEnd - s.clock() + UpkeepRules.DAY - 1) / UpkeepRules.DAY));
+                s.dirty();
+            }
             boolean again = true;
             while (again) {
                 again = false;
@@ -304,12 +393,13 @@ public final class DomainPlots {
     private static void grace(DomainService s, Domain d, Plot plot) {
         plot.graceEnd = s.clock() + Plot.GRACE;
         plot.guests.clear();
-        mail(s, plot.holder, 0, "lease_over", plot.name, Plot.GRACE / UpkeepRules.DAY, plot.min.getX(), plot.min.getY(), plot.min.getZ());
-        s.mailManagers(d, "lease_over_owner", plot.name, plot.holderName);
+        mail(s, plot.holder, 0, plot.lent ? "loan_over" : "lease_over", plot.name, Plot.GRACE / UpkeepRules.DAY, plot.min.getX(), plot.min.getY(), plot.min.getZ());
+        s.mailManagers(d, plot.lent ? "loan_over_owner" : "lease_over_owner", plot.name, plot.holderName);
     }
 
     /** Rend la caution et libère la Parcelle ; l'offre du bailleur reste. */
     static void free(DomainService s, Domain d, Plot plot) {
+        returns(s, d, plot);
         if (plot.held > 0) {
             mail(s, plot.holder, plot.held, "deposit_back", plot.name);
         }

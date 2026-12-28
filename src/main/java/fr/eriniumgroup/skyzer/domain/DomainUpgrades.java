@@ -13,7 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /** Acheter et régler les améliorations de la Balise (E4.6). */
 public final class DomainUpgrades {
@@ -58,6 +60,7 @@ public final class DomainUpgrades {
         }
         p.inventoryMenu.broadcastChanges();
         d.upgrades.put(u, next);
+        s.note(d, p, "land_upgrade", "@domain.ui.up." + u.id(), next);
         if (u == Upgrade.ANCHOR) {
             // utile tout de suite : les chunks les plus proches de la Balise, que l'on change ensuite sur la carte
             long b = d.beaconChunk();
@@ -138,8 +141,25 @@ public final class DomainUpgrades {
                 && (d.grants.get(p.getUUID()).until() == 0 || d.grants.get(p.getUUID()).until() > now))).toList();
     }
 
+    /** Un nom par Domaine où l'on peut aller : le sien, sinon celui de son propriétaire, numéroté s'il revient. */
+    public static Map<String, Domain> names(List<Domain> domains) {
+        Map<String, Domain> m = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Domain d : domains) {
+            String base = d.name.isEmpty() ? d.ownerName : d.name, free = base;
+            for (int i = 2; m.containsKey(free); i++) {
+                free = base + " " + i;
+            }
+            m.put(free, d);
+        }
+        return m;
+    }
+
     public static DomainResult visit(DomainService s, ServerPlayer p, String name) {
-        Domain d = visitable(s, p).stream().filter(x -> x.ownerName.equalsIgnoreCase(name)).findFirst().orElse(null);
+        List<Domain> open = visitable(s, p);
+        Domain d = names(open).get(name.strip());
+        if (d == null) { // le nom du propriétaire marche toujours
+            d = open.stream().filter(x -> x.ownerName.equalsIgnoreCase(name.strip())).findFirst().orElse(null);
+        }
         ServerLevel level = d == null ? null : p.server.getLevel(d.dim);
         if (level == null) {
             return DomainResult.fail("not_invited");
@@ -150,6 +170,6 @@ public final class DomainUpgrades {
             return DomainResult.fail("no_exit");
         }
         return TeleportService.start(p, new TeleportTarget(d.dim, Vec3.atBottomCenterOf(at), p.getYRot(), 0), "domain_visit", true)
-                ? DomainResult.ok("visiting", d.ownerName) : DomainResult.fail("no_exit");
+                ? DomainResult.ok("visiting", d.name.isEmpty() ? d.ownerName : d.name) : DomainResult.fail("no_exit");
     }
 }

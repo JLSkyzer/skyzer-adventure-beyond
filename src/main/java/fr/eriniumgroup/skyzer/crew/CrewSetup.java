@@ -34,13 +34,13 @@ public final class CrewSetup {
 
     /** Écran web (aussi appelé par les tests). */
     public static void declareScreens() {
-        WebScreens.declare("crew", "skyzer_beyond.crew.ui.", "skyzer_beyond.book.tab.");
+        WebScreens.declare("crew", "skyzer_beyond.crew.ui.", "skyzer_beyond.domain.ui.action.", "skyzer_beyond.book.tab.");
     }
 
     public static void init(IEventBus modBus) {
         CrewPermissions.init();
         declareScreens();
-        EriniumCommandMapping.addRoots("crew", "c");
+        EriniumCommandMapping.addRoots("crew", "c", "ca");
         BookTabs.register("crew", CrewScreen.SCREEN, 5);
         CrewScreen.register();
         CrestNet.init();
@@ -89,6 +89,7 @@ public final class CrewSetup {
         }
         if (e.kind() == CrewEvent.Kind.DISSOLVED) {
             CrewContracts.get(server).forget(e.crew().id());
+            CrewChat.forgetCrew(e.crew().id());
         }
         if (e.player() != null) {
             refreshName(server.getPlayerList().getPlayer(e.player()));

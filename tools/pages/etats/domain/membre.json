@@ -26,7 +26,15 @@
   "color": "#3ea68f",
   "crew": true,
   "size": 18,
-  "manage": false
+  "manage": false,
+  "locks": [
+   {
+    "x": 1004,
+    "y": 68,
+    "z": -640,
+    "name": "Killian_"
+   }
+  ]
  },
  "map": {
   "x": 62,

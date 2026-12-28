@@ -69,6 +69,7 @@ class CrewRulesTest {
         assertSame(early, CrewRules.successor(List.of(captain, late, mate, early)).orElseThrow());
         assertSame(mate, CrewRules.successor(List.of(captain, mate, recruit)).orElseThrow());
         assertTrue(CrewRules.successor(List.of(captain, recruit)).isEmpty());
+        assertSame(mate, CrewRules.successor(List.of(late, mate, early), m -> m == mate).orElseThrow());
     }
 
     @Test

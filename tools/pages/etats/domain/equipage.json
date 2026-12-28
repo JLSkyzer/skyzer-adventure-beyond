@@ -4,8 +4,9 @@
    "id": "00000000-0000-0000-0000-000000000001",
    "title": {
     "$text": {
-     "translate": "skyzer_beyond.domain.title.crew",
+     "translate": "skyzer_beyond.domain.title.named",
      "with": [
+      "Port-Braise",
       "Les Veilleurs"
      ]
     }
@@ -16,8 +17,9 @@
    "id": "00000000-0000-0000-0000-000000000002",
    "title": {
     "$text": {
-     "translate": "skyzer_beyond.domain.title.outpost",
+     "translate": "skyzer_beyond.domain.title.named",
      "with": [
+      "La Mine",
       "Les Veilleurs"
      ]
     }
@@ -41,8 +43,9 @@
   "id": "00000000-0000-0000-0000-000000000001",
   "title": {
    "$text": {
-    "translate": "skyzer_beyond.domain.title.crew",
+    "translate": "skyzer_beyond.domain.title.named",
     "with": [
+     "Port-Braise",
      "Les Veilleurs"
     ]
    }
@@ -197,11 +200,22 @@
    {
     "id": "00000000-0000-0000-0000-000000000021",
     "name": "Sora",
-    "days": 3
+    "days": 3,
+    "may": [
+     "build",
+     "interact",
+     "container",
+     "entity",
+     "item"
+    ]
    },
    {
     "id": "00000000-0000-0000-0000-000000000022",
-    "name": "Kael"
+    "name": "Kael",
+    "may": [
+     "interact",
+     "container"
+    ]
    }
   ],
   "locks": [
@@ -512,14 +526,14 @@
     "sx": 10,
     "sy": 10,
     "sz": 10,
-    "phase": "free",
+    "phase": "lent",
     "offer": "none",
     "open": false,
     "price": 0,
     "weeks": 4,
     "deposit": 0,
     "total": 0,
-    "holder": "",
+    "holder": "Naïa",
     "mine": false,
     "near": true
    },
@@ -582,7 +596,13 @@
     "near": true,
     "graceIn": 3
    }
-  ]
+  ],
+  "name": "Port-Braise",
+  "ownerName": "Les Veilleurs",
+  "beacons": 3,
+  "maxBeacons": 4,
+  "loaded": 3,
+  "giveBack": "Lyra"
  },
  "map": {
   "x": 62,
@@ -597,8 +617,9 @@
    {
     "title": {
      "$text": {
-      "translate": "skyzer_beyond.domain.title.crew",
+      "translate": "skyzer_beyond.domain.title.named",
       "with": [
+       "Port-Braise",
        "Les Veilleurs"
       ]
      }

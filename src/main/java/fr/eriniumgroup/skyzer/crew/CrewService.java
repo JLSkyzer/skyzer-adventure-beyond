@@ -4,6 +4,7 @@ import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.TxType;
@@ -24,6 +25,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -149,6 +153,22 @@ public final class CrewService {
         Component line = Component.literal("[" + crew.tag + "] ").withStyle(s -> s.withColor(crew.crest.textColor()))
                 .append(text.copy().withStyle(ChatFormatting.GRAY));
         online(crew).forEach(p -> p.sendSystemMessage(line));
+    }
+
+    /** Une ligne au registre des actions de l'Équipage ; un mot en « @ » est une clé de texte. */
+    public void note(Crew crew, String who, String kind, Object... with) {
+        crew.note(new Crew.Act(now(), who, kind, Arrays.stream(with).map(String::valueOf).toList()));
+        data.setDirty();
+    }
+
+    private void note(Crew crew, ServerPlayer p, String kind, Object... with) {
+        note(crew, p.getGameProfile().getName(), kind, with);
+    }
+
+    /** Le nom d'un rang, pour le registre. */
+    private static String rankWord(Crew crew, CrewRank rank) {
+        String own = crew.rankName(rank);
+        return own != null ? own : "@crew.ui.rank." + rank.id();
     }
 
     private void mail(UUID to, Crew crew, String key, Object... args) {
@@ -321,7 +341,13 @@ public final class CrewService {
         if (pending == null || of(candidate).isPresent()) {
             return fail("unknown_application");
         }
-        return enter(crew, candidate, pending.name()) ? CrewResult.ok("application_accepted") : fail("full");
+        if (!enter(crew, candidate, pending.name())) {
+            return fail("full");
+        }
+        if (server.getPlayerList().getPlayer(candidate) == null) {
+            mail(candidate, crew, "accepted", crew.name);
+        }
+        return CrewResult.ok("application_accepted");
     }
 
     public CrewResult refuseApplication(ServerPlayer p, UUID candidate) {
@@ -333,6 +359,12 @@ public final class CrewService {
             return fail("unknown_application");
         }
         changed(crew, CrewEvent.Kind.CHANGED, null);
+        ServerPlayer online = server.getPlayerList().getPlayer(candidate);
+        if (online != null) {
+            online.sendSystemMessage(Texts.tr("crew.mail.refused", crew.name));
+        } else {
+            mail(candidate, crew, "refused", crew.name);
+        }
         return CrewResult.ok("application_refused");
     }
 
@@ -346,6 +378,7 @@ public final class CrewService {
         chronicles.joinTeam(player, crew.id());
         changed(crew, CrewEvent.Kind.JOINED, player);
         chronicles.onTeamChanged(player);
+        note(crew, name, "join");
         announce(crew, Texts.tr("crew.notice.joined", name));
         return true;
     }
@@ -368,6 +401,7 @@ public final class CrewService {
             return fail("captain_leave");
         }
         remove(crew, p.getUUID());
+        note(crew, p, "leave");
         announce(crew, Texts.tr("crew.notice.left", p.getGameProfile().getName()));
         return CrewResult.ok("left");
     }
@@ -385,6 +419,7 @@ public final class CrewService {
             return fail("rank_too_high");
         }
         remove(crew, target);
+        note(crew, p, "kick", m.name);
         announce(crew, Texts.tr("crew.notice.kicked", m.name, p.getGameProfile().getName()));
         ServerPlayer online = server.getPlayerList().getPlayer(target);
         if (online != null) {
@@ -410,6 +445,7 @@ public final class CrewService {
             return fail("rank_too_high");
         }
         m.rank = rank;
+        note(crew, p, "rank", m.name, rankWord(crew, rank));
         changed(crew, CrewEvent.Kind.CHANGED, target);
         announce(crew, Texts.tr("crew.notice.rank", m.name, rankText(crew, rank)));
         return CrewResult.ok("rank_set");
@@ -439,8 +475,15 @@ public final class CrewService {
         if (next == null || next.rank == CrewRank.CAPTAIN) {
             return fail("unknown_member");
         }
+        note(crew, p, "captain", next.name);
         handOver(crew, next);
         return CrewResult.ok("transferred");
+    }
+
+    /** Pas vu depuis le délai au bout duquel un Capitaine peut être remplacé. */
+    private boolean absent(CrewMember m) {
+        return server.getPlayerList().getPlayer(m.id()) == null && now() - PlayerRecords.get(server).byId(m.id()).map(r -> r.lastSeen())
+                .orElse(m.joinedAt()) >= CrewConfig.captainAbsentMillis();
     }
 
     /** Vrai si ce joueur peut reprendre le commandement d'un Capitaine absent (E3.3). */
@@ -449,9 +492,7 @@ public final class CrewService {
         if (server.getPlayerList().getPlayer(captain) != null) {
             return false;
         }
-        long seen = PlayerRecords.get(server).byId(captain).map(r -> r.lastSeen()).orElse(crew.captain().joinedAt());
-        return now() - seen >= CrewConfig.captainAbsentMillis()
-                && CrewRules.successor(crew.members()).map(m -> m.id().equals(player)).orElse(false);
+        return absent(crew.captain()) && CrewRules.successor(crew.members(), m -> m.id().equals(player) || !absent(m)).map(m -> m.id().equals(player)).orElse(false);
     }
 
     public CrewResult takeOver(ServerPlayer p) {
@@ -463,6 +504,7 @@ public final class CrewService {
             return fail("captain_present");
         }
         mail(crew.captain().id(), crew, "replaced", p.getGameProfile().getName(), crew.name);
+        note(crew, p, "take_over");
         handOver(crew, crew.members.get(p.getUUID()));
         return CrewResult.ok("took_over");
     }
@@ -495,6 +537,7 @@ public final class CrewService {
         for (Crew other : data.crews.values()) {
             other.allies.remove(crew.id());
             other.allyRequests.remove(crew.id());
+            other.allyDenied.remove(crew.id());
         }
         data.crews.remove(crew.id());
         eco.closeShared(crew.id());
@@ -527,6 +570,7 @@ public final class CrewService {
             return fail(error);
         }
         applyNames(crew, name, tag);
+        note(crew, p, "name", name, tag);
         return CrewResult.ok("renamed");
     }
 
@@ -559,6 +603,7 @@ public final class CrewService {
         crew.open = open;
         crew.friendlyFire = friendlyFire;
         crew.protectAllies = protectAllies;
+        note(crew, p, "flags");
         changed(crew, CrewEvent.Kind.CHANGED, null);
         return CrewResult.ok("saved");
     }
@@ -577,6 +622,7 @@ public final class CrewService {
         } else {
             crew.rights.get(rank).remove(right);
         }
+        note(crew, p, allowed ? "right_on" : "right_off", rankWord(crew, rank), "@crew.ui.right." + right.id());
         changed(crew, CrewEvent.Kind.CHANGED, null);
         return CrewResult.ok("saved");
     }
@@ -593,6 +639,7 @@ public final class CrewService {
             return fail("invalid_amount");
         }
         crew.caps.put(rank, cents);
+        note(crew, p, "cap", rankWord(crew, rank), cents == CrewRules.UNLIMITED ? "∞" : Money.format(cents, java.util.Locale.FRANCE));
         changed(crew, CrewEvent.Kind.CHANGED, null);
         return CrewResult.ok("saved");
     }
@@ -651,6 +698,8 @@ public final class CrewService {
             other.allyRequests.remove(crew.id());
             crew.allies.add(otherId);
             other.allies.add(crew.id());
+            note(crew, p, "ally", other.name);
+            note(other, p, "ally", crew.name);
             changed(crew, CrewEvent.Kind.CHANGED, null);
             changed(other, CrewEvent.Kind.CHANGED, null);
             announce(crew, Texts.tr("crew.notice.allied", other.name));
@@ -672,9 +721,11 @@ public final class CrewService {
         }
         Crew other = data.crews.get(otherId);
         boolean allied = crew.allies.remove(otherId);
+        crew.allyDenied.remove(otherId);
         boolean pending = crew.allyRequests.remove(otherId);
         if (other != null) {
             other.allies.remove(crew.id());
+            other.allyDenied.remove(crew.id());
             pending |= other.allyRequests.remove(crew.id());
         }
         if (!allied && !pending) {
@@ -684,11 +735,37 @@ public final class CrewService {
         if (other != null) {
             changed(other, CrewEvent.Kind.CHANGED, null);
             if (allied) {
+                note(crew, p, "unally", other.name);
+                note(other, p, "unally", crew.name);
                 announce(crew, Texts.tr("crew.notice.unallied", other.name));
                 announce(other, Texts.tr("crew.notice.unallied", crew.name));
             }
         }
         return CrewResult.ok(allied ? "unallied" : "ally_refused");
+    }
+
+    /** Ce que cet allié peut faire chez nous, là où les alliés sont admis. */
+    public CrewResult setAllyRight(ServerPlayer p, UUID ally, Set<DomainAction> actions, boolean allowed) {
+        Crew crew = acting(p, CrewRight.MANAGE);
+        if (crew == null) {
+            return fail(refusal(p));
+        }
+        Crew other = data.crews.get(ally);
+        if (other == null || !crew.allies.contains(ally) || actions.isEmpty()) {
+            return fail("unknown_crew");
+        }
+        Set<DomainAction> denied = crew.allyDenied.computeIfAbsent(ally, k -> EnumSet.noneOf(DomainAction.class));
+        if (allowed) {
+            denied.removeAll(actions);
+        } else {
+            denied.addAll(actions);
+        }
+        if (denied.isEmpty()) {
+            crew.allyDenied.remove(ally);
+        }
+        note(crew, p, "ally_rights", other.name);
+        changed(crew, CrewEvent.Kind.CHANGED, null);
+        return CrewResult.ok("saved");
     }
 
     // ---------------------------------------------------------------- Caisse

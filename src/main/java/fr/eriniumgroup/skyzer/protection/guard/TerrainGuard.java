@@ -124,6 +124,14 @@ public final class TerrainGuard {
         return false;
     }
 
+    /** Casser : comme construire, sauf dans une Parcelle en fin de bail, que son occupant peut encore démonter. */
+    public static boolean checkBreak(Level level, BlockPos pos, @Nullable Entity by) {
+        Domain d = DomainIndex.at(level.dimension(), pos);
+        Actor actor = d == null || !d.hasTenants() ? null : Actor.of(by);
+        return actor != null && actor.id() != null && d.tenancy(pos) != null && DomainAccess.mayBreak(d, actor.id(), pos)
+                || check(level, pos, by, DomainAction.BUILD);
+    }
+
     public static void deny(ServerPlayer p, Level level, BlockPos pos, DomainAction action) {
         if (!Guard.realPlayer(p)) {
             return;

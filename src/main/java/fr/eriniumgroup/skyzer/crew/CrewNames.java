@@ -57,7 +57,8 @@ public final class CrewNames {
         return forbidden(tag, forbidden) ? "tag_forbidden" : null;
     }
 
-    private static boolean forbidden(String text, Collection<? extends String> words) {
+    /** Ce texte contient-il un mot interdit ? */
+    public static boolean forbidden(String text, Collection<? extends String> words) {
         String k = key(text);
         return words.stream().map(CrewNames::key).anyMatch(w -> !w.isEmpty() && k.contains(w));
     }

@@ -8,12 +8,14 @@ import com.mojang.authlib.GameProfile;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.crew.CrewIndex;
+import fr.eriniumgroup.skyzer.crew.CrewRank;
 import fr.eriniumgroup.skyzer.domain.AccessLevel;
 import fr.eriniumgroup.skyzer.domain.Domain;
 import fr.eriniumgroup.skyzer.domain.DomainAccess;
 import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainCommands;
 import fr.eriniumgroup.skyzer.domain.DomainConfig;
+import fr.eriniumgroup.skyzer.domain.DomainLoader;
 import fr.eriniumgroup.skyzer.domain.DomainPlaces;
 import fr.eriniumgroup.skyzer.domain.DomainPlots;
 import fr.eriniumgroup.skyzer.domain.DomainResult;
@@ -103,8 +105,25 @@ public final class DomainScreen {
         on("grant", (p, d, in) -> {
             GameProfile to = PlayerLookup.resolve(p.server, str(in, "name").strip()).orElse(null);
             return to == null ? DomainResult.fail("unknown_player") : DomainService.get(p.server).grant(p, d, to.getId(), to.getName(),
-                    EnumSet.allOf(DomainAction.class), num(in, "days"));
+                    in.has("actions") ? actions(in) : EnumSet.allOf(DomainAction.class), num(in, "days"));
         });
+        on("grant_may", (p, d, in) -> {
+            UUID id = uuid(str(in, "id"));
+            return id == null ? DomainResult.fail("bad_selection") : DomainService.get(p.server).setGrant(p, d, id, actions(in));
+        });
+        on("name", (p, d, in) -> DomainService.get(p.server).rename(p, d, str(in, "name")));
+        on("give_back", (p, d, in) -> d.broughtBy() == null ? DomainResult.fail("bad_selection") : DomainService.get(p.server).giveBack(p, d, d.broughtBy()));
+        on("lock", (p, d, in) -> {
+            List<BlockPos> at = DomainCommands.container(p);
+            CrewRank rank = CrewRank.byId(str(in, "rank"));
+            return at.isEmpty() ? DomainResult.fail("look_at_container") : DomainService.get(p.server).setLock(p, d, at,
+                    rank != null ? new Domain.Lock(null, "", rank.id()) : new Domain.Lock(p.getUUID(), p.getGameProfile().getName(), null));
+        });
+        on("plot_lend", (p, d, in) -> withPlot(d, in, plot -> {
+            GameProfile to = PlayerLookup.resolve(p.server, str(in, "name").strip()).orElse(null);
+            return to == null ? DomainResult.fail("unknown_player") : DomainPlots.lend(DomainService.get(p.server), p, d, plot, to);
+        }));
+        on("plot_take", (p, d, in) -> withPlot(d, in, plot -> DomainPlots.takeBack(DomainService.get(p.server), p, d, plot)));
         on("revoke", (p, d, in) -> {
             UUID id = uuid(str(in, "id"));
             return id == null ? DomainResult.fail("bad_selection") : DomainService.get(p.server).revoke(p, d, id);
@@ -227,6 +246,19 @@ public final class DomainScreen {
         return in.get(key) instanceof JsonPrimitive v && v.isString() && v.getAsString().length() <= 64 ? v.getAsString() : "";
     }
 
+    private static Set<DomainAction> actions(JsonObject in) {
+        Set<DomainAction> s = EnumSet.noneOf(DomainAction.class);
+        if (in.get("actions") instanceof JsonArray a) {
+            a.forEach(x -> {
+                DomainAction action = x instanceof JsonPrimitive v && v.isString() ? DomainAction.byId(v.getAsString()) : null;
+                if (action != null) {
+                    s.add(action);
+                }
+            });
+        }
+        return s;
+    }
+
     private static boolean bool(JsonObject in, String key) {
         return in.get(key) instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean();
     }
@@ -312,8 +344,19 @@ public final class DomainScreen {
         } else if (d.closing()) {
             j.addProperty("endsIn", PlotJson.days(d.evictAt(), s.clock()));
         }
+        Relation relation = DomainAccess.relation(d, p.getUUID());
         if (!manage) {
+            if (relation == Relation.MEMBER || relation == Relation.OWNER) { // il ferme à son nom ses propres coffres
+                j.add("locks", locks(d, l -> p.getUUID().equals(l.player())));
+            }
             return j;
+        }
+        j.addProperty("name", d.name());
+        j.addProperty("ownerName", d.ownerName());
+        j.addProperty("beacons", s.of(d.owner()).size());
+        j.addProperty("maxBeacons", s.maxDomains(d.owner()));
+        if (d.owner().crew() && relation == Relation.OWNER && d.broughtBy() != null && d.owner().id().equals(CrewIndex.crewOf(d.broughtBy()))) {
+            j.addProperty("giveBack", d.broughtName());
         }
         j.addProperty("total", s.chunksOf(d.owner()));
         j.addProperty("max", s.maxChunks(d.owner()));
@@ -322,8 +365,9 @@ public final class DomainScreen {
         j.addProperty("bring", !d.owner().crew() && CrewIndex.crewOf(p.getUUID()) != null && s.ownerFor(p, true) != null);
         JsonArray prices = new JsonArray();
         long sum = 0;
+        int before = s.boughtBy(d.owner());
         for (int i = 0; i < DomainService.BATCH_MAX; i++) {
-            sum += DomainRules.price(DomainConfig.baseCents(), DomainConfig.step(), d.bought().size() + i);
+            sum += DomainRules.price(DomainConfig.baseCents(), DomainConfig.step(), before + i);
             prices.add(sum);
         }
         j.add("prices", prices);
@@ -337,30 +381,21 @@ public final class DomainScreen {
             JsonObject e = new JsonObject();
             e.addProperty("id", id.toString());
             e.addProperty("name", g.name());
+            JsonArray may = new JsonArray();
+            g.actions().forEach(a -> may.add(a.id()));
+            e.add("may", may);
             if (g.until() != 0) {
                 e.addProperty("days", Math.max(1, (g.until() - DomainService.now() + 86_399_999L) / 86_400_000L));
             }
             grants.add(e);
         });
         j.add("grants", grants);
-        JsonArray locks = new JsonArray();
-        d.locks().forEach((pos, l) -> {
-            BlockPos at = BlockPos.of(pos);
-            JsonObject e = new JsonObject();
-            e.addProperty("x", at.getX());
-            e.addProperty("y", at.getY());
-            e.addProperty("z", at.getZ());
-            e.addProperty("name", l.name());
-            if (l.rank() != null) {
-                e.addProperty("rank", l.rank());
-            }
-            locks.add(e);
-        });
-        j.add("locks", locks);
+        j.add("locks", locks(d, l -> true));
         j.add("upkeep", upkeep(s, d));
         j.add("upgrades", upgrades(p, d));
         j.addProperty("suspended", d.suspended());
         j.addProperty("loadable", s.loadable(d));
+        j.addProperty("loaded", DomainLoader.count(d));
         j.add("anchored", cells(d.anchored()));
         j.add("veiled", cells(d.veiled()));
         j.addProperty("welcome", d.welcome());
@@ -379,6 +414,26 @@ public final class DomainScreen {
         d.plots().values().forEach(x -> plots.add(PlotJson.of(p, s, d, x)));
         j.add("plots", plots);
         return j;
+    }
+
+    private static JsonArray locks(Domain d, java.util.function.Predicate<Domain.Lock> which) {
+        JsonArray locks = new JsonArray();
+        d.locks().forEach((pos, l) -> {
+            if (!which.test(l)) {
+                return;
+            }
+            BlockPos at = BlockPos.of(pos);
+            JsonObject e = new JsonObject();
+            e.addProperty("x", at.getX());
+            e.addProperty("y", at.getY());
+            e.addProperty("z", at.getZ());
+            e.addProperty("name", l.name());
+            if (l.rank() != null) {
+                e.addProperty("rank", l.rank());
+            }
+            locks.add(e);
+        });
+        return locks;
     }
 
     private static JsonArray cells(Set<Long> chunks) {

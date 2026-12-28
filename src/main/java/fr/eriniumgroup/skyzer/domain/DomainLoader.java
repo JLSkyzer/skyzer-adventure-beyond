@@ -40,7 +40,7 @@ public final class DomainLoader {
         Set<Ticket> wanted = new HashSet<>();
         Map<DomainOwner, Integer> used = new HashMap<>();
         for (Domain d : s.all()) {
-            int left = s.loadable(d) - used.getOrDefault(d.owner, 0);
+            int left = s.loadable(d, used.getOrDefault(d.owner, 0));
             if (d.anchored.isEmpty() || left <= 0 || !s.anyOnline(d.owner) && s.clock() - d.lastSeen > DomainConfig.anchorGraceMillis()) {
                 continue;
             }
@@ -70,6 +70,11 @@ public final class DomainLoader {
 
     static void stop(MinecraftServer server) {
         List.copyOf(HELD).forEach(t -> force(server, t, false));
+    }
+
+    /** Chunks de ce Domaine vraiment gardés chargés en ce moment. */
+    public static int count(Domain d) {
+        return (int) HELD.stream().filter(t -> t.dim() == d.dim && t.owner().equals(d.beacon)).count();
     }
 
     public static int count() {

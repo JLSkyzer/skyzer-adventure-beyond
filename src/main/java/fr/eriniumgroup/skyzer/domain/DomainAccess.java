@@ -36,13 +36,29 @@ public final class DomainAccess {
             return plot.allows(player, action);
         }
         Relation relation = relation(d, player);
+        if (relation == Relation.ALLY && allyDenied(d, player, action)) {
+            relation = Relation.STRANGER;
+        }
         // le rang ne compte que dans un Domaine d'Équipage : chez soi, on ouvre à ses coéquipiers sans distinction
         boolean rank = !d.owner().crew() || CrewIndex.can(player, action == DomainAction.BUILD ? CrewRight.BUILD : CrewRight.OPEN);
-        if (!DomainRules.allows(relation, rank, d.level(action), d.granted(player, action, DomainService.now()))) {
+        if (!DomainRules.allows(relation, rank, d.level(action), d.granted(player, action, DomainService.now()))
+                && !(action == DomainAction.INTERACT && d.tenant(player))) { // portes et boutons du chemin qui mène à sa Parcelle
             return false;
         }
         // casser un conteneur verrouillé, c'est aussi l'ouvrir
         return pos == null || action != DomainAction.CONTAINER && action != DomainAction.BUILD || unlocked(d, player, pos);
+    }
+
+    /** L'Équipage de ce lieu a retiré ce droit à cet allié-là. */
+    private static boolean allyDenied(Domain d, UUID player, DomainAction action) {
+        CrewIndex.Info home = d.owner().crew() ? CrewIndex.byId(d.owner().id()) : CrewIndex.of(d.owner().id());
+        return home != null && home.denies(CrewIndex.crewOf(player), action);
+    }
+
+    /** Casser ce bloc : comme construire, sauf pour l'occupant qui déménage. */
+    public static boolean mayBreak(Domain d, UUID player, BlockPos pos) {
+        Plot plot = d.tenancy(pos);
+        return plot != null ? plot.mayBreak(player) : allows(d, player, DomainAction.BUILD, pos);
     }
 
     /** Aucun verrou sur ce bloc, ou un verrou que ce joueur ouvre. */

@@ -23,7 +23,7 @@ public final class Plot {
 
     public enum Offer { NONE, RENT, SALE }
 
-    public enum Phase { FREE, LEASED, GRACE, SOLD }
+    public enum Phase { FREE, LEASED, LENT, GRACE, SOLD }
 
     /** Ce que le temps réclame. */
     public enum Step { NONE, RENT_DUE, END_UNPAID, END_LEASE, GRACE_OVER }
@@ -41,6 +41,8 @@ public final class Plot {
     UUID holder;
     String holderName = "";
     boolean sold;
+    /** Prêtée : ni loyer ni terme, le bailleur la reprend quand il veut. */
+    boolean lent;
     /** Loyer signé : une nouvelle offre ne change pas un bail en cours. */
     long rent;
     int leaseWeeks;
@@ -50,6 +52,8 @@ public final class Plot {
     /** Caution reçue, rendue à la fin. */
     long held;
     boolean lateWarned;
+    /** Prévenu que le bail touche à sa fin. */
+    boolean endWarned;
     /** Le bailleur accepte que le locataire prolonge. */
     boolean renewable = true;
     final Map<UUID, String> guests = new LinkedHashMap<>();
@@ -151,7 +155,7 @@ public final class Plot {
     }
 
     public Phase phase() {
-        return holder == null ? Phase.FREE : sold ? Phase.SOLD : graceEnd != 0 ? Phase.GRACE : Phase.LEASED;
+        return holder == null ? Phase.FREE : sold ? Phase.SOLD : graceEnd != 0 ? Phase.GRACE : lent ? Phase.LENT : Phase.LEASED;
     }
 
     /** Peut-on la prendre maintenant ? */
@@ -169,12 +173,20 @@ public final class Plot {
         return player.equals(holder) && (graceEnd == 0 || action != DomainAction.BUILD) || graceEnd == 0 && guests.containsKey(player);
     }
 
+    /** En restitution, l'occupant démonte encore ce qui est à lui. */
+    public boolean mayBreak(UUID player) {
+        return player.equals(holder) || allows(player, DomainAction.BUILD);
+    }
+
     public Step next(long clock) {
         if (holder == null || sold) {
             return Step.NONE;
         }
         if (graceEnd != 0) {
             return clock >= graceEnd ? Step.GRACE_OVER : Step.NONE;
+        }
+        if (lent) {
+            return Step.NONE;
         }
         if (clock >= leaseEnd) {
             return Step.END_LEASE;
@@ -186,10 +198,10 @@ public final class Plot {
     void clear() {
         holder = null;
         holderName = "";
-        sold = false;
+        sold = lent = false;
         rent = paidUntil = leaseEnd = graceEnd = held = 0;
         leaseWeeks = 0;
-        lateWarned = false;
+        lateWarned = endWarned = false;
         renewable = true;
         guests.clear();
     }
@@ -208,6 +220,8 @@ public final class Plot {
             t.putUUID("holder", holder);
             t.putString("holderName", holderName);
             t.putBoolean("sold", sold);
+            t.putBoolean("lent", lent);
+            t.putBoolean("endWarned", endWarned);
             t.putLong("rent", rent);
             t.putInt("leaseWeeks", leaseWeeks);
             t.putLong("paidUntil", paidUntil);
@@ -246,6 +260,8 @@ public final class Plot {
             p.holder = t.getUUID("holder");
             p.holderName = t.getString("holderName");
             p.sold = t.getBoolean("sold");
+            p.lent = t.getBoolean("lent");
+            p.endWarned = t.getBoolean("endWarned");
             p.rent = t.getLong("rent");
             p.leaseWeeks = t.getInt("leaseWeeks");
             p.paidUntil = t.getLong("paidUntil");

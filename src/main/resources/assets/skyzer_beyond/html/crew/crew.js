@@ -83,6 +83,16 @@
         lab(t('amount')), field('amount', { max: 16 }), gap(), lab(t('reason')), field('reason', { max: 60 }), gap(), kv(t('mine'), price(s.balance)), out && c.me.left ? kv(t('left_label'), price(c.me.left)) : null];
       v.go = { label: t(act), off: !ui.f.amount, do: () => { Kit.send(act, { amount: ui.f.amount, reason: ui.f.reason || '' }); ui.f.amount = ui.f.reason = ''; } };
     },
+    journal(s, c, ui, v) {
+      v.body = c.acts.length ? rows(c.acts.map((a, i) => row({ key: 'j' + i + a.who, cls: 'thin', name: a.text, sub: (a.who ? a.who + ', ' : '') + Frame.ago(a.minutes) }))) : none(t('journal_empty'));
+    },
+    chat(s, c, ui, v) {
+      const all = ui.wide && c.allies.length > 0, say = () => { if (ui.f.say) { Kit.send('say', { text: ui.f.say, allies: all }); ui.f.say = ''; Frame.redraw(); } };
+      v.body = c.chat.length ? rows(c.chat.map((l, i) => row({ key: 'm' + (c.chat.length - i) + l.who, cls: 'thin', name: l.text, sub: l.who + (l.from ? ' [' + l.from + '], ' + t('alliance') : '') + ', ' + Frame.ago(l.minutes) }))) : none(t('chat_empty'));
+      v.card = [h('h3', { class: 'tt', text: t('say_to') }), gap(), c.allies.length ? h('div', { class: 'qs', style: { marginTop: 0 } }, chip(t('say_crew'), () => { ui.wide = false; Frame.redraw(); }, { on: !all }), chip(t('alliance'), () => { ui.wide = true; Frame.redraw(); }, { on: all })) : null, gap(),
+        field('say', { max: 120, enter: say }), h('p', { class: 'sub', text: t(all ? 'say_tip_allies' : 'say_tip') })];
+      v.go = { label: t('say_go'), off: !ui.f.say, do: say };
+    },
     contract(s, c, ui, v) {
       const k = c.contract;
       if (!k) { v.body = none(t('contract_none')); return; }
@@ -98,7 +108,8 @@
         v.card = [h('h3', { class: 'tt', text: t('ally_new') }), gap(), field('ally', { hint: t('crew_name'), max: 24 })];
         v.go = { label: t('ally'), off: !ui.f.ally, do: () => { Kit.send('ally', { name: ui.f.ally }); ui.f.ally = ''; } };
       } else if (a) {
-        v.card = [head({ icon: crest(a.crest, 48), title: a.name, sub: '[' + a.tag + ']' }), kv(t('view.members'), String(a.size)), a.asks ? h('p', { class: 'sub', text: t('ally_asks') }) : null];
+        v.card = [head({ icon: crest(a.crest, 48), title: a.name, sub: '[' + a.tag + ']' }), kv(t('view.members'), String(a.size)), a.asks ? h('p', { class: 'sub', text: t('ally_asks') }) : [gap(), h('div', { tip: t('ally_may_tip') }, lab(t('ally_may'))),
+          rows(['build', 'interact', 'container', 'entity', 'item'].map(x => flag(Kit.t('domain.ui.action.' + x), a.may[x], c.me.manage ? send('ally_right', { id: a.id, action: x, on: !a.may[x] }) : null)))]];
         if (c.me.manage) {
           v.alts = [{ label: t(a.asks ? 'refuse' : 'unally'), bad: true, sure: !a.asks, do: send('unally', { id: a.id }) }];
           if (a.asks) { v.go = { label: t('accept'), do: send('ally', { id: a.id }) }; }
@@ -140,7 +151,7 @@
       const at = VIEWS[ui.at] ? ui.at : 'members', on = c.members.filter(m => m.online).length;
       const v = {
         at: at, name: c.name, status: '[' + c.tag + '], ' + t('online_n', on), art: bigCrest(c.crest), title: t('view.' + at),
-        nav: [{ id: 'members', label: t('view.members'), note: c.size + '/' + c.max, due: (c.applications || []).length > 0 }, { id: 'vault', label: t('view.vault') }, { id: 'contract', label: t('view.contract'), note: c.contract && !c.contract.completed ? Math.floor(100 * c.contract.progress / c.contract.required) + ' %' : null },
+        nav: [{ id: 'members', label: t('view.members'), note: c.size + '/' + c.max, due: (c.applications || []).length > 0 }, { id: 'vault', label: t('view.vault') }, { id: 'journal', label: t('view.journal') }, { id: 'chat', label: t('view.chat'), note: c.chat.length || null }, { id: 'contract', label: t('view.contract'), note: c.contract && !c.contract.completed ? Math.floor(100 * c.contract.progress / c.contract.required) + ' %' : null },
           { id: 'allies', label: t('view.allies'), note: c.allies.length || null, due: c.allyRequests.length > 0 }, { id: 'ranks', label: t('view.ranks') }, { id: 'settings', label: t('view.settings') }]
       };
       VIEWS[at](s, c, ui, v);

@@ -14,7 +14,7 @@
     grow: 'M1 9h14v14H1Zm15.500 0H23v6.500h-6.500ZM1 1h6.500v6.500H1Zm8 0h14v6.500H9Z'
   };
   const ACTIONS = ['build', 'interact', 'container', 'entity', 'item'], LEVELS = ['nobody', 'members', 'allies', 'everyone'], SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const PHASES = { open: '#fbbf24', free: '#9aa7bd', leased: '#38bdf8', grace: '#ef4444', sold: '#a78bfa' }, phase = p => p.open ? 'open' : p.phase;
+  const PHASES = { open: '#fbbf24', free: '#9aa7bd', leased: '#38bdf8', lent: '#34d399', grace: '#ef4444', sold: '#a78bfa' }, phase = p => p.open ? 'open' : p.phase;
   const glyph = (id, cls) => h('svg', { viewBox: '0 0 24 24', class: 'gl ' + (cls || '') }, h('path', { d: ICONS[id] }));
   const pips = (n, max) => h('span', { class: 'pips' }, Array.from({ length: max }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
 
@@ -245,6 +245,7 @@
       h('div', { class: 'gauge' }, h('i', { style: { width: part(Math.min(d.total, after)) } }), n ? h('u', { class: add < 0 ? 'less' : '', style: { width: part(n) } }) : null),
       kv(t(d.crew ? 'vault' : 'balance'), price(d.balance)), n ? null : kv(t('next'), price(d.prices[0])),
       u.on && weekly > 0 ? kv(t('upkeep_week'), price(weekly)) : null, u.on && u.weekly && !n && u.stage === 'paid' ? kv(t('paid'), t('days_left', u.paidIn)) : null];
+    if (!n) { v.card.push(gap(), kv(t('here_n'), String(d.size)), kv(t('beacons'), d.beacons + ' / ' + d.maxBeacons)); }
     if (n) { v.alts = [{ label: t('unpick'), do: () => { unpick(); Frame.redraw(); } }]; }
     if (n && mode === 'buy') {
       const total = d.prices[n - 1];
@@ -261,6 +262,12 @@
   }
 
   // ---------------------------------------------------------------- accès
+  /* Un coffre se verrouille en le regardant : l'écran s'ouvre par-dessus, le regard reste. */
+  function locks(d) {
+    const look = d.manage && d.crew ? [['me', {}]].concat(['member', 'second', 'captain'].map(r => ['rank.' + r, { rank: r }])) : [['me', {}]];
+    return [d.manage ? lab(t('locks')) : null, d.locks.length ? rows(d.locks.map(x => row({ key: x.x + ',' + x.y + ',' + x.z, cls: 'thin', name: x.name || t('rank.' + x.rank), sub: x.x + ', ' + x.y + ', ' + x.z, right: chip(t('unlock'), send('unlock', { x: x.x, y: x.y, z: x.z })) }))) : null,
+      gap(), lab(t('lock_look')), chips(look.map(l => chip(l[0] === 'me' ? t('lock_me') : t(l[0]), send('lock', l[1]))))];
+  }
   function access(d, v) {
     const names = [d.crew ? 'captain' : 'me', 'members', 'allies', 'everyone'], put = (a, i) => () => Kit.send('level', { action: a, level: LEVELS[i] });
     v.body = [h('div', { class: 'who4' }, h('div', { class: 'line4 th' }, h('span', {}), names.map(n => h('span', { text: t('col.' + n) }))),
@@ -268,11 +275,17 @@
         // la dernière case cochée se décoche ; toute autre devient le nouveau niveau
         return h('div', { class: 'line4', key: a }, h('span', { text: t('action.' + a) }), LEVELS.map((l, i) => h('button', { class: 'tog' + (i <= now ? ' on' : ''), disabled: !i && !now, role: 'switch', 'aria-checked': i <= now ? 'true' : 'false', 'aria-label': t('col.' + names[i]), on: { click: put(a, i === now ? i - 1 : i) } })));
       })),
-      d.locks.length ? [lab(t('locks')), rows(d.locks.map(x => row({ key: x.x + ',' + x.y + ',' + x.z, cls: 'thin', name: x.name || t('rank.' + x.rank), sub: x.x + ', ' + x.y + ', ' + x.z, right: chip(t('unlock'), send('unlock', { x: x.x, y: x.y, z: x.z })) })))] : null];
+      locks(d)];
+    const who = d.grants.find(x => x.id === ui.guest), may = who ? who.may : ui.may || ACTIONS;
+    const flip = a => () => { const next = ACTIONS.filter(b => b === a ? !may.includes(b) : may.includes(b)); if (!next.length) { return; } if (who) { Kit.send('grant_may', { id: who.id, actions: next }); } else { ui.may = next; Frame.redraw(); } };
+    const rights = rows(ACTIONS.map(a => flag(t('action.' + a), may.includes(a), flip(a))));
+    v.cardKey = who ? who.id : 'guests';
     v.card = [h('h3', { class: 'tt', text: t('guests') }), gap(),
-      d.grants.length ? rows(d.grants.map(x => row({ key: x.id, name: x.name, sub: x.days ? t('days_left', x.days) : t('forever'), right: chip(t('remove'), send('revoke', { id: x.id })) }))) : h('div', { class: 'sub', text: t('no_guest') }),
-      gap(), lab(t('invite_new')), h('div', { class: 'line' }, field('guest', { hint: t('player'), max: 16 }), field('days', { hint: t('days'), max: 3, cls: 'short', tip: t('days_tip') }))];
-    v.go = { label: t('allow'), off: !ui.f.guest, do: () => { Kit.send('grant', { name: ui.f.guest || '', days: parseInt(ui.f.days, 10) || 0 }); ui.f.guest = ui.f.days = ''; } };
+      d.grants.length ? rows(d.grants.map(x => row({ key: x.id, name: x.name, sub: x.days ? t('days_left', x.days) : t('forever'), on: x === who, do: () => { ui.guest = x === who ? null : x.id; Frame.redraw(); }, right: chip(t('remove'), send('revoke', { id: x.id })) }))) : h('div', { class: 'sub', text: t('no_guest') })];
+    if (who) { v.card.push(gap(), lab(t('guest_may')), rights); v.alts = [{ label: t('back'), do: () => { ui.guest = null; Frame.redraw(); } }]; return; }
+    v.card.push(
+      gap(), lab(t('invite_new')), h('div', { class: 'line' }, field('guest', { hint: t('player'), max: 16 }), field('days', { hint: t('days'), max: 3, cls: 'short', tip: t('days_tip') })), gap(), rights);
+    v.go = { label: t('allow'), off: !ui.f.guest, do: () => { Kit.send('grant', { name: ui.f.guest || '', days: parseInt(ui.f.days, 10) || 0, actions: may }); ui.f.guest = ui.f.days = ''; } };
   }
 
   // ---------------------------------------------------------------- Balise
@@ -289,7 +302,7 @@
     if (d.suspended) { v.say = { text: t('suspended'), bad: true }; }
     v.body = rows(d.upgrades.map(x => row({ key: x.id, icon: glyph(x.id, x.level ? 'has' : ''), name: t('up.' + x.id), sub: t('up.' + x.id + '.does'), right: pips(x.level, x.max), on: x === u, do: () => { ui.up = x.id; Frame.redraw(); } })));
     v.card = [top,
-      u.id === 'anchor' && d.loadable ? [kv(t('kept'), d.anchored.length / 2 + ' / ' + d.loadable), chips(chip(t('choose_map'), open('anchor')))] : null,
+      u.id === 'anchor' && d.loadable ? [kv(t('kept'), d.anchored.length / 2 + ' / ' + d.loadable), kv(t('running'), String(d.loaded)), chips(chip(t('choose_map'), open('anchor')))] : null,
       u.id === 'veil' && u.level ? [kv(t('veiled'), String(d.veiled.length / 2)), chips(chip(t('choose_map'), open('veil')))] : null,
       u.id === 'threshold' && u.level ? [lab(t('welcome')), field('welcome', { start: d.welcome, max: 120, area: true }), chips(chip(t('save'), () => Kit.send('welcome', { text: ui.f.welcome === undefined ? d.welcome : ui.f.welcome }), { off: ui.f.welcome === undefined || ui.f.welcome === d.welcome })), gap(),
         d.arrival ? kv(t('arrival'), d.arrival) : null, chips(chip(t(d.arrival ? 'arrival_move' : 'arrival_set'), send('arrival')))] : null,
@@ -329,6 +342,7 @@
     if (p.phase === 'leased') {
       v.card.push(kv(t('plot.rent'), week(p.rent)), p.late ? kv(t('plot.next_rent'), h('span', { class: 'bad', text: t('plot.late') })) : null, kv(t('plot.lease_end'), t('days_left', p.endIn)), gap(),
         flag(t('plot.renew'), p.renewable, send('plot_renew', { id: p.id, on: !p.renewable })));
+    } else if (p.phase === 'lent') { v.card.push(h('p', { class: 'txt', text: t('plot.lent_tip') })); v.alts = [{ label: t('plot.take_back_go'), sure: true, do: send('plot_take', { id: p.id }) }];
     } else if (p.phase === 'grace') { v.card.push(kv(t('plot.grace'), h('span', { class: 'bad', text: t('days_left', p.graceIn) }))); }
     else if (p.phase === 'sold') { v.card.push(kv(t('plot.owner'), p.holder)); }
     else if (p.open) {
@@ -336,10 +350,16 @@
       v.card.push(kv(t(rent ? 'plot.rent' : 'plot.price'), rent ? week(p.price) : price(p.price)), rent ? kv(t('plot.length'), t('weeks', p.weeks)) : null, rent && p.deposit ? kv(t('plot.deposit'), price(p.deposit)) : null);
       v.alts = [{ label: t('plot.withdraw'), do: send('plot_offer', { id: p.id, offer: 'none' }) }];
     } else {
-      const sale = ui.kind === 'sale', kind = k => () => { ui.kind = k; Frame.redraw(); }, weeks = ui.lease || 4;
-      v.card.push(chips(chip(t('plot.to_rent'), kind('rent'), { on: !sale }), chip(t('plot.to_sell'), kind('sale'), { on: sale })), lab(t(sale ? 'plot.price' : 'plot.rent_week')), field('price', { max: 16 }),
-        sale ? null : [lab(t('plot.length')), step(weeks, x => { ui.lease = x; Frame.redraw(); }, { max: 52, show: t('weeks', weeks) }), lab(t('plot.deposit')), field('deposit', { hint: '0', max: 16, tip: t('plot.deposit_tip') })]);
+      const sale = ui.kind === 'sale', lend = ui.kind === 'lend', kind = k => () => { ui.kind = k; Frame.redraw(); }, weeks = ui.lease || 4;
+      v.card.push(chips(chip(t('plot.to_rent'), kind('rent'), { on: !sale && !lend }), chip(t('plot.to_sell'), kind('sale'), { on: sale }), chip(t('plot.to_lend'), kind('lend'), { on: lend })));
       v.alts = [{ label: t('remove'), bad: true, sure: true, do: send('plot_delete', { id: p.id }) }];
+      if (lend) {
+        v.card.push(lab(t('player')), field('lendto', { max: 16 }), h('p', { class: 'txt', text: t('plot.lent_tip') }));
+        v.go = { label: t('plot.to_lend'), off: !ui.f.lendto, do: () => { Kit.send('plot_lend', { id: p.id, name: ui.f.lendto }); ui.f.lendto = ''; } };
+        return;
+      }
+      v.card.push(lab(t(sale ? 'plot.price' : 'plot.rent_week')), field('price', { max: 16 }),
+        sale ? null : [lab(t('plot.length')), step(weeks, x => { ui.lease = x; Frame.redraw(); }, { max: 52, show: t('weeks', weeks) }), lab(t('plot.deposit')), field('deposit', { hint: '0', max: 16, tip: t('plot.deposit_tip') })]);
       v.go = { label: t(sale ? 'plot.to_sell' : 'plot.to_rent'), off: !ui.f.price, do: send('plot_offer', { id: p.id, offer: sale ? 'sale' : 'rent', price: ui.f.price || '', weeks: weeks, deposit: sale ? '' : ui.f.deposit || '' }) };
     }
   }
@@ -348,12 +368,15 @@
   function more(d, v) {
     const some = Object.keys(bought).length, back = d.upkeep.prepaid + Object.keys(bought).reduce((a, k) => a + bought[k], 0);
     v.body = rows(flag(t('visible'), d.visible, send('visible', { on: !d.visible })), row({ name: t('borders'), do: send('borders') }));
-    if (!some && !d.bring) { return; }
-    v.card = [h('h3', { class: 'tt', text: d.title }), gap(), kv(t('size'), String(d.size)), some ? [kv(t('bought_n'), String(some)), kv(t('refund_all'), price(back))] : null];
-    v.alts = [some ? { label: t('free_all'), bad: true, sure: true, do: send('release_all') } : null, d.bring ? { label: t('bring'), sure: true, do: send('bring') } : null];
+    const name = ui.f.name === undefined ? d.name : ui.f.name;
+    v.card = [h('h3', { class: 'tt', text: name || d.title }), gap(), lab(t('name')), field('name', { start: d.name, hint: d.ownerName, max: 24 }), gap(), kv(t('size'), String(d.size)), some ? [kv(t('bought_n'), String(some)), kv(t('refund_all'), price(back))] : null];
+    v.alts = [some ? { label: t('free_all'), bad: true, sure: true, do: send('release_all') } : null, d.bring ? { label: t('bring'), sure: true, do: send('bring') } : null,
+      d.giveBack ? { label: t('give_back', d.giveBack), sure: true, do: send('give_back') } : null];
+    v.go = { label: t('save'), off: name === d.name, do: () => { Kit.send('name', { name: name }); delete ui.f.name; } };
   }
 
   // ---------------------------------------------------------------- page
+  const mine = (d, v) => { v.body = locks(d); };
   const VIEWS = { land: land, access: access, beacon: beacon, plots: plots, more: more };
   const start = () => h('div', { class: 'start' }, [['craft', h('img', { src: 'mod://skyzer_beyond/domain/beacon.png', alt: '' })], ['place', glyph('place', 'land')], ['grow', glyph('grow', 'land')]].map((x, i) =>
     h('div', { class: 'panel' }, x[1], h('div', { class: 'tt', text: String(i + 1) }), h('div', { class: 'txt', text: t('start.' + x[0]) }))));
@@ -380,15 +403,15 @@
     view(x, u) {
       const d = x.domain, name = Kit.t('book.tab.domain');
       if (!d) { return { name: name, title: t('start.title'), body: start() }; }
-      const up = d.upkeep, late = d.manage && up.weekly && up.stage !== 'paid', at = d.manage && VIEWS[u.at] ? u.at : 'land', others = x.homes.filter(o => o.id !== d.id), twice = o => x.homes.filter(y => y.title === o.title).length > 1;
+      const up = d.upkeep, late = d.manage && up.weekly && up.stage !== 'paid', at = d.manage && VIEWS[u.at] ? u.at : d.locks && u.at === 'locks' ? 'locks' : 'land', others = x.homes.filter(o => o.id !== d.id), twice = o => x.homes.filter(y => y.title === o.title).length > 1;
       const to = id => () => { u.at = id; u.map = null; if (mode !== 'buy' && mode !== 'release') { unpick(); } };
       const v = {
-        name: name, at: at, title: t('view.' + at), bad: !!late || d.endsIn !== undefined, status: d.endsIn !== undefined ? t('ends', d.endsIn) : late ? t('stage.' + up.stage) : d.title,
+        name: name, at: at, title: at === 'locks' ? t('locks') : t('view.' + at), bad: !!late || d.endsIn !== undefined, status: d.endsIn !== undefined ? t('ends', d.endsIn) : late ? t('stage.' + up.stage) : d.title,
         nav: (d.manage ? [{ id: 'land', label: t('view.land'), note: d.total + '/' + d.max, due: !!late }, { id: 'access', label: t('view.access'), note: d.grants.length || null },
-          { id: 'beacon', label: t('view.beacon'), note: d.upgrades.filter(o => o.level).length + '/' + d.upgrades.length }, { id: 'plots', label: t('view.plots'), note: d.plots.length || null, due: d.plots.some(p => p.late) }, { id: 'more', label: t('view.more') }] : [])
+          { id: 'beacon', label: t('view.beacon'), note: d.upgrades.filter(o => o.level).length + '/' + d.upgrades.length }, { id: 'plots', label: t('view.plots'), note: d.plots.length || null, due: d.plots.some(p => p.late) }, { id: 'more', label: t('view.more') }] : d.locks ? [{ id: 'land', label: t('view.land') }, { id: 'locks', label: t('locks'), note: d.locks.length || null }] : [])
           .map(e => Object.assign(e, { do: to(e.id) })).concat(others.length ? [{ head: t('homes') }] : [], others.map(o => ({ id: o.id, label: twice(o) ? o.at : o.title, tip: twice(o) ? o.title : o.at, do: send('show', { id: o.id }) })))
       };
-      VIEWS[at](d, v);
+      (at === 'locks' ? mine : VIEWS[at])(d, v);
       return v;
     }
   });

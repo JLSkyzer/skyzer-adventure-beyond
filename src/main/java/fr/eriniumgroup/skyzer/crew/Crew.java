@@ -1,9 +1,13 @@
 package fr.eriniumgroup.skyzer.crew;
 
+import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.domain.DomainAction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
@@ -12,6 +16,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,6 +35,13 @@ public final class Crew {
 
     /** Invitation envoyée ou candidature reçue. */
     public record Pending(String name, String by, long expiresAt) {}
+
+    /** Qui a fait quoi : {@code kind} est la fin d'une clé de texte, {@code with} ses mots ; un mot en « @ » est lui-même une clé. */
+    public record Act(long time, String who, String kind, List<String> with) {
+        public Component text() {
+            return Texts.tr("crew.ui.act." + kind, with.stream().map(w -> w.startsWith("@") ? Texts.tr(w.substring(1)) : w).toArray());
+        }
+    }
 
     /** Une ligne de la Caisse : {@code kind} est un identifiant court (dépôt, retrait, entretien…). */
     public record LedgerEntry(long time, String who, String kind, long delta, String reason) {}
@@ -52,7 +64,10 @@ public final class Crew {
     final Set<UUID> allies = new LinkedHashSet<>();
     /** Équipages qui demandent une alliance à celui-ci. */
     final Set<UUID> allyRequests = new LinkedHashSet<>();
+    /** Ce qu'un allié ne peut pas faire sur nos terres, même là où les alliés sont admis. */
+    final Map<UUID, Set<DomainAction>> allyDenied = new HashMap<>();
     final Deque<LedgerEntry> ledger = new ArrayDeque<>();
+    final Deque<Act> acts = new ArrayDeque<>();
 
     Crew(UUID id, String name, String tag, long foundedAt) {
         this.id = id;
@@ -146,6 +161,22 @@ public final class Crew {
         return Collections.unmodifiableSet(allyRequests);
     }
 
+    public Map<UUID, Set<DomainAction>> allyDenied() {
+        return Collections.unmodifiableMap(allyDenied);
+    }
+
+    /** Registre des actions, plus récentes d'abord. */
+    public List<Act> acts() {
+        return List.copyOf(acts);
+    }
+
+    void note(Act a) {
+        acts.addFirst(a);
+        while (acts.size() > LEDGER_MAX) {
+            acts.removeLast();
+        }
+    }
+
     /** Plus récent d'abord. */
     public List<LedgerEntry> ledger() {
         return List.copyOf(ledger);
@@ -203,6 +234,26 @@ public final class Crew {
             lines.add(l);
         }
         t.put("ledger", lines);
+        ListTag register = new ListTag();
+        for (Act a : acts) {
+            CompoundTag l = new CompoundTag();
+            l.putLong("time", a.time());
+            l.putString("who", a.who());
+            l.putString("kind", a.kind());
+            ListTag words = new ListTag();
+            a.with().forEach(w -> words.add(StringTag.valueOf(w)));
+            l.put("with", words);
+            register.add(l);
+        }
+        t.put("acts", register);
+        ListTag denied = new ListTag();
+        allyDenied.forEach((ally, set) -> {
+            CompoundTag l = new CompoundTag();
+            l.putUUID("ally", ally);
+            l.putString("actions", String.join(",", set.stream().map(DomainAction::id).toList()));
+            denied.add(l);
+        });
+        t.put("allyDenied", denied);
         return t;
     }
 
@@ -256,6 +307,21 @@ public final class Crew {
         for (Tag l : t.getList("ledger", Tag.TAG_COMPOUND)) {
             CompoundTag e = (CompoundTag) l;
             c.ledger.addLast(new LedgerEntry(e.getLong("time"), e.getString("who"), e.getString("kind"), e.getLong("delta"), e.getString("reason")));
+        }
+        for (Tag l : t.getList("acts", Tag.TAG_COMPOUND)) {
+            CompoundTag e = (CompoundTag) l;
+            c.acts.addLast(new Act(e.getLong("time"), e.getString("who"), e.getString("kind"),
+                    e.getList("with", Tag.TAG_STRING).stream().map(Tag::getAsString).toList()));
+        }
+        for (Tag l : t.getList("allyDenied", Tag.TAG_COMPOUND)) {
+            CompoundTag e = (CompoundTag) l;
+            Set<DomainAction> set = EnumSet.noneOf(DomainAction.class);
+            for (String s : e.getString("actions").split(",")) {
+                if (DomainAction.byId(s) != null) {
+                    set.add(DomainAction.byId(s));
+                }
+            }
+            c.allyDenied.put(e.getUUID("ally"), set);
         }
         return c;
     }

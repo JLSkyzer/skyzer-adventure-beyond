@@ -227,9 +227,16 @@ public final class DomainLifeGameTests {
             t.purse(a, RICH);
             t.days(1);
             t.check(d.active(Upgrade.VEIL) == 1 && t.domains.loadable(d) == 4, "réglé : tout revient");
+
+            // absent, il apprend au retour qui est passé
+            TestPlayers.leave(a);
+            ServerPlayer w = t.join("Nd", 0);
+            DomainWatch.entered(w, d);
+            a = t.join("Na", RICH);
+            t.check(TestPlayers.systemMessages(a).stream().anyMatch(x -> x.toString().contains("domain.notice.visits") && x.toString().contains("Nd")), "personne ne lui dit rien");
             t.domains.reloadForTest();
             Domain again = t.domains.atBeacon(t.level, at).orElseThrow();
-            t.check(again.level(Upgrade.WATCH) == 2 && again.anchored().size() == 4 && again.visits().size() == 1, "relu du fichier");
+            t.check(again.level(Upgrade.WATCH) == 2 && again.anchored().size() == 4 && again.visits().size() == 2, "relu du fichier");
         }
         DomainLoader.tick(h.getLevel().getServer());
         h.succeed();

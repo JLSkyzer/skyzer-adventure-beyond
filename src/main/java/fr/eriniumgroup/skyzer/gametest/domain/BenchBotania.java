@@ -52,7 +52,7 @@ final class BenchBotania {
     }
 
     private static boolean floor(BenchSite s, java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> changed) {
-        for (int x = -7; x <= 0; x++) {
+        for (int x = -12; x <= 0; x++) { // tout le sol posé : une fleur tire sa cible au hasard dans son rayon
             for (int z = -5; z <= 5; z++) {
                 if (changed.test(s.get(x, -1, z))) {
                     return true;

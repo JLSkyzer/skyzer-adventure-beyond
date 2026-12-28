@@ -392,7 +392,12 @@
     "ago": 3100
    }
   ],
-  "plots": []
+  "plots": [],
+  "name": "",
+  "ownerName": "Killian_",
+  "beacons": 1,
+  "maxBeacons": 2,
+  "loaded": 0
  },
  "map": {
   "x": 62,

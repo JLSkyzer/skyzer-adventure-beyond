@@ -162,9 +162,11 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         faire(s, "Dans le sac", mc -> server(mc, (l, p) -> pockets(p)), 600);
         open(s, "La Borne", BORNE, 2.2);
         faire(s, "Les cases", InterfacesScenario::cells, 100);
+        faire(s, "Sans bulles", InterfacesScenario::quiet, 300);
         photo(s, "borne-retirer");
         faire(s, "Le montant", mc -> page(mc, "document.querySelector('[data-f=amount]').focus()"), 400);
         faire(s, "155,60", mc -> typeOnScreen(mc, "155,60"), 900);
+        faire(s, "Sans bulles", InterfacesScenario::quiet, 300);
         photo(s, "borne-montant");
         faire(s, "Entrée", mc -> keyOnScreen(mc, 257), 1600);
         photo(s, "borne-retire");

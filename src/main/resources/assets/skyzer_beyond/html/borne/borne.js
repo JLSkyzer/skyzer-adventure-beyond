@@ -56,7 +56,7 @@
       } else {
         v.title = t(T + 'tab_history');
         v.tools = Frame.pager(history.page, history.pages, p => Kit.send('history', { page: p }));
-        v.body = history.entries.length ? rows(history.entries.map(e => row({ name: t(T + 'tx.' + e.type), sub: (e.counterpart ? e.counterpart + ', ' : '') + Frame.when(e.time), right: price((e.delta > 0 ? '+ ' : '') + e.deltaText) }))) : none(t(T + 'no_history'));
+        v.body = history.entries.length ? rows(history.entries.map(e => row({ name: t(T + 'tx.' + e.type), sub: (e.counterpart ? e.counterpart + ', ' : '') + Frame.when(e.time), right: price((e.delta > 0 ? '+ ' : '') + e.deltaText.replace(/^-\s*/, '− ')) }))) : none(t(T + 'no_history'));
         v.card = [h('h3', { class: 'tt', text: t(T + 'account') }), gap(), balance];
       }
       return v;

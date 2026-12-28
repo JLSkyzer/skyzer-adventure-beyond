@@ -313,8 +313,8 @@
     {
      "k": "hero",
      "src": "media/pantheon.webp",
-     "alt": "The Pantheon: fortune and contracts.",
-     "caption": "The Pantheon: fortune and contracts."
+     "alt": "The Pantheon: fortune and contracts (screen filmed in French).",
+     "caption": "The Pantheon: fortune and contracts (screen filmed in French)."
     },
     {
      "k": "h2",
@@ -334,7 +334,7 @@
    "short": "Homes, travel, kits and messages",
    "lead": "Four commands are enough to start. The others are filed below.",
    "cover": "media/warps.webp",
-   "caption": "The /warps screen: the server destinations.",
+   "caption": "The /warps screen: the server destinations (screen filmed in French).",
    "blocks": [
     {
      "k": "numbers",
@@ -548,7 +548,7 @@
    "short": "A name, a crest, a shared vault",
    "lead": "Play with your friends under one crest: a vault, a Contract every week and a chat of your own.",
    "cover": "media/equipage.webp",
-   "caption": "The Crew tab of the book (screen filmed in French).",
+   "caption": "The Crew page of the book (screen filmed in French).",
    "blocks": [
     {
      "k": "h2",
@@ -559,7 +559,7 @@
      "items": [
       {
        "t": "Open /crew",
-       "d": "It is also a tab in your book."
+       "d": "It is also a page in your book."
       },
       {
        "t": "Pick a name, a tag and a crest",
@@ -598,7 +598,7 @@
       },
       {
        "v": "Captain",
-       "l": "Sets what each rank may do, in Settings."
+       "l": "Sets what each rank may do, in Ranks and rights."
       }
      ]
     },
@@ -665,7 +665,7 @@
      "items": [
       {
        "v": "Allies",
-       "l": "5 Crews at most, in the Allies tab."
+       "l": "5 Crews at most, on the Allies page."
       },
       {
        "v": "/crew leave",
@@ -804,8 +804,8 @@
     {
      "k": "hero",
      "src": "media/domaine-acces.webp",
-     "alt": "The Access tab: one line per action (filmed in French).",
-     "caption": "The Access tab: one line per action (filmed in French)."
+     "alt": "The Access page: one line per action (filmed in French).",
+     "caption": "The Access page: one line per action (filmed in French)."
     },
     {
      "k": "numbers",
@@ -875,7 +875,7 @@
    "short": "Alerts, running machines, quiet nights",
    "lead": "Five upgrades, paid in Shards and in materials from Botania, Create and Ad Astra.",
    "cover": "media/balise-ameliorations.webp",
-   "caption": "The Beacon tab of the Domain (filmed in French).",
+   "caption": "The Beacon page of the Domain (filmed in French).",
    "blocks": [
     {
      "k": "h2",
@@ -963,7 +963,7 @@
      "items": [
       {
        "t": "Find an offer",
-       "d": "In /stalls, under Plots."
+       "d": "In /stalls, under “Plots available”."
       },
       {
        "t": "Go there",
@@ -989,11 +989,11 @@
      "k": "steps",
      "items": [
       {
-       "t": "Open /domain, Plots tab",
+       "t": "Open /domain, Plots page",
        "d": ""
       },
       {
-       "t": "Draw it",
+       "t": "“New Plot”: draw it",
        "d": "On the map, or with two clicks in the world."
       },
       {
@@ -1058,22 +1058,8 @@
     {
      "k": "hero",
      "src": "media/borne-ecran.webp",
-     "alt": "The Terminal screen.",
-     "caption": "The Terminal screen.",
-     "marks": [
-      [
-       96,
-       21.5
-      ],
-      [
-       23.5,
-       86
-      ],
-      [
-       47.5,
-       13
-      ]
-     ]
+     "alt": "The Terminal screen (screen filmed in French).",
+     "caption": "The Terminal screen (screen filmed in French)."
     },
     {
      "k": "steps",
@@ -1084,7 +1070,7 @@
       },
       {
        "t": "Withdraw",
-       "d": "Type an amount with a comma (155,60) or pick 10, 100 or 1000. It must come out exactly in denominations, from 0.10 to 1,000."
+       "d": "Type an amount with a comma (155,60) or click + 10, + 100, + 500, + 1000. It must come out exactly in denominations, from 0.10 to 1,000."
       },
       {
        "t": "Check the history",
@@ -1098,7 +1084,7 @@
     },
     {
      "k": "text",
-     "t": "Transfer tab, or /pay <player> <amount>. The player must be known to the server. A tax can apply: it is set by staff, destroyed and not redistributed."
+     "t": "“Send to a player” page, or /pay <player> <amount>. The player must be known to the server. A tax can apply: it is set by staff, destroyed and not redistributed."
     },
     {
      "k": "h2",
@@ -1164,8 +1150,8 @@
     {
      "k": "hero",
      "src": "media/comptoir-ecran.webp",
-     "alt": "The Counter catalogue.",
-     "caption": "The Counter catalogue."
+     "alt": "The Counter catalogue (screen filmed in French).",
+     "caption": "The Counter catalogue (screen filmed in French)."
     },
     {
      "k": "steps",
@@ -1176,11 +1162,11 @@
       },
       {
        "t": "Buy",
-       "d": "Pick an article and a quantity, add to cart, pay. The items arrive at once."
+       "d": "Pick an article and a quantity, then “Buy”. The items arrive at once."
       },
       {
        "t": "Sell",
-       "d": "The Sell tab lists what the Counter buys back. \"Sell all\" turns everything into Shards."
+       "d": "The Sell page lists what the Counter buys back. \"Sell all\" turns everything into Shards."
       }
      ]
     },
@@ -1206,12 +1192,12 @@
     {
      "k": "hero",
      "src": "media/terminal-ecran.webp",
-     "alt": "The terminal: the catalogue on the left, your deliveries on the right.",
-     "caption": "The terminal: the catalogue on the left, your deliveries on the right."
+     "alt": "The terminal: the catalogue, with the chosen article on the right (screen filmed in French).",
+     "caption": "The terminal: the catalogue, with the chosen article on the right (screen filmed in French)."
     },
     {
      "k": "text",
-     "t": "Shipping is added to the price: 1 ⟡, plus 0.10 ⟡ per 100 blocks, plus 5 ⟡ across dimensions. The Messengers tab shows the distance and time left. A flight resumes after a server restart."
+     "t": "Shipping is added to the price: 1 ⟡, plus 0.10 ⟡ per 100 blocks, plus 5 ⟡ across dimensions. The Messengers page shows where it is and the time left. A flight resumes after a server restart."
     },
     {
      "k": "h2",
@@ -1269,8 +1255,8 @@
     {
      "k": "hero",
      "src": "media/echange.webp",
-     "alt": "The trade screen.",
-     "caption": "The trade screen."
+     "alt": "The trade screen (screen filmed in French).",
+     "caption": "The trade screen (screen filmed in French)."
     },
     {
      "k": "steps",
@@ -1281,7 +1267,7 @@
       },
       {
        "t": "Put items and money",
-       "d": "12 slots each; the amount is typed on the left."
+       "d": "12 slots each; the amount is typed on the right."
       },
       {
        "t": "Ready, then Confirm",
@@ -1300,8 +1286,8 @@
     {
      "k": "hero",
      "src": "media/etal-ecran.webp",
-     "alt": "A stall and its offers.",
-     "caption": "A stall and its offers."
+     "alt": "A stall and its offers (screen filmed in French).",
+     "caption": "A stall and its offers (screen filmed in French)."
     },
     {
      "k": "steps",
@@ -1330,7 +1316,7 @@
     },
     {
      "k": "text",
-     "t": "/orders (or the Terminal button): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest. Without “exact data”, only an as-new item is accepted (not damaged, enchanted, modified or filled); potions, tipped arrows and enchanted books require the item in hand and “exact data”. Stalls follow the same rule."
+     "t": "/orders (or “Buy orders” at the Terminal): ask for a quantity at a price; the money is held at once. Anyone can supply all or part; items arrive at your relay. Cancelling or expiry (7 days) refunds the rest. Without “Exact match”, only an as-new item is accepted (not damaged, enchanted, modified or filled); potions, tipped arrows and enchanted books require the item in hand and “Exact match”. Stalls follow the same rule (“This exact item”)."
     },
     {
      "k": "h2",
@@ -1354,7 +1340,7 @@
        "cause": "The target block is inside a zone (spawn, staff zone)."
       },
       {
-       "msg": "No storage is linked to this stall.",
+       "msg": "No linked storage.",
        "cause": "Nothing on the chosen side, storage in another chunk (F3+G shows borders) or in a protected area, or another player’s mod block."
       }
      ]
@@ -1369,7 +1355,7 @@
    "short": "The main quests, in a book",
    "lead": "A quest book that guides you act by act. Your team progresses together, everyone claims their own reward.",
    "cover": "media/chroniques.webp",
-   "caption": "The Chronicles book.",
+   "caption": "The Chronicles book (screen filmed in French).",
    "blocks": [
     {
      "k": "steps",
@@ -1432,15 +1418,15 @@
     {
      "k": "hero",
      "src": "media/contrats.webp",
-     "alt": "Two of today’s contracts.",
-     "caption": "Two of today’s contracts."
+     "alt": "Today’s contracts (screen filmed in French).",
+     "caption": "Today’s contracts (screen filmed in French)."
     },
     {
      "k": "steps",
      "items": [
       {
        "t": "Open your contracts",
-       "d": "At the Contract Board at spawn, or in the Contracts tab of the book (K key)."
+       "d": "At the Contract Board at spawn, or on the Contracts page of the Escape menu."
       },
       {
        "t": "Fulfil them",
@@ -1464,7 +1450,7 @@
     },
     {
      "k": "text",
-     "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen in the “Profile” view. The frame shows around your head in the trade window and, for the top three of each ranking, at the Pantheon."
+     "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen on the “My profile” page. The frame shows around your head in the trade window and, for the top three of each ranking, at the Pantheon."
     },
     {
      "k": "text",
@@ -1526,7 +1512,7 @@
      "items": [
       {
        "t": "Claim it",
-       "d": "The \"Login\" tab of the book, the Altar of Rewards at spawn, or /daily claim.",
+       "d": "The \"Login\" page of the book, the Altar of Rewards at spawn, or /daily claim.",
        "you": true
       },
       {
@@ -1546,8 +1532,8 @@
     {
      "k": "hero",
      "src": "media/codex.webp",
-     "alt": "A deciphered fragment, in the Codex tab (screen filmed in French).",
-     "caption": "A deciphered fragment, in the Codex tab (screen filmed in French)."
+     "alt": "A deciphered fragment, in the Codex (screen filmed in French).",
+     "caption": "A deciphered fragment, in the Codex (screen filmed in French)."
     },
     {
      "k": "steps",
@@ -1563,7 +1549,7 @@
        "you": true
       },
       {
-       "t": "The \"Codex\" tab of the book",
+       "t": "The \"Codex\" page of the book",
        "d": "Your collections and the fragments you have read; the missing ones stay hidden."
       }
      ]
@@ -1589,7 +1575,7 @@
       },
       {
        "msg": "Your collection is complete; its reward will be given later.",
-       "cause": "A title, cosmetic or item of the reward is not defined. Once fixed, opening the Codex tab grants it."
+       "cause": "A title, cosmetic or item of the reward is not defined. Once fixed, opening the Codex grants it."
       },
       {
        "msg": "Today's reward is unavailable",
@@ -2077,7 +2063,7 @@
       },
       {
        "t": "Add a mask, a harness and a full tank",
-       "d": "The tab tells you when you can breathe. Two tanks at most; fill them at the Ad Astra oxygen loader. The internal tank of the suits is no longer used."
+       "d": "“Breathing secured” appears when everything is there. Two tanks at most; fill them at the Ad Astra oxygen loader. The internal tank of the suits is no longer used."
       }
      ]
     },
@@ -2668,7 +2654,7 @@
      "k": "steps",
      "items": [
       {
-       "t": "Open the Panel, search the item",
+       "t": "Panel, Stock page: search the item",
        "d": "Even if it has never been in the Warehouse."
       },
       {
@@ -2705,7 +2691,7 @@
     },
     {
      "k": "text",
-     "t": "Pick an item, then “Do not use”: no recipe will take it."
+     "t": "Pick an item, then “Never as an ingredient”: no recipe will take it."
     },
     {
      "k": "h2",
@@ -2803,7 +2789,7 @@
       },
       {
        "t": "Ask",
-       "d": "Or put items at the bottom: they go and get stored."
+       "d": "Or put items in “To send to the Warehouse”: they go and get stored."
       }
      ]
     },
@@ -2928,8 +2914,8 @@
     {
      "k": "hero",
      "src": "media/entrepot-contrat.webp",
-     "alt": "The purple button, on the Contract card.",
-     "caption": "The purple button, on the Contract card."
+     "alt": "“Bring from the Warehouse”, on the Contract card.",
+     "caption": "“Bring from the Warehouse”, on the Contract card."
     },
     {
      "k": "text",
@@ -2956,12 +2942,12 @@
     {
      "k": "hero",
      "src": "media/entrepot-favori.webp",
-     "alt": "Favourites, above the crafts in progress.",
-     "caption": "Favourites, above the crafts in progress."
+     "alt": "The Panel’s Favourites page.",
+     "caption": "The Panel’s Favourites page."
     },
     {
      "k": "text",
-     "t": "Click the star on a craft. It stays there, ready to go again."
+     "t": "Tick “Favourite” on a craft. On the Favourites page, “Make again” restarts it."
     },
     {
      "k": "h2",
@@ -2998,16 +2984,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Open the Panel, Access tab",
-       "d": "Write a name, or click a face."
+       "t": "Open the Panel, Access page",
+       "d": "“Add”, then write a name, or click a face."
       },
       {
        "t": "Light up their rights",
        "d": "See, deposit, take, craft, manage."
       },
       {
-       "t": "The cross removes them",
-       "d": "Right away."
+       "t": "“Remove” shuts them out",
+       "d": "Two clicks, and it is immediate."
       }
      ]
     },
@@ -3019,7 +3005,7 @@
     },
     {
      "k": "text",
-     "t": "Set it on the Crew page, in the Rights chapter. Your list waits until you are on your own again."
+     "t": "Set it on the Crew page, under “Ranks and rights”. Your list waits until you are on your own again."
     },
     {
      "k": "h2",
@@ -3035,16 +3021,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Pick an item, click the cart",
+       "t": "Pick an item, then “Basket”",
        "d": "Up to 18 items."
       },
       {
-       "t": "Ask for everything",
+       "t": "Basket page: “Request”",
        "d": "A missing item does not stop the others."
       },
       {
-       "t": "The star keeps the basket",
-       "d": "Name it, and it comes back in one click."
+       "t": "“Keep” sets it aside",
+       "d": "Name it: it waits for you in “Kept baskets”."
       }
      ]
     },
@@ -3066,11 +3052,11 @@
        "cause": "The Exporter stops when the chest has enough."
       },
       {
-       "msg": "Except",
+       "msg": "All but these",
        "cause": "It takes everything but the chosen items."
       },
       {
-       "msg": "Worn",
+       "msg": "Any wear",
        "cause": "It also takes damaged tools."
       }
      ]
@@ -3126,7 +3112,7 @@
       },
       {
        "t": "Right-click",
-       "d": "“Add a condition”, then choose the item and the number."
+       "d": "Choose the item and the number, then “Save”."
       },
       {
        "t": "Connect your redstone",
@@ -3140,7 +3126,7 @@
     },
     {
      "k": "text",
-     "t": "“Analog” output: from 0 to 15 between two numbers you choose."
+     "t": "“By quantity” output: from 0 to 15 between two numbers you choose."
     },
     {
      "k": "h2",
@@ -3201,8 +3187,8 @@
     {
      "k": "hero",
      "src": "media/fusion-ecran.webp",
-     "alt": "A fusion under way (screen filmed in French).",
-     "caption": "A fusion under way (screen filmed in French)."
+     "alt": "The Core’s screen tells you what is missing (screen filmed in French).",
+     "caption": "The Core’s screen tells you what is missing (screen filmed in French)."
     },
     {
      "k": "text",
@@ -3309,7 +3295,7 @@
     },
     {
      "k": "text",
-     "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The catalogue shows the trend (▼ falling, ▲ recovering). A large sale is paid at the average of the price before and after."
+     "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The article’s card shows the trend (▼ falling, ▲ recovering). A large sale is paid at the average of the price before and after."
     },
     {
      "k": "h2",
@@ -3317,7 +3303,7 @@
     },
     {
      "k": "text",
-     "t": "A terminal dismantled and placed again by its owner resumes its queue and deliveries. Placed by another player, it starts fresh (default settings, computer not allowed): the previous owner is refunded for queued trips and gets their items at the Postal Relay. A terminal never placed again (lost item) is settled the same way after 10 minutes of game time. Shipping only accepts what the Counter buys back from you (reputation included); if a whole trip is refused, the automatic terminal turns \"Suspended\": save its settings to restart it. A purchase too big for the energy store or the queue is dropped, and the \"Low stock\" mode needs a readable storage on the output side."
+     "t": "A terminal dismantled and placed again by its owner resumes its queue and deliveries. Placed by another player, it starts fresh (default settings, computer not allowed): the previous owner is refunded for queued trips and gets their items at the Postal Relay. A terminal never placed again (lost item) is settled the same way after 10 minutes of game time. Shipping only accepts what the Counter buys back from you (reputation included); if a whole trip is refused, the automatic terminal turns \"Suspended\": \"Resume\" restarts it. A purchase too big for the energy store or the queue is dropped, and the \"Low stock\" mode needs a readable storage on the output side."
     },
     {
      "k": "h2",
@@ -3333,7 +3319,7 @@
     },
     {
      "k": "text",
-     "t": "/skz market <item> shows the multiplier, volume and hourly history. The Counter editor has a Market button to tune or disable the market per item."
+     "t": "/skz market <item> shows the multiplier, volume and hourly history. In the Counter editor, \"All fields\" tunes the market per item, or turns it off (\"Fixed price\")."
     }
    ],
    "staff": "Screens seen in game. Redstone triggers, energy and OC2R computers have not been tried in game yet."
@@ -3380,7 +3366,7 @@
      "k": "problems",
      "items": [
       {
-       "msg": "No machine recognised",
+       "msg": "No machine",
        "cause": "The machine does not touch the Coupler, or the tool above is missing."
       },
       {
@@ -3408,16 +3394,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Open the first one, choose Input",
+       "t": "Open the first one, choose “Start of a line”",
        "d": "Then a colour."
       },
       {
-       "t": "Open the one at the end, choose Output",
+       "t": "Open the one at the end, choose “End of a line”",
        "d": "With the same colour."
       },
       {
        "t": "Say what the line makes",
-       "d": "Leave it on A: it guesses from the machine at the input."
+       "d": "Leave it on Auto: it guesses from the machine at the input."
       }
      ]
     },
@@ -3433,7 +3419,7 @@
      "k": "problems",
      "items": [
       {
-       "msg": "No Coupler of this colour at the other end",
+       "msg": "No Coupler of this color at the other end",
        "cause": "The input or the output is missing, or the colours differ."
       }
      ]
@@ -3543,11 +3529,11 @@
       },
       {
        "t": "A Coupler against the gap between the wheels",
-       "d": "Set to Input."
+       "d": "Set to “Start of a line”."
       },
       {
        "t": "A Coupler against the depot, right below",
-       "d": "Set to Output, same colour."
+       "d": "Set to “End of a line”, same colour."
       }
      ]
     },
@@ -3588,7 +3574,7 @@
      "items": [
       {
        "t": "A Coupler against the saw",
-       "d": "Set to Input."
+       "d": "Set to “Start of a line”."
       },
       {
        "t": "A depot on each side",
@@ -3596,7 +3582,7 @@
       },
       {
        "t": "A Coupler against each depot",
-       "d": "Set to Output, same colour."
+       "d": "Set to “End of a line”, same colour."
       }
      ]
     },
@@ -3955,11 +3941,11 @@
      "items": [
       {
        "t": "A Coupler at the start of the belt",
-       "d": "Set to Input, then “The line makes: sequenced assembly”."
+       "d": "Set to “Start of a line”. In “What the line does”, pick sequenced assembly."
       },
       {
        "t": "A depot at the end, with a Coupler",
-       "d": "Set to Output, same colour."
+       "d": "Set to “End of a line”, same colour."
       },
       {
        "t": "An Exporter on each machine to fill",
@@ -4766,7 +4752,7 @@
      "rows": [
       [
        "/crew",
-       "Opens the Crew tab. Sub-commands: create <tag> <name>, invite, join, leave, kick, transfer, disband <name>.",
+       "Opens the Crew page. Sub-commands: create <tag> <name>, invite, join, leave, kick, transfer, disband <name>.",
        "Everyone"
       ],
       [

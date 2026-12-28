@@ -109,7 +109,7 @@
        "cause": "Écris ton pseudo avec les mêmes majuscules que la première fois."
       },
       {
-       "msg": "Trop de comptes sont déjà inscrits depuis ton adresse.",
+       "msg": "Trop de comptes sont déjà inscrits depuis votre adresse.",
        "cause": "3 comptes au plus par connexion internet. Demande au staff."
       }
      ]
@@ -313,8 +313,8 @@
     {
      "k": "hero",
      "src": "media/pantheon.webp",
-     "alt": "Le Panthéon : la fortune et les contrats (écran filmé en anglais).",
-     "caption": "Le Panthéon : la fortune et les contrats (écran filmé en anglais)."
+     "alt": "Le Panthéon : la fortune et les contrats.",
+     "caption": "Le Panthéon : la fortune et les contrats."
     },
     {
      "k": "h2",
@@ -334,7 +334,7 @@
    "short": "Maisons, voyages, kits et messages",
    "lead": "Quatre commandes suffisent pour commencer. Les autres sont rangées plus bas.",
    "cover": "media/warps.webp",
-   "caption": "L’écran /warps : les destinations du serveur (écran filmé en anglais).",
+   "caption": "L’écran /warps : les destinations du serveur.",
    "blocks": [
     {
      "k": "numbers",
@@ -548,7 +548,7 @@
    "short": "Un nom, un blason, une Caisse commune",
    "lead": "Joue avec tes amis sous un même blason : une Caisse, un Contrat chaque semaine et une discussion rien qu’à vous.",
    "cover": "media/equipage.webp",
-   "caption": "L’onglet Équipage du livre.",
+   "caption": "La page Équipage du livre.",
    "blocks": [
     {
      "k": "h2",
@@ -559,7 +559,7 @@
      "items": [
       {
        "t": "Ouvre /crew",
-       "d": "C’est aussi un onglet de ton livre."
+       "d": "C’est aussi une page de ton livre."
       },
       {
        "t": "Choisis un nom, un sigle et un blason",
@@ -598,7 +598,7 @@
       },
       {
        "v": "Capitaine",
-       "l": "Décide des droits de chaque rang, dans Réglages."
+       "l": "Décide des droits de chaque rang, dans Rangs et droits."
       }
      ]
     },
@@ -665,7 +665,7 @@
      "items": [
       {
        "v": "Alliés",
-       "l": "5 Équipages au plus, dans l’onglet Alliés."
+       "l": "5 Équipages au plus, dans la page Alliés."
       },
       {
        "v": "/crew leave",
@@ -804,8 +804,8 @@
     {
      "k": "hero",
      "src": "media/domaine-acces.webp",
-     "alt": "L’onglet Accès : une ligne par action.",
-     "caption": "L’onglet Accès : une ligne par action."
+     "alt": "La page Accès : une ligne par action.",
+     "caption": "La page Accès : une ligne par action."
     },
     {
      "k": "numbers",
@@ -853,7 +853,7 @@
      "k": "problems",
      "items": [
       {
-       "msg": "Trop près de … : laissez 2 chunks entre vous.",
+       "msg": "Trop près de … : laissez 2 terres entre vous.",
        "cause": "Un voisin est tout près. Éloigne-toi, ou propose-lui une alliance."
       },
       {
@@ -861,7 +861,7 @@
        "cause": "On ne protège ni une ruine, ni l’arène d’un Gardien, ni un pont de la Cité."
       },
       {
-       "msg": "Libérez d’abord les chunks achetés",
+       "msg": "Libérez d’abord les terres achetées",
        "cause": "La Balise se retire en dernier : rends d’abord ces chunks sur la carte."
       }
      ]
@@ -875,7 +875,7 @@
    "short": "Alerte, machines en marche, nuits calmes",
    "lead": "Cinq améliorations, payées en Éclats et en matériaux de Botania, Create et Ad Astra.",
    "cover": "media/balise-ameliorations.webp",
-   "caption": "L’onglet Balise du Domaine.",
+   "caption": "La page Balise du Domaine.",
    "blocks": [
     {
      "k": "h2",
@@ -963,7 +963,7 @@
      "items": [
       {
        "t": "Trouve une annonce",
-       "d": "Dans /stalls, partie Parcelles."
+       "d": "Dans /stalls, page « Parcelles à prendre »."
       },
       {
        "t": "Va sur place",
@@ -989,11 +989,11 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre /domain, onglet Parcelles",
+       "t": "Ouvre /domain, page Parcelles",
        "d": ""
       },
       {
-       "t": "Trace-la",
+       "t": "« Nouvelle Parcelle » : trace-la",
        "d": "Sur la carte, ou en deux clics dans le monde."
       },
       {
@@ -1058,22 +1058,8 @@
     {
      "k": "hero",
      "src": "media/borne-ecran.webp",
-     "alt": "L’écran de la Borne (écran filmé en anglais).",
-     "caption": "L’écran de la Borne (écran filmé en anglais).",
-     "marks": [
-      [
-       96,
-       21.5
-      ],
-      [
-       23.5,
-       86
-      ],
-      [
-       47.5,
-       13
-      ]
-     ]
+     "alt": "L’écran de la Borne.",
+     "caption": "L’écran de la Borne."
     },
     {
      "k": "steps",
@@ -1084,7 +1070,7 @@
       },
       {
        "t": "Retire",
-       "d": "Tape un montant avec une virgule (155,60) ou prends 10, 100 ou 1000. Il doit tomber juste en coupures, de 0,10 à 1 000."
+       "d": "Tape un montant avec une virgule (155,60) ou clique + 10, + 100, + 500, + 1000. Il doit tomber juste en coupures, de 0,10 à 1 000."
       },
       {
        "t": "Regarde l’historique",
@@ -1098,7 +1084,7 @@
     },
     {
      "k": "text",
-     "t": "Onglet Virement, ou /pay <joueur> <montant>. Le joueur doit être connu du serveur. Une taxe peut s’ajouter : elle est réglée par le staff, détruite et non reversée."
+     "t": "Page « Virer à un joueur », ou /pay <joueur> <montant>. Le joueur doit être connu du serveur. Une taxe peut s’ajouter : elle est réglée par le staff, détruite et non reversée."
     },
     {
      "k": "h2",
@@ -1164,8 +1150,8 @@
     {
      "k": "hero",
      "src": "media/comptoir-ecran.webp",
-     "alt": "Le catalogue du Comptoir (écran filmé en anglais).",
-     "caption": "Le catalogue du Comptoir (écran filmé en anglais)."
+     "alt": "Le catalogue du Comptoir.",
+     "caption": "Le catalogue du Comptoir."
     },
     {
      "k": "steps",
@@ -1176,11 +1162,11 @@
       },
       {
        "t": "Achète",
-       "d": "Choisis un article et une quantité, ajoute au panier, paie. Les objets arrivent tout de suite."
+       "d": "Choisis un article et une quantité, puis « Acheter ». Les objets arrivent tout de suite."
       },
       {
        "t": "Vends",
-       "d": "L’onglet Vendre liste ce que le Comptoir te rachète. « Tout vendre » convertit tout en Éclats."
+       "d": "La page Vendre liste ce que le Comptoir te rachète. « Tout vendre » convertit tout en Éclats."
       }
      ]
     },
@@ -1206,12 +1192,12 @@
     {
      "k": "hero",
      "src": "media/terminal-ecran.webp",
-     "alt": "Le terminal : à gauche le catalogue, à droite tes livraisons (écran filmé en anglais).",
-     "caption": "Le terminal : à gauche le catalogue, à droite tes livraisons (écran filmé en anglais)."
+     "alt": "Le terminal : le catalogue, et à droite l’article choisi.",
+     "caption": "Le terminal : le catalogue, et à droite l’article choisi."
     },
     {
      "k": "text",
-     "t": "Les frais de port s’ajoutent au prix : 1 ⟡, plus 0,10 ⟡ par 100 blocs, plus 5 ⟡ entre deux dimensions. L’onglet Messagers montre la distance et le temps restants. Un vol continue après un redémarrage du serveur."
+     "t": "Les frais de port s’ajoutent au prix : 1 ⟡, plus 0,10 ⟡ par 100 blocs, plus 5 ⟡ entre deux dimensions. La page Messagers montre où il est et le temps restant. Un vol continue après un redémarrage du serveur."
     },
     {
      "k": "h2",
@@ -1269,8 +1255,8 @@
     {
      "k": "hero",
      "src": "media/echange.webp",
-     "alt": "L’écran d’échange (écran filmé en anglais).",
-     "caption": "L’écran d’échange (écran filmé en anglais)."
+     "alt": "L’écran d’échange.",
+     "caption": "L’écran d’échange."
     },
     {
      "k": "steps",
@@ -1281,7 +1267,7 @@
       },
       {
        "t": "Poser objets et Éclats",
-       "d": "12 cases chacun ; le montant se saisit à gauche."
+       "d": "12 cases chacun ; le montant se saisit à droite."
       },
       {
        "t": "Prêt, puis Confirmer",
@@ -1300,8 +1286,8 @@
     {
      "k": "hero",
      "src": "media/etal-ecran.webp",
-     "alt": "Un Étal et ses offres (écran filmé en anglais).",
-     "caption": "Un Étal et ses offres (écran filmé en anglais)."
+     "alt": "Un Étal et ses offres.",
+     "caption": "Un Étal et ses offres."
     },
     {
      "k": "steps",
@@ -1330,7 +1316,7 @@
     },
     {
      "k": "text",
-     "t": "/orders (ou le bouton de la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « données exactes », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et les « données exactes ». Les Étals suivent la même règle."
+     "t": "/orders (ou « Ordres d’achat » à la Borne) : demander une quantité à un prix ; la somme est bloquée tout de suite. N’importe qui fournit tout ou partie ; les objets arrivent à ton Relais. Annuler ou laisser expirer (7 jours) rend le reste. Sans « À l’identique », seul un objet comme neuf est accepté (ni abîmé, ni enchanté, ni modifié, ni rempli) ; potions, flèches à effet et livres enchantés exigent l’objet en main et « À l’identique ». Les Étals suivent la même règle (« Exactement cet objet »)."
     },
     {
      "k": "h2",
@@ -1354,7 +1340,7 @@
        "cause": "Le bloc visé est dans une zone (spawn, zone staff)."
       },
       {
-       "msg": "Aucun stockage relié à cet Étal.",
+       "msg": "Aucun stockage relié.",
        "cause": "Rien sur la face choisie, stockage dans un autre chunk (F3+G montre les limites) ou en zone protégée, ou bloc d’un autre joueur du mod."
       }
      ]
@@ -1369,7 +1355,7 @@
    "short": "Les quêtes principales, dans un livre",
    "lead": "Un livre de quêtes qui te guide d’acte en acte. Ton équipe avance ensemble, chacun prend sa récompense.",
    "cover": "media/chroniques.webp",
-   "caption": "Le livre des Chroniques (écran filmé en anglais).",
+   "caption": "Le livre des Chroniques.",
    "blocks": [
     {
      "k": "steps",
@@ -1432,15 +1418,15 @@
     {
      "k": "hero",
      "src": "media/contrats.webp",
-     "alt": "Deux des contrats du jour (écran filmé en anglais).",
-     "caption": "Deux des contrats du jour (écran filmé en anglais)."
+     "alt": "Les contrats du jour.",
+     "caption": "Les contrats du jour."
     },
     {
      "k": "steps",
      "items": [
       {
        "t": "Ouvre tes contrats",
-       "d": "Au Tableau des Contrats du spawn, ou dans l’onglet Contrats du livre (touche K)."
+       "d": "Au Tableau des Contrats du spawn, ou à la page Contrats du menu Échap."
       },
       {
        "t": "Remplis-les",
@@ -1464,7 +1450,7 @@
     },
     {
      "k": "text",
-     "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la vue « Profil ». Le cadre se voit autour de ta tête dans la fenêtre d'échange et, pour les trois premiers de chaque classement, au Panthéon."
+     "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la page « Mon profil ». Le cadre se voit autour de ta tête dans la fenêtre d'échange et, pour les trois premiers de chaque classement, au Panthéon."
     },
     {
      "k": "text",
@@ -1526,7 +1512,7 @@
      "items": [
       {
        "t": "Réclame-la",
-       "d": "Onglet « Connexion » du livre, Autel des récompenses du spawn, ou /daily claim.",
+       "d": "Page « Connexion » du livre, Autel des récompenses du spawn, ou /daily claim.",
        "you": true
       },
       {
@@ -1546,8 +1532,8 @@
     {
      "k": "hero",
      "src": "media/codex.webp",
-     "alt": "Un fragment déchiffré, dans l’onglet Codex.",
-     "caption": "Un fragment déchiffré, dans l’onglet Codex."
+     "alt": "Un fragment déchiffré, dans le Codex.",
+     "caption": "Un fragment déchiffré, dans le Codex."
     },
     {
      "k": "steps",
@@ -1563,7 +1549,7 @@
        "you": true
       },
       {
-       "t": "L'onglet « Codex » du livre",
+       "t": "La page « Codex » du livre",
        "d": "Tes collections, les fragments lus ; ceux qui te manquent restent masqués."
       }
      ]
@@ -1589,7 +1575,7 @@
       },
       {
        "msg": "Votre collection est complète ; sa récompense vous sera remise plus tard.",
-       "cause": "Un titre, un cosmétique ou un objet de la récompense n’est pas défini. Une fois corrigé, ouvrir l’onglet Codex la remet."
+       "cause": "Un titre, un cosmétique ou un objet de la récompense n’est pas défini. Une fois corrigé, ouvrir le Codex la remet."
       },
       {
        "msg": "La récompense du jour est indisponible",
@@ -2668,7 +2654,7 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre le Panneau, cherche l’objet",
+       "t": "Panneau, page Stock : cherche l’objet",
        "d": "Même s’il n’a jamais été dans l’Entrepôt."
       },
       {
@@ -2705,7 +2691,7 @@
     },
     {
      "k": "text",
-     "t": "Choisis un objet, puis « Ne pas utiliser » : aucune recette ne s’en servira."
+     "t": "Choisis un objet, puis « Jamais comme ingrédient » : aucune recette ne s’en servira."
     },
     {
      "k": "h2",
@@ -2803,7 +2789,7 @@
       },
       {
        "t": "Demande",
-       "d": "Ou pose des objets en bas : ils partent se ranger."
+       "d": "Ou pose des objets dans « À envoyer à l’Entrepôt » : ils partent se ranger."
       }
      ]
     },
@@ -2928,8 +2914,8 @@
     {
      "k": "hero",
      "src": "media/entrepot-contrat.webp",
-     "alt": "Le bouton violet, sur la carte du Contrat.",
-     "caption": "Le bouton violet, sur la carte du Contrat."
+     "alt": "« Faire venir de l’Entrepôt », sur la fiche du Contrat.",
+     "caption": "« Faire venir de l’Entrepôt », sur la fiche du Contrat."
     },
     {
      "k": "text",
@@ -2956,12 +2942,12 @@
     {
      "k": "hero",
      "src": "media/entrepot-favori.webp",
-     "alt": "Les favoris, au-dessus des fabrications.",
-     "caption": "Les favoris, au-dessus des fabrications."
+     "alt": "La page Favoris du Panneau.",
+     "caption": "La page Favoris du Panneau."
     },
     {
      "k": "text",
-     "t": "Clique l’étoile d’une fabrication. Elle reste là, prête à repartir."
+     "t": "Coche « Favori » sur une fabrication. Page Favoris, « Refaire » la relance."
     },
     {
      "k": "h2",
@@ -2998,16 +2984,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre le Panneau, onglet Accès",
-       "d": "Écris un pseudo, ou clique un visage."
+       "t": "Ouvre le Panneau, page Accès",
+       "d": "« Ajouter », puis écris un pseudo, ou clique un visage."
       },
       {
        "t": "Allume ses droits",
        "d": "Voir, déposer, prendre, fabriquer, régler."
       },
       {
-       "t": "La croix le retire",
-       "d": "Tout de suite."
+       "t": "« Retirer » lui ferme la porte",
+       "d": "Deux clics, et c’est immédiat."
       }
      ]
     },
@@ -3019,7 +3005,7 @@
     },
     {
      "k": "text",
-     "t": "Ça se règle dans la page de l’Équipage, au chapitre Droits. Ta liste attend que tu sois de nouveau seul."
+     "t": "Ça se règle dans la page de l’Équipage, à « Rangs et droits ». Ta liste attend que tu sois de nouveau seul."
     },
     {
      "k": "h2",
@@ -3035,16 +3021,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Choisis un objet, clique le chariot",
+       "t": "Choisis un objet, puis « Panier »",
        "d": "Jusqu’à 18 objets."
       },
       {
-       "t": "Demande tout",
+       "t": "Page Panier : « Demander »",
        "d": "Ce qui manque n’arrête pas le reste."
       },
       {
-       "t": "L’étoile garde le panier",
-       "d": "Donne-lui un nom, il revient en un clic."
+       "t": "« Garder » le met de côté",
+       "d": "Donne-lui un nom : il t’attend dans « Paniers gardés »."
       }
      ]
     },
@@ -3066,11 +3052,11 @@
        "cause": "L’Exporteur s’arrête quand le coffre en a assez."
       },
       {
-       "msg": "Sauf",
+       "msg": "Tout sauf ça",
        "cause": "Il prend tout, sauf les objets choisis."
       },
       {
-       "msg": "Usés",
+       "msg": "Peu importe l’usure",
        "cause": "Il prend aussi les outils abîmés."
       }
      ]
@@ -3126,7 +3112,7 @@
       },
       {
        "t": "Clic droit",
-       "d": "« Ajouter une condition », puis choisis l’objet et le nombre."
+       "d": "Choisis l’objet et le nombre, puis « Enregistrer »."
       },
       {
        "t": "Branche ta redstone",
@@ -3140,7 +3126,7 @@
     },
     {
      "k": "text",
-     "t": "Sortie « Analogique » : de 0 à 15 entre deux nombres que tu choisis."
+     "t": "Sortie « Selon la quantité » : de 0 à 15 entre deux nombres que tu choisis."
     },
     {
      "k": "h2",
@@ -3201,8 +3187,8 @@
     {
      "k": "hero",
      "src": "media/fusion-ecran.webp",
-     "alt": "Une fusion en cours.",
-     "caption": "Une fusion en cours."
+     "alt": "L’écran du Noyau dit ce qui manque.",
+     "caption": "L’écran du Noyau dit ce qui manque."
     },
     {
      "k": "text",
@@ -3309,7 +3295,7 @@
     },
     {
      "k": "text",
-     "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. Le catalogue affiche la tendance (▼ en baisse, ▲ en remontée). Une grosse vente est payée à la moyenne du prix avant et après."
+     "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. La fiche de l'article affiche la tendance (▼ en baisse, ▲ en remontée). Une grosse vente est payée à la moyenne du prix avant et après."
     },
     {
      "k": "h2",
@@ -3317,7 +3303,7 @@
     },
     {
      "k": "text",
-     "t": "Un terminal démonté puis reposé par son propriétaire reprend sa file et ses livraisons. Reposé par un autre joueur, il repart à neuf (réglages par défaut, ordinateur non autorisé) : l'ancien propriétaire est remboursé des voyages en file et reçoit ses objets au Relais postal. Un terminal jamais reposé (objet perdu) est soldé de la même façon après 10 minutes de jeu. L'expédition n'accepte que ce que le Comptoir te rachète à toi (réputation comprise) ; si un voyage est entièrement refusé, le terminal automatique passe « Suspendu » : enregistre ses réglages pour le relancer. Un achat trop gros pour la réserve d'énergie ou la file est abandonné, et le mode « Stock bas » exige un stockage lisible en sortie."
+     "t": "Un terminal démonté puis reposé par son propriétaire reprend sa file et ses livraisons. Reposé par un autre joueur, il repart à neuf (réglages par défaut, ordinateur non autorisé) : l'ancien propriétaire est remboursé des voyages en file et reçoit ses objets au Relais postal. Un terminal jamais reposé (objet perdu) est soldé de la même façon après 10 minutes de jeu. L'expédition n'accepte que ce que le Comptoir te rachète à toi (réputation comprise) ; si un voyage est entièrement refusé, le terminal automatique passe « Suspendu » : « Relancer » le fait repartir. Un achat trop gros pour la réserve d'énergie ou la file est abandonné, et le mode « Stock bas » exige un stockage lisible en sortie."
     },
     {
      "k": "h2",
@@ -3333,7 +3319,7 @@
     },
     {
      "k": "text",
-     "t": "/skz market <objet> affiche le multiplicateur, le volume et l'historique par heure. L'éditeur du Comptoir a un bouton Marché pour régler ou couper le marché article par article."
+     "t": "/skz market <objet> affiche le multiplicateur, le volume et l'historique par heure. Dans l'éditeur du Comptoir, « Tous les champs » règle le marché article par article, ou le coupe (« Prix fixe »)."
     }
    ],
    "staff": "Écrans vus en jeu. Le déclenchement par redstone, l’énergie et les ordinateurs OC2R n’ont pas encore été essayés en jeu."
@@ -3380,7 +3366,7 @@
      "k": "problems",
      "items": [
       {
-       "msg": "Aucune machine reconnue",
+       "msg": "Aucune machine",
        "cause": "La machine ne touche pas le Coupleur, ou l’outil au-dessus manque."
       },
       {
@@ -3408,16 +3394,16 @@
      "k": "steps",
      "items": [
       {
-       "t": "Ouvre le premier, choisis Entrée",
+       "t": "Ouvre le premier, choisis « Début d’une chaîne »",
        "d": "Puis une couleur."
       },
       {
-       "t": "Ouvre celui du bout, choisis Sortie",
+       "t": "Ouvre celui du bout, choisis « Fin d’une chaîne »",
        "d": "Avec la même couleur."
       },
       {
        "t": "Dis ce que fait la chaîne",
-       "d": "Laisse sur A : il devine avec la machine collée à l’entrée."
+       "d": "Laisse sur Auto : il devine avec la machine collée à l’entrée."
       }
      ]
     },
@@ -3543,11 +3529,11 @@
       },
       {
        "t": "Un Coupleur contre l’espace entre les roues",
-       "d": "Réglé sur Entrée."
+       "d": "Réglé sur « Début d’une chaîne »."
       },
       {
        "t": "Un Coupleur contre le dépôt, juste dessous",
-       "d": "Réglé sur Sortie, même couleur."
+       "d": "Réglé sur « Fin d’une chaîne », même couleur."
       }
      ]
     },
@@ -3588,7 +3574,7 @@
      "items": [
       {
        "t": "Un Coupleur contre la scie",
-       "d": "Réglé sur Entrée."
+       "d": "Réglé sur « Début d’une chaîne »."
       },
       {
        "t": "Un dépôt de chaque côté",
@@ -3596,7 +3582,7 @@
       },
       {
        "t": "Un Coupleur contre chaque dépôt",
-       "d": "Réglés sur Sortie, même couleur."
+       "d": "Réglés sur « Fin d’une chaîne », même couleur."
       }
      ]
     },
@@ -3955,11 +3941,11 @@
      "items": [
       {
        "t": "Un Coupleur au début du tapis",
-       "d": "Réglé sur Entrée, puis « La chaîne fait : chaîne d’assemblage »."
+       "d": "Réglé sur « Début d’une chaîne ». Dans « Ce que fait la chaîne », prends la chaîne d’assemblage."
       },
       {
        "t": "Un dépôt au bout, avec un Coupleur",
-       "d": "Réglé sur Sortie, même couleur."
+       "d": "Réglé sur « Fin d’une chaîne », même couleur."
       },
       {
        "t": "Un Exporteur sur chaque machine à remplir",
@@ -4766,7 +4752,7 @@
      "rows": [
       [
        "/crew",
-       "Ouvre l’onglet Équipage. Sous-commandes : create <sigle> <nom>, invite, join, leave, kick, transfer, disband <nom>.",
+       "Ouvre la page Équipage. Sous-commandes : create <sigle> <nom>, invite, join, leave, kick, transfer, disband <nom>.",
        "Tous"
       ],
       [

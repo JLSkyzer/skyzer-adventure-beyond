@@ -43,7 +43,15 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": false
+   "canReroll": false,
+   "how": "Compte : culture mûre, monstre tué. Ramasser ne compte pas.",
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:wheat",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000002": {
    "id": "00000000-0000-0000-0000-000000000002",
@@ -82,7 +90,19 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.hunt"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:iron_sword",
+     "count": 1
+    }
+   },
+   "where": "Le Nether"
   },
   "00000000-0000-0000-0000-000000000003": {
    "id": "00000000-0000-0000-0000-000000000003",
@@ -126,7 +146,19 @@
    "deliverable": 24,
    "warehouse": 24,
    "coming": 0,
-   "canReroll": false
+   "canReroll": false,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000004": {
    "id": "00000000-0000-0000-0000-000000000004",
@@ -165,7 +197,19 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000005": {
    "id": "00000000-0000-0000-0000-000000000005",
@@ -204,7 +248,19 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.craft"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:crafting_table",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000006": {
    "id": "00000000-0000-0000-0000-000000000006",
@@ -248,7 +304,19 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.hunt"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:iron_sword",
+     "count": 1
+    }
+   },
+   "where": "Le Nether"
   },
   "00000000-0000-0000-0000-000000000007": {
    "id": "00000000-0000-0000-0000-000000000007",
@@ -287,7 +355,19 @@
    "deliverable": 0,
    "warehouse": 160,
    "coming": 64,
-   "canReroll": false
+   "canReroll": false,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000008": {
    "id": "00000000-0000-0000-0000-000000000008",
@@ -326,7 +406,15 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": "Compte : culture mûre, monstre tué. Ramasser ne compte pas.",
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:wheat",
+     "count": 1
+    }
+   },
+   "where": null
   }
  },
  "order": [

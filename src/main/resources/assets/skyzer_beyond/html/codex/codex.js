@@ -41,6 +41,7 @@
       v.body = h('div', { class: 'read' }, h('span', { class: 'tt', text: p.read ? p.title : t('codex.ui.unknown') }), h('p', { class: p.read ? 'page' : 'sub', text: p.read ? p.text : t('codex.ui.unread') }));
       v.card = [h('h3', { class: 'tt', text: t('codex.ui.collection') }), h('p', { class: c.complete ? 'good' : 'sub', text: c.complete ? t('codex.ui.complete') : t('codex.ui.found', c.read, c.total) }), gap(), bar(c.read / Math.max(1, c.total)),
         (s.rewards || []).length ? [lab(t('codex.ui.rewards')), rows(s.rewards.map(gift))] : null];
+      if (!c.complete && s.doubles > 0) { v.alts = [{ label: t('codex.ui.trade') + ' ' + Math.min(s.doubles, s.trade) + '/' + s.trade, tip: t('codex.ui.trade_tip', s.trade), off: s.doubles < s.trade, sure: true, do: () => Kit.send('trade', { id: s.open }) }]; }
       if (open.length > 1) { v.go = { label: t('codex.ui.next'), do: see(next || open[0]) }; }
       return v;
     }

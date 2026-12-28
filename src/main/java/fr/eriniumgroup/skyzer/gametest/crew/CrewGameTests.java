@@ -551,6 +551,34 @@ public final class CrewGameTests {
         h.succeed();
     }
 
+    @GameTest(template = T, batch = "crew_contract_change")
+    public static void leContratCommunSeChangeUneFoisParSemaine(GameTestHelper h) {
+        try (Cast t = new Cast(h)) {
+            fr.eriniumgroup.skyzer.contracts.collect.ContractPoolCache.setForTest(
+                    fr.eriniumgroup.skyzer.gametest.contracts.ContractsGameTests.itemPools());
+            ServerPlayer a = t.join("Va"), b = t.join("Vb");
+            Crew crew = t.found(a, "Volte");
+            t.enter(a, b);
+            CrewContracts contracts = CrewContracts.get(a.server);
+            ContractDraft wood = new ContractDraft(SkyzerOrder.SEVE, ContractPeriod.WEEKLY, ContractType.DELIVERY,
+                    TargetKind.ITEM, "minecraft:oak_log", 40, Difficulty.EASY, false, 1);
+            Contract c = contracts.startForTest(crew, wood);
+            t.check(!contracts.change(b).ok(), "un membre sans droit a changé le Contrat");
+            t.check(!contracts.change(a).ok() && contracts.current(crew) == c, "changé sans argent en Caisse");
+            t.crews.earn(crew, 50_000, fr.eriniumgroup.skyzer.economy.TxType.REWARD, "contract", "");
+            c.progress = 1;
+            t.check(!contracts.change(a).ok(), "changé alors qu'il est commencé");
+            c.progress = 0;
+            t.check(contracts.change(a).ok() && contracts.current(crew) != c, "changement refusé");
+            t.check(!contracts.current(crew).target.equals("minecraft:oak_log"), "même cible");
+            t.check(t.crews.vault(crew) == 40_000, "Caisse " + t.crews.vault(crew));
+            t.check(!contracts.change(a).ok(), "deux changements la même semaine");
+        } finally {
+            fr.eriniumgroup.skyzer.contracts.collect.ContractPoolCache.setForTest(fr.eriniumgroup.skyzer.contracts.gen.ContractPools.EMPTY);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = T, batch = "crew_chat")
     public static void laDiscussionResteEntreMembres(GameTestHelper h) {
         try (Cast t = new Cast(h)) {

@@ -97,8 +97,9 @@
       const k = c.contract;
       if (!k) { v.body = none(t('contract_none')); return; }
       v.body = h('div', { class: 'big1' }, icon(k.icon, 'l'), h('div', { class: 'tt', text: k.label }), bar(k.progress / k.required, k.completed ? '' : 'warm'), h('div', { class: k.completed ? 'good' : 'soft', text: k.completed ? t('contract_done') : k.progress + ' / ' + k.required }));
-      v.card = [h('h3', { class: 'tt', text: t('rewards') }), gap(), k.rewards.map(r => h('div', { class: 'kv' }, h('span', { class: 'warm', text: r }))), gap(), kv(t('my_part'), k.mine + ' / ' + k.minimum), h('p', { class: 'sub', text: t('my_part_tip') })];
+      v.card = [h('div', { class: 'how', style: { marginTop: 0 } }, icon(k.howIcon, 's'), h('p', { class: 'sub', text: k.how })), k.where ? kv(t('contract_where'), k.where) : null, gap(), h('h3', { class: 'tt', text: t('rewards') }), gap(), k.rewards.map(r => h('div', { class: 'kv' }, h('span', { class: 'warm', text: r }))), gap(), kv(t('my_part'), k.mine + ' / ' + k.minimum), h('p', { class: 'sub', text: t('my_part_tip') })];
       if (k.type === 'delivery' && !k.completed) { v.go = { label: t('deliver_go'), note: k.deliverable, off: !k.deliverable, do: send('deliver') }; }
+      if (c.me.manage && k.change) { v.alts = [{ label: [t('contract_change') + ' ', k.changeCost > 0 ? price(k.changeCost) : t('contract_free')], tip: t('contract_change_tip'), sure: true, do: send('contract_change') }]; }
     },
     allies(s, c, ui, v) {
       const all = c.allyRequests.map(a => Object.assign({ asks: true }, a)).concat(c.allies), adding = ui.sel === 'ally' && c.me.manage, a = adding ? null : find(all, ui, 'a') || all[0];

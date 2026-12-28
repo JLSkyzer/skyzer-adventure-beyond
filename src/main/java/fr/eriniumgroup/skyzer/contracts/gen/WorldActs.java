@@ -46,7 +46,8 @@ final class WorldActs {
             extra.removeAll(lockedMobs);
 
             FilterConfig reduced = cfg.restricted(open, spawners, extra);
-            var obtain = ObtainabilitySolver.solve(without(s, closed, act), reduced, lockedBlocks);
+            var obtain = ObtainabilitySolver.solve(without(s, closed, act), reduced, lockedBlocks, Origins.NONE,
+                    null);
             var find = FindabilitySolver.solve(s, reduced, obtain.depth()::containsKey);
             int current = act;
             obtain.depth().keySet().forEach(i -> items.putIfAbsent(i, current));

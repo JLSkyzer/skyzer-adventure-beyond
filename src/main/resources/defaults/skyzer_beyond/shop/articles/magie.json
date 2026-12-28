@@ -1,8 +1,15 @@
 [
-  {
-    "id": "perle_de_mana", "item": "botania:mana_pearl", "match": "id", "category": "magie", "order": 1,
-    "buyPrice": 800, "sellPrice": 300, "dailyLimit": 16,
-    "name": { "fr_fr": "Perle de mana", "en_us": "Mana pearl" },
-    "description": { "fr_fr": "Une perle chargée de mana.", "en_us": "A pearl charged with mana." }
-  }
+  {"id": "perle_de_mana", "item": "botania:mana_pearl", "match": "id", "category": "magie", "order": 1, "buyPrice": 800, "sellPrice": 300, "dailyLimit": 16, "name": {"fr_fr": "Perle de mana", "en_us": "Mana pearl"}, "description": {"fr_fr": "Une perle chargée de mana.", "en_us": "A pearl charged with mana."}},
+  {"id": "mana_diamond", "item": "botania:mana_diamond", "match": "id", "category": "magie", "order": 11, "buyPrice": 3000, "dailyLimit": 32, "reputation": {"order": "seve", "tier": 1}, "name": {"fr_fr": "Diamant de mana", "en_us": "Mana diamond"}},
+  {"id": "friandise_de_seve", "item": "skyzer_beyond:sap_treat", "match": "id", "category": "magie", "order": 12, "buyPrice": 1200, "dailyLimit": 32, "reputation": {"order": "seve", "tier": 1}, "name": {"fr_fr": "Friandise de Sève", "en_us": "Sap treat"}},
+  {"id": "engrais_floral", "item": "botania:fertilizer", "match": "id", "category": "magie", "order": 13, "buyPrice": 400, "dailyLimit": 32, "reputation": {"order": "seve", "tier": 1}, "name": {"fr_fr": "Engrais floral", "en_us": "Floral fertilizer"}},
+  {"id": "elementium", "item": "botania:elementium_ingot", "match": "id", "category": "magie", "order": 14, "buyPrice": 3500, "dailyLimit": 16, "reputation": {"order": "seve", "tier": 2}, "name": {"fr_fr": "Lingot d’elementium", "en_us": "Elementium ingot"}},
+  {"id": "dragonite", "item": "botania:dragonstone", "match": "id", "category": "magie", "order": 15, "buyPrice": 5000, "dailyLimit": 16, "reputation": {"order": "seve", "tier": 2}, "name": {"fr_fr": "Pierre de dragon", "en_us": "Dragonstone"}},
+  {"id": "anneau_magnetique", "item": "botania:magnet_ring", "match": "id", "category": "magie", "order": 16, "buyPrice": 15000, "dailyLimit": 16, "reputation": {"order": "seve", "tier": 2}, "name": {"fr_fr": "Anneau d’attraction", "en_us": "Ring of magnetization"}},
+  {"id": "graine_abondance", "item": "botania:overgrowth_seed", "match": "id", "category": "magie", "order": 17, "buyPrice": 25000, "dailyLimit": 4, "reputation": {"order": "seve", "tier": 3}, "name": {"fr_fr": "Graine de surcroissance", "en_us": "Overgrowth seed"}},
+  {"id": "lotus_noir", "item": "botania:black_lotus", "match": "id", "category": "magie", "order": 18, "buyPrice": 12000, "dailyLimit": 4, "reputation": {"order": "seve", "tier": 3}, "name": {"fr_fr": "Lotus noir", "en_us": "Black lotus"}},
+  {"id": "pomme_doree", "item": "minecraft:golden_apple", "match": "id", "category": "magie", "order": 19, "buyPrice": 8000, "dailyLimit": 4, "reputation": {"order": "seve", "tier": 3}, "name": {"fr_fr": "Pomme dorée", "en_us": "Golden apple"}},
+  {"id": "terrasteel", "item": "botania:terrasteel_ingot", "match": "id", "category": "magie", "order": 20, "buyPrice": 60000, "dailyLimit": 2, "reputation": {"order": "seve", "tier": 4}, "name": {"fr_fr": "Lingot de terrasteel", "en_us": "Terrasteel ingot"}},
+  {"id": "esprit_de_gaia", "item": "botania:life_essence", "match": "id", "category": "magie", "order": 21, "buyPrice": 40000, "dailyLimit": 2, "reputation": {"order": "seve", "tier": 4}, "name": {"fr_fr": "Esprit de Gaïa", "en_us": "Gaia spirit"}},
+  {"id": "lotus_tenebreux", "item": "botania:blacker_lotus", "match": "id", "category": "magie", "order": 22, "buyPrice": 45000, "dailyLimit": 2, "reputation": {"order": "seve", "tier": 4}, "name": {"fr_fr": "Lotus plus noir", "en_us": "Blacker lotus"}}
 ]

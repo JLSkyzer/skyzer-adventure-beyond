@@ -11,6 +11,7 @@ import fr.eriniumgroup.skyzer.contracts.ContractTargets;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
 import fr.eriniumgroup.skyzer.contracts.model.Contract;
 import fr.eriniumgroup.skyzer.contracts.profile.AvatarJson;
+import fr.eriniumgroup.skyzer.contracts.web.ContractsViews;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.crew.Crew;
@@ -112,6 +113,7 @@ public final class CrewScreen {
             }
         });
         on("deliver", (p, in) -> CrewContracts.get(p.server).deliver(p) > 0 ? CrewResult.ok("delivered") : CrewResult.fail("nothing_to_deliver"));
+        on("contract_change", (p, in) -> CrewContracts.get(p.server).change(p));
     }
 
     private static CrewService service(ServerPlayer p) {
@@ -385,6 +387,9 @@ public final class CrewScreen {
             e.addProperty("order", c.order.id());
             e.add("label", WebJson.text(ContractTargets.label(c)));
             e.add("icon", WebJson.item(ContractTargets.icon(c)));
+            ContractsViews.hints(e, c);
+            e.addProperty("change", contracts.changeable(crew));
+            e.addProperty("changeCost", CrewConfig.contractChangeCents());
             e.addProperty("required", c.required);
             e.addProperty("progress", c.progress);
             e.addProperty("completed", c.completed);

@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.contracts.web;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import fr.eriniumgroup.skyzer.contracts.ContractHints;
 import fr.eriniumgroup.skyzer.contracts.ContractService;
 import fr.eriniumgroup.skyzer.contracts.ContractTargets;
 import fr.eriniumgroup.skyzer.contracts.ContractsConfig;
@@ -27,6 +28,7 @@ import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.web.WebJson;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.time.Instant;
@@ -56,6 +58,7 @@ public final class ContractsViews {
         o.addProperty("type", c.type.id());
         o.add("label", WebJson.text(ContractTargets.label(c)));
         o.add("icon", WebJson.item(ContractTargets.icon(c)));
+        hints(o, c);
         o.addProperty("required", c.required);
         o.addProperty("progress", c.progress);
         o.addProperty("completed", c.completed);
@@ -80,8 +83,16 @@ public final class ContractsViews {
         return o;
     }
 
+    /** Ce qui compte, son icône, et où aller. */
+    public static void hints(JsonObject o, Contract c) {
+        o.add("how", WebJson.text(ContractHints.how(c)));
+        o.add("howIcon", WebJson.item(ContractHints.icon(c)));
+        Component where = ContractHints.where(c);
+        o.add("where", where == null ? com.google.gson.JsonNull.INSTANCE : WebJson.text(where));
+    }
+
     /** Contrats triés : quotidiens puis hebdomadaires, par emplacement. */
-    static List<Contract> sorted(ServerPlayer p, SkyzerOrder only) {
+    public static List<Contract> sorted(ServerPlayer p, SkyzerOrder only) {
         return ContractService.get(p.server).listOf(p.getUUID()).stream()
                 .filter(c -> only == null || c.order == only)
                 .sorted(Comparator.<Contract, ContractPeriod>comparing(c -> c.period).thenComparing(c -> c.category)

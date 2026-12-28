@@ -20,7 +20,7 @@
       if (at === 'tiers') {
         v.body = tiers.length ? rows(tiers.map((x, i) => row({ key: i, name: x.name, sub: (x.unlocks || []).join(', ') || null, right: Frame.h('span', { class: x.reached ? 'good' : '', text: x.reached ? t('reached') : String(x.min) }) }))) : none(t('top'));
       } else {
-        v.body = grid(4, shop.map((a, i) => tile({ key: i, icon: icon(a.icon, 'm'), name: a.name, note: t('shop_tier', a.tier), off: a.tier > reached, item: a.icon })));
+        v.body = grid(4, shop.map((a, i) => tile({ key: i, icon: icon(a.icon, 'm'), name: a.name, note: (tiers[a.tier] || {}).name || t('shop_tier', a.tier), off: a.tier >= reached, item: a.icon })));
       }
       return v;
     }

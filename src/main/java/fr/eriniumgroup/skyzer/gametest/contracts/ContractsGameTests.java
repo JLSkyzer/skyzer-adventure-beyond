@@ -92,7 +92,7 @@ public final class ContractsGameTests {
         return new PoolTarget(TargetKind.ITEM, id, act, Difficulty.EASY, 1, false, "minecraft");
     }
 
-    static ContractPools itemPools() {
+    public static ContractPools itemPools() {
         List<PoolTarget> items = Arrays.stream(ITEMS).map(i -> item(i, 1)).toList();
         Map<SkyzerOrder, List<PoolTarget>> byOrder = new EnumMap<>(SkyzerOrder.class);
         for (SkyzerOrder o : SkyzerOrder.values()) {
@@ -381,10 +381,49 @@ public final class ContractsGameTests {
     public static void reputationUnlocksTitleAndCosmetic(GameTestHelper h) {
         with(h, "CtrRep", ContractPools.EMPTY, p -> {
             ReputationService.get(p.server).add(p.getUUID(), SkyzerOrder.SEVE, 2000, "test");
-            check(ReputationService.get(p.server).tier(p.getUUID(), SkyzerOrder.SEVE) == 2, "palier 2");
+            check(ReputationService.get(p.server).tier(p.getUUID(), SkyzerOrder.SEVE) == 4, "palier 4");
             Set<String> titles = TitleService.get(p.server).unlocked(p.getUUID());
             check(titles.contains("allie_seve") && titles.contains("gardien_seve"), "titres " + titles);
             check(CosmeticService.get(p.server).unlocked(p.getUUID()).contains("particles_seve"), "particules");
+        });
+    }
+
+    /** Une pile de 10 vidée en deux fois : 4, puis 6, jamais 10 de plus. */
+    @GameTest(template = EMPTY, batch = "ctr_furnace")
+    public static void furnaceCountsOnlyWhatLeaves(GameTestHelper h) {
+        with(h, "CtrFou", ContractPools.EMPTY, p -> {
+            ContractService s = ContractService.get(p.server);
+            Contract c = s.addForTest(p, draft(SkyzerOrder.ENGRENAGE, ContractType.HARVEST, TargetKind.ITEM,
+                    "minecraft:iron_ingot", 100), 100);
+            net.minecraft.world.SimpleContainer furnace = new net.minecraft.world.SimpleContainer(1);
+            furnace.setItem(0, new ItemStack(Items.IRON_INGOT, 10));
+            var slot = new net.minecraft.world.inventory.FurnaceResultSlot(p, furnace, 0, 0, 0);
+            for (int n : new int[]{4, 6}) {
+                slot.onTake(p, slot.remove(n));
+            }
+            check(c.progress == 10, "compté " + c.progress);
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = "ctr_staff")
+    public static void staffReplacesAndGivesBack(GameTestHelper h) {
+        with(h, "CtrStf", itemPools(), p -> {
+            ContractService s = ContractService.get(p.server);
+            Contract old = s.contractsOf(p).stream().filter(c -> c.type == ContractType.DELIVERY).findFirst().orElse(null);
+            if (old != null) {
+                old.progress = 2;
+                String target = old.target;
+                check(s.replaceForStaff(p, old.id), "remplacement refusé");
+                int back = p.getInventory().items.stream().filter(x -> !x.isEmpty()
+                        && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(x.getItem()).toString().equals(target))
+                        .mapToInt(ItemStack::getCount).sum();
+                check(back == 2, "rendu " + back);
+                check(s.contractsOf(p).stream().noneMatch(c -> c.id.equals(old.id)), "l'ancien contrat est resté");
+            }
+            Set<UUID> before = new HashSet<>();
+            s.contractsOf(p).forEach(c -> before.add(c.id));
+            s.resetForStaff(p);
+            check(s.contractsOf(p).size() == 6 && s.contractsOf(p).stream().noneMatch(c -> before.contains(c.id)), "remise à zéro");
         });
     }
 
@@ -526,7 +565,7 @@ public final class ContractsGameTests {
             reputation.add(p.getUUID(), SkyzerOrder.ENGRENAGE, 600 - now, "test");
             JsonObject state = ContractsViews.plaqueState(p, SkyzerOrder.ENGRENAGE);
             JsonObject order = state.getAsJsonObject("orders").getAsJsonObject("engrenage");
-            check(order.get("reputation").getAsLong() == 600 && order.get("next").getAsLong() == 2000, "paliers");
+            check(order.get("reputation").getAsLong() == 600 && order.get("next").getAsLong() == 1100, "paliers");
             check(state.getAsJsonObject("contracts").size() == 2, "les contrats de l'Ordre seulement");
         });
     }

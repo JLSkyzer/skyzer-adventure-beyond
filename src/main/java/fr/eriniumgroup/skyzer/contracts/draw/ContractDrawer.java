@@ -12,6 +12,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /** Tirage d'un Contrat : un type selon les poids de l'Ordre, puis une cible permise à l'Acte du joueur. */
@@ -70,13 +71,14 @@ public final class ContractDrawer {
         };
         return Optional.of(new ContractDraft(req.order(), req.period(), type, target.kind(), target.id(),
                 DifficultyScale.quantity(diff, target, type, req.period()), target.difficulty(), target.boss(),
-                target.act()));
+                target.act(), type == ContractType.HARVEST ? target.ways() : Set.of()));
     }
 
     private static List<PoolTarget> allowed(List<PoolTarget> pool, DrawRequest req) {
         List<PoolTarget> out = new ArrayList<>();
         for (PoolTarget t : pool) {
-            if (t.act() <= req.act() && !req.excludeTargets().contains(t.id())) {
+            if (t.act() <= req.act() && (!t.weeklyOnly() || req.period() == ContractPeriod.WEEKLY)
+                    && !req.excludeTargets().contains(t.id())) {
                 out.add(t);
             }
         }

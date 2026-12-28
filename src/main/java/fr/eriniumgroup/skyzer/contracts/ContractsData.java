@@ -25,6 +25,11 @@ public final class ContractsData extends SavedData {
         int rerollsToday;
         int completedWeek;
         long completedTotal;
+        /** Points de difficulté : 1, 2 ou 3 par Contrat rempli. */
+        int weekPoints;
+        long totalPoints;
+        /** Heure du dernier Contrat rempli : à égalité, le premier arrivé passe devant. */
+        long lastDone;
     }
 
     final Map<UUID, Entry> players = new LinkedHashMap<>();
@@ -44,6 +49,9 @@ public final class ContractsData extends SavedData {
             p.putInt("Rerolls", e.rerollsToday);
             p.putInt("Week", e.completedWeek);
             p.putLong("Total", e.completedTotal);
+            p.putInt("WeekPoints", e.weekPoints);
+            p.putLong("TotalPoints", e.totalPoints);
+            p.putLong("LastDone", e.lastDone);
             ListTag list = new ListTag();
             e.contracts.forEach(c -> list.add(c.save()));
             p.put("Contracts", list);
@@ -71,6 +79,10 @@ public final class ContractsData extends SavedData {
             e.rerollsToday = p.getInt("Rerolls");
             e.completedWeek = p.getInt("Week");
             e.completedTotal = p.getLong("Total");
+            // avant les points, chaque Contrat rempli en valait un
+            e.weekPoints = p.contains("WeekPoints") ? p.getInt("WeekPoints") : e.completedWeek;
+            e.totalPoints = p.contains("TotalPoints") ? p.getLong("TotalPoints") : e.completedTotal;
+            e.lastDone = p.getLong("LastDone");
             for (Tag t : p.getList("Contracts", Tag.TAG_COMPOUND)) {
                 Contract c = Contract.load((CompoundTag) t);
                 if (c != null) {

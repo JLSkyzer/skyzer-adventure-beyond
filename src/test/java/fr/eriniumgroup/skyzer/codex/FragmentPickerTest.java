@@ -23,6 +23,15 @@ class FragmentPickerTest {
                 FragmentPicker.pick(WEIGHTS, SIZES, read, new Random(1)));
     }
 
+    /** Une collection finie ne sort plus tant qu'une autre est incomplète. */
+    @Test
+    void collectionIncompleteDAbord() {
+        for (int i = 0; i < 50; i++) {
+            assertEquals(Optional.of(Map.entry("b", 1)), FragmentPicker.pick(Map.of("a", 100, "b", 1), Map.of("a", 1, "b", 2),
+                    Set.of("a#0", "b#0"), new Random(i)));
+        }
+    }
+
     @Test
     void toutLuUniforme() {
         Set<String> read = Set.of("archives_skyzer#0", "archives_skyzer#1", "archives_skyzer#2", "archives_skyzer#3",

@@ -17,18 +17,19 @@ public final class CityContractPools {
     public record Target(ContractType type, TargetKind kind, String id, long min, long max, Difficulty difficulty,
                          boolean weeklyOnly, boolean boss) {}
 
+    // minerai, givre et cristal se minent : casser un bloc ne compte pas comme récolte, ils se livrent donc
     public static final List<Target> MOON = List.of(
-            item(ContractType.HARVEST, "raw_fusionite", 12, 36, Difficulty.MEDIUM),
+            item(ContractType.DELIVERY, "raw_fusionite", 12, 36, Difficulty.MEDIUM),
             item(ContractType.DELIVERY, "regolith_fleece", 8, 24, Difficulty.EASY),
             item(ContractType.DELIVERY, "umbral_essence", 2, 6, Difficulty.HARD),
-            new Target(ContractType.HARVEST, TargetKind.ITEM, "skyzer_beyond:fusionite_meteorite", 3, 3,
+            new Target(ContractType.DELIVERY, TargetKind.ITEM, "skyzer_beyond:fusionite_meteorite", 3, 3,
                     Difficulty.HARD, true, false),
             hunt("crater_skimmer", 5, 15, Difficulty.EASY),
             hunt("umbral_stalker", 3, 9, Difficulty.HARD));
 
     public static final List<Target> CITY = List.of(
-            item(ContractType.HARVEST, "eternal_frost_shard", 16, 48, Difficulty.MEDIUM),
-            item(ContractType.HARVEST, "memory_crystal", 4, 12, Difficulty.HARD),
+            item(ContractType.DELIVERY, "eternal_frost_shard", 16, 48, Difficulty.MEDIUM),
+            item(ContractType.DELIVERY, "memory_crystal", 4, 12, Difficulty.HARD),
             item(ContractType.DELIVERY, "crystal_fern", 16, 48, Difficulty.EASY),
             hunt("elite_sentinel", 5, 15, Difficulty.MEDIUM),
             hunt("void_ray", 3, 9, Difficulty.HARD),

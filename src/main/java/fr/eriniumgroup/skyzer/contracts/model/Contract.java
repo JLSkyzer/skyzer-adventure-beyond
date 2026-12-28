@@ -9,6 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
+import java.util.Set;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,18 +32,20 @@ public final class Contract {
     public final Difficulty difficulty;
     public final boolean boss;
     public final int act;
+    /** Ce qui compte pour une récolte ; vide pour un Contrat tiré avant que ce soit retenu. */
+    public final Set<HarvestWay> ways;
     public final List<Reward> rewards;
     public long progress;
     public boolean completed;
 
     public Contract(UUID id, String category, int slot, ContractDraft d, long periodKey, List<Reward> rewards) {
         this(id, category, slot, d.period(), periodKey, d.order(), d.type(), d.kind(), d.target(), d.required(),
-                d.difficulty(), d.boss(), d.act(), rewards);
+                d.difficulty(), d.boss(), d.act(), d.ways(), rewards);
     }
 
     private Contract(UUID id, String category, int slot, ContractPeriod period, long periodKey, SkyzerOrder order,
                      ContractType type, TargetKind kind, String target, long required, Difficulty difficulty,
-                     boolean boss, int act, List<Reward> rewards) {
+                     boolean boss, int act, Set<HarvestWay> ways, List<Reward> rewards) {
         this.id = id;
         this.category = category;
         this.slot = slot;
@@ -56,6 +59,7 @@ public final class Contract {
         this.difficulty = difficulty;
         this.boss = boss;
         this.act = act;
+        this.ways = Set.copyOf(ways);
         this.rewards = List.copyOf(rewards);
     }
 
@@ -74,6 +78,7 @@ public final class Contract {
         t.putString("Difficulty", difficulty.name());
         t.putBoolean("Boss", boss);
         t.putInt("Act", act);
+        t.putString("Ways", HarvestWay.encode(ways));
         t.putLong("Progress", progress);
         t.putBoolean("Completed", completed);
         ListTag list = new ListTag();
@@ -101,7 +106,8 @@ public final class Contract {
                     ContractPeriod.valueOf(t.getString("Period")), t.getLong("PeriodKey"),
                     SkyzerOrder.byId(t.getString("Order")).orElseThrow(), ContractType.valueOf(t.getString("Type")),
                     TargetKind.valueOf(t.getString("Kind")), t.getString("Target"), t.getLong("Required"),
-                    Difficulty.valueOf(t.getString("Difficulty")), t.getBoolean("Boss"), t.getInt("Act"), rewards);
+                    Difficulty.valueOf(t.getString("Difficulty")), t.getBoolean("Boss"), t.getInt("Act"),
+                    HarvestWay.decode(t.getString("Ways")), rewards);
             c.progress = t.getLong("Progress");
             c.completed = t.getBoolean("Completed");
             return c;

@@ -14,7 +14,8 @@ import java.util.Map;
 
 /**
  * {@code rewards.json} : barème par Ordre, type et difficulté (centimes, points d'XP, réputation). Aucune valeur
- * économique n'est calculée par le moteur : tout vient du fichier.
+ * économique n'est calculée par le moteur : tout vient du fichier, y compris {@code item_value}, la part du prix de
+ * rachat des objets demandés qu'un Contrat paie au moins.
  */
 public final class RewardScale {
 
@@ -31,15 +32,22 @@ public final class RewardScale {
     private final int weeklyMultiplier;
     private final int dailyRolls;
     private final int weeklyRolls;
+    private final Map<ContractType, Double> itemValue;
 
     private RewardScale(Map<String, Map<SkyzerOrder, Map<ContractType, Map<Difficulty, Entry>>>> tables,
                         Map<SkyzerOrder, Map<ContractType, Integer>> weights, int weeklyMultiplier, int dailyRolls,
-                        int weeklyRolls) {
+                        int weeklyRolls, Map<ContractType, Double> itemValue) {
         this.tables = tables;
         this.weights = weights;
         this.weeklyMultiplier = weeklyMultiplier;
         this.dailyRolls = dailyRolls;
         this.weeklyRolls = weeklyRolls;
+        this.itemValue = itemValue;
+    }
+
+    /** Part du prix de rachat des objets demandés que ce type de Contrat paie au moins ; 0 : le barème seul. */
+    public double itemValue(ContractType type) {
+        return itemValue.getOrDefault(type, 0.0);
     }
 
     public Entry lookup(SkyzerOrder order, ContractType type, Difficulty difficulty, ContractPeriod period) {
@@ -113,8 +121,14 @@ public final class RewardScale {
             dailyRolls = (int) JsonRead.integer(r, "daily", 0, 0, 16);
             weeklyRolls = (int) JsonRead.integer(r, "weekly", 1, 0, 16);
         }
-        return new RewardScale(tables, weights, (int) JsonRead.integer(o, "weekly_multiplier", 3, 1, 100), dailyRolls,
-                weeklyRolls);
+        Map<ContractType, Double> values = new EnumMap<>(Map.of(ContractType.DELIVERY, 1.5, ContractType.HARVEST, 0.5));
+        if (o.has("item_value")) {
+            for (var e : JsonRead.object(o.get("item_value"), "item_value").entrySet()) {
+                values.put(type(e.getKey()), JsonRead.number(e.getValue(), "item_value", 0, 100));
+            }
+        }
+        return new RewardScale(tables, weights, (int) JsonRead.integer(o, "weekly_multiplier", 5, 1, 100), dailyRolls,
+                weeklyRolls, values);
     }
 
     private static Map<SkyzerOrder, Map<ContractType, Map<Difficulty, Entry>>> table(JsonObject o) {

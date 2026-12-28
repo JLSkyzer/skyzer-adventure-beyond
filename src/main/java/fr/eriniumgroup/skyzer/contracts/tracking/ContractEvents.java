@@ -8,6 +8,7 @@ import fr.eriniumgroup.skyzer.contracts.model.TargetKind;
 import fr.eriniumgroup.skyzer.contracts.reputation.ReputationUnlocks;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.core.tracking.SmeltedCount;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -90,16 +91,20 @@ public final class ContractEvents {
     }
 
     public static void smelted(PlayerEvent.ItemSmeltedEvent event) {
-        harvest(event.getEntity(), event.getSmelting());
+        harvest(event.getEntity(), event.getSmelting(), SmeltedCount.of(event.getSmelting()));
     }
 
     private static void harvest(Player player, ItemStack stack) {
-        if (stack.isEmpty() || !(player instanceof ServerPlayer p) || !Guard.realPlayer(p)
+        harvest(player, stack, stack.getCount());
+    }
+
+    private static void harvest(Player player, ItemStack stack, int count) {
+        if (stack.isEmpty() || count <= 0 || !(player instanceof ServerPlayer p) || !Guard.realPlayer(p)
                 || !ContractsConfig.enabled()) {
             return;
         }
         ContractService.get(p.server).addProgress(p, ContractType.HARVEST, TargetKind.ITEM,
-                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount());
+                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), count);
     }
 
     public static void death(LivingDeathEvent event) {

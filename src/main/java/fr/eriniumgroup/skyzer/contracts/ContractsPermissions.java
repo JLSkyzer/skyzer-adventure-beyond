@@ -12,6 +12,9 @@ public final class ContractsPermissions {
     public static final PermissionKey<Boolean> REBUILD = PermissionKeys.register(PermissionKey.bool(
             "skyzer_beyond.command.skz.contracts.rebuild", false, "Contracts: reload the configuration and rebuild"));
 
+    public static final PermissionKey<Boolean> MANAGE = PermissionKeys.register(PermissionKey.bool(
+            "skyzer_beyond.command.skz.contracts.manage", false, "Contracts: view, replace and reset a player's or a Crew's contracts"));
+
     private ContractsPermissions() {}
 
     public static void init() {}

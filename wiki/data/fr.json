@@ -645,7 +645,7 @@
     },
     {
      "k": "text",
-     "t": "Tout ce que font les membres compte. La prime va dans la Caisse. La réputation va à ceux qui ont fait au moins 5 % de l’objectif."
+     "t": "Tout ce que font les membres compte. La prime va dans la Caisse. La réputation va à ceux qui ont fait au moins 5 % de l’objectif. Tant que rien n’est commencé, le Capitaine peut changer de Contrat une fois par semaine, pour 100 ⟡ de la Caisse."
     },
     {
      "k": "h2",
@@ -1563,7 +1563,7 @@
       },
       {
        "t": "Remplis-les",
-       "d": "Récolter, chasser, explorer ou livrer. La récompense tombe toute seule."
+       "d": "La fiche dit ce qui compte et où aller. La récompense tombe toute seule."
       },
       {
        "t": "Un contrat ne te plaît pas ?",
@@ -1583,7 +1583,7 @@
     },
     {
      "k": "text",
-     "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Allié (500), Gardien (2 000). Les paliers débloquent des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la page « Mon profil ». Le cadre se voit autour de ta tête dans la fenêtre d'échange et, pour les trois premiers de chaque classement, au Panthéon."
+     "t": "Chaque Ordre (Sève, Engrenage, Étoiles) a ses paliers : Inconnu, Initié (150), Allié (500), Émissaire (1 100), Gardien (2 000). Chaque palier ouvre de nouveaux articles au Comptoir. Allié et Gardien débloquent aussi des titres affichés dans le chat et la liste des joueurs, des particules et un cadre d'avatar, à choisir dans la page « Mon profil ». Le cadre se voit autour de ta tête dans la fenêtre d'échange et, pour les trois premiers de chaque classement, au Panthéon."
     },
     {
      "k": "text",
@@ -1595,7 +1595,28 @@
     },
     {
      "k": "text",
-     "t": "Récolter : obtenir l'objet en tuant soi-même la créature qui le laisse tomber, en moissonnant une culture arrivée à maturité, en pêchant, à l'atelier ou au four. Ramasser un objet ne compte pas (bloc cassé, objet jeté ou sorti d'un coffre), et les objets qu'on peut refabriquer en boucle (lingots, blocs) ne sont proposés qu'en livraison. Chasser : tuer la créature soi-même. Explorer : atteindre le biome, la structure ou la dimension. Livrer : bouton « Livrer » ; seuls les objets tels qu'ils sortent neufs du jeu sont pris (ni abîmés, ni enchantés, ni renommés, ni porteurs d'un contenu ou d'autres données), jamais l'armure portée. La récompense est versée dès que le contrat est rempli ; rien n'avance tant que le joueur est mort."
+     "t": "Récolter : obtenir l'objet en tuant soi-même la créature qui le laisse tomber, en moissonnant une culture mûre ou en pêchant. Fabriquer et Cuire : le faire soi-même, à l'atelier ou au four ; une machine ne compte pas. Ramasser un objet ne compte pas (bloc cassé, objet jeté ou sorti d'un coffre), et les objets qu'on peut refabriquer en boucle (lingots, blocs) ne sont proposés qu'en livraison. Chasser : tuer la créature soi-même. Explorer : atteindre le biome, la structure ou la dimension. Livrer : bouton « Livrer » ; seuls les objets tels qu'ils sortent neufs du jeu sont pris (ni abîmés, ni enchantés, ni renommés, ni porteurs d'un contenu ou d'autres données), jamais l'armure portée. La récompense est versée dès que le contrat est rempli ; rien n'avance tant que le joueur est mort."
+    },
+    {
+     "k": "h2",
+     "t": "Combien ça paie"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Le prix du barème",
+       "l": "Selon la difficulté. Un contrat de la semaine paie cinq fois plus."
+      },
+      {
+       "v": "Ou la valeur des objets",
+       "l": "Une livraison paie toujours plus que la vente des mêmes objets au Comptoir."
+      },
+      {
+       "v": "Un lot de l’Ordre",
+       "l": "Chaque contrat de la semaine y ajoute un objet à l’image de son Ordre."
+      }
+     ]
     },
     {
      "k": "h2",
@@ -1603,7 +1624,7 @@
     },
     {
      "k": "text",
-     "t": "Les contrats quotidiens changent à 6 h, les hebdomadaires le lundi à 6 h. Un reroll est gratuit chaque jour, les suivants coûtent 5, 10, 20 puis 40 ⟡. Une livraison commencée ne peut plus être changée, et sa progression est perdue à la fin de la période."
+     "t": "Les contrats quotidiens changent à 6 h, les hebdomadaires le lundi à 6 h. Un reroll est gratuit chaque jour, les suivants coûtent 5, 10, 20 puis 40 ⟡. Une livraison commencée ne peut plus être changée, et sa progression est perdue à la fin de la période : un message te prévient 30 minutes avant."
     },
     {
      "k": "problems",
@@ -1673,17 +1694,21 @@
      "items": [
       {
        "t": "Ouvre des coffres",
-       "d": "Les coffres de structures peuvent contenir un Fragment du Codex (8 % par défaut). Les blocs cassés n’en donnent pas.",
+       "d": "Les coffres de structures peuvent contenir un Fragment du Codex (8 % par défaut), ceux des grands donjons aussi (4 %). Un Fragment qui te manque sort toujours en premier. Les blocs cassés n’en donnent pas.",
        "you": true
       },
       {
        "t": "Clic droit sur le fragment",
-       "d": "Il est inscrit à ton Codex et la page s’ouvre. L’objet n’est pas consommé : tu peux le donner à un autre joueur.",
+       "d": "Il est inscrit à ton Codex et la page s’ouvre. Le Fragment est usé. Un double, lui, reste : donne-le, ou échange-le.",
        "you": true
       },
       {
        "t": "La page « Codex » du livre",
        "d": "Tes collections, les fragments lus ; ceux qui te manquent restent masqués."
+      },
+      {
+       "t": "Échange tes doubles",
+       "d": "Trois Fragments déjà lus contre un qui te manque, en bas de la page Codex. Pour la Cité Figée, seuls ses propres doubles comptent."
       }
      ]
     },
@@ -4305,6 +4330,21 @@
        "Staff"
       ],
       [
+       "/skz contracts why <id>",
+       "Pourquoi une cible est facile, difficile ou écartée.",
+       "Staff"
+      ],
+      [
+       "/skz contracts player <joueur> view|replace <n>|reset",
+       "Voit, remplace ou remet à neuf les contrats d’un joueur. Ce qu’il a livré lui est rendu.",
+       "Staff"
+      ],
+      [
+       "/skz contracts crew <sigle> view|replace|reset",
+       "La même chose pour le Contrat d’un Équipage.",
+       "Staff"
+      ],
+      [
        "/skz miniboss list|spawn <type>|clear",
        "Liste, fait apparaître ou retire les mini-boss errants.",
        "Staff"
@@ -5609,6 +5649,16 @@
        "Staff (OP 2)"
       ],
       [
+       "/skz contracts why",
+       "skyzer_beyond.command.skz.contracts.report",
+       "Staff (OP 2)"
+      ],
+      [
+       "/skz contracts player, crew",
+       "skyzer_beyond.command.skz.contracts.manage",
+       "Staff (OP 2)"
+      ],
+      [
        "/trade",
        "skyzer_beyond.command.trade",
        "Tous"
@@ -6570,6 +6620,11 @@
        "Chance qu’une chasse hebdomadaire vise un boss."
       ],
       [
+       "contracts.reminder_minutes",
+       "30",
+       "Rappel d’une livraison commencée, avant le renouvellement (0 : aucun)."
+      ],
+      [
        "exchange.enabled",
        "true",
        "Coupe trade, Étals et ordres d’achat."
@@ -6640,8 +6695,8 @@
        "Codex : fragments dans les coffres et lecture. À false, rien n’est effacé."
       ],
       [
-       "codex.consume_on_read",
-       "false",
+       "true",
+       "La première lecture use le fragment ; un double reste.",
        "La première lecture consomme le fragment."
       ],
       [
@@ -6718,6 +6773,11 @@
        "crew.contract.enabled, activeDays, minShare, perMember",
        "true / 7 / 0.05 / 0.75",
        "Contrat de la semaine ; part minimale pour la réputation ; quantité et prime par membre actif."
+      ],
+      [
+       "crew.contract.changeCents",
+       "10000",
+       "Prix du changement de Contrat, une fois par semaine (centimes ; -1 : interdit)."
       ],
       [
        "domain.enabled",

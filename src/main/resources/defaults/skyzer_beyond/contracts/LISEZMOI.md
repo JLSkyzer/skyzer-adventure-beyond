@@ -3,7 +3,8 @@
 Notice réécrite par le mod à chaque démarrage.
 
 Recharger : `/skz contracts rebuild` (OP ou console : relit ces fichiers, `titles/`, `cosmetics/`, et reconstruit
-les listes de cibles). `/skz contracts report` écrit les cibles écartées et pourquoi. Les contrats déjà tirés ne
+les listes de cibles). `/skz contracts report` écrit les cibles écartées et pourquoi ; `/skz contracts why <id>`
+l'explique pour une seule cible. Les contrats déjà tirés ne
 changent pas. Un fichier invalide est signalé ; l'ancienne valeur est gardée (au démarrage : l'exemple du mod).
 
 Ordres : `seve`, `engrenage`, `etoiles`. Types : `harvest`, `delivery`, `hunt`, `explore`. Difficultés : `easy`,
@@ -40,6 +41,9 @@ Acte), `order_mods` (Ordre : liste de namespaces), `boss_summons` (boss : liste 
 | `mod_multipliers` | namespace : 0.01 à 100 | aucun |
 | `rarity_depth_bonus` | rareté (`common`...`epic`) : 0 à 8 | aucun |
 | `loot_only_depth_bonus` | 0 à 8 | 4 |
+| `origin_depths` | rareté selon l'origine : `chest`, `trade`, `gameplay`, `fishing_treasure`, `boss`, 0 à 8 | voir le fichier |
+| `natural_depths` | rareté d'un bloc du monde (id ou `#tag` : 0 à 8) | voir le fichier |
+| `biome_common_share` / `biome_rare_share` | part du monde : au-dessus, biome facile ; en dessous, semaine seulement | 0.02 / 0.004 |
 
 <!-- test: difficulty -->
 ```json
@@ -49,7 +53,9 @@ Acte), `order_mods` (Ordre : liste de namespaces), `boss_summons` (boss : liste 
 ## rewards.json : barème
 
 Ordre, puis type, puis difficulté : `eclats` (centimes), `xp` (points, 0 à 1000000), `reputation` (0 à 1000000),
-chacun défaut 0. Une case absente ne paie rien. Autres champs : `weekly_multiplier` (1 à 100, défaut 3),
+chacun défaut 0. Une case absente ne paie rien. Autres champs : `weekly_multiplier` (1 à 100, défaut 5),
+`item_value` (type : part du prix de rachat des objets demandés que le Contrat paie au moins, jamais plus que leur
+prix d'achat ; défaut `delivery` 1.5, `harvest` 0.5),
 `pool_rolls` (`daily` 0 à 16 défaut 0, `weekly` 0 à 16 défaut 1 : tirages dans `reward_pools/`), `type_weights`
 (Ordre : type : poids), `categories` (nom de catégorie : même structure que la racine).
 

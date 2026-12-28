@@ -15,6 +15,7 @@ Textes : `{"fr_fr": "…", "en_us": "…"}` ou une clé de traduction (`"ma.cle"
 | `title` | oui | texte, 96 caractères au plus |
 | `theme` | oui | `seve`, `engrenage`, `etoiles`, `neutre` |
 | `fragments` | oui | 1 à 64 `{ "title", "text" }` (96 / 2000 caractères) |
+| `own_doubles_only` | non | `true` : l'échange de trois doubles n'accepte que ceux de cette collection (défaut `false`) |
 | `rewards.lore_pages` | oui | 1 à 16 `{ "title", "text" }` |
 | `rewards.title` / `rewards.cosmetic` | au moins un | id de `titles/` ou de `cosmetics/` |
 | `rewards.plan` | oui | `item` (`namespace:id`, doit exister), `count` (1 à 64, défaut 1), `nbt` (SNBT, facultatif) |

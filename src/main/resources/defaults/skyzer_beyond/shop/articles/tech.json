@@ -1,8 +1,15 @@
 [
-  {
-    "id": "laiton", "item": "create:brass_ingot", "match": "id", "category": "tech", "order": 1,
-    "buyPrice": 450, "sellPrice": 95,
-    "name": { "fr_fr": "Lingot de laiton", "en_us": "Brass ingot" },
-    "description": { "fr_fr": "Un alliage de cuivre et de zinc.", "en_us": "An alloy of copper and zinc." }
-  }
+  {"id": "laiton", "item": "create:brass_ingot", "match": "id", "category": "tech", "order": 1, "buyPrice": 450, "sellPrice": 95, "name": {"fr_fr": "Lingot de laiton", "en_us": "Brass ingot"}, "description": {"fr_fr": "Un alliage de cuivre et de zinc.", "en_us": "An alloy of copper and zinc."}},
+  {"id": "tube_electronique", "item": "create:electron_tube", "match": "id", "category": "tech", "order": 11, "buyPrice": 900, "dailyLimit": 32, "reputation": {"order": "engrenage", "tier": 1}, "name": {"fr_fr": "Tube à électrons", "en_us": "Electron tube"}},
+  {"id": "carter_laiton", "item": "create:brass_casing", "match": "id", "category": "tech", "order": 12, "buyPrice": 900, "dailyLimit": 32, "reputation": {"order": "engrenage", "tier": 1}, "name": {"fr_fr": "Carter en laiton", "en_us": "Brass casing"}},
+  {"id": "super_colle", "item": "create:super_glue", "match": "id", "category": "tech", "order": 13, "buyPrice": 1500, "dailyLimit": 32, "reputation": {"order": "engrenage", "tier": 1}, "name": {"fr_fr": "Super glu", "en_us": "Super glue"}},
+  {"id": "mecanisme_precision", "item": "create:precision_mechanism", "match": "id", "category": "tech", "order": 14, "buyPrice": 9000, "dailyLimit": 16, "reputation": {"order": "engrenage", "tier": 2}, "name": {"fr_fr": "Mécanisme de précision", "en_us": "Precision mechanism"}},
+  {"id": "plaque_robuste", "item": "create:sturdy_sheet", "match": "id", "category": "tech", "order": 15, "buyPrice": 3500, "dailyLimit": 16, "reputation": {"order": "engrenage", "tier": 2}, "name": {"fr_fr": "Plaque robuste", "en_us": "Sturdy sheet"}},
+  {"id": "gateau_de_blaze", "item": "create:blaze_cake", "match": "id", "category": "tech", "order": 16, "buyPrice": 3000, "dailyLimit": 16, "reputation": {"order": "engrenage", "tier": 2}, "name": {"fr_fr": "Gâteau de blaze", "en_us": "Blaze cake"}},
+  {"id": "regulateur_vitesse", "item": "create:rotation_speed_controller", "match": "id", "category": "tech", "order": 17, "buyPrice": 20000, "dailyLimit": 4, "reputation": {"order": "engrenage", "tier": 3}, "name": {"fr_fr": "Régulateur de vitesse", "en_us": "Rotation speed controller"}},
+  {"id": "poigne_extensible", "item": "create:extendo_grip", "match": "id", "category": "tech", "order": 18, "buyPrice": 15000, "dailyLimit": 4, "reputation": {"order": "engrenage", "tier": 3}, "name": {"fr_fr": "Poigne extensible", "en_us": "Extendo grip"}},
+  {"id": "chitine_laiton", "item": "skyzer_beyond:brass_chitin", "match": "id", "category": "tech", "order": 19, "buyPrice": 5000, "dailyLimit": 4, "reputation": {"order": "engrenage", "tier": 3}, "name": {"fr_fr": "Chitine de laiton", "en_us": "Brass chitin"}},
+  {"id": "debris_netherite", "item": "minecraft:netherite_scrap", "match": "id", "category": "tech", "order": 20, "buyPrice": 35000, "dailyLimit": 2, "reputation": {"order": "engrenage", "tier": 4}, "name": {"fr_fr": "Fragments de netherite", "en_us": "Netherite scrap"}},
+  {"id": "baguette_symetrie", "item": "create:wand_of_symmetry", "match": "id", "category": "tech", "order": 21, "buyPrice": 80000, "dailyLimit": 2, "reputation": {"order": "engrenage", "tier": 4}, "name": {"fr_fr": "Bâton de symétrie", "en_us": "Staff of symmetry"}},
+  {"id": "roue_concassage", "item": "create:crushing_wheel", "match": "id", "category": "tech", "order": 22, "buyPrice": 30000, "dailyLimit": 2, "reputation": {"order": "engrenage", "tier": 4}, "name": {"fr_fr": "Roue de broyage", "en_us": "Crushing wheel"}}
 ]

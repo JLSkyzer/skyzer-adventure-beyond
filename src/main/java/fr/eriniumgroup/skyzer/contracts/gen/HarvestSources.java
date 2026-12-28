@@ -2,12 +2,15 @@ package fr.eriniumgroup.skyzer.contracts.gen;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+
+import fr.eriniumgroup.skyzer.contracts.model.HarvestWay;
 
 /**
  * Objets qu'un Contrat de récolte peut viser. La progression n'est comptée qu'à la création de l'objet (butin d'un
@@ -26,14 +29,15 @@ public final class HarvestSources {
 
     private HarvestSources() {}
 
-    static Set<String> solve(ContentSnapshot s, Set<String> obtainable, Set<String> findableMobs) {
+    static Map<String, Set<HarvestWay>> solve(ContentSnapshot s, Set<String> obtainable, Set<String> findableMobs) {
         Map<String, LootSource> tables = new HashMap<>();
         s.loot().forEach(l -> tables.put(l.table(), l));
-        Set<String> out = new HashSet<>();
+        Map<String, Set<HarvestWay>> out = new HashMap<>();
         for (LootSource l : s.loot()) {
             if (l.kind() == LootKind.FISHING
                     || l.kind() == LootKind.ENTITY && l.owner() != null && findableMobs.contains(l.owner())) {
-                out.addAll(ObtainabilitySolver.drops(s, tables, l));
+                add(out, ObtainabilitySolver.drops(s, tables, l),
+                        l.kind() == LootKind.FISHING ? HarvestWay.FISHING : HarvestWay.MOB);
             }
         }
 
@@ -57,18 +61,22 @@ public final class HarvestSources {
                 if (own != null && inputs.stream().anyMatch(in -> own.equals(component.get(in)))) {
                     looping.add(result);
                 } else if (possible) {
-                    out.add(result);
+                    add(out, Set.of(result), r.type().equals("minecraft:crafting") ? HarvestWay.CRAFT : HarvestWay.COOK);
                 }
             }
         }
-        out.removeAll(looping);
+        out.keySet().removeAll(looping);
         Set<String> crops = s.blockTags().getOrDefault(CROPS, Set.of());
         for (LootSource l : s.loot()) {
             if (l.kind() == LootKind.BLOCK && l.owner() != null && crops.contains(l.owner())) {
-                out.addAll(ObtainabilitySolver.drops(s, tables, l));
+                add(out, ObtainabilitySolver.drops(s, tables, l), HarvestWay.CROP);
             }
         }
         return out;
+    }
+
+    private static void add(Map<String, Set<HarvestWay>> out, Set<String> items, HarvestWay way) {
+        items.forEach(i -> out.computeIfAbsent(i, k -> EnumSet.noneOf(HarvestWay.class)).add(way));
     }
 
     private static Set<String> alternatives(ContentSnapshot s, InputSpec in) {

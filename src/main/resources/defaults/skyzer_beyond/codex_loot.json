@@ -41,6 +41,19 @@
       "collections": {
         "archives_skyzer": 1
       }
+    },
+    {
+      "tables": [
+        "dungeons_arise:chests/**",
+        "dungeoncrawl:chests/**",
+        "dungeons_enhanced:chests/**",
+        "epic:chests/**"
+      ],
+      "chance": 0.04,
+      "collections": {
+        "archives_skyzer": 3,
+        "resonance": 1
+      }
     }
   ]
 }

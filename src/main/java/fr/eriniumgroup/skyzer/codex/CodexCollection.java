@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public record CodexCollection(String id, LocalizedText title, CodexTheme theme, List<CodexFragmentDef> fragments,
                               List<CodexFragmentDef> lorePages, Optional<String> titleReward,
                               Optional<String> cosmeticReward, PlanSpec plan, long eclats, int xp,
-                              List<Reward> extraRewards) {
+                              List<Reward> extraRewards, boolean ownDoublesOnly) {
 
     public static final int MAX_FRAGMENTS = 64;
     public static final int MAX_LORE_PAGES = 16;
@@ -71,7 +71,7 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
 
     public static CodexCollection parse(JsonElement root, String expectedId) {
         JsonObject o = object(root, "root");
-        only(o, "root", Set.of("id", "title", "theme", "fragments", "rewards"));
+        only(o, "root", Set.of("id", "title", "theme", "fragments", "rewards", "own_doubles_only"));
         String id = ident(o.get("id"), "id");
         if (!id.equals(expectedId)) {
             throw bad("id '" + id + "' differs from the file name '" + expectedId + "'");
@@ -113,7 +113,8 @@ public record CodexCollection(String id, LocalizedText title, CodexTheme theme, 
             }
         }
         return new CodexCollection(id, title, theme, fragments, lore, titleReward, cosmetic,
-                new PlanSpec(item, count, nbt), eclats, xp, List.copyOf(extra));
+                new PlanSpec(item, count, nbt), eclats, xp, List.copyOf(extra),
+                o.has("own_doubles_only") && o.get("own_doubles_only").getAsBoolean());
     }
 
     private static List<CodexFragmentDef> pages(@Nullable JsonElement e, String where, int max) {

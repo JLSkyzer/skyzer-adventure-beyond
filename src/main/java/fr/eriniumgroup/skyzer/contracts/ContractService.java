@@ -11,17 +11,21 @@ import fr.eriniumgroup.skyzer.contracts.draw.ResetClock;
 import fr.eriniumgroup.skyzer.contracts.draw.RewardScale;
 import fr.eriniumgroup.skyzer.contracts.gen.ContractPools;
 import fr.eriniumgroup.skyzer.contracts.model.*;
+import fr.eriniumgroup.skyzer.contracts.reward.ContractPay;
 import fr.eriniumgroup.skyzer.contracts.tracking.ExploreTicker;
 import fr.eriniumgroup.skyzer.contracts.reward.ReputationReward;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.progress.ActProvider;
 import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
+import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.economy.reward.EclatsReward;
+import fr.eriniumgroup.skyzer.economy.reward.ItemDelivery;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import fr.eriniumgroup.skyzer.economy.reward.XpReward;
+import fr.eriniumgroup.skyzer.mail.MailKind;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -76,6 +80,7 @@ public final class ContractService {
     /** Oublie la mémoire de séance (arrêt du serveur). */
     public static void reset() {
         SEEN.clear();
+        REMINDED.clear();
         clock = Clock.systemUTC();
     }
 
@@ -115,6 +120,7 @@ public final class ContractService {
         Signature now = signature();
         ContractsData.Entry e = data.players.get(id);
         List<UUID> touched = new ArrayList<>();
+        Signature before = SEEN.get(id);
         boolean created = e == null;
         if (created) {
             e = new ContractsData.Entry();
@@ -131,6 +137,7 @@ public final class ContractService {
             if (now.weekly() > e.weeklyKey) {
                 e.weeklyKey = now.weekly();
                 e.completedWeek = 0;
+                e.weekPoints = 0;
                 expire(e, ContractPeriod.WEEKLY, now.weekly(), touched);
                 data.setDirty();
             }
@@ -152,6 +159,38 @@ public final class ContractService {
         SEEN.put(id, now);
         if (!touched.isEmpty()) {
             changed(p, touched);
+        }
+        // déjà suivi pendant cette séance : la période vient de tourner sous ses yeux
+        if (before != null && !e.contracts.isEmpty() && (now.daily() > before.daily() || now.weekly() > before.weekly())) {
+            p.sendSystemMessage(Texts.tr(now.weekly() > before.weekly() ? "contracts.renewed.week" : "contracts.renewed.day"));
+        }
+    }
+
+    /** Le joueur s'en va : à son retour, le rappel de connexion suffit. */
+    public static void left(UUID player) {
+        SEEN.remove(player);
+        REMINDED.remove(player);
+    }
+
+    private static final Map<UUID, Set<UUID>> REMINDED = new HashMap<>();
+
+    /** Une fois par livraison commencée, quand il reste moins de {@code minutes} avant son renouvellement. */
+    public void remind(ServerPlayer p, int minutes) {
+        ContractsData.Entry e = data.players.get(p.getUUID());
+        if (e == null || minutes <= 0) {
+            return;
+        }
+        java.time.Instant now = clock.instant();
+        ResetClock c = ContractsConfig.clock();
+        for (Contract x : e.contracts) {
+            if (x.completed || x.type != ContractType.DELIVERY || x.progress <= 0) {
+                continue;
+            }
+            long left = java.time.Duration.between(now, c.nextReset(x.period, now).toInstant()).toMinutes() + 1;
+            if (left <= minutes && REMINDED.computeIfAbsent(p.getUUID(), k -> new HashSet<>()).add(x.id)) {
+                p.sendSystemMessage(Texts.tr("contracts.ending", left, ContractTargets.name(x.kind, x.target),
+                        x.progress, x.required));
+            }
         }
     }
 
@@ -185,9 +224,9 @@ public final class ContractService {
                         if (act == 0) {
                             act = ActProvider.currentAct(server, p.getUUID());
                         }
-                        SkyzerOrder order = SkyzerOrder.values()[slot % SkyzerOrder.values().length];
-                        Optional<Contract> drawn = draw(p, category, period, slot, order, act, targets(e, period),
-                                period == ContractPeriod.DAILY ? e.dailyKey : e.weeklyKey);
+                        long periodKey = period == ContractPeriod.DAILY ? e.dailyKey : e.weeklyKey;
+                        Optional<Contract> drawn = draw(p, category, period, slot,
+                                category.order(period, slot, periodKey), act, targets(e, period), periodKey);
                         if (drawn.isPresent()) {
                             e.contracts.add(drawn.get());
                             touched.add(drawn.get().id);
@@ -221,12 +260,12 @@ public final class ContractService {
                         rewards(category.id(), d, random)));
     }
 
-    private static List<Reward> rewards(String category, ContractDraft d, Random random) {
+    private List<Reward> rewards(String category, ContractDraft d, Random random) {
         ContractsFiles.Loaded files = ContractsFiles.get();
         RewardScale.Entry scale = files.rewards().lookup(category, d.order(), d.type(), d.difficulty(), d.period());
         List<Reward> out = new ArrayList<>();
         if (scale.eclats() > 0) {
-            out.add(new EclatsReward(scale.eclats()));
+            out.add(new EclatsReward(ContractPay.eclats(server, files.rewards(), d, scale.eclats())));
         }
         if (scale.xp() > 0) {
             out.add(new XpReward(scale.xp(), 0));
@@ -393,6 +432,9 @@ public final class ContractService {
         c.completed = true;
         e.completedWeek++;
         e.completedTotal++;
+        e.weekPoints += c.difficulty.points();
+        e.totalPoints += c.difficulty.points();
+        e.lastDone = clock.millis();
         data.setDirty();
         List<Reward> given = new ArrayList<>();
         for (Reward r : c.rewards) {
@@ -458,8 +500,7 @@ public final class ContractService {
         }
         // le tirage d'abord : on ne fait pas payer un échange impossible
         Optional<Contract> drawn = draw(p, category, old.period, old.slot,
-                SkyzerOrder.values()[old.slot % SkyzerOrder.values().length],
-                ActProvider.currentAct(server, p.getUUID()), targets(e, old.period), old.periodKey);
+                old.order, ActProvider.currentAct(server, p.getUUID()), targets(e, old.period), old.periodKey);
         if (drawn.isEmpty()) {
             return RerollResult.NO_ALTERNATIVE;
         }
@@ -474,6 +515,61 @@ public final class ContractService {
         data.setDirty();
         changed(p, List.of(old.id, drawn.get().id));
         return price > 0 ? RerollResult.OK_PAID : RerollResult.OK_FREE;
+    }
+
+    // --- staff -----------------------------------------------------------------------------------------------
+
+    /** Remplace un Contrat, sans rien faire payer ; ce qui a été livré est rendu. */
+    public boolean replaceForStaff(ServerPlayer p, UUID contractId) {
+        ContractsData.Entry e = current(p);
+        Contract old = e == null ? null : find(e, contractId);
+        ContractCategory category = old == null ? null : ContractCategories.all().stream()
+                .filter(c -> c.id().equals(old.category)).findFirst().orElse(null);
+        Optional<Contract> drawn = category == null ? Optional.empty() : draw(p, category, old.period, old.slot,
+                old.order, ActProvider.currentAct(server, p.getUUID()), targets(e, old.period), old.periodKey);
+        if (drawn.isEmpty()) {
+            return false;
+        }
+        e.contracts.set(e.contracts.indexOf(old), drawn.get());
+        data.setDirty();
+        changed(p, List.of(old.id, drawn.get().id));
+        giveBack(p, old);
+        return true;
+    }
+
+    /** Retire tous les Contrats en cours et en tire de nouveaux ; les totaux du joueur ne bougent pas. */
+    public void resetForStaff(ServerPlayer p) {
+        ContractsData.Entry e = current(p);
+        if (e == null) {
+            return;
+        }
+        List<Contract> old = List.copyOf(e.contracts);
+        e.contracts.clear();
+        e.rerollsToday = 0;
+        data.setDirty();
+        refresh(p);
+        changed(p, old.stream().map(c -> c.id).toList());
+        old.forEach(c -> giveBack(p, c));
+    }
+
+    private static void giveBack(ServerPlayer p, Contract c) {
+        if (c.type == ContractType.DELIVERY && !c.completed && c.progress > 0) {
+            ItemDelivery.giveOrMail(p, stacks(c.target, c.progress), MailKind.SYSTEM, Texts.tr("contracts.returned"),
+                    "contracts:staff");
+        }
+    }
+
+    /** {@code n} objets neufs, en piles. */
+    public static List<ItemStack> stacks(String item, long n) {
+        List<ItemStack> out = new ArrayList<>();
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(item);
+        ItemStack one = id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.get(id));
+        while (n > 0 && !one.isEmpty()) {
+            int size = (int) Math.min(n, one.getMaxStackSize());
+            out.add(one.copyWithCount(size));
+            n -= size;
+        }
+        return out;
     }
 
     // --- lecture ---------------------------------------------------------------------------------------------
@@ -524,19 +620,21 @@ public final class ContractService {
         return e == null ? 0 : e.completedTotal;
     }
 
-    public record Score(UUID player, String name, long value) {}
+    /** {@code points} : la difficulté, qui départage ; {@code since} : quand ce total a été atteint. */
+    public record Score(UUID player, String name, long value, long points, long since) {}
 
-    /** Contrats remplis, cette semaine ou depuis toujours, du plus grand au plus petit. */
+    /** Contrats remplis, cette semaine ou depuis toujours ; à égalité, les plus difficiles, puis le premier arrivé. */
     public List<Score> scores(boolean week, int n) {
         long weekly = key(ContractPeriod.WEEKLY);
         List<Score> out = new ArrayList<>();
         data.players.forEach((id, e) -> {
             long value = week ? (e.weeklyKey >= weekly ? e.completedWeek : 0) : e.completedTotal;
             if (value > 0) {
-                out.add(new Score(id, e.name, value));
+                out.add(new Score(id, e.name, value, week ? e.weekPoints : e.totalPoints, e.lastDone));
             }
         });
-        out.sort(Comparator.comparingLong(Score::value).reversed().thenComparing(Score::name));
+        out.sort(Comparator.comparingLong(Score::value).thenComparingLong(Score::points).reversed()
+                .thenComparingLong(Score::since).thenComparing(Score::name));
         return out.size() > n ? new ArrayList<>(out.subList(0, n)) : out;
     }
 

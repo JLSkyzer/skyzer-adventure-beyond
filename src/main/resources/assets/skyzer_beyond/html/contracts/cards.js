@@ -35,6 +35,9 @@
     });
   }
 
+  /* Ce qui compte et où aller. */
+  const how = c => c.how ? [h('div', { class: 'how' }, icon(c.howIcon, 's'), h('p', { class: 'sub', text: c.how })), c.where ? kv(t('where'), c.where) : null] : null;
+
   /* Le Contrat choisi, sinon celui qui a pris sa place, sinon le plus pressant. */
   const chosen = (list, ui) => list.find(c => c.id === ui.sel) || (ui.sel && list[ui.slot]) || list.find(ready) || list.find(c => !c.completed) || list[0];
 
@@ -46,7 +49,7 @@
     v.body = sections.filter(x => x.list.length).map(x => [x.title ? lab(x.title) : null, rows(x.list.map(k => line(k, k === c, () => pick(k), one, mark)))]);
     const send = action => () => { pick(c); Kit.send(action, { contract: c.id }); }, cost = s.reroll ? s.reroll.price : 0;
     v.cardKey = c.id;
-    v.card = [head({ icon: icon(c.icon, 'l'), title: c.label, sub: orderName(c.order) }),
+    v.card = [head({ icon: icon(c.icon, 'l'), title: c.label, sub: orderName(c.order) }), how(c),
       kv(t('progress'), h('span', { class: c.completed ? 'good' : '', text: c.completed ? t('done') : c.progress + ' / ' + c.required })), kv(t('level'), Kit.t('contracts.ui.difficulty.' + c.difficulty) + (c.boss ? ', ' + t('boss') : '')),
       c.coming > 0 && !c.completed ? kv(t('porter'), h('span', { class: 'good', text: t('warehouse.coming', c.coming) })) : null,
       lab(t('rewards')), (c.rewards || []).map(r => h('div', { class: 'kv' }, h('span', { class: 'warm' }, reward(r))))];
@@ -64,5 +67,5 @@
 
   setInterval(() => { if (Kit.state) { Frame.redraw(); } }, 30000);
   Kit.onInit(() => Kit.send('init', {})); // la page s'ouvre avant ses Contrats : les demander
-  window.Contracts = { ORDERS: ORDERS, t: t, orderName: orderName, look: look, heart: heart, ofPeriod: ofPeriod, ready: ready, renewed: renewed, receive: receive, board: board, standing: standing, part: part };
+  window.Contracts = { how: how, ORDERS: ORDERS, t: t, orderName: orderName, look: look, heart: heart, ofPeriod: ofPeriod, ready: ready, renewed: renewed, receive: receive, board: board, standing: standing, part: part };
 })();

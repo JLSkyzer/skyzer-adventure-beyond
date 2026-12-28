@@ -23,7 +23,7 @@ public final class DifficultyScale {
     }
 
     public static int effectiveDepth(DifficultyConfig c, int depth, String rarity, boolean lootOnly) {
-        return depth + Math.max(c.rarityDepthBonus().getOrDefault(rarity, 0), lootOnly ? c.lootOnlyDepthBonus() : 0);
+        return Math.max(depth + c.rarityDepthBonus().getOrDefault(rarity, 0), lootOnly ? c.lootOnlyDepthBonus() : 0);
     }
 
     public static long quantity(DifficultyConfig c, PoolTarget t, ContractType type, ContractPeriod p) {

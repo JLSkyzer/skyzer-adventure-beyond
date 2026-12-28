@@ -23,6 +23,7 @@ public final class ContractsConfig {
     public static ForgeConfigSpec.DoubleValue BOSS_WEEKLY_CHANCE;
     public static ForgeConfigSpec.IntValue EXPLORE_CHECK_INTERVAL_TICKS;
     public static ForgeConfigSpec.IntValue COSMETIC_INTERVAL_TICKS;
+    public static ForgeConfigSpec.IntValue REMINDER_MINUTES;
 
     private static final long[] DEFAULT_PRICES = {500, 1000, 2000, 4000};
 
@@ -48,6 +49,8 @@ public final class ContractsConfig {
                 .defineInRange("explore_check_interval_ticks", 20, 5, 200);
         COSMETIC_INTERVAL_TICKS = b.comment("Delay between two emissions of cosmetic particles (ticks)")
                 .defineInRange("cosmetic_interval_ticks", 10, 5, 100);
+        REMINDER_MINUTES = b.comment("Reminder of an unfinished delivery, this many minutes before the renewal (0: none)")
+                .defineInRange("reminder_minutes", 30, 0, 1440);
         b.pop();
     }
 

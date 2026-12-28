@@ -12,6 +12,7 @@ import fr.eriniumgroup.skyzer.codex.CodexService;
 import fr.eriniumgroup.skyzer.codex.ResonanceCompass;
 import fr.eriniumgroup.skyzer.codex.ResonanceCompassItem;
 import fr.eriniumgroup.skyzer.codex.ResonanceLocator;
+import fr.eriniumgroup.skyzer.codex.CodexFragmentItem;
 import fr.eriniumgroup.skyzer.codex.loot.CodexLootConfig;
 import fr.eriniumgroup.skyzer.codex.loot.CodexLootRule;
 import fr.eriniumgroup.skyzer.codex.reward.CodexFragmentReward;
@@ -92,15 +93,34 @@ public final class CodexGameTests {
     }
 
     @GameTest(template = EMPTY, batch = BATCH)
-    public static void readingRegistersOnceAndKeepsItem(GameTestHelper h) {
+    public static void readingRegistersOnceAndUsesTheFragment(GameTestHelper h) {
         with(h, "m9_lecture", p -> {
             ItemStack fragment = CodexItems.fragment(ID, 0);
             hold(p, fragment);
             CodexService service = CodexService.get(p.server);
             check(service.read(p, p.getMainHandItem()) == CodexService.ReadResult.NEW, "première lecture");
+            check(p.getMainHandItem().isEmpty(), "le fragment lu est usé");
+            hold(p, CodexItems.fragment(ID, 0));
             check(service.read(p, p.getMainHandItem()) == CodexService.ReadResult.ALREADY_READ, "relecture");
-            check(p.getMainHandItem().getCount() == 1, "l'objet doit rester");
+            check(p.getMainHandItem().getCount() == 1, "un double reste");
             check(service.readOf(p.getUUID()).equals(java.util.Set.of(ID + "#0")), "une seule inscription");
+        });
+    }
+
+    @GameTest(template = EMPTY, batch = BATCH)
+    public static void threeSparesBuyAMissingFragment(GameTestHelper h) {
+        with(h, "m9_doubles", p -> {
+            CodexService service = CodexService.get(p.server);
+            read(p, 0);
+            p.getInventory().clearContent();
+            p.getInventory().add(CodexItems.fragment(ID, 0));
+            p.getInventory().add(CodexItems.fragment(ID, 0));
+            check(!service.trade(p, ID), "deux doubles ne suffisent pas");
+            p.getInventory().add(CodexItems.fragment(ID, 0));
+            check(service.trade(p, ID), "échange refusé");
+            List<ItemStack> bag = p.getInventory().items.stream().filter(s -> !s.isEmpty()).toList();
+            check(bag.size() == 1 && bag.get(0).getCount() == 1, "un seul fragment reste : " + bag);
+            check(CodexFragmentItem.ref(bag.get(0)).orElseThrow().index() != 0, "il devait manquer");
         });
     }
 

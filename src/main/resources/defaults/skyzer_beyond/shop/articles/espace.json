@@ -1,8 +1,15 @@
 [
-  {
-    "id": "desh", "item": "ad_astra:desh_ingot", "match": "id", "category": "espace", "order": 1,
-    "buyPrice": 1500, "sellPrice": 600, "stock": 100,
-    "name": { "fr_fr": "Lingot de desh", "en_us": "Desh ingot" },
-    "description": { "fr_fr": "Un métal lunaire.", "en_us": "A lunar metal." }
-  }
+  {"id": "desh", "item": "ad_astra:desh_ingot", "match": "id", "category": "espace", "order": 1, "buyPrice": 1500, "sellPrice": 600, "stock": 100, "name": {"fr_fr": "Lingot de desh", "en_us": "Desh ingot"}, "description": {"fr_fr": "Un métal lunaire.", "en_us": "A lunar metal."}},
+  {"id": "fusee_artifice", "item": "minecraft:firework_rocket", "match": "id", "category": "espace", "order": 11, "buyPrice": 200, "dailyLimit": 32, "reputation": {"order": "etoiles", "tier": 1}, "name": {"fr_fr": "Fusée d’artifice", "en_us": "Firework rocket"}},
+  {"id": "eclat_de_glace", "item": "ad_astra:ice_shard", "match": "id", "category": "espace", "order": 12, "buyPrice": 1500, "dailyLimit": 32, "reputation": {"order": "etoiles", "tier": 1}, "name": {"fr_fr": "Éclat de glace", "en_us": "Ice shard"}},
+  {"id": "acier", "item": "ad_astra:steel_ingot", "match": "id", "category": "espace", "order": 13, "buyPrice": 700, "dailyLimit": 32, "reputation": {"order": "etoiles", "tier": 1}, "name": {"fr_fr": "Lingot d’acier", "en_us": "Steel ingot"}},
+  {"id": "perle_ender", "item": "minecraft:ender_pearl", "match": "id", "category": "espace", "order": 14, "buyPrice": 1200, "dailyLimit": 16, "reputation": {"order": "etoiles", "tier": 2}, "name": {"fr_fr": "Perle de l’Ender", "en_us": "Ender pearl"}},
+  {"id": "membrane_phantom", "item": "minecraft:phantom_membrane", "match": "id", "category": "espace", "order": 15, "buyPrice": 1500, "dailyLimit": 16, "reputation": {"order": "etoiles", "tier": 2}, "name": {"fr_fr": "Membrane de phantom", "en_us": "Phantom membrane"}},
+  {"id": "plaque_desh", "item": "ad_astra:desh_plate", "match": "id", "category": "espace", "order": 16, "buyPrice": 2500, "dailyLimit": 16, "reputation": {"order": "etoiles", "tier": 2}, "name": {"fr_fr": "Plaque de desh", "en_us": "Desh plate"}},
+  {"id": "ostrum", "item": "ad_astra:ostrum_ingot", "match": "id", "category": "espace", "order": 17, "buyPrice": 3500, "dailyLimit": 4, "reputation": {"order": "etoiles", "tier": 3}, "name": {"fr_fr": "Lingot d’ostrum", "en_us": "Ostrum ingot"}},
+  {"id": "carapace_shulker", "item": "minecraft:shulker_shell", "match": "id", "category": "espace", "order": 18, "buyPrice": 12000, "dailyLimit": 4, "reputation": {"order": "etoiles", "tier": 3}, "name": {"fr_fr": "Carapace de shulker", "en_us": "Shulker shell"}},
+  {"id": "eclat_echo", "item": "minecraft:echo_shard", "match": "id", "category": "espace", "order": 19, "buyPrice": 9000, "dailyLimit": 4, "reputation": {"order": "etoiles", "tier": 3}, "name": {"fr_fr": "Éclat d’écho", "en_us": "Echo shard"}},
+  {"id": "calorite", "item": "ad_astra:calorite_ingot", "match": "id", "category": "espace", "order": 20, "buyPrice": 8000, "dailyLimit": 2, "reputation": {"order": "etoiles", "tier": 4}, "name": {"fr_fr": "Lingot de calorite", "en_us": "Calorite ingot"}},
+  {"id": "noyau_etrionique", "item": "ad_astra:etrionic_core", "match": "id", "category": "espace", "order": 21, "buyPrice": 40000, "dailyLimit": 2, "reputation": {"order": "etoiles", "tier": 4}, "name": {"fr_fr": "Noyau étrionique", "en_us": "Etrionic core"}},
+  {"id": "globe_lune", "item": "ad_astra:moon_globe", "match": "id", "category": "espace", "order": 22, "buyPrice": 25000, "dailyLimit": 2, "reputation": {"order": "etoiles", "tier": 4}, "name": {"fr_fr": "Globe lunaire", "en_us": "Moon globe"}}
 ]

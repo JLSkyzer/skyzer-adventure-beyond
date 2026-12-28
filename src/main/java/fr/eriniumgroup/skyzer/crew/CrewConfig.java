@@ -22,6 +22,7 @@ public final class CrewConfig {
     public static ForgeConfigSpec.IntValue CONTRACT_ACTIVE_DAYS;
     public static ForgeConfigSpec.DoubleValue CONTRACT_MIN_SHARE;
     public static ForgeConfigSpec.DoubleValue CONTRACT_PER_MEMBER;
+    public static ForgeConfigSpec.LongValue CONTRACT_CHANGE;
 
     private CrewConfig() {}
 
@@ -49,6 +50,8 @@ public final class CrewConfig {
                 .defineInRange("minShare", 0.05, 0.0, 1.0);
         CONTRACT_PER_MEMBER = b.comment("Quantity and bonus added per active member beyond the first (0.75 = +75%).")
                 .defineInRange("perMember", 0.75, 0.0, 2.0);
+        CONTRACT_CHANGE = b.comment("Price of the one change of contract allowed per week, taken from the Crew vault (cents, -1: no change).")
+                .defineInRange("changeCents", 10_000L, -1L, Money.MAX_CENTS);
         b.pop();
         b.pop();
     }
@@ -107,6 +110,11 @@ public final class CrewConfig {
 
     public static double contractMinShare() {
         return read(CONTRACT_MIN_SHARE, 0.05);
+    }
+
+    /** Prix du changement de Contrat ; négatif : interdit. */
+    public static long contractChangeCents() {
+        return read(CONTRACT_CHANGE, 10_000L);
     }
 
     public static double contractPerMember() {

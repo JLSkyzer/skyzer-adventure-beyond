@@ -339,7 +339,21 @@
    "rewards": [
     "+ 1 200,00 ⟡",
     "+ 40 réputation"
-   ]
+   ],
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null,
+   "change": false,
+   "changeCost": 10000
   },
   "acts": [
    {

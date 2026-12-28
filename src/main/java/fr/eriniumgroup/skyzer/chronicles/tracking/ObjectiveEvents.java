@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.CraftObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.KillObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.objective.PlaceObjective;
+import fr.eriniumgroup.skyzer.core.tracking.SmeltedCount;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,25 +38,25 @@ public final class ObjectiveEvents {
     @SubscribeEvent
     public static void onCrafted(PlayerEvent.ItemCraftedEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
-            crafted(p, e.getCrafting(), false);
+            crafted(p, e.getCrafting(), e.getCrafting().getCount(), false);
         }
     }
 
     @SubscribeEvent
     public static void onSmelted(PlayerEvent.ItemSmeltedEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
-            crafted(p, e.getSmelting(), true);
+            crafted(p, e.getSmelting(), SmeltedCount.of(e.getSmelting()), true);
         }
     }
 
-    private static void crafted(ServerPlayer p, ItemStack stack, boolean smelted) {
-        if (!ChroniclesConfig.enabled() || stack.isEmpty()) {
+    private static void crafted(ServerPlayer p, ItemStack stack, int count, boolean smelted) {
+        if (!ChroniclesConfig.enabled() || stack.isEmpty() || count <= 0) {
             return;
         }
         ChroniclesService.get(p.server).addProgress(p, ObjectiveType.CRAFT, o -> {
             CraftObjective c = (CraftObjective) o;
             return (!smelted || c.includeSmelting()) && ItemMatch.matches(c.item(), c.tag(), stack);
-        }, stack.getCount());
+        }, count);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

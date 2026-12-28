@@ -1,12 +1,62 @@
 {
   "entries": [
     {
-      "weight": 1,
+      "weight": 4,
       "rewards": [
         {
           "type": "item",
           "item": "minecraft:experience_bottle",
-          "count": 4
+          "count": 6
+        }
+      ]
+    },
+    {
+      "weight": 4,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "skyzer_beyond:sap_treat",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "weight": 3,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "botania:mana_diamond",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "weight": 3,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "botania:mana_pearl",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "weight": 2,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:golden_apple",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "weight": 1,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "botania:overgrowth_seed",
+          "count": 1
         }
       ]
     }

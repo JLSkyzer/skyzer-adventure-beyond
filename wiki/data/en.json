@@ -645,7 +645,7 @@
     },
     {
      "k": "text",
-     "t": "Everything members do counts. The payment goes to the vault. Reputation goes to those who did at least 5% of the goal."
+     "t": "Everything members do counts. The payment goes to the vault. Reputation goes to those who did at least 5% of the goal. As long as nothing has been started, the Captain can change the contract once a week, for 100 ⟡ from the vault."
     },
     {
      "k": "h2",
@@ -1563,7 +1563,7 @@
       },
       {
        "t": "Fulfil them",
-       "d": "Gather, hunt, explore or deliver. The reward comes by itself."
+       "d": "The card says what counts and where to go. The reward comes by itself."
       },
       {
        "t": "Don’t like one?",
@@ -1583,7 +1583,7 @@
     },
     {
      "k": "text",
-     "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Ally (500), Guardian (2,000). Tiers unlock titles shown in chat and in the player list, particles and an avatar frame, chosen on the “My profile” page. The frame shows around your head in the trade window and, for the top three of each ranking, at the Pantheon."
+     "t": "Each Order (Sap, Gear, Stars) has its tiers: Unknown, Initiate (150), Ally (500), Emissary (1,100), Guardian (2,000). Each tier opens new articles at the Counter. Ally and Guardian also unlock titles shown in chat and in the player list, particles and an avatar frame, chosen on the “My profile” page. The frame shows around your head in the trade window and, for the top three of each ranking, at the Pantheon."
     },
     {
      "k": "text",
@@ -1595,7 +1595,28 @@
     },
     {
      "k": "text",
-     "t": "Gather: obtain the item by killing the creature that drops it yourself, by harvesting a fully grown crop, by fishing, at a crafting table or in a furnace. Picking an item up does not count (broken block, thrown item, emptied chest), and items that can be re-crafted in a loop (ingots, blocks) are only offered as deliveries. Hunt: kill the creature yourself. Explore: reach the biome, structure or dimension. Deliver: the “Deliver” button; only items exactly as the game creates them are taken (not damaged, enchanted, renamed, filled or carrying other data), never worn armour. The reward is paid as soon as the contract is fulfilled; nothing progresses while you are dead."
+     "t": "Gather: obtain the item by killing the creature that drops it yourself, by harvesting a ripe crop or by fishing. Craft and Cook: do it yourself, at a crafting table or in a furnace; a machine does not count. Picking an item up does not count (broken block, thrown item, emptied chest), and items that can be re-crafted in a loop (ingots, blocks) are only offered as deliveries. Hunt: kill the creature yourself. Explore: reach the biome, structure or dimension. Deliver: the “Deliver” button; only items exactly as the game creates them are taken (not damaged, enchanted, renamed, filled or carrying other data), never worn armour. The reward is paid as soon as the contract is fulfilled; nothing progresses while you are dead."
+    },
+    {
+     "k": "h2",
+     "t": "What it pays"
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "The set price",
+       "l": "By difficulty. A weekly contract pays five times more."
+      },
+      {
+       "v": "Or the value of the items",
+       "l": "A delivery always pays more than selling the same items at the Counter."
+      },
+      {
+       "v": "A gift from the Order",
+       "l": "Each weekly contract adds an item in the spirit of its Order."
+      }
+     ]
     },
     {
      "k": "h2",
@@ -1603,7 +1624,7 @@
     },
     {
      "k": "text",
-     "t": "Daily contracts change at 6 am, weekly ones on Monday at 6 am. One reroll is free each day, the next ones cost 5, 10, 20 then 40 ⟡. A delivery already started can no longer be changed, and its progress is lost when the period ends."
+     "t": "Daily contracts change at 6 am, weekly ones on Monday at 6 am. One reroll is free each day, the next ones cost 5, 10, 20 then 40 ⟡. A delivery already started can no longer be changed, and its progress is lost when the period ends: a message warns you 30 minutes before."
     },
     {
      "k": "problems",
@@ -1673,17 +1694,21 @@
      "items": [
       {
        "t": "Open chests",
-       "d": "Structure chests may hold a Codex Fragment (8% by default). Broken blocks never drop one.",
+       "d": "Structure chests may hold a Codex Fragment (8% by default), large dungeons too (4%). A Fragment you are missing always comes first. Broken blocks never drop one.",
        "you": true
       },
       {
        "t": "Right-click the fragment",
-       "d": "It is recorded in your Codex and the page opens. The item is not used up: you can give it to another player.",
+       "d": "It is recorded in your Codex and the page opens. The Fragment is used up. A spare stays: give it away, or trade it.",
        "you": true
       },
       {
        "t": "The \"Codex\" page of the book",
        "d": "Your collections and the fragments you have read; the missing ones stay hidden."
+      },
+      {
+       "t": "Trade your spares",
+       "d": "Three Fragments you have already read for one you are missing, at the bottom of the Codex page. For the Frozen City, only its own spares count."
       }
      ]
     },
@@ -4305,6 +4330,21 @@
        "Staff"
       ],
       [
+       "/skz contracts why <id>",
+       "Why a target is easy, hard or left out.",
+       "Staff"
+      ],
+      [
+       "/skz contracts player <player> view|replace <n>|reset",
+       "Shows, replaces or renews a player’s contracts. What they delivered is given back.",
+       "Staff"
+      ],
+      [
+       "/skz contracts crew <tag> view|replace|reset",
+       "The same for a Crew contract.",
+       "Staff"
+      ],
+      [
        "/skz miniboss list|spawn <type>|clear",
        "Lists, spawns or removes the wandering mini-bosses.",
        "Staff"
@@ -5609,6 +5649,16 @@
        "Staff (OP 2)"
       ],
       [
+       "/skz contracts why",
+       "skyzer_beyond.command.skz.contracts.report",
+       "Staff (OP 2)"
+      ],
+      [
+       "/skz contracts player, crew",
+       "skyzer_beyond.command.skz.contracts.manage",
+       "Staff (OP 2)"
+      ],
+      [
        "/trade",
        "skyzer_beyond.command.trade",
        "Everyone"
@@ -6570,6 +6620,11 @@
        "Chance that a weekly hunt targets a boss."
       ],
       [
+       "contracts.reminder_minutes",
+       "30",
+       "Reminder of a started delivery, before the renewal (0: none)."
+      ],
+      [
        "exchange.enabled",
        "true",
        "Turns off trading, stalls and buy orders."
@@ -6640,8 +6695,8 @@
        "Codex: fragments in chests and reading. When false, nothing is erased."
       ],
       [
-       "codex.consume_on_read",
-       "false",
+       "true",
+       "The first reading uses up the fragment; a spare stays.",
        "The first reading uses up the fragment."
       ],
       [
@@ -6718,6 +6773,11 @@
        "crew.contract.enabled, activeDays, minShare, perMember",
        "true / 7 / 0.05 / 0.75",
        "Weekly Contract; smallest share for reputation; amount and payment per active member."
+      ],
+      [
+       "crew.contract.changeCents",
+       "10000",
+       "Price of changing the contract, once a week (cents; -1: not allowed)."
       ],
       [
        "domain.enabled",

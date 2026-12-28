@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.contracts.category.ContractCategory;
 import fr.eriniumgroup.skyzer.contracts.category.DrawContext;
 import fr.eriniumgroup.skyzer.contracts.model.ContractDraft;
 import fr.eriniumgroup.skyzer.contracts.model.ContractPeriod;
+import fr.eriniumgroup.skyzer.core.progress.SkyzerOrder;
 import fr.eriniumgroup.skyzer.space.city.City;
 import fr.eriniumgroup.skyzer.space.city.quarter.QuarterProgress;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,13 @@ public final class CityContractCategory implements ContractCategory {
     @Override
     public int count(ContractPeriod period) {
         return 1;
+    }
+
+    /** Un seul emplacement : les trois Ordres s'y relaient, le jour et la semaine décalés. */
+    @Override
+    public SkyzerOrder order(ContractPeriod period, int slot, long periodKey) {
+        SkyzerOrder[] all = SkyzerOrder.values();
+        return all[(int) Math.floorMod(periodKey + slot + period.ordinal(), (long) all.length)];
     }
 
     @Override

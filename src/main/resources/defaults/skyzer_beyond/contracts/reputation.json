@@ -9,6 +9,14 @@
       "min": 0
     },
     {
+      "id": "initie",
+      "name": {
+        "fr_fr": "Initié",
+        "en_us": "Initiate"
+      },
+      "min": 150
+    },
+    {
       "id": "allie",
       "name": {
         "fr_fr": "Allié",
@@ -18,6 +26,14 @@
       "titles": [
         "allie_seve"
       ]
+    },
+    {
+      "id": "emissaire",
+      "name": {
+        "fr_fr": "Émissaire",
+        "en_us": "Emissary"
+      },
+      "min": 1100
     },
     {
       "id": "gardien",
@@ -45,6 +61,14 @@
       "min": 0
     },
     {
+      "id": "initie",
+      "name": {
+        "fr_fr": "Initié",
+        "en_us": "Initiate"
+      },
+      "min": 150
+    },
+    {
       "id": "allie",
       "name": {
         "fr_fr": "Allié",
@@ -54,6 +78,14 @@
       "titles": [
         "allie_engrenage"
       ]
+    },
+    {
+      "id": "emissaire",
+      "name": {
+        "fr_fr": "Émissaire",
+        "en_us": "Emissary"
+      },
+      "min": 1100
     },
     {
       "id": "gardien",
@@ -81,6 +113,14 @@
       "min": 0
     },
     {
+      "id": "initie",
+      "name": {
+        "fr_fr": "Initié",
+        "en_us": "Initiate"
+      },
+      "min": 150
+    },
+    {
       "id": "allie",
       "name": {
         "fr_fr": "Allié",
@@ -90,6 +130,14 @@
       "titles": [
         "allie_etoiles"
       ]
+    },
+    {
+      "id": "emissaire",
+      "name": {
+        "fr_fr": "Émissaire",
+        "en_us": "Emissary"
+      },
+      "min": 1100
     },
     {
       "id": "gardien",

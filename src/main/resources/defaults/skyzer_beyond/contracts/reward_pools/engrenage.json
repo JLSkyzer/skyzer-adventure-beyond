@@ -1,12 +1,62 @@
 {
   "entries": [
     {
-      "weight": 1,
+      "weight": 4,
       "rewards": [
         {
           "type": "item",
           "item": "minecraft:experience_bottle",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "weight": 4,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:electron_tube",
           "count": 4
+        }
+      ]
+    },
+    {
+      "weight": 3,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:brass_ingot",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "weight": 3,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:blaze_cake",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "weight": 2,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:sturdy_sheet",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "weight": 1,
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:precision_mechanism",
+          "count": 1
         }
       ]
     }

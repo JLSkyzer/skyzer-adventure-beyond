@@ -54,6 +54,7 @@ h2, h3, p { margin: 0; font-weight: 400; } img { display: block; } a { color: in
 .card > :not(.gap) + .lab { margin-top: 15px; } .card { flex: 1; min-height: 0; overflow: hidden auto; padding: 20px 14px 8px; } .card h3 { font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; } .card .sub { color: var(--soft); font-size: 12.5px; }
 .top { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .card .pic { height: 120px; margin: -20px -14px 14px; background: center / cover no-repeat; border-bottom: 1px solid var(--line); }
+.how { display: flex; align-items: center; gap: 9px; margin: 12px 0 4px; } .how .sub { margin: 0; }
 .kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #1a2233; } .kv > span:first-child { flex: none; color: var(--dim); } .kv > span:last-child { text-align: right; overflow-wrap: anywhere; }
 .gap { height: 12px; } .lab0 { color: var(--dim); font-size: 12px; white-space: nowrap; } .lab { color: var(--dim); font-size: 12px; margin-bottom: 5px; } .txt { color: var(--soft); line-height: 1.5; overflow-wrap: anywhere; } .good { color: var(--aurore); } .bad { color: var(--red); } .warm { color: var(--aube2); }
 .bag { flex: none; padding: 9px 14px 8px; border-top: 1px solid var(--line); } .cells { width: calc(var(--cell) * var(--c) + 1px); height: calc(var(--cell) * var(--l) + 1px); flex: none; } .hot { height: 6px; } .drop { justify-self: center; padding: 26px; border: 1px dashed #3a4862; margin-bottom: 8px; }

@@ -36,13 +36,14 @@ import net.minecraftforge.common.Tags;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /** Prend la photographie du contenu du jeu. Sur le thread serveur uniquement ; le calcul se fait ensuite ailleurs. */
 public final class ContentSnapshotCollector {
 
     private ContentSnapshotCollector() {}
 
-    public static ContentSnapshot collect(MinecraftServer server) {
+    public static ContentSnapshot collect(MinecraftServer server, Set<String> dimensions) {
         Map<String, ItemInfo> items = new LinkedHashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (item == Items.AIR) {
@@ -81,7 +82,7 @@ public final class ContentSnapshotCollector {
             }
         }
         return new ContentSnapshot(items, itemTags, fluidTags, recipes(server, itemTags.keySet(), fluidTags),
-                loot(server), world(server), TradeScanner.scan(server.overworld()), blockItem, blockTags);
+                loot(server), world(server, dimensions), TradeScanner.scan(server.overworld()), blockItem, blockTags);
     }
 
     private static <T> Map<String, Set<String>> tags(Registry<T> registry) {
@@ -262,7 +263,7 @@ public final class ContentSnapshotCollector {
         o.entrySet().forEach(c -> walk(c.getValue(), items, tags, tables, depth + 1));
     }
 
-    private static WorldInfo world(MinecraftServer server) {
+    private static WorldInfo world(MinecraftServer server, Set<String> wanted) {
         Registry<Biome> biomes = server.registryAccess().registryOrThrow(Registries.BIOME);
         Registry<Structure> structures = server.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
@@ -321,9 +322,11 @@ public final class ContentSnapshotCollector {
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
             entities.put(id, new WorldInfo.EntityInfo(type.getCategory().name(), type.is(Tags.EntityTypes.BOSSES),
-                    health(type), shares.getOrDefault(id, 1.0)));
+                    health(type), shares.getOrDefault(id, 1.0), type.builtInRegistryHolder().tags()
+                    .map(t -> t.location().toString()).collect(Collectors.toUnmodifiableSet())));
         }
-        return new WorldInfo(dimensions, biomeSpawns, structureSpawns, entities, registeredBiomes, registeredStructures);
+        return new WorldInfo(dimensions, biomeSpawns, structureSpawns, entities, registeredBiomes, registeredStructures,
+                BiomeShares.measure(server, wanted));
     }
 
     @SuppressWarnings("unchecked")

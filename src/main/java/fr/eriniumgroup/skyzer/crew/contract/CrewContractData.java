@@ -23,6 +23,8 @@ final class CrewContractData extends SavedData {
         /** Ce que chacun a apporté cette semaine. */
         final Map<UUID, Long> parts = new LinkedHashMap<>();
         int completed;
+        /** Semaine du dernier changement payé. */
+        long changedWeek = Long.MIN_VALUE;
     }
 
     final Map<UUID, Entry> crews = new HashMap<>();
@@ -34,6 +36,7 @@ final class CrewContractData extends SavedData {
             Entry e = new Entry();
             e.week = t.getLong("week");
             e.completed = t.getInt("completed");
+            e.changedWeek = t.contains("changed") ? t.getLong("changed") : Long.MIN_VALUE;
             if (t.contains("contract")) {
                 e.contract = Contract.load(t.getCompound("contract"));
             }
@@ -53,6 +56,7 @@ final class CrewContractData extends SavedData {
             t.putUUID("id", id);
             t.putLong("week", e.week);
             t.putInt("completed", e.completed);
+            t.putLong("changed", e.changedWeek);
             if (e.contract != null) {
                 t.put("contract", e.contract.save());
             }

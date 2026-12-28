@@ -30,6 +30,7 @@ public final class ContractFilter {
         return check(id, cfg.blacklistStructures(), Set.of(), "");
     }
 
+    /** Un bloc refusé refuse aussi l'objet qui le pose. */
     public Optional<Exclusion> checkBlock(String id) {
         return check(id, cfg.blacklistBlocks(), Set.of(), "");
     }

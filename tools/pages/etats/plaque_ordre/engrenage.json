@@ -44,7 +44,19 @@
    "deliverable": 0,
    "warehouse": 0,
    "coming": 0,
-   "canReroll": true
+   "canReroll": true,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.hunt"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:iron_sword",
+     "count": 1
+    }
+   },
+   "where": "Le Nether"
   },
   "00000000-0000-0000-0000-000000000003": {
    "id": "00000000-0000-0000-0000-000000000003",
@@ -88,7 +100,19 @@
    "deliverable": 24,
    "warehouse": 24,
    "coming": 0,
-   "canReroll": false
+   "canReroll": false,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null
   },
   "00000000-0000-0000-0000-000000000007": {
    "id": "00000000-0000-0000-0000-000000000007",
@@ -127,7 +151,19 @@
    "deliverable": 0,
    "warehouse": 160,
    "coming": 64,
-   "canReroll": false
+   "canReroll": false,
+   "how": {
+    "$text": {
+     "translate": "skyzer_beyond.contracts.how.delivery"
+    }
+   },
+   "howIcon": {
+    "$item": {
+     "id": "minecraft:chest",
+     "count": 1
+    }
+   },
+   "where": null
   }
  },
  "order": [
@@ -138,9 +174,9 @@
  "orders": {
   "engrenage": {
    "reputation": 340,
-   "tier": "inconnu",
-   "tierName": "Inconnu",
-   "floor": 0,
+   "tier": "initie",
+   "tierName": "Initié",
+   "floor": 150,
    "next": 500
   }
  },
@@ -161,6 +197,12 @@
    "unlocks": []
   },
   {
+   "name": "Initié",
+   "min": 150,
+   "reached": true,
+   "unlocks": []
+  },
+  {
    "name": "Allié",
    "min": 500,
    "reached": false,
@@ -168,6 +210,12 @@
     "Allié de l’Engrenage",
     "Aura de l’Engrenage"
    ]
+  },
+  {
+   "name": "Émissaire",
+   "min": 1100,
+   "reached": false,
+   "unlocks": []
   },
   {
    "name": "Gardien",
@@ -183,86 +231,122 @@
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:gear_bracer",
+     "id": "create:electron_tube",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.gear_bracer"
-    }
-   },
+   "name": "Tube à électrons",
    "tier": 1
   },
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:warehouse_motor",
+     "id": "create:brass_casing",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.warehouse_motor"
-    }
-   },
+   "name": "Carter en laiton",
    "tier": 1
   },
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:messenger_speed_upgrade_1",
+     "id": "create:super_glue",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.messenger_speed_upgrade_1"
+   "name": "Super glu",
+   "tier": 1
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "create:precision_mechanism",
+     "count": 1
     }
    },
+   "name": "Mécanisme de précision",
    "tier": 2
   },
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:messenger_cargo_upgrade_1",
+     "id": "create:sturdy_sheet",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.messenger_cargo_upgrade_1"
-    }
-   },
+   "name": "Plaque robuste",
    "tier": 2
   },
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:gear_heart",
+     "id": "create:blaze_cake",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.gear_heart"
+   "name": "Gâteau de blaze",
+   "tier": 2
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "create:rotation_speed_controller",
+     "count": 1
     }
    },
+   "name": "Régulateur de vitesse",
    "tier": 3
   },
   {
    "icon": {
     "$item": {
-     "id": "skyzer_beyond:warehouse_kit_engrenage",
+     "id": "create:extendo_grip",
      "count": 1
     }
    },
-   "name": {
-    "$text": {
-     "translate": "item.skyzer_beyond.warehouse_kit_engrenage"
+   "name": "Poigne extensible",
+   "tier": 3
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "skyzer_beyond:brass_chitin",
+     "count": 1
     }
    },
+   "name": "Chitine de laiton",
    "tier": 3
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "minecraft:netherite_scrap",
+     "count": 1
+    }
+   },
+   "name": "Fragments de netherite",
+   "tier": 4
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "create:wand_of_symmetry",
+     "count": 1
+    }
+   },
+   "name": "Bâton de symétrie",
+   "tier": 4
+  },
+  {
+   "icon": {
+    "$item": {
+     "id": "create:crushing_wheel",
+     "count": 1
+    }
+   },
+   "name": "Roue de broyage",
+   "tier": 4
   }
  ]
 }

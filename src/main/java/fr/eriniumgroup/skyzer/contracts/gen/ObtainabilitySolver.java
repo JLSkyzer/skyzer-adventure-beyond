@@ -7,27 +7,32 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
+
+import fr.eriniumgroup.skyzer.contracts.draw.DifficultyScale;
 
 /**
- * Objets qu'un joueur de survie peut obtenir, et à quelle profondeur de recette (point fixe, §11.2). Les boss
+ * Objets qu'un joueur de survie peut obtenir, et à quelle profondeur (point fixe, §11.2) : celle de son origine, plus
+ * une par recette. Les boss
  * invocables débloquent leurs butins, qui peuvent débloquer d'autres recettes : la boucle les reprend.
  */
 public final class ObtainabilitySolver {
 
     public record Obtainability(Map<String, Integer> depth, Set<String> brokenOnly, Set<String> naturalBlocks,
-                                Set<String> lootOnly) {}
+                                Set<String> lootOnly, Map<String, String> origin) {}
 
     private ObtainabilitySolver() {}
 
     public static Obtainability solve(ContentSnapshot s, FilterConfig cfg) {
-        return solve(s, cfg, Set.of());
+        return solve(s, cfg, Set.of(), Origins.NONE, null);
     }
 
     /** {@code lockedBlocks} : blocs qui ne sont pas naturels pour ce calcul, même s'ils portent un tag naturel. */
-    static Obtainability solve(ContentSnapshot s, FilterConfig cfg, Set<String> lockedBlocks) {
+    static Obtainability solve(ContentSnapshot s, FilterConfig cfg, Set<String> lockedBlocks, Origins from,
+                               @Nullable DifficultyConfig diff) {
         Set<String> natural = naturalBlocks(s, cfg);
         natural.removeAll(lockedBlocks);
-        Map<String, Integer> depth = new HashMap<>();
+        Depths depth = new Depths();
         Set<String> notOnlyLoot = new HashSet<>();
 
         Map<String, LootSource> tables = new HashMap<>();
@@ -37,19 +42,29 @@ public final class ObtainabilitySolver {
         List<LootSource> entityTables = new ArrayList<>();
         for (LootSource l : s.loot()) {
             switch (l.kind()) {
-                case CHEST, FISHING, GAMEPLAY, ARCHAEOLOGY, OTHER -> drops(s, tables, l).forEach(i -> depth.put(i, 0));
+                case CHEST, GAMEPLAY, ARCHAEOLOGY, OTHER -> {
+                    int d = l.kind() == LootKind.GAMEPLAY ? from.gameplay() : from.chest();
+                    drops(s, tables, l).forEach(i -> depth.lower(i, d, "loot " + l.table()));
+                }
+                case FISHING -> {
+                    // chaque sous-table (poissons, trésors, déchets) compte pour elle-même
+                    int d = l.table().contains("treasure") ? from.treasure() : 0;
+                    direct(s, l).forEach(i -> depth.lower(i, d, "fishing " + l.table()));
+                    drops(s, tables, l).forEach(i -> depth.lower(i, from.treasure(), "fishing " + l.table()));
+                }
                 case BLOCK -> blockTables.add(l);
                 case ENTITY -> entityTables.add(l);
             }
         }
         for (String item : s.tradeResults()) {
-            depth.put(item, 0);
+            depth.lower(item, from.trade(), "trade");
             notOnlyLoot.add(item);
         }
         for (LootSource l : blockTables) {
             if (l.owner() != null && natural.contains(l.owner())) {
+                int d = from.natural(s, l.owner());
                 for (String item : drops(s, tables, l)) {
-                    depth.put(item, 0);
+                    depth.lower(item, d, "block " + l.owner());
                     notOnlyLoot.add(item);
                 }
             }
@@ -72,22 +87,23 @@ public final class ObtainabilitySolver {
         while (changed) {
             changed = false;
             // butins des mobs trouvables, y compris les boss devenus invocables
-            FindabilitySolver.Findability f = FindabilitySolver.solve(s, cfg, depth::containsKey);
+            FindabilitySolver.Findability f = FindabilitySolver.solve(s, cfg, depth.value::containsKey);
             for (LootSource l : entityTables) {
                 if (l.owner() != null && f.entities().contains(l.owner()) && usedMobs.add(l)) {
+                    int d = mob(s, f, l.owner(), from, diff);
                     for (String item : drops(s, tables, l)) {
-                        changed |= lower(depth, item, 0);
+                        changed |= depth.lower(item, d, "mob " + l.owner());
                         notOnlyLoot.add(item);
                     }
                 }
             }
             for (RecipeEntry r : pending) {
-                int d = recipeDepth(s, r, depth);
+                int d = recipeDepth(s, r, depth.value);
                 if (d < 0) {
                     continue;
                 }
                 for (String out : r.outputs()) {
-                    changed |= lower(depth, out, d);
+                    changed |= depth.lower(out, d, "recipe " + r.id());
                     notOnlyLoot.add(out);
                 }
             }
@@ -97,12 +113,12 @@ public final class ObtainabilitySolver {
                     continue;
                 }
                 String blockItem = s.blockItem().get(l.owner());
-                Integer d = blockItem == null ? null : depth.get(blockItem);
+                Integer d = blockItem == null ? null : depth.value.get(blockItem);
                 if (d == null) {
                     continue;
                 }
                 for (String item : drops(s, tables, l)) {
-                    changed |= lower(depth, item, d);
+                    changed |= depth.lower(item, d, "block " + l.owner());
                     // reposer puis recasser son propre bloc n'est pas une source
                     if (!item.equals(blockItem)) {
                         notOnlyLoot.add(item);
@@ -117,22 +133,49 @@ public final class ObtainabilitySolver {
         pending.forEach(r -> validOut.addAll(r.outputs()));
         Set<String> brokenOnly = new LinkedHashSet<>();
         for (String out : brokenOut) {
-            if (!validOut.contains(out) && !depth.containsKey(out)) {
+            if (!validOut.contains(out) && !depth.value.containsKey(out)) {
                 brokenOnly.add(out);
             }
         }
-        Set<String> lootOnly = new LinkedHashSet<>(depth.keySet());
+        Set<String> lootOnly = new LinkedHashSet<>(depth.value.keySet());
         lootOnly.removeAll(notOnlyLoot);
-        return new Obtainability(depth, brokenOnly, natural, lootOnly);
+        return new Obtainability(depth.value, brokenOnly, natural, lootOnly, depth.origin);
     }
 
-    private static boolean lower(Map<String, Integer> depth, String item, int d) {
-        Integer cur = depth.get(item);
-        if (cur == null || d < cur) {
-            depth.put(item, d);
+    /** La plus petite profondeur connue de chaque objet, et la source qui l'a donnée. */
+    private static final class Depths {
+        final Map<String, Integer> value = new HashMap<>();
+        final Map<String, String> origin = new HashMap<>();
+
+        boolean lower(String item, int d, String source) {
+            Integer cur = value.get(item);
+            if (cur != null && d >= cur) {
+                return false;
+            }
+            value.put(item, d);
+            origin.put(item, source);
             return true;
         }
-        return false;
+    }
+
+    /** Ce que laisse un monstre vaut ce que vaut sa chasse. */
+    private static int mob(ContentSnapshot s, FindabilitySolver.Findability f, String id, Origins from,
+                           @Nullable DifficultyConfig diff) {
+        if (f.bosses().contains(id)) {
+            return from.boss();
+        }
+        WorldInfo.EntityInfo info = s.world().entities().get(id);
+        if (!from.monsters() || diff == null || info == null || !"MONSTER".equals(info.category())) {
+            return 0;
+        }
+        return DifficultyScale.ofMonster(diff, info.health(), info.share()).ordinal() * 2;
+    }
+
+    /** Objets d'une table seule, sans suivre ses références. */
+    private static Set<String> direct(ContentSnapshot s, LootSource l) {
+        Set<String> out = new LinkedHashSet<>(l.items());
+        l.tags().forEach(t -> out.addAll(s.itemTags().getOrDefault(t, Set.of())));
+        return out;
     }
 
     /** -1 : au moins une entrée n'est pas encore obtenable. */

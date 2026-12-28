@@ -11,6 +11,7 @@
     "ContainerButtonMixin",
     "ContainerClickMixin",
     "ContainerCloseMixin",
+    "FurnaceResultSlotMixin",
     "RecipePlaceMixin",
     "ServerLoginPacketListenerImplMixin",
     "VanishTrackingMixin",

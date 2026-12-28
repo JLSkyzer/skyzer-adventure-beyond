@@ -9,10 +9,12 @@ import fr.eriniumgroup.skyzer.contracts.reward.TitleReward;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.reward.EclatsReward;
+import fr.eriniumgroup.skyzer.economy.reward.ItemDelivery;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.economy.reward.RewardContext;
 import fr.eriniumgroup.skyzer.economy.reward.RewardGranter;
 import fr.eriniumgroup.skyzer.economy.reward.XpReward;
+import fr.eriniumgroup.skyzer.mail.MailKind;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,7 +77,7 @@ public final class CodexService {
         // aussi à la relecture : une récompense restée en attente est retentée
         checkCollection(p, c.id());
         // après la récompense : un objet livré dans la case libérée serait détruit par le jeu au retour de use()
-        if (added && CodexConfig.get(CodexConfig.CONSUME_ON_READ, false)) {
+        if (added && CodexConfig.get(CodexConfig.CONSUME_ON_READ, true)) {
             fragment.shrink(1);
         }
         CodexScreen.show(p, key);
@@ -165,6 +167,60 @@ public final class CodexService {
             }
         }
         return unread.isEmpty() ? random.nextInt(c.fragments().size()) : unread.get(random.nextInt(unread.size()));
+    }
+
+    /** Nombre de Fragments déjà lus qu'il faut rendre pour en recevoir un qui manque. */
+    public static final int TRADE = 3;
+
+    /** Un Fragment du sac que ce joueur a déjà lu, et qui peut servir pour {@code target}. */
+    private static boolean spare(ItemStack stack, Set<String> read, CodexCollection target) {
+        CodexFragmentItem.Ref ref = CodexFragmentItem.ref(stack).orElse(null);
+        return ref != null && read.contains(key(ref.collection(), ref.index()))
+                && (!target.ownDoublesOnly() || ref.collection().equals(target.id()));
+    }
+
+    /** Doubles du sac utilisables pour une collection. */
+    public int doubles(ServerPlayer p, CodexCollection target) {
+        Set<String> read = readOf(p.getUUID());
+        int n = 0;
+        for (ItemStack stack : p.getInventory().items) {
+            if (spare(stack, read, target)) {
+                n += stack.getCount();
+            }
+        }
+        return n;
+    }
+
+    /** Trois doubles contre un Fragment qui manque, de préférence un que le joueur n'a pas déjà dans son sac. */
+    public boolean trade(ServerPlayer p, String collection) {
+        CodexCollection c = CodexCollections.get(collection).orElse(null);
+        if (!CodexConfig.enabled() || !Guard.realPlayer(p) || !p.isAlive() || c == null || isComplete(p.getUUID(), collection)
+                || doubles(p, c) < TRADE) {
+            return false;
+        }
+        Set<String> read = readOf(p.getUUID());
+        List<Integer> missing = new ArrayList<>();
+        for (int i = 0; i < c.fragments().size(); i++) {
+            if (!read.contains(key(c.id(), i))) {
+                missing.add(i);
+            }
+        }
+        List<Integer> fresh = new ArrayList<>(missing);
+        for (ItemStack stack : p.getInventory().items) {
+            CodexFragmentItem.ref(stack).filter(r -> r.collection().equals(c.id())).ifPresent(r -> fresh.remove((Integer) r.index()));
+        }
+        List<Integer> pool = fresh.isEmpty() ? missing : fresh;
+        int index = pool.get(p.getRandom().nextInt(pool.size()));
+        int left = TRADE;
+        for (ItemStack stack : p.getInventory().items) {
+            if (left > 0 && spare(stack, read, c)) {
+                int n = Math.min(left, stack.getCount());
+                stack.shrink(n);
+                left -= n;
+            }
+        }
+        ItemDelivery.giveOrMail(p, List.of(CodexItems.fragment(c.id(), index)), MailKind.SYSTEM, CodexText.of(c.title()), "codex:trade");
+        return true;
     }
 
     /** Staff : oublie les lectures et la récompense (d'une collection, ou de toutes). */

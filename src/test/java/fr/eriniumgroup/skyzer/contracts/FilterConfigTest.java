@@ -63,14 +63,14 @@ class FilterConfigTest {
     void baremeHebdoMultiplie() {
         RewardScale.Entry e = defaults().rewards().lookup(SkyzerOrder.SEVE, ContractType.HARVEST, Difficulty.EASY,
                 ContractPeriod.WEEKLY);
-        assertEquals(3000, e.eclats());
+        assertEquals(15_000, e.eclats());
     }
 
     @Test
     void exemplesCompletsEtCoherents() {
         ContractsFiles.Loaded l = defaults();
         for (SkyzerOrder o : SkyzerOrder.values()) {
-            assertEquals(3, l.reputation().get(o).size());
+            assertEquals(5, l.reputation().get(o).size());
             assertFalse(l.rewardPools().roll(o, 1, new java.util.Random(1)).isEmpty());
             l.reputation().get(o).forEach(t -> {
                 t.titles().forEach(id -> assertTrue(l.titles().containsKey(id), id));

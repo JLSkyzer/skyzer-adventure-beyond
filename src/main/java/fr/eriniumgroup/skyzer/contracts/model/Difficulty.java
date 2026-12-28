@@ -8,4 +8,9 @@ public enum Difficulty {
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
+
+    /** Ce que vaut un Contrat rempli au classement. */
+    public int points() {
+        return ordinal() + 1;
+    }
 }

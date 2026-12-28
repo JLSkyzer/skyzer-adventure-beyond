@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.contracts;
 
 import fr.eriniumgroup.skyzer.contracts.model.Contract;
+import fr.eriniumgroup.skyzer.contracts.model.ContractType;
+import fr.eriniumgroup.skyzer.contracts.model.HarvestWay;
 import fr.eriniumgroup.skyzer.contracts.model.TargetKind;
 import fr.eriniumgroup.skyzer.core.text.PlaceNames;
 import net.minecraft.Util;
@@ -35,7 +37,8 @@ public final class ContractTargets {
 
     /** « Récolter : Lingot de fer » et ses variantes. */
     public static MutableComponent label(Contract c) {
-        return Component.translatable("skyzer_beyond.contracts.label." + c.type.id(), name(c.kind, c.target));
+        String verb = c.type == ContractType.HARVEST ? HarvestWay.verb(c.ways) : c.type.id();
+        return Component.translatable("skyzer_beyond.contracts.label." + verb, name(c.kind, c.target));
     }
 
     public static ItemStack icon(Contract c) {

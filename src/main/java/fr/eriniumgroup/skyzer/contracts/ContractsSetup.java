@@ -27,6 +27,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -77,6 +78,7 @@ public final class ContractsSetup {
         });
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ContractsCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> ContractEvents.joined(e.getPlayer()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> ContractService.left(e.getEntity().getUUID()));
         MinecraftForge.EVENT_BUS.addListener(ReputationUnlocks::onChanged);
 
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ContractEvents::drops);

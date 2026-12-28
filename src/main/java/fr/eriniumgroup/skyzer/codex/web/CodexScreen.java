@@ -47,6 +47,7 @@ public final class CodexScreen {
                 WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, null)));
             }
         });
+        WebActionRouter.register(SCREEN, "trade", CodexScreen::trade);
         WebActionRouter.register(SCREEN, "collection.open", (p, in) -> {
             if (usable(p) && in.get("id") instanceof JsonPrimitive v && v.isString()
                     && CodexCollections.all().containsKey(v.getAsString())) {
@@ -54,6 +55,13 @@ public final class CodexScreen {
                 WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, null)));
             }
         });
+    }
+
+    private static void trade(ServerPlayer p, JsonObject in) {
+        if (usable(p) && in.get("id") instanceof JsonPrimitive v && v.isString()
+                && CodexService.get(p.server).trade(p, v.getAsString())) {
+            WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, null)));
+        }
     }
 
     public static void forget(UUID player) {
@@ -129,6 +137,8 @@ public final class CodexScreen {
             return state;
         }
         state.addProperty("open", c.id());
+        state.addProperty("doubles", CodexService.get(p.server).doubles(p, c));
+        state.addProperty("trade", CodexService.TRADE);
         Set<String> read = CodexService.get(p.server).readOf(p.getUUID());
         JsonObject fragments = new JsonObject();
         for (int i = 0; i < c.fragments().size(); i++) {

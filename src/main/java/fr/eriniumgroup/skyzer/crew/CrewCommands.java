@@ -187,7 +187,7 @@ public final class CrewCommands {
     }
 
     /** Sigle, ou nom entre guillemets. */
-    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> crewArg() {
+    public static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> crewArg() {
         return Commands.argument("crew", StringArgumentType.string()).suggests(TAGS);
     }
 

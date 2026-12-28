@@ -21,5 +21,20 @@
     "rare": 2,
     "epic": 4
   },
-  "loot_only_depth_bonus": 4
+  "loot_only_depth_bonus": 4,
+  "origin_depths": {
+    "chest": 4,
+    "trade": 3,
+    "gameplay": 3,
+    "fishing_treasure": 4,
+    "boss": 4
+  },
+  "natural_depths": {
+    "#minecraft:needs_iron_tool": 2,
+    "#minecraft:needs_diamond_tool": 4,
+    "#forge:needs_netherite_tool": 4,
+    "minecraft:obsidian": 2
+  },
+  "biome_common_share": 0.02,
+  "biome_rare_share": 0.004
 }

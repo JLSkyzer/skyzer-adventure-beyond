@@ -44,9 +44,9 @@ public final class ContractPoolCache {
         }
         int mine = next();
         long start = System.nanoTime();
-        ContentSnapshot snapshot = ContentSnapshotCollector.collect(server);
-        long collectMs = (System.nanoTime() - start) / 1_000_000;
         ContractsFiles.Loaded files = ContractsFiles.get();
+        ContentSnapshot snapshot = ContentSnapshotCollector.collect(server, files.filters().allowedDimensions());
+        long collectMs = (System.nanoTime() - start) / 1_000_000;
         return CompletableFuture.supplyAsync(() -> {
             ContractPools built = PoolBuilder.build(snapshot, files.filters(), files.difficulty());
             publish(mine, built);

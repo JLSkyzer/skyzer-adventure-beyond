@@ -2,6 +2,7 @@
   "id": "cite_figee",
   "title": "skyzer_beyond.codex.cite_figee.title",
   "theme": "etoiles",
+  "own_doubles_only": true,
   "fragments": [
     {
       "title": "skyzer_beyond.codex.cite_figee.f0.title",

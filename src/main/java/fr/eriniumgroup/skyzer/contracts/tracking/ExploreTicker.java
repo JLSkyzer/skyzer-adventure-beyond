@@ -19,17 +19,22 @@ import java.util.Set;
 /** Contrats d'exploration : contrôle espacé, sans jamais charger de chunk. */
 public final class ExploreTicker {
 
+    private static final int REMINDER_TICKS = 200;
+
     private ExploreTicker() {}
 
     public static void onTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount()
-                % ContractsConfig.get(ContractsConfig.EXPLORE_CHECK_INTERVAL_TICKS, 20) != 0
+        int interval = ContractsConfig.get(ContractsConfig.EXPLORE_CHECK_INTERVAL_TICKS, 20);
+        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % interval != 0
                 || !ContractsConfig.enabled() || event.getServer().getPlayerList().getPlayers().isEmpty()) {
             return;
         }
         ContractService service = ContractService.get(event.getServer());
         for (ServerPlayer p : List.copyOf(event.getServer().getPlayerList().getPlayers())) {
             check(service, p);
+            if (event.getServer().getTickCount() % REMINDER_TICKS < interval) {
+                service.remind(p, ContractsConfig.get(ContractsConfig.REMINDER_MINUTES, 30));
+            }
         }
     }
 

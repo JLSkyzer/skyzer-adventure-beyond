@@ -14,6 +14,7 @@ import fr.eriniumgroup.skyzer.contracts.model.ContractDraft;
 import fr.eriniumgroup.skyzer.contracts.model.ContractPeriod;
 import fr.eriniumgroup.skyzer.contracts.model.ContractType;
 import fr.eriniumgroup.skyzer.contracts.model.TargetKind;
+import fr.eriniumgroup.skyzer.contracts.reward.ContractPay;
 import fr.eriniumgroup.skyzer.contracts.reward.ReputationReward;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.core.progress.ActProvider;
@@ -23,11 +24,16 @@ import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.crew.Crew;
 import fr.eriniumgroup.skyzer.crew.CrewConfig;
 import fr.eriniumgroup.skyzer.crew.CrewMember;
+import fr.eriniumgroup.skyzer.crew.CrewResult;
+import fr.eriniumgroup.skyzer.crew.CrewRight;
 import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.economy.reward.EclatsReward;
 import fr.eriniumgroup.skyzer.economy.reward.Reward;
 import fr.eriniumgroup.skyzer.essentials.player.PlayerRecords;
+import fr.eriniumgroup.skyzer.mail.Mail;
+import fr.eriniumgroup.skyzer.mail.MailKind;
+import fr.eriniumgroup.skyzer.mail.MailService;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -136,12 +142,12 @@ public final class CrewContracts {
 
     private Contract scaled(Crew crew, ContractDraft d, long week) {
         double factor = CrewContractMath.factor(activeMembers(crew), CrewConfig.contractPerMember());
-        ContractDraft big = new ContractDraft(d.order(), d.period(), d.type(), d.kind(), d.target(),
-                CrewContractMath.scale(d.required(), factor), d.difficulty(), d.boss(), d.act());
+        ContractDraft big = d.withRequired(CrewContractMath.scale(d.required(), factor));
         RewardScale.Entry scale = ContractsFiles.get().rewards().lookup(OrdersCategory.ID, d.order(), d.type(), d.difficulty(), d.period());
         List<Reward> rewards = new ArrayList<>();
         if (scale.eclats() > 0) {
-            rewards.add(new EclatsReward(CrewContractMath.scale(scale.eclats(), factor)));
+            rewards.add(new EclatsReward(ContractPay.eclats(server, ContractsFiles.get().rewards(), big,
+                    CrewContractMath.scale(scale.eclats(), factor))));
         }
         if (scale.reputation() > 0) {
             rewards.add(new ReputationReward(d.order().id(), scale.reputation()));
@@ -177,6 +183,80 @@ public final class CrewContracts {
             add(crew, c, p.getUUID(), taken);
         }
         return taken;
+    }
+
+    /** Vrai si le Contrat de la semaine peut encore être échangé : rien d'apporté, et pas déjà changé. */
+    public boolean changeable(Crew crew) {
+        Contract c = current(crew);
+        CrewContractData.Entry e = data.crews.get(crew.id());
+        return c != null && !c.completed && c.progress == 0 && e.changedWeek < week() && CrewConfig.contractChangeCents() >= 0;
+    }
+
+    /** Un autre Contrat à la place, une fois par semaine, payé par la Caisse. */
+    public CrewResult change(ServerPlayer p) {
+        CrewService crews = CrewService.get(server);
+        Crew crew = CrewConfig.enabled() ? crews.of(p.getUUID()).orElse(null) : null;
+        if (crew == null) {
+            return CrewResult.fail("no_crew");
+        }
+        if (!crew.can(p.getUUID(), CrewRight.MANAGE)) {
+            return CrewResult.fail("no_right");
+        }
+        if (!changeable(crew)) {
+            return CrewResult.fail("contract_locked");
+        }
+        CrewContractData.Entry e = data.crews.get(crew.id());
+        // le tirage d'abord : on ne fait pas payer un échange impossible
+        Contract drawn = draw(crew, e.week, Set.of(e.contract.target));
+        if (drawn == null) {
+            return CrewResult.fail("contract_no_other");
+        }
+        String name = p.getGameProfile().getName();
+        if (!crews.spend(crew, CrewConfig.contractChangeCents(), TxType.FEE, "contract_change", name)) {
+            return CrewResult.fail("vault_poor");
+        }
+        e.changedWeek = week();
+        start(e, drawn, e.week);
+        crews.announce(crew, Texts.tr("crew.notice.contract_changed", name));
+        return CrewResult.ok("contract_changed");
+    }
+
+    /** Staff : un autre Contrat, gratuitement ; faux si rien d'autre ne peut être tiré. */
+    public boolean replaceForStaff(Crew crew) {
+        Contract old = current(crew);
+        CrewContractData.Entry e = data.crews.get(crew.id());
+        Contract drawn = old == null ? null : draw(crew, e.week, Set.of(old.target));
+        if (drawn == null) {
+            return false;
+        }
+        giveBack(crew, e);
+        start(e, drawn, e.week);
+        return true;
+    }
+
+    /** Staff : le même Contrat reprend à zéro ; ce qui a été livré retourne à chacun. */
+    public boolean resetForStaff(Crew crew) {
+        Contract c = current(crew);
+        if (c == null) {
+            return false;
+        }
+        CrewContractData.Entry e = data.crews.get(crew.id());
+        giveBack(crew, e);
+        c.progress = 0;
+        c.completed = false;
+        e.changedWeek = Long.MIN_VALUE;
+        e.parts.clear();
+        data.setDirty();
+        return true;
+    }
+
+    private void giveBack(Crew crew, CrewContractData.Entry e) {
+        if (e.contract == null || e.contract.completed || e.contract.type != ContractType.DELIVERY) {
+            return;
+        }
+        String item = e.contract.target;
+        e.parts.forEach((player, n) -> MailService.get(server).deliver(player, Mail.create(MailKind.SYSTEM, crew.name(),
+                Texts.tr("contracts.returned"), "", ContractService.stacks(item, n), 0)));
     }
 
     private void add(Crew crew, Contract c, UUID player, long delta) {

@@ -19,7 +19,7 @@ public final class CodexConfig {
         b.push("codex");
         ENABLED = b.comment("Skyzer Codex. If false: no more fragments in chests, reading refused; nothing is erased.")
                 .define("enabled", true);
-        CONSUME_ON_READ = b.comment("True: reading a new fragment consumes the item.").define("consume_on_read", false);
+        CONSUME_ON_READ = b.comment("True: reading a new fragment consumes the item; an already read one stays.").define("consume_on_read", true);
         COMPASS_COOLDOWN_TICKS = b.comment("Delay between two searches of the Resonance Compass (ticks)")
                 .defineInRange("compass_cooldown_ticks", 100, 20, 72_000);
         b.push("daily");

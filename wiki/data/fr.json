@@ -53,6 +53,11 @@
    "cover": "media/fusion.webp"
   },
   {
+   "id": "create",
+   "title": "L’Entrepôt et Create",
+   "cover": "media/create-atelier.webp"
+  },
+  {
    "id": "staff",
    "title": "Pour le staff"
   }
@@ -3332,6 +3337,654 @@
     }
    ],
    "staff": "Écrans vus en jeu. Le déclenchement par redstone, l’énergie et les ordinateurs OC2R n’ont pas encore été essayés en jeu."
+  },
+  {
+   "id": "create-depart",
+   "topic": "create",
+   "title": "Par où commencer",
+   "short": "Un Coupleur, et Create travaille pour toi",
+   "lead": "Colle un Coupleur à ta machine de Create. Tu demandes un objet, un Porteur apporte ce qu’il faut et repart avec le résultat.",
+   "cover": "media/create-atelier.webp",
+   "caption": "Une machine, un Coupleur, un rail.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Fais tourner la machine",
+       "d": "L’Entrepôt n’apporte pas la rotation."
+      },
+      {
+       "t": "Colle un Coupleur, avec un rail devant",
+       "d": "Il dit le nom de la machine quand tu l’ouvres."
+      },
+      {
+       "t": "Demande l’objet au Panneau",
+       "d": "Pas besoin de carte."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Certaines machines prennent d’un côté et rendent de l’autre. Il leur faut deux Coupleurs : va voir « Une entrée, une sortie »."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Aucune machine reconnue",
+       "cause": "La machine ne touche pas le Coupleur, ou l’outil au-dessus manque."
+      },
+      {
+       "msg": "Rien ne sort",
+       "cause": "Elle ne tourne pas, ou trop lentement."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-entree-sortie",
+   "topic": "create",
+   "title": "Une entrée, une sortie",
+   "short": "Deux Coupleurs de la même couleur",
+   "lead": "Pour les roues, la scie et les tapis : un Coupleur donne, un autre reprend au bout.",
+   "cover": "media/create-coupleur.webp",
+   "caption": "Même couleur, même chaîne.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre le premier, choisis Entrée",
+       "d": "Puis une couleur."
+      },
+      {
+       "t": "Ouvre celui du bout, choisis Sortie",
+       "d": "Avec la même couleur."
+      },
+      {
+       "t": "Dis ce que fait la chaîne",
+       "d": "Laisse sur A : il devine avec la machine collée à l’entrée."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Une chaîne peut avoir plusieurs sorties. Huit couleurs, donc huit chaînes par Entrepôt."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Aucun Coupleur de cette couleur à l’autre bout",
+       "cause": "Il manque l’entrée ou la sortie, ou la couleur n’est pas la même."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-hasard",
+   "topic": "create",
+   "title": "Les recettes au hasard",
+   "short": "Il recommence jusqu’au bon compte",
+   "lead": "Laver du sable rouge donne parfois une pépite d’or. L’Entrepôt relance tout seul jusqu’à avoir ce que tu as demandé.",
+   "cover": "media/create-hasard.webp",
+   "caption": "« Environ 24 essais » : une moyenne, pas une promesse.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Demande l’objet",
+       "d": "Le Panneau montre la chance et le nombre d’essais probable."
+      },
+      {
+       "t": "Lance",
+       "d": "Il s’arrête dès que le compte y est."
+      },
+      {
+       "t": "Garde de la matière de côté",
+       "d": "Il peut en falloir plus que prévu."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "S’il existe une recette sûre pour le même objet, il la choisit toujours."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Il s’est arrêté sans rien",
+       "cause": "Douze fois plus d’essais que la moyenne, et rien : regarde si la machine marche."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-meule",
+   "topic": "create",
+   "title": "La meule",
+   "short": "Gravier, blé, os : tout en poudre",
+   "lead": "La plus simple. Un seul Coupleur suffit.",
+   "cover": "media/create-meule.webp",
+   "caption": "Le Coupleur touche la meule.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose la meule, donne-lui la rotation",
+       "d": "Par-dessous."
+      },
+      {
+       "t": "Colle un Coupleur sur un côté",
+       "d": "Avec un rail devant."
+      },
+      {
+       "t": "Demande du silex, de la farine",
+       "d": "C’est parti."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-roues",
+   "topic": "create",
+   "title": "Les roues de broyage",
+   "short": "Deux Coupleurs, l’un sur l’autre",
+   "lead": "Le minerai entre en haut, le résultat tombe en bas.",
+   "cover": "media/create-roues.webp",
+   "caption": "L’entrée au-dessus, la sortie au-dessous.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose un dépôt sous les roues",
+       "d": "Le résultat tombe dessus."
+      },
+      {
+       "t": "Un Coupleur contre l’espace entre les roues",
+       "d": "Réglé sur Entrée."
+      },
+      {
+       "t": "Un Coupleur contre le dépôt, juste dessous",
+       "d": "Réglé sur Sortie, même couleur."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Le même rail sert les deux : le bras du Porteur monte."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Rien ne tombe",
+       "cause": "Les roues tournent vers le haut. Inverse la rotation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-scie",
+   "topic": "create",
+   "title": "La scie mécanique",
+   "short": "Elle pousse sur le côté",
+   "lead": "Lame vers le haut. Les planches partent d’un côté ou de l’autre, selon le sens de rotation.",
+   "cover": "media/create-scie.webp",
+   "caption": "Un dépôt et une sortie de chaque côté.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un Coupleur contre la scie",
+       "d": "Réglé sur Entrée."
+      },
+      {
+       "t": "Un dépôt de chaque côté",
+       "d": "Là où elle pousse."
+      },
+      {
+       "t": "Un Coupleur contre chaque dépôt",
+       "d": "Réglés sur Sortie, même couleur."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Tu connais le sens de rotation ? Un seul dépôt suffit."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "« Aucune machine pour cette recette »",
+       "cause": "Le filtre que tu as mis dans la scie refuse cet objet. Vide-le : l’Entrepôt le règle lui-même."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-presse",
+   "topic": "create",
+   "title": "La presse",
+   "short": "Plaques, et blocs compactés",
+   "lead": "Au-dessus d’un dépôt, elle fait des plaques. Au-dessus d’un bassin, elle compacte.",
+   "cover": "media/create-presse.webp",
+   "caption": "Le Coupleur touche le dépôt, pas la presse.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Pose un dépôt, une presse deux blocs au-dessus",
+       "d": "Il reste un bloc vide entre les deux."
+      },
+      {
+       "t": "Colle un Coupleur au dépôt",
+       "d": "Avec un rail devant."
+      },
+      {
+       "t": "Demande tes plaques",
+       "d": "Une par une, ou par centaines."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Avec un bassin à la place du dépôt, il sait aussi compacter."
+    }
+   ]
+  },
+  {
+   "id": "create-melangeur",
+   "topic": "create",
+   "title": "Le mélangeur et son brûleur",
+   "short": "Il allume le feu lui-même",
+   "lead": "Laiton, andésite, chocolat : le bassin reçoit tout, le brûleur aussi.",
+   "cover": "media/create-melangeur.webp",
+   "caption": "Le combustible arrive avec les ingrédients.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un bassin, un mélangeur deux blocs au-dessus",
+       "d": "Un bloc vide entre les deux."
+      },
+      {
+       "t": "Un brûleur de blaze sous le bassin",
+       "d": "Seulement pour ce qui se chauffe."
+      },
+      {
+       "t": "Colle un Coupleur au bassin",
+       "d": "Range du charbon : il s’en sert."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Un feu surchauffé demande un gâteau de blaze. Il n’en prend que si la recette l’exige."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Le brûleur ne chauffe pas",
+       "cause": "Plus de combustible dans tes racks, ou pas de blaze dans le brûleur."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-deployeur",
+   "topic": "create",
+   "title": "Le déployeur",
+   "short": "Un objet dessous, un dans la main",
+   "lead": "Le Porteur sert les deux : l’objet sur le dépôt, l’autre dans la main du déployeur.",
+   "cover": "media/create-deployeur.webp",
+   "caption": "Une bûche écorcée dessous, de l’alliage d’andésite en main.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un dépôt, un déployeur deux blocs au-dessus",
+       "d": "Tourné vers le bas."
+      },
+      {
+       "t": "Vide sa main",
+       "d": "Il la remplira lui-même."
+      },
+      {
+       "t": "Colle un Coupleur au dépôt",
+       "d": "Et demande."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Il tient déjà autre chose",
+       "cause": "Reprends l’objet, sinon il ne peut pas le remplacer."
+      },
+      {
+       "msg": "Papier de verre",
+       "cause": "Ça s’use, donc ce n’est pas un ingrédient : donne-le-lui toi-même."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-bec",
+   "topic": "create",
+   "title": "Le bec verseur",
+   "short": "Il sert aussi le fluide",
+   "lead": "La base sur le dépôt, le fluide dans le bec. Le tout vient de ton Entrepôt.",
+   "cover": "media/create-bec.webp",
+   "caption": "De la lave, sortie d’une Cuve.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un dépôt, un bec deux blocs au-dessus",
+       "d": "Pas de tuyau à poser."
+      },
+      {
+       "t": "Colle un Coupleur au dépôt",
+       "d": "Avec un rail devant."
+      },
+      {
+       "t": "Range le fluide dans une Cuve",
+       "d": "Un Porteur l’apporte en bocal."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Un autre fluide est dedans",
+       "cause": "Vide le bec : il ne mélange pas."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-vidangeur",
+   "topic": "create",
+   "title": "Le vidangeur",
+   "short": "La bouteille d’un côté, le miel de l’autre",
+   "lead": "Il vide seaux et bouteilles. Le fluide part dans une Cuve.",
+   "cover": "media/create-vidangeur.webp",
+   "caption": "Le récipient revient vide.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Colle un Coupleur au vidangeur",
+       "d": "Avec un rail devant."
+      },
+      {
+       "t": "Aie une Cuve avec de la place",
+       "d": "Le fluide y va."
+      },
+      {
+       "t": "Demande la bouteille vide",
+       "d": "Le miel suit."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Il s’est arrêté",
+       "cause": "Aucune Cuve ne peut prendre ce fluide."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-ventilateur",
+   "topic": "create",
+   "title": "Le ventilateur",
+   "short": "Laver, ou hanter",
+   "lead": "Un ventilateur souffle à travers de l’eau sur un dépôt : ça lave. À travers un feu des âmes : ça hante.",
+   "cover": "media/create-lavage.webp",
+   "caption": "De l’eau entre le ventilateur et le dépôt.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un ventilateur tourné vers un dépôt",
+       "d": "À moins de huit blocs."
+      },
+      {
+       "t": "De l’eau, ou un feu des âmes, entre les deux",
+       "d": "Il reconnaît lequel."
+      },
+      {
+       "t": "Colle un Coupleur au dépôt",
+       "d": "Avec un rail devant."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Laver donne souvent un résultat au hasard : il recommence jusqu’au bon compte."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Ventilateur non reconnu",
+       "cause": "Rien n’est entre lui et le dépôt, ou il aspire au lieu de souffler."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-assembleurs",
+   "topic": "create",
+   "title": "Les assembleurs mécaniques",
+   "short": "Chaque objet dans sa case",
+   "lead": "Il remplit la grille et la lance. Pas de signal, pas d’objet bouche-trou.",
+   "cover": "media/create-assembleurs.webp",
+   "caption": "La dernière flèche montre le Coupleur.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Monte la grille, toutes les flèches à la suite",
+       "d": "Aussi grande que ta plus grande recette."
+      },
+      {
+       "t": "Pose le Coupleur au bout de la dernière flèche",
+       "d": "Le résultat y entre."
+      },
+      {
+       "t": "Demande l’objet",
+       "d": "Une fabrication à la fois."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Il ne prend rien",
+       "cause": "La grille est trop petite, ou un objet traîne dans une case."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-chaine",
+   "topic": "create",
+   "title": "La chaîne d’assemblage",
+   "short": "Du premier rouage à la pièce finie",
+   "lead": "Un tapis, tes machines au-dessus, un Coupleur à chaque bout. Il pose, il attend, il reprend.",
+   "cover": "media/create-chaine.webp",
+   "caption": "Bec, presse, presse : une plaque solide.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "Comment le brancher"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Un Coupleur au début du tapis",
+       "d": "Réglé sur Entrée, puis « La chaîne fait : chaîne d’assemblage »."
+      },
+      {
+       "t": "Un dépôt au bout, avec un Coupleur",
+       "d": "Réglé sur Sortie, même couleur."
+      },
+      {
+       "t": "Un Exporteur sur chaque machine à remplir",
+       "d": "Les déployeurs et les becs du tapis se servent là."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "La chaîne rate parfois une pièce : le raté va dans tes racks, et il recommence."
+    },
+    {
+     "k": "h2",
+     "t": "Si ça bloque"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Plus rien n’arrive au bout",
+       "cause": "Une machine du tapis n’a plus d’objet ou de fluide."
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "journal-actions",

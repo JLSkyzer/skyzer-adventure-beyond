@@ -20,6 +20,8 @@ var Orders = (function () {
     return Math.round(s / 60) + ' min';
   }
 
+  function chance(o) { return Math.max(1, Math.round(o * 100)) + ' %'; }
+
   // Une case par type, gardée d'un envoi à l'autre : la page ne clignote pas et garde sa position.
   function Stock(box, search, none, onPick) {
     var cells = {};
@@ -50,8 +52,8 @@ var Orders = (function () {
 
   /* Devis : ingrédients (ce qu'il faut, ce qu'on a), quantité, durée, bouton. La saisie survit aux mises à jour. */
   function Quote(box, onOrder) {
-    var amount = 0, last = '', q = null, needs, info, input, go;
-    function runs() { return Math.ceil(amount / q.each); }
+    var amount = 0, last = '', q = null, needs, info, input, go, luck;
+    function runs() { return Math.ceil(amount / (q.each * (q.odds || 1)) - 1e-9); }
     function chips() {
       empty(needs);
       q.needs.forEach(function (n) {
@@ -63,6 +65,7 @@ var Orders = (function () {
       info.appendChild(Kit.icon(q.machine));
       info.appendChild(Kit.el('span', { 'class': q.places ? '' : 'lack', text: '× ' + q.places }));
       if (secs) { info.appendChild(Kit.el('em', { text: secs })); }
+      luck.hidden = !(q.odds < 1); luck.textContent = Kit.t(T + 'order.tries', chance(q.odds), full(Math.max(1, runs())));
       go.classList.toggle('off', !amount || !q.places);
     }
     function set(n) { amount = Math.max(0, Math.min(99999, n)); input.value = String(amount); chips(); }
@@ -71,20 +74,22 @@ var Orders = (function () {
       q = list && list[0];
       box.hidden = !q;
       if (!q) { last = ''; empty(box); return; }
-      var same = q.item.name + '|' + q.each + '|' + q.needs.map(function (n) { return n.item.name + n.n; }).join();
+      var same = q.item.name + '|' + q.each + '|' + q.odds + '|' + q.needs.map(function (n) { return n.item.name + n.n; }).join();
       if (same !== last) {
         last = same;
         empty(box);
         needs = Kit.el('div', { 'class': 'needs' });
         info = Kit.el('div', { 'class': 'info' });
+        luck = Kit.el('div', { 'class': 'luck' });
         input = Kit.el('input', { 'class': 'kit-input', maxlength: '5' });
         input.addEventListener('input', function () { amount = parseInt(input.value.replace(/\D/g, ''), 10) || 0; chips(); });
         input.addEventListener('keydown', function (k) { if (Kit.key(k) === 13 && amount) { onOrder(amount); } });
         go = button(Kit.t(T + 'order.make'), '', function () { if (amount) { onOrder(amount); } });
         go.classList.add('seve');
         box.appendChild(Kit.el('div', { 'class': 'line' }, needs, info));
+        box.appendChild(luck);
         box.appendChild(Kit.el('div', { 'class': 'bar' }, button('−', '', function () { set(amount - q.each); }), input, button('+', '', function () { set(amount + q.each); }),
-          button(Kit.t(T + 'order.max'), Kit.t(T + 'order.max.tip'), function () { set(Math.max(q.each, q.can * q.each)); }), go));
+          button(Kit.t(T + 'order.max'), Kit.t(T + 'order.max.tip'), function () { set(Math.max(q.each, Math.floor(q.can * q.each * (q.odds || 1) + 1e-6))); }), go));
         amount = q.each;
         input.value = String(amount);
       }
@@ -107,7 +112,8 @@ var Orders = (function () {
       if (!can) { body.appendChild(Kit.el('div', { 'class': 'note' + (w.state === 'searching' ? '' : ' lack'), text: Kit.t(T + 'wish.' + w.state) })); }
       (can ? w.steps : []).forEach(function (s) {
         var by = Kit.icon(s.machine); by.classList.add('by');
-        way.appendChild(Kit.el('span', { 'class': 'step', title: s.item.name + ' (' + s.machine.name + ')' }, Kit.icon(s.item), by, Kit.el('b', { text: qty(s.item, s.n) })));
+        way.appendChild(Kit.el('span', { 'class': 'step', title: s.item.name + ' (' + s.machine.name + ')' }, Kit.icon(s.item), by, Kit.el('b', { text: (s.odds < 1 ? '≈ ' : '') + qty(s.item, s.n) }),
+          s.odds < 1 ? Kit.el('i', { title: Kit.t(T + 'order.tries', chance(s.odds), full(s.runs)), text: chance(s.odds) }) : null));
       });
       if ((w.lack || []).length) {
         var lack = Kit.el('div', { 'class': 'place' }, Kit.el('span', { text: Kit.t(T + 'wish.place') }));
@@ -180,7 +186,7 @@ var Orders = (function () {
       bar.style.width = Math.round(100 * o.made / o.n) + '%';
       var why = o.paused ? 'paused' : o.cause === 'none' ? '' : o.cause;
       var text = Kit.el('div', { 'class': 'what' }, Kit.el('span', { 'class': 'n', text: (o.item.id === 'skyzer_beyond:warehouse_drop' ? qty(o.item, o.made) + ' / ' + qty(o.item, o.n) : full(o.made) + ' / ' + full(o.n)) }),
-        why ? Kit.el('small', { text: Kit.t(T + 'cause.' + why) }) : o.places ? Kit.el('small', { 'class': 'at' }, Kit.icon(o.machine), Kit.el('span', { text: '× ' + o.places })) : null);
+        why ? Kit.el('small', { text: Kit.t(T + 'cause.' + why) }) : o.odds < 1 && o.places ? Kit.el('small', { 'class': 'at' }, Kit.icon(o.machine), Kit.el('span', { text: '× ' + o.places }), Kit.el('i', { 'class': 'odds', text: chance(o.odds) })) : o.places ? Kit.el('small', { 'class': 'at' }, Kit.icon(o.machine), Kit.el('span', { text: '× ' + o.places })) : null);
       o.missing.forEach(function (m) { text.lastChild.appendChild(Kit.icon(m)); });
       var row = Kit.el('div', { 'class': 'order' + (o.paused ? ' paused' : o.alarm ? ' alarm' : why ? ' wait' : ''), title: o.item.name + ' (' + (o.auto ? Kit.t(T + 'rule.min') : o.mine ? Kit.t(T + 'ui.you') : o.name) + ')' },
         Kit.icon(o.item), text, Kit.el('span', { 'class': 'gauge' }, bar));
@@ -202,5 +208,5 @@ var Orders = (function () {
     box.scrollTop = top;
   }
 
-  return { Stock: Stock, Quote: Quote, Wish: Wish, list: list, act: act, tabs: tabs, short: short, empty: empty };
+  return { Stock: Stock, Quote: Quote, Wish: Wish, list: list, act: act, tabs: tabs, short: short, chance: chance, empty: empty };
 })();

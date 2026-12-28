@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Way;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
@@ -163,14 +165,19 @@ public final class CraftHandlers {
             return;
         }
         if (g instanceof AutomationMenu a) {
-            // JEI nomme les blocs un par un : une presse sur un bassin se reconnaît à son outil ; celle déjà choisie passe d'abord
-            List<String> able = OrderFeed.ids(net).stream().filter(x -> m.machines().contains(x) || m.machines().contains(Machines.shown(x))).toList();
+            // le type de la recette désigne la machine exacte ; sans lui, un des blocs que JEI montre à côté
+            List<String> all = List.copyOf(OrderFeed.ids(net)), typed = all.stream().filter(x -> m.machines().stream().anyMatch(t -> t.startsWith(C2SFillCard.TYPE) && Machines.does(x, t.substring(C2SFillCard.TYPE.length())))).toList();
+            List<String> able = !typed.isEmpty() ? typed : all.stream().filter(x -> m.machines().contains(x) || m.machines().contains(Machines.shown(x))).toList();
             String id = able.contains(a.machine) ? a.machine : able.isEmpty() ? null : able.get(0);
             if (id == null) {
                 say(p, AutomationMenu.SCREEN, Texts.tr("warehouse.jei.no_machine"), false);
                 return;
             }
             a.machine = id;
+            if (!id.isEmpty() && exact(p, a, net, m)) {
+                refresh(p, g, be);
+                return;
+            }
         }
         g.clearGhosts();
         for (int i = 0; i < Math.min(Card.GRID, m.in().size()); i++) {
@@ -182,6 +189,31 @@ public final class CraftHandlers {
             }
         }
         refresh(p, g, be);
+    }
+
+    /** La recette que JEI montre, retrouvée dans le carnet : ses quantités, ses fluides et ses résultats sont ceux du serveur. */
+    private static boolean exact(ServerPlayer p, AutomationMenu a, @Nullable WarehouseNet net, C2SFillCard m) {
+        for (ItemStack out : m.out()) {
+            ItemKey goal = ItemKey.of(out);
+            for (Way<ItemKey> w : WarehouseService.get(p.server).plans().ways(goal)) {
+                if (!Machines.cold(w.machine()).equals(a.machine) || !m.in().stream().filter(l -> !l.isEmpty()).allMatch(l -> w.needs().stream().anyMatch(n -> l.stream().anyMatch(s -> n.any().contains(ItemKey.of(s)))))
+                        || !w.needs().stream().allMatch(n -> DropItem.is(n.any().get(0)) || m.in().stream().anyMatch(l -> l.stream().anyMatch(s -> n.any().contains(ItemKey.of(s)))))) {
+                    continue;
+                }
+                a.clearGhosts();
+                for (int i = 0; i < Math.min(Card.GRID, w.needs().size()); i++) {
+                    Way.Need<ItemKey> n = w.needs().get(i);
+                    a.setGhost(i, best(net, n.any().stream().map(k -> k.stack(1)).toList()).copyWithCount((int) n.count()));
+                }
+                List<Card.Part<ItemKey>> gives = new java.util.ArrayList<>(List.of(new Card.Part<>(goal, w.each(goal))));
+                w.outputs().stream().filter(o -> !o.key().equals(goal)).limit(Card.GRID - 1).forEach(gives::add);
+                for (int i = 0; i < gives.size(); i++) {
+                    a.setGhost(Card.GRID + i, gives.get(i).key().stack(gives.get(i).count()));
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ItemStack best(@Nullable WarehouseNet net, List<ItemStack> any) {
@@ -279,6 +311,9 @@ public final class CraftHandlers {
                 live.add("result", StockFeed.item(drawn.result().key()));
                 live.addProperty("resultCount", drawn.result().count());
             }
+            live.addProperty("odds", drawn == null ? 1 : drawn.odds());
+            live.addProperty("wet", am == null ? "" : IntStream.range(0, 2 * Card.GRID).filter(am::drop)
+                    .mapToObj(i -> am.ghost(i).stack(1).getHoverName().getString() + " " + am.count(i) + " mB").distinct().collect(java.util.stream.Collectors.joining(", ")));
             seen.put(o, "machines", OrderFeed.machines(net));
             com.google.gson.JsonArray found = new com.google.gson.JsonArray();
             seen.found.forEach(k -> {

@@ -57,6 +57,7 @@ public final class Planner<K> {
             this.way = way;
             this.gives = gives;
             this.open = way.needs().size();
+            this.cost = 1 / way.odds(gives); // une recette au hasard coûte autant d'étapes que d'essais
         }
     }
 
@@ -171,7 +172,7 @@ public final class Planner<K> {
         Set<K> seen = new HashSet<>(todo);
         while (!todo.isEmpty()) {
             K k = todo.poll();
-            List<Option<K>> of = seen.size() > MAX_ITEMS ? List.of() : ways.apply(k).stream().filter(w -> w.gives(k) > 0 && usable.test(w)).map(w -> new Option<>(w, k)).toList();
+            List<Option<K>> of = seen.size() > MAX_ITEMS ? List.of() : ways.apply(k).stream().filter(w -> w.each(k) > 0 && usable.test(w)).map(w -> new Option<>(w, k)).toList();
             options.put(k, new ArrayList<>(of));
             for (Option<K> o : of) {
                 for (Way.Need<K> n : o.way.needs()) {
@@ -269,7 +270,8 @@ public final class Planner<K> {
     }
 
     private Draft<K> run(Way<K> w, K goal, long n, Draft<K> d, Set<K> making) {
-        long runs = (n - 1) / w.gives(goal) + 1;
+        double odds = w.odds(goal);
+        long each = w.each(goal), runs = odds >= 1 ? (n - 1) / each + 1 : (long) Math.ceil(n / (each * odds) - 1e-9);
         // le même ingrédient dans plusieurs cases se choisit une fois
         Map<List<K>, Long> wants = new LinkedHashMap<>();
         w.needs().forEach(i -> wants.merge(i.any(), i.count() * runs, Long::sum));
@@ -286,7 +288,7 @@ public final class Planner<K> {
         for (Card.Part<K> p : w.outputs()) {
             d.spare.merge(p.key(), p.count() * runs, Long::sum);
         }
-        d.spare.merge(goal, -n, Long::sum); // le surplus sert aux étapes suivantes
+        d.spare.merge(goal, (odds >= 1 ? 0 : (long) (runs * each * odds + 1e-6)) - n, Long::sum); // le surplus sert aux étapes suivantes
         return d;
     }
 

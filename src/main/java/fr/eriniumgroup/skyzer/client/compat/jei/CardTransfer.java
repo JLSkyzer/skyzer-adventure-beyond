@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.client.compat.jei;
 
+import java.util.stream.Stream;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.resources.ResourceLocation;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.craft.AutomationMenu;
@@ -133,7 +136,8 @@ final class CardTransfer {
                             .map(i -> ForgeRegistries.BLOCKS.getKey(((BlockItem) i).getBlock())).forEach(k -> ids.add(k.toString()));
                 }
             }
-            return ids.stream().limit(C2SFillCard.MAX_MACHINES).toList();
+            ResourceLocation type = recipe instanceof Recipe<?> r ? ForgeRegistries.RECIPE_TYPES.getKey(r.getType()) : null;
+            return Stream.concat(type == null ? Stream.empty() : Stream.of(C2SFillCard.TYPE + type), ids.stream()).limit(C2SFillCard.MAX_MACHINES).toList();
         }
     }
 }

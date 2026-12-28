@@ -13,6 +13,20 @@ Choix pris seul, en prenant l'option recommandée. Tout se change encore : dis-m
 
 - **Étape 8 : prête**, même dossier : la liste d'accès, le panier, « au plus 64 », le gyrophare du Garage.
 
+- **Étape 9 : prête**, même dossier : treize façons de fabriquer avec Create, une chaîne d'assemblage, du lavage au hasard.
+
+## Étape 9, « Create » : à savoir
+- **Comment ça se branche** : un Coupleur contre la machine, et c'est tout. Pour les roues, la scie et les chaînes : un Coupleur à chaque
+  bout, de la même couleur.
+- **Au hasard** : l'écran annonce la chance avant de lancer, et l'Entrepôt recommence jusqu'au compte. Après douze fois le nombre moyen
+  d'essais sans rien, il s'arrête et le dit.
+- **Vrai défaut trouvé en filmant, corrigé** : dans ton pack, une scie connaît quinze recettes pour une même bûche et les alterne. Elle rendait
+  des moules à canon. L'Entrepôt règle maintenant le filtre de la scie et du bassin, puis le vide. Un filtre posé par un joueur n'est jamais changé.
+- **Trois lenteurs trouvées en filmant, corrigées** : la scie s'arrêtait 5 secondes sur 10 ; avec une machine à fluide, chaque Porteur partait
+  pour un seul objet ; et un Porteur partait pour la 17e bûche seule quand un autre venait déjà chercher les 16 premières.
+- **Zones protégées** : un feu allumé juste à côté pouvait apparaître un instant dedans, sans rien brûler. C'est bouché.
+- **Pas pris en charge** : le papier de verre dans la main du déployeur, qui s'use. Le joueur le pose lui-même.
+
 ## Étape 8, « Confort » : à savoir
 - **Qui a le droit** : sans Équipage, ta liste, avec cinq droits par joueur. En Équipage, les rangs décident, dans la page de l'Équipage.
 - **Plus strict qu'avant** : un invité ou un allié de ton Domaine n'utilise plus ton Entrepôt s'il n'est ni sur ta liste, ni dans ton Équipage.

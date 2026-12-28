@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines;
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Contraptions;
 import fr.eriniumgroup.skyzer.warehouse.net.WetBin;
 import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import net.minecraftforge.fluids.FluidStack;
@@ -41,18 +43,52 @@ import java.util.UUID;
 /**
  * Le Coupleur (S8.2), collé à une machine : il y met les ingrédients d'une carte, tour par tour, et en retire ce qui sort. Il
  * ne compte que ce qui est vraiment sorti : une carte fausse ne crée rien.
+ *
+ * <p>Une chaîne de plusieurs machines a deux Coupleurs de la même couleur : l'un ne fait que mettre, l'autre que retirer.</p>
  */
 public final class CouplerBlockEntity extends WorkBlockEntity {
 
     /** Combustible gardé dans le Coupleur, et temps sans résultat, en ticks, avant de dire que rien ne sort. */
     public static final int FUEL_STOCK = 16, SILENCE = 2400;
     /** Tours engagés d'avance dans la machine : assez pour qu'elle ne s'arrête pas, assez peu pour que l'annulation reste utile. */
-    private static final int AHEAD = 8;
+    private static final int AHEAD = 8, TRIES_AHEAD = 16, LINE_AHEAD = 32;
+    /** Ticks sans rien voir bouger avant de dire que les essais engagés n'ont rien donné : dans une machine, dans une chaîne. */
+    private static final int SETTLE = 100, LINE_SETTLE = 600;
+    /** Une chaîne d'assemblage fait plusieurs tours avant de rendre sa première pièce. */
+    private static final int LINE_SILENCE = 6000;
+    /** Essais ratés d'affilée, en nombre d'essais moyens, avant de ne plus y croire : une chance sur cent soixante mille. */
+    private static final int UNLUCKY = 12;
+    /** Après une commande, temps où le Coupleur ramasse encore ce que la machine finit. */
+    private static final int SWEEP = 600;
+    public static final int COLORS = 8;
+
+    /** Seul, au début ou à la fin d'une chaîne. */
+    public enum Mode {
+        ALONE, ENTRY, EXIT;
+
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    private Mode mode = Mode.ALONE;
+    private int color;
+    /** Ce que fait la chaîne, choisi par le joueur ; vide : ce que fait la première machine. */
+    private String does = "";
+    private long misses, sweepUntil;
+    @Nullable private Card<ItemKey> last;
+    /** Ce que l'Entrepôt a mis dans le filtre de la machine, à retirer ensuite ; vide : rien. */
+    private ItemStack aimed = ItemStack.EMPTY;
+    /** Dernière carte dont on a cherché le premier résultat : la recherche lit toutes les recettes. */
+    @Nullable private Card<ItemKey> sought;
+    private ItemStack found = ItemStack.EMPTY;
 
     /** Fin d'un tour déjà commencé : ce que la machine n'a pas encore accepté. */
     private final Map<ItemKey, Long> pending = new LinkedHashMap<>();
     /** Tours dont tout est dans la machine, et résultats sortis depuis le dernier tour complet. */
     private long loaded, got;
+    /** Tours auxquels servent les ingrédients de {@code pending}. */
+    private long batch = 1;
     private long quietSince = -1;
     /** Lot abandonné : finir ce que la machine tient, n'y rien mettre de plus. Redit par la commande à chaque battement. */
     private boolean closing;
@@ -87,16 +123,75 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
                 || be instanceof OwnedBlockEntity o && o.owner() != null && !o.owner().equals(owner()) && !(owner() != null && CrewIndex.sameCrew(o.owner(), owner())) ? null : be;
     }
 
-    /** Identifiant du bloc de la machine ; vide s'il n'y en a pas. */
+    /** Ce que fait la machine, ou la chaîne ; vide s'il n'y en a pas. */
     public String machineId() {
         BlockEntity be = machine();
-        return be == null ? "" : fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.id(level, be.getBlockPos());
+        return be == null || mode == Mode.EXIT ? "" : mode == Mode.ENTRY && !does.isEmpty() ? does : Machines.id(level, be.getBlockPos());
+    }
+
+    /** Toutes les machines dont ce Coupleur peut servir les cartes. */
+    public List<String> able() {
+        String id = machineId();
+        return id.isEmpty() ? List.of() : mode == Mode.ENTRY && !does.isEmpty() ? List.of(id) : Machines.able(level, machine().getBlockPos(), id);
+    }
+
+    public Mode mode() {
+        return mode;
+    }
+
+    public int color() {
+        return color;
+    }
+
+    public String does() {
+        return does;
+    }
+
+    /** Change le rôle du Coupleur ; {@code does} ne sert qu'à l'entrée d'une chaîne. */
+    public void link(Mode m, int c, String what) {
+        mode = m;
+        color = Math.floorMod(c, COLORS);
+        does = m == Mode.ENTRY ? what : "";
+        probedAt = -1;
+        setChanged();
+        sync();
     }
 
     @Override
     public boolean suits(Card<ItemKey> card) {
-        return !card.grid() && card.machine().equals(machineId()) && card.needs().keySet().stream().filter(DropItem::is).allMatch(this::holdsFluid) && slots(level.getGameTime()).stream().anyMatch(s -> !fixes.containsKey(s.key())
+        return !card.grid() && able().contains(card.machine()) && (mode == Mode.ALONE || paired()) && (line() || Contraptions.lets(machine(), () -> first(card), aimed)) && card.needs().keySet().stream().filter(DropItem::is).allMatch(this::holdsFluid) && slots(level.getGameTime()).stream().anyMatch(s -> !fixes.containsKey(s.key())
                 || s.role() == SlotProbe.Role.INPUT || s.role() == SlotProbe.Role.RESERVED);
+    }
+
+    // --- filtre de la machine ---
+
+    private ItemStack first(Card<ItemKey> card) {
+        if (!card.equals(sought)) {
+            found = Contraptions.first(level, card);
+            sought = card;
+        }
+        return found;
+    }
+
+    /** Sans filtre, une scie ou un bassin enchaîne toutes ses recettes : le régler le temps de la commande, puis le vider. */
+    private void aim(@Nullable BlockEntity m, @Nullable Card<ItemKey> card) {
+        if (card == null ? aimed.isEmpty() : !Contraptions.picks(m)) {
+            return;
+        }
+        ItemStack want = card == null || line() ? ItemStack.EMPTY : first(card);
+        if (Contraptions.aim(m, want, aimed)) {
+            aimed = want.copy();
+            setChanged();
+        } else if (card == null) {
+            aimed = ItemStack.EMPTY; // un joueur y a mis autre chose : c'est le sien
+            setChanged();
+        }
+    }
+
+    @Override
+    public void dropAll(java.util.function.Consumer<ItemStack> to) {
+        aim(machine(), null);
+        super.dropAll(to);
     }
 
     // --- réservoirs de la machine ---
@@ -110,7 +205,8 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     /** La machine a-t-elle un réservoir où ce fluide est permis ? */
     private boolean holdsFluid(ItemKey drop) {
         FluidStack f = DropItem.fluid(drop, 1);
-        return tanks(machine()).stream().anyMatch(h -> java.util.stream.IntStream.range(0, h.getTanks()).anyMatch(i -> h.isFluidValid(i, f)));
+        BlockEntity m = machine();
+        return tanks(m != null && fed() ? tool(m) : m).stream().anyMatch(h -> java.util.stream.IntStream.range(0, h.getTanks()).anyMatch(i -> h.isFluidValid(i, f)));
     }
 
     /** Verse d'un coup, ou ne verse rien : un réservoir à moitié servi fausserait le tour. */
@@ -135,6 +231,44 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         return 0;
     }
 
+    // --- chaîne ---
+
+    /** L'autre bout de la chaîne : même couleur, même Entrepôt. */
+    private java.util.stream.Stream<CouplerBlockEntity> ends(Mode m) {
+        WarehouseNet net = level instanceof ServerLevel l ? WarehouseService.get(l.getServer()).net(this) : null;
+        return net == null ? java.util.stream.Stream.empty() : net.works.stream().filter(w -> w instanceof CouplerBlockEntity c && c != this && c.mode == m && c.color == color).map(w -> (CouplerBlockEntity) w);
+    }
+
+    public boolean paired() {
+        return mode == Mode.ALONE || ends(mode == Mode.ENTRY ? Mode.EXIT : Mode.ENTRY).findAny().isPresent();
+    }
+
+    /** Une chaîne où chaque pièce posée finit par rendre quelque chose : réussite ou déchet. */
+    private boolean line() {
+        return mode == Mode.ENTRY && Machines.trait(machineId()).line();
+    }
+
+    @Override
+    protected boolean more() {
+        return mode != Mode.EXIT ? super.more() : ticket() != null && ends(Mode.ENTRY).anyMatch(e -> ticket().order().equals(e.order()) && e.ticket().runs() > 0);
+    }
+
+    /** Le second ingrédient et le fluide vont-ils dans l'outil, au-dessus ? */
+    private boolean fed() {
+        return mode == Mode.ALONE && Machines.trait(machineId()).fed();
+    }
+
+    @Nullable
+    private BlockEntity tool(BlockEntity m) {
+        return level.getBlockEntity(Machines.tool(m.getBlockPos()));
+    }
+
+    /** Où va cet ingrédient : la machine, ou l'outil au-dessus d'elle. */
+    @Nullable
+    private BlockEntity into(BlockEntity m, Card<ItemKey> card, ItemKey k) {
+        return fed() && (DropItem.is(k) || !k.equals(card.inputs().get(0).key())) ? tool(m) : m;
+    }
+
     public boolean failed(UUID order) {
         return order.equals(failed);
     }
@@ -149,13 +283,18 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         return loaded > 0 || !pending.isEmpty();
     }
 
+    /** Une machine sans aucune entrée est peut-être seulement occupée : la scie de Create ne dit accepter que vide. La relire vite. */
+    private long probeEvery() {
+        return ticket() != null && slots.stream().noneMatch(s -> s.role() == SlotProbe.Role.INPUT || s.role() == SlotProbe.Role.RESERVED) ? 5 : 100;
+    }
+
     /** Cases de la machine, relues toutes les 5 s ou quand la machine change. */
     public List<SlotProbe.Slot> slots(long now) {
         BlockEntity m = machine();
         String id = machineId();
         if (m == null) {
             slots = List.of();
-        } else if (probedAt < 0 || now - probedAt >= 100 || !id.equals(machineId)) {
+        } else if (probedAt < 0 || now - probedAt >= probeEvery() || !id.equals(machineId)) {
             List<ItemStack> samples = new ArrayList<>();
             if (ticket() != null) {
                 ticket().card().needs().keySet().stream().filter(k -> !DropItem.is(k)).forEach(k -> samples.add(k.stack(1)));
@@ -199,9 +338,20 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         return true;
     }
 
+    /** Le combustible de la commande en cours : un feu surchauffé ne veut que des gâteaux de blaze. */
+    @Nullable
+    public ItemKey burns() {
+        return ticket() != null && ticket().card().machine().endsWith(Machines.SUPERHEATED) ? ItemKey.of(com.simibubi.create.AllItems.BLAZE_CAKE.asStack()) : fuel;
+    }
+
+    private boolean heated() {
+        return ticket() != null && ticket().card().machine().indexOf(Machines.HEAT) >= 0;
+    }
+
     /** Combustible à faire apporter. */
     public long wantsFuel(long coming, long now) {
-        if (fuel == null || ticket() == null || slots(now).stream().noneMatch(s -> s.role() == SlotProbe.Role.FUEL)) {
+        ItemKey fuel = burns();
+        if (fuel == null || ticket() == null || !heated() && slots(now).stream().noneMatch(s -> s.role() == SlotProbe.Role.FUEL)) {
             return 0;
         }
         long have = spareFuel() + coming - ticket().card().needs().getOrDefault(fuel, 0L) * Math.max(0, ticket().runs() - loaded);
@@ -209,6 +359,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     }
 
     private long spareFuel() {
+        ItemKey fuel = burns();
         return fuel == null ? 0 : super.surplus().getOrDefault(fuel, 0L);
     }
 
@@ -218,10 +369,10 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         Ticket t = ticket();
         Map<ItemKey, Long> m = Bins.content(input);
         if (t != null) {
-            long waiting = Math.max(0, t.runs() - loaded - (pending.isEmpty() ? 0 : 1));
+            long waiting = Math.max(0, t.runs() - loaded - (pending.isEmpty() ? 0 : batch));
             t.card().needs().forEach((k, n) -> m.computeIfPresent(k, (x, had) -> had - n * waiting - pending.getOrDefault(k, 0L)));
-            if (fuel != null) {
-                m.computeIfPresent(fuel, (k, had) -> had - FUEL_STOCK);
+            if (burns() != null) {
+                m.computeIfPresent(burns(), (k, had) -> had - FUEL_STOCK);
             }
         }
         m.values().removeIf(n -> n <= 0);
@@ -239,30 +390,152 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
             because(t == null ? Cause.NONE : Cause.NO_MACHINE);
             return;
         }
+        if (mode == Mode.EXIT) {
+            aim(m, null);
+            because(collect(m, slots(now)) ? Cause.OUTPUT_FULL : paired() ? Cause.NONE : Cause.NO_PAIR);
+            return;
+        }
         if (t == null) {
             because(Cause.NONE);
+            if (last != null && mode == Mode.ALONE && now < sweepUntil && pull(m, slots(now), last)) {
+                sweepUntil = now + SWEEP; // la machine finit encore ce qu'on lui a donné
+            }
+            if (loaded <= 0) {
+                aim(m, null);
+            }
             return;
         }
         List<SlotProbe.Slot> all = slots(now);
-        boolean out = pull(m, all, t.card());
+        boolean out = mode == Mode.ALONE && pull(m, all, t.card());
         t = ticket();
         if (t == null || t.runs() <= 0) {
             loaded = 0;
             pending.clear();
             return;
         }
+        if (t.order().equals(failed)) {
+            because(Cause.NO_OUTPUT);
+            return;
+        }
+        aim(m, t.card());
         feed(m, all);
-        boolean in = push(m, all, t);
-        if (out || in || !committed()) {
+        boolean in = Contraptions.crafter(m) ? assemble(m, t) : push(m, all, t);
+        if (out || in || !committed() || cause() == Cause.COLD) {
             quietSince = now;
+        }
+        if (t.card().random() && tried(m, t.card(), now)) {
+            return;
         }
         if (cause() == Cause.OUTPUT_FULL || cause() == Cause.REFUSED && loaded == 0) {
             return;
         }
-        because(committed() && now - quietSince >= SILENCE ? Cause.NO_OUTPUT : cause() == Cause.REFUSED && loaded > 0 ? Cause.NONE : cause());
+        because(committed() && now - quietSince >= (line() ? LINE_SILENCE : SILENCE) ? Cause.NO_OUTPUT : cause() == Cause.REFUSED && loaded > 0 ? Cause.NONE : cause());
         if (cause() == Cause.NO_OUTPUT) {
             failed = t.order();
             reclaim(m, all, t.card());
+        }
+    }
+
+    /**
+     * Recette au hasard : un essai qui n'a rien donné ne se voit pas. Ses ingrédients ont quitté les cases, et plus rien ne bouge :
+     * il est fini. Rend vrai si la machine ne tient plus rien de ce lot.
+     */
+    private boolean tried(BlockEntity m, Card<ItemKey> card, long now) {
+        if (loaded <= 0 || line() || now - quietSince < (mode == Mode.ENTRY ? LINE_SETTLE : SETTLE)) {
+            return false;
+        }
+        missed(loaded - (mode == Mode.ENTRY ? 0 : waiting(m, card)));
+        return ticket() == null || ticket().runs() <= 0;
+    }
+
+    /** Ces essais n'ont rien donné. */
+    private void missed(long n) {
+        long over = Math.min(n, loaded);
+        if (over <= 0) {
+            return;
+        }
+        loaded -= over;
+        misses += over;
+        quietSince = level.getGameTime();
+        if (misses * ticket().card().odds() >= UNLUCKY) {
+            failed = ticket().order();
+        }
+        finished(over);
+    }
+
+    /** Tours dont le premier ingrédient est encore, intact, dans une case de la machine. */
+    private static long waiting(BlockEntity m, Card<ItemKey> card) {
+        Map.Entry<ItemKey, Long> first = card.needs().entrySet().iterator().next();
+        long inside = 0;
+        for (Direction face : SlotProbe.faces()) {
+            IItemHandler h = SlotProbe.handler(m, face);
+            long here = 0;
+            for (int i = 0; h != null && i < Math.min(SlotProbe.MAX_SLOTS, h.getSlots()); i++) {
+                here += first.getKey().matches(h.getStackInSlot(i)) ? h.getStackInSlot(i).getCount() : 0;
+            }
+            inside = Math.max(inside, here);
+        }
+        return DropItem.is(first.getKey()) ? 0 : (inside + first.getValue() - 1) / first.getValue();
+    }
+
+    /** Bout de chaîne : tout ce qui s'y présente sort, sauf une pièce encore en travail. Rend vrai si la place manque. */
+    private boolean collect(BlockEntity m, List<SlotProbe.Slot> all) {
+        boolean full = false;
+        for (SlotProbe.Slot s : all) {
+            IItemHandler h = SlotProbe.handler(m, s.face());
+            ItemStack seen = h == null || s.index() >= h.getSlots() ? ItemStack.EMPTY : h.extractItem(s.index(), 64, true);
+            if (seen.isEmpty() || seen.getTagElement("SequencedAssembly") != null) {
+                continue;
+            }
+            int n = (int) land(ItemKey.of(seen), seen.getCount(), true);
+            full |= n < seen.getCount();
+            ItemStack took = n <= 0 ? ItemStack.EMPTY : h.extractItem(s.index(), n, false);
+            long over = took.isEmpty() ? 0 : took.getCount() - land(ItemKey.of(took), took.getCount(), false);
+            if (over > 0) { // la machine a donné autre chose que ce qu'elle montrait
+                net.minecraft.world.level.block.Block.popResource(level, worldPosition, took.copyWithCount((int) over));
+            }
+        }
+        for (IFluidHandler h : tanks(m)) {
+            FluidStack f = h.drain(WetBin.STACK, IFluidHandler.FluidAction.SIMULATE);
+            long n = f.isEmpty() ? 0 : land(DropItem.key(f), f.getAmount(), true);
+            full |= n < f.getAmount();
+            if (n > 0) {
+                land(DropItem.key(f), h.drain((int) n, IFluidHandler.FluidAction.EXECUTE).getAmount(), false);
+            }
+        }
+        return full;
+    }
+
+    /**
+     * Pose au bout de la chaîne ce qui en sort. Un résultat attendu appartient à la commande de l'entrée : la sortie la porte
+     * aussi, le temps qu'un robot vienne le chercher ici. Rend ce qui est entré.
+     */
+    private long land(ItemKey k, long n, boolean simulate) {
+        CouplerBlockEntity by = feeder(k);
+        if (by != null && ticket() != null && !ticket().order().equals(by.order())) {
+            return 0; // deux commandes par la même sortie : chacune son tour
+        }
+        long in = Bins.room(output, k, n, Map.of());
+        if (!simulate && in > 0) {
+            if (by != null && ticket() == null) {
+                assign(by.order(), by.ticket().card(), 0);
+            }
+            Bins.put(output, k, in);
+            if (by != null) {
+                by.arrived(k, in);
+            } else {
+                ends(Mode.ENTRY).forEach(e -> e.passed(in));
+            }
+            setChanged();
+        }
+        return in;
+    }
+
+    /** Autre chose que le résultat est sorti de la chaîne : elle avance, et pour un assemblage c'est un raté. */
+    private void passed(long n) {
+        quietSince = level.getGameTime();
+        if (ticket() != null && line() && ticket().card().random()) {
+            missed(n);
         }
     }
 
@@ -276,7 +549,9 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
                 continue;
             }
             ItemKey k = ItemKey.of(seen);
-            if (s.role() != SlotProbe.Role.OUTPUT && (!card.gives().containsKey(k) || card.needs().containsKey(k))) {
+            // sur un dépôt, un sous-produit resté à la place des ingrédients bloquerait tout
+            boolean result = card.gives().containsKey(k) || Contraptions.stand(m) && seen.getTagElement("SequencedAssembly") == null;
+            if (s.role() != SlotProbe.Role.OUTPUT && (!result || card.needs().containsKey(k))) {
                 continue;
             }
             int n = (int) Bins.room(output, k, seen.getCount(), Map.of());
@@ -312,6 +587,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         }
         long each = card.gives().get(k);
         got += n;
+        misses = 0;
         long runs = got / each;
         got %= each;
         loaded = Math.max(0, loaded - runs);
@@ -388,22 +664,33 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
      */
     private ItemStack receive(ItemStack stack, boolean simulate) {
         ItemKey k = ItemKey.of(stack);
+        if (mode == Mode.EXIT) {
+            return stack.copyWithCount((int) (stack.getCount() - land(k, stack.getCount(), simulate)));
+        }
         CouplerBlockEntity by = feeder(k);
         long n = stack.getCount(), there = by == null ? 0 : Bins.room(by.output, k, n, Map.of()), here = by == this ? 0 : Bins.room(output, k, n - there, Map.of());
         if (!simulate && there + here > 0) {
             Bins.put(output, k, here);
             if (by != null) {
                 Bins.put(by.output, k, there);
-                by.quietSince = level.getGameTime();
-                by.count(by.ticket().card(), k, there + here);
+                by.arrived(k, there + here);
             }
             setChanged();
         }
         return there + here >= n ? ItemStack.EMPTY : stack.copyWithCount((int) (n - there - here));
     }
 
+    /** Un résultat de ce Coupleur est sorti par un autre. */
+    private void arrived(ItemKey k, long n) {
+        quietSince = level.getGameTime();
+        count(ticket().card(), k, n);
+    }
+
     @Nullable
     private CouplerBlockEntity feeder(ItemKey k) {
+        if (mode == Mode.EXIT) {
+            return ends(Mode.ENTRY).filter(c -> c.expects(k)).findFirst().orElse(null);
+        }
         if (expects(k)) {
             return this;
         }
@@ -440,10 +727,25 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
 
     /** Rien n'est sorti : reprend les ingrédients que la machine n'a pas touchés, sinon ils boucheraient la recette suivante. */
     private void reclaim(BlockEntity m, List<SlotProbe.Slot> all, Card<ItemKey> card) {
+        if (mode != Mode.ALONE) {
+            return; // ce qui roule sur une chaîne finit par en sortir
+        }
         for (Map.Entry<ItemKey, Long> e : card.needs().entrySet()) {
             long left = Bins.room(input, e.getKey(), e.getValue() * loaded, Map.of());
             if (DropItem.is(e.getKey())) {
-                Bins.put(input, e.getKey(), drain(m, e.getKey(), left));
+                Bins.put(input, e.getKey(), drain(into(m, card, e.getKey()), e.getKey(), left));
+                continue;
+            }
+            BlockEntity in = into(m, card, e.getKey());
+            if (in != null && in != m) {
+                IItemHandler h = SlotProbe.handler(in, null);
+                for (int i = 0; h != null && i < h.getSlots() && left > 0; i++) {
+                    if (e.getKey().matches(h.extractItem(i, (int) left, true))) {
+                        int n = h.extractItem(i, (int) left, false).getCount();
+                        Bins.put(input, e.getKey(), n);
+                        left -= n;
+                    }
+                }
                 continue;
             }
             for (SlotProbe.Slot s : all) {
@@ -458,6 +760,13 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     }
 
     private void feed(BlockEntity m, List<SlotProbe.Slot> all) {
+        ItemKey fuel = burns();
+        if (heated()) {
+            if (fuel != null && spareFuel() > 0 && Contraptions.stoke(level, m.getBlockPos(), fuel.stack(1))) {
+                Bins.take(input, fuel, 1);
+            }
+            return;
+        }
         long inside = 0; // une même case peut se montrer par plusieurs faces
         for (SlotProbe.Slot s : all) {
             IItemHandler h = s.role() == SlotProbe.Role.FUEL ? SlotProbe.handler(m, s.face()) : null;
@@ -469,23 +778,60 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         }
     }
 
+    /** Assembleurs mécaniques : une grille à la fois, chaque objet dans sa case. */
+    private boolean assemble(BlockEntity m, Ticket t) {
+        if (loaded > 0) {
+            Contraptions.start(m); // arrêtés faute de rotation, ils repartent quand elle revient
+            return false;
+        }
+        if (closing || Lots.possible(Bins.content(input), t.card().needs()) <= 0) {
+            return false;
+        }
+        if (!Contraptions.lay(level, m, t.card(), false)) {
+            because(Cause.REFUSED);
+            return false;
+        }
+        because(Cause.NONE);
+        t.card().needs().forEach((k, n) -> Bins.take(input, k, n));
+        loaded = 1;
+        setChanged();
+        return true;
+    }
+
     /** Engage des tours entiers : jamais un seul ingrédient d'une recette qui en demande deux. */
     private boolean push(BlockEntity m, List<SlotProbe.Slot> all, Ticket t) {
         boolean moved = settlePending(m, all);
-        while (!closing && pending.isEmpty() && loaded < Math.min(AHEAD, t.runs()) && Lots.possible(Bins.content(input), t.card().needs()) > 0) {
-            for (Map.Entry<ItemKey, Long> e : t.card().needs().entrySet()) {
-                if (insert(m, all, e.getKey(), e.getValue(), SlotProbe.Role.INPUT, true) < e.getValue()) {
-                    if (loaded == 0) {
-                        because(Cause.REFUSED);
-                    }
-                    return moved;
+        if (heated() && !Contraptions.hot(level, m.getBlockPos(), t.card().machine())) {
+            because(Cause.COLD);
+            return moved;
+        }
+        if (cause() == Cause.COLD) {
+            because(Cause.NONE);
+        }
+        long ahead = mode == Mode.ENTRY ? LINE_AHEAD : t.card().random() ? TRIES_AHEAD : AHEAD;
+        while (!closing && pending.isEmpty() && loaded < Math.min(ahead, t.runs()) && Lots.possible(Bins.content(input), t.card().needs()) > 0) {
+            // un dépôt ne se remplit qu'une fois vide : tout le lot d'un coup, sinon il travaillerait objet par objet
+            long n = loaded == 0 && mode == Mode.ALONE && Contraptions.stand(m) ? Math.min(Math.min(ahead, t.runs()), Lots.possible(Bins.content(input), t.card().needs())) : 1;
+            while (n > 1 && !takes(m, all, t.card(), n)) {
+                n /= 2;
+            }
+            if (!takes(m, all, t.card(), n)) {
+                if (loaded == 0) {
+                    because(Cause.REFUSED);
                 }
+                return moved;
             }
             because(Cause.NONE);
-            pending.putAll(t.card().needs());
+            batch = n;
+            t.card().needs().forEach((k, each) -> pending.put(k, each * batch));
             moved |= settlePending(m, all);
         }
         return moved;
+    }
+
+    /** La machine a-t-elle la place pour les ingrédients de {@code runs} tours ? */
+    private boolean takes(BlockEntity m, List<SlotProbe.Slot> all, Card<ItemKey> card, long runs) {
+        return card.needs().entrySet().stream().allMatch(e -> give(m, all, card, e.getKey(), e.getValue() * runs, true) >= e.getValue() * runs);
     }
 
     private boolean settlePending(BlockEntity m, List<SlotProbe.Slot> all) {
@@ -494,7 +840,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         }
         boolean moved = false;
         for (Map.Entry<ItemKey, Long> e : Map.copyOf(pending).entrySet()) {
-            long n = insert(m, all, e.getKey(), Math.min(e.getValue(), Bins.count(input, e.getKey())), SlotProbe.Role.INPUT, false);
+            long n = give(m, all, ticket().card(), e.getKey(), Math.min(e.getValue(), Bins.count(input, e.getKey())), false);
             if (n > 0) {
                 Bins.take(input, e.getKey(), n);
                 pending.computeIfPresent(e.getKey(), (k, had) -> had == n ? null : had - n);
@@ -502,10 +848,20 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
             }
         }
         if (pending.isEmpty()) {
-            loaded++;
+            loaded += batch;
         }
         setChanged();
         return moved;
+    }
+
+    /** Donne un ingrédient à la machine, ou à l'outil qui l'attend ; rend ce qui est entré. */
+    private long give(BlockEntity m, List<SlotProbe.Slot> all, Card<ItemKey> card, ItemKey k, long n, boolean simulate) {
+        BlockEntity to = into(m, card, k);
+        if (to == null || to == m || DropItem.is(k)) {
+            return to == null ? 0 : insert(to, all, k, n, SlotProbe.Role.INPUT, simulate);
+        }
+        IItemHandler h = SlotProbe.handler(to, null);
+        return h == null ? 0 : n - net.minecraftforge.items.ItemHandlerHelper.insertItem(h, k.stack(n), simulate).getCount();
     }
 
     /** Pose dans les cases de ce rôle, une même case n'étant essayée qu'à travers une face à la fois ; rend ce qui est entré. */
@@ -551,6 +907,11 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     @Override
     protected void setTicket(@Nullable Ticket t) {
         if (t == null || ticket() == null) {
+            if (ticket() != null && level != null) {
+                last = ticket().card();
+                sweepUntil = level.getGameTime() + SWEEP;
+            }
+            misses = 0;
             closing = false;
             loaded = 0;
             got = 0;
@@ -567,7 +928,9 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         super.saveContent(tag);
         tag.putLong("Loaded", loaded);
         tag.putLong("Got", got);
+        tag.putLong("Batch", batch);
         tag.putDouble("Pace", pace);
+        saveClient(tag);
         ListTag p = new ListTag();
         pending.forEach((k, n) -> p.add(k.save(n)));
         tag.put("Pending", p);
@@ -575,6 +938,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         CompoundTag f = new CompoundTag();
         fixes.forEach((k, r) -> f.putString(k, r.name()));
         tag.put("Fixes", f);
+        tag.put("Aimed", aimed.save(new CompoundTag()));
         if (failed != null) {
             tag.putUUID("Failed", failed);
         }
@@ -583,11 +947,19 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     @Override
     protected void loadContent(CompoundTag tag) {
         super.loadContent(tag);
+        try {
+            mode = tag.contains("Mode") ? Mode.valueOf(tag.getString("Mode")) : Mode.ALONE;
+        } catch (IllegalArgumentException e) {
+            mode = Mode.ALONE;
+        }
+        color = Math.floorMod(tag.getInt("Color"), COLORS);
+        does = tag.getString("Does");
         if (!tag.contains("Fixes")) {
             return;
         }
         loaded = tag.getLong("Loaded");
         got = tag.getLong("Got");
+        batch = Math.max(1, tag.getLong("Batch"));
         pace = tag.getDouble("Pace");
         pending.clear();
         for (Tag t : tag.getList("Pending", Tag.TAG_COMPOUND)) {
@@ -606,6 +978,15 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
                 // rôle d'une autre version : la détection décide
             }
         }
+        aimed = ItemStack.of(tag.getCompound("Aimed"));
         failed = tag.hasUUID("Failed") ? tag.getUUID("Failed") : null;
+    }
+
+    @Override
+    protected void saveClient(CompoundTag tag) {
+        super.saveClient(tag);
+        tag.putString("Mode", mode.name());
+        tag.putInt("Color", color);
+        tag.putString("Does", does);
     }
 }

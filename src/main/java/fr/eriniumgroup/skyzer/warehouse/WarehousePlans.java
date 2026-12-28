@@ -68,7 +68,7 @@ public final class WarehousePlans {
     /** Machines que cet Entrepôt peut servir. */
     static Set<String> machines(WarehouseNet net) {
         return net.works.stream().filter(w -> !net.access(w.storeId()).isEmpty())
-                .map(w -> w instanceof CouplerBlockEntity c ? c.machineId() : w instanceof CraftStationBlockEntity ? "" : null).filter(java.util.Objects::nonNull)
+                .map(w -> w instanceof CouplerBlockEntity c ? c.paired() ? c.able() : List.<String>of() : w instanceof CraftStationBlockEntity ? List.of("") : List.<String>of()).flatMap(List::stream)
                 .collect(Collectors.toSet());
     }
 
@@ -78,7 +78,27 @@ public final class WarehousePlans {
         WayReader.Book b = book == null ? null : book.getNow(null);
         Set<String> have = machines(net);
         List<String> all = b == null ? List.of() : b.of(k).stream().map(Way::machine).distinct().toList();
-        return all.isEmpty() || all.stream().anyMatch(have::contains) ? null : all.get(0);
+        // la machine est là, mais froide : c'est le brûleur qui manque
+        return all.isEmpty() || all.stream().anyMatch(have::contains) ? null : have.contains(Machines.cold(all.get(0))) ? "create:blaze_burner" : all.get(0);
+    }
+
+    /** Façons connues de faire cet objet ; vide tant que les recettes ne sont pas lues. */
+    public List<Way<ItemKey>> ways(ItemKey k) {
+        WayReader.Book b = book().getNow(null);
+        return b == null ? List.of() : b.of(k);
+    }
+
+    /** La carte telle que la recette la connaît : ses vraies quantités, ses chances, et s'il lui faut du feu. */
+    public Card<ItemKey> known(Card<ItemKey> c) {
+        ItemKey goal = c.result().key();
+        for (Way<ItemKey> w : c.grid() || c.smart() ? List.<Way<ItemKey>>of() : ways(goal)) {
+            if (Machines.cold(w.machine()).equals(Machines.cold(c.machine())) && w.takes(c.needs())) {
+                List<Card.Part<ItemKey>> out = new java.util.ArrayList<>(List.of(new Card.Part<>(goal, w.each(goal))));
+                w.outputs().stream().filter(p -> !p.key().equals(goal)).limit(Card.GRID - 1).forEach(out::add);
+                return new Card<>(w.machine(), c.inputs(), out, w.odds(goal));
+            }
+        }
+        return c;
     }
 
     CompletableFuture<Planner.Plan<ItemKey>> plan(WarehouseNet net, ItemKey goal, long wanted, Map<ItemKey, Long> free, Set<ItemKey> banned) {

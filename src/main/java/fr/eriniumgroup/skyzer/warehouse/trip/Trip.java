@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.trip;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import java.util.Map;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import net.minecraft.nbt.CompoundTag;
@@ -93,9 +94,9 @@ public final class Trip {
         }
     }
 
-    /** Objets à prendre. */
+    /** Objets à prendre ; les fluides y comptent par pile. */
     public static long items(List<Stop> stops) {
-        return stops.stream().filter(Stop::take).mapToLong(Stop::count).sum();
+        return stops.stream().filter(Stop::take).mapToLong(s -> DropItem.weigh(s.key(), s.count())).sum();
     }
 
     /** Ajoute les arrêts d'une autre tournée avant le départ : on prend tout, puis on sert dans l'ordre donné. */

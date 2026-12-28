@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -55,6 +56,20 @@ public final class CouplerHandlers {
                 } catch (IllegalArgumentException ignored) {
                     // rôle inconnu : rien ne change
                 }
+            }
+        });
+        reg("mode", (c, in) -> {
+            try {
+                c.link(CouplerBlockEntity.Mode.valueOf(OrderFeed.string(in, "mode").toUpperCase(Locale.ROOT)), c.color(), c.does());
+            } catch (IllegalArgumentException ignored) {
+                // mode inconnu : rien ne change
+            }
+        });
+        reg("color", (c, in) -> c.link(c.mode(), (int) Math.min(CouplerBlockEntity.COLORS - 1, Math.max(0, OrderFeed.count(in, "color"))), c.does()));
+        reg("does", (c, in) -> {
+            String id = OrderFeed.string(in, "id");
+            if (id.isEmpty() || Machines.lines().contains(id)) {
+                c.link(c.mode(), c.color(), id);
             }
         });
         reg("fuel", (c, in) -> {
@@ -129,8 +144,22 @@ public final class CouplerHandlers {
         JsonObject o = new JsonObject();
         o.addProperty("status", (net == null ? BlockStatus.NO_DATA : c.status()).id());
         String machine = c.machineId();
-        o.addProperty("found", !machine.isEmpty());
-        o.add("machine", OrderFeed.machine(machine.isEmpty() ? "minecraft:barrier" : machine));
+        boolean exit = c.mode() == CouplerBlockEntity.Mode.EXIT;
+        o.addProperty("found", exit ? c.machine() != null : !machine.isEmpty());
+        o.addProperty("fire", c.able().size() > 1);
+        o.addProperty("mode", c.mode().id());
+        o.addProperty("color", c.color());
+        o.addProperty("does", c.does());
+        o.addProperty("paired", c.paired());
+        JsonArray lines = new JsonArray();
+        for (String id : c.mode() == CouplerBlockEntity.Mode.ENTRY ? Machines.lines() : List.<String>of()) {
+            JsonObject x = new JsonObject();
+            x.addProperty("id", id);
+            x.add("item", OrderFeed.machine(id));
+            lines.add(x);
+        }
+        o.add("lines", lines);
+        o.add("machine", exit && c.machine() != null ? fr.eriniumgroup.skyzer.web.WebJson.item(new net.minecraft.world.item.ItemStack(c.machine().getBlockState().getBlock())) : OrderFeed.machine(machine.isEmpty() ? "minecraft:barrier" : machine));
         o.addProperty("cause", c.cause().id());
         JsonArray slots = new JsonArray();
         for (SlotProbe.Slot s : c.slots(now(c))) {
@@ -144,7 +173,7 @@ public final class CouplerHandlers {
         }
         o.add("slots", slots);
         JsonArray work = new JsonArray();
-        if (c.ticket() != null) {
+        if (c.ticket() != null && c.ticket().runs() > 0) {
             JsonObject x = new JsonObject();
             x.add("item", StockFeed.item(c.ticket().card().result().key()));
             x.addProperty("runs", c.ticket().runs());

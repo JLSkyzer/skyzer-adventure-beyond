@@ -21,6 +21,8 @@
     }
     var r = $('result'); Orders.empty(r);
     if (l.result) { r.appendChild(Kit.icon(l.result)); if (l.resultCount > 1) { r.appendChild(Kit.el('b', { text: String(l.resultCount) })); } }
+    if (l.odds < 1) { r.appendChild(Kit.el('i', { text: Orders.chance(l.odds) })); }
+    $('wet').textContent = l.wet || '';
     $('write').classList.toggle('off', !l.ready || !l.blank);
     var k = $('blank'); Orders.empty(k);
     k.appendChild(Kit.el('img', { 'class': 'kit-icon', src: 'mod://skyzer_beyond/warehouse_automation/card.png' })); k.appendChild(Kit.el('b', { text: '× ' + (l.blank || 0) }));
@@ -47,7 +49,7 @@
       d.addEventListener('click', function () {
         picking = false; Kit.send('machine', { id: m.id });
         if (smart) { document.querySelector('#tabs button[data-to="stock"]').click(); $('search').focus(); return; }
-        if (m.id) { Kit.send('recipes', { id: m.id }); }
+        if (m.id) { Kit.send('recipes', { id: m.id, show: m.show }); }
         show();
       });
       box.appendChild(d);

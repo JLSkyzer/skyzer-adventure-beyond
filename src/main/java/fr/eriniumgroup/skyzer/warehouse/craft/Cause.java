@@ -21,6 +21,10 @@ public enum Cause {
     OUTPUT_FULL,
     /** Le Coupleur n'est plus collé à une machine. */
     NO_MACHINE,
+    /** L'autre bout de la chaîne manque : aucun Coupleur de la même couleur. */
+    NO_PAIR,
+    /** Le brûleur ne chauffe pas encore assez. */
+    COLD,
     PAUSED;
 
     public String id() {

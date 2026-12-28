@@ -31,6 +31,9 @@ public final class Cards {
         t.putString("Machine", c.machine());
         t.put("In", parts(c.inputs()));
         t.put("Out", parts(c.outputs()));
+        if (c.random()) {
+            t.putDouble("Odds", c.odds());
+        }
         return t;
     }
 
@@ -47,7 +50,7 @@ public final class Cards {
         if (in == null || out == null || out.contains(null)) {
             return null;
         }
-        Card<ItemKey> c = new Card<>(t.getString("Machine"), in, out);
+        Card<ItemKey> c = new Card<>(t.getString("Machine"), in, out, t.contains("Odds") ? t.getDouble("Odds") : 1);
         return c.valid(MAX_COUNT) ? c : null;
     }
 

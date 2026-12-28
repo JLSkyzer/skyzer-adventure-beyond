@@ -103,7 +103,9 @@ public final class WishFeed {
         for (Planner.Step<ItemKey> s : plan.steps()) {
             JsonObject x = new JsonObject();
             x.add("item", StockFeed.item(s.card().result().key()));
-            x.addProperty("n", s.runs() * s.card().gives().get(s.card().result().key()));
+            x.addProperty("n", s.card().expected(s.runs()));
+            x.addProperty("odds", s.card().odds());
+            x.addProperty("runs", s.runs());
             x.add("machine", OrderFeed.machine(s.card().machine()));
             steps.add(x);
             double each = OrderFeed.pace(net, s.card());

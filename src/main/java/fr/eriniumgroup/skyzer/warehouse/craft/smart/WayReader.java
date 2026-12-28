@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse.craft.smart;
 
+import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
+import com.simibubi.create.content.processing.recipe.ProcessingOutput;
 import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
@@ -29,8 +32,8 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 /**
- * Traduit les recettes du serveur en façons de fabriquer (S8.4). Une recette illisible, à chaud ou sans résultat sûr est
- * ignorée. Sans effet de bord : se fait hors du fil du serveur, sur la liste des recettes prise dans le fil.
+ * Traduit les recettes du serveur en façons de fabriquer (S8.4). Une recette illisible est ignorée, un résultat
+ * au hasard garde ses chances. Sans effet de bord : se fait hors du fil du serveur, sur la liste des recettes prise dans le fil.
  */
 public final class WayReader {
 
@@ -44,7 +47,12 @@ public final class WayReader {
         }
     }
 
-    private record Raw(List<Way.Need<ItemKey>> in, List<Card.Part<ItemKey>> out) {}
+    /** @param with ce qui s'ajoute à l'identifiant de la machine : un brûleur */
+    private record Raw(List<Way.Need<ItemKey>> in, List<Card.Part<ItemKey>> out, List<Way.Luck<ItemKey>> lucky, String with) {
+        Raw(List<Way.Need<ItemKey>> in, List<Card.Part<ItemKey>> out) {
+            this(in, out, List.of(), "");
+        }
+    }
 
     private final RegistryAccess access;
     private final Map<String, AccessibleObject> members = new HashMap<>();
@@ -76,7 +84,7 @@ public final class WayReader {
                 for (Machines.Entry e : byType.getOrDefault(r.getType(), List.of())) {
                     Raw raw = machine(r, e);
                     for (String m : raw == null ? List.<String>of() : e.machines()) {
-                        add(ways, m.equals(e.machines().get(0)) ? read : null, e.type(), new Way<>(m, raw.in(), raw.out()));
+                        add(ways, m.equals(e.machines().get(0)) ? read : null, e.type(), new Way<>(m + raw.with(), raw.in(), raw.out(), raw.lucky()));
                     }
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError ex) {
@@ -92,10 +100,10 @@ public final class WayReader {
     }
 
     private static void add(Map<ItemKey, List<Way<ItemKey>>> ways, Map<String, Integer> read, String type, Way<ItemKey> w) {
-        if (w == null || w.outputs().isEmpty() || w.needs().isEmpty() || w.needs().size() > Card.GRID || w.needs().stream().anyMatch(n -> n.any().isEmpty())) {
+        if (w == null || w.outputs().isEmpty() && w.lucky().isEmpty() || w.needs().isEmpty() || w.needs().size() > Card.GRID || w.needs().stream().anyMatch(n -> n.any().isEmpty())) {
             return;
         }
-        w.outputs().stream().map(Card.Part::key).distinct().forEach(k -> ways.computeIfAbsent(k, x -> new ArrayList<>()).add(w));
+        java.util.stream.Stream.concat(w.outputs().stream().map(Card.Part::key), w.lucky().stream().map(Way.Luck::key)).distinct().forEach(k -> ways.computeIfAbsent(k, x -> new ArrayList<>()).add(w));
         if (read != null) {
             read.merge(type, 1, Integer::sum);
         }
@@ -123,7 +131,10 @@ public final class WayReader {
 
     private Raw machine(Recipe<?> r, Machines.Entry e) throws ReflectiveOperationException {
         if (r instanceof ProcessingRecipe<?> p) {
-            return create(p);
+            return create(p, e);
+        }
+        if (r instanceof SequencedAssemblyRecipe s) {
+            return line(s);
         }
         List<Way.Need<ItemKey>> in = new ArrayList<>();
         if (e.inputs().isEmpty()) {
@@ -155,17 +166,34 @@ public final class WayReader {
         return v instanceof Object[] a ? Arrays.asList(a) : Collections.singletonList(v);
     }
 
-    private static Raw create(ProcessingRecipe<?> p) {
-        if (p.getRequiredHeat() != HeatCondition.NONE) {
-            return null;
+    private static Raw create(ProcessingRecipe<?> p, Machines.Entry e) {
+        HeatCondition heat = p.getRequiredHeat();
+        if (heat != HeatCondition.NONE && !e.traits().heat() || p instanceof ItemApplicationRecipe a && a.shouldKeepHeldItem()) {
+            return null; // un outil gardé s'use dans la main du déployeur : ce n'est pas un ingrédient
         }
         List<Way.Need<ItemKey>> in = new ArrayList<>();
         p.getIngredients().forEach(i -> in.add(need(Arrays.asList(i.getItems()), 1)));
         p.getFluidIngredients().forEach(f -> in.add(new Way.Need<>(f.getMatchingFluidStacks().stream().limit(MAX_ANY).map(DropItem::key).distinct().toList(), f.getRequiredAmount())));
-        // un résultat au hasard n'est pas promis
-        List<Card.Part<ItemKey>> out = new ArrayList<>(parts(p.getRollableResults().stream().filter(o -> o.getChance() >= 1).map(o -> o.getStack()).toList()));
+        List<Way.Need<ItemKey>> all = merged(in);
+        if (e.traits().fed() && all.size() != in.size()) {
+            return null; // deux fois le même objet, l'un dessous et l'autre dans l'outil : la carte ne saurait pas les séparer
+        }
+        List<Card.Part<ItemKey>> out = new ArrayList<>(parts(p.getRollableResults().stream().filter(o -> o.getChance() >= 1).map(ProcessingOutput::getStack).toList()));
         p.getFluidResults().stream().filter(f -> !f.isEmpty()).forEach(f -> out.add(new Card.Part<>(DropItem.key(f), f.getAmount())));
-        return new Raw(merged(in), out);
+        return new Raw(all, out, luck(p.getRollableResults(), 1), heat == HeatCondition.NONE ? "" : heat == HeatCondition.HEATED ? Machines.HEATED : Machines.SUPERHEATED);
+    }
+
+    /** Une chaîne d'assemblage : la pièce de départ seulement, le reste attend dans les déployeurs et les becs de la chaîne. */
+    private static Raw line(SequencedAssemblyRecipe s) {
+        double all = s.resultPool.stream().mapToDouble(ProcessingOutput::getChance).sum();
+        List<Way.Luck<ItemKey>> lucky = all <= 0 ? List.of() : luck(s.resultPool, all);
+        List<Card.Part<ItemKey>> sure = s.resultPool.size() == 1 ? parts(List.of(s.resultPool.get(0).getStack())) : List.of();
+        return new Raw(List.of(need(Arrays.asList(s.getIngredient().getItems()), 1)), sure, sure.isEmpty() ? lucky : List.of(), "");
+    }
+
+    /** @param all somme des chances : 1 quand chaque résultat se tire à part */
+    private static List<Way.Luck<ItemKey>> luck(List<ProcessingOutput> pool, double all) {
+        return pool.stream().filter(o -> o.getChance() > 0 && o.getChance() < all && !o.getStack().isEmpty()).map(o -> new Way.Luck<>(ItemKey.of(o.getStack()), o.getStack().getCount(), o.getChance() / all)).toList();
     }
 
     /** Une ligne par ingrédient : trois fois le même en font une de trois. */

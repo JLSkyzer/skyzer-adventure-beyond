@@ -181,15 +181,17 @@ def curse = { String slug, String fichier ->
     "curse.maven:${slug}-${projet}:${id}"
 }
 
-// Ponder/Catnip et Flywheel sont embarqués dans le jar de Create (jar-in-jar) : le port cinétique hérite de classes qui
+// Ponder/Catnip, Flywheel et Registrate sont embarqués dans le jar de Create (jar-in-jar) : le port cinétique hérite de classes qui
 // les référencent. Extraits du jar déjà résolu, pour la compilation seulement (à l'exécution, Forge les charge de Create).
 configurations {
     createJar { transitive = false }
 }
 def createLibsDir = layout.buildDirectory.dir('create-jarjar')
+def createLibs = ['Ponder', 'flywheel', 'Registrate'].collect { "META-INF/jarjar/${it}-*.jar" as String }
 def extractCreateLibs = tasks.register('extractCreateLibs', Sync) {
+    inputs.property('libs', createLibs) // Gradle suit le jar de Create, pas ce qu'on en garde
     from({ zipTree(configurations.createJar.singleFile) }) {
-        include 'META-INF/jarjar/Ponder-*.jar', 'META-INF/jarjar/flywheel-*.jar'
+        include createLibs
         eachFile { path = name }
         includeEmptyDirs = false
     }

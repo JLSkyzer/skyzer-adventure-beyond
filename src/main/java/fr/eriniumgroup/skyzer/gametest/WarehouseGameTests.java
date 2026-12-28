@@ -566,7 +566,9 @@ public final class WarehouseGameTests {
             for (net.minecraft.world.item.Item i : GOODS) {
                 ItemKey k = ItemKey.of(new ItemStack(i));
                 long n = inRacks(h, k) + hub.takeable(k) + out(hub, k) + a.cargo.getOrDefault(k, 0L) + b.cargo.getOrDefault(k, 0L);
-                need(h, svc(h).net(hub) == null || n == 128, k + " : " + n + " au lieu de 128");
+                if (svc(h).net(hub) != null && n != 128) {
+                    h.fail(k + " : " + n + " au lieu de 128 ; racks " + svc(h).net(hub).racks.size() + ", au retrait " + out(hub, k) + ", portés " + a.cargo + b.cargo);
+                }
             }
         });
         h.startSequence()

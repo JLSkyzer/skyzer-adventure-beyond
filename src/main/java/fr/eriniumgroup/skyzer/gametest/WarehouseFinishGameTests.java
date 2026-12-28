@@ -110,6 +110,11 @@ public final class WarehouseFinishGameTests {
         return be(h, TANK);
     }
 
+    /** Une Cuve déjà pleine de ce fluide. */
+    static void cistern(GameTestHelper h, FluidStack fluid) {
+        need(h, tank(h).handInsert(0, DropItem.key(fluid), fluid.getAmount()) == fluid.getAmount(), "remplissage de la Cuve");
+    }
+
     private static long carried(GameTestHelper h, ItemKey k) {
         return svc(h).porter(be(h, WEST).storeId()).cargo.getOrDefault(k, 0L) + svc(h).porter(be(h, EAST).storeId()).cargo.getOrDefault(k, 0L);
     }

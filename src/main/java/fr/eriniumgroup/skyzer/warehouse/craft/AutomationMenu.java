@@ -1,5 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
+import net.minecraft.server.level.ServerLevel;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
@@ -40,7 +43,7 @@ public final class AutomationMenu extends GhostMenu {
             return k == null ? null : new Card<>(machine, List.of(), List.of(new Card.Part<>(k, 1)));
         }
         Card<ItemKey> c = new Card<>(machine, parts(0), parts(Card.GRID));
-        return c.valid(Cards.MAX_COUNT) ? c : null;
+        return !c.valid(Cards.MAX_COUNT) ? null : level instanceof ServerLevel l ? WarehouseService.get(l.getServer()).plans().known(c) : c;
     }
 
     /** Carte intelligente : une seule image compte, où qu'on clique. */
@@ -68,7 +71,7 @@ public final class AutomationMenu extends GhostMenu {
     /** Redessine une carte écrite. */
     public void show(Card<ItemKey> c) {
         clearGhosts();
-        machine = c.machine();
+        machine = Machines.cold(c.machine());
         for (int i = 0; i < c.inputs().size(); i++) {
             if (c.inputs().get(i) != null) {
                 setGhost(i, c.inputs().get(i).key().stack(c.inputs().get(i).count()));

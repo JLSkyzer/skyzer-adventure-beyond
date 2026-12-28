@@ -40,6 +40,8 @@
 .step .kit-icon { width: 1.9em; height: 1.9em; } .step .kit-icon.by { position: absolute; left: 1.1em; top: 1.05em; width: 1em; height: 1em; }
 .step b { font-weight: 600; font-size: .85em; }
 .step + .step::before { content: ''; position: absolute; left: -.8em; top: .6em; border: .35em solid transparent; border-left-color: var(--seve-light); }
+.quote .luck { font-size: .9em; color: var(--gold-light); } .quote .luck[hidden] { display: none; }
+.step i, .order .odds { font-style: normal; font-size: .75em; padding: 0 .35em; color: #1a1204; background: var(--gold-light); }
 .quote .note { font-size: .9em; line-height: 1.25; }
 .quote .kit-btn.buy { color: var(--gold-light); border-color: var(--gold); }
 .quote .kit-btn[hidden] { display: none; }

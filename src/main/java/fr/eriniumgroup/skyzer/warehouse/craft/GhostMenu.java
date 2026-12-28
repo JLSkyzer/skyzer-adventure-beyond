@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
@@ -25,12 +26,15 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class GhostMenu extends AbstractContainerMenu implements HybridMenu {
 
+    private static final int BUCKET = 1000;
     protected static final int GRID_Y = 24, INV_Y = 112;
     public static final int PANEL_WIDTH = 176, PANEL_HEIGHT = INV_Y + 81, SIDE_WIDTH = 214;
 
     private final BlockPos pos;
     protected final ItemStackHandler ghosts;
     private final boolean counted;
+    /** Quantité des gouttes, en mB : bien plus qu'une pile n'en montre. */
+    private final int[] wet;
     /** Objet choisi dans la page : un clic main vide le pose. Connu du serveur seulement. */
     private ItemStack brush = ItemStack.EMPTY;
 
@@ -39,6 +43,7 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
         this.pos = pos;
         this.counted = counted;
         this.ghosts = new ItemStackHandler(gridX.length * Card.GRID);
+        this.wet = new int[gridX.length * Card.GRID];
         for (int i = 0; i < ghosts.getSlots(); i++) {
             int c = i % Card.GRID;
             addSlot(new SlotItemHandler(ghosts, i, gridX[i / Card.GRID] + c % 3 * 18, GRID_Y + c / 3 * 18) {
@@ -70,11 +75,23 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
         return ghosts.getStackInSlot(i).isEmpty() ? null : ItemKey.of(ghosts.getStackInSlot(i));
     }
 
+    public final boolean drop(int i) {
+        return counted && ghosts.getStackInSlot(i).getItem() instanceof DropItem;
+    }
+
     public int count(int i) {
+        if (drop(i)) {
+            return wet[i];
+        }
         return ghosts.getStackInSlot(i).getCount();
     }
 
     public void setGhost(int i, ItemStack s) {
+        if (counted && s.getItem() instanceof DropItem) {
+            wet[i] = s.getCount() <= 1 ? BUCKET : (int) Math.min(Cards.MAX_COUNT, s.getCount());
+            ghosts.setStackInSlot(i, s.copyWithCount(1));
+            return;
+        }
         ghosts.setStackInSlot(i, s.isEmpty() ? ItemStack.EMPTY : s.copyWithCount(counted ? Math.max(1, Math.min(s.getCount(), s.getMaxStackSize())) : 1));
     }
 
@@ -106,6 +123,9 @@ public abstract class GhostMenu extends AbstractContainerMenu implements HybridM
             return;
         } else if (!held.isEmpty() && !ItemStack.isSameItemSameTags(was, held)) {
             setGhost(slot, button == 0 ? held : held.copyWithCount(1));
+        } else if (drop(slot)) {
+            int n = wet[slot] + (button == 0 ? BUCKET : -BUCKET) / 4;
+            setGhost(slot, n <= 0 ? ItemStack.EMPTY : was.copyWithCount(n));
         } else if (!was.isEmpty()) {
             int n = counted ? was.getCount() + (button == 0 ? 1 : -1) : 0;
             setGhost(slot, n <= 0 ? ItemStack.EMPTY : was.copyWithCount(n));

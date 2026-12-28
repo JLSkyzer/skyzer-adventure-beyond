@@ -20,8 +20,18 @@
 .slot.fixed { outline: 1px solid #fff; outline-offset: 1px; }
 .in { --c: #34d399; } .reserved { --c: #a7f3d0; } .out { --c: #38bdf8; } .fuel { --c: #fb923c; } .unknown { --c: #5b667a; }
 #fire { display: flex; align-items: center; gap: 12px; }
-#fire[hidden] { display: none; }
+#fire[hidden], #legend[hidden], #faces[hidden] { display: none; }
 #fuels { display: flex; flex-wrap: wrap; gap: 4px; }
 .f { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; }
 .f:hover { border-color: var(--gold); } .f.on { border-color: var(--gold-light); background: rgba(255, 122, 69, .16); }
 .f .kit-icon { width: 26px; height: 26px; }
+#chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+#modes { display: flex; gap: 6px; }
+.mode { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; font: inherit; font-size: 13px; color: var(--text); background: rgba(8, 12, 20, .6); border: 1px solid #1d2738; cursor: pointer; }
+.mode svg { width: 20px; height: 20px; fill: currentColor; }
+.mode:hover { border-color: var(--gold); } .mode.on { color: var(--gold-light); border-color: var(--gold-light); background: rgba(251, 191, 36, .12); }
+#colors { display: flex; gap: 5px; } #colors[hidden], #lines[hidden] { display: none; }
+.dye { width: 24px; height: 24px; padding: 0; border: 2px solid #0b0f1a; opacity: .55; cursor: pointer; }
+.dye:hover { opacity: 1; } .dye.on { opacity: 1; border-color: #fff; }
+#lines { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; } #lines > span { margin-right: 8px; }
+button.f { padding: 0; font: inherit; } button.f b { color: var(--gold-light); }

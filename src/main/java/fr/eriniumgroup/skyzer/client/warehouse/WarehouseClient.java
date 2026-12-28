@@ -77,7 +77,7 @@ public final class WarehouseClient {
         public void onPageMessage(String action, com.google.gson.JsonObject payload) {
             if (action.equals("recipes")) { // rien pour le serveur : les recettes de cette machine, dans JEI
                 if (net.minecraftforge.fml.ModList.get().isLoaded("jei") && payload.get("id") instanceof com.google.gson.JsonPrimitive id) {
-                    fr.eriniumgroup.skyzer.client.compat.jei.MachineRecipes.open(id.getAsString());
+                    fr.eriniumgroup.skyzer.client.compat.jei.MachineRecipes.open(id.getAsString(), payload.get("show") instanceof com.google.gson.JsonPrimitive show ? show.getAsString() : "");
                 }
                 return;
             }

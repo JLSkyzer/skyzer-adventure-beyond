@@ -567,3 +567,23 @@ Idées de la relecture du 27/12, prises par Killian. **Refusé** : retirer des o
 7. **Gyrophare** du Garage : éteint quand tout va bien, orange si une tâche attend, rouge si elle est bloquée.
 8. **Résumé au retour** : à la connexion, ce qui a été fabriqué, ce qui est bloqué, ce qui sera bientôt vide.
 9. **Terminal de dépôt le plus proche du joueur** qui commande, et il brille à l'arrivée. `[proposé]`
+
+---
+
+## S18. Machines de Create et recettes au hasard `[demandé par Killian le 27/12]`
+
+1. **Toutes les machines de Create** servies par le Coupleur : meule, roues de broyage, scie, presse, mélangeur, compactage, bassin
+   chauffé, déployeur, bec verseur, vidangeur, ventilateur (lavage, hantise), assembleurs mécaniques, chaîne d'assemblage.
+2. **Recettes au hasard** : l'Entrepôt recommence jusqu'à avoir le compte. L'écran annonce la chance et le nombre d'essais probable,
+   jamais une promesse. Une recette sûre passe toujours avant une recette au hasard. Sans aucun succès après douze fois le nombre
+   moyen d'essais, la commande s'arrête et le dit.
+3. **Chaînes** `[proposé]` : un Coupleur d'entrée et un Coupleur de sortie de la même couleur encadrent plusieurs machines. Le joueur
+   choisit sur l'entrée ce que fait la chaîne.
+4. **Feu** `[proposé]` : sous un bassin, le brûleur est allumé et nourri avec les ingrédients ; un gâteau de blaze seulement quand la
+   recette veut un feu surchauffé.
+5. **Filtre** `[proposé]` : une scie ou un bassin sans filtre enchaîne toutes les recettes de l'ingrédient (quinze pour une bûche dans ce
+   pack). L'Entrepôt règle ce filtre le temps de la commande, puis le vide. Un filtre posé par un joueur reste : ce qu'il refuse n'est
+   pas demandé à cette machine.
+6. **Wiki** : une page par machine, une image et trois étapes.
+
+**Hors de cette étape** : un outil qui s'use dans la main du déployeur (papier de verre) n'est pas un ingrédient ; le joueur le pose.

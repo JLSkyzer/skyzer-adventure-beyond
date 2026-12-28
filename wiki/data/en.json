@@ -53,6 +53,11 @@
    "cover": "media/fusion.webp"
   },
   {
+   "id": "create",
+   "title": "The Warehouse and Create",
+   "cover": "media/create-atelier.webp"
+  },
+  {
    "id": "staff",
    "title": "For staff"
   }
@@ -3332,6 +3337,654 @@
     }
    ],
    "staff": "Screens seen in game. Redstone triggers, energy and OC2R computers have not been tried in game yet."
+  },
+  {
+   "id": "create-depart",
+   "topic": "create",
+   "title": "Where to start",
+   "short": "One Coupler, and Create works for you",
+   "lead": "Put a Coupler against your Create machine. Ask for an item: a Porter brings what it takes and leaves with the result.",
+   "cover": "media/create-atelier.webp",
+   "caption": "One machine, one Coupler, one rail.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Get the machine spinning",
+       "d": "The Warehouse does not bring rotation."
+      },
+      {
+       "t": "Add a Coupler, with a rail in front",
+       "d": "Open it: it tells you the machine’s name."
+      },
+      {
+       "t": "Ask for the item at the Panel",
+       "d": "No card needed."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Some machines take on one side and give on the other. They need two Couplers: see “One way in, one way out”."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "No machine recognised",
+       "cause": "The machine does not touch the Coupler, or the tool above is missing."
+      },
+      {
+       "msg": "Nothing comes out",
+       "cause": "It is not spinning, or too slowly."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-entree-sortie",
+   "topic": "create",
+   "title": "One way in, one way out",
+   "short": "Two Couplers of the same colour",
+   "lead": "For crushing wheels, saws and belts: one Coupler gives, another picks up at the end.",
+   "cover": "media/create-coupleur.webp",
+   "caption": "Same colour, same line.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open the first one, choose Input",
+       "d": "Then a colour."
+      },
+      {
+       "t": "Open the one at the end, choose Output",
+       "d": "With the same colour."
+      },
+      {
+       "t": "Say what the line makes",
+       "d": "Leave it on A: it guesses from the machine at the input."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "A line can have several outputs. Eight colours, so eight lines per Warehouse."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "No Coupler of this colour at the other end",
+       "cause": "The input or the output is missing, or the colours differ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-hasard",
+   "topic": "create",
+   "title": "Chance recipes",
+   "short": "It tries again until the count is right",
+   "lead": "Washing red sand sometimes gives a gold nugget. The Warehouse keeps trying until you have what you asked for.",
+   "cover": "media/create-hasard.webp",
+   "caption": "“About 24 tries”: an average, not a promise.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ask for the item",
+       "d": "The Panel shows the odds and the likely number of tries."
+      },
+      {
+       "t": "Start",
+       "d": "It stops as soon as the count is right."
+      },
+      {
+       "t": "Keep some material aside",
+       "d": "It may take more than expected."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "If a sure recipe exists for the same item, it always takes that one."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "It stopped with nothing",
+       "cause": "Twelve times more tries than average, and nothing: check that the machine works."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-meule",
+   "topic": "create",
+   "title": "The millstone",
+   "short": "Gravel, wheat, bones: all to powder",
+   "lead": "The simplest one. A single Coupler is enough.",
+   "cover": "media/create-meule.webp",
+   "caption": "The Coupler touches the millstone.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place the millstone, give it rotation",
+       "d": "From below."
+      },
+      {
+       "t": "Put a Coupler on one side",
+       "d": "With a rail in front."
+      },
+      {
+       "t": "Ask for flint or flour",
+       "d": "Off it goes."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-roues",
+   "topic": "create",
+   "title": "Crushing wheels",
+   "short": "Two Couplers, one above the other",
+   "lead": "Ore goes in at the top, the result falls at the bottom.",
+   "cover": "media/create-roues.webp",
+   "caption": "Input above, output below.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Put a depot under the wheels",
+       "d": "The result falls on it."
+      },
+      {
+       "t": "A Coupler against the gap between the wheels",
+       "d": "Set to Input."
+      },
+      {
+       "t": "A Coupler against the depot, right below",
+       "d": "Set to Output, same colour."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "One rail serves both: the Porter’s arm goes up."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Nothing falls",
+       "cause": "The wheels turn upwards. Reverse the rotation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-scie",
+   "topic": "create",
+   "title": "The mechanical saw",
+   "short": "It pushes to the side",
+   "lead": "Blade up. Planks leave on one side or the other, depending on the rotation.",
+   "cover": "media/create-scie.webp",
+   "caption": "One depot and one output on each side.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A Coupler against the saw",
+       "d": "Set to Input."
+      },
+      {
+       "t": "A depot on each side",
+       "d": "Where it pushes."
+      },
+      {
+       "t": "A Coupler against each depot",
+       "d": "Set to Output, same colour."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "You know which way it turns? One depot is enough."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "“No machine for this recipe”",
+       "cause": "The filter you put in the saw rejects this item. Empty it: the Warehouse sets it by itself."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-presse",
+   "topic": "create",
+   "title": "The press",
+   "short": "Sheets, and compacted blocks",
+   "lead": "Above a depot, it makes sheets. Above a basin, it compacts.",
+   "cover": "media/create-presse.webp",
+   "caption": "The Coupler touches the depot, not the press.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Place a depot, and a press two blocks above",
+       "d": "One empty block stays between them."
+      },
+      {
+       "t": "Put a Coupler against the depot",
+       "d": "With a rail in front."
+      },
+      {
+       "t": "Ask for your sheets",
+       "d": "One, or hundreds."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "With a basin instead of the depot, it can compact too."
+    }
+   ]
+  },
+  {
+   "id": "create-melangeur",
+   "topic": "create",
+   "title": "The mixer and its burner",
+   "short": "It lights the fire by itself",
+   "lead": "Brass, andesite, chocolate: the basin gets everything, and so does the burner.",
+   "cover": "media/create-melangeur.webp",
+   "caption": "Fuel comes along with the ingredients.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A basin, a mixer two blocks above",
+       "d": "One empty block between them."
+      },
+      {
+       "t": "A blaze burner under the basin",
+       "d": "Only for heated recipes."
+      },
+      {
+       "t": "Put a Coupler against the basin",
+       "d": "Store some coal: it will use it."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "A superheated fire needs a blaze cake. It takes one only if the recipe requires it."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "The burner is not hot",
+       "cause": "No fuel left in your racks, or no blaze in the burner."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-deployeur",
+   "topic": "create",
+   "title": "The deployer",
+   "short": "One item below, one in its hand",
+   "lead": "The Porter serves both: the item on the depot, the other in the deployer’s hand.",
+   "cover": "media/create-deployeur.webp",
+   "caption": "A stripped log below, andesite alloy in hand.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A depot, a deployer two blocks above",
+       "d": "Facing down."
+      },
+      {
+       "t": "Empty its hand",
+       "d": "It will fill it by itself."
+      },
+      {
+       "t": "Put a Coupler against the depot",
+       "d": "And ask."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "It already holds something else",
+       "cause": "Take the item back, or it cannot replace it."
+      },
+      {
+       "msg": "Sandpaper",
+       "cause": "It wears out, so it is not an ingredient: give it yourself."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-bec",
+   "topic": "create",
+   "title": "The spout",
+   "short": "It brings the fluid too",
+   "lead": "The base on the depot, the fluid in the spout. All of it comes from your Warehouse.",
+   "cover": "media/create-bec.webp",
+   "caption": "Lava, straight from a Tank.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A depot, a spout two blocks above",
+       "d": "No pipe to lay."
+      },
+      {
+       "t": "Put a Coupler against the depot",
+       "d": "With a rail in front."
+      },
+      {
+       "t": "Store the fluid in a Tank",
+       "d": "A Porter brings it in a jar."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Another fluid is inside",
+       "cause": "Empty the spout: it does not mix."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-vidangeur",
+   "topic": "create",
+   "title": "The item drain",
+   "short": "The bottle on one side, honey on the other",
+   "lead": "It empties buckets and bottles. The fluid goes to a Tank.",
+   "cover": "media/create-vidangeur.webp",
+   "caption": "The container comes back empty.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Put a Coupler against the drain",
+       "d": "With a rail in front."
+      },
+      {
+       "t": "Have a Tank with room",
+       "d": "The fluid goes there."
+      },
+      {
+       "t": "Ask for the empty bottle",
+       "d": "The honey follows."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "It stopped",
+       "cause": "No Tank can take this fluid."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-ventilateur",
+   "topic": "create",
+   "title": "The fan",
+   "short": "Wash, or haunt",
+   "lead": "A fan blowing through water onto a depot washes. Through soul fire, it haunts.",
+   "cover": "media/create-lavage.webp",
+   "caption": "Water between the fan and the depot.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A fan facing a depot",
+       "d": "Less than eight blocks away."
+      },
+      {
+       "t": "Water, or soul fire, between them",
+       "d": "It knows which one."
+      },
+      {
+       "t": "Put a Coupler against the depot",
+       "d": "With a rail in front."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "Washing is often a matter of chance: it tries again until the count is right."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Fan not recognised",
+       "cause": "Nothing stands between it and the depot, or it pulls instead of blowing."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-assembleurs",
+   "topic": "create",
+   "title": "Mechanical crafters",
+   "short": "Every item in its slot",
+   "lead": "It fills the grid and starts it. No signal, no filler item.",
+   "cover": "media/create-assembleurs.webp",
+   "caption": "The last arrow points at the Coupler.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Build the grid, arrows one after another",
+       "d": "As large as your largest recipe."
+      },
+      {
+       "t": "Place the Coupler at the end of the last arrow",
+       "d": "The result goes into it."
+      },
+      {
+       "t": "Ask for the item",
+       "d": "One craft at a time."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "It takes nothing",
+       "cause": "The grid is too small, or an item was left in a slot."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "create-chaine",
+   "topic": "create",
+   "title": "The assembly line",
+   "short": "From the first cog to the finished part",
+   "lead": "A belt, your machines above it, a Coupler at each end. It places, waits, and picks up.",
+   "cover": "media/create-chaine.webp",
+   "caption": "Spout, press, press: one sturdy sheet.",
+   "blocks": [
+    {
+     "k": "h2",
+     "t": "How to connect it"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "A Coupler at the start of the belt",
+       "d": "Set to Input, then “The line makes: sequenced assembly”."
+      },
+      {
+       "t": "A depot at the end, with a Coupler",
+       "d": "Set to Output, same colour."
+      },
+      {
+       "t": "An Exporter on each machine to fill",
+       "d": "The belt’s deployers and spouts are served there."
+      }
+     ]
+    },
+    {
+     "k": "text",
+     "t": "The line sometimes spoils a part: the scrap goes to your racks, and it tries again."
+    },
+    {
+     "k": "h2",
+     "t": "If it gets stuck"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "Nothing reaches the end any more",
+       "cause": "A machine on the belt has run out of an item or a fluid."
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "journal-actions",

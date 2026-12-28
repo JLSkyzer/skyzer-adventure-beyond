@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
@@ -109,7 +110,12 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
 
     /** Résultats que ce poste doit encore donner à cette commande, faits ou à faire. */
     public final long held(Order o) {
-        return ticket == null || !ticket.order().equals(o.id) ? 0 : ticket.runs() * o.each() + Bins.count(output, o.card.result().key());
+        return ticket == null || !ticket.order().equals(o.id) ? 0 : o.card.expected(ticket.runs()) + ready(o);
+    }
+
+    /** Résultats de cette commande déjà dans le bac de sortie. */
+    public final long ready(Order o) {
+        return ticket == null || !ticket.order().equals(o.id) ? 0 : Bins.count(output, o.card.result().key());
     }
 
     /** Il ne viendra plus rien de plus : ne garder que les tours possibles avec ce qui est là et ce qui arrive. */
@@ -187,13 +193,18 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
         return m;
     }
 
-    @Override
-    public final boolean settled(long now) {
+    /** @param free ce qui attend ici et qu'aucun robot ne vient déjà chercher */
+    public final boolean settled(long now, Map<ItemKey, Long> free) {
         if (readySince < 0) {
             readySince = now;
         }
         // une machine lente ne fait pas venir un robot pour chaque objet : un lot, la fin du travail, ou une longue attente
-        return ticket == null || ticket.runs() <= 0 || now - readySince >= PATIENCE || Bins.content(output).values().stream().mapToLong(Long::longValue).sum() >= BATCH;
+        return !more() || now - readySince >= PATIENCE || free.entrySet().stream().mapToLong(e -> DropItem.weigh(e.getKey(), Math.min(e.getValue(), Bins.count(output, e.getKey())))).sum() >= BATCH;
+    }
+
+    /** D'autres résultats vont-ils encore sortir ici ? */
+    protected boolean more() {
+        return ticket != null && ticket.runs() > 0;
     }
 
     /** Un robot vient chercher : ce qui sort ensuite attend de nouveau un lot. */

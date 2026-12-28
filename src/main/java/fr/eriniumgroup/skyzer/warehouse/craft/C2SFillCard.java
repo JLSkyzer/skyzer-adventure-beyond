@@ -8,12 +8,13 @@ import java.util.List;
 /**
  * « + » de JEI : les cases d'une recette, dessinées dans la carte. Ce ne sont que des images : rien n'est créé ni déplacé.
  *
- * @param machines blocs qui savent faire la recette, au choix du serveur ; un texte vide pour la grille
+ * @param machines blocs qui savent faire la recette, au choix du serveur, et son type après {@link #TYPE} ; un texte vide pour la grille
  * @param in       variantes possibles de chaque case
  */
 public record C2SFillCard(int menu, List<String> machines, List<List<ItemStack>> in, List<ItemStack> out) {
 
     public static final int MAX_VARIANTS = 48, MAX_MACHINES = 32, MAX_TAG = 2000;
+    public static final String TYPE = "type:";
 
     public static void encode(C2SFillCard m, FriendlyByteBuf buf) {
         buf.writeVarInt(m.menu);

@@ -330,7 +330,7 @@ public final class WarehouseCraftGameTests {
                 .thenExecute(() -> h.destroyBlock(A))
                 .thenWaitUntil(() -> h.assertTrue(svc(h).net(be(h, MIDDLE)) != null && !orders(h).isEmpty() && orders(h).get(0).cause == Cause.NO_PLACE, "la commande n'a rien vu"))
                 .thenWaitUntil(() -> h.assertTrue(all(h, IRON) + 9 * all(h, BLOCK) + ground(h, IRON) + 9 * ground(h, BLOCK) == 900,
-                        "compte : " + all(h, IRON) + " + " + ground(h, IRON) + " au sol, blocs " + all(h, BLOCK) + " + " + ground(h, BLOCK)))
+                        "compte : " + all(h, IRON) + " + " + ground(h, IRON) + " au sol, blocs " + all(h, BLOCK) + " + " + ground(h, BLOCK) + ", au sol : " + lying(h, IRON) + lying(h, BLOCK)))
                 .thenIdle(100)
                 .thenExecute(() -> {
                     need(h, all(h, IRON) + 9 * all(h, BLOCK) + ground(h, IRON) + 9 * ground(h, BLOCK) == 900, "le compte a bougé");
@@ -338,8 +338,17 @@ public final class WarehouseCraftGameTests {
                 }).thenSucceed();
     }
 
+    /** Les piles tombées dans la salle de cet essai : plus large, on compterait celles des salles voisines. */
+    private static java.util.stream.Stream<ItemEntity> fallen(GameTestHelper h, ItemKey k) {
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO), h.absolutePos(new BlockPos(10, 3, 4))).inflate(2)).stream().filter(e -> k.matches(e.getItem()));
+    }
+
+    private static String lying(GameTestHelper h, ItemKey k) {
+        return fallen(h, k).map(e -> e.getItem().getCount() + "@" + h.relativePos(e.blockPosition()).toShortString()).toList().toString();
+    }
+
     static long ground(GameTestHelper h, ItemKey k) {
-        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(5, 1, 2))).inflate(9)).stream().filter(e -> k.matches(e.getItem())).mapToLong(e -> e.getItem().getCount()).sum();
+        return fallen(h, k).mapToLong(e -> e.getItem().getCount()).sum();
     }
 
     /** Les cartes : écrire use une carte vierge, effacer la rend, prendre donne l'objet qui garde la recette. */

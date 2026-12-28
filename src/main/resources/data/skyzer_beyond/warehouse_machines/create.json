@@ -1,29 +1,16 @@
 [
-  {
-    "type": "create:milling",
-    "blocks": [
-      "create:millstone"
-    ]
-  },
-  {
-    "type": "create:mixing",
-    "blocks": [
-      "create:basin"
-    ],
-    "tool": "create:mechanical_mixer"
-  },
-  {
-    "type": "create:compacting",
-    "blocks": [
-      "create:basin"
-    ],
-    "tool": "create:mechanical_press"
-  },
-  {
-    "type": "create:pressing",
-    "blocks": [
-      "create:depot"
-    ],
-    "tool": "create:mechanical_press"
-  }
+  {"type": "create:milling", "blocks": ["create:millstone"]},
+  {"type": "create:crushing", "blocks": ["create:crushing_wheel_controller"], "icon": "create:crushing_wheel"},
+  {"type": "create:cutting", "blocks": ["create:mechanical_saw"]},
+  {"type": "create:mixing", "blocks": ["create:basin"], "tool": "create:mechanical_mixer", "heat": true},
+  {"type": "create:compacting", "blocks": ["create:basin"], "tool": "create:mechanical_press", "heat": true},
+  {"type": "create:pressing", "blocks": ["create:depot"], "tool": "create:mechanical_press"},
+  {"type": "create:deploying", "blocks": ["create:depot"], "tool": "create:deployer", "fed": true},
+  {"type": "create:item_application", "blocks": ["create:depot"], "tool": "create:deployer", "fed": true},
+  {"type": "create:filling", "blocks": ["create:depot"], "tool": "create:spout", "fed": true},
+  {"type": "create:emptying", "blocks": ["create:item_drain"]},
+  {"type": "create:splashing", "blocks": ["create:depot"], "tool": "create:encased_fan", "wind": "splashing", "icon": "minecraft:water_bucket"},
+  {"type": "create:haunting", "blocks": ["create:depot"], "tool": "create:encased_fan", "wind": "haunting", "icon": "minecraft:soul_campfire"},
+  {"type": "create:mechanical_crafting", "blocks": ["create:mechanical_crafter"]},
+  {"type": "create:sequenced_assembly", "blocks": ["create:sequenced_assembly"], "line": true, "icon": "create:precision_mechanism"}
 ]

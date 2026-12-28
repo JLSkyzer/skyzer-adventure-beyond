@@ -103,4 +103,19 @@ class LotsTest {
         assertFalse(new Card<>("", List.of(p("fer", 1)), List.of(p("fer", 1))).valid(64), "grille incomplète");
         assertFalse(new Card<>("", Arrays.asList(p("fer", 2), null, null, null, null, null, null, null, null), List.of(p("fer", 1))).valid(64), "deux objets dans une case");
     }
+
+    @Test
+    void uneRecetteAuHasardCompteEnEssais() {
+        Card<String> washed = new Card<>("ventilateur", List.of(p("gravier", 1)), List.of(p("silex", 1)), .25);
+        assertTrue(washed.valid(64) && washed.random());
+        assertEquals(40, washed.runsFor(10));
+        assertEquals(0, washed.runsFor(0));
+        assertEquals(10, washed.expected(40));
+        assertEquals(1, washed.expected(7));
+        Card<String> gold = new Card<>("ventilateur", List.of(p("sable rouge", 1)), List.of(p("pépite", 3)), .125);
+        assertEquals(3, gold.runsFor(1));
+        assertEquals(24, gold.runsFor(9));
+        assertFalse(new Card<>("four", List.of(p("fer", 1)), List.of(p("or", 1)), 0).valid(64), "jamais rien");
+        assertFalse(new Card<>("four", List.of(p("fer", 1)), List.of(p("or", 1)), 1.5).valid(64), "plus que sûr");
+    }
 }

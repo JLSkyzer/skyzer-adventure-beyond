@@ -20,7 +20,7 @@ import java.util.List;
 /** Carte de recette : vierge, ou écrite par la Station d'automatisation. */
 public final class RecipeCardItem extends Item {
 
-    private static final String TAG = "Recipe";
+    private static final String TAG = "Recipe", BY = "By";
 
     public RecipeCardItem(Properties p) {
         super(p);
@@ -29,6 +29,8 @@ public final class RecipeCardItem extends Item {
     public static ItemStack written(Card<ItemKey> c) {
         ItemStack s = new ItemStack(WarehouseContent.RECIPE_CARD.get());
         s.getOrCreateTag().put(TAG, Cards.save(c));
+        // le client ne connaît pas les machines du serveur : la carte porte l'objet à montrer
+        s.getOrCreateTag().putString(BY, fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(c.machine()));
         return s;
     }
 
@@ -52,10 +54,12 @@ public final class RecipeCardItem extends Item {
             return;
         }
         out.add(Component.literal(c.result().count() + " × ").append(c.result().key().stack(1).getHoverName()).withStyle(ChatFormatting.GOLD));
-        ResourceLocation id = ResourceLocation.tryParse(fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(c.machine()));
-        Block b = c.grid() ? WarehouseContent.CRAFT_STATION.get() : id == null ? null : ForgeRegistries.BLOCKS.getValue(id);
-        if (b != null) {
-            out.add(b.getName().withStyle(ChatFormatting.GRAY));
+        if (c.random()) {
+            out.add(Texts.tr("warehouse.card.odds", Math.max(1, Math.round(c.odds() * 100))).copy().withStyle(ChatFormatting.GRAY));
+        }
+        ItemStack by = new ItemStack(OrderFeed.shown(c.grid() || !s.getOrCreateTag().contains(BY) ? c.machine() : s.getOrCreateTag().getString(BY)));
+        if (!by.is(net.minecraft.world.item.Items.BARRIER)) {
+            out.add(by.getHoverName().copy().withStyle(ChatFormatting.GRAY));
         }
     }
 }

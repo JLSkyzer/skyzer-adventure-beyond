@@ -32,12 +32,20 @@ public final class DropItem extends Item {
         ItemStack s = new ItemStack(WarehouseContent.DROP.get());
         CompoundTag t = fluid.writeToNBT(new CompoundTag());
         t.remove("Amount");
+        if (t.getCompound("Tag").isEmpty()) {
+            t.remove("Tag"); // des données vides, écrites par une recette, ne font pas un autre fluide
+        }
         s.setTag(t);
         return ItemKey.of(s);
     }
 
     public static boolean is(ItemKey key) {
         return key.item() instanceof DropItem;
+    }
+
+    /** Ce que pèse cette quantité face à des objets : une pile de gouttes vaut une pile, sinon un quart de seau passerait pour 250 objets. */
+    public static long weigh(ItemKey key, long n) {
+        return is(key) ? (n * 64 + PILE - 1) / PILE : n;
     }
 
     public static FluidStack fluid(ItemStack drop, long mb) {

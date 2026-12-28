@@ -734,6 +734,11 @@ public final class WarehouseService {
         return plans.plan(net, key, n, free(net), orders.banned(net));
     }
 
+    /** Le carnet de recettes de ce serveur. */
+    public WarehousePlans plans() {
+        return plans;
+    }
+
     /** Voir {@link WarehousePlans#machineFor}. */
     @Nullable
     public String machineFor(WarehouseNet net, ItemKey key) {

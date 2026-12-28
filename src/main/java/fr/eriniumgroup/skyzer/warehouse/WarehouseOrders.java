@@ -332,6 +332,8 @@ final class WarehouseOrders {
                 }
                 o.cause = w.cause();
                 w.release();
+            } else if (o.card.random() && o.made + net.works.stream().mapToLong(x -> x.ready(o)).sum() >= o.wanted()) {
+                w.release(); // la chance a souri plus tôt que prévu : inutile d'user d'autres ingrédients
             } else {
                 w.trim(service.coming(w.storeId()));
             }
@@ -356,9 +358,9 @@ final class WarehouseOrders {
         }
         of(net).stream().filter(o -> o.smart).forEach(o -> unblock(net, o, now));
         for (WorkBlockEntity w : net.works) {
-            if (w instanceof CouplerBlockEntity c && c.fuel() != null && !net.access(c.storeId()).isEmpty()) {
-                long n = c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.fuel(), 0L), now);
-                supply(net, c, Map.of(c.fuel(), Math.min(n, service.spare(net, c.fuel(), List.of()))), null);
+            if (w instanceof CouplerBlockEntity c && c.burns() != null && !net.access(c.storeId()).isEmpty()) {
+                long n = c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.burns(), 0L), now);
+                supply(net, c, Map.of(c.burns(), Math.min(n, service.spare(net, c.burns(), List.of()))), null);
             }
         }
     }
@@ -373,7 +375,7 @@ final class WarehouseOrders {
             // ce qui est encore en route arrive et se range : la commande ne s'efface qu'après
             return moving || engaged ? Cause.NONE : null;
         }
-        long left = Lots.left(o.wanted(), o.made, held, o.each());
+        long left = o.left(held);
         if (o.paused) {
             return Cause.PAUSED;
         }
@@ -449,11 +451,11 @@ final class WarehouseOrders {
 
     /** Le combustible part avec le premier lot : une machine froide n'attend pas un second voyage. */
     private Map<ItemKey, Long> withFuel(WarehouseNet net, WorkBlockEntity w, Map<ItemKey, Long> want) {
-        if (!(w instanceof CouplerBlockEntity c) || c.fuel() == null || want.containsKey(c.fuel())) {
+        if (!(w instanceof CouplerBlockEntity c) || c.burns() == null || want.containsKey(c.burns())) {
             return want;
         }
         Map<ItemKey, Long> all = new LinkedHashMap<>();
-        all.put(c.fuel(), Math.min(c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.fuel(), 0L), service.now()), service.spare(net, c.fuel(), List.of())));
+        all.put(c.burns(), Math.min(c.wantsFuel(service.coming(c.storeId()).getOrDefault(c.burns(), 0L), service.now()), service.spare(net, c.burns(), List.of())));
         all.putAll(want);
         return all;
     }
@@ -502,7 +504,7 @@ final class WarehouseOrders {
         long now = service.now();
         for (WorkBlockEntity w : net.works) {
             Map<ItemKey, Long> in = net.access(w.storeId()).isEmpty() || net.later(List.of(w.storeId(), p.id), now) ? Map.of() : service.unclaimed(w);
-            if (in.isEmpty() || !w.settled(now) || service.othersCloser(p, net, crew, w.storeId(), now)) {
+            if (in.isEmpty() || !w.settled(now, in) || service.othersCloser(p, net, crew, w.storeId(), now)) {
                 continue;
             }
             Order o = find(w.order());

@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -33,9 +35,14 @@ public final class OrderFeed {
 
     /** Le bloc d'une machine, en image ; la Station pour la grille. */
     public static JsonObject machine(String id) {
+        return WebJson.item(new ItemStack(shown(id)));
+    }
+
+    /** L'objet qui montre cette machine ; une barrière si elle n'existe plus. */
+    public static ItemLike shown(String id) {
         ResourceLocation r = ResourceLocation.tryParse(fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(id));
-        Block b = id.equals(Card.SMART) ? WarehouseContent.AUTOMATION.get() : id.isEmpty() ? WarehouseContent.CRAFT_STATION.get() : r == null ? null : ForgeRegistries.BLOCKS.getValue(r);
-        return WebJson.item(new ItemStack(b == null || b == Blocks.AIR || b.asItem() == Items.AIR ? Blocks.BARRIER : b));
+        Item i = r == null ? null : ForgeRegistries.ITEMS.getValue(r);
+        return id.equals(Card.SMART) ? WarehouseContent.AUTOMATION.get() : id.isEmpty() ? WarehouseContent.CRAFT_STATION.get() : i == null || i == Items.AIR ? Blocks.BARRIER : i;
     }
 
     /** Machines collées à un Coupleur, la grille d'abord s'il y a une Station. */
@@ -46,6 +53,7 @@ public final class OrderFeed {
         for (String id : all) {
             JsonObject x = new JsonObject();
             x.addProperty("id", id);
+            x.addProperty("show", fr.eriniumgroup.skyzer.warehouse.craft.smart.Machines.shown(id));
             x.add("item", machine(id));
             out.add(x);
         }
@@ -79,6 +87,7 @@ public final class OrderFeed {
         x.add("machine", machine(w.card().machine()));
         x.addProperty("flagged", w.flagged());
         x.addProperty("smart", w.card().smart());
+        x.addProperty("odds", w.card().odds());
         return x;
     }
 
@@ -100,6 +109,7 @@ public final class OrderFeed {
         o.add("item", StockFeed.item(c.result().key()));
         o.addProperty("each", c.gives().get(c.result().key()));
         o.addProperty("can", Lots.possible(have, c.needs()));
+        o.addProperty("odds", c.odds());
         o.add("machine", machine(c.machine()));
         o.addProperty("places", able.size());
         double pace = pace(net, c);
@@ -139,6 +149,7 @@ public final class OrderFeed {
             x.add("item", StockFeed.item(o.card.result().key()));
             x.addProperty("token", o.card.result().key().token());
             x.addProperty("n", o.wanted());
+            x.addProperty("odds", o.card.odds());
             x.addProperty("made", Math.min(o.made, o.wanted()));
             x.addProperty("name", o.playerName);
             x.addProperty("mine", o.player.equals(p.getUUID()));
@@ -202,7 +213,7 @@ public final class OrderFeed {
                     .filter(x -> x.token().equals(token)).findFirst().orElse(null);
         }
         ResourceLocation id = k != null ? null : ResourceLocation.tryParse(token);
-        net.minecraft.world.item.Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
+        Item item = id == null ? null : ForgeRegistries.ITEMS.getValue(id);
         return item == null || item == Items.AIR ? k : ItemKey.of(new ItemStack(item));
     }
 

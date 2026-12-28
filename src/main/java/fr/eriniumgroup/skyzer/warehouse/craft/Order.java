@@ -63,7 +63,16 @@ public final class Order {
     }
 
     public long wanted() {
-        return runs * each();
+        return card.expected(runs);
+    }
+
+    /**
+     * Tours encore à lancer. Au hasard, on relance tant que le compte n'y est pas : seul ce qui est sorti est sûr.
+     *
+     * @param held résultats faits ou à venir dans les postes
+     */
+    public long left(long held) {
+        return card.random() ? card.runsFor(wanted() - made - held) : Lots.left(wanted(), made, held, each());
     }
 
     /** Un joueur l'attend : elle va au Terminal de dépôt, et il est prévenu. */

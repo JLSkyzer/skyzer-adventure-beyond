@@ -233,4 +233,36 @@ class PlannerTest {
         assertTrue(p.outcome() != Outcome.OK);
         assertTrue((System.nanoTime() - t) / 1e6 < 2000);
     }
+
+    /** Une façon qui ne réussit que parfois. */
+    private void luck(String machine, String out, double odds, String in) {
+        String key = out.substring(out.indexOf(' ') + 1);
+        ways.computeIfAbsent(key, k -> new ArrayList<>()).add(new Way<>(machine, List.of(new Way.Need<>(List.of(in.substring(in.indexOf(' ') + 1)), n(in))), List.of(), List.of(new Way.Luck<>(key, n(out), odds))));
+    }
+
+    @Test
+    void auHasardIlPrevoitAssezDEssais() {
+        luck("ventilateur", "1 silex", .25, "1 gravier");
+        Plan<String> p = plan("silex", 5, Map.of("gravier", 100L));
+        assertEquals(Outcome.OK, p.outcome());
+        assertEquals(List.of("silex x20"), steps(p));
+        assertEquals(.25, p.steps().get(0).card().odds());
+        assertEquals(Map.of("gravier", 20L), p.taken());
+    }
+
+    @Test
+    void leSurPasseAvantLeHasard() {
+        luck("ventilateur", "1 silex", .25, "1 gravier");
+        way("meule", "1 silex", "1 gravier");
+        assertEquals(List.of("silex x5"), steps(plan("silex", 5, Map.of("gravier", 100L))));
+    }
+
+    @Test
+    void uneFaconReconnaitSesIngredients() {
+        Way<String> w = new Way<>("cuve", List.of(new Way.Need<>(List.of("cuivre", "cuivre brut"), 2), new Way.Need<>(List.of("zinc"), 1)), List.of(new Card.Part<>("laiton", 2)));
+        assertTrue(w.takes(Map.of("cuivre", 2L, "zinc", 1L)));
+        assertTrue(!w.takes(Map.of("cuivre", 1L, "zinc", 1L)));
+        assertTrue(!w.takes(Map.of("cuivre", 2L)));
+        assertTrue(!w.takes(Map.of("cuivre", 2L, "zinc", 1L, "terre", 1L)));
+    }
 }

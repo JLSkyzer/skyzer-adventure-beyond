@@ -134,7 +134,10 @@ public final class ScreensGameTests {
     public static void boutonsDeLInventaire(GameTestHelper h) {
         ServerPlayer p = TestPlayers.join(h, "InvLignes");
         InventoryStatusNet.Status s = InventoryStatusNet.of(p);
-        need(h, s.lines().keySet().equals(PauseStatus.lines(p).keySet()) && !s.lines().isEmpty(), "lignes " + s.lines().keySet());
+        // une ligne par onglet du livre, plus les Kits ; les Échanges seulement quand une demande attend
+        java.util.Set<String> want = new java.util.HashSet<>(PauseStatus.lines(p).keySet());
+        want.add("kits");
+        need(h, s.lines().keySet().equals(want), "lignes " + s.lines().keySet());
         need(h, s.crest() == null && !s.balance().isBlank(), "solde " + s.balance());
         TestPlayers.leave(p);
         h.succeed();

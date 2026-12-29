@@ -24,15 +24,25 @@ public final class WebNet {
 
     /** Bourse du joueur, donnée par l'économie ; toutes les pages la montrent. */
     private static volatile Function<ServerPlayer, String> purse = p -> "";
-
+    /** Une page a reçu quelque chose depuis le début de l'action en cours (fil du serveur). */
+    private static boolean answered;
 
     private WebNet() {}
+
+    static void listen() {
+        answered = false;
+    }
+
+    static boolean answered() {
+        return answered;
+    }
 
     public static void setPurse(Function<ServerPlayer, String> source) {
         purse = source;
     }
 
     private static void sendPurse(ServerPlayer p, boolean always) {
+        answered |= always; // une ouverture
         String text = purse.apply(p);
         if (WebSessions.purseChanged(p, text) || always) {
             WebSetup.PACKETS.send(p, new S2CWebPurse(text));
@@ -63,6 +73,7 @@ public final class WebNet {
     /** État complet, ignoré si l'écran n'est pas la session courante du joueur. */
     public static void push(ServerPlayer p, String screen, JsonObject state) {
         if (isCurrent(p, screen)) {
+            answered = true;
             WebSetup.PACKETS.send(p, new S2CWebState(screen, state.toString()));
             sendPurse(p, false);
         }
@@ -73,12 +84,14 @@ public final class WebNet {
         if (mergePatch.size() == 0 || !isCurrent(p, screen)) {
             return;
         }
+        answered = true;
         WebSetup.PACKETS.send(p, new S2CWebPatch(screen, mergePatch.toString()));
         sendPurse(p, false);
     }
 
     public static void close(ServerPlayer p, String screen) {
         WebSessions.close(p, screen);
+        answered = true;
         WebSetup.PACKETS.send(p, new S2CWebClose(screen));
     }
 

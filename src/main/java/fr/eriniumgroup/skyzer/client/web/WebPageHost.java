@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.client.web.mcef.McefWebView;
 import fr.eriniumgroup.skyzer.client.web.mcef.OpenTimings;
+import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebClientConfig;
 import fr.eriniumgroup.skyzer.web.WebJsonMergePatch;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
@@ -50,6 +52,8 @@ public final class WebPageHost {
     /** Délai du signal {@code kit:ready}, en ticks de client. */
     public static final int READY_TICKS = 100;
     private static final int UNSEEN_TICKS = 40;
+    private static final long WARNED_MS = 4000;
+    public static final double MAX_SCALE = 1.25;
     private static final Logger LOG = LogManager.getLogger("skyzer-web");
 
     private final String screen;
@@ -76,6 +80,9 @@ public final class WebPageHost {
     private boolean waited;
     private boolean shown;
     private boolean lookingUp;
+    /** La page garde un texte commencé, et quand on a prévenu qu'il serait perdu. */
+    private boolean draft;
+    private long warnedAt = -WARNED_MS;
     private int unseen;
     private net.minecraft.world.item.ItemStack hover = net.minecraft.world.item.ItemStack.EMPTY;
     @Nullable private final JsonObject menuCard = WebOrigin.take();
@@ -168,6 +175,7 @@ public final class WebPageHost {
                     net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
             case "kit:outside" -> owner.onOutside(payload.has("button") ? payload.get("button").getAsInt() : 0);
             case "kit:focus" -> pageFocused = payload.has("on") && payload.get("on").getAsBoolean();
+            case "kit:draft" -> draft = payload.has("on") && payload.get("on").getAsBoolean();
             case "kit:close" -> owner.onPageClose();
             case "kit:recipe" -> Minecraft.getInstance().tell(() -> recipe(ItemIcons.stack(payload.get("icon").getAsString())));
             case "kit:wiki" -> Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(
@@ -180,6 +188,10 @@ public final class WebPageHost {
             case "kit:log" -> {
                 String msg = payload.has("msg") ? payload.get("msg").getAsString() : "";
                 LOG.info("[web] page {}: {}", screen, msg.length() > 512 ? msg.substring(0, 512) : msg);
+            }
+            case "kit:error" -> {
+                String msg = payload.has("msg") ? payload.get("msg").getAsString() : "";
+                LOG.warn("[web] page {} failed: {}", screen, msg.length() > 600 ? msg.substring(0, 600) : msg);
             }
             case "kit:timing" -> LOG.debug("[web] timing {} {}", screen, payload);
             default -> owner.onPageMessage(action, payload);
@@ -216,8 +228,10 @@ public final class WebPageHost {
     // ---------------------------------------------------------------- jeu -> page
 
     private void onReady() {
-        if (ready) {
-            return;
+        if (ready) { // rechargée par « Réessayer » : elle repart de zéro
+            pageFocused = draft = shown = false;
+            unseen = 0;
+            hover = net.minecraft.world.item.ItemStack.EMPTY;
         }
         ready = true;
         JsonObject args = new JsonObject();
@@ -239,6 +253,7 @@ public final class WebPageHost {
             args.add("fly", menuCard.has("w") ? menuCard : com.google.gson.JsonNull.INSTANCE);
         }
         args.add("me", me());
+        args.addProperty("calm", !ScreensClientConfig.get(ScreensClientConfig.PAGE_ANIMATIONS));
         call("Kit._init", args);
         if (layout != null) {
             call("Kit._layout", layout);
@@ -255,6 +270,35 @@ public final class WebPageHost {
         o.addProperty("face", WebPages.avatarUrl(mc.player == null ? mc.getUser().getGameProfile().getId() : mc.player.getUUID()));
         o.addProperty("purse", mc.player == null ? "" : purse);
         return o;
+    }
+
+    /** Le serveur n'a pas fait ce que la page demandait. */
+    void refused(String why) {
+        if (ready && framed) {
+            call("Kit._no", new com.google.gson.JsonPrimitive(why));
+        }
+    }
+
+    /**
+     * Échap (ou la touche d'inventaire) : quitte d'abord le champ, prévient ensuite une fois qu'un brouillon sera perdu.
+     * Vrai : l'écran reste ouvert.
+     */
+    public boolean escape() {
+        if (!framed || !visible()) {
+            return false;
+        }
+        if (pageFocused) {
+            pageFocused = false;
+            call("Kit._leave", new JsonObject());
+            return true;
+        }
+        long now = net.minecraft.Util.getMillis();
+        if (draft && now - warnedAt > WARNED_MS) {
+            warnedAt = now;
+            call("Kit._warn", new JsonObject());
+            return true;
+        }
+        return false;
     }
 
     /** Bourse reçue du serveur : retenue pour les pages suivantes, montrée par celle-ci. */
@@ -288,7 +332,12 @@ public final class WebPageHost {
     /** Agrandissement commun à toutes les pages en jeu : la même composition de 960 × 540 partout. */
     public static double pageScale() {
         var w = Minecraft.getInstance().getWindow();
-        return Math.max(0.5, Math.min(w.getWidth() / 960.0, w.getHeight() / 540.0)) * WebClientConfig.SCALE.get();
+        return Math.max(0.5, Math.min(w.getWidth() / 960.0, w.getHeight() / 540.0)) * userScale();
+    }
+
+    /** Réglage du joueur ; au-delà, les colonnes des pages n'ont plus la place de leur texte. */
+    static double userScale() {
+        return Math.min(MAX_SCALE, WebClientConfig.SCALE.get());
     }
 
     /** Touche de recettes ou d'usages de JEI au-dessus d'un objet de la page. */
@@ -417,8 +466,28 @@ public final class WebPageHost {
         }
     }
 
+    /** Raccourcis du navigateur (recharger, imprimer, page précédente, zoom) : la page ne reçoit que l'édition de texte. */
+    static boolean browserShortcut(int key, int mods) {
+        boolean ctrl = (mods & GLFW.GLFW_MOD_CONTROL) != 0, alt = (mods & GLFW.GLFW_MOD_ALT) != 0;
+        if (key >= GLFW.GLFW_KEY_F1 && key <= GLFW.GLFW_KEY_F25) {
+            return true;
+        }
+        if (ctrl == alt) { // ni l'un ni l'autre, ou AltGr
+            return false;
+        }
+        if (alt) {
+            return key != GLFW.GLFW_KEY_LEFT_ALT && key != GLFW.GLFW_KEY_RIGHT_ALT;
+        }
+        return switch (key) {
+            case GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_X,
+                 GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_Y, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_HOME,
+                 GLFW.GLFW_KEY_END, GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT -> false;
+            default -> true;
+        };
+    }
+
     public void keyPress(int key, int scan, int mods) {
-        if (view != null) {
+        if (view != null && !browserShortcut(key, mods)) {
             view.keyPress(key, scan, mods);
         }
     }

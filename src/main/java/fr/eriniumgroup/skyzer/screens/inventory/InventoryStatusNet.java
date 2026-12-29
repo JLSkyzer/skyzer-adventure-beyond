@@ -2,10 +2,13 @@ package fr.eriniumgroup.skyzer.screens.inventory;
 
 import fr.eriniumgroup.skyzer.core.network.PacketRegistrar;
 import fr.eriniumgroup.skyzer.core.network.SkyzerNetwork;
+import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.crew.CrewService;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.economy.Money;
+import fr.eriniumgroup.skyzer.essentials.kit.KitScreens;
+import fr.eriniumgroup.skyzer.exchange.trade.TradeService;
 import fr.eriniumgroup.skyzer.screens.pause.PauseStatus;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -62,6 +65,11 @@ public final class InventoryStatusNet {
     public static Status of(ServerPlayer p) {
         Map<String, Line> lines = new LinkedHashMap<>();
         PauseStatus.lines(p).forEach((id, l) -> lines.put(id, new Line(l.text(), l.due())));
+        long kits = KitScreens.ready(p), trades = TradeService.get(p.server).waiting(p.getUUID()).size();
+        lines.put("kits", kits > 0 ? new Line(Texts.tr("essentials.kits.ready_n", kits), true) : new Line(Texts.tr("essentials.kits.ready_0"), false));
+        if (trades > 0) {
+            lines.put("trades", new Line(Texts.tr("exchange.trades.waiting", trades), true));
+        }
         return new Status(Money.format(EconomyService.get(p.server).balance(p.getUUID()), Money.locale(p)), lines,
                 CrewService.get(p.server).of(p.getUUID()).map(c -> c.crest()).orElse(null));
     }

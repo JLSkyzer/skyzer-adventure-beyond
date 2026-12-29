@@ -3,13 +3,16 @@ package fr.eriniumgroup.skyzer.essentials.warp;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Texts;
+import fr.eriniumgroup.skyzer.economy.EconomyService;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import fr.eriniumgroup.skyzer.web.WebSessions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
@@ -27,6 +30,11 @@ public final class WarpScreen {
     public static void declare() {
         WebScreens.declare("warps", "skyzer_beyond.essentials.warps.");
         WebActionRouter.register(SCREEN, "travel", WarpScreen::onTravel);
+        WebActionRouter.registerOpen(SCREEN, (p, in) -> {
+            if (Perms.allowed(p, "warps")) {
+                open(p, null);
+            }
+        });
     }
 
     public static void open(ServerPlayer p, @Nullable BlockPos pos) {
@@ -46,6 +54,7 @@ public final class WarpScreen {
             list.add(o);
         }
         init.add("warps", list);
+        init.addProperty("balance", EconomyService.get(p.server).balance(p.getUUID()));
         WebNet.open(p, SCREEN, init, pos);
     }
 
@@ -68,9 +77,16 @@ public final class WarpScreen {
         }
         WarpService.TravelResult r = WarpService.get().travel(p, name, cancelOnMove);
         switch (r) {
-            case NOT_ENOUGH_MONEY -> p.sendSystemMessage(Texts.tr("essentials.warp.not_enough_money", ""));
-            case NO_PERMISSION, UNKNOWN -> p.sendSystemMessage(Texts.tr("essentials.warp.unknown", name));
-            default -> { }
+            case STARTED -> WebNet.close(p, SCREEN); // le compte à rebours se voit dans le jeu
+            case NOT_ENOUGH_MONEY -> answer(p, Texts.tr("essentials.warps.poor"));
+            case NO_PERMISSION, UNKNOWN -> answer(p, Texts.tr("essentials.warp.unknown", name));
+            case COOLDOWN -> answer(p, Texts.tr("essentials.warps.not_now")); // la raison précise est déjà dite par le voyage
         }
+    }
+
+    private static void answer(ServerPlayer p, Component text) {
+        JsonObject o = new JsonObject();
+        o.add("message", WebJson.answer(false, text));
+        WebNet.patch(p, SCREEN, o);
     }
 }

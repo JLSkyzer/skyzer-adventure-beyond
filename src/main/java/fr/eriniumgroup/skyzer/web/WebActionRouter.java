@@ -2,17 +2,20 @@ package fr.eriniumgroup.skyzer.web;
 
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
+import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebRefused;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
 
 /**
  * Routeur des actions de page : toute demande est validée (écran déclaré, action valide, taille, débit, session
- * ouverte) avant d'atteindre un gestionnaire. Un refus est journalisé en debug, jamais une exclusion du joueur.
+ * ouverte) avant d'atteindre un gestionnaire. Un refus est journalisé en debug et dit à la page, jamais une exclusion du joueur.
  */
 public final class WebActionRouter {
 
@@ -69,34 +72,34 @@ public final class WebActionRouter {
 
     public static void dispatch(ServerPlayer p, C2SWebAction m) {
         if (!WebProtocol.validScreen(m.screen()) || !WebProtocol.validAction(m.action()) || !WebScreens.isDeclared(m.screen())) {
-            refuse(p, m, "invalid screen or action");
+            refuse(p, m, "invalid screen or action", null);
             return;
         }
         if (fr.eriniumgroup.skyzer.essentials.sanction.FreezeHandler.frozen(p)) {
-            refuse(p, m, "frozen by staff");
+            refuse(p, m, "frozen by staff", "frozen");
             return;
         }
         if (!LIMITER.tryAcquire(p.getUUID())) {
-            refuse(p, m, "rate limit exceeded");
+            refuse(p, m, "rate limit exceeded", "rate");
             return;
         }
         Optional<JsonObject> payload = WebProtocol.parseObject(m.json().isEmpty() ? "{}" : m.json(), WebProtocol.MAX_ACTION_CHARS);
         if (payload.isEmpty()) {
-            refuse(p, m, "invalid or too long JSON");
+            refuse(p, m, "invalid or too long JSON", "error");
             return;
         }
         String action = m.action();
         if (action.equals(KIT_OPEN)) {
             BiConsumer<ServerPlayer, JsonObject> opener = OPENERS.get(openTarget(m.screen(), payload.get()));
             if (opener == null) {
-                refuse(p, m, "no opener");
+                refuse(p, m, "no opener", "gone");
                 return;
             }
             run(p, m, () -> opener.accept(p, payload.get()));
             return;
         }
         if (!WebSessions.current(p).filter(m.screen()::equals).isPresent()) {
-            refuse(p, m, "screen not opened by this player");
+            refuse(p, m, "screen not opened by this player", "gone");
             return;
         }
         if (action.equals(KIT_CLOSE)) {
@@ -105,22 +108,40 @@ public final class WebActionRouter {
         }
         WebActionHandler h = HANDLERS.get(m.screen() + "/" + action);
         if (h == null) {
-            refuse(p, m, "unknown action");
+            refuse(p, m, "unknown action", "gone");
             return;
         }
         run(p, m, () -> h.handle(p, payload.get()));
     }
 
     private static void run(ServerPlayer p, C2SWebAction m, Runnable r) {
+        WebNet.listen();
+        Guard.watch(p.getUUID());
         try {
             r.run();
+            if (Guard.tooFar() && !WebNet.answered()) {
+                refuse(p, m, "too far", "far");
+            }
         } catch (RuntimeException e) {
+            tell(p, m, "error");
             SkyzerBeyond.LOGGER.warn("[web] action {}/{} from {} failed", m.screen(), m.action(), p.getGameProfile().getName(), e);
+        } finally {
+            Guard.watch(null);
         }
     }
 
-    private static void refuse(ServerPlayer p, C2SWebAction m, String why) {
+    private static void refuse(ServerPlayer p, C2SWebAction m, String why, @Nullable String told) {
         SkyzerBeyond.LOGGER.debug("[web] action refused ({}): {}/{} from {}", why, m.screen(), m.action(), p.getGameProfile().getName());
+        if (told != null) {
+            tell(p, m, told);
+        }
+    }
+
+    /** La page dit au joueur que sa demande n'a pas abouti ; une fermeture n'attend pas de réponse. */
+    private static void tell(ServerPlayer p, C2SWebAction m, String why) {
+        if (!m.action().equals(KIT_CLOSE)) {
+            WebSetup.PACKETS.send(p, new S2CWebRefused(m.screen(), why));
+        }
     }
 
     /** Pour les tests : remet le routeur à zéro. */

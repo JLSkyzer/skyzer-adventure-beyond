@@ -18,4 +18,6 @@ public interface WebClientSink {
     void close(String screen);
 
     default void purse(String text) {}
+
+    default void refused(String screen, String why) {}
 }

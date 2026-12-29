@@ -1,0 +1,14 @@
+{
+ "item": {
+  "$item": {
+   "id": "minecraft:nether_star",
+   "count": 1
+  }
+ },
+ "stalls": {
+  "count": 0
+ },
+ "wanted": 0,
+ "stored": 0,
+ "tablet": false
+}

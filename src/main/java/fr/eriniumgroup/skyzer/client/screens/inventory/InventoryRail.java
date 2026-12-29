@@ -4,7 +4,9 @@ import fr.eriniumgroup.skyzer.chronicles.book.BookTab;
 import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.client.screens.skin.InventorySkin;
 import fr.eriniumgroup.skyzer.client.screens.skin.MenuSkin;
+import fr.eriniumgroup.skyzer.client.toast.AlertsScreen;
 import fr.eriniumgroup.skyzer.client.web.CrestImages;
+import fr.eriniumgroup.skyzer.client.web.settings.SettingsScreen;
 import fr.eriniumgroup.skyzer.crew.Crest;
 import fr.eriniumgroup.skyzer.screens.inventory.InventoryStatusNet;
 import fr.eriniumgroup.skyzer.space.Space;
@@ -35,7 +37,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Le tiroir de l'inventaire : un bouton par onglet du livre (Chroniques, Équipage, Contrats…) et l'Équipement spatial, collé au
+ * Le tiroir de l'inventaire : un bouton par onglet du livre (Chroniques, Équipage, Contrats…), l'Équipement spatial, les Destinations,
+ * les Kits, les Échanges, les alertes et les réglages, collé au
  * panneau. À gauche, ou à droite quand le livre de recettes ou les cases d'un autre mod occupent la gauche.
  */
 public final class InventoryRail extends AbstractWidget {
@@ -45,11 +48,17 @@ public final class InventoryRail extends AbstractWidget {
     private static final Crest NO_CREW = new Crest("shield", "comet", 0x263042, 0x8B949E);
     public static final String SPACE = "space";
     /** Chaque onglet montre l'objet ou le bloc du mod qui lui correspond dans le monde. */
-    private static final Map<String, String> ITEMS = Map.of("chronicles", "chronicles_book", "domain", "domain_beacon",
-            "contracts", "tableau_contrats", "codex", "codex_fragment", "orders", "terminal_commande", "etals", "stall",
-            "mail", "relais_postal", "daily", "autel_recompenses", SPACE, "oxygen_mask");
+    private static final Map<String, String> ITEMS = Map.ofEntries(Map.entry("chronicles", "chronicles_book"), Map.entry("domain", "domain_beacon"),
+            Map.entry("contracts", "tableau_contrats"), Map.entry("codex", "codex_fragment"), Map.entry("orders", "terminal_commande"), Map.entry("etals", "stall"),
+            Map.entry("mail", "relais_postal"), Map.entry("daily", "autel_recompenses"), Map.entry(SPACE, "oxygen_mask"),
+            Map.entry("warps", "arche_voyage"), Map.entry("kits", "presentoir_kits"), Map.entry("trades", "bill_100"),
+            Map.entry("alerts", "minecraft:bell"), Map.entry("settings", "warehouse_tuner"));
 
-    private record Entry(String id, Component name, ItemStack icon, @Nullable String screen) {}
+    private record Entry(String id, Component name, ItemStack icon, Runnable open) {}
+
+    private static Runnable page(String screen) {
+        return () -> WebSetup.PACKETS.sendToServer(new C2SWebAction(screen, WebActionRouter.KIT_OPEN, "{}"));
+    }
 
     /** Dernière réponse du serveur : montrée tout de suite à la prochaine ouverture, puis remplacée. */
     @Nullable
@@ -63,18 +72,26 @@ public final class InventoryRail extends AbstractWidget {
         super(0, 0, WIDTH, 0, Component.empty());
         this.owner = owner;
         for (BookTab t : BookTabs.tabs()) {
-            entries.add(new Entry(t.id(), Component.translatable("skyzer_beyond.book.tab." + t.id()), icon(t.id()), t.screen()));
+            entries.add(new Entry(t.id(), Component.translatable("skyzer_beyond.book.tab." + t.id()), icon(t.id()), page(t.screen())));
         }
         if (Space.clientActive) {
-            entries.add(new Entry(SPACE, Component.translatable("skyzer_beyond.space.equipment.title"), icon(SPACE), null));
+            entries.add(new Entry(SPACE, Component.translatable("skyzer_beyond.space.equipment.title"), icon(SPACE), () -> SpaceNetwork.REGISTRAR.sendToServer(new SpaceNetwork.C2SOpenEquipment())));
         }
+        entries.add(new Entry("warps", Component.translatable("skyzer_beyond.essentials.warps.title"), icon("warps"), page("warps")));
+        entries.add(new Entry("kits", Component.translatable("skyzer_beyond.essentials.kits.title"), icon("kits"), page("kits")));
+        entries.add(new Entry("trades", Component.translatable("skyzer_beyond.exchange.trades.title"), icon("trades"), page("trades")));
+        entries.add(new Entry("alerts", Component.translatable("skyzer_beyond.web.alerts.title"), icon("alerts"),
+                () -> Minecraft.getInstance().setScreen(new AlertsScreen())));
+        entries.add(new Entry("settings", Component.translatable("skyzer_beyond.web.settings.name"), icon("settings"),
+                () -> Minecraft.getInstance().setScreen(new SettingsScreen(null))));
         int rows = (entries.size() + COLUMNS - 1) / COLUMNS;
         height = PAD * 2 + rows * STEP - (STEP - CELL);
         follow();
     }
 
     private static ItemStack icon(String id) {
-        ResourceLocation item = fr.eriniumgroup.skyzer.SkyzerBeyond.id(ITEMS.getOrDefault(id, "chronicles_book"));
+        String name = ITEMS.getOrDefault(id, "chronicles_book");
+        ResourceLocation item = name.contains(":") ? new ResourceLocation(name) : fr.eriniumgroup.skyzer.SkyzerBeyond.id(name);
         return new ItemStack(ForgeRegistries.ITEMS.getValue(item));
     }
 
@@ -121,7 +138,7 @@ public final class InventoryRail extends AbstractWidget {
         boolean book = owner instanceof RecipeUpdateListener l && l.getRecipeBookComponent().isVisible();
         onLeft = !book && !owner.getClass().getName().startsWith("top.theillusivec4.curios.");
         setX(onLeft ? owner.getGuiLeft() - WIDTH + 1 : owner.getGuiLeft() + owner.getXSize() - 1);
-        setY(owner.getGuiTop() + 4);
+        setY(Math.max(0, Math.min(owner.getGuiTop() + 4, owner.height - height - 2))); // plus haut que l'inventaire
         visible = getX() >= 0 && getX() + WIDTH <= owner.width;
     }
 
@@ -241,11 +258,7 @@ public final class InventoryRail extends AbstractWidget {
         mc.player.connection.send(new ServerboundContainerClosePacket(mc.player.containerMenu.containerId));
         mc.player.containerMenu.setCarried(ItemStack.EMPTY);
         mc.player.containerMenu = mc.player.inventoryMenu;
-        if (e.screen() == null) {
-            SpaceNetwork.REGISTRAR.sendToServer(new SpaceNetwork.C2SOpenEquipment());
-        } else {
-            WebSetup.PACKETS.sendToServer(new C2SWebAction(e.screen(), WebActionRouter.KIT_OPEN, "{}"));
-        }
+        e.open().run();
     }
 
     @Override

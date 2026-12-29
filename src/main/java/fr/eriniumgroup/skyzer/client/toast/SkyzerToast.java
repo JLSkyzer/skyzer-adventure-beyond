@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.client.toast;
 
+import fr.eriniumgroup.skyzer.screens.ScreensClientConfig;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseSounds;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -61,15 +62,19 @@ public final class SkyzerToast implements Toast {
     }
 
     public static void show(Kind kind, Component title, Component subtitle, ItemStack icon) {
-        Minecraft.getInstance().getToasts().addToast(new SkyzerToast(kind, title, subtitle, icon));
+        AlertLog.add(title, subtitle, icon);
+        if (ScreensClientConfig.get(ScreensClientConfig.TOASTS)) {
+            Minecraft.getInstance().getToasts().addToast(new SkyzerToast(kind, title, subtitle, icon));
+        }
     }
 
     @Override
     public Visibility render(GuiGraphics g, ToastComponent toasts, long time) {
         if (!played) {
             played = true;
-            toasts.getMinecraft().getSoundManager()
-                    .play(SimpleSoundInstance.forUI(kind.sound(), 1.0f, 1.0f));
+            if (ScreensClientConfig.get(ScreensClientConfig.TOAST_SOUNDS)) {
+                toasts.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(kind.sound(), 1.0f, 1.0f));
+            }
         }
         int w = width();
         int h = height();   // grandit avec le texte

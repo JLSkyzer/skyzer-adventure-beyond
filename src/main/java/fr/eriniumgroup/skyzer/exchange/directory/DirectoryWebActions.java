@@ -8,6 +8,7 @@ import fr.eriniumgroup.skyzer.chronicles.book.BookTabs;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.exchange.ExchangeConfig;
+import fr.eriniumgroup.skyzer.exchange.find.FindScreen;
 import fr.eriniumgroup.skyzer.exchange.stall.OfferMode;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
@@ -36,7 +37,7 @@ public final class DirectoryWebActions {
     private DirectoryWebActions() {}
 
     public static void register() {
-        WebActionRouter.registerOpen(SCREEN, (p, payload) -> open(p));
+        WebActionRouter.registerOpen(SCREEN, DirectoryWebActions::open);
         WebActionRouter.register(SCREEN, "search", (p, in) -> {
             if (Guard.realPlayer(p)) {
                 WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, in)));
@@ -45,8 +46,15 @@ public final class DirectoryWebActions {
     }
 
     public static void open(ServerPlayer p) {
+        open(p, new JsonObject());
+    }
+
+    /** {@code item} : identifiant d'un objet, l'annuaire s'ouvre sur ses ventes. */
+    private static void open(ServerPlayer p, JsonObject in) {
         if (Guard.realPlayer(p) && ExchangeConfig.enabled()) {
-            WebNet.open(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, new JsonObject())), null);
+            JsonObject only = new JsonObject();
+            only.addProperty("item", str(in, "item"));
+            WebNet.open(p, SCREEN, BookTabs.decorate(p, SCREEN, FindScreen.look(state(p, only), in)), null);
         }
     }
 

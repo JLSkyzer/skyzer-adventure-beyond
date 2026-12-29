@@ -54,6 +54,7 @@
       c.coming > 0 && !c.completed ? kv(t('porter'), h('span', { class: 'good', text: t('warehouse.coming', c.coming) })) : null,
       lab(t('rewards')), (c.rewards || []).map(r => h('div', { class: 'kv' }, h('span', { class: 'warm' }, reward(r))))];
     if (c.completed) { return; }
+    if (c.type === 'delivery') { v.card.push(gap(), Frame.seek(c.icon)); }
     const give = c.deliverable > 0 ? { label: t('deliver', c.deliverable), do: send('deliver') } : null, porter = c.warehouse > 0 ? { label: t('by_porter', c.warehouse), tip: t('by_porter_tip'), do: send('warehouse') } : null;
     v.go = give || (porter && Object.assign(porter, { label: t('from_warehouse', c.warehouse) })) || (c.type === 'delivery' ? { label: t('nothing_to_give'), off: true } : null);
     v.alts = [give && porter, c.canReroll && { label: cost > 0 ? [t('change') + ' ', price(cost)] : t('change_free'), tip: t('change_tip'), sure: true, do: send('reroll') }];

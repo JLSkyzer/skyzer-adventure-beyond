@@ -48,7 +48,7 @@
   function settings(s, ui, v) {
     const f = face => (s.faces || []).find(x => x.face === face) || {}, on = (s.faces || []).find(x => x.on);
     v.title = t('settings');
-    v.card = [lab(t('budget')), field('budget', { start: s.budgetCents ? String(s.budgetCents / 100).replace('.', ',') : '', hint: t('no_max'), max: 20, change: x => Kit.send('budget', { budget: x }) }), kv(t('spent'), price(s.spentCents))];
+    v.card = [lab(t('budget')), field('budget', { start: s.budgetCents ? Frame.plain(s.budgetCents / 100) : '', hint: t('no_max'), max: 20, change: x => Kit.send('budget', { budget: x }) }), kv(t('spent'), price(s.spentCents))];
     v.body = [lab(t('name')), field('name', { start: s.nameValue, hint: t('title'), max: 64, cls: 'named', change: x => { if (x !== s.nameValue) { Kit.send('rename', { name: x }); } } }),
       lab(t('link')), Catalog.compass(on && on.face, x => Kit.send('link', { face: x }), x => Kit.t(FACE + x), { off: x => !f(x).ok && !f(x).on, icon: 'mod://skyzer_beyond/icon/skyzer_beyond/stall' }),
       s.connected ? [lab(t('in_storage')), (s.storage || []).length ? pile(s.storage.map(x => x.item), { n: 9 }) : h('div', { class: 'sub', text: t('storage_empty') })] : h('p', { class: 'txt unlinked', text: t('link_tip') })];

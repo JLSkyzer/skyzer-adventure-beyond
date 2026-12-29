@@ -179,7 +179,7 @@
       },
       {
        "t": "Clique",
-       "d": "La page s’ouvre. Le dernier bouton ouvre l’Équipement spatial."
+       "d": "La page s’ouvre. Destinations, kits, échanges, alertes et réglages sont là aussi."
       }
      ]
     },
@@ -204,6 +204,10 @@
       {
        "t": "Ajoute Ctrl",
        "d": "Tu vois la charge de chaque monde. 20 TPS : tout va bien."
+      },
+      {
+       "t": "Tourne la molette",
+       "d": "La liste défile quand il y a trop de monde."
       }
      ]
     },
@@ -236,6 +240,85 @@
        "screens.showServerLoad (serveur)",
        "Faux : seul le staff voit les TPS."
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reglages",
+   "topic": "debuter",
+   "title": "Tes réglages et tes touches",
+   "short": "Alertes, taille des pages, raccourcis",
+   "lead": "Ouvre ton inventaire et clique sur « Réglages ». Tout est là, sans fichier à modifier.",
+   "cover": "media/inventaire.webp",
+   "caption": "Le bouton Réglages est dans le tiroir de l’inventaire.",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre ton inventaire",
+       "d": "Le tiroir de boutons est sur le côté."
+      },
+      {
+       "t": "Clique sur « Réglages »",
+       "d": "Une option, un interrupteur."
+      },
+      {
+       "t": "C’est pris en compte",
+       "d": "Les pages déjà ouvertes suivent à la prochaine ouverture."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Ce que tu peux couper",
+     "open": true
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Bulles d’alerte",
+       "l": "Coupées, elles restent dans la page Alertes : les vingt dernières."
+      },
+      {
+       "v": "Son des bulles",
+       "l": "Le silence, sans perdre les bulles."
+      },
+      {
+       "v": "Messages par-dessus les pages",
+       "l": "Ce qui s’écrit dans le chat pendant qu’une page est ouverte."
+      },
+      {
+       "v": "Blessure",
+       "l": "Bords rouges et cœurs quand on te frappe pendant que tu lis."
+      },
+      {
+       "v": "Pages animées",
+       "l": "Tout devient immobile."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Une touche par page"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Ouvre Options, puis Contrôles",
+       "d": "Cherche « Skyzer »."
+      },
+      {
+       "t": "Choisis une touche",
+       "d": "Équipage, Domaine, Contrats, Étals, Courrier… Aucune n’est prise au départ."
+      },
+      {
+       "t": "La même touche referme la page",
+       "d": "K ouvre et referme le livre."
+      }
      ]
     }
    ]
@@ -1341,8 +1424,8 @@
      "k": "steps",
      "items": [
       {
-       "t": "/trade <joueur>",
-       "d": "Ou clic droit accroupi sur lui. Il accepte par /trade accept <toi> ou le bouton du message (60 s)."
+       "t": "Ouvre « Échanger » dans ton inventaire",
+       "d": "Choisis un joueur. Il accepte sur la même page, ou par le bouton du message (60 s). /trade <joueur> et le clic droit accroupi marchent aussi."
       },
       {
        "t": "Poser objets et Éclats",
@@ -1533,6 +1616,27 @@
       {
        "msg": "Quête encore cachée",
        "cause": "Une quête attend quelque chose que tu n'as pas encore découvert. Avance dans les autres."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Où trouver un objet"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Clique sur « Où le trouver »",
+       "d": "Sur un objectif de quête, un Contrat ou une demande d’achat."
+      },
+      {
+       "t": "Choisis un endroit",
+       "d": "Ton Entrepôt, le Comptoir, les Étals ou une demande aux joueurs."
+      },
+      {
+       "t": "Va droit au but",
+       "d": "La page s’ouvre déjà réglée sur cet objet."
       }
      ]
     }
@@ -7069,8 +7173,8 @@
        "d": "La page envoie une demande au serveur ; seul le serveur change quelque chose."
       },
       {
-       "t": "Échap ferme",
-       "d": "La page est fermée avec l'écran, rien ne tourne en arrière-plan."
+       "t": "Échap ferme, en deux temps si tu écrivais",
+       "d": "Le premier sort du champ. S'il y a un brouillon, la page demande avant de le perdre."
       }
      ]
     },
@@ -7098,7 +7202,7 @@
       },
       {
        "v": "× 1.0",
-       "l": "échelle des pages (réglable 0,5 à 2)"
+       "l": "échelle des pages (réglable 0,5 à 1,25)"
       }
      ]
     }

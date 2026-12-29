@@ -656,6 +656,12 @@ public final class WarehouseService {
         return dims.values().stream().flatMap(d -> d.nets.stream()).toList();
     }
 
+    /** Exemplaires de cet objet dans les Entrepôts chargés que ce joueur a le droit de voir. */
+    public long mine(ServerPlayer p, net.minecraft.world.item.Item item) {
+        return nets().stream().filter(n -> n.total(item) > 0 && n.stores.values().stream().findFirst().filter(be -> WarehouseAccess.may(p, be, WarehouseRight.SEE)).isPresent())
+                .mapToLong(n -> n.total(item)).sum();
+    }
+
     public WarehouseContracts contracts() {
         return contracts;
     }

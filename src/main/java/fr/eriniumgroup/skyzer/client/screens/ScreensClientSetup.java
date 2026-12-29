@@ -8,8 +8,12 @@ import fr.eriniumgroup.skyzer.client.screens.pause.PauseEvents;
 import fr.eriniumgroup.skyzer.client.screens.inventory.InventoryRail;
 import fr.eriniumgroup.skyzer.client.screens.skin.InventorySkin;
 import fr.eriniumgroup.skyzer.client.screens.skin.MenuSkin;
+import fr.eriniumgroup.skyzer.client.toast.AlertLog;
+import fr.eriniumgroup.skyzer.client.toast.PageNotes;
 import fr.eriniumgroup.skyzer.screens.inventory.InventoryStatusNet;
 import fr.eriniumgroup.skyzer.screens.tab.TabStatusNet;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import fr.eriniumgroup.skyzer.client.screens.tab.PlayerListHud;
 import fr.eriniumgroup.skyzer.client.screens.title.TitleEvents;
@@ -48,10 +52,16 @@ public final class ScreensClientSetup {
                 e -> {
                     InventoryRail.forget();
                     PlayerListHud.forget();
+                    AlertLog.forget();
+                    PageNotes.forget();
                 });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener(InventorySkin.reloader()));
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiOverlayEvent.Pre.class,
                 PlayerListHud::onOverlay);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, InputEvent.MouseScrollingEvent.class, PlayerListHud::onScroll);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ClientChatReceivedEvent.class, PageNotes::onMessage);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class, PageNotes::onTick);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, false, ScreenEvent.Render.Post.class, PageNotes::onRender);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, CustomizeGuiOverlayEvent.DebugText.class,
                 SkyzerDebugHud::onDebugText);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class,
@@ -73,6 +83,16 @@ public final class ScreensClientSetup {
                     "skyzer_beyond.web.settings.option.messenger_arrivals");
             ClientSettings.register("screens.followed_quest", ScreensClientConfig.FOLLOWED_QUEST,
                     "skyzer_beyond.web.settings.option.followed_quest");
+            ClientSettings.register("screens.toasts", ScreensClientConfig.TOASTS,
+                    "skyzer_beyond.web.settings.option.toasts");
+            ClientSettings.register("screens.toast_sounds", ScreensClientConfig.TOAST_SOUNDS,
+                    "skyzer_beyond.web.settings.option.toast_sounds");
+            ClientSettings.register("screens.page_notes", ScreensClientConfig.PAGE_NOTES,
+                    "skyzer_beyond.web.settings.option.page_notes");
+            ClientSettings.register("screens.damage_signal", ScreensClientConfig.DAMAGE_SIGNAL,
+                    "skyzer_beyond.web.settings.option.damage_signal");
+            ClientSettings.register("screens.page_animations", ScreensClientConfig.PAGE_ANIMATIONS,
+                    "skyzer_beyond.web.settings.option.page_animations");
             FmlTomlRepair.checkAndRepair(FMLPaths.GAMEDIR.get());
         }));
     }

@@ -1,0 +1,25 @@
+{
+ "from": "book",
+ "item": {
+  "$item": {
+   "id": "minecraft:iron_ingot",
+   "count": 1
+  }
+ },
+ "stalls": {
+  "count": 3,
+  "priceText": "4,50 ⟡",
+  "owner": {
+   "$text": {
+    "text": "Maëlle"
+   }
+  }
+ },
+ "wanted": 128,
+ "shop": {
+  "buy": 620,
+  "sell": 210
+ },
+ "stored": 2048,
+ "tablet": true
+}

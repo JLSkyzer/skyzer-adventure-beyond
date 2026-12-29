@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.exchange.trade;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +21,11 @@ final class TradeRequests {
         Map<UUID, Long> m = pending.get(target);
         Long until = m == null ? null : m.remove(from);
         return until != null && until >= now;
+    }
+
+    /** Émetteurs dont la demande à ce joueur attend encore. */
+    List<UUID> waiting(UUID target, long now) {
+        return pending.getOrDefault(target, Map.of()).entrySet().stream().filter(e -> e.getValue() >= now).map(Map.Entry::getKey).toList();
     }
 
     void forget(UUID player) {

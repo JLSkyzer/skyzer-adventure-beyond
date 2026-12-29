@@ -76,6 +76,7 @@
       const min = r && r.min || 0, ban = !!r && r.banned, lot = r && r.batch || 0, keep = (a, b, c) => send('rule', { item: x.k, min: a, banned: b, batch: c }), count = t => parseInt(t.replace(/\D/g, ''), 10) || 0;
       v.card.push(gap(), !far && may(s, 'manage') ? [h('div', { class: 'keep' }, h('span', { class: 'l', text: w('panel.keep') }), field('min', { start: min || '', hint: '0', max: 6, cls: 'short', change: t => keep(count(t), ban, lot) })), min ? h('div', { class: 'keep', tip: w('panel.lots.tip') }, h('span', { class: 'l', text: w('panel.lots') }), field('batch', { start: lot || '', hint: '0', max: 6, cls: 'short', change: t => keep(min, ban, count(t)) })) : null, flag(w('panel.ban'), ban, () => keep(min, !ban, lot))] : null, star(s, x.k, n));
     }
+    if (!x.n && !x.mb) { v.card.push(gap(), Frame.seek(x.item)); }
     if (!v.alts && x.n && !far) {
       v.alts = [{ label: w('panel.on_plan'), do: () => { send('find', { item: x.k }); ui.found = x.item; Plan.robot = Plan.aisle = null; Frame.go('plan'); } }, { label: w('panel.show'), tip: w('panel.show.tip'), do: () => send('show', { item: x.k }) }];
     }
@@ -197,7 +198,7 @@
     name: 'warehouse.panel.title', art: 'mod://skyzer_beyond/kit/art/allee.webp', ui: {}, ready: s => !!(s && s.orders),
     state(s, ui, p) {
       const m = p ? p.message : s.message, a = s.away;
-      if (!ui.at) { ui.at = a ? 'stock' : 'plan'; }
+      if (!ui.at) { ui.at = a ? 'stock' : 'plan'; if (s.look) { ui.f.q = s.look.name; } }
       if (a && a.name + a.rgb !== ui.chip) { ui.chip = a.name + a.rgb; ui.item = ui.held = ui.wish = null; } // une autre puce : un autre Entrepôt
       if (m) {
         if (m.ok && (asked === 'make' || asked === 'buy')) { ui.wish = null; ui.n = null; }

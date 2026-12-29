@@ -99,7 +99,7 @@
           fee ? [kv(t('shop.ui.goods'), price(sum)), kv(t('shop.ui.fee_label'), price(fee))] : null, kv(t('shop.ui.after'), h('span', { class: left < 0 ? 'bad' : '' }, price(left)))];
         if (d.cart.error && !counting) { v.say = { text: d.cart.error, bad: true }; }
         v.alts = [{ label: t('shop.ui.remove'), do: () => { clearTimeout(counting); counting = 0; delete want[l.id]; Kit.send('cart_set', { id: l.id, count: 0 }); } }, { label: t('shop.ui.cart_clear'), bad: true, sure: true, do: () => { clearTimeout(counting); counting = 0; want = {}; Kit.send('cart_clear', {}); } }];
-        v.go = closed ? { label: closed, off: true } : { label: left < 0 ? t('shop.ui.too_poor') : t('shop.ui.cart_pay'), note: price(sum + fee), off: left < 0, do: () => { if (counting) { flush(); } Kit.send('checkout', {}); } };
+        v.go = closed ? { label: closed, off: true } : { label: left < 0 ? t('shop.ui.too_poor') : t('shop.ui.cart_pay'), note: price(sum + fee), off: left < 0, sure: true, do: () => { if (counting) { flush(); } Kit.send('checkout', {}); } };
       }
     };
   }

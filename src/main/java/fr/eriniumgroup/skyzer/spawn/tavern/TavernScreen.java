@@ -71,6 +71,7 @@ public final class TavernScreen {
             list.add(o);
         }
         out.add("entries", list);
+        out.addProperty("balance", EconomyService.get(p.server).balance(p.getUUID()));
         out.addProperty("staff", Guard.realPlayer(p) && Perms.isStaff(p));
         return out;
     }
@@ -87,7 +88,6 @@ public final class TavernScreen {
         TavernEntry e = entry.get();
         var result = EconomyService.get(p.server).debit(p.getUUID(), e.priceCents() * count, TxType.SHOP_BUY, "tavern:" + e.id());
         if (!result.ok()) {
-            p.sendSystemMessage(Texts.tr("spawn.taverne.not_enough_money"));
             return false;
         }
         EconomyService.get(p.server).handled(p, -e.priceCents() * count);
@@ -104,6 +104,10 @@ public final class TavernScreen {
         if (!Guard.near(p, p.level().dimension(), pos.get(), 8)) {
             return;
         }
-        buy(p, in.get("id").getAsString(), in.get("count").getAsInt());
+        boolean ok = buy(p, in.get("id").getAsString(), in.get("count").getAsInt());
+        JsonObject o = new JsonObject();
+        o.addProperty("balance", EconomyService.get(p.server).balance(p.getUUID()));
+        o.add("message", WebJson.answer(ok, Texts.tr(ok ? "spawn.taverne.bought" : "spawn.taverne.not_enough_money")));
+        WebNet.patch(p, SCREEN, o);
     }
 }

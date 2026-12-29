@@ -1,0 +1,386 @@
+{
+ "page": 0,
+ "pages": 3,
+ "total": 27,
+ "now": 1798480000000,
+ "dims": [
+  "ad_astra:moon",
+  "minecraft:overworld"
+ ],
+ "rows": [
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:stone_bricks",
+     "count": 1
+    }
+   },
+   "lot": 64,
+   "priceText": "9,00 ⟡",
+   "mode": "sell",
+   "stock": 14,
+   "owner": {
+    "$text": {
+     "text": "Mira"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Tout pour bâtir"
+    }
+   },
+   "x": 86,
+   "y": 64,
+   "z": 20,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 86
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:glass",
+     "count": 1
+    }
+   },
+   "lot": 32,
+   "priceText": "11,00 ⟡",
+   "mode": "sell",
+   "stock": 6,
+   "owner": {
+    "$text": {
+     "text": "Mira"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Tout pour bâtir"
+    }
+   },
+   "x": 86,
+   "y": 64,
+   "z": 20,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 86
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:redstone",
+     "count": 1
+    }
+   },
+   "lot": 16,
+   "priceText": "12,00 ⟡",
+   "mode": "sell",
+   "stock": 9,
+   "owner": {
+    "$text": {
+     "text": "Lyra"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Chez Lyra"
+    }
+   },
+   "x": 212,
+   "y": 68,
+   "z": -140,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 120
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:iron_ingot",
+     "count": 1
+    }
+   },
+   "lot": 16,
+   "priceText": "40,00 ⟡",
+   "mode": "sell",
+   "stock": 12,
+   "owner": {
+    "$text": {
+     "text": "Lyra"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Chez Lyra"
+    }
+   },
+   "x": 212,
+   "y": 68,
+   "z": -140,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 120
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:copper_ingot",
+     "count": 1
+    }
+   },
+   "lot": 32,
+   "priceText": "52,00 ⟡",
+   "mode": "sell",
+   "stock": 0,
+   "owner": {
+    "$text": {
+     "text": "Orin"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "La Forge"
+    }
+   },
+   "x": 480,
+   "y": 71,
+   "z": 33,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 340
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:coal",
+     "count": 1
+    }
+   },
+   "lot": 64,
+   "priceText": "56,00 ⟡",
+   "mode": "buy",
+   "stock": 0,
+   "owner": {
+    "$text": {
+     "text": "Orin"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "La Forge"
+    }
+   },
+   "x": 480,
+   "y": 71,
+   "z": 33,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 340
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "minecraft:gold_ingot",
+     "count": 1
+    }
+   },
+   "lot": 8,
+   "priceText": "64,00 ⟡",
+   "mode": "sell",
+   "stock": 5,
+   "owner": {
+    "$text": {
+     "text": "Orin"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "La Forge"
+    }
+   },
+   "x": 480,
+   "y": 71,
+   "z": 33,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 340
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:astral_dust",
+     "count": 1
+    }
+   },
+   "lot": 4,
+   "priceText": "72,00 ⟡",
+   "mode": "sell",
+   "stock": 11,
+   "owner": {
+    "$text": {
+     "text": "Nox"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Poussières"
+    }
+   },
+   "x": -60,
+   "y": 92,
+   "z": 18,
+   "dim": "ad_astra:moon",
+   "loaded": false,
+   "updated": 1798468600000
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:umbral_essence",
+     "count": 1
+    }
+   },
+   "lot": 1,
+   "priceText": "90,00 ⟡",
+   "mode": "sell",
+   "stock": 3,
+   "owner": {
+    "$text": {
+     "text": "Nox"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Poussières"
+    }
+   },
+   "x": -60,
+   "y": 92,
+   "z": 18,
+   "dim": "ad_astra:moon",
+   "loaded": false,
+   "updated": 1798468600000
+  },
+  {
+   "item": {
+    "$item": {
+     "id": "skyzer_beyond:sap_crystal",
+     "count": 1
+    }
+   },
+   "lot": 8,
+   "priceText": "96,00 ⟡",
+   "mode": "buy",
+   "stock": 0,
+   "owner": {
+    "$text": {
+     "text": "Lyra"
+    }
+   },
+   "stall": {
+    "$text": {
+     "text": "Chez Lyra"
+    }
+   },
+   "x": 212,
+   "y": 68,
+   "z": -140,
+   "dim": "minecraft:overworld",
+   "loaded": true,
+   "updated": 1798480000000,
+   "distance": 120
+  }
+ ],
+ "plots": [
+  {
+   "land": {
+    "$text": {
+     "text": "Domaine de Lyra"
+    }
+   },
+   "dim": "minecraft:overworld",
+   "phase": "free",
+   "open": true,
+   "holder": "",
+   "mine": false,
+   "near": false,
+   "id": "00000000-0000-0000-0000-000000000001",
+   "name": "L’Atelier",
+   "x": 200,
+   "y": 64,
+   "z": -160,
+   "sx": 16,
+   "sy": 12,
+   "sz": 12,
+   "offer": "rent",
+   "price": 15000,
+   "weeks": 1,
+   "deposit": 30000,
+   "total": 45000
+  },
+  {
+   "land": {
+    "$text": {
+     "text": "Domaine de Lyra"
+    }
+   },
+   "dim": "minecraft:overworld",
+   "phase": "free",
+   "open": true,
+   "holder": "",
+   "mine": false,
+   "near": false,
+   "id": "00000000-0000-0000-0000-000000000002",
+   "name": "Le Moulin",
+   "x": 240,
+   "y": -64,
+   "z": -120,
+   "sx": 24,
+   "sy": 384,
+   "sz": 24,
+   "offer": "sale",
+   "price": 850000,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 850000
+  },
+  {
+   "land": {
+    "$text": {
+     "text": "Les Veilleurs"
+    }
+   },
+   "dim": "minecraft:overworld",
+   "phase": "free",
+   "open": true,
+   "holder": "",
+   "mine": false,
+   "near": false,
+   "id": "00000000-0000-0000-0000-000000000003",
+   "name": "La Serre",
+   "x": -300,
+   "y": 70,
+   "z": 88,
+   "sx": 10,
+   "sy": 8,
+   "sz": 18,
+   "offer": "rent",
+   "price": 22000,
+   "weeks": 4,
+   "deposit": 0,
+   "total": 22000
+  }
+ ],
+ "look": {
+  "$item": {
+   "id": "minecraft:iron_ingot",
+   "count": 1
+  }
+ }
+}

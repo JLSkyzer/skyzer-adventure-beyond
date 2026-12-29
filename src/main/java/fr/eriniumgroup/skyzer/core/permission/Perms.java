@@ -24,6 +24,15 @@ public final class Perms {
         return has(p, "skyzer_beyond.staff", p.hasPermissions(2));
     }
 
+    /** Droit à la commande joueur de même nom que l'écran demandé ; le lui dit sinon. */
+    public static boolean allowed(ServerPlayer p, String command) {
+        boolean ok = command(command, true).test(p.createCommandSourceStack());
+        if (!ok) {
+            p.sendSystemMessage(fr.eriniumgroup.skyzer.core.text.Texts.tr("web.no_access"));
+        }
+        return ok;
+    }
+
     /** Prédicat {@code requires} d'une commande : nœud {@code skyzer_beyond.command.<name>}. */
     public static Predicate<CommandSourceStack> command(String name, boolean playerDefault) {
         return src -> {

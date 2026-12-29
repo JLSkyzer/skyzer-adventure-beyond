@@ -9,7 +9,7 @@
     const m = /^(\d{1,12})(?:[.,](\d{1,2}))?$/.exec(String(text || '').replace(/[\s\u00a0\u202f]/g, ''));
     return m ? parseInt(m[1], 10) * 100 + parseInt(((m[2] || '') + '00').slice(0, 2), 10) : null;
   }
-  const typed = c => String(Math.floor(c / 100)) + (c % 100 ? ',' + String(c % 100).padStart(2, '0') : '');
+  const typed = c => String(Math.floor(c / 100)) + (c % 100 ? Frame.plain('.') + String(c % 100).padStart(2, '0') : '');
   /* Le plus petit nombre de billets et de pièces ; le serveur fait foi. */
   function coins(s, amount) {
     const out = [];
@@ -50,9 +50,9 @@
       } else if (ui.at === 'transfer') {
         const tax = now ? Math.floor(now * (s.taxBp || 0) / 10000) : 0, to = (ui.f.to || '').trim();
         v.title = t(T + 'tab_transfer'); v.body = [lab(t(T + 'player')), field('to', { max: 16 }), gap(), lab(t(T + 'amount')), amountBody(s, ui)];
-        v.card = [h('h3', { class: 'tt', text: to || t(T + 'player') }), gap(), balance, s.taxBp ? kv(t(T + 'tax'), String(s.taxBp / 100).replace('.', ',') + ' %') : null,
+        v.card = [h('h3', { class: 'tt', text: to || t(T + 'player') }), gap(), balance, s.taxBp ? kv(t(T + 'tax'), Frame.num(s.taxBp / 100) + ' %') : null,
           now ? kv(t(T + 'total'), price(now + tax)) : null, now ? kv(t(T + 'left'), h('span', { class: left - tax < 0 ? 'bad' : '' }, price(left - tax))) : null];
-        v.go = { label: t(T + 'transfer'), note: now ? price(now) : null, off: !now || !to || left - tax < 0, do: () => Kit.send('transfer', { to: to, amount: ui.f.amount }) };
+        v.go = { label: t(T + 'transfer'), note: now ? price(now) : null, off: !now || !to || left - tax < 0, sure: true, do: () => Kit.send('transfer', { to: to, amount: ui.f.amount }) };
       } else {
         v.title = t(T + 'tab_history');
         v.tools = Frame.pager(history.page, history.pages, p => Kit.send('history', { page: p }));

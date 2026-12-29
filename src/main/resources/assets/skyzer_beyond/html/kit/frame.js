@@ -7,9 +7,9 @@
   const SVG = 'http' + '://www.w3.org/2000/svg';
   const SVG_TAGS = new Set(['svg', 'g', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'text', 'image', 'defs', 'clipPath', 'ellipse', 'pattern', 'use']);
   const EVENTS = ['click', 'contextmenu', 'input', 'change', 'mousedown', 'keydown', 'dblclick', 'mouseover', 'mouseout', 'wheel'];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const K = 'web.kit.';
-  let page = null, root = null, shown = false, me = {}, layout = null, sure = null, sureTimer = 0, goNow = null, lastSay = null;
+  let page = null, root = null, shown = false, me = {}, layout = null, sure = null, sureTimer = 0, goNow = null, byMouse = false, broken = false, slow = 0;
 
   // ---------------------------------------------------------------- construire
   function safe(url) { return /^(mod:|data:image\/)/.test(url); }
@@ -49,7 +49,9 @@
     old._on = next._on; old._item = next._item; old._draw = next._draw;
     for (const a of [...old.attributes]) { if (!next.hasAttribute(a.name) && !(old._keep && a.name === 'style')) { old.removeAttribute(a.name); } }
     for (const a of next.attributes) { if (old.getAttribute(a.name) !== a.value) { old.setAttribute(a.name, a.value); } }
-    if (next._value !== undefined && old.value !== next._value) { old.value = next._value; }
+    // un champ où l'on écrit garde sa saisie tant que la page n'en veut pas une autre
+    if (next._value !== undefined && old.value !== next._value && (old !== document.activeElement || next._value !== old._value)) { old.value = next._value; }
+    old._value = next._value;
     if (old._keep) { return; } // la page le dessine elle-même (carte, plan)
     children(old, next);
   }
@@ -139,7 +141,7 @@
   /* Champ de saisie : son texte vit dans ui.f[nom]. { hint, max, enter, live, cls, type, area } */
   function field(name, o) {
     const c = o || {}, f = page.ui.f;
-    const a = { class: 'inp ' + (c.cls || ''), 'data-f': name, maxlength: c.max || 64, placeholder: c.hint || '', spellcheck: 'false', key: 'f:' + name, tip: c.tip, disabled: c.off,
+    const a = { class: 'inp ' + (c.cls || ''), 'data-f': name, 'data-draft': c.area && f[name] && f[name].trim() && f[name] !== c.start ? '1' : null, maxlength: c.max || 64, placeholder: c.hint || '', spellcheck: 'false', key: 'f:' + name, tip: c.tip, disabled: c.off,
       value: f[name] === undefined ? (c.start === undefined ? '' : c.start) : f[name], on: {
         input: (e, el) => { f[name] = el.value; if (c.live) { c.live(el.value); } redraw(); },
         change: c.change ? (e, el) => { const v = el.value; delete f[name]; c.change(v); } : undefined,
@@ -182,6 +184,10 @@
   }
   /* Un temps écoulé, en minutes. */
   const ago = m => m < 1 ? tr(K + 'now') : m < 60 ? tr(K + 'ago_m', Math.floor(m)) : m < 1440 ? tr(K + 'ago_h', Math.floor(m / 60)) : tr(K + 'ago_d', Math.floor(m / 1440));
+  /* Un nombre à virgule, dans la langue du joueur. */
+  const num = n => Number(n).toLocaleString(Kit.lang.replace('_', '-'), { maximumFractionDigits: 2 });
+  /* Le même, sans espace : pour un champ où il se retape. */
+  const plain = n => /^fr/.test(Kit.lang) ? String(n).replace('.', ',') : String(n);
   /* 12 345 -> 12,3k */
   function short(n) {
     if (n < 1000) { return String(n); }
@@ -215,35 +221,48 @@
     return h('div', { class: 'art' + (page.obj ? ' obj' : ''), style: { backgroundImage: cssUrl(String(a || '')) } });
   }
 
+  /* Réponse sous la fiche ; sans fiche, au bas de la page. Une coche ou une croix, pas seulement une couleur. */
+  const answer = (say, cls) => h('div', { class: cls + (say && say.bad ? ' no' : ''), role: 'status', key: 'say' }, say ? [h('b', { text: say.bad ? '✕' : '✓' }), h('span', { text: say.text })] : null);
+
   function build(v) {
     const side = v.card || v.go || v.bag || v.alts, say = page.ui.say || v.say;
     goNow = v.go || null;
-    const back = () => Kit.send('kit:close', {});
+    const close = () => Kit.send('kit:close', {}), back = () => { if (drafted) { ask('back', close); } else { close(); } };
     return h('div', { id: 'frame', class: 'scr' + (v.live !== undefined ? ' clear' : '') + (side ? '' : ' wide') + (page.cls ? ' ' + page.cls : '') },
       h('div', { class: 'veil' }),
       h('nav', { class: 'col' },
         h('header', { class: 'place' }, artNode(v), h('div', { class: 'who' }, h('h2', { class: 'tt', text: v.name || tr(page.name) }), h('p', { class: v.ok ? 'ok' : v.bad ? 'bad' : '' }, v.status || ''))),
         h('div', { class: 'ents' }, list(v.nav).map(e => navRow(v, e))),
         h('div', { class: 'foot' }, h('div', { class: 'me' }, me.face ? h('img', { class: 'fc', src: me.face, alt: '' }) : null, h('span', { class: 'l', text: me.name || '' }), me.purse ? price(me.purse) : null),
-          h('button', { class: 'back', on: { click: back } }, h('span', { class: 'l', text: tr(K + (Kit.init && Kit.init.from === 'menu' ? 'back_menu' : 'back_game')) }), h('kbd', { text: tr(K + 'esc') })))),
+          h('button', { class: 'back', on: { click: back } }, h('span', { class: 'l', text: tr(K + (sure === 'back' ? 'sure' : Kit.init && Kit.init.from === 'menu' ? 'back_menu' : 'back_game')) }), h('kbd', { text: tr(K + 'esc') })))),
       v.live !== undefined ? (v.live ? h('div', { class: 'live', text: v.live }) : null)
         : h('main', { class: 'mid' + (v.over ? ' over' : '') }, h('div', { class: 'bar' }, h('h3', { class: 'tt', text: v.title || '' }), v.tools || null),
           v.lead ? h('div', { class: 'lead' }, v.lead) : null, h('div', { class: 'body', key: 'b:' + (v.at || '') + ':' + (v.bodyKey || '') }, v.body)),
       side ? h('aside', { class: 'side' }, h('div', { class: 'card', key: 'c:' + (v.at || '') + ':' + (v.cardKey || '') }, v.card || null), v.bag ? h('div', { class: 'bag' }, v.bag === true ? bag() : v.bag) : null,
-        h('div', { class: 'say' + (say && say.bad ? ' no' : ''), role: 'status' }, say ? say.text : ''),
+        answer(say, 'say'),
         list(v.alts).filter(Boolean).length ? h('div', { class: 'alts' }, list(v.alts).filter(Boolean).map((a, i) => h('button', { class: (a.bad ? 'bad' : '') + (a.on ? ' on' : ''), disabled: a.off, tip: a.tip, on: { click: a.sure ? () => ask('a' + i + a.label, a.do) : a.do } }, a.sure && sure === 'a' + i + a.label ? tr(K + 'sure') : a.label))) : null,
-        v.go ? h('button', { class: 'go', disabled: v.go.off, tip: v.go.tip, on: { click: v.go.sure ? () => ask('go', v.go.do) : v.go.do } }, h('span', { class: 'l' }, v.go.sure && sure === 'go' ? tr(K + 'sure') : v.go.label), v.go.note !== undefined && v.go.note !== null ? h('span', {}, v.go.note) : null) : null) : null);
+        v.go ? h('button', { class: 'go', disabled: v.go.off, tip: v.go.tip, on: { click: v.go.sure ? () => ask('go', v.go.do) : v.go.do } }, h('span', { class: 'l' }, v.go.sure && sure === 'go' ? tr(K + 'sure') : v.go.label), v.go.note !== undefined && v.go.note !== null ? h('span', {}, v.go.note) : null) : null) : say ? answer(say, 'say low') : null);
   }
+
+  /* La page n'a rien à montrer : elle attend le serveur, ou elle est en panne. */
+  function notice(text, retry) {
+    const box = h('div', { id: 'notice', class: 'wait' }, h('div', { class: 'panel' }, h('p', { text: text }), retry ? h('div', { class: 'qs' }, chip(tr(K + 'retry'), () => location.reload()), chip(tr(K + 'leave'), () => Kit.send('kit:close', {}))) : null));
+    const old = document.getElementById('notice');
+    if (old) { old.replaceWith(box); } else { document.body.appendChild(box); }
+    if (!shown) { shown = true; Kit.send('kit:shown', {}); }
+  }
+  function arrived() { clearTimeout(slow); const old = document.getElementById('notice'); if (old) { old.remove(); } }
 
   let queued = false;
   function redraw() { if (!queued) { queued = true; Promise.resolve().then(() => { queued = false; draw(); }); } }
   function draw() {
-    if (!page || !Kit.init || !page.ready(Kit.state)) { return; }
+    if (!page || broken || !Kit.init || !page.ready(Kit.state)) { return; }
+    if (!root) { arrived(); }
     const next = build(page.view(Kit.state || {}, page.ui)), first = !root;
     if (first) { root = next; document.body.appendChild(root); } else { morph(root, next); }
     root.querySelectorAll('*').forEach(e => { if (e._draw) { e._draw(e); } });
     fit(root.querySelector('.place h2'));
-    measure();
+    measure(); draft();
     if (page.after) { page.after(Kit.state || {}, page.ui); }
     if (first) { enter(); document.fonts.ready.then(redraw); }
   }
@@ -253,6 +272,13 @@
     const text = document.createRange(), room = e.parentNode.clientWidth;
     text.selectNodeContents(e); e.style.fontSize = '';
     for (let size = 20; size > 11 && text.getBoundingClientRect().width > room; ) { e.style.fontSize = --size + 'px'; }
+  }
+
+  /* Ce que le joueur perdrait en fermant : un long texte commencé, ou ce que la page déclare (page.draft). */
+  let drafted = false;
+  function draft() {
+    const on = !!(page.draft ? page.draft(Kit.state || {}, page.ui) : root.querySelector('[data-draft]'));
+    if (on !== drafted) { drafted = on; Kit.send('kit:draft', { on: on }); }
   }
 
   /* La carte cliquée dans le menu Échap devient l'en-tête ; sinon la page apparaît, sans plus. */
@@ -288,15 +314,24 @@
   });
 
   // ---------------------------------------------------------------- infobulles
-  let tip = null, over = null;
+  let tip = null, over = null, said = null;
+  /* Texte coupé sous la souris, ou dans la ligne ou la tuile survolée : son contenu entier. */
+  function cut(e) {
+    const box = e.closest && (e.closest('.row, .tile, .chip, .ents button, .kv, .alts button, .place') || e);
+    if (!box || !box.querySelectorAll) { return null; }
+    const short = [box, ...box.querySelectorAll('.n, .n > span, .l, .s, .tt')].filter(n => (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === 'ellipsis') || (n.parentNode.matches && n.parentNode.matches('.tile .n') && n.scrollHeight > n.clientHeight + 1));
+    return short.length ? short.map(n => n.textContent).filter((x, i, a) => a.indexOf(x) === i).join('\n') : null;
+  }
   document.addEventListener('mouseover', e => {
     let item = null, text = null, at = null;
+    const whole = cut(e.target);
     for (let n = e.target; n && n !== document; n = n.parentNode) {
       if (n._item) { item = n._item; at = n; break; }
       if (n.getAttribute && n.getAttribute('data-tip')) { text = n.getAttribute('data-tip'); at = n; break; }
     }
-    if (at === over) { return; }
-    over = at;
+    if (whole) { text = text ? whole + '\n' + text : whole; at = at || e.target; }
+    if (at === over && text === said) { return; }
+    over = at; said = text;
     Kit.send('kit:item', { icon: item && item.icon ? item.icon : '' }); // infobulle du jeu, dessinée par le jeu
     if (!text) { if (tip) { tip.remove(); tip = null; } return; }
     if (!tip) { tip = h('div', { class: 'tip', role: 'tooltip' }); document.body.appendChild(tip); }
@@ -312,18 +347,35 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (Kit.key(e) !== 13 || (e.target && /^(TEXTAREA|BUTTON|INPUT)$/.test(e.target.tagName))) { return; }
+    if (Kit.key(e) === 9) { byMouse = false; }
+    const on = e.target ? e.target.tagName : '';
+    if (Kit.key(e) !== 13 || on === 'TEXTAREA' || on === 'INPUT' || on === 'BUTTON' && !(byMouse && goNow)) { return; } // un bouton atteint au clavier répond lui-même
+    e.preventDefault();
     press();
   });
+  document.addEventListener('mousedown', () => { byMouse = true; }, true);
+
+  /* Échap, demandé par le jeu : d'abord quitter le champ, puis prévenir qu'un brouillon sera perdu. */
+  Kit._leave = () => { if (document.activeElement) { document.activeElement.blur(); } };
+  Kit._warn = () => { if (page) { page.ui.say = { text: tr(K + 'draft'), bad: true }; redraw(); } };
+  /* Le serveur a refusé la demande, ou elle a échoué. */
+  Kit._no = why => {
+    if (page && !root) { notice(tr(K + 'no.' + why), true); return; }
+    if (page) { page.ui.wait = null; page.ui.say = { text: tr(K + 'no.' + why), bad: true }; if (page.refused) { page.refused(page.ui); } redraw(); }
+  };
 
   Kit._me = m => { me = Object.assign({}, me, m); redraw(); };
 
   // ---------------------------------------------------------------- entrée des pages
+  Kit.onInit(() => { if (broken || !page) { broken = true; notice(tr(K + 'broken'), true); } });
   function start(def) {
     page = Object.assign({ ready: s => !!s, name: '', ui: {} }, def);
     page.ui = Object.assign({ f: {}, at: null, say: null }, def.ui);
     document.body.classList.add('framed');
-    Kit.onInit(a => { me = Object.assign({}, me, a.me); redraw(); });
+    Kit.onInit(a => {
+      me = Object.assign({}, me, a.me); calm = calm || !!a.calm; document.body.classList.toggle('calm', calm); redraw();
+      if (!root) { slow = setTimeout(() => { if (!root && !broken) { notice(tr(K + 'loading')); slow = setTimeout(() => { if (!root && !broken) { notice(tr(K + 'silent'), true); } }, 7000); } }, 700); }
+    });
     Kit.onState(s => { if (page.state) { page.state(s, page.ui); } redraw(); });
     Kit.onPatch((p, s) => { if (page.state) { page.state(s, page.ui, p); } redraw(); });
   }
@@ -331,9 +383,14 @@
   window.Frame = {
     page: start, redraw: redraw, h: h, t: tr, price: price, icon: icon, face: face, kv: kv, lab: lab, gap: gap, bar: bar, none: none, head: head, row: row, rows: rows,
     tile: tile, shot: shot, grid: grid, chip: chip, chips: chips, toggle: toggle, flag: flag, field: field, find: find, step: step, slots: slots, bag: bag, pile: pile, short: short, pager: pager, when: when, ago: ago,
-    url: cssUrl, go: go,
+    url: cssUrl, go: go, num: num, plain: plain,
+    /* Où trouver cet objet : Comptoir, Étals, Achats, Entrepôt. */
+    seek: item => item && item.id ? chip(tr(K + 'seek'), () => Kit.send('kit:open', { screen: 'find', item: item.id, from: Kit.init.screen || '' })) : null,
+    broken: () => { if (!broken && !root) { broken = true; if (Kit.init) { clearTimeout(slow); notice(tr(K + 'broken'), true); } } },
     /* Retour affiché sous la fiche jusqu'au prochain changement de page. */
     say: (text, bad) => { if (page) { page.ui.say = text ? { text: text, bad: !!bad } : null; redraw(); } },
+    /* Réponse du serveur : { message: { ok, text } } dans l'état ou la différence qu'on vient de recevoir. */
+    heard: (s, p) => { const m = (p || s || {}).message; if (m && page) { page.ui.say = { text: m.text, bad: !m.ok }; } },
     get ui() { return page.ui; }
   };
 })();

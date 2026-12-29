@@ -2,7 +2,6 @@
 (function () {
   'use strict';
   const { h, price, gap, none } = Frame, t = (k, ...a) => Kit.t('spawn.rumeurs.' + k, ...a);
-  /* « 1,234.50 ⟡ » du serveur -> centimes, pour l'écrire dans la langue du joueur. */
   /* Un cap en degrés (0 = nord) se montre sur une rose des vents. */
   function rose(text) {
     const m = /(\d{1,3})\s*°/.exec(text); if (!m) { return null; }
@@ -11,17 +10,17 @@
   }
 
   Frame.page({
-    name: 'spawn.rumeurs.title', art: 'mod://skyzer_beyond/kit/art/taverne.webp',
+    name: 'spawn.rumeurs.title', art: 'mod://skyzer_beyond/kit/art/taverne.webp', state: (s, ui, p) => Frame.heard(s, p),
     view(s, ui) {
       const all = s.rumors || [], r = all.find(x => x.index === ui.sel) || all.find(x => x.hasPrecise && !x.precise) || all.find(x => x.precise) || all[0];
       if (!r) { return { title: t('board'), body: none(t('empty')) }; }
       const v = {
         title: t('board'), cardKey: r.index,
-        body: h('div', { class: 'grid', style: { '--n': 2 } }, all.map(x => h('button', { key: x.index, class: 'tile note' + (x === r ? ' on' : ''), on: { click: () => { ui.sel = x.index; Frame.redraw(); } } }, h('span', { text: x.text }),
+        body: h('div', { class: 'grid', style: { '--n': 2 } }, all.map(x => h('button', { key: x.index, class: 'tile note' + (x === r ? ' on' : ''), on: { click: () => { ui.sel = x.index; ui.say = null; Frame.redraw(); } } }, h('span', { text: x.text }),
           x.precise ? h('small', { class: 'good', text: t('known') }) : x.hasPrecise ? h('small', { class: 'warm', text: t('hidden') }) : null))),
         card: [h('p', { class: 'txt', text: r.text }), gap(), r.precise ? [rose(r.precise), h('p', { class: 'found', text: r.precise })] : null]
       };
-      if (r.hasPrecise && !r.precise) { v.go = { label: t('buy'), note: price(r.cost), do: () => Kit.send('buy', { index: r.index }) }; }
+      if (r.hasPrecise && !r.precise) { const poor = s.balance < r.cost; if (poor) { v.say = { text: t('not_enough_money'), bad: true }; } v.go = { label: t('buy'), note: price(r.cost), off: poor, do: () => Kit.send('buy', { index: r.index }) }; }
       return v;
     }
   });

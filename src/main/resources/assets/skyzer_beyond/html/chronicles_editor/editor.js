@@ -124,7 +124,7 @@
           rows(deps.quests.map(d => row({ key: d, icon: s.quests[d] ? icon(s.quests[d].iconStack) : null, name: other(d) ? tx(other(d).title) : h('span', { class: 'bad', text: d }), sub: home(d), right: chip('×', () => Kit.send('link.remove', { from: q.id, to: d }), { tip: t('remove') }) }))),
           Frame.find('need', t('needs_find')), hits.length ? rows(hits.map(x => row({ key: '+' + x.id, name: tx(x.title), sub: home(x.id), right: '+', do: () => { ui.f.need = ''; Kit.send('link.add', { from: q.id, to: x.id }); Frame.redraw(); } }))) : null,
           chip(t('on_map'), () => { ui.mode = ui.mode === 'link' ? null : 'link'; ui.say = null; Frame.redraw(); }, { on: ui.mode === 'link', cls: 'all', tip: t('link_hint') })]),
-        section(ui, 'look', null, () => [lab(t('shape')), h('div', { class: 'picks shapes' }, (s.shapes || []).map(k => shapeOf(k, q.shape || 'square'))), F.step(t('size'), q, 'size', { min: 0.5, max: 3, by: 0.25, or: 1, show: String(q.size || 1).replace('.', ',') }),
+        section(ui, 'look', null, () => [lab(t('shape')), h('div', { class: 'picks shapes' }, (s.shapes || []).map(k => shapeOf(k, q.shape || 'square'))), F.step(t('size'), q, 'size', { min: 0.5, max: 3, by: 0.25, or: 1, show: Frame.num(q.size || 1) }),
           F.color('', t('color'), q, 'color', F.PALETTE[0]), F.color('', t('border_color'), q, 'border_color', F.PALETTE[4])]),
         section(ui, 'place', null, () => [chip(t('copy'), () => { ui.wait = 'quest'; Kit.send('quest.copy', { id: sel.id }); }, { cls: 'all', off: dirty() }),
           F.picks(t('move_to'), (s.chapters || []).filter(c => c.id !== s.chapter).map(c => [c.id, tx(c.title)]), null, id => { ui.wait = 'moved'; Kit.send('quest.chapter', { id: sel.id, chapter: id }); })]),

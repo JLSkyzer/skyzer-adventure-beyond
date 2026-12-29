@@ -248,6 +248,12 @@ public final class SkyzerTitleScreen extends WebScreen {
                     }, url, true));
                 }
             }
+            case "title.copy" -> {
+                int i = index(payload, links.size());
+                if (i >= 0) {
+                    mc.keyboardHandler.setClipboard(links.get(i).url());
+                }
+            }
             case "title.quit" -> mc.stop();
             default -> SkyzerBeyond.LOGGER.debug("[skyzer_beyond] unknown title action: {}", action);
         }

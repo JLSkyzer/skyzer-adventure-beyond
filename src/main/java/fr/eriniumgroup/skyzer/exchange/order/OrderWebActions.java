@@ -10,6 +10,7 @@ import fr.eriniumgroup.skyzer.economy.Money;
 import fr.eriniumgroup.skyzer.exchange.ExchangeConfig;
 import fr.eriniumgroup.skyzer.exchange.common.ExchangeDelivery;
 import fr.eriniumgroup.skyzer.exchange.directory.DirectorySearch;
+import fr.eriniumgroup.skyzer.exchange.find.FindScreen;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
@@ -38,7 +39,7 @@ public final class OrderWebActions {
     private OrderWebActions() {}
 
     public static void register() {
-        WebActionRouter.registerOpen(SCREEN, (p, payload) -> open(p));
+        WebActionRouter.registerOpen(SCREEN, OrderWebActions::open);
         WebActionRouter.register("borne", "open_orders", (p, in) -> {
             var pos = WebSessions.pos(p);
             if (pos.isPresent() && Guard.near(p, p.level().dimension(), pos.get(), 8.0)) {
@@ -65,8 +66,13 @@ public final class OrderWebActions {
     }
 
     public static void open(ServerPlayer p) {
+        open(p, new JsonObject());
+    }
+
+    /** {@code item} : identifiant d'un objet, la page s'ouvre sur la demande de cet objet. */
+    private static void open(ServerPlayer p, JsonObject in) {
         if (Guard.realPlayer(p) && ExchangeConfig.enabled()) {
-            WebNet.open(p, SCREEN, BookTabs.decorate(p, SCREEN, state(p, new JsonObject(), null)), null);
+            WebNet.open(p, SCREEN, BookTabs.decorate(p, SCREEN, FindScreen.look(state(p, new JsonObject(), null), in)), null);
         }
     }
 

@@ -51,6 +51,7 @@ import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.port.PortBlock;
 import fr.eriniumgroup.skyzer.warehouse.port.PortBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
+import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -147,7 +148,7 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         photo(s, "equipage-envol-2");
         faire(s, "Équipage posé", mc -> {}, 2500);
         photo(s, "equipage-membres");
-        for (int i = 1; i < 6; i++) {
+        for (int i = 1; i < 8; i++) {
             nav(s, "equipage-" + i, i);
         }
         faire(s, "Échap ramène au menu", mc -> keyOnScreen(mc, 256), 120);
@@ -241,6 +242,7 @@ final class InterfacesScenario extends WarehouseCreateScenario {
             return;
         }
         faire(s, "Tout le reste", mc -> server(mc, this::everything), 4000);
+        extras(s);
         reading(s);
         cards(s);
         lists(s);
@@ -404,6 +406,44 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         souple(s, "Les options", mc -> mc.setScreen(new SettingsScreen(null)), FilmActions::painted, 12_000, 2200);
         pages(s, "options", 1);
         faire(s, "Options refermées", mc -> mc.setScreen(null), 400);
+    }
+
+    private static com.google.gson.JsonObject look(String from) {
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("item", "minecraft:iron_ingot");
+        o.addProperty("from", from);
+        return o;
+    }
+
+    /** L'inventaire et son tiroir, « Où le trouver », Échanger, et ce qui se voit par-dessus une page. */
+    private void extras(List<FilmStep> s) {
+        faire(s, "Sans bulles", InterfacesScenario::quiet, 100);
+        faire(s, "En survie, pour voir le personnage", mc -> server(mc, (l, p) -> p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL)), 600);
+        souple(s, "L'inventaire", mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)), mc -> mc.screen != null, 5_000, 1500);
+        photo(s, "tiroir");
+        faire(s, "Inventaire refermé", mc -> mc.player.closeContainer(), 400);
+        faire(s, "De retour en spectateur", mc -> server(mc, (l, p) -> p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR)), 300);
+        screen(s, "ou-trouver", 1, (l, p) -> WebActionRouter.open(p, "find", look("book")));
+        screen(s, "ou-trouver-etals", 1, (l, p) -> WebActionRouter.open(p, "etals", look("")));
+        souple(s, "echanger", mc -> server(mc, (l, p) -> {
+            TradeService.get(p.server).request(FilmServer.bot(l, "Orin"), p);
+            WebActionRouter.open(p, "trades", new com.google.gson.JsonObject());
+        }), FilmActions::painted, 12_000, 2200);
+        pages(s, "echanger", 1);
+        faire(s, "Un message et un coup", mc -> server(mc, (l, p) -> {
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("Orin : le pont est réparé, passe quand tu veux."));
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            p.setHealth(9);
+        }), 700);
+        photo(s, "par-dessus");
+        faire(s, "Guéri", mc -> server(mc, (l, p) -> {
+            p.setHealth(p.getMaxHealth());
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        }), 300);
+        faire(s, "Écran refermé", mc -> mc.player.closeContainer(), 400);
+        souple(s, "Les alertes", mc -> mc.setScreen(new fr.eriniumgroup.skyzer.client.toast.AlertsScreen()), FilmActions::painted, 12_000, 2200);
+        pages(s, "alertes", 1);
+        faire(s, "Alertes refermées", mc -> mc.setScreen(null), 400);
     }
 
     private void trade(List<FilmStep> s) {

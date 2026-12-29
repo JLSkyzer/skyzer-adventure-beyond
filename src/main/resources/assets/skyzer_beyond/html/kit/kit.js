@@ -141,6 +141,32 @@
     if (a && !safeUrl(a.getAttribute('href') || '')) { e.preventDefault(); }
   });
 
+  // ---------------------------------------------------------------- gestes que MCEF ne transmet pas encore
+  // Maj et Alt pendant un clic, double-clic : la page les reconstitue depuis le clavier et deux clics rapprochés.
+  var held = {}, last = { at: 0, on: null, x: 0, y: 0 };
+  ['keydown', 'keyup'].forEach(function (type) {
+    addEventListener(type, function (e) { if (e.keyCode === 16) { held.shiftKey = type === 'keydown'; } else if (e.keyCode === 18) { held.altKey = type === 'keydown'; } }, true);
+  });
+  addEventListener('blur', function () { held = {}; });
+  ['mousedown', 'mousemove', 'mouseup', 'click'].forEach(function (type) {
+    addEventListener(type, function (e) {
+      ['shiftKey', 'altKey'].forEach(function (k) { if (held[k] && !e[k]) { Object.defineProperty(e, k, { value: true }); } });
+    }, true);
+  });
+  addEventListener('click', function (e) {
+    var near = Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y) < 6, twice = e.detail === 1 && near && e.timeStamp - last.at < 400;
+    if (twice && document.contains(e.target)) { e.target.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, altKey: e.altKey })); }
+    last = { at: twice || e.detail !== 1 ? 0 : e.timeStamp, x: e.clientX, y: e.clientY };
+  });
+
+  // ---------------------------------------------------------------- panne : le journal du jeu la note, le cadre propose de réessayer
+  Kit.failed = function (what) {
+    Kit.send('kit:error', { msg: String(what && what.stack || what).slice(0, 600) });
+    if (window.Frame && Frame.broken) { Frame.broken(); }
+  };
+  addEventListener('error', function (e) { if ((e.error || e.message) && !/ResizeObserver/.test(e.message)) { Kit.failed(e.error || e.message); } });
+  addEventListener('unhandledrejection', function (e) { Kit.failed(e.reason); });
+
   function isField(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable); }
   document.addEventListener('focusin', function (e) { if (isField(e.target)) { Kit.send('kit:focus', { on: true }); } });
   document.addEventListener('focusout', function (e) { if (isField(e.target)) { Kit.send('kit:focus', { on: false }); } });

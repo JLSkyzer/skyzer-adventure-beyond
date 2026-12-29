@@ -29,6 +29,15 @@
     server.textContent = Kit.t('screens.title.server', v.serverName || '');
     indexed(document.getElementById('modButtons'), v.modButtons, 'title.modButton');
     indexed(document.getElementById('links'), v.links, 'title.link');
+    Array.from(document.getElementById('links').children).forEach(function (link, i) {
+      var copy = Kit.el('button', { 'class': 'kit-btn', text: Kit.t('screens.title.copy') });
+      copy.addEventListener('click', function () {
+        Kit.send('title.copy', { index: i });
+        copy.textContent = Kit.t('screens.title.copied');
+        setTimeout(function () { copy.textContent = Kit.t('screens.title.copy'); }, 1500);
+      });
+      link.after(copy);
+    });
     if (!started && v.manifest && v.manifest.layers) {
       started = true;
       window.skyzerScene.start(document.getElementById('scene'), v.manifest, 'mod://skyzer_beyond/title/layers/',

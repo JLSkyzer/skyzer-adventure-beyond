@@ -3,14 +3,12 @@ package fr.eriniumgroup.skyzer.client.web;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Map;
@@ -60,7 +58,7 @@ public final class WebStateResolver {
         return in.deepCopy();
     }
 
-    /** Résolveur du jeu : icônes, noms et infobulles de la langue du joueur. */
+    /** Résolveur du jeu : icônes et noms dans la langue du joueur. */
     public static JsonElement resolveForClient(JsonElement in) {
         return resolve(in, WebStateResolver::clientItem, WebStateResolver::clientText);
     }
@@ -89,13 +87,6 @@ public final class WebStateResolver {
         out.addProperty("count", count);
         out.addProperty("icon", ItemIcons.register(stack));
         out.addProperty("name", stack.getHoverName().getString());
-        JsonArray tip = new JsonArray();
-        Minecraft mc = Minecraft.getInstance();
-        for (Component line : stack.getTooltipLines(mc.player, TooltipFlag.NORMAL)) {
-            tip.add(line.getString());
-        }
-        out.add("tooltip", tip);
-        out.addProperty("rarity", stack.getRarity().name().toLowerCase(java.util.Locale.ROOT));
         return out;
     }
 }

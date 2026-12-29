@@ -7,7 +7,8 @@ import java.util.List;
 /** Section {@code screens} de {@code skyzer_beyond-client.toml} : écrans hors jeu (§13, §15). */
 public final class ScreensClientConfig {
 
-    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, INVENTORY_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS, MESSENGER_ARRIVALS, FOLLOWED_QUEST;
+    public static ForgeConfigSpec.BooleanValue ENABLED, LOADING_ANIMATIONS, TITLE_ENABLED, PAUSE_ENABLED, MENUS_ENABLED, INVENTORY_ENABLED, TAB_ENABLED, SERVER_BUTTON, F3_CARDS, MESSENGER_ARRIVALS, FOLLOWED_QUEST,
+            TOASTS, TOAST_SOUNDS, PAGE_NOTES, DAMAGE_SIGNAL, PAGE_ANIMATIONS;
     public static ForgeConfigSpec.ConfigValue<String> SERVER_NAME, SERVER_ADDRESS;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> LINKS;
 
@@ -32,6 +33,11 @@ public final class ScreensClientConfig {
         F3_CARDS = b.comment("F3 shown as Skyzer cards.").define("f3Cards", true);
         MESSENGER_ARRIVALS = b.comment("A line on screen when a Messenger arrives.").define("messengerArrivals", true);
         FOLLOWED_QUEST = b.comment("The followed quest, on the left of the screen.").define("followedQuest", true);
+        TOASTS = b.comment("Skyzer alerts in the top right corner. False: they are still listed on the Alerts screen.").define("toasts", true);
+        TOAST_SOUNDS = b.comment("Sound of these alerts.").define("toastSounds", true);
+        PAGE_NOTES = b.comment("Chat and game messages shown over a full-window page.").define("pageNotes", true);
+        DAMAGE_SIGNAL = b.comment("Red edges and hearts when hurt while a full-window page is open.").define("damageSignal", true);
+        PAGE_ANIMATIONS = b.comment("Movement in the pages of this mod.").define("pageAnimations", true);
         b.pop();
     }
 

@@ -25,6 +25,14 @@ public final class WebJson {
         return out;
     }
 
+    /** Réponse à une demande, montrée par la page ({@code Frame.heard}). */
+    public static JsonObject answer(boolean ok, Component text) {
+        JsonObject o = new JsonObject();
+        o.addProperty("ok", ok);
+        o.add("text", text(text));
+        return o;
+    }
+
     /** {@code {"$text":<composant JSON>}}. */
     public static JsonObject text(Component c) {
         JsonObject out = new JsonObject();

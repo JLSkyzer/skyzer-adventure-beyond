@@ -33,6 +33,7 @@
     const got = o.quantity - o.remaining;
     v.cardKey = o.id;
     v.card = [head({ icon: icon(o.item, 'l'), title: o.item.name, sub: t('mine_one') }), kv(t('received'), got + ' / ' + o.quantity), Frame.bar(got / Math.max(1, o.quantity)), gap(), kv(t('piece'), price(o.unitText)), kv(t('held'), price(cents(o.unitText) * o.remaining)), kv(t('ends'), life(o.hoursLeft)), o.matchNbt ? kv(t('state'), t('exact_short'), t('exact_tip')) : null];
+    v.card.push(gap(), Frame.seek(o.item));
     v.alts = [{ label: t('withdraw'), bad: true, sure: true, tip: t('withdraw_tip'), do: () => Kit.send('cancel', query(s, ui, { id: o.id })) }];
   }
 
@@ -61,6 +62,7 @@
   Frame.page({
     name: 'book.tab.orders', art: 'mod://skyzer_beyond/pause/img/orders.webp', ui: { n: {}, qty: 64, sort: 'price' }, ready: s => !!(s && s.orders),
     state(s, ui) {
+      if (!ui.at && s.look) { ui.at = 'create'; ui.item = { id: s.look.id, item: s.look }; } // venu de « Où le trouver »
       if (!ui.at) { ui.at = s.view === 'mine' ? 'mine' : 'all'; }
       if (!s.message) { return; }
       if (/\.created$/.test(s.message.key) && ui.at === 'create') { ui.at = 'mine'; ui.sel = ui.item = null; ui.f = {}; ask(ui); } // la voir dans ses demandes

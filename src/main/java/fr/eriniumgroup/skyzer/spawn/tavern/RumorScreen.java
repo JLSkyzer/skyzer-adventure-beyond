@@ -65,6 +65,7 @@ public final class RumorScreen {
             list.add(o);
         }
         out.add("rumors", list);
+        out.addProperty("balance", EconomyService.get(p.server).balance(p.getUUID()));
         return out;
     }
 
@@ -86,7 +87,6 @@ public final class RumorScreen {
         }
         var result = EconomyService.get(p.server).debit(p.getUUID(), r.preciseCostCents(), TxType.FEE, "rumor:" + board.day() + ":" + index);
         if (!result.ok()) {
-            p.sendSystemMessage(Texts.tr("spawn.rumeurs.not_enough_money"));
             return false;
         }
         board.reveal(p.getUUID(), index);
@@ -102,8 +102,11 @@ public final class RumorScreen {
         if (!Guard.near(p, p.level().dimension(), pos.get(), 8) || key == null || !key.toString().equals(BOARD_BLOCK)) {
             return;
         }
-        if (buy(p, pos.get(), in.get("index").getAsInt())) {
-            WebNet.push(p, SCREEN, state(p, pos.get()));
+        boolean ok = buy(p, pos.get(), in.get("index").getAsInt());
+        JsonObject o = state(p, pos.get());
+        if (!ok && !RumorBoard.get(p.server).isRevealed(p.getUUID(), in.get("index").getAsInt())) {
+            o.add("message", WebJson.answer(false, Texts.tr("spawn.rumeurs.not_enough_money")));
         }
+        WebNet.push(p, SCREEN, o);
     }
 }

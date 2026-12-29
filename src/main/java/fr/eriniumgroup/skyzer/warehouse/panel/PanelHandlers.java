@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.warehouse.remote.Pending;
 import fr.eriniumgroup.skyzer.warehouse.remote.RemoteBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.remote.TabletItem;
 import java.util.function.Function;
+import fr.eriniumgroup.skyzer.web.WebJson;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import com.google.gson.JsonArray;
@@ -277,23 +278,32 @@ public final class PanelHandlers {
 
     /** La Tablette que le joueur tient. */
     public static void openTablet(ServerPlayer p) {
-        openAway(p, q -> TabletItem.held(q).isEmpty() ? null : TabletItem.chip(TabletItem.held(q)), null);
+        openTablet(p, null);
+    }
+
+    /** {@code look} : objet dont le stock est montré d'abord. */
+    public static void openTablet(ServerPlayer p, @Nullable ItemStack look) {
+        openAway(p, q -> TabletItem.held(q).isEmpty() ? null : TabletItem.chip(TabletItem.held(q)), null, look);
     }
 
     /** Le Terminal distant devant lequel il est. */
     public static void openRemote(ServerPlayer p, RemoteBlockEntity at) {
         BlockPos pos = at.getBlockPos();
         openAway(p, q -> Guard.near(q, q.level().dimension(), pos, 8.0) && q.level().getBlockEntity(pos) instanceof RemoteBlockEntity r && WarehouseAccess.may(q, r, WarehouseRight.SEE)
-                ? r.chip().getStackInSlot(0) : null, pos);
+                ? r.chip().getStackInSlot(0) : null, pos, null);
     }
 
-    private static void openAway(ServerPlayer p, Function<ServerPlayer, ItemStack> chip, @Nullable BlockPos pos) {
+    private static void openAway(ServerPlayer p, Function<ServerPlayer, ItemStack> chip, @Nullable BlockPos pos, @Nullable ItemStack look) {
         Seen seen = new Seen(BlockPos.ZERO);
         seen.away = chip;
         seen.tablet = pos == null;
         Place at = place(p, seen);
         if (at != null) {
-            WebNet.open(p, SCREEN, state(p, at, seen, true), pos);
+            JsonObject init = state(p, at, seen, true);
+            if (look != null) {
+                init.add("look", WebJson.item(look));
+            }
+            WebNet.open(p, SCREEN, init, pos);
             SEEN.put(p.getUUID(), seen);
         }
     }

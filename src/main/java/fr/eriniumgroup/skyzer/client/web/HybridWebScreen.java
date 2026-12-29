@@ -263,6 +263,10 @@ public abstract class HybridWebScreen<M extends AbstractContainerMenu & HybridMe
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
+        boolean leaving = key == GLFW.GLFW_KEY_ESCAPE || !host.pageFocused() && minecraft.options.keyInventory.matches(key, scan);
+        if (leaving && host.escape()) {
+            return true;
+        }
         if (host.pageFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
             host.keyPress(key, scan, mods);
             return true;

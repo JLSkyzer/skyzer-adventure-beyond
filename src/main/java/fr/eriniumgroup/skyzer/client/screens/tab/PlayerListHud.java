@@ -27,6 +27,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 
@@ -62,6 +63,8 @@ public final class PlayerListHud {
     private static TabStatus status;
     /** Posé par les scénarios de film, qui n'ont pas de clavier. */
     private static boolean worldsForced;
+    /** Lignes passées à la molette, tant que la touche est tenue. */
+    private static int scroll;
 
     private PlayerListHud() {}
 
@@ -98,9 +101,21 @@ public final class PlayerListHud {
                 && key.getValue() > 0 && InputConstants.isKeyDown(mc.getWindow().getWindow(), key.getValue());
     }
 
+    /** La molette fait défiler la liste au lieu de changer d'objet en main. */
+    public static void onScroll(InputEvent.MouseScrollingEvent e) {
+        if (Minecraft.getInstance().screen == null && showing()) {
+            scroll -= (int) Math.signum(e.getScrollDelta()) * 3;
+            e.setCanceled(true);
+        }
+    }
+
     /** Le calque de la liste est annoncé à chaque image, touche tenue ou non : le dessiner est notre choix. */
     public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
-        if (!e.getOverlay().id().equals(VanillaGuiOverlay.PLAYER_LIST.id()) || !showing()) {
+        if (!e.getOverlay().id().equals(VanillaGuiOverlay.PLAYER_LIST.id())) {
+            return;
+        }
+        if (!showing()) {
+            scroll = 0;
             return;
         }
         try {
@@ -141,7 +156,8 @@ public final class PlayerListHud {
         }
         int worldRows = worlds ? Math.min((s.worlds().size() + worldColumns - 1) / worldColumns, Math.max(1, room / WORLD)) : 0;
         int body = worlds ? worldRows * WORLD : rows * rowHeight;
-        int hidden = worlds ? Math.max(0, s.worlds().size() - worldRows * worldColumns) : players.size() - shown;
+        int total = worlds ? s.worlds().size() : players.size(), page = worlds ? Math.min(total, worldRows * worldColumns) : shown, hidden = total - page;
+        int first = scroll = Math.max(0, Math.min(scroll, hidden));
 
         int w = inner + 2 * PAD, x = (g.guiWidth() - w) / 2, y = TOP, left = x + PAD, right = x + w - PAD, centre = x + w / 2;
         g.pose().pushPose();
@@ -151,21 +167,21 @@ public final class PlayerListHud {
         int cy = summary(mc, g, font, s, players.size(), left, y + 27, inner);
         cy = text(g, font, lines(font, list.skyzer$header(), WIDTH), centre, cy);
         if (worlds) {
-            worlds(g, font, s, players, left, inner, cy, worldRows, worldColumns);
+            worlds(g, font, s, players, left, inner, cy, worldRows, worldColumns, first);
         } else {
             Map<UUID, TabStatus.Player> known = new HashMap<>();
             if (s != null) {
                 s.players().forEach(p -> known.put(p.id(), p));
             }
             for (int i = 0; i < shown; i++) {
-                PlayerInfo info = players.get(i);
+                PlayerInfo info = players.get(first + i);
                 row(mc, g, font, info, known.get(info.getProfile().getId()), left + i / rows * (column + GAP), cy + i % rows * rowHeight,
                         column, rowHeight == TALL);
             }
         }
         cy += body;
         if (hidden > 0) {
-            g.drawCenteredString(font, Component.translatable(KEY + "more", hidden), centre, cy + 2, DIM);
+            g.drawCenteredString(font, Component.translatable(KEY + "more", first + 1, first + page, total), centre, cy + 2, DIM);
             cy += 11;
         }
         g.fill(left, cy + 4, right, cy + 5, MenuSkin.BORDER);
@@ -249,10 +265,10 @@ public final class PlayerListHud {
     // ---------------------------------------------------------------- mondes
 
     /** Un monde par ligne : son nom, qui y est, la durée de son tour, ses TPS ; le trait du bas est la part des 50 ms déjà prise. */
-    private static void worlds(GuiGraphics g, Font font, TabStatus s, List<PlayerInfo> infos, int left, int inner, int top, int rows, int columns) {
+    private static void worlds(GuiGraphics g, Font font, TabStatus s, List<PlayerInfo> infos, int left, int inner, int top, int rows, int columns, int first) {
         int width = (inner - (columns - 1) * GAP) / columns;
-        for (int i = 0; i < Math.min(s.worlds().size(), rows * columns); i++) {
-            TabStatus.World w = s.worlds().get(i);
+        for (int i = 0; i < Math.min(s.worlds().size() - first, rows * columns); i++) {
+            TabStatus.World w = s.worlds().get(first + i);
             int x = left + i / rows * (width + GAP), y = top + i % rows * WORLD, right = x + width;
             g.fill(x, y, right, y + WORLD - 1, 0x80141B2B);
             bar(g, x, y + WORLD - 2, width, 1, w.tickMs());

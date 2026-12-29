@@ -1,7 +1,6 @@
 package fr.eriniumgroup.skyzer.client.web;
 
 import com.google.gson.JsonObject;
-import fr.eriniumgroup.skyzer.web.WebClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,7 +42,7 @@ public abstract class WebScreen extends Screen implements WebStateScreen, WebPag
 
     /** Échelle de la page : échelle d'interface de Minecraft x réglage client (D6). */
     protected double pageScale() {
-        return minecraft.getWindow().getGuiScale() * WebClientConfig.SCALE.get();
+        return minecraft.getWindow().getGuiScale() * WebPageHost.userScale();
     }
 
     private boolean opened;
@@ -166,7 +165,9 @@ public abstract class WebScreen extends Screen implements WebStateScreen, WebPag
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            onClose();
+            if (!host.escape()) {
+                onClose();
+            }
             return true;
         }
         host.keyPress(key, scan, mods);

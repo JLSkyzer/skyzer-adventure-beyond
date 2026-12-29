@@ -1,0 +1,37 @@
+{
+ "players": [
+  {
+   "uuid": "00000000-0000-0000-0000-000000000001",
+   "name": {
+    "$text": {
+     "text": "Aldric"
+    }
+   },
+   "asks": false
+  },
+  {
+   "uuid": "00000000-0000-0000-0000-000000000002",
+   "name": {
+    "$text": {
+     "text": "Maëlle"
+    }
+   },
+   "asks": true
+  },
+  {
+   "uuid": "00000000-0000-0000-0000-000000000003",
+   "name": {
+    "$text": {
+     "text": "Orsen"
+    }
+   },
+   "asks": false,
+   "why": {
+    "$text": {
+     "translate": "skyzer_beyond.exchange.trade.refused.too_far",
+     "with": []
+    }
+   }
+  }
+ ]
+}

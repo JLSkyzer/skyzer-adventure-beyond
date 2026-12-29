@@ -41,12 +41,12 @@
     return h('div', { class: 'ob' + (done ? ' did' : ''), key: 'o' + i, tip: o.target && plain(o.target) !== o.target ? o.target : null },
       h('div', { class: 'ot' }, o.icon ? h('button', { class: 'oi', tip: t('recipe'), on: { click: () => Kit.send('kit:recipe', { icon: o.icon.icon }) } }, icon(o.icon)) : null,
         h('span', {}, label || [verb, plain(o.target)]), o.type === 'checkbox' ? null : h('b', { text: count(o.current) + ' / ' + count(o.required) })),
-      o.type === 'checkbox' ? null : bar(part(o)), asked ? h('p', { class: 'warm' }, t('special')) : null, spare ? chip(spare.label, spare.do) : null);
+      o.type === 'checkbox' ? null : bar(part(o)), asked ? h('p', { class: 'warm' }, t('special')) : null, spare ? chip(spare.label, spare.do) : null, o.type === 'item' && !done ? Frame.seek(o.icon) : null);
   }
 
   /* Une récompense : ce qu'elle est, et son contenu en bulle si le sort décide. */
   const words = lot => lot.texts.join(' + ');
-  const gift = r => h('div', { tip: r.lots ? r.lots.map(l => (r.choice ? '' : String(l.chance).replace('.', ',') + ' %  ') + words(l)).join('\n') : null }, r.icon ? icon(r.icon) : null, /⟡\s*$/.test(r.text) ? price(r.text) : h('span', { text: r.text }));
+  const gift = r => h('div', { tip: r.lots ? r.lots.map(l => (r.choice ? '' : Frame.num(l.chance) + ' %  ') + words(l)).join('\n') : null }, r.icon ? icon(r.icon) : null, /⟡\s*$/.test(r.text) ? price(r.text) : h('span', { text: r.text }));
 
   function sheet(s, c, id, ui, v) {
     const q = c.quests[id], goals = q.objectives || [], needs = q.needs || [], asked = o => !!ui.ask && ui.ask.quest === id && ui.ask.index === o.index;

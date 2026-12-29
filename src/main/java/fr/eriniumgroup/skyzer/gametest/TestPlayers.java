@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -95,6 +96,18 @@ public final class TestPlayers {
             p.server.getPlayerList().remove(p);
         }
         p.server.getPlayerList().getOps().remove(p.getGameProfile());
+    }
+
+    /** Ce que les pages de ce joueur ont reçu depuis la dernière lecture, en texte brut. */
+    public static String webTraffic(ServerPlayer p) {
+        StringBuilder out = new StringBuilder();
+        Object o;
+        while (p.connection != null && p.connection.connection.channel() instanceof EmbeddedChannel ch && (o = ch.readOutbound()) != null) {
+            if (o instanceof ClientboundCustomPayloadPacket c && c.getIdentifier().equals(SkyzerBeyond.id("web"))) {
+                out.append(c.getData().toString(StandardCharsets.UTF_8)).append('\n');
+            }
+        }
+        return out.toString();
     }
 
     /** Messages système reçus par le joueur (contenu des paquets de chat système), dans l'ordre. */

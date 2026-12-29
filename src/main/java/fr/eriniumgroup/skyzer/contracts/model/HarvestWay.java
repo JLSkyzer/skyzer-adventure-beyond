@@ -31,11 +31,11 @@ public enum HarvestWay {
         return out;
     }
 
-    /** Suffixe du libellé : on fabrique ou on cuit ce qu'aucune culture, bête ou pêche ne donne. */
+    /** Suffixe du libellé : on fabrique ou on cuit ce qu'aucune culture ni bête ne donne, même si la pêche en rend parfois (une canne). */
     public static String verb(Set<HarvestWay> ways) {
-        if (ways.contains(CROP) || ways.contains(MOB) || ways.contains(FISHING) || ways.isEmpty()) {
+        if (ways.contains(CROP) || ways.contains(MOB)) {
             return "harvest";
         }
-        return ways.contains(CRAFT) ? "craft" : "cook";
+        return ways.contains(CRAFT) ? "craft" : ways.contains(COOK) ? "cook" : "harvest";
     }
 }

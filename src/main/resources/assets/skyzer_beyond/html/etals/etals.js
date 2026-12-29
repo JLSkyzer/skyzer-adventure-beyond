@@ -51,6 +51,7 @@
 
   Frame.page({
     name: 'book.tab.etals', art: 'mod://skyzer_beyond/pause/img/etals.webp', ui: { at: 'w:', dim: '', sort: 'price_asc' }, ready: s => !!(s && s.rows),
+    state(s, ui) { if (s.look && ui.f.item === undefined) { ui.f.item = s.look.name; } }, // venu de « Où le trouver »
     view(s, ui) {
       const land = ui.at === 'plots' && (s.plots || []).length > 0, at = land ? 'plots' : 'w:' + ui.dim, go = id => () => { ui.at = 'w:' + id; ui.dim = id; ui.sel = null; search(ui); };
       const v = { at: at, status: t('status', s.total), title: land ? t('plots_title') : ui.dim ? world(ui.dim) : t('everywhere'), bodyKey: s.page,

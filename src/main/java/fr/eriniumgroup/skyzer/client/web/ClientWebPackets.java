@@ -76,6 +76,11 @@ public final class ClientWebPackets implements WebClientSink {
         WebPageHost.purse(text, Minecraft.getInstance().screen instanceof WebStateScreen s ? s.host() : null);
     }
 
+    @Override
+    public void refused(String screen, String why) {
+        current(screen).ifPresent(s -> s.host().refused(why));
+    }
+
     private static Optional<WebStateScreen> current(String screen) {
         if (Minecraft.getInstance().screen instanceof WebStateScreen s && s.screenId().equals(screen)) {
             return Optional.of(s);

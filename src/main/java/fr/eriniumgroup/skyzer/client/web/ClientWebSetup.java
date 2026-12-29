@@ -36,7 +36,7 @@ public final class ClientWebSetup {
             fr.eriniumgroup.skyzer.client.sceau.ClientLoginHandler.init();
             fr.eriniumgroup.skyzer.client.sceau.ClientSceau.init();
             WebSetup.setClientSink(new ClientWebPackets());
-            ClientSettings.register("web.scale", WebClientConfig.SCALE, 0.5, 2.0, 0.05, "skyzer_beyond.web.settings.option.scale");
+            ClientSettings.register("web.scale", WebClientConfig.SCALE, 0.5, WebPageHost.MAX_SCALE, 0.05, "skyzer_beyond.web.settings.option.scale");
         }));
     }
 }

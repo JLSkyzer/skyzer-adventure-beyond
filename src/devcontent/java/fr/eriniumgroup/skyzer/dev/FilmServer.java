@@ -449,7 +449,7 @@ public final class FilmServer {
     /** M15 n'est pas livré : une arène d'essai à 600 blocs à l'est, pour voir l'aiguille et le message. */
     private static void compassTarget(ServerPlayer dev) {
         GlobalPos target = GlobalPos.of(dev.level().dimension(), dev.blockPosition().east(600));
-        ResonanceCompass.setLocatorForTest((player, compass, filter) -> Optional.of(target));
+        ResonanceCompass.setLocatorForTest((player, compass, filter, then) -> then.accept(Optional.of(target)));
     }
 
     private static void frames(ServerPlayer dev) {

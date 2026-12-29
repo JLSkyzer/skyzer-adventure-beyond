@@ -35,8 +35,11 @@ public class PageWebScreen extends WebScreen {
             if (host().lookUp(key, scan)) {
                 return true;
             }
-            if (minecraft.options.keyInventory.matches(key, scan)) { // comme tout écran du jeu
-                onClose();
+            // comme tout écran du jeu ; la touche qui l'ouvre le referme aussi
+            if (minecraft.options.keyInventory.matches(key, scan) || ScreenKeys.opens(screenId(), key, scan)) {
+                if (!host().escape()) {
+                    onClose();
+                }
                 return true;
             }
         }

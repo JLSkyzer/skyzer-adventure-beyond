@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.essentials.kit;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.core.network.Guard;
+import fr.eriniumgroup.skyzer.core.permission.Perms;
 import fr.eriniumgroup.skyzer.core.text.Formats;
 import fr.eriniumgroup.skyzer.core.text.Texts;
 import fr.eriniumgroup.skyzer.economy.reward.ItemReward;
@@ -29,10 +30,21 @@ public final class KitScreens {
     public static void declare() {
         WebScreens.declare("kits", "skyzer_beyond.essentials.kits.");
         WebActionRouter.register("kits", "claim", KitScreens::onClaim);
+        WebActionRouter.registerOpen("kits", (p, in) -> {
+            if (Perms.allowed(p, "kits")) {
+                open(p, null);
+            }
+        });
     }
 
     public static void open(ServerPlayer p, @Nullable BlockPos pos) {
         WebNet.open(p, "kits", state(p), pos);
+    }
+
+    /** Kits à prendre maintenant. */
+    public static long ready(ServerPlayer p) {
+        KitService svc = KitService.get(p.server);
+        return svc.allowedFor(p).stream().filter(k -> svc.remainingMillis(p.getUUID(), k) <= 0).count();
     }
 
     private static JsonObject state(ServerPlayer p) {
@@ -83,11 +95,12 @@ public final class KitScreens {
             }
         }
         KitService.ClaimResult r = KitService.get(p.server).claim(p, id);
-        switch (r) {
-            case OK -> p.sendSystemMessage(Texts.tr("essentials.kit.claimed", id));
-            case COOLDOWN -> p.sendSystemMessage(KitCommands.waiting(p, id));
-            default -> p.sendSystemMessage(Texts.tr("essentials.kit.unknown", id));
-        }
-        WebNet.push(p, "kits", state(p));
+        JsonObject o = state(p);
+        o.add("message", WebJson.answer(r == KitService.ClaimResult.OK, switch (r) {
+            case OK -> Texts.tr("essentials.kits.claimed");
+            case COOLDOWN -> KitCommands.waiting(p, id);
+            default -> Texts.tr("essentials.kit.unknown", id);
+        }));
+        WebNet.push(p, "kits", o);
     }
 }

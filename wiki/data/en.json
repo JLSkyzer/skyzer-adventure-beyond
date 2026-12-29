@@ -179,7 +179,7 @@
       },
       {
        "t": "Click",
-       "d": "The page opens. The last button opens the Space equipment."
+       "d": "The page opens. Destinations, kits, trades, alerts and settings are there too."
       }
      ]
     },
@@ -204,6 +204,10 @@
       {
        "t": "Add Ctrl",
        "d": "You see the load of each world. 20 TPS: all is well."
+      },
+      {
+       "t": "Turn the mouse wheel",
+       "d": "The list scrolls when there are many players."
       }
      ]
     },
@@ -236,6 +240,85 @@
        "screens.showServerLoad (server)",
        "False: only staff see the TPS."
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reglages",
+   "topic": "debuter",
+   "title": "Your settings and keys",
+   "short": "Alerts, page size, shortcuts",
+   "lead": "Open your inventory and click “Settings”. Everything is there, no file to edit.",
+   "cover": "media/inventaire.webp",
+   "caption": "The Settings button is in the inventory drawer.",
+   "blocks": [
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open your inventory",
+       "d": "The drawer of buttons is on the side."
+      },
+      {
+       "t": "Click “Settings”",
+       "d": "One option, one switch."
+      },
+      {
+       "t": "It is applied",
+       "d": "Pages already open follow the next time you open them."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "What you can turn off",
+     "open": true
+    },
+    {
+     "k": "numbers",
+     "items": [
+      {
+       "v": "Alert bubbles",
+       "l": "Turned off, they are still on the Alerts page: the last twenty."
+      },
+      {
+       "v": "Bubble sounds",
+       "l": "Silence, without losing the bubbles."
+      },
+      {
+       "v": "Messages over the pages",
+       "l": "What is written in the chat while a page is open."
+      },
+      {
+       "v": "Injury",
+       "l": "Red edges and hearts when you are hit while reading."
+      },
+      {
+       "v": "Animated pages",
+       "l": "Everything stays still."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "One key per page"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Open Options, then Controls",
+       "d": "Search for “Skyzer”."
+      },
+      {
+       "t": "Pick a key",
+       "d": "Crew, Domain, Contracts, Stalls, Mail… None is taken at first."
+      },
+      {
+       "t": "The same key closes the page",
+       "d": "K opens and closes the book."
+      }
      ]
     }
    ]
@@ -1341,8 +1424,8 @@
      "k": "steps",
      "items": [
       {
-       "t": "/trade <player>",
-       "d": "Or sneak right-click them. They accept with /trade accept <you> or the button in the message (60 s)."
+       "t": "Open “Trade” in your inventory",
+       "d": "Pick a player. They accept on the same page, or with the button in the message (60 s). /trade <player> and sneak + right-click work too."
       },
       {
        "t": "Put items and money",
@@ -1533,6 +1616,27 @@
       {
        "msg": "Quest still hidden",
        "cause": "A quest is waiting for something you have not discovered yet. Move on with the others."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "Where to find an item"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Click “Where to find it”",
+       "d": "On a quest goal, a Contract or a buying request."
+      },
+      {
+       "t": "Pick a place",
+       "d": "Your Warehouse, the Counter, the Stalls or a request to players."
+      },
+      {
+       "t": "Go straight there",
+       "d": "The page opens already set to this item."
       }
      ]
     }
@@ -7069,8 +7173,8 @@
        "d": "The page sends a request to the server; only the server changes anything."
       },
       {
-       "t": "Esc closes",
-       "d": "The page closes with the screen; nothing keeps running."
+       "t": "Esc closes, in two steps if you were typing",
+       "d": "The first one leaves the field. If there is a draft, the page asks before losing it."
       }
      ]
     },
@@ -7098,7 +7202,7 @@
       },
       {
        "v": "× 1.0",
-       "l": "page scale (adjustable 0.5 to 2)"
+       "l": "page scale (adjustable 0.5 to 1.25)"
       }
      ]
     }

@@ -8,10 +8,28 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
+
 /** Validation des intentions client : tout paquet est une demande, jamais un ordre (§16). */
 public final class Guard {
 
+    /** Joueur dont une page attend la réponse, et s'il était trop loin de ce qu'il visait (fil du serveur). */
+    @Nullable private static UUID watched;
+    private static boolean tooFar;
+
     private Guard() {}
+
+    /** Commence, ou finit avec {@code null}, l'action de page de ce joueur. */
+    public static void watch(@Nullable UUID player) {
+        watched = player;
+        tooFar = false;
+    }
+
+    /** Vrai si {@link #near} a refusé le joueur observé. */
+    public static boolean tooFar() {
+        return tooFar;
+    }
 
     /** Joueur présent dans la dimension du bloc, chunk chargé (sans le charger), à moins de {@code maxDist}. */
     public static boolean near(ServerPlayer p, BlockPos pos, double maxDist) {
@@ -19,6 +37,14 @@ public final class Guard {
     }
 
     public static boolean near(ServerPlayer p, ResourceKey<Level> dim, BlockPos pos, double maxDist) {
+        boolean near = within(p, dim, pos, maxDist);
+        if (!near && watched != null && p != null && watched.equals(p.getUUID())) {
+            tooFar = true;
+        }
+        return near;
+    }
+
+    private static boolean within(ServerPlayer p, ResourceKey<Level> dim, BlockPos pos, double maxDist) {
         if (p == null || p.isRemoved() || p.serverLevel().dimension() != dim) {
             return false;
         }

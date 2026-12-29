@@ -126,8 +126,14 @@ public final class TradeService {
             to.sendSystemMessage(Texts.tr("exchange.trade.request", name)
                     .append(" ").append(button("exchange.trade.accept", "/trade accept " + name, 0x55FF55))
                     .append(" ").append(button("exchange.trade.deny", "/trade deny " + name, 0xFF5555)));
+            TradePicker.refresh(to);
         }
         return r;
+    }
+
+    /** Joueurs qui ont demandé un échange à celui-ci et attendent sa réponse. */
+    public java.util.List<UUID> waiting(UUID player) {
+        return requests.waiting(player, server.getTickCount());
     }
 
     private static Component button(String key, String command, int color) {

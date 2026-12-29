@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+# Takes the mod id of the official MCEF, so that WebDisplays finds it. The official jar must not be installed.
+[[mods]]
+modId="mcef"
+version="2.1.6-1.20.1"
+displayName="MCEF bridge (Skyzer Beyond)"
+authors="JLSkyzer"
+displayTest="IGNORE_ALL_VERSION"
+description='''Lets mods made for MCEF (WebDisplays) run on Erinium MCEF. Contains no browser itself.'''
+
+[[dependencies.mcef]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.4,48)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.mcef]]
+    modId="erinium_mcef"
+    mandatory=true
+    versionRange="[1.1.1,2)"
+    ordering="AFTER"
+    side="CLIENT"

@@ -194,3 +194,6 @@ stop
 2026-12-29 | Des Contrats impossibles à remplir | leur cible n’était pas ce que le suivi compte réellement | un essai parcourt tous les modèles et vérifie que le suivi sait compter chaque cible
 2026-12-29 | Une action de page « sans effet » dans un essai | le routeur refuse une page que le joueur n’a pas ouverte | ouvrir par `kit:open` ou `WebSessions.open`, puis lire la réponse avec `TestPlayers.webTraffic`
 2026-12-29 | Des boutons rognés au-dessus d’une liste, vus seulement en image | la barre ne passait pas à la ligne à 960 × 540, la taille courante (1080p, interface × 2) | photographier chaque page à cette taille, avec le plus d’outils possible dans la barre
+2026-12-29 | Le jeu s’arrêtait brutalement à la fermeture avec un écran WebDisplays allumé | le pont effaçait une texture depuis le fil d’arrêt de Chromium | tout appel OpenGL d’une fermeture vérifie d’abord `RenderSystem.isOnRenderThread()`, et l’essai quitte le jeu avec une page ouverte
+2026-12-29 | Une image tournée dans le monde alors que la texture est droite | un autre mod (Stellarity) remplace un shader de base de Minecraft | enregistrer la texture brute d’abord, puis chercher `assets/minecraft/shaders/core` dans les jars du pack
+2026-12-29 | Un clic d’essai sans effet | le joueur était placé dans un mur ou en spectateur | regarder la première image avant d’accuser le mod essayé

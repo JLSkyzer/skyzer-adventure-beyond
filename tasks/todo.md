@@ -528,3 +528,8 @@ Lots :
 - [x] A8. Entrepôt et Vigie (e2 à e24). e18 : pas de glisser depuis JEI, sa liste n'a pas la place à côté d'une page plein écran.
 - [x] A9. Écrans et réglages (i1 à i22). i9 (Maj, Alt, double-clic) : passe par la page en attendant la prochaine version de MCEF.
 - [x] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.
+## Installation dans le vrai pack (29/12/2026)
+
+- [x] Pont entre WebDisplays et Erinium MCEF, essayé dans la copie du pack avec Canary.
+- [x] Installé dans le vrai pack ; sauvegarde dans `curseforge/minecraft/Sauvegardes/2026-12-29 avant Skyzer Beyond`.
+- [ ] Écrans WebDisplays tournés par Stellarity : à régler si Killian le veut.

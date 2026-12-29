@@ -25,6 +25,8 @@ sourceSets {
     earlywindow
     // Tests unitaires du jar de service (JUnit seul).
     earlywindowTest
+    // Pont « mcef » : les mods faits pour le MCEF officiel (WebDisplays) tournent sur Erinium MCEF. Jar à part.
+    mcefbridge
     // Outils de développement (films de preuve, automate client) : jamais dans le jar livré.
     devcontent
 }
@@ -32,6 +34,7 @@ sourceSets {
 configurations {
     devcontentImplementation.extendsFrom implementation
     devcontentCompileOnly.extendsFrom compileOnly
+    mcefbridgeCompileClasspath.extendsFrom compileClasspath
     // fmlloader, fmlearlydisplay, LWJGL et Gson, déjà résolus pour le mod.
     earlywindowCompileClasspath.extendsFrom compileClasspath
     earlywindowTestImplementation.extendsFrom earlywindowImplementation
@@ -385,6 +388,17 @@ def earlyWindowJar = tasks.register('earlyWindowJar', Jar) {
     }
 }
 tasks.named('assemble').configure { dependsOn earlyWindowJar }
+
+// Pont vers Erinium MCEF : ne nomme aucune méthode de Minecraft, donc pas de reobf.
+def mcefBridgeJar = tasks.register('mcefBridgeJar', Jar) {
+    group = 'build'
+    description = 'Construit le pont qui fait tourner WebDisplays sur Erinium MCEF.'
+    archiveBaseName = "${mod_id}-mcef-bridge"
+    archiveVersion = mod_version
+    from sourceSets.mcefbridge.output
+    manifest { attributes(['Implementation-Title': "${mod_id}-mcef-bridge", 'Implementation-Version': mod_version, 'Implementation-Vendor': mod_authors]) }
+}
+tasks.named('assemble').configure { dependsOn mcefBridgeJar }
 
 // Essais sur une copie du pack : le jar livré plus l'automate de film (src/devcontent), inerte sans -Dskyzer.film.
 // Jamais distribué. `./gradlew jarEssais` → build/libs/skyzer_beyond-<version>-essais.jar.

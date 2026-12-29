@@ -56,3 +56,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\outils\lancer
 - Il lui faut `C:\srv\projet\skyzer-pack-test\client` (la copie du pack) et `...\install` (`libraries`, `assets`, `versions` de l'installation CurseForge,
   jamais les comptes).
 - **10 Go de mémoire** : avec 8, le pack complet s'est arrêté au bout de dix minutes, mémoire pleine (constaté le 27/12/2026).
+## Installer dans le vrai pack
+
+Seulement avec l'accord de Killian, jeu et CurseForge fermés, après une sauvegarde hors de `Instances`.
+
+- Quatre jars dans `mods` : `skyzer_beyond`, `skyzer_beyond-earlywindow`, `skyzer_beyond-mcef-bridge` (tous dans `build/libs` après
+  `build`) et `erinium_mcef` 1.1.1 ou plus. Jamais le jar `-essais`.
+- **Le MCEF officiel (`mcef-forge-…`) doit sortir de `mods`** : les deux embarquent `org.cef`, le jeu refuse de démarrer avec les deux.
+  Le pont (`src/mcefbridge`, id `mcef`) répond à sa place et sert WebDisplays avec Erinium MCEF.
+- `mods/mcef-libraries` doit être celui d'Erinium MCEF, et `skip-download=true` dans `config/mcef/mcef.properties`.
+- Essai du pont : film `interfaces-webdisplays` (vrai écran WebDisplays, page d'Internet, Borne par-dessus, écran cassé, écran resté
+  allumé à la fermeture du jeu). À refaire à chaque nouvelle version d'Erinium MCEF ou de WebDisplays.
+- Défauts connus, étrangers au pont : Stellarity remplace le shader `position_tex_color` et tourne toute image non carrée dessinée dans
+  le monde, dont les écrans WebDisplays ; WebDisplays laisse vivre la page d'un écran cassé.

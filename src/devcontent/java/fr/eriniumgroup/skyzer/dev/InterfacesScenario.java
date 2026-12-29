@@ -189,6 +189,145 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         close(s);
     }
 
+    // ---------------------------------------------------------------- WebDisplays, par le pont « mcef »
+
+    private static final BlockPos WALL = new BlockPos(0, 0, 12);
+
+    /** Un écran WebDisplays posé et réglé comme un joueur, une page d'Internet dedans, un de nos écrans par-dessus, puis cassé. */
+    private void webDisplays(List<FilmStep> s) {
+        faire(s, "Le mur d'écrans", mc -> server(mc, (l, p) -> {
+            p.getInventory().clearContent();
+            for (int x = 0; x < 4; x++) {
+                for (int y = 0; y < 3; y++) {
+                    put(l, WALL.offset(x, y, 0), FilmActions.block("webdisplays:screen").defaultBlockState());
+                }
+            }
+        }), 1500);
+        stand(s, "Devant le mur", 2, 16.4, 2, 1.5, 13, 1000);
+        faire(s, "Avant", mc -> LOG.info("[film] navigateurs vivants avant : {}", browsers()), 0);
+        faire(s, "Clic : l'écran s'allume", mc -> useFront(mc, at(WALL.getX() + 1, 1, WALL.getZ()), Direction.SOUTH), 6000);
+        photo(s, "page-d-accueil");
+        faire(s, "Ce que le mur sait de lui", mc -> {
+            LOG.info("[film] écran côté client : {}", screen(mc.level));
+            server(mc, (l, p) -> LOG.info("[film] écran côté serveur : {}", screen(l)));
+        }, 500);
+        faire(s, "Accroupi", mc -> server(mc, (l, p) -> p.setShiftKeyDown(true)), 300);
+        faire(s, "Clic accroupi : l'adresse", mc -> useFront(mc, at(WALL.getX() + 1, 1, WALL.getZ()), Direction.SOUTH), 1500);
+        faire(s, "Debout", mc -> server(mc, (l, p) -> p.setShiftKeyDown(false)), 300);
+        faire(s, "L'adresse", mc -> address(mc, false), 500);
+        photo(s, "adresse");
+        faire(s, "Validée", mc -> address(mc, true), 9000);
+        faire(s, "Refermé", mc -> mc.setScreen(null), 500);
+        stand(s, "Devant la page", 2, 16.4, 2, 1.5, 13, 1500);
+        photo(s, "page-internet");
+        faire(s, "La page telle que Chromium l'a peinte", mc -> {
+            var e = (fr.eriniumgroup.mcef.client.MCEFBrowser) wall(mc);
+            com.mojang.blaze3d.systems.RenderSystem.bindTexture(e.getRenderer().getTextureID());
+            int w = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(3553, 0, 4096), h = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(3553, 0, 4097);
+            LOG.info("[film] texture de la page : {} x {}", w, h);
+            try (var image = new com.mojang.blaze3d.platform.NativeImage(w, h, false)) {
+                image.downloadTexture(0, false);
+                image.writeToFile(new java.io.File("film-" + id() + "/vues/texture-page.png"));
+            } catch (java.io.IOException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }, 100);
+        faire(s, "La page tente de parler à nos écrans", mc -> wall(mc).executeJavaScript("var d=document.body;d.style.fontSize='40px';d.textContent='pas de reponse';"
+                + "if(window.skyzerQuery){skyzerQuery({request:JSON.stringify({action:'kit:open'}),onSuccess:function(){d.textContent='OUVERT'},onFailure:function(c,m){d.textContent='REFUSE '+c}})}else{d.textContent='REFUSE, rien a appeler'}",
+                "https://example.com", 0), 2500);
+        faire(s, "Sa réponse", mc -> wall(mc).getText(t -> LOG.info("[film] la page dit : {}", t)), 1000);
+        photo(s, "securite");
+        faire(s, "Dans le sac", mc -> server(mc, (l, p) -> pockets(p)), 600);
+        open(s, "La Borne, WebDisplays allumé", BORNE, 2.2);
+        photo(s, "borne");
+        close(s);
+        faire(s, "Avant de casser", mc -> LOG.info("[film] navigateurs vivants, écran allumé : {}", browsers()), 0);
+        stand(s, "Devant la page", 2, 16.4, 2, 1.5, 13, 1000);
+        photo(s, "page-encore-la");
+        view(s, "En main", false, 1000);
+        stand(s, "À portée", 2, 16.4, 2, 1.5, 13, 1000);
+        faire(s, "Cassé par le joueur", mc -> mc.gameMode.startDestroyBlock(at(WALL.getX(), WALL.getY(), WALL.getZ()), Direction.SOUTH), 2500);
+        faire(s, "Après", mc -> LOG.info("[film] bloc cassé : {} ; navigateurs vivants après : {} ; souris au jeu : {}",
+                mc.level.getBlockState(at(WALL.getX(), WALL.getY(), WALL.getZ())).isAir(), browsers(), mc.screen == null), 0);
+        photo(s, "casse");
+        // un écran resté allumé quand on quitte le jeu : Chromium le ferme depuis un autre fil
+        faire(s, "Remis", mc -> server(mc, (l, p) -> put(l, WALL, FilmActions.block("webdisplays:screen").defaultBlockState())), 500);
+        faire(s, "Rallumé", mc -> useFront(mc, at(WALL.getX() + 1, 1, WALL.getZ()), Direction.SOUTH), 3000);
+        faire(s, "Retiré sans prévenir", mc -> server(mc, (l, p) -> put(l, WALL, Blocks.AIR.defaultBlockState())), 1000);
+        faire(s, "Restant à la fermeture", mc -> LOG.info("[film] navigateurs vivants à la fermeture : {}", browsers()), 0);
+    }
+
+    /** Écrit l'adresse dans la fenêtre de WebDisplays, ou la valide comme son bouton. */
+    private static void address(Minecraft mc, boolean send) {
+        if (mc.screen == null || !mc.screen.getClass().getName().equals("net.montoyo.wd.client.gui.GuiSetURL2")) {
+            throw new IllegalStateException("WebDisplays n'a pas ouvert son écran d'adresse : " + mc.screen);
+        }
+        try {
+            var c = mc.screen.getClass();
+            if (send) {
+                var m = c.getDeclaredMethod("validate", String.class);
+                m.setAccessible(true);
+                m.invoke(mc.screen, "https://example.com");
+            } else {
+                var f = c.getDeclaredField("tfURL");
+                f.setAccessible(true);
+                Object field = f.get(mc.screen);
+                field.getClass().getMethod("setText", String.class).invoke(field, "https://example.com");
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private String screen(net.minecraft.world.level.Level l) {
+        try {
+            for (BlockPos p : BlockPos.betweenClosed(at(WALL.getX(), 0, WALL.getZ()), at(WALL.getX() + 3, 2, WALL.getZ()))) {
+                var be = l.getBlockEntity(p);
+                if (be != null && be.getClass().getName().equals("net.montoyo.wd.entity.ScreenBlockEntity")) {
+                    Object d = be.getClass().getMethod("getScreen", int.class).invoke(be, 0);
+                    var out = new StringBuilder(p.toShortString());
+                    for (String f : List.of("side", "size", "resolution", "rotation")) {
+                        out.append(' ').append(f).append('=').append(d.getClass().getField(f).get(d));
+                    }
+                    return out.toString();
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return "aucun";
+    }
+
+    /** Le navigateur du mur, par réflexion : WebDisplays n'est pas une dépendance du projet. */
+    private org.cef.browser.CefBrowser wall(Minecraft mc) {
+        try {
+            for (BlockPos p : BlockPos.betweenClosed(at(WALL.getX(), 0, WALL.getZ()), at(WALL.getX() + 3, 2, WALL.getZ()))) {
+                var be = mc.level.getBlockEntity(p);
+                if (be != null && be.getClass().getName().equals("net.montoyo.wd.entity.ScreenBlockEntity")) {
+                    Object data = be.getClass().getMethod("getScreen", int.class).invoke(be, 0);
+                    Object b = data.getClass().getField("browser").get(data);
+                    if (b != null) {
+                        LOG.info("[film] navigateur du mur : {} ({})", b.getClass().getName(), b.getClass().getSuperclass().getName());
+                        return (org.cef.browser.CefBrowser) b;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        throw new IllegalStateException("aucun navigateur WebDisplays");
+    }
+
+    private static int browsers() {
+        try {
+            var f = Class.forName("fr.eriniumgroup.mcef.client.MCEF").getDeclaredField("LIVE_BROWSERS");
+            f.setAccessible(true);
+            return ((java.util.Set<?>) f.get(null)).size();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Les vraies cases doivent rester sur leur dessin quelle que soit la fenêtre, et quelle que soit l'échelle d'interface. */
     private void sizes(List<FilmStep> s) {
         faire(s, "Dans le sac", mc -> server(mc, (l, p) -> pockets(p)), 600);
@@ -231,6 +370,10 @@ final class InterfacesScenario extends WarehouseCreateScenario {
         faire(s, "Sans bulles de progrès", mc -> mc.getToasts().clear(), 200);
         view(s, "Dans l'atelier", false, 300);
         stand(s, "Dans l'atelier, posé", 20, 15, 10, 1, 6, 1500);
+        if (id().endsWith("-webdisplays")) {
+            webDisplays(s);
+            return;
+        }
         if (id().endsWith("-tailles")) {
             sizes(s);
             return;

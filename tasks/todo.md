@@ -527,4 +527,4 @@ Lots :
 - [x] A7. Ruines, Gardiens, espace (w2 à w21). w22 (Ruines plus vivantes) : aperçu 3D envoyé, attend l'accord de Killian.
 - [x] A8. Entrepôt et Vigie (e2 à e24). e18 : pas de glisser depuis JEI, sa liste n'a pas la place à côté d'une page plein écran.
 - [x] A9. Écrans et réglages (i1 à i22). i9 (Maj, Alt, double-clic) : passe par la page en attendant la prochaine version de MCEF.
-- [ ] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.
+- [x] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.

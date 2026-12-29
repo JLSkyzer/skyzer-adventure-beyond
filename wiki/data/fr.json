@@ -250,8 +250,8 @@
    "title": "Tes réglages et tes touches",
    "short": "Alertes, taille des pages, raccourcis",
    "lead": "Ouvre ton inventaire et clique sur « Réglages ». Tout est là, sans fichier à modifier.",
-   "cover": "media/inventaire.webp",
-   "caption": "Le bouton Réglages est dans le tiroir de l’inventaire.",
+   "cover": "media/reglages.webp",
+   "caption": "Tous tes réglages, au même endroit.",
    "blocks": [
     {
      "k": "steps",
@@ -266,7 +266,7 @@
       },
       {
        "t": "C’est pris en compte",
-       "d": "Les pages déjà ouvertes suivent à la prochaine ouverture."
+       "d": "Tout de suite, sans rien valider."
       }
      ]
     },
@@ -1442,6 +1442,12 @@
      ]
     },
     {
+     "k": "hero",
+     "src": "media/echanger.webp",
+     "alt": "Choisis avec qui échanger.",
+     "caption": "Choisis avec qui échanger."
+    },
+    {
      "k": "h2",
      "t": "Vendre sur un Étal"
     },
@@ -1622,6 +1628,12 @@
     {
      "k": "h2",
      "t": "Où trouver un objet"
+    },
+    {
+     "k": "hero",
+     "src": "media/ou-trouver.webp",
+     "alt": "Où le trouver : quatre endroits d’un coup d’œil.",
+     "caption": "Où le trouver : quatre endroits d’un coup d’œil."
     },
     {
      "k": "steps",

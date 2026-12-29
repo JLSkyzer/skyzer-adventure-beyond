@@ -250,8 +250,8 @@
    "title": "Your settings and keys",
    "short": "Alerts, page size, shortcuts",
    "lead": "Open your inventory and click “Settings”. Everything is there, no file to edit.",
-   "cover": "media/inventaire.webp",
-   "caption": "The Settings button is in the inventory drawer.",
+   "cover": "media/reglages.webp",
+   "caption": "All your settings in one place.",
    "blocks": [
     {
      "k": "steps",
@@ -266,7 +266,7 @@
       },
       {
        "t": "It is applied",
-       "d": "Pages already open follow the next time you open them."
+       "d": "Right away, nothing to confirm."
       }
      ]
     },
@@ -1442,6 +1442,12 @@
      ]
     },
     {
+     "k": "hero",
+     "src": "media/echanger.webp",
+     "alt": "Pick who to trade with.",
+     "caption": "Pick who to trade with."
+    },
+    {
      "k": "h2",
      "t": "Sell from a stall"
     },
@@ -1622,6 +1628,12 @@
     {
      "k": "h2",
      "t": "Where to find an item"
+    },
+    {
+     "k": "hero",
+     "src": "media/ou-trouver.webp",
+     "alt": "Where to find it: four places at a glance.",
+     "caption": "Where to find it: four places at a glance."
     },
     {
      "k": "steps",

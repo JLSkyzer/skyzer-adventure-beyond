@@ -1,5 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse.craft;
 
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import fr.eriniumgroup.skyzer.warehouse.craft.smart.Way;
 import com.google.gson.JsonElement;
@@ -92,8 +94,14 @@ public final class CraftHandlers {
             reg(screen, "clear", (p, c) -> ((GhostMenu) c.menu).clearGhosts());
         }
         for (String screen : List.of(StationMenu.SCREEN, AutomationMenu.SCREEN, OutputMenu.SCREEN)) {
-            for (String action : List.of("stop", "pause", "first")) {
-                reg(screen, action, (p, c) -> OrderFeed.act(p, c.net, action, c.in));
+            for (String action : OrderFeed.ACTIONS) {
+                reg(screen, action, (p, c) -> {
+                    if (WarehouseAccess.may(p, c.be, WarehouseRight.CRAFT)) {
+                        OrderFeed.act(p, c.net, action, c.in);
+                    } else {
+                        say(p, screen, Texts.tr("warehouse.denied." + WarehouseRight.CRAFT.id()), false);
+                    }
+                });
             }
         }
         reg(StationMenu.SCREEN, "order", (p, c) -> order(p, c, table(p, (StationMenu) c.menu)));

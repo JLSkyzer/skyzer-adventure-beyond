@@ -20,6 +20,7 @@ import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Menu du Hub : dépôt (27), retrait (27), inventaire. La page montre le stock et la file à côté. */
 public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
@@ -124,6 +125,25 @@ public final class HubMenu extends AbstractContainerMenu implements HybridMenu {
             slot.setChanged();
         }
         return before;
+    }
+
+    /** Dépose tout l'inventaire sauf la barre, objet par objet. Rend combien de piles ont bougé. */
+    int storeAll(Predicate<ItemStack> which) {
+        int moved = 0;
+        for (int i = OUT_END; i < OUT_END + 27; i++) {
+            Slot slot = slots.get(i);
+            ItemStack s = slot.getItem();
+            if (!s.isEmpty() && which.test(s) && moveItemStackTo(s, BIN, OUT_END, false)) {
+                if (s.isEmpty()) {
+                    slot.setByPlayer(ItemStack.EMPTY);
+                } else {
+                    slot.setChanged();
+                }
+                moved++;
+            }
+        }
+        broadcastChanges();
+        return moved;
     }
 
     @Override

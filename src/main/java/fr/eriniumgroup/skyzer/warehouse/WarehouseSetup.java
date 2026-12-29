@@ -16,6 +16,7 @@ import fr.eriniumgroup.skyzer.warehouse.rack.Compacting;
 import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlock;
 import fr.eriniumgroup.skyzer.warehouse.sort.Families;
 import fr.eriniumgroup.skyzer.web.WebScreens;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -37,6 +38,7 @@ import net.minecraftforge.fml.DistExecutor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /** Branchement de l'Entrepôt (cahier : {@code CAHIER_ENTREPOT.md}). */
 public final class WarehouseSetup {
@@ -44,6 +46,10 @@ public final class WarehouseSetup {
     /** Un clic maintenu ne vide pas un rack en une seconde. */
     private static final int TAKE_DELAY = 5;
     private static final Map<UUID, Long> LAST_TAKE = new HashMap<>();
+
+    /** Une page qui échoue n'arrête ni les autres, ni les robots. */
+    private static final Map<String, Consumer<MinecraftServer>> SCREENS = Map.of("hub page", HubHandlers::tick, "port page", PortHandlers::tick,
+            "craft page", CraftHandlers::tick, "coupler page", CouplerHandlers::tick, "panel page", PanelHandlers::tick, "remote page", RemoteHandlers::tick);
 
     private WarehouseSetup() {}
 
@@ -77,17 +83,9 @@ public final class WarehouseSetup {
             if (e.phase != TickEvent.Phase.END || !WarehouseConfig.enabled()) {
                 return;
             }
-            try {
-                WarehouseService.get(e.getServer()).tick();
-                HubHandlers.tick(e.getServer());
-                PortHandlers.tick(e.getServer());
-                CraftHandlers.tick(e.getServer());
-                CouplerHandlers.tick(e.getServer());
-                PanelHandlers.tick(e.getServer());
-                RemoteHandlers.tick(e.getServer());
-            } catch (RuntimeException ex) {
-                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse tick failed", ex);
-            }
+            WarehouseService service = WarehouseService.get(e.getServer());
+            service.tick();
+            SCREENS.forEach((name, tick) -> service.isolated(name, () -> tick.accept(e.getServer())));
         });
         MinecraftForge.EVENT_BUS.addListener((BlockEvent.NeighborNotifyEvent e) -> {
             if (e.getLevel() instanceof ServerLevel sl) {

@@ -30,7 +30,9 @@ import org.jetbrains.annotations.Nullable;
 /** L'Entrepôt vu de loin (S9) : les puces, le dernier état connu, les demandes qui attendent son réveil et les envois. */
 public final class WarehouseLinks {
 
-    private static final int MAX_CHIPS = 32, MAX_PENDING = 32, SHIP_EVERY = 10, WAKE_EVERY = 20, REMEMBER_EVERY = 100, REPAY_EVERY = 100;
+    private static final int MAX_CHIPS = 32, MAX_PENDING = 32, MAX_ASLEEP = 512, SHIP_EVERY = 10, WAKE_EVERY = 20, REMEMBER_EVERY = 100, REPAY_EVERY = 100;
+    /** Une demande que personne n'est revenu réveiller s'efface après une semaine. */
+    private static final long PATIENCE = 7L * 24 * 3600 * 1000;
 
     private final MinecraftServer server;
     private final WarehouseService service;
@@ -140,10 +142,11 @@ public final class WarehouseLinks {
 
     /** Garde une demande jusqu'au réveil. */
     public WarehouseService.Asked later(ServerPlayer p, Link l, ItemKey key, long n, @Nullable UUID remote) {
-        if (pending(l.store()).size() >= MAX_PENDING) {
+        List<Pending> all = pending(l.store());
+        if (all.size() >= MAX_ASLEEP || all.stream().filter(x -> x.player().equals(p.getUUID())).count() >= MAX_PENDING) {
             return new WarehouseService.Asked(0, Texts.tr("warehouse.away.many"));
         }
-        data.pending.add(new Pending(UUID.randomUUID(), l.store(), p.getUUID(), p.getGameProfile().getName(), key, n, remote));
+        data.pending.add(new Pending(UUID.randomUUID(), l.store(), p.getUUID(), p.getGameProfile().getName(), key, n, remote, System.currentTimeMillis()));
         data.setDirty();
         return new WarehouseService.Asked(n, Texts.tr("warehouse.away.later"));
     }
@@ -202,6 +205,14 @@ public final class WarehouseLinks {
 
     /** L'Entrepôt entier est réveillé : ses demandes partent, si leur auteur est là et y a toujours droit. */
     private void wake(List<WarehouseNet> nets) {
+        long old = System.currentTimeMillis() - PATIENCE;
+        for (Pending x : List.copyOf(data.pending)) {
+            if (x.at() < old) {
+                data.pending.remove(x);
+                data.setDirty();
+                service.alert(x.player(), false, Texts.tr("warehouse.away.expired"), Texts.tr("warehouse.alert.items", x.count(), x.key().stack(1).getHoverName()), x.key().stack(1));
+            }
+        }
         for (WarehouseNet net : nets) {
             if (net.cut || net.garages.isEmpty()) {
                 continue;

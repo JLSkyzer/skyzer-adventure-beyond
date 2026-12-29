@@ -11,6 +11,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.UnaryOperator;
+
 /** Cuve : quatre fluides, un par case. Elle se remplit et se vide au seau, à la main, ou par un Porteur. */
 public final class TankBlockEntity extends ShelfBlockEntity {
 
@@ -87,8 +89,8 @@ public final class TankBlockEntity extends ShelfBlockEntity {
     }
 
     @Override
-    protected void saveShelf(CompoundTag tag) {
-        tag.put("Slots", RackBlockEntity.save(storage));
+    protected void saveShelf(CompoundTag tag, UnaryOperator<ItemKey> look) {
+        tag.put("Slots", RackBlockEntity.save(storage, look));
     }
 
     @Override

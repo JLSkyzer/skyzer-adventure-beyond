@@ -2454,6 +2454,27 @@
     },
     {
      "k": "h2",
+     "t": "Ranger ton sac d’un clic"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "« Tout »",
+       "cause": "Dépose tout ton sac, sauf la barre."
+      },
+      {
+       "msg": "« Déjà en stock »",
+       "cause": "Dépose seulement ce que l’Entrepôt a déjà."
+      },
+      {
+       "msg": "« Ranger »",
+       "cause": "Renvoie aux racks ce qui traîne dans le Retrait. Au bout de 20 minutes, ça se fait tout seul."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Prendre à la main"
     },
     {
@@ -2632,6 +2653,56 @@
     },
     {
      "k": "h2",
+     "t": "Choisir toute une famille d’objets"
+    },
+    {
+     "k": "text",
+     "t": "Sous chaque objet choisi, un petit signe. Clique-le."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "=",
+       "cause": "Exactement cet objet."
+      },
+      {
+       "msg": "≈",
+       "cause": "Cet objet, peu importent ses détails (nom, enchantements, usure)."
+      },
+      {
+       "msg": "@",
+       "cause": "Tout ce qui vient du même mod."
+      },
+      {
+       "msg": "#",
+       "cause": "Tout le groupe : toutes les bûches, tous les lingots."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "La Clé de réglage"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Copier un port",
+       "d": "Maj + clic droit dessus, puis clic droit sur les autres."
+      },
+      {
+       "t": "Séparer deux Entrepôts qui se touchent",
+       "d": "Clic droit près du bord entre les deux blocs. Le côté fermé brille en rouge quand tu tiens la clé."
+      },
+      {
+       "t": "Rouvrir",
+       "d": "Le même clic."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Épées, livres, lingots"
     },
     {
@@ -2679,6 +2750,14 @@
     {
      "k": "text",
      "t": "Bouton « Trier » du Panneau, pour tout l’Entrepôt ou Porteur par Porteur."
+    },
+    {
+     "k": "h2",
+     "t": "Choisir l’ordre de remplissage"
+    },
+    {
+     "k": "text",
+     "t": "Panneau, Plan : clique un rack, puis « D’abord » ou « En dernier ». Le tri ne touche plus à ce couloir."
     }
    ]
   },
@@ -2710,7 +2789,7 @@
       },
       {
        "t": "Pose le Terminal de dépôt",
-       "d": "Tout ce qui est fabriqué t’y attend."
+       "d": "Tout ce qui est fabriqué t’y attend, gardé 5 minutes pour toi."
       },
       {
        "t": "Dessine, choisis combien",
@@ -2769,7 +2848,15 @@
     },
     {
      "k": "text",
-     "t": "Panneau, « En cours » : pause, passer devant, annuler. Annulé, tout ce qui n’est pas encore transformé retourne dans les racks."
+     "t": "Panneau, « En cours » : pause, passer devant, réessayer, annuler. Annulé, tout ce qui n’est pas encore transformé retourne dans les racks."
+    },
+    {
+     "k": "h2",
+     "t": "Toujours en avoir d’avance"
+    },
+    {
+     "k": "text",
+     "t": "Panneau, Stock : clique l’objet. « En garder au moins 64 » le refait quand il en manque. « En refaire au moins 32 » évite de le refaire un par un."
     },
     {
      "k": "h2",
@@ -2789,6 +2876,10 @@
       {
        "msg": "Aucune machine pour cette recette",
        "cause": "Colle un Coupleur à cette machine, et relie-le."
+      },
+      {
+       "msg": "Une commande bloquée",
+       "cause": "L’Entrepôt réessaie tout seul, de moins en moins souvent. « Réessayer » relance tout de suite."
       }
      ]
     }
@@ -3172,6 +3263,14 @@
     },
     {
      "k": "h2",
+     "t": "Dehors, sur la même ligne de câble"
+    },
+    {
+     "k": "text",
+     "t": "En terrain libre, les blocs d’un autre joueur ne se branchent pas aux tiens. Pour partager à deux sans Équipage, chacun donne à l’autre le droit de régler."
+    },
+    {
+     "k": "h2",
      "t": "Demander plusieurs objets"
     },
     {
@@ -3282,6 +3381,14 @@
        "d": "Signal 15 quand la condition est remplie."
       }
      ]
+    },
+    {
+     "k": "h2",
+     "t": "Surveiller l’Entrepôt lui-même"
+    },
+    {
+     "k": "text",
+     "t": "En haut de la liste d’objets : les racks remplis, l’énergie, et les fabrications bloquées. De quoi allumer une lampe avant la panne."
     },
     {
      "k": "h2",

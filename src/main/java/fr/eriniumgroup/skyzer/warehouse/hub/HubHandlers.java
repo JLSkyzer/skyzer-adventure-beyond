@@ -91,6 +91,23 @@ public final class HubHandlers {
             WarehouseService.get(p.server).drop(p.getUUID(), string(c.in(), "name"));
             refresh(p, c.hub());
         });
+        reg("store", (p, c) -> {
+            boolean known = c.in().get("known") instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean();
+            if (!WarehouseAccess.may(p, c.hub(), WarehouseRight.DEPOSIT)) {
+                deny(p, WarehouseRight.DEPOSIT);
+                return;
+            }
+            Map<ItemKey, Long> stock = c.net() == null ? Map.of() : c.net().stock();
+            moved(p, ((HubMenu) p.containerMenu).storeAll(s -> !known || stock.containsKey(ItemKey.of(s))), "stored");
+        });
+        reg("tidy", (p, c) -> {
+            if (!WarehouseAccess.may(p, c.hub(), WarehouseRight.TAKE)) {
+                deny(p, WarehouseRight.TAKE);
+                return;
+            }
+            long now = p.level().getGameTime();
+            moved(p, c.hub().tidy(i -> !c.hub().output().keptFrom(i, p.getUUID(), now)), "tidied");
+        });
         reg("cancel", (p, c) -> {
             try {
                 WarehouseService.get(p.server).cancel(UUID.fromString(string(c.in(), "id")), p.getUUID());
@@ -99,6 +116,11 @@ public final class HubHandlers {
             }
             refresh(p, c.hub());
         });
+    }
+
+    private static void moved(ServerPlayer p, int piles, String key) {
+        say(p, piles > 0 ? Texts.tr("warehouse.hub." + key, piles) : Texts.tr("warehouse.hub.not_" + key), piles > 0);
+        p.playNotifySound((piles > 0 ? WarehouseSounds.RACK_IN : WarehouseSounds.DENIED).get(), SoundSource.BLOCKS, 1F, 1F);
     }
 
     private static void send(ServerPlayer p, HubBlockEntity hub, Map<ItemKey, Long> items) {

@@ -40,6 +40,8 @@ final class WarehouseOrders {
     static final int WORK_EVERY = 4, PLAN_EVERY = 10;
     /** Commandes en cours par joueur, et résultats par commande. */
     static final int MAX_ORDERS = 32;
+    /** Celles en pause comprises. */
+    private static final int MAX_KEPT = 4 * MAX_ORDERS;
     /** Objets d'une tournée qui sert plusieurs postes ; au-delà, plusieurs Porteurs se partagent le travail. */
     static final int ROUND = 128;
     static final long MAX_WANTED = 100_000;
@@ -99,7 +101,8 @@ final class WarehouseOrders {
     }
 
     private boolean tooMany(UUID player) {
-        return data.orders.stream().filter(o -> o.awaited() && o.player.equals(player)).count() >= MAX_ORDERS;
+        List<Order> his = data.orders.stream().filter(o -> o.awaited() && !o.cancelled && o.player.equals(player)).toList();
+        return his.size() >= MAX_KEPT || his.stream().filter(o -> !o.paused).count() >= MAX_ORDERS;
     }
 
     boolean cancel(WarehouseNet net, UUID id) {
@@ -108,6 +111,20 @@ final class WarehouseOrders {
 
     boolean pause(WarehouseNet net, UUID id, boolean on) {
         return edit(net, id, l -> l.forEach(o -> o.paused = on));
+    }
+
+    /** Machines écartées comprises : la commande et ses étapes repartent maintenant. */
+    boolean retry(WarehouseNet net, UUID id) {
+        return edit(net, id, l -> l.forEach(o -> {
+            net.works.forEach(w -> {
+                if (w instanceof CouplerBlockEntity c) {
+                    c.retry(o.id);
+                }
+            });
+            notBefore.remove(o.id);
+            o.cause = Cause.NONE;
+            o.alarmed = null;
+        }));
     }
 
     boolean first(WarehouseNet net, UUID id) {
@@ -225,13 +242,13 @@ final class WarehouseOrders {
         return rules(net).stream().filter(Rule::banned).map(Rule::key).collect(java.util.stream.Collectors.toSet());
     }
 
-    boolean rule(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long min, boolean banned) {
-        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, Math.max(0, Math.min(MAX_WANTED, min)), banned, old.again()));
+    boolean rule(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long min, long batch, boolean banned) {
+        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, Math.max(0, Math.min(MAX_WANTED, min)), banned, old.again(), Math.max(0, Math.min(MAX_WANTED, batch))));
     }
 
     /** Garde cet objet en favori, avec la quantité à refaire ; 0 l'enlève. */
     boolean favourite(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, long again) {
-        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, old.min(), old.banned(), Math.max(0, Math.min(MAX_WANTED, again))));
+        return change(p, from, key, old -> new Rule(old.store(), old.player(), old.playerName(), key, old.min(), old.banned(), Math.max(0, Math.min(MAX_WANTED, again)), old.batch()));
     }
 
     private boolean change(ServerPlayer p, WarehouseBlockEntity from, ItemKey key, java.util.function.UnaryOperator<Rule> edit) {
@@ -245,7 +262,7 @@ final class WarehouseOrders {
             return false;
         }
         data.rules.removeAll(now.stream().filter(r -> r.key().equals(key)).toList());
-        Rule next = edit.apply(new Rule(from.storeId(), p.getUUID(), p.getGameProfile().getName(), key, old == null ? 0 : old.min(), old != null && old.banned(), old == null ? 0 : old.again()));
+        Rule next = edit.apply(new Rule(from.storeId(), p.getUUID(), p.getGameProfile().getName(), key, old == null ? 0 : old.min(), old != null && old.banned(), old == null ? 0 : old.again(), old == null ? 0 : old.batch()));
         if (!next.empty()) {
             data.rules.add(next);
         }
@@ -255,17 +272,21 @@ final class WarehouseOrders {
 
     /** Un stock est passé sous son minimum : une seule fabrication à la fois pour cet objet. */
     private void refill(WarehouseNet net, long now) {
+        if (net.cut) {
+            return; // une partie dort : ses racks passeraient pour vides
+        }
         for (Rule r : rules(net)) {
             long lack = r.min() - net.stock().getOrDefault(r.key(), 0L);
-            if (r.min() <= 0 || lack <= 0 || now < notBefore.getOrDefault(r, 0L) || of(net).stream().anyMatch(o -> !o.cancelled && o.card.gives().containsKey(r.key())) || !searching.add(r)) {
+            if (r.min() <= 0 || lack <= 0 || now < notBefore.getOrDefault(r, 0L) || of(net).stream().anyMatch(o -> !o.cancelled && (!o.paused || o.quiet) && o.card.gives().containsKey(r.key())) || !searching.add(r)) {
                 continue;
             }
-            service.plan(net, r.key(), lack).whenComplete((plan, error) -> {
+            long wanted = Math.max(lack, r.batch());
+            service.plan(net, r.key(), wanted).whenComplete((plan, error) -> {
                 searching.remove(r);
                 boolean go = error == null && plan.outcome() == Planner.Outcome.OK && data.rules.contains(r);
                 notBefore.put(r, service.now() + (go ? RETRY : RETRY_LONG));
                 if (go) {
-                    launch(plan, UUID.randomUUID(), r.player(), r.playerName(), r.store(), lack, true);
+                    launch(plan, UUID.randomUUID(), r.player(), r.playerName(), r.store(), wanted, true);
                 }
             });
         }
@@ -307,7 +328,7 @@ final class WarehouseOrders {
         }
         for (WorkBlockEntity w : net.works) {
             if (Math.floorMod(w.getBlockPos().hashCode() + now, WORK_EVERY) == 0) {
-                w.work(net, now);
+                service.isolated(w, () -> w.work(net, now));
             }
         }
         if (now % PLAN_EVERY == 0) {
@@ -351,7 +372,7 @@ final class WarehouseOrders {
             o.cause = c;
             if (c != o.told) {
                 o.told = c;
-                if (c.alarming() && o.awaited()) {
+                if (o.alarm()) {
                     service.alert(o.player, false, Texts.tr("warehouse.alert.blocked"), Texts.tr("warehouse.cause." + c.id()), o.card.result().key().stack(1));
                 }
             }
@@ -400,7 +421,7 @@ final class WarehouseOrders {
         int places = free.size();
         boolean more = fed(o);
         for (WorkBlockEntity w : free) {
-            long share = Lots.share(left, places--, w.holds(o.card), w.pace()), runs = Math.min(share, Lots.possible(stock(net, o.card), o.card.needs()));
+            long share = Lots.share(left, places--, w.holds(o.card), w.pace()), runs = Math.min(share, Lots.possible(stock(net, o.card), o.card));
             if (more && runs < share && Lots.crumb(runs, w.pace())) {
                 continue; // le reste arrive : un seul lot, au lieu d'un second voyage pour quelques objets
             }
@@ -433,12 +454,9 @@ final class WarehouseOrders {
     private long launch(WarehouseNet net, WorkBlockEntity w, Order o, long runs) {
         long n = runs;
         while (n > 0) {
-            Map<ItemKey, Long> want = new LinkedHashMap<>();
-            for (Map.Entry<ItemKey, Long> e : o.card.needs().entrySet()) {
-                want.put(e.getKey(), e.getValue() * n);
-            }
+            Map<ItemKey, Long> want = o.card.needs(n);
             Map<ItemKey, Long> got = reach(net, w, want);
-            long can = Lots.possible(got, o.card.needs());
+            long can = Lots.possible(got, o.card);
             if (can >= n) {
                 w.assign(o.id, o.card, n);
                 supply(net, w, withFuel(net, w, want), o.id);
@@ -564,6 +582,13 @@ final class WarehouseOrders {
                 net.automations.forEach(a -> a.flag(o.card, false));
             }
         }
+    }
+
+    /** À qui garder ce que pose cette tournée ; {@code null} : à personne, comme un stock minimum. */
+    @Nullable
+    UUID recipient(Trip t) {
+        Order o = find(t.order);
+        return o == null ? t.player : o.quiet ? null : o.player;
     }
 
     /** Une tournée de récolte est finie : si c'était la dernière, le joueur est prévenu. */

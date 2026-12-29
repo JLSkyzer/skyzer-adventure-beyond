@@ -8,6 +8,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.UnaryOperator;
+
 /** Rack : quatre cases, un objet par case. */
 public final class RackBlockEntity extends ShelfBlockEntity {
 
@@ -86,15 +88,15 @@ public final class RackBlockEntity extends ShelfBlockEntity {
     }
 
     @Override
-    protected void saveShelf(CompoundTag tag) {
-        tag.put("Slots", save(storage));
+    protected void saveShelf(CompoundTag tag, UnaryOperator<ItemKey> look) {
+        tag.put("Slots", save(storage, look));
     }
 
-    static ListTag save(RackStorage<ItemKey> storage) {
+    static ListTag save(RackStorage<ItemKey> storage, UnaryOperator<ItemKey> look) {
         ListTag l = new ListTag();
         for (int i = 0; i < RackStorage.SLOTS; i++) {
             if (storage.key(i) != null) {
-                CompoundTag t = storage.key(i).save(storage.count(i));
+                CompoundTag t = look.apply(storage.key(i)).save(storage.count(i));
                 t.putByte("Slot", (byte) i);
                 if (storage.locked(i)) {
                     t.putBoolean("Locked", true);

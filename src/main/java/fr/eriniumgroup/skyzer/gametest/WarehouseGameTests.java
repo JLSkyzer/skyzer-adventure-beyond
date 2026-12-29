@@ -165,8 +165,8 @@ public final class WarehouseGameTests {
                 .thenExecute(() -> TestPlayers.leave(p)).thenSucceed();
     }
 
-    /** Un bloc qui change au-dessus d'un rail ne fait relire l'Entrepôt que s'il ouvre ou ferme le passage. */
-    @GameTest(template = "empty3x3x3", timeoutTicks = 200)
+    /** Un bloc qui change au-dessus d'un rail ne fait relire l'Entrepôt que s'il ouvre ou ferme le passage. Seul : un autre Entrepôt qui change au même moment repousserait la relecture. */
+    @GameTest(batch = "warehouse_reads_again", template = "empty3x3x3", timeoutTicks = 200)
     public static void warehouse_reads_again_only_when_the_way_changes(GameTestHelper h) {
         build(h, 6);
         RackBlockEntity low = be(h, RACK.above(1)), high = be(h, RACK.above(5));

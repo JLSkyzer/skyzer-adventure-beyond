@@ -94,7 +94,7 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
 
     /** Tours de cette carte que le poste peut recevoir d'un coup, résultats compris. */
     public final long holds(Card<ItemKey> card) {
-        return Math.min(Lots.holds(card.needs(), WetBin::stackOf, input.getSlots()), Lots.holds(card.gives(), WetBin::stackOf, output.getSlots()));
+        return Math.min(Lots.holds((long n) -> card.needs(n), WetBin::stackOf, input.getSlots()), Lots.holds(card.gives(), WetBin::stackOf, output.getSlots()));
     }
 
     public final void assign(UUID order, Card<ItemKey> card, long runs) {
@@ -123,7 +123,7 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
         if (ticket != null && !committed()) {
             Map<ItemKey, Long> have = Bins.content(input);
             coming.forEach((k, n) -> have.merge(k, n, Long::sum));
-            long can = Lots.possible(have, ticket.card().needs());
+            long can = Lots.possible(have, ticket.card());
             if (can < ticket.runs()) {
                 setTicket(ticket.withRuns(can));
             }
@@ -177,7 +177,7 @@ public abstract class WorkBlockEntity extends WarehouseBlockEntity {
     protected Map<ItemKey, Long> surplus() {
         Map<ItemKey, Long> m = Bins.content(input);
         if (ticket != null) {
-            ticket.card().needs().forEach((k, n) -> m.computeIfPresent(k, (x, had) -> had - n * ticket.runs()));
+            ticket.card().needs(ticket.runs()).forEach((k, n) -> m.computeIfPresent(k, (x, had) -> had - n));
         }
         m.values().removeIf(n -> n <= 0);
         return m;

@@ -5,6 +5,10 @@ import fr.eriniumgroup.skyzer.messenger.auto.AbstractAutoTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.messenger.terminal.AbstractTerminalBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.net.WetBin;
 import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BucketItem;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
@@ -37,6 +41,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,9 +82,13 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
         @Override
         protected void onContentsChanged(int slot) {
+            how[slot] = "";
             setChanged();
         }
     };
+    /** Comment chaque case reconnaît un objet : vide, le même exactement ; « = », sans ses détails ; « #groupe » ; « @mod ». */
+    private final String[] how = new String[SLOTS];
+    private static final int MAX_HOW = 128;
     private long keep;
     /** Quantité à ne pas dépasser, dans l'inventaire collé pour l'Exporteur, dans l'Entrepôt pour l'Importeur ; 0 : pas de limite. */
     private long upTo;
@@ -96,6 +105,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
     public PortBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.PORT_BE.get(), pos, state);
+        java.util.Arrays.fill(how, "");
     }
 
     public boolean exporter() {
@@ -166,6 +176,69 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
     // --- filtre ---
 
+    public String how(int slot) {
+        return how[slot];
+    }
+
+    /** Refusé s'il ne reconnaîtrait pas l'objet de sa propre case. */
+    public void setHow(int slot, String h) {
+        if (slot >= 0 && slot < SLOTS && valid(h) && !filter.getStackInSlot(slot).isEmpty() && matches(h, filter.getStackInSlot(slot), filter.getStackInSlot(slot))) {
+            how[slot] = h;
+            setChanged();
+        }
+    }
+
+    private static boolean valid(String h) {
+        return h.isEmpty() || h.equals("=") || h.length() <= MAX_HOW && (h.charAt(0) == '@' || h.charAt(0) == '#' && ResourceLocation.tryParse(h.substring(1)) != null);
+    }
+
+    private boolean matches(String h, ItemStack wanted, ItemStack s) {
+        return h.isEmpty() ? same(wanted, s) : switch (h.charAt(0)) {
+            case '#' -> s.is(TagKey.create(Registries.ITEM, new ResourceLocation(h.substring(1))));
+            case '@' -> ForgeRegistries.ITEMS.getKey(s.getItem()).getNamespace().equals(h.substring(1));
+            default -> s.is(wanted.getItem());
+        };
+    }
+
+    /** Une case au moins vaut pour plusieurs objets : le port regarde alors tout le stock. */
+    private boolean loose() {
+        return except || anyWear || java.util.Arrays.stream(how).anyMatch(h -> !h.isEmpty());
+    }
+
+    /** Tout ce qui se règle sur ce port, sans ce qu'il contient. */
+    public CompoundTag settings() {
+        CompoundTag tag = new CompoundTag();
+        tag.put("Filter", filter.serializeNBT());
+        ListTag l = new ListTag();
+        for (String h : how) {
+            l.add(StringTag.valueOf(h));
+        }
+        tag.put("How", l);
+        tag.putLong("Keep", keep);
+        tag.putLong("UpTo", upTo);
+        tag.putBoolean("Except", except);
+        tag.putBoolean("AnyWear", anyWear);
+        tag.putByte("Mode", (byte) mode.ordinal());
+        return tag;
+    }
+
+    public void applySettings(CompoundTag tag) {
+        ItemStackHandler read = new ItemStackHandler(SLOTS);
+        read.deserializeNBT(tag.getCompound("Filter"));
+        ListTag l = tag.getList("How", Tag.TAG_STRING);
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack s = i < read.getSlots() ? read.getStackInSlot(i) : ItemStack.EMPTY;
+            filter.setStackInSlot(i, s.isEmpty() ? s : s.copyWithCount(1));
+            how[i] = valid(l.getString(i)) ? l.getString(i) : "";
+        }
+        keep = Math.max(0, Math.min(MAX_KEEP, tag.getLong("Keep")));
+        upTo = Math.max(0, Math.min(MAX_KEEP, tag.getLong("UpTo")));
+        except = tag.getBoolean("Except");
+        anyWear = tag.getBoolean("AnyWear");
+        mode = PortMode.at(tag.getByte("Mode"));
+        setChanged();
+    }
+
     /** Types choisis ; pour l'Importeur, aucun choix veut dire tout. Un seau plein devant un réservoir désigne son fluide. */
     public Set<ItemKey> chosen() {
         Set<ItemKey> out = new java.util.LinkedHashSet<>();
@@ -184,7 +257,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
 
     private boolean filtered(ItemStack s) {
         for (int i = 0; i < SLOTS; i++) {
-            if (!filter.getStackInSlot(i).isEmpty() && same(filter.getStackInSlot(i), s)) {
+            if (!filter.getStackInSlot(i).isEmpty() && matches(how[i], filter.getStackInSlot(i), s)) {
                 return true;
             }
         }
@@ -332,7 +405,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     private PortState check(WarehouseNet net, @Nullable IItemHandler h) {
         BlockEntity be = neighbour();
         return h == null && tank() == null ? PortState.NO_INVENTORY : foreign(be) ? PortState.FOREIGN : !runs() ? PortState.PAUSED
-                : exporter() && !except && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && !except && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
+                : exporter() && !except && chosen().isEmpty() ? PortState.NO_FILTER : exporter() && !loose() && chosen().stream().allMatch(k -> loops(net, be, k)) ? PortState.LOOP : PortState.OK;
     }
 
     /** Un passage : tirer de l'inventaire, ou y pousser. */
@@ -467,8 +540,8 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
             long have = Bins.count(buffer, k) + coming.getOrDefault(k, 0L);
             long takes = wet ? tank().fill(DropItem.fluid(k, cap), IFluidHandler.FluidAction.SIMULATE) : h == null ? 0 : accepts(h, k, cap);
             long n = Math.min(Math.min(cap, takes + pile) - have, free.applyAsLong(k) - keep(k));
-            if (except && takes == 0) {
-                n = 0; // « tout sauf » : inutile de garder d'avance ce qui n'entre pas ici
+            if (loose() && takes == 0) {
+                n = 0; // plusieurs objets possibles : inutile de garder d'avance ce qui n'entre pas ici
             }
             if (upTo > 0) {
                 n = Math.min(n, scaled(k, upTo) - there(h, k) - count(here, k) - count(promised, k));
@@ -485,7 +558,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     /** Objets à apporter : ceux qu'on a choisis, ou neuf à la fois parmi tout ce que le réglage laisse passer. */
     private Set<ItemKey> targets(WarehouseNet net, @Nullable IItemHandler h) {
         Set<ItemKey> chosen = chosen();
-        if (!except && !anyWear) {
+        if (!loose()) {
             return chosen;
         }
         boolean tank = tank() != null;
@@ -639,12 +712,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
     @Override
     protected void saveContent(CompoundTag tag) {
         tag.put("Buffer", buffer.serializeNBT());
-        tag.put("Filter", filter.serializeNBT());
-        tag.putLong("Keep", keep);
-        tag.putLong("UpTo", upTo);
-        tag.putBoolean("Except", except);
-        tag.putBoolean("AnyWear", anyWear);
-        tag.putByte("Mode", (byte) mode.ordinal());
+        tag.merge(settings());
     }
 
     @Override
@@ -653,12 +721,7 @@ public final class PortBlockEntity extends WarehouseBlockEntity {
             return;
         }
         buffer.deserializeNBT(tag.getCompound("Buffer"));
-        filter.deserializeNBT(tag.getCompound("Filter"));
-        keep = Math.max(0, Math.min(MAX_KEEP, tag.getLong("Keep")));
-        upTo = Math.max(0, Math.min(MAX_KEEP, tag.getLong("UpTo")));
-        except = tag.getBoolean("Except");
-        anyWear = tag.getBoolean("AnyWear");
-        mode = PortMode.at(tag.getByte("Mode"));
+        applySettings(tag);
     }
 
     /** Le client voit le contenu dans le menu ouvert, pas ici. */

@@ -20,14 +20,23 @@ window.Orders = (function () {
   /* Garde un calcul tant que rien de ce qui le nourrit n'a changé. */
   function memo() {
     let was = null, out;
-    return (deps, make) => { if (!was || deps.some((d, i) => d !== was[i])) { was = deps; out = make(); } return out; };
+    return (d0, make) => { const deps = d0.concat(Kit.state && Kit.state.tagged); if (!was || deps.some((d, i) => d !== was[i])) { was = deps; out = make(); } return out; };
   }
-  /* Tri du stock : le nom exact d'abord, puis ce qui commence pareil ; « @create » cherche dans un mod. */
+  /* « #logs » : le jeu dit quels objets sont dans un groupe de ce nom ; en attendant sa réponse, rien. */
+  let askedTags = '', tagsAt = null, tagsOf = null;
+  function group(q) {
+    const t = Kit.state && Kit.state.tagged;
+    if (q !== askedTags) { askedTags = q; if (q) { Kit.send('kit:tags', { q: q }); } }
+    if (!t || t.q !== q) { return new Set(); }
+    if (tagsAt !== t) { tagsAt = t; tagsOf = new Set(t.ids.split(' ')); }
+    return tagsOf;
+  }
+  /* Tri du stock : le nom exact d'abord, puis ce qui commence pareil ; « @create » cherche dans un mod, « #logs » dans un groupe. */
   function sort(list, text, byName) {
-    const q = plain((text || '').trim()), mod = q[0] === '@' ? q.slice(1) : null, names = new Intl.Collator(lang());
+    const q = plain((text || '').trim()), tags = q[0] === '#' ? group(q.slice(1)) : null, mod = q[0] === '@' ? q.slice(1) : tags ? '' : null, names = new Intl.Collator(lang());
     const found = [];
     list.forEach(x => {
-      const name = plain(x.item.name), at = mod !== null ? (String(x.item.id).split(':')[0].includes(mod) ? 0 : -1) : q ? name.indexOf(q) : 0;
+      const name = plain(x.item.name), at = tags ? (tags.has(x.item.id) ? 0 : -1) : mod !== null ? (String(x.item.id).split(':')[0].includes(mod) ? 0 : -1) : q ? name.indexOf(q) : 0;
       if (at >= 0) { found.push([!q || mod !== null || name === q ? 0 : at === 0 ? 1 : 2, x]); }
     });
     return found.sort((a, b) => a[0] - b[0] || (byName ? names.compare(a[1].item.name, b[1].item.name) : b[1].n - a[1].n) || (a[1].k < b[1].k ? -1 : 1)).map(x => x[1]);
@@ -65,9 +74,9 @@ window.Orders = (function () {
 
   /* Devis d'une carte : combien, ce qu'il faut et ce qu'on a, la machine, la durée. */
   function quote(q, n, set) {
-    const r = Math.max(1, runs(q, n)), most = Math.min(MOST, Math.floor(q.can * q.each * (q.odds || 1) + 1e-6));
+    const r = Math.max(1, runs(q, n)), all = x => (x.once || 0) + x.n * r, most = Math.min(MOST, Math.floor(q.can * q.each * (q.odds || 1) + 1e-6));
     return [step(n, set, { min: 1, max: MOST, by: q.each }), counts(n, set, [[full(q.each), q.each], [full(q.each * 16), q.each * 16], [w('order.max'), most, w('order.max.tip')]]), gap(),
-      lab(w('order.needs')), q.needs.map(x => line(x.item, qty(x.item, x.have) + ' / ' + qty(x.item, x.n * r), x.have >= x.n * r ? 'good' : 'bad')),
+      lab(w('order.needs')), q.needs.map(x => line(x.item, qty(x.item, x.have) + ' / ' + qty(x.item, all(x)), x.have >= all(x) ? 'good' : 'bad')),
       gap(), h('div', { class: 'need', item: q.machine }, icon(q.machine), h('span', { class: 'l', text: q.machine.name }), h('b', { class: q.places ? '' : 'bad', text: '× ' + q.places })),
       q.ticks >= 0 ? kv(w('order.time'), time(q.ticks * r / 20)) : null, q.odds < 1 ? h('p', { class: 'sub', text: w('order.tries', chance(q.odds), full(r)) }) : null];
   }
@@ -109,7 +118,7 @@ window.Orders = (function () {
         o.places ? h('div', { class: 'need', item: o.machine }, icon(o.machine), h('span', { class: 'l', text: o.machine.name }), h('b', { text: '× ' + o.places })) : null,
         (o.steps || []).length ? [gap(), lab(w('order.steps')), o.steps.map(s => line(s.item, qty(s.item, s.made) + ' / ' + qty(s.item, s.n), s.on ? 'good' : ''))] : null, star ? [gap(), star] : null],
       alts: [free && !o.paused ? { label: w('order.hold'), do: hold(true) } : null, stop],
-      go: !free ? null : o.paused ? { label: w('order.resume'), do: hold(false) } : first ? { label: w('order.first'), do: () => Kit.send('first', { id: o.id }) } : null
+      go: !free ? null : o.paused ? { label: w('order.resume'), do: hold(false) } : o.alarm ? { label: w('order.retry'), do: () => Kit.send('retry', { id: o.id }) } : first ? { label: w('order.first'), do: () => Kit.send('first', { id: o.id }) } : null
     };
   }
 

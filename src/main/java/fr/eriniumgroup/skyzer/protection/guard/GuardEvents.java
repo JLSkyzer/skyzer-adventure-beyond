@@ -9,6 +9,9 @@ import fr.eriniumgroup.skyzer.domain.DomainAction;
 import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.domain.DomainService;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
+import fr.eriniumgroup.skyzer.warehouse.rack.ShelfBlockEntity;
 import fr.eriniumgroup.skyzer.world.guardian.arena.ArenaGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,11 +90,17 @@ public final class GuardEvents {
 
     private GuardEvents() {}
 
+    /** Un rack plein part avec son contenu : le casser, c'est le prendre. */
+    private static boolean mayEmpty(ServerPlayer p, BlockPos pos) {
+        return !(p.level().getBlockEntity(pos) instanceof ShelfBlockEntity rack) || rack.shelf().isEmpty() || WarehouseAccess.check(p, rack, WarehouseRight.TAKE);
+    }
+
     // ---------------------------------------------------------------- construire
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBreak(BlockEvent.BreakEvent e) {
-        if (e.getLevel() instanceof Level level && !TerrainGuard.free(level, e.getPos()) && !TerrainGuard.checkBreak(level, e.getPos(), e.getPlayer())) {
+        if (e.getLevel() instanceof Level level && !TerrainGuard.free(level, e.getPos()) && !TerrainGuard.checkBreak(level, e.getPos(), e.getPlayer())
+                || e.getPlayer() instanceof ServerPlayer p && !mayEmpty(p, e.getPos())) {
             e.setCanceled(true);
         }
     }

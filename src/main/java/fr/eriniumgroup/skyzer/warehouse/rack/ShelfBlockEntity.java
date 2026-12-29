@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import java.util.function.UnaryOperator;
 
 /**
  * Bloc de rangement : rack, Casier ou Rack compacteur. Aucune capability d'objets : seuls un robot ou une main le remplissent
@@ -33,6 +34,8 @@ public abstract class ShelfBlockEntity extends WarehouseBlockEntity {
 
     @Nullable private Family family;
     private boolean chosen;
+    /** Quand le remplir : 1 avant les autres, -1 après. */
+    private int priority;
     /** Objets que le tri a mis ici, et quand : il n'y revient pas avant un jour de jeu. */
     private final Map<ItemKey, Long> tidied = new HashMap<>();
 
@@ -121,6 +124,17 @@ public abstract class ShelfBlockEntity extends WarehouseBlockEntity {
         if (f != family || byPlayer != chosen) {
             family = f;
             chosen = byPlayer && f != null;
+            setChanged();
+        }
+    }
+
+    public int priority() {
+        return priority;
+    }
+
+    public void setPriority(int n) {
+        if (Integer.signum(n) != priority) {
+            priority = Integer.signum(n);
             setChanged();
         }
     }
@@ -251,7 +265,18 @@ public abstract class ShelfBlockEntity extends WarehouseBlockEntity {
         return stack;
     }
 
-    protected abstract void saveShelf(CompoundTag tag);
+    protected final void saveShelf(CompoundTag tag) {
+        saveShelf(tag, UnaryOperator.identity());
+    }
+
+    /** @param look comment écrire chaque objet : entier, ou seulement ce qui s'en voit */
+    protected abstract void saveShelf(CompoundTag tag, UnaryOperator<ItemKey> look);
+
+    /** Icône et quantité : le contenu d'une boîte rangée ici ne regarde pas ceux qui passent devant. */
+    @Override
+    protected void saveClient(CompoundTag tag) {
+        saveShelf(tag, ItemKey::face);
+    }
 
     protected abstract void loadShelf(CompoundTag tag);
 
@@ -262,6 +287,9 @@ public abstract class ShelfBlockEntity extends WarehouseBlockEntity {
             tag.putString("Family", family.id());
             tag.putBoolean("Chosen", chosen);
         }
+        if (priority != 0) {
+            tag.putInt("Priority", priority);
+        }
     }
 
     @Override
@@ -269,6 +297,7 @@ public abstract class ShelfBlockEntity extends WarehouseBlockEntity {
         loadShelf(tag);
         family = Family.byId(tag.getString("Family"));
         chosen = family != null && tag.getBoolean("Chosen");
+        priority = Integer.signum(tag.getInt("Priority"));
         show();
     }
 }

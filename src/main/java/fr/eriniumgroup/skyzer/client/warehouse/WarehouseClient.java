@@ -60,6 +60,14 @@ public final class WarehouseClient {
         PortScreen(PortMenu menu, Inventory inv, Component title) {
             super(menu, inv, title);
         }
+
+        @Override
+        public void onPageMessage(String action, com.google.gson.JsonObject payload) {
+            if (action.equals("search")) {
+                fr.eriniumgroup.skyzer.client.exchange.ItemSearchScreen.join("item", payload);
+            }
+            super.onPageMessage(action, payload);
+        }
     }
 
     private static final class StationScreen extends HybridWebScreen<StationMenu> {

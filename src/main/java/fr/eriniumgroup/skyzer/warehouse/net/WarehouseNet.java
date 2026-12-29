@@ -59,8 +59,12 @@ public final class WarehouseNet {
     public Map<fr.eriniumgroup.skyzer.warehouse.sort.Family, List<Integer>> homes = Map.of();
     private final Map<Object, Long> later = new HashMap<>();
     @javax.annotation.Nullable private Map<UUID, Integer> aisles;
+    /** Couloirs à remplir avant (1) ou après (-1) les autres. */
+    @javax.annotation.Nullable private Map<Integer, Integer> priorities;
     @javax.annotation.Nullable private Map<net.minecraft.world.item.Item, Long> totals;
     private long totalsAt;
+    @javax.annotation.Nullable private List<Map.Entry<ItemKey, Long>> sorted;
+    private long sortedAt;
     private final Map<Cell, Map<Cell, Double>> distances = new HashMap<>();
 
     WarehouseNet(long version) {
@@ -125,6 +129,20 @@ public final class WarehouseNet {
         return stock;
     }
 
+    /** Le stock, les plus nombreux d'abord : trié une fois pour tous les écrans, tant que rien ne bouge. */
+    public List<Map.Entry<ItemKey, Long>> sorted() {
+        if (sorted == null || sortedAt != revision) {
+            sorted = sort(stock);
+            sortedAt = revision;
+        }
+        return sorted;
+    }
+
+    public static List<Map.Entry<ItemKey, Long>> sort(Map<ItemKey, Long> stock) {
+        return stock.entrySet().stream().map(e -> Map.entry(e.getKey(), e.getValue()))
+                .sorted(Map.Entry.<ItemKey, Long>comparingByValue().reversed().thenComparing(e -> e.getKey().token())).toList();
+    }
+
     /** Quantité de cet objet, toutes variantes confondues. */
     public long total(net.minecraft.world.item.Item item) {
         if (totals == null || totalsAt != revision) {
@@ -155,6 +173,29 @@ public final class WarehouseNet {
     /** Ce bloc est-il dans un couloir de cette famille ? Un couloir partagé en a plusieurs. */
     public boolean home(ShelfBlockEntity r, fr.eriniumgroup.skyzer.warehouse.sort.Family f) {
         return aisles().containsKey(r.storeId()) && homes.getOrDefault(f, List.of()).contains(aisles().get(r.storeId()));
+    }
+
+    /** L'ordre d'un couloir vaut pour tous ses racks, même posés après ; 0 : comme les autres. */
+    public int priority(ShelfBlockEntity r) {
+        return priorities().getOrDefault(aisles().getOrDefault(r.storeId(), -1), 0);
+    }
+
+    /** Vrai si un joueur a donné un ordre à un couloir au moins. */
+    public boolean ranked() {
+        return !priorities().isEmpty();
+    }
+
+    private Map<Integer, Integer> priorities() {
+        if (priorities == null) {
+            priorities = new HashMap<>();
+            racks.stream().filter(r -> r.priority() != 0 && aisles().containsKey(r.storeId())).forEach(r -> priorities.putIfAbsent(aisles().get(r.storeId()), r.priority()));
+        }
+        return priorities;
+    }
+
+    public void reordered() {
+        priorities = null;
+        rested.clear();
     }
 
     public long energy() {

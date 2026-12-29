@@ -12,8 +12,9 @@ import java.util.UUID;
  * @param store un bloc de l'Entrepôt : il dit à quel réseau appartient la règle
  * @param min   0 : pas de minimum
  * @param again combien en refaire d'un clic ; 0 : pas un favori
+ * @param batch combien en refaire au moins quand le stock passe sous {@code min} ; 0 : juste ce qui manque
  */
-public record Rule(UUID store, UUID player, String playerName, ItemKey key, long min, boolean banned, long again) {
+public record Rule(UUID store, UUID player, String playerName, ItemKey key, long min, boolean banned, long again, long batch) {
 
     /** Elle ne dit plus rien : autant l'oublier. */
     boolean empty() {
@@ -21,7 +22,7 @@ public record Rule(UUID store, UUID player, String playerName, ItemKey key, long
     }
 
     Rule at(UUID other) {
-        return new Rule(other, player, playerName, key, min, banned, again);
+        return new Rule(other, player, playerName, key, min, banned, again, batch);
     }
 
     public CompoundTag save() {
@@ -31,12 +32,13 @@ public record Rule(UUID store, UUID player, String playerName, ItemKey key, long
         t.putString("Name", playerName);
         t.putBoolean("Banned", banned);
         t.putLong("Again", again);
+        t.putLong("Batch", batch);
         return t;
     }
 
     @Nullable
     public static Rule load(CompoundTag t) {
         ItemKey k = ItemKey.load(t);
-        return k == null ? null : new Rule(t.getUUID("Store"), t.getUUID("Player"), t.getString("Name"), k, t.getLong("Count"), t.getBoolean("Banned"), t.getLong("Again"));
+        return k == null ? null : new Rule(t.getUUID("Store"), t.getUUID("Player"), t.getString("Name"), k, t.getLong("Count"), t.getBoolean("Banned"), t.getLong("Again"), t.getLong("Batch"));
     }
 }

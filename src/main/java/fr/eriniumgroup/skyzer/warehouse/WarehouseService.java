@@ -1,6 +1,7 @@
 package fr.eriniumgroup.skyzer.warehouse;
 
 import fr.eriniumgroup.skyzer.warehouse.garage.Beacon;
+import fr.eriniumgroup.skyzer.warehouse.net.Closures;
 import fr.eriniumgroup.skyzer.warehouse.trip.Basket;
 import fr.eriniumgroup.skyzer.warehouse.craft.Card;
 import fr.eriniumgroup.skyzer.warehouse.craft.Order;
@@ -9,6 +10,7 @@ import fr.eriniumgroup.skyzer.warehouse.craft.WorkBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.craft.smart.Planner;
 import fr.eriniumgroup.skyzer.warehouse.garage.Duty;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageUpgradeItem;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
@@ -198,6 +200,7 @@ public final class WarehouseService {
     /** Un câble, un rail ou un bloc de l'Entrepôt vient d'être posé ou retiré. */
     public static void changed(Level level, BlockPos pos) {
         if (level instanceof ServerLevel sl) {
+            Closures.of(sl).forget(sl, pos);
             get(sl.getServer()).dim(sl).dirty = true;
         }
     }
@@ -469,7 +472,7 @@ public final class WarehouseService {
             return leaving.getOrDefault(r.storeId(), Map.of()).containsKey(key) || coming.getOrDefault(r.storeId(), Map.of()).containsKey(key);
         }
 
-        /** Où ranger : avec le même objet, puis où il est attendu, puis dans le couloir de sa famille, puis au plus proche. */
+        /** Où ranger, dans l'ordre donné aux couloirs : avec le même objet, puis où il est attendu, puis dans le couloir de sa famille, puis au plus proche. */
         List<Stop> place(ItemKey key, long n) {
             List<Stop> out = new ArrayList<>();
             if (ShelfItem.hasContent(key.stack(1))) {
@@ -477,23 +480,34 @@ public final class WarehouseService {
             }
             long left = n;
             Family family = Families.of(key);
-            for (int pass = 0; pass < 4 && left > 0; pass++) {
-                for (ShelfBlockEntity r : near) {
-                    Shelf<ItemKey> s = of(r);
-                    if (pass == 0 && !s.holds(key) || pass == 1 && !s.wants(key) || pass == 2 && r.family() != family) {
-                        continue;
-                    }
-                    long got = s.insert(key, left);
-                    if (got > 0) {
-                        out.add(new Stop(r.storeId(), key, got, false));
-                        left -= got;
-                    }
-                    if (left == 0) {
-                        break;
-                    }
-                }
+            boolean ranked = net.ranked();
+            if (ranked) {
+                left = fill(out, key, left, (r, s) -> s.wants(key)); // une case réservée passe avant l'ordre des couloirs
+            }
+            for (int rank = ranked ? 1 : 0; rank >= (ranked ? -1 : 0); rank--) {
+                int now = rank;
+                left = fill(out, key, left, (r, s) -> net.priority(r) == now && s.holds(key));
+                left = fill(out, key, left, (r, s) -> net.priority(r) == now && s.wants(key));
+                left = fill(out, key, left, (r, s) -> net.priority(r) == now && r.family() == family);
+                left = fill(out, key, left, (r, s) -> net.priority(r) == now);
             }
             return out;
+        }
+
+        private long fill(List<Stop> out, ItemKey key, long n, BiPredicate<ShelfBlockEntity, Shelf<ItemKey>> which) {
+            long left = n;
+            for (ShelfBlockEntity r : near) {
+                if (left == 0) {
+                    break;
+                }
+                Shelf<ItemKey> s = of(r);
+                long got = which.test(r, s) ? s.insert(key, left) : 0;
+                if (got > 0) {
+                    out.add(new Stop(r.storeId(), key, got, false));
+                    left -= got;
+                }
+            }
+            return left;
         }
     }
 
@@ -761,12 +775,22 @@ public final class WarehouseService {
 
     /** Garde toujours {@code min} de cet objet (0 : non), ou interdit de le prendre pour fabriquer ; faux s'il y a trop de règles. */
     public boolean rule(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long min, boolean banned) {
-        return orders.rule(player, from, key, min, banned);
+        return rule(player, from, key, min, 0, banned);
+    }
+
+    /** @param batch combien en refaire au moins à chaque fois ; 0 : juste ce qui manque */
+    public boolean rule(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long min, long batch, boolean banned) {
+        return orders.rule(player, from, key, min, batch, banned);
     }
 
     /** Garde cet objet en favori, à refaire par {@code again} (0 : l'oublie) ; faux s'il y a trop de réglages. */
     public boolean favourite(ServerPlayer player, WarehouseBlockEntity from, ItemKey key, long again) {
         return orders.favourite(player, from, key, again);
+    }
+
+    /** Fabrications arrêtées par une panne. */
+    public long stuck(WarehouseNet net) {
+        return orders.of(net).stream().filter(o -> !o.cancelled && !o.paused && o.cause.alarming()).map(o -> o.group == null ? o.id : o.group).distinct().count();
     }
 
     public List<Order> orders(WarehouseNet net) {
@@ -785,18 +809,57 @@ public final class WarehouseService {
         return orders.first(net, id);
     }
 
+    /** Relance une commande bloquée sans attendre le prochain essai. */
+    public boolean retryOrder(WarehouseNet net, UUID id) {
+        return orders.retry(net, id);
+    }
+
     /** Ingrédients libres pour cette carte. */
     public Map<ItemKey, Long> ingredients(WarehouseNet net, Card<ItemKey> card) {
         return orders.stock(net, card);
     }
 
-    /** Annule une demande que le robot n'a pas encore commencée. */
+    /** Annule une demande. Le robot déjà parti ramène aux racks ce qu'il a pris. */
     public boolean cancel(UUID trip, UUID player) {
         boolean done = data.queue.removeIf(t -> t.id.equals(trip) && player.equals(t.player));
+        for (Porter p : data.porters.values()) {
+            if (p.trip != null && p.trip.id.equals(trip) && player.equals(p.trip.player)) {
+                drop(p);
+                done = true;
+            }
+        }
         if (done) {
             data.setDirty();
         }
         return done;
+    }
+
+    /** Il laisse sa tournée : ce qu'il porte se range comme une charge restée dans la soute. */
+    private static void drop(Porter p) {
+        p.trip = null;
+        p.target = null;
+        p.blockedSince = 0;
+        p.retryAt = 0;
+    }
+
+    /** Un joueur attend, mais le trajet est coupé ou le bac plein depuis trop longtemps : retour aux racks. */
+    private boolean givesUp(Porter p, long now) {
+        if (p.trip.kind != Trip.Kind.FETCH) {
+            return false;
+        }
+        if (p.blockedSince == 0) {
+            p.blockedSince = now;
+        }
+        if (now - p.blockedSince < WarehouseConfig.blockedTicks()) {
+            return false;
+        }
+        Trip t = p.trip;
+        if (t.player != null && t.wanted != null) {
+            alert(t.player, false, Texts.tr("warehouse.alert.returned"), Texts.tr("warehouse.problem." + p.problem.name().toLowerCase(java.util.Locale.ROOT)), t.wanted.stack(1));
+        }
+        drop(p);
+        data.setDirty();
+        return true;
     }
 
     /** Un robot est-il déjà parti la faire ? */
@@ -876,6 +939,81 @@ public final class WarehouseService {
 
     public void tick() {
         long now = now();
+        isolated("networks", () -> refresh(now));
+        for (Porter p : List.copyOf(data.porters.values())) {
+            isolated(p.id, () -> step(p, now));
+        }
+        for (Map.Entry<ResourceKey<Level>, Dim> e : dims.entrySet()) {
+            if (now % 2 == 0) {
+                isolated("doors", () -> doors(server.getLevel(e.getKey()), e.getValue(), now));
+            }
+            for (WarehouseNet n : List.copyOf(e.getValue().nets)) {
+                beat(n, now);
+            }
+        }
+        isolated("hello", () -> greet(now));
+        isolated("links", () -> links.tick(now, dims.values().stream().flatMap(d -> d.nets.stream()).toList(), stores.values().stream()));
+        isolated("contracts", () -> contracts.tick(now));
+        isolated("tracks", () -> PorterTracks.tick(server, data.porters.values(), id -> stores.get(id) instanceof GarageBlockEntity g ? g.owner() : null, now));
+        isolated("screens", () -> WallScreens.tick(server, stores.values().stream(), now));
+        if (now % 200 == 0) {
+            broken.values().removeIf(until -> now > until + 2 * FAULT_PAUSE); // plus personne ne l'essaie : il a disparu
+        }
+    }
+
+    /** Un Entrepôt, à cet instant : ses ports, ses fabrications, ses croisements. */
+    private void beat(WarehouseNet n, long now) {
+        if (now % 2 == 0) {
+            n.ports.stream().filter(b -> Math.floorMod(b.getBlockPos().hashCode() + now / 2, PORT_EVERY / 2) == 0).forEach(b -> isolated(b, () -> work(n, b)));
+        }
+        isolated(n, () -> {
+            orders.tick(n, now);
+            if (now % 5 == 0) {
+                untangle(n, now);
+            }
+            if (now % 40 == 0) {
+                beacons(n);
+            }
+            if (now % 200 == 0) {
+                n.hubs.forEach(h -> forgotten(n, h, now));
+                crowding(n);
+            }
+        });
+    }
+
+    /** Mis de côté après une erreur, puis réessayé : une machine d'un autre mod ne doit arrêter que le bloc qui lui parle. */
+    private static final int FAULT_PAUSE = 1200;
+    /** Bloc, robot, Entrepôt ou étape en erreur, et quand le réessayer. */
+    private final Map<Object, Long> broken = new HashMap<>();
+
+    void isolated(Object what, Runnable work) {
+        Long until = broken.get(what);
+        if (until != null && now() < until) {
+            return;
+        }
+        try {
+            work.run();
+            if (until != null) {
+                broken.remove(what);
+                fault(what, false);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            if (until == null) {
+                SkyzerBeyond.LOGGER.error("[skyzer_beyond] Warehouse: {} failed, retrying every {} s",
+                        what instanceof WarehouseBlockEntity be ? be.getBlockState().getBlock().getDescriptionId() + " at " + be.getBlockPos().toShortString() : what, FAULT_PAUSE / 20, ex);
+            }
+            broken.put(what, now() + FAULT_PAUSE);
+            fault(what, true);
+        }
+    }
+
+    private static void fault(Object what, boolean on) {
+        if (what instanceof WarehouseBlockEntity be) {
+            be.setFaulty(on);
+        }
+    }
+
+    private void refresh(long now) {
         for (Map.Entry<ResourceKey<Level>, Dim> e : dims.entrySet()) {
             Dim d = e.getValue();
             // les limites des Domaines bougent sans prévenir : relu toutes les 30 s
@@ -899,32 +1037,17 @@ public final class WarehouseService {
         }
         if (now % 100 == 0) {
             for (WarehouseBlockEntity be : stores.values()) {
-                be.stow();
-                if (be.log().prune(data.ledger)) {
-                    be.setChanged();
-                }
+                isolated(be, () -> {
+                    be.stow();
+                    if (be.log().prune(data.ledger)) {
+                        be.setChanged();
+                    }
+                });
             }
         }
-        for (Porter p : List.copyOf(data.porters.values())) {
-            step(p, now);
-        }
-        if (now % 2 == 0) {
-            dims.forEach((k, d) -> doors(server.getLevel(k), d, now));
-        }
-        if (now % 2 == 0) {
-            dims.values().forEach(d -> d.nets.forEach(n -> n.ports.stream().filter(b -> Math.floorMod(b.getBlockPos().hashCode() + now / 2, PORT_EVERY / 2) == 0)
-                    .forEach(b -> work(n, b))));
-        }
-        dims.values().forEach(d -> d.nets.forEach(n -> orders.tick(n, now)));
-        if (now % 5 == 0) {
-            dims.values().forEach(d -> d.nets.forEach(n -> untangle(n, now)));
-        }
-        if (now % 40 == 0) {
-            dims.values().forEach(d -> d.nets.forEach(this::beacons));
-        }
-        if (now % 200 == 0) {
-            dims.values().forEach(d -> d.nets.forEach(this::crowding));
-        }
+    }
+
+    private void greet(long now) {
         arriving.entrySet().removeIf(e -> {
             ServerPlayer p = online(e.getKey());
             if (p != null && (now < e.getValue() || !fr.eriniumgroup.skyzer.core.network.Guard.realPlayer(p))) {
@@ -935,10 +1058,6 @@ public final class WarehouseService {
             }
             return true;
         });
-        links.tick(now, dims.values().stream().flatMap(d -> d.nets.stream()).toList(), stores.values().stream());
-        contracts.tick(now);
-        PorterTracks.tick(server, data.porters.values(), id -> stores.get(id) instanceof GarageBlockEntity g ? g.owner() : null, now);
-        WallScreens.tick(server, stores.values().stream(), now);
     }
 
     private void rebuild(ServerLevel level, Dim d, long now) {
@@ -1138,6 +1257,8 @@ public final class WarehouseService {
         }
         if (be instanceof HubBlockEntity hub) {
             hub.deliverTo(t.player, now + WarehouseConfig.pickupTicks());
+        } else if (be instanceof OutputBlockEntity o) {
+            o.bin().deliverTo(orders.recipient(t), now + WarehouseConfig.pickupTicks());
         }
         long want = Math.min(s.count(), p.cargo.getOrDefault(s.key(), 0L)), n = Math.min(want, be.owed(s.key()) + be.room(s.key(), want)); // ce qui est dû ne prend pas de place
         if (n > 0) {
@@ -1215,6 +1336,9 @@ public final class WarehouseService {
             p.problem = unloaded ? Porter.Problem.UNLOADED : Porter.Problem.NO_PATH;
             p.retryAt = now + RETRY;
             net.traffic.content(p.id);
+            if (givesUp(p, now)) {
+                return;
+            }
             if (p.trip.kind != Trip.Kind.FETCH) {
                 p.trip = null; // personne ne l'attend : il cherchera autre chose, et rangera ce qu'il porte ailleurs
                 data.setDirty();
@@ -1226,7 +1350,11 @@ public final class WarehouseService {
         if (hubFull && p.motion.last().arm() == 1) {
             p.retryAt = now + RETRY; // il est devant : il attend que quelqu'un vide le retrait
             net.traffic.content(p.id);
+            givesUp(p, now);
             return;
+        }
+        if (!hubFull) {
+            p.blockedSince = 0;
         }
         go(p, net, net.best(at, next.store()), next, now);
     }
@@ -1387,7 +1515,7 @@ public final class WarehouseService {
             alert(p, true, Texts.tr("warehouse.alert.away"), m.size() == 1 ? Texts.tr("warehouse.alert.items", most.getValue(), most.getKey().stack(1).getHoverName())
                     : Texts.tr("warehouse.alert.away.more", most.getValue(), most.getKey().stack(1).getHoverName(), m.size() - 1), most.getKey().stack(1));
         }
-        data.orders.stream().filter(o -> o.player.equals(p.getUUID()) && o.awaited() && !o.cancelled && o.cause.alarming()).findFirst()
+        data.orders.stream().filter(o -> o.player.equals(p.getUUID()) && o.group == null && !o.cancelled && o.cause.alarming()).findFirst()
                 .ifPresent(o -> alert(p, false, Texts.tr("warehouse.alert.blocked"), Texts.tr("warehouse.cause." + o.cause.id()), o.card.result().key().stack(1)));
         dims.values().stream().flatMap(d -> d.nets.stream()).flatMap(n -> n.panels.stream()
                         .filter(b -> p.getUUID().equals(b.owner())).limit(1)
@@ -1742,13 +1870,27 @@ public final class WarehouseService {
         }
     }
 
+    /** Ce qui traîne au retrait d'un Hub repart vers les racks, s'ils ont de la place : sinon il boucherait aussi le dépôt. */
+    private void forgotten(WarehouseNet net, HubBlockEntity hub, long now) {
+        long delay = WarehouseConfig.hubTidyTicks();
+        if (delay > 0 && !net.access(hub.storeId()).isEmpty() && !full(net, hub)) {
+            Room room = new Room(net, net.access(hub.storeId()).get(0).cell(), null);
+            hub.tidy(i -> hub.output().stale(i, now, delay)
+                    && !room.place(ItemKey.of(hub.output().getStackInSlot(i)), hub.output().getStackInSlot(i).getCount()).isEmpty());
+        }
+    }
+
     /** Un dépôt attend mais aucun rack n'a de place. */
     public boolean full(WarehouseNet net, WarehouseBlockEntity hub) {
         if (net.access(hub.storeId()).isEmpty()) {
             return false;
         }
+        Map<ItemKey, Long> in = unclaimed(hub);
+        if (in.isEmpty()) {
+            return false; // rien à ranger : inutile de compter toutes les places
+        }
         Room room = new Room(net, net.access(hub.storeId()).get(0).cell(), null);
-        return unclaimed(hub).keySet().stream().anyMatch(k -> room.place(k, 1).isEmpty());
+        return in.keySet().stream().anyMatch(k -> room.place(k, 1).isEmpty());
     }
 
     private void finished(Trip t) {

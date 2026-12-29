@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,10 @@ public final class CraftStationBlockEntity extends WorkBlockEntity {
 
     /** Début du geste en cours, en temps de jeu ; -1 au repos. Une coupure le recommence : rien n'est encore consommé. */
     private long startedAt = -1;
+    /** Dernière recette lue : la chercher parmi des milliers à chaque passage ne sert à rien. */
+    @Nullable private Cards.Made made;
+    @Nullable private Card<ItemKey> known;
+    private long knownUntil;
 
     public CraftStationBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.CRAFT_STATION_BE.get(), pos, state, 9, 18);
@@ -52,13 +57,18 @@ public final class CraftStationBlockEntity extends WorkBlockEntity {
     public void work(WarehouseNet net, long now) {
         repay();
         Ticket t = ticket();
-        long can = t == null ? 0 : Math.min(Math.min(PER_GESTURE, t.runs()), Lots.possible(Bins.content(input), t.card().needs()));
+        long can = t == null ? 0 : Math.min(Math.min(PER_GESTURE, t.runs()), Lots.possible(Bins.content(input), t.card()));
         if (can <= 0) {
             start(-1);
             return;
         }
         List<ItemStack> grid = t.card().inputs().stream().map(p -> p == null ? ItemStack.EMPTY : p.key().stack(1)).toList();
-        Cards.Made made = Cards.craft(level, grid);
+        boolean done = startedAt >= 0 && now - startedAt >= GESTURE;
+        if (done || !t.card().equals(known) || now >= knownUntil) { // relue avant de consommer, gardée le reste du temps
+            made = Cards.craft(level, grid);
+            known = t.card();
+            knownUntil = now + 100;
+        }
         if (made == null || !t.card().result().key().matches(made.result()) || made.result().getCount() != t.card().result().count()) {
             because(Cause.NO_RECIPE);
             start(-1);
@@ -77,23 +87,31 @@ public final class CraftStationBlockEntity extends WorkBlockEntity {
         if (now - startedAt < GESTURE) {
             return;
         }
-        for (Map.Entry<ItemKey, Long> e : t.card().needs().entrySet()) {
+        for (Map.Entry<ItemKey, Long> e : t.card().uses().entrySet()) {
             Bins.take(input, e.getKey(), e.getValue() * can);
         }
         Bins.put(output, ItemKey.of(made.result()), made.result().getCount() * can);
-        for (ItemStack s : made.left()) {
-            Bins.put(output, ItemKey.of(s), s.getCount() * can);
-        }
+        long runs = can;
+        left(made).forEach((k, n) -> Bins.put(output, k, n * runs));
         level.playSound(null, worldPosition, WarehouseSounds.CRAFT.get(), SoundSource.BLOCKS, 1F, 1F);
         finished(can);
         start(ticket() != null && ticket().runs() > 0 ? now : -1);
+    }
+
+    /** Ce qui reste d'un tour, hors ustensiles : eux ne quittent pas la grille. */
+    private Map<ItemKey, Long> left(Cards.Made made) {
+        Map<ItemKey, Long> m = new java.util.LinkedHashMap<>(), kept = ticket().card().kept();
+        made.left().forEach(s -> m.merge(ItemKey.of(s), (long) s.getCount(), Long::sum));
+        m.replaceAll((k, n) -> n - kept.getOrDefault(k, 0L));
+        m.values().removeIf(n -> n <= 0);
+        return m;
     }
 
     /** Tours dont tout ce qui sort tient dans le bac. */
     private long fits(Cards.Made made, long runs) {
         Map<ItemKey, Long> each = new java.util.LinkedHashMap<>();
         each.put(ItemKey.of(made.result()), (long) made.result().getCount());
-        made.left().forEach(s -> each.merge(ItemKey.of(s), (long) s.getCount(), Long::sum));
+        left(made).forEach((k, n) -> each.merge(k, n, Long::sum));
         for (long n = runs; n > 0; n--) {
             Map<ItemKey, Long> before = new java.util.LinkedHashMap<>();
             boolean ok = true;

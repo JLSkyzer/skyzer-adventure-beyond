@@ -347,7 +347,8 @@ public final class VigieGameTests {
         stock.gold = 500;
         VigieBlockEntity be = place(h, new BlockPos(1, 1, 1), stock, ironAndGold(20));
         List<String> found = ids(VigieHandlers.results(be, query("network", "")).orElseThrow());
-        check(h, found.equals(List.of("minecraft:gold_ingot", "minecraft:iron_ingot")), "ordre : " + found);
+        check(h, found.equals(List.of("skyzer_beyond:watch/fill", "skyzer_beyond:watch/energy", "skyzer_beyond:watch/stuck",
+                "minecraft:gold_ingot", "minecraft:iron_ingot")), "ordre : " + found);
         stock.up = false;
         check(h, ids(VigieHandlers.results(be, query("network", "")).orElseThrow()).isEmpty(), "contenu lu hors ligne");
         h.succeed();

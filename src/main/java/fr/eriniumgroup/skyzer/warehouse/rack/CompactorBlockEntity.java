@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * Rack compacteur : une matière, vue à la fois en pépites, lingots et blocs. La plus grande forme occupe la case du haut. La
@@ -96,9 +97,9 @@ public final class CompactorBlockEntity extends ShelfBlockEntity {
     }
 
     @Override
-    protected void saveShelf(CompoundTag tag) {
+    protected void saveShelf(CompoundTag tag, UnaryOperator<ItemKey> look) {
         ListTag l = new ListTag();
-        storage.forms().forEach(f -> l.add(f.key().save(f.units())));
+        storage.forms().forEach(f -> l.add(look.apply(f.key()).save(f.units())));
         tag.put("Forms", l);
         tag.putLong("Units", storage.units());
     }

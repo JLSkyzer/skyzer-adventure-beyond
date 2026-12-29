@@ -5,6 +5,9 @@
   const OPS = ['lt', 'le', 'eq', 'ge', 'gt'], MAX_NETWORK_PAGES = 10, PAGE_SIZE = 30, digits = v => String(v).replace(/\D/g, '').slice(0, 15), norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const num = v => Number(v || 0), nice = v => num(v).toLocaleString(Kit.lang.replace('_', '-'));
   const HOLDS = { lt: (a, b) => a < b, le: (a, b) => a <= b, eq: (a, b) => a === b, ge: (a, b) => a >= b, gt: (a, b) => a > b };
+  // l'Entrepôt lui-même se surveille comme un objet : racks et énergie en pour cent, fabrications bloquées
+  const watch = id => /^skyzer_beyond:watch\//.test(id) ? id.slice(20) : '', called = (id, ic) => watch(id) ? t('watch.' + watch(id)) : (ic && ic.name) || id;
+  const said = (id, n) => watch(id) ? nice(n) + (watch(id) === 'stuck' ? '' : ' %') : nice(n), counted = (id, n) => watch(id) ? t('now', said(id, n)) : t('count', nice(n));
   let draft = null, dirty = false, timer = 0;
   const search = { source: 'network', seq: 0, text: '', page: 0, found: [], seen: {}, serverText: false, more: false };
 
@@ -37,7 +40,7 @@
     const needle = norm(search.text), local = r.source === 'network' && !search.serverText;
     (r.entries || []).forEach(e => {
       const key = e.id + ' ' + (e.nbt || '');
-      if (search.seen[key] || local && needle && norm(((e.icon && e.icon.name) || '') + ' ' + e.id).indexOf(needle) < 0) { return; }
+      if (search.seen[key] || local && needle && norm(called(e.id, e.icon) + ' ' + (watch(e.id) ? '' : e.id)).indexOf(needle) < 0) { return; }
       search.seen[key] = true; search.found.push(e);
     });
     search.page = r.page; search.busy = false;
@@ -53,14 +56,14 @@
     const old = at === 'analog' ? draft.analogItem : draft.conditions[at] && draft.conditions[at].item;
     if (old) { item.strict = !!old.strict; }
     if (e.tooBig) { item.strict = false; item.tooBig = true; } // trop de données : « toutes variantes » seulement
-    if (at === 'analog') { draft.analogItem = item; draft.analogIcon = e.icon; } else if (old) { draft.conditions[at].item = item; draft.conditions[at].icon = e.icon; } else { draft.conditions.push({ item: item, op: 'lt', threshold: '64', icon: e.icon }); }
+    if (at === 'analog') { draft.analogItem = item; draft.analogIcon = e.icon; if (watch(e.id) && watch(e.id) !== 'stuck') { draft.analogMin = '0'; draft.analogMax = '100'; delete ui.f.min; delete ui.f.max; } } else if (old) { draft.conditions[at].item = item; draft.conditions[at].icon = e.icon; } else { draft.conditions.push({ item: item, op: e.start ? e.start.op : 'lt', threshold: String(e.start ? e.start.threshold : 64), icon: e.icon }); }
     ui.sel = at; dirty = true; Frame.say(''); shut(ui);
   }
   function picker(ui, v) {
     const from = s => () => { search.source = s; run(); };
     v.title = t('pick'); v.bodyKey = 'pick' + search.seq;
     v.lead = h('div', { class: 'from' }, chip(t('tab.network'), from('network'), { on: search.source === 'network' }), chip(t('tab.registry'), from('registry'), { on: search.source === 'registry' }), find('q', t('search'), () => { clearTimeout(timer); search.seq++; timer = setTimeout(run, 300); }));
-    v.body = search.found.length ? [grid(4, search.found.map(e => tile({ key: e.id + (e.nbt || ''), icon: icon(e.icon, 'm'), name: (e.icon && e.icon.name) || e.id, note: e.count === undefined ? null : short(e.count), item: e.icon, do: () => choose(e, ui) }))),
+    v.body = search.found.length ? [grid(4, search.found.map(e => tile({ key: e.id + (e.nbt || ''), icon: icon(e.icon, 'm'), name: called(e.id, e.icon), cls: watch(e.id) ? 'watch' : '', note: e.count === undefined ? null : short(e.count), item: e.icon, do: () => choose(e, ui) }))),
       search.more ? h('div', { class: 'qs' }, chip(t('more'), () => { search.more = false; ask(search.page + 1); Frame.redraw(); })) : null] : none(search.busy ? '…' : t('results.empty'), !search.busy && search.source === 'network' && !search.text ? t('results.offline') : null);
   }
 
@@ -68,8 +71,8 @@
   function condition(s, ui, c, i, v) {
     const set = op => change(() => { c.op = op; }), put = n => change(() => { c.threshold = String(n); delete ui.f['n' + i]; }), n = stock(s, i);
     v.cardKey = 'c' + i;
-    v.card = [head({ icon: icon(c.icon, 'l'), title: (c.icon && c.icon.name) || c.item.item, sub: n === null ? null : t('count', nice(n)) }), chips(chip(t('swap'), () => open(ui, i))), gap(),
-      lab(t('when')), h('div', { class: 'ops' }, OPS.map(o => chip(t('op.' + o), set(o), { on: c.op === o, tip: t('say.' + o, '…') }))), gap(), number('n' + i, c.threshold, x => { c.threshold = x; }), chips([0, 64, 1000, 10000].map(x => chip(short(x), put(x), { on: num(c.threshold) === x }))), gap(), variant(c.item)];
+    v.card = [head({ icon: icon(c.icon, 'l'), title: called(c.item.item, c.icon), sub: n === null ? null : counted(c.item.item, n) }), chips(chip(t('swap'), () => open(ui, i))), gap(),
+      lab(t(watch(c.item.item) ? 'when.watch' : 'when')), h('div', { class: 'ops' }, OPS.map(o => chip(t('op.' + o), set(o), { on: c.op === o, tip: t('say.' + o, '…') }))), gap(), number('n' + i, c.threshold, x => { c.threshold = x; }), chips((watch(c.item.item) === 'stuck' ? [1, 2, 5] : watch(c.item.item) ? [10, 20, 50, 90] : [0, 64, 1000, 10000]).map(x => chip(short(x), put(x), { on: num(c.threshold) === x }))), gap(), watch(c.item.item) ? null : variant(c.item)];
     v.alts = [ui.pick !== null ? { label: t('back'), do: () => shut(ui) } : { label: t('remove'), bad: true, do: change(() => { draft.conditions.splice(i, 1); ui.sel = null; ui.f = {}; }) }];
   }
   const variant = item => flag(t('match.strict'), !!item.strict, item.tooBig ? null : change(() => { item.strict = !item.strict; }), t(item.tooBig ? 'match.big' : 'match.tip'));
@@ -79,8 +82,8 @@
   function measure(s, ui, v) {
     v.cardKey = 'analog';
     const n = stock(s, draft.conditions.length);
-    v.card = [draft.analogItem ? head({ icon: icon(draft.analogIcon, 'l'), title: (draft.analogIcon && draft.analogIcon.name) || draft.analogItem.item, sub: n === null ? null : t('count', nice(n)) }) : h('h3', { class: 'tt', text: t('analog.item') }),
-      chips(chip(t(draft.analogItem ? 'swap' : 'pick'), () => open(ui, 'analog'))), gap(), lab(t('analog.min')), number('min', draft.analogMin, x => { draft.analogMin = x; }), lab(t('analog.max')), number('max', draft.analogMax, x => { draft.analogMax = x; }), gap(), draft.analogItem ? variant(draft.analogItem) : null];
+    v.card = [draft.analogItem ? head({ icon: icon(draft.analogIcon, 'l'), title: called(draft.analogItem.item, draft.analogIcon), sub: n === null ? null : counted(draft.analogItem.item, n) }) : h('h3', { class: 'tt', text: t('analog.item') }),
+      chips(chip(t(draft.analogItem ? 'swap' : 'pick'), () => open(ui, 'analog'))), gap(), lab(t('analog.min')), number('min', draft.analogMin, x => { draft.analogMin = x; }), lab(t('analog.max')), number('max', draft.analogMax, x => { draft.analogMax = x; }), gap(), draft.analogItem && !watch(draft.analogItem.item) ? variant(draft.analogItem) : null];
     if (ui.pick !== null) { v.alts = [{ label: t('back'), do: () => shut(ui) }]; }
   }
   function gauge(s, ui, on) {
@@ -113,8 +116,8 @@
         const met = (c, i) => { const n = stock(s, i); return n === null ? null : HOLDS[c.op](n, num(c.threshold)); };
         v.body = [analog ? [gauge(s, ui, at === 'analog'), h('div', { class: 'gap' })] : null,
           l.length ? [h('div', { class: 'both' }, h('span', { class: 'lab0', text: t(analog ? 'only_if' : 'emits_if') }), l.length > 1 ? [chip(t('and'), both('and'), { on: draft.combinator === 'and' }), chip(t('or'), both('or'), { on: draft.combinator === 'or' })] : null),
-            rows(l.map((c, i) => { const ok = met(c, i), n = stock(s, i); return row({ key: 'c' + i, icon: icon(c.icon, 'm'), name: (c.icon && c.icon.name) || c.item.item, sub: n === null ? null : t('count', nice(n)), on: at === i, do: () => { ui.sel = i; Frame.redraw(); },
-              right: [h('span', { class: 'warm', text: t('say.' + c.op, nice(c.threshold)) }), h('i', { class: 'met' + (ok === null ? '' : ok ? ' yes' : ' no') })] }); }))] : analog ? null : none(t('hint.empty')),
+            rows(l.map((c, i) => { const ok = met(c, i), n = stock(s, i); return row({ key: 'c' + i, icon: icon(c.icon, 'm'), name: called(c.item.item, c.icon), sub: n === null ? null : counted(c.item.item, n), on: at === i, do: () => { ui.sel = i; Frame.redraw(); },
+              right: [h('span', { class: 'warm', text: t('say.' + c.op, said(c.item.item, c.threshold)) }), h('i', { class: 'met' + (ok === null ? '' : ok ? ' yes' : ' no') })] }); }))] : analog ? null : none(t('hint.empty')),
           h('div', { class: 'every' }, h('span', { class: 'lab0', text: t('interval') }), number('every', draft.intervalTicks, x => { draft.intervalTicks = x; }, { cls: 'short', max: 4, tip: t('interval.min', s.minInterval || 5) }), h('span', { class: 'lab0', text: t('seconds', (num(draft.intervalTicks) / 20).toLocaleString(Kit.lang.replace('_', '-'), { maximumFractionDigits: 2 })) }))];
       }
       if (at === 'analog') { measure(s, ui, v); } else if (l[at]) { condition(s, ui, l[at], at, v); } else {

@@ -58,6 +58,14 @@ public final class ItemSearchScreen extends PageWebScreen {
             });
         }
         JsonArray out = new JsonArray();
+        if (text.startsWith("#")) {
+            String q = text.substring(1);
+            if (!q.isEmpty()) {
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.getTags().filter(t -> t.getFirst().location().toString().contains(q)).flatMap(t -> t.getSecond().stream())
+                        .flatMap(i -> i.unwrapKey().stream()).map(k -> k.location().toString()).distinct().limit(MAX_IDS).forEach(out::add);
+            }
+            return out;
+        }
         for (var e : NAMES.entrySet()) {
             if (e.getValue().contains(text)) {
                 out.add(e.getKey());

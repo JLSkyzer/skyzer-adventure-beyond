@@ -172,6 +172,10 @@ public final class WebPageHost {
             case "kit:recipe" -> Minecraft.getInstance().tell(() -> recipe(ItemIcons.stack(payload.get("icon").getAsString())));
             case "kit:wiki" -> Minecraft.getInstance().tell(() -> Minecraft.getInstance().setScreen(
                     new fr.eriniumgroup.skyzer.client.screens.wiki.WikiScreen(payload.get("page").getAsString(), screen)));
+            case "kit:tags" -> {
+                String text = payload.get("q").getAsString();
+                Minecraft.getInstance().tell(() -> tags(text));
+            }
             case "kit:open" -> sendToServer("kit:open", payload);
             case "kit:log" -> {
                 String msg = payload.has("msg") ? payload.get("msg").getAsString() : "";
@@ -180,6 +184,20 @@ public final class WebPageHost {
             case "kit:timing" -> LOG.debug("[web] timing {} {}", screen, payload);
             default -> owner.onPageMessage(action, payload);
         }
+    }
+
+    /** Objets dont un groupe contient ce texte : le client connaît les groupes, inutile de les envoyer avec chaque stock. */
+    private void tags(String text) {
+        String q = text.length() > 64 ? "" : text.toLowerCase(java.util.Locale.ROOT).trim();
+        JsonObject ids = new JsonObject(), found = new JsonObject(), patch = new JsonObject();
+        if (!q.isEmpty() && Minecraft.getInstance().level != null) {
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getTags().filter(t -> t.getFirst().location().toString().contains(q)).flatMap(t -> t.getSecond().stream())
+                    .forEach(i -> i.unwrapKey().ifPresent(k -> ids.addProperty(k.location().toString(), 1)));
+        }
+        found.addProperty("q", text);
+        found.addProperty("ids", String.join(" ", ids.keySet()));
+        patch.add("tagged", found);
+        patch(patch);
     }
 
     /** Envoie une action au serveur, validée comme le fera le routeur (taille, noms). */

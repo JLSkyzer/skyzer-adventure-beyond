@@ -525,6 +525,6 @@ Lots :
 - [x] A5. Quêtes (q2 à q30).
 - [x] A6. Contrats, réputation, Codex (c2 à c20).
 - [x] A7. Ruines, Gardiens, espace (w2 à w21). w22 (Ruines plus vivantes) : aperçu 3D envoyé, attend l'accord de Killian.
-- [ ] A8. Entrepôt et Vigie (e2 à e24).
+- [x] A8. Entrepôt et Vigie (e2 à e24). e18 : pas de glisser depuis JEI, sa liste n'a pas la place à côté d'une page plein écran.
 - [ ] A9. Écrans et réglages (i1 à i22).
 - [ ] Une seule vidéo à la fin des lots (scénario `interfaces`, tous les écrans retouchés) ; elle sert aussi à refaire les images du wiki. Les textes du wiki suivent chaque lot.

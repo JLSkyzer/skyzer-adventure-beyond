@@ -1,6 +1,8 @@
 package fr.eriniumgroup.skyzer.warehouse.net;
 
+import fr.eriniumgroup.skyzer.domain.DomainIndex;
 import fr.eriniumgroup.skyzer.protection.guard.TerrainGuard;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlockEntity;
 import fr.eriniumgroup.skyzer.warehouse.rail.Cell;
@@ -14,14 +16,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,14 +41,19 @@ public final class NetBuilder {
 
     private final ServerLevel level;
     private final long version;
+    private final Closures closures;
     private final Map<BlockPos, WarehouseBlockEntity> blocks = new HashMap<>();
     private final LongSet frontier = new LongOpenHashSet();
+    /** Blocs laissés hors de l'Entrepôt d'un autre joueur, et qui partage avec qui. */
+    private final Set<UUID> strangers = new HashSet<>();
+    private final Map<Map.Entry<UUID, UUID>, Boolean> links = new HashMap<>();
     /** Le réseau en cours touche un chunk non chargé. */
     private boolean cut;
 
     private NetBuilder(ServerLevel level, long version, Collection<WarehouseBlockEntity> loaded) {
         this.level = level;
         this.version = version;
+        this.closures = Closures.of(level);
         loaded.forEach(be -> blocks.put(be.getBlockPos(), be));
     }
 
@@ -61,33 +71,64 @@ public final class NetBuilder {
         Set<BlockPos> seen = new HashSet<>();
         for (WarehouseBlockEntity seed : seeds) {
             BlockPos start = seed.getBlockPos();
-            if (seen.contains(start) || !seed.wired()) {
-                continue;
+            while (seed.wired() && !seen.contains(start)) { // laissé de côté par un autre joueur : il repart avec ce qui reste
+                WarehouseNet net = component(start, seen);
+                rails(net);
+                serve(net);
+                net.cut = cut;
+                nets.add(net);
             }
-            WarehouseNet net = new WarehouseNet(version);
-            cut = false;
-            ArrayDeque<BlockPos> todo = new ArrayDeque<>(List.of(start));
-            seen.add(start);
-            while (!todo.isEmpty()) {
-                BlockPos p = todo.poll();
-                WarehouseBlockEntity be = blocks.get(p);
-                if (be != null) {
-                    net.add(be);
-                }
-                for (Direction d : Direction.values()) {
-                    BlockPos n = p.relative(d);
-                    if (!seen.contains(n) && readable(n) && CableBlock.joins(level, n) && !apart(p, n)) {
-                        seen.add(n);
+        }
+        return new Result(nets, frontier);
+    }
+
+    /** Tout ce qui se touche. En terrain libre, celui qui a le plus de blocs garde le câble, et les inconnus restent dehors. */
+    private WarehouseNet component(BlockPos start, Set<BlockPos> seen) {
+        Set<BlockPos> found = new HashSet<>();
+        WarehouseNet net = walk(start, seen, found, null);
+        if (DomainIndex.ownerAt(level.dimension(), start) == null) {
+            Map<UUID, Integer> owners = new HashMap<>();
+            net.stores.values().stream().map(WarehouseBlockEntity::owner).filter(Objects::nonNull).forEach(o -> owners.merge(o, 1, Integer::sum));
+            UUID main = owners.keySet().stream().max(Comparator.comparingInt((UUID o) -> owners.entrySet().stream().filter(e -> linked(o, e.getKey())).mapToInt(Map.Entry::getValue).sum())
+                    .thenComparing(Comparator.naturalOrder())).orElse(null);
+            if (owners.keySet().stream().anyMatch(o -> !linked(main, o))) {
+                found.clear();
+                net.stores.values().stream().filter(be -> be.owner() != null && !linked(main, be.owner())).forEach(be -> strangers.add(be.storeId()));
+                net = walk(net.stores.values().stream().filter(be -> main.equals(be.owner())).findFirst().orElseThrow().getBlockPos(), seen, found, main);
+            }
+        }
+        seen.addAll(found);
+        return net;
+    }
+
+    /** @param main ne prend que les blocs de ce joueur et des siens ; {@code null} : tous */
+    private WarehouseNet walk(BlockPos start, Set<BlockPos> seen, Set<BlockPos> found, @Nullable UUID main) {
+        WarehouseNet net = new WarehouseNet(version);
+        cut = false;
+        ArrayDeque<BlockPos> todo = new ArrayDeque<>(List.of(start));
+        found.add(start);
+        while (!todo.isEmpty()) {
+            BlockPos p = todo.poll();
+            WarehouseBlockEntity be = blocks.get(p);
+            if (be != null) {
+                net.add(be);
+            }
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (!seen.contains(n) && !found.contains(n) && readable(n) && CableBlock.joins(level, n) && !closures.closed(p, d) && !apart(p, n)) {
+                    WarehouseBlockEntity next = main == null ? null : blocks.get(n);
+                    if (next == null || next.owner() == null || linked(main, next.owner())) {
+                        found.add(n);
                         todo.add(n);
                     }
                 }
             }
-            rails(net);
-            serve(net);
-            net.cut = cut;
-            nets.add(net);
         }
-        return new Result(nets, frontier);
+        return net;
+    }
+
+    private boolean linked(UUID a, UUID b) {
+        return a.equals(b) || links.computeIfAbsent(a.compareTo(b) < 0 ? Map.entry(a, b) : Map.entry(b, a), e -> WarehouseAccess.linked(level.getServer(), e.getKey(), e.getValue()));
     }
 
     private boolean readable(BlockPos p) {
@@ -137,6 +178,10 @@ public final class NetBuilder {
 
     private void follow(BlockPos from, BlockPos n, Map<Cell, RailMap.Shape> cells, ArrayDeque<BlockPos> todo) {
         if (cells.containsKey(WarehouseNet.cell(n)) || !readable(n)) {
+            return;
+        }
+        Direction side = Direction.fromDelta(n.getX() - from.getX(), n.getY() - from.getY(), n.getZ() - from.getZ());
+        if (side != null && closures.closed(from, side)) {
             return;
         }
         RailMap.Shape s = RailPiece.at(level, n);
@@ -200,7 +245,7 @@ public final class NetBuilder {
             return !net.rails.isDock(WarehouseNet.cell(g.getBlockPos())) ? BlockStatus.NO_RAIL : BlockStatus.OK;
         }
         if (net.garages.isEmpty()) {
-            return BlockStatus.NO_DATA;
+            return strangers.contains(be.storeId()) ? BlockStatus.STRANGER : BlockStatus.NO_DATA;
         }
         if (!be.needsRail() || !net.access(be.storeId()).isEmpty()) {
             return BlockStatus.OK;

@@ -7,10 +7,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import fr.eriniumgroup.skyzer.core.network.Guard;
-import fr.eriniumgroup.skyzer.protection.Ownership;
 import fr.eriniumgroup.skyzer.vigie.logic.Condition;
 import fr.eriniumgroup.skyzer.vigie.logic.VigieSettings;
+import fr.eriniumgroup.skyzer.vigie.logic.Watch;
 import fr.eriniumgroup.skyzer.vigie.logic.WatchedItem;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.web.WebActionRouter;
 import fr.eriniumgroup.skyzer.web.WebJson;
 import fr.eriniumgroup.skyzer.web.WebNet;
@@ -63,7 +65,7 @@ public final class VigieHandlers {
         if (pos.isEmpty() || !Guard.near(p, pos.get(), REACH)) {
             return Optional.empty();
         }
-        return p.serverLevel().getBlockEntity(pos.get()) instanceof VigieBlockEntity be && Ownership.canManage(p, be)
+        return p.serverLevel().getBlockEntity(pos.get()) instanceof VigieBlockEntity be && WarehouseAccess.may(p, be, WarehouseRight.MANAGE)
                 ? Optional.of(be) : Optional.empty();
     }
 
@@ -107,7 +109,7 @@ public final class VigieHandlers {
     }
 
     private static boolean exists(WatchedItem w) {
-        Item item = ForgeRegistries.ITEMS.getValue(w.item());
+        Item item = ForgeRegistries.ITEMS.getValue(Watch.shown(w.item()));
         return item != null && item != Items.AIR;
     }
 
@@ -134,10 +136,20 @@ public final class VigieHandlers {
             return Optional.empty();
         }
         int size = StockPaging.PAGE_SIZE;
-        JsonArray entries = new JsonArray();
+        JsonArray entries = new JsonArray(), watches = new JsonArray();
         if (source.equals("network")) {
             StockSource stock = be.stockSource();
-            List<StockEntry> found = stock.online() ? stock.contents(text, page, size) : List.of();
+            // l'Entrepôt lui-même d'abord ; la page les cherche par leur nom traduit
+            boolean online = stock.online();
+            for (Watch w : online && page == 0 && text.isEmpty() ? Watch.values() : new Watch[0]) {
+                JsonObject o = entry(w.icon, null), start = new JsonObject();
+                o.addProperty("id", w.id.toString());
+                start.addProperty("op", w.op.key());
+                start.addProperty("threshold", w.threshold);
+                o.add("start", start);
+                watches.add(o);
+            }
+            List<StockEntry> found = online ? stock.contents(text, page, size) : List.of();
             for (StockEntry e : found) {
                 JsonObject o = entry(e.item(), e.nbt().orElse(null));
                 if (o != null) {
@@ -162,7 +174,8 @@ public final class VigieHandlers {
         out.addProperty("text", text);
         out.addProperty("page", page);
         out.addProperty("more", entries.size() >= size);
-        out.add("entries", entries);
+        watches.addAll(entries);
+        out.add("entries", watches);
         return Optional.of(out);
     }
 
@@ -234,7 +247,7 @@ public final class VigieHandlers {
     }
 
     private static JsonObject icon(WatchedItem w) {
-        Item item = ForgeRegistries.ITEMS.getValue(w.item());
+        Item item = ForgeRegistries.ITEMS.getValue(Watch.shown(w.item()));
         ItemStack stack = new ItemStack(item == null || item == Items.AIR ? Items.BARRIER : item);
         w.nbt().ifPresent(t -> stack.setTag(t.copy()));
         return WebJson.item(stack);
@@ -255,7 +268,7 @@ public final class VigieHandlers {
         return level.players().stream()
                 .filter(p -> WebSessions.current(p).filter(SCREEN::equals).isPresent()
                         && WebSessions.pos(p).filter(be.getBlockPos()::equals).isPresent()
-                        && Ownership.canManage(p, be)
+                        && WarehouseAccess.may(p, be, WarehouseRight.MANAGE)
                         && Guard.near(p, be.getBlockPos(), REACH))
                 .toList();
     }

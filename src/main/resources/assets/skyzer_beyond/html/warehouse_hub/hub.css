@@ -3,3 +3,4 @@
 .soon { display: flex; align-items: center; gap: 8px; height: 27px; } .soon .ic { width: 20px; height: 20px; } .soon b { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--aurore); } .soon.wait b { color: var(--dim); }
 .next .line { margin: 0; gap: 12px; } .next .power { flex: 1; max-width: 160px; } .next .power .pg { margin: 0; } .next .sub { margin-top: 5px; font-size: 12px; color: var(--soft); white-space: nowrap; } .depot > .none { flex: 1; height: auto; min-height: 0; }
 .bag .gap { height: 8px; }
+.top { display: flex; align-items: center; gap: 6px; } .top .lab { margin-right: auto; }

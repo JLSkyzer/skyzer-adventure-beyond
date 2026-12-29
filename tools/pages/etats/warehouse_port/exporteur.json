@@ -551,6 +551,95 @@
   "upTo": 64,
   "except": false,
   "wear": false,
-  "all": false
+  "all": false,
+  "slots": [
+   {
+    "item": {
+     "$item": {
+      "id": "minecraft:iron_ingot",
+      "count": 1
+     }
+    },
+    "how": "",
+    "mod": "minecraft",
+    "tags": [
+     "forge:ingots/iron",
+     "forge:ingots",
+     "minecraft:beacon_payment_items"
+    ]
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "minecraft:oak_log",
+      "count": 1
+     }
+    },
+    "how": "#minecraft:logs",
+    "mod": "minecraft",
+    "tags": [
+     "minecraft:logs",
+     "minecraft:oak_logs",
+     "minecraft:logs_that_burn"
+    ]
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "create:brass_ingot",
+      "count": 1
+     }
+    },
+    "how": "@create",
+    "mod": "create",
+    "tags": [
+     "forge:ingots/brass",
+     "forge:ingots"
+    ]
+   },
+   {
+    "item": {
+     "$item": {
+      "id": "minecraft:diamond_pickaxe",
+      "count": 1
+     }
+    },
+    "how": "=",
+    "mod": "minecraft",
+    "tags": [
+     "minecraft:pickaxes"
+    ]
+   },
+   {
+    "item": null,
+    "how": "",
+    "mod": "",
+    "tags": []
+   },
+   {
+    "item": null,
+    "how": "",
+    "mod": "",
+    "tags": []
+   },
+   {
+    "item": null,
+    "how": "",
+    "mod": "",
+    "tags": []
+   },
+   {
+    "item": null,
+    "how": "",
+    "mod": "",
+    "tags": []
+   },
+   {
+    "item": null,
+    "how": "",
+    "mod": "",
+    "tags": []
+   }
+  ]
  }
 }

@@ -26,21 +26,41 @@ public final class StockFeed {
     private static final int MAX_TYPES = 20_000, MAX_CHARS = 200_000, MAX_TAG = 800;
 
     private final Map<String, long[]> sent = new HashMap<>();
+    /** Ce qui a servi au dernier envoi, s'il était complet : tant que rien n'a bougé, il n'y a rien à comparer. */
+    @Nullable private WarehouseNet net;
+    private long revision;
+    private Map<ItemKey, Long> promises = Map.of();
+    private boolean whole;
 
     /** Différence depuis le dernier envoi : jeton → objet, quantité et part promise ; {@code null} s'il n'y en a plus. */
     public JsonObject diff(WarehouseService service, @Nullable WarehouseNet net) {
-        return net == null ? diff(Map.of(), Map.of()) : diff(net.stock(), service.promised(net));
+        if (net == null) {
+            return diff(Map.of(), Map.of());
+        }
+        Map<ItemKey, Long> promised = service.promised(net);
+        if (whole && net == this.net && net.revision == revision && promised.equals(promises)) {
+            return new JsonObject();
+        }
+        JsonObject out = diff(net.sorted(), promised);
+        this.net = net;
+        revision = net.revision;
+        promises = Map.copyOf(promised);
+        return out;
     }
 
     /** Même chose pour un stock qu'on ne voit plus en direct. */
     public JsonObject diff(Map<ItemKey, Long> stock, Map<ItemKey, Long> promised) {
+        net = null;
+        return diff(WarehouseNet.sort(stock), promised);
+    }
+
+    private JsonObject diff(List<Map.Entry<ItemKey, Long>> stock, Map<ItemKey, Long> promised) {
+        whole = true;
         JsonObject out = new JsonObject();
         Map<String, long[]> now = new LinkedHashMap<>();
         if (!stock.isEmpty()) {
             int chars = 0;
-            List<Map.Entry<ItemKey, Long>> all = stock.entrySet().stream()
-                    .sorted(Map.Entry.<ItemKey, Long>comparingByValue().reversed().thenComparing(e -> e.getKey().token())).limit(MAX_TYPES).toList();
-            for (Map.Entry<ItemKey, Long> e : all) {
+            for (Map.Entry<ItemKey, Long> e : stock.subList(0, Math.min(MAX_TYPES, stock.size()))) {
                 String token = e.getKey().token();
                 long[] v = {e.getValue(), promised.getOrDefault(e.getKey(), 0L)};
                 long[] old = sent.get(token);
@@ -55,6 +75,7 @@ public final class StockFeed {
                     }
                     chars += x.toString().length() + token.length();
                     if (chars > MAX_CHARS && out.size() > 0) {
+                        whole = false;
                         continue; // au prochain envoi
                     }
                     out.add(token, x);

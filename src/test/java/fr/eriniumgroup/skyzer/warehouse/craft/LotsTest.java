@@ -118,4 +118,15 @@ class LotsTest {
         assertFalse(new Card<>("four", List.of(p("fer", 1)), List.of(p("or", 1)), 0).valid(64), "jamais rien");
         assertFalse(new Card<>("four", List.of(p("fer", 1)), List.of(p("or", 1)), 1.5).valid(64), "plus que sûr");
     }
+
+    @Test
+    void unUstensileSeCompteUneSeuleFois() {
+        List<Card.Part<String>> grid = Arrays.asList(p("marmite", 1), p("eau", 1), null, null, null, null, null, null, null);
+        Card<String> soup = new Card<>("", grid, List.of(p("soupe", 1), p("marmite", 1)));
+        assertEquals(Map.of("marmite", 1L), soup.kept());
+        assertEquals(Map.of("marmite", 1L, "eau", 10L), soup.needs(10));
+        assertEquals(Map.of("soupe", 1L), soup.gives());
+        assertEquals(20, Lots.possible(Map.of("marmite", 1L, "eau", 20L), soup));
+        assertEquals(0, Lots.possible(Map.of("eau", 20L), soup), "sans l'ustensile, rien");
+    }
 }

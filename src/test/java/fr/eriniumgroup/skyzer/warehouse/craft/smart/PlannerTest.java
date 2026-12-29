@@ -69,6 +69,19 @@ class PlannerTest {
     }
 
     @Test
+    void unUstensileRenduNeSeCompteQuUneFois() {
+        for (String dish : List.of("soupe", "riz")) {
+            ways.put(dish, List.of(new Way<>("", java.util.stream.Stream.concat(java.util.stream.Stream.of(new Way.Need<>(List.of("marmite"), 1, true), new Way.Need<>(List.of("eau"), 1)),
+                    java.util.stream.Stream.generate(() -> (Way.Need<String>) null).limit(7)).toList(), List.of(new Card.Part<>(dish, 1)))));
+        }
+        Plan<String> p = plan("soupe", 64, Map.of("marmite", 1L, "eau", 64L));
+        assertEquals(Outcome.OK, p.outcome());
+        assertEquals(Map.of("marmite", 1L, "eau", 64L), p.taken());
+        way("table", "1 festin", "8 soupe", "8 riz");
+        assertEquals(Map.of("marmite", 1L, "eau", 16L), plan("festin", 1, Map.of("marmite", 1L, "eau", 64L)).taken());
+    }
+
+    @Test
     void leStockDejaFaitEvitedesEtapes() {
         way("scie", "4 planche", "1 bois");
         way("table", "4 baton", "2 planche");

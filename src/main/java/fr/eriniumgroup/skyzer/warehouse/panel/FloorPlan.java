@@ -103,24 +103,25 @@ public final class FloorPlan {
 
     private record Column(int x, int z, int floor) {}
 
-    /** Colonnes de racks : [x, z, étage, racks, cases prises, cases en tout, couloir, famille, choisie par un joueur]. */
+    /** Colonnes de racks : [x, z, étage, racks, cases prises, cases en tout, couloir, famille, choisie par un joueur, ordre]. */
     public JsonArray racks() {
         Map<Column, int[]> columns = new LinkedHashMap<>();
         for (ShelfBlockEntity r : net.racks) {
             int taken = r.usedCases(), all = r.cases();
             atFloor(r, (c, f) -> {
-                int[] n = columns.computeIfAbsent(new Column(c.x(), c.z(), f), k -> new int[6]);
+                int[] n = columns.computeIfAbsent(new Column(c.x(), c.z(), f), k -> new int[7]);
                 n[0]++;
                 n[1] += taken;
                 n[2] += all;
                 n[3] = net.aisles().getOrDefault(r.storeId(), -1);
                 n[4] = r.family() == null ? -1 : r.family().ordinal();
                 n[5] = r.familyChosen() ? 1 : 0;
+                n[6] = net.priority(r);
             });
         }
         JsonArray out = new JsonArray();
         columns.entrySet().stream().limit(MAX_TILES).forEach(e -> out.add(row(e.getKey().x(), e.getKey().z(), e.getKey().floor(), e.getValue()[0], e.getValue()[1],
-                e.getValue()[2], e.getValue()[3], e.getValue()[4], e.getValue()[5])));
+                e.getValue()[2], e.getValue()[3], e.getValue()[4], e.getValue()[5], e.getValue()[6])));
         return out;
     }
 

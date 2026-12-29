@@ -32,6 +32,9 @@ public final class Order {
     /** Pas gardé : relu à chaque passage. */
     public Cause cause = Cause.NONE;
     public Cause told = Cause.NONE;
+    /** Dernière panne annoncée, et où en était la commande : un nouvel essai raté ne la redit pas. */
+    @Nullable public Cause alarmed;
+    public long alarmedAt;
 
     public Order(UUID id, UUID player, String playerName, UUID store, Card<ItemKey> card, long runs) {
         this.id = id;
@@ -54,6 +57,8 @@ public final class Order {
         o.output = output;
         o.cause = cause;
         o.told = told;
+        o.alarmed = alarmed;
+        o.alarmedAt = alarmedAt;
         return o;
     }
 
@@ -73,6 +78,16 @@ public final class Order {
      */
     public long left(long held) {
         return card.random() ? card.runsFor(wanted() - made - held) : Lots.left(wanted(), made, held, each());
+    }
+
+    /** Une panne qu'on n'a pas encore dite ; elle est dite maintenant. */
+    public boolean alarm() {
+        if (group != null || cancelled || !cause.alarming() || cause == alarmed && made == alarmedAt) {
+            return false;
+        }
+        alarmed = cause;
+        alarmedAt = made;
+        return true;
     }
 
     /** Un joueur l'attend : elle va au Terminal de dépôt, et il est prévenu. */

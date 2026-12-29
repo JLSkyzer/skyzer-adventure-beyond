@@ -83,6 +83,16 @@ public final class Cards {
         return new Made(out, r.getRemainingItems(g).stream().filter(s -> !s.isEmpty()).map(ItemStack::copy).toList());
     }
 
+    /** Ce que chaque case rend ; toujours neuf cases, vides si la recette ne sait pas le dire. */
+    public static List<ItemStack> left(CraftingRecipe r, List<ItemStack> grid) {
+        try {
+            List<ItemStack> l = r.getRemainingItems(new Grid(grid));
+            return l.size() == Card.GRID ? l : Collections.nCopies(Card.GRID, ItemStack.EMPTY);
+        } catch (RuntimeException | LinkageError e) {
+            return Collections.nCopies(Card.GRID, ItemStack.EMPTY);
+        }
+    }
+
     /** La carte de cette grille, écrite par le serveur : jamais le résultat annoncé par une page. */
     @Nullable
     public static Card<ItemKey> table(Level level, List<ItemKey> cells) {

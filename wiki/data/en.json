@@ -2454,6 +2454,27 @@
     },
     {
      "k": "h2",
+     "t": "Empty your bag in one click"
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "“All”",
+       "cause": "Stores your whole bag, except the hotbar."
+      },
+      {
+       "msg": "“Already stocked”",
+       "cause": "Stores only what the Warehouse already has."
+      },
+      {
+       "msg": "“Put away”",
+       "cause": "Sends what is left in the output back to the racks. After 20 minutes, it happens by itself."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Take by hand"
     },
     {
@@ -2632,6 +2653,56 @@
     },
     {
      "k": "h2",
+     "t": "Pick a whole family of items"
+    },
+    {
+     "k": "text",
+     "t": "Under each picked item, there is a small sign. Click it."
+    },
+    {
+     "k": "problems",
+     "items": [
+      {
+       "msg": "=",
+       "cause": "Exactly this item."
+      },
+      {
+       "msg": "≈",
+       "cause": "This item, whatever its details (name, enchantments, wear)."
+      },
+      {
+       "msg": "@",
+       "cause": "Everything from the same mod."
+      },
+      {
+       "msg": "#",
+       "cause": "The whole group: all logs, all ingots."
+      }
+     ]
+    },
+    {
+     "k": "h2",
+     "t": "The Tuning Wrench"
+    },
+    {
+     "k": "steps",
+     "items": [
+      {
+       "t": "Copy a port",
+       "d": "Shift + right-click it, then right-click the others."
+      },
+      {
+       "t": "Split two Warehouses that touch",
+       "d": "Right-click near the edge between the two blocks. The closed side glows red while you hold the wrench."
+      },
+      {
+       "t": "Reopen",
+       "d": "The same click."
+      }
+     ]
+    },
+    {
+     "k": "h2",
      "t": "Swords, books, ingots"
     },
     {
@@ -2679,6 +2750,14 @@
     {
      "k": "text",
      "t": "“Sort” button on the Panel, for the whole Warehouse or for each Porter."
+    },
+    {
+     "k": "h2",
+     "t": "Choose the filling order"
+    },
+    {
+     "k": "text",
+     "t": "Panel, Map: click a rack, then “First” or “Last”. Sorting no longer touches this aisle."
     }
    ]
   },
@@ -2710,7 +2789,7 @@
       },
       {
        "t": "Place the Output Terminal",
-       "d": "Everything that is made waits for you there."
+       "d": "Everything that is made waits for you there, kept 5 minutes for you."
       },
       {
        "t": "Draw, choose how many",
@@ -2769,7 +2848,15 @@
     },
     {
      "k": "text",
-     "t": "Panel, “Running”: pause, move to the front, cancel. Once cancelled, everything not yet transformed goes back to the racks."
+     "t": "Panel, “Running”: pause, move to the front, try again, cancel. Once cancelled, everything not yet transformed goes back to the racks."
+    },
+    {
+     "k": "h2",
+     "t": "Always have some ready"
+    },
+    {
+     "k": "text",
+     "t": "Panel, Stock: click the item. “Keep at least 64” crafts more when some are missing. “Craft at least 32” avoids crafting them one by one."
     },
     {
      "k": "h2",
@@ -2789,6 +2876,10 @@
       {
        "msg": "No machine for this recipe",
        "cause": "Place a Coupler against that machine, and connect it."
+      },
+      {
+       "msg": "A blocked order",
+       "cause": "The Warehouse tries again by itself, less and less often. “Try again” restarts it at once."
       }
      ]
     }
@@ -3172,6 +3263,14 @@
     },
     {
      "k": "h2",
+     "t": "Outside, on the same cable line"
+    },
+    {
+     "k": "text",
+     "t": "In free land, another player’s blocks do not connect to yours. To share as two without a Crew, each gives the other the right to manage."
+    },
+    {
+     "k": "h2",
      "t": "Ask for several items"
     },
     {
@@ -3282,6 +3381,14 @@
        "d": "Signal 15 when the condition is met."
       }
      ]
+    },
+    {
+     "k": "h2",
+     "t": "Watch the Warehouse itself"
+    },
+    {
+     "k": "text",
+     "t": "At the top of the item list: filled racks, energy, and blocked crafts. Enough to light a lamp before things stop."
     },
     {
      "k": "h2",

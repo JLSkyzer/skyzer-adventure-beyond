@@ -361,7 +361,7 @@ public final class WarehouseRemoteGameTests {
         var kept = fr.eriniumgroup.skyzer.warehouse.remote.Memory.of(stock, 1_798_000_000_000L);
         need(h, kept.equals(fr.eriniumgroup.skyzer.warehouse.remote.Memory.load(kept.save())), "mémoire relue : " + fr.eriniumgroup.skyzer.warehouse.remote.Memory.load(kept.save()));
         for (java.util.UUID to : new java.util.UUID[] {null, java.util.UUID.randomUUID()}) {
-            var asked = new fr.eriniumgroup.skyzer.warehouse.remote.Pending(java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), "wh_note", ItemKey.of(named), 3, to);
+            var asked = new fr.eriniumgroup.skyzer.warehouse.remote.Pending(java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), "wh_note", ItemKey.of(named), 3, to, 5L);
             need(h, asked.equals(fr.eriniumgroup.skyzer.warehouse.remote.Pending.load(asked.save())), "demande relue");
         }
         h.succeed();

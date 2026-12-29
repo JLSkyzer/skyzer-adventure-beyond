@@ -65,9 +65,42 @@ public record Card<K>(String machine, List<Part<K>> inputs, List<Part<K>> output
         return sum(inputs);
     }
 
-    /** Résultats d'un tour. */
+    /** Ustensiles que la grille rend tels quels : il en faut une fois, quel que soit le nombre de tours. */
+    public Map<K, Long> kept() {
+        if (!grid() || outputs.size() < 2) {
+            return Map.of();
+        }
+        Map<K, Long> back = sum(outputs.subList(1, outputs.size())), out = new LinkedHashMap<>();
+        needs().forEach((k, n) -> {
+            if (back.containsKey(k)) {
+                out.put(k, Math.min(n, back.get(k)));
+            }
+        });
+        return out;
+    }
+
+    /** Ce qu'un tour use vraiment. */
+    public Map<K, Long> uses() {
+        return less(needs(), kept());
+    }
+
+    /** De quoi faire autant de tours d'affilée. */
+    public Map<K, Long> needs(long runs) {
+        Map<K, Long> once = kept(), out = new LinkedHashMap<>();
+        if (runs > 0) {
+            needs().forEach((k, n) -> out.put(k, once.getOrDefault(k, 0L) + (n - once.getOrDefault(k, 0L)) * runs));
+        }
+        return out;
+    }
+
+    /** Résultats d'un tour, sans les ustensiles rendus. */
     public Map<K, Long> gives() {
-        return sum(outputs);
+        return less(sum(outputs), kept());
+    }
+
+    private static <K> Map<K, Long> less(Map<K, Long> all, Map<K, Long> kept) {
+        kept.forEach((k, n) -> all.computeIfPresent(k, (x, had) -> had <= n ? null : had - n));
+        return all;
     }
 
     /** Tours qu'il faut pour obtenir cette quantité du résultat ; en moyenne, si la recette est au hasard. */

@@ -30,6 +30,7 @@ public final class Tidy {
     /**
      * @param future contenu d'un bloc une fois arrivé ce qui est en route
      * @param busy   cet objet, dans ce bloc, est promis, attendu, ou déplacé depuis peu
+     *               (un couloir qui a son ordre garde ce qu'il a : on l'a rempli exprès)
      * @param reach  ce robot s'occupe de ce bloc
      * @return arrêts de la tournée ; vide : tout est rangé
      */
@@ -52,7 +53,7 @@ public final class Tidy {
             if (r instanceof RackBlockEntity && future.apply(r) instanceof RackStorage<ItemKey> s) {
                 for (int k = 0; k < RackStorage.SLOTS; k++) {
                     ItemKey key = s.key(k);
-                    slots.add(new Sorter.Slot<>(i, aisle, key, s.count(k), s.stacksPerSlot(), s.locked(k) || key != null && busy.test(r, key)));
+                    slots.add(new Sorter.Slot<>(i, aisle, key, s.count(k), s.stacksPerSlot(), s.locked(k) || net.priority(r) != 0 || key != null && busy.test(r, key)));
                 }
             }
         }

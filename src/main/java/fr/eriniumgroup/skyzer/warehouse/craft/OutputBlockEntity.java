@@ -3,12 +3,12 @@ package fr.eriniumgroup.skyzer.warehouse.craft;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.net.Bins;
+import fr.eriniumgroup.skyzer.warehouse.net.PromisedBin;
 import fr.eriniumgroup.skyzer.warehouse.net.WarehouseBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.ItemStackHandler;
 
 import java.util.Map;
 import java.util.function.Consumer;
@@ -18,18 +18,13 @@ public final class OutputBlockEntity extends WarehouseBlockEntity {
 
     public static final int SLOTS = 27;
 
-    private final ItemStackHandler bin = new ItemStackHandler(SLOTS) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            setChanged();
-        }
-    };
+    private final PromisedBin bin = new PromisedBin(SLOTS, this::setChanged, () -> level == null ? 0 : level.getGameTime());
 
     public OutputBlockEntity(BlockPos pos, BlockState state) {
         super(WarehouseContent.OUTPUT_BE.get(), pos, state);
     }
 
-    public ItemStackHandler bin() {
+    public PromisedBin bin() {
         return bin;
     }
 
@@ -49,7 +44,7 @@ public final class OutputBlockEntity extends WarehouseBlockEntity {
 
     @Override
     public long move(ItemKey key, long delta) {
-        return delta > 0 ? Bins.put(bin, key, delta) : -delta - Bins.take(bin, key, -delta);
+        return delta > 0 ? bin.put(key, delta) : -delta - Bins.take(bin, key, -delta);
     }
 
     @Override
@@ -74,12 +69,14 @@ public final class OutputBlockEntity extends WarehouseBlockEntity {
     @Override
     protected void saveContent(CompoundTag tag) {
         tag.put("Bin", bin.serializeNBT());
+        bin.savePromises(tag);
     }
 
     @Override
     protected void loadContent(CompoundTag tag) {
         if (tag.contains("Bin")) {
             bin.deserializeNBT(tag.getCompound("Bin"));
+            bin.loadPromises(tag, 0);
         }
     }
 

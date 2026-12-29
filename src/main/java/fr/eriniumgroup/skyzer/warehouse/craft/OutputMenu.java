@@ -41,7 +41,7 @@ public final class OutputMenu extends AbstractContainerMenu implements HybridMen
 
                 @Override
                 public boolean mayPickup(Player p) {
-                    return super.mayPickup(p) && (be == null || !(p instanceof ServerPlayer sp) || WarehouseAccess.may(sp, be, WarehouseRight.TAKE));
+                    return super.mayPickup(p) && (be == null || !(p instanceof ServerPlayer sp) || WarehouseAccess.may(sp, be, WarehouseRight.TAKE) && !be.bin().keptFrom(getSlotIndex(), sp.getUUID(), sp.level().getGameTime()));
                 }
 
                 /** Un maj + clic modifie la pile en place : sans ce rappel le bloc ne serait pas marqué modifié. */

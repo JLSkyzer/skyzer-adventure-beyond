@@ -8,6 +8,8 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.UnaryOperator;
+
 /** Casier : 27 objets qui ne s'empilent pas, et 27 de plus à chaque palier. Fermé, il ne montre pas son contenu. */
 public final class LockerBlockEntity extends ShelfBlockEntity {
 
@@ -62,9 +64,9 @@ public final class LockerBlockEntity extends ShelfBlockEntity {
     }
 
     @Override
-    protected void saveShelf(CompoundTag tag) {
+    protected void saveShelf(CompoundTag tag, UnaryOperator<ItemKey> look) {
         ListTag l = new ListTag();
-        storage.each((k, n) -> l.add(k.save(n)));
+        storage.each((k, n) -> l.add(look.apply(k).save(n)));
         tag.put("Items", l);
     }
 

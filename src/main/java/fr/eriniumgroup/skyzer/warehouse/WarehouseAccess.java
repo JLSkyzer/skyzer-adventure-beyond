@@ -74,6 +74,19 @@ public final class WarehouseAccess {
         return g != null && g.has(right);
     }
 
+    /**
+     * Ces deux joueurs partagent-ils leurs blocs en terrain libre ? Même Équipage, ou chacun a donné à l'autre le droit de régler :
+     * d'un seul côté, un inconnu n'aurait qu'à vous inviter pour ouvrir vos racks.
+     */
+    public static boolean linked(MinecraftServer server, UUID a, UUID b) {
+        return a.equals(b) || CrewIndex.sameCrew(a, b) || CrewIndex.crewOf(a) == null && CrewIndex.crewOf(b) == null && trusts(server, a, b) && trusts(server, b, a);
+    }
+
+    private static boolean trusts(MinecraftServer server, UUID owner, UUID other) {
+        Guest g = WarehouseService.get(server).guest(owner, other);
+        return g != null && g.has(WarehouseRight.MANAGE);
+    }
+
     /** À qui est ce qui se trouve là ; {@code null} : à personne. */
     @Nullable
     private static DomainOwner owner(@Nullable Domain d, BlockPos pos, @Nullable UUID placer) {

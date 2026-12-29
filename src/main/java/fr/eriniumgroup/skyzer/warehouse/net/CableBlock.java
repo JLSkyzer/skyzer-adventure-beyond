@@ -39,11 +39,16 @@ public final class CableBlock extends PipeBlock implements DataNode {
         return s.getBlock() instanceof DataNode n && n.carriesData(s);
     }
 
+    /** Même question pour le voisin de ce côté, si personne ne l'a fermé. */
+    public static boolean joins(BlockGetter level, BlockPos pos, Direction d) {
+        return joins(level, pos.relative(d)) && !Closures.closed(level, pos, d);
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         BlockState s = defaultBlockState();
         for (Direction d : Direction.values()) {
-            s = s.setValue(PROPERTY_BY_DIRECTION.get(d), joins(ctx.getLevel(), ctx.getClickedPos().relative(d)));
+            s = s.setValue(PROPERTY_BY_DIRECTION.get(d), joins(ctx.getLevel(), ctx.getClickedPos(), d));
         }
         return s;
     }
@@ -62,7 +67,8 @@ public final class CableBlock extends PipeBlock implements DataNode {
 
     @Override
     public BlockState updateShape(BlockState state, Direction d, BlockState n, LevelAccessor level, BlockPos pos, BlockPos at) {
-        return state.setValue(PROPERTY_BY_DIRECTION.get(d), joins(level, at));
+        // le client ne connaît pas les côtés fermés : il attend que le serveur montre un nouveau raccord
+        return state.setValue(PROPERTY_BY_DIRECTION.get(d), joins(level, pos, d) && (!level.isClientSide() || state.getValue(PROPERTY_BY_DIRECTION.get(d))));
     }
 
     @Override

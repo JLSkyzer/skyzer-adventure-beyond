@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.warehouse.WarehouseContent;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.garage.GarageBlock;
 import fr.eriniumgroup.skyzer.warehouse.net.CableBlock;
+import fr.eriniumgroup.skyzer.warehouse.net.Closures;
 import fr.eriniumgroup.skyzer.warehouse.net.DataNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,12 +81,15 @@ public final class RailBlock extends Block implements DataNode, RailPiece {
 
     /** Un robot passe-t-il de ce rail au bloc voisin ? Un Garage ne s'ouvre que par sa porte. */
     private static boolean railTo(BlockGetter level, BlockPos pos, Direction d) {
+        if (Closures.closed(level, pos, d)) {
+            return false;
+        }
         BlockState s = level.getBlockState(pos.relative(d));
         return s.getBlock() instanceof GarageBlock ? s.getValue(GarageBlock.FACING) == d.getOpposite() : RailPiece.leads(level, pos, RailMap.Shape.FLAT, d);
     }
 
     private static BlockState join(BlockState s, BlockGetter level, BlockPos pos, Direction d) {
-        return s.setValue(RAIL.get(d), railTo(level, pos, d)).setValue(WIRE.get(d), s.getValue(CABLE) && CableBlock.joins(level, pos.relative(d)));
+        return s.setValue(RAIL.get(d), railTo(level, pos, d)).setValue(WIRE.get(d), s.getValue(CABLE) && CableBlock.joins(level, pos, d));
     }
 
     /** Une pente a changé juste sous le bord de ce rail. */

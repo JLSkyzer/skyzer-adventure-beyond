@@ -9,6 +9,7 @@ import fr.eriniumgroup.skyzer.vigie.logic.Condition;
 import fr.eriniumgroup.skyzer.vigie.logic.OutputMode;
 import fr.eriniumgroup.skyzer.vigie.logic.QuantityFormat;
 import fr.eriniumgroup.skyzer.vigie.logic.VigieSettings;
+import fr.eriniumgroup.skyzer.vigie.logic.Watch;
 import fr.eriniumgroup.skyzer.vigie.logic.WatchedItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -104,7 +105,7 @@ public final class VigieRenderer implements BlockEntityRenderer<VigieBlockEntity
     }
 
     private static void icon(VigieBlockEntity be, PoseStack pose, MultiBufferSource buffers, WatchedItem w) {
-        Item item = ForgeRegistries.ITEMS.getValue(w.item());
+        Item item = ForgeRegistries.ITEMS.getValue(Watch.shown(w.item()));
         if (item == null || item == Items.AIR) {
             return;
         }

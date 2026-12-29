@@ -31,6 +31,7 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     /** Objets qu'une reprise rend à ce bloc sans qu'il ait la place : gardés à part, ils rentrent dès qu'elle se libère. */
     private final Map<ItemKey, Long> kept = new LinkedHashMap<>();
     private BlockStatus status = BlockStatus.NO_DATA;
+    private boolean faulty;
     private boolean registered;
 
     protected WarehouseBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -55,7 +56,15 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     }
 
     public final BlockStatus status() {
-        return status;
+        return faulty ? BlockStatus.ERROR : status;
+    }
+
+    /** Ce bloc vient de planter, ou s'est remis. */
+    public final void setFaulty(boolean on) {
+        if (on != faulty) {
+            faulty = on;
+            sync();
+        }
     }
 
     public final void setStatus(BlockStatus s) {
@@ -269,7 +278,7 @@ public abstract class WarehouseBlockEntity extends OwnedBlockEntity {
     @Override
     public CompoundTag getUpdateTag() {
         CompoundTag t = super.getUpdateTag();
-        t.putByte("Status", (byte) status.ordinal());
+        t.putByte("Status", (byte) status().ordinal());
         saveClient(t);
         return t;
     }

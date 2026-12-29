@@ -10,11 +10,12 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param store  Terminal d'enregistrement
  * @param remote Terminal distant qui attend l'objet ; {@code null} : à fabriquer
+ * @param at     date de la demande, en millisecondes
  */
-public record Pending(UUID id, UUID store, UUID player, String name, ItemKey key, long count, @Nullable UUID remote) {
+public record Pending(UUID id, UUID store, UUID player, String name, ItemKey key, long count, @Nullable UUID remote, long at) {
 
     public Pending movedTo(UUID other) {
-        return new Pending(id, other, player, name, key, count, remote);
+        return new Pending(id, other, player, name, key, count, remote, at);
     }
 
     public CompoundTag save() {
@@ -23,6 +24,7 @@ public record Pending(UUID id, UUID store, UUID player, String name, ItemKey key
         t.putUUID("Store", store);
         t.putUUID("Player", player);
         t.putString("Name", name);
+        t.putLong("At", at);
         if (remote != null) {
             t.putUUID("Remote", remote);
         }
@@ -33,6 +35,6 @@ public record Pending(UUID id, UUID store, UUID player, String name, ItemKey key
     public static Pending load(CompoundTag t) {
         ItemKey k = ItemKey.load(t);
         return k == null ? null : new Pending(t.getUUID("Id"), t.getUUID("Store"), t.getUUID("Player"), t.getString("Name"), k, t.getLong("Count"),
-                t.hasUUID("Remote") ? t.getUUID("Remote") : null);
+                t.hasUUID("Remote") ? t.getUUID("Remote") : null, t.contains("At") ? t.getLong("At") : System.currentTimeMillis());
     }
 }

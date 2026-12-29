@@ -44,6 +44,17 @@ public final class Lots {
         return needs.entrySet().stream().mapToLong(e -> Math.max(0, stock.getOrDefault(e.getKey(), 0L)) / e.getValue()).min().orElse(0);
     }
 
+    /** Tours que ce stock permet avec cette carte, ustensiles compris. */
+    public static <K> long possible(Map<K, Long> stock, Card<K> card) {
+        Map<K, Long> once = card.kept();
+        if (once.entrySet().stream().anyMatch(e -> stock.getOrDefault(e.getKey(), 0L) < e.getValue())) {
+            return 0;
+        }
+        Map<K, Long> uses = card.uses(), left = new LinkedHashMap<>();
+        uses.keySet().forEach(k -> left.put(k, stock.getOrDefault(k, 0L) - once.getOrDefault(k, 0L)));
+        return uses.isEmpty() ? Cards.MAX_COUNT : possible(left, uses);
+    }
+
     /** Ce qui manque pour faire autant de tours. */
     public static <K> Map<K, Long> missing(Map<K, Long> stock, Map<K, Long> needs, long runs) {
         Map<K, Long> out = new LinkedHashMap<>();
@@ -75,10 +86,19 @@ public final class Lots {
      * @param stack taille d'une pile de chaque objet
      */
     public static <K> long holds(Map<K, Long> needs, java.util.function.ToIntFunction<K> stack, int slots) {
+        return holds((long n) -> {
+            Map<K, Long> all = new LinkedHashMap<>();
+            needs.forEach((k, x) -> all.put(k, x * n));
+            return all;
+        }, stack, slots);
+    }
+
+    /** @param needs objets en tout pour ce nombre de tours */
+    public static <K> long holds(java.util.function.LongFunction<Map<K, Long>> needs, java.util.function.ToIntFunction<K> stack, int slots) {
         long lo = 0, hi = slots * 64L;
         while (lo < hi) {
             long mid = (lo + hi + 1) / 2;
-            long used = needs.entrySet().stream().mapToLong(e -> (e.getValue() * mid - 1) / stack.applyAsInt(e.getKey()) + 1).sum();
+            long used = needs.apply(mid).entrySet().stream().mapToLong(e -> (e.getValue() - 1) / stack.applyAsInt(e.getKey()) + 1).sum();
             if (used <= slots) {
                 lo = mid;
             } else {

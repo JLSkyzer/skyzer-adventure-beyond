@@ -21,10 +21,17 @@ public record Way<K>(String machine, List<Need<K>> inputs, List<Card.Part<K>> ou
     /** @param odds chances d'un tour de donner cet objet, entre 0 et 1 */
     public record Luck<K>(K key, long count, double odds) {}
 
-    /** @param any objets acceptés, n'importe lequel */
-    public record Need<K>(List<K> any, long count) {
+    /**
+     * @param any  objets acceptés, n'importe lequel
+     * @param kept rendu tel quel par la grille : il en faut une fois, pas à chaque tour
+     */
+    public record Need<K>(List<K> any, long count, boolean kept) {
         public Need {
             any = List.copyOf(any);
+        }
+
+        public Need(List<K> any, long count) {
+            this(any, count, false);
         }
     }
 

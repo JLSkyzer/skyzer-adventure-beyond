@@ -274,7 +274,7 @@ public final class Planner<K> {
         long each = w.each(goal), runs = odds >= 1 ? (n - 1) / each + 1 : (long) Math.ceil(n / (each * odds) - 1e-9);
         // le même ingrédient dans plusieurs cases se choisit une fois
         Map<List<K>, Long> wants = new LinkedHashMap<>();
-        w.needs().forEach(i -> wants.merge(i.any(), i.count() * runs, Long::sum));
+        w.needs().forEach(i -> wants.merge(i.any(), i.count() * (i.kept() ? 1 : runs), Long::sum));
         Map<List<K>, K> chosen = new HashMap<>();
         for (Map.Entry<List<K>, Long> e : wants.entrySet()) {
             Map.Entry<K, Draft<K>> got = obtain(e.getKey(), e.getValue(), d, making);
@@ -285,6 +285,11 @@ public final class Planner<K> {
             d = got.getValue();
         }
         d.steps.merge(w.card(goal, i -> chosen.get(i.any())), runs, Long::sum);
+        for (Way.Need<K> i : w.needs()) {
+            if (i.kept()) {
+                d.spare.merge(chosen.get(i.any()), i.count(), Long::sum); // rendu : les étapes suivantes s'en servent aussi
+            }
+        }
         for (Card.Part<K> p : w.outputs()) {
             d.spare.merge(p.key(), p.count() * runs, Long::sum);
         }

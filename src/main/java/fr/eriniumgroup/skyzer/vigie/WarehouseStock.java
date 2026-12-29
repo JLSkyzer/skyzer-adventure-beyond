@@ -1,5 +1,6 @@
 package fr.eriniumgroup.skyzer.vigie;
 
+import fr.eriniumgroup.skyzer.vigie.logic.Watch;
 import fr.eriniumgroup.skyzer.vigie.logic.WatchedItem;
 import fr.eriniumgroup.skyzer.warehouse.ItemKey;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseConfig;
@@ -51,6 +52,14 @@ final class WarehouseStock implements StockSource {
     @Override
     public long count(WatchedItem w) {
         WarehouseNet net = net();
+        Watch watch = Watch.of(w.item());
+        if (watch != null) {
+            return net == null ? 0 : switch (watch) {
+                case FILL -> WarehouseService.fill(net);
+                case ENERGY -> net.energyCapacity() == 0 ? 0 : 100 * net.energy() / net.energyCapacity();
+                case STUCK -> WarehouseService.get(((ServerLevel) be.getLevel()).getServer()).stuck(net);
+            };
+        }
         Item item = ForgeRegistries.ITEMS.getValue(w.item());
         if (net == null || item == null || item == Items.AIR) {
             return 0;

@@ -111,7 +111,7 @@ public final class OrderFeed {
         List<WorkBlockEntity> able = net == null ? List.of() : net.works.stream().filter(w -> w.suits(c)).toList();
         o.add("item", StockFeed.item(c.result().key()));
         o.addProperty("each", c.gives().get(c.result().key()));
-        o.addProperty("can", Lots.possible(have, c.needs()));
+        o.addProperty("can", Lots.possible(have, c));
         o.addProperty("odds", c.odds());
         o.add("machine", machine(c.machine()));
         o.addProperty("places", able.size());
@@ -121,7 +121,11 @@ public final class OrderFeed {
         c.needs().forEach((k, n) -> {
             JsonObject x = new JsonObject();
             x.add("item", StockFeed.item(k));
-            x.addProperty("n", n);
+            long once = c.kept().getOrDefault(k, 0L);
+            x.addProperty("n", n - once);
+            if (once > 0) {
+                x.addProperty("once", once);
+            }
             x.addProperty("have", have.getOrDefault(k, 0L));
             needs.add(x);
         });
@@ -198,6 +202,7 @@ public final class OrderFeed {
             x.addProperty("min", r.min());
             x.addProperty("banned", r.banned());
             x.addProperty("again", r.again());
+            x.addProperty("batch", r.batch());
             x.addProperty("low", r.min() > net.stock().getOrDefault(r.key(), 0L));
             out.add(x);
         }
@@ -222,7 +227,10 @@ public final class OrderFeed {
 
     // --- ce que la page demande ---
 
-    /** Pause, priorité ou annulation ; faux si ce n'est pas une de ces demandes. */
+    /** Ce qu'on fait d'une commande en cours ; demande le droit de fabriquer. */
+    public static final List<String> ACTIONS = List.of("stop", "pause", "first", "retry");
+
+    /** Pause, priorité, nouvel essai ou annulation ; faux si ce n'est pas une de ces demandes. */
     public static boolean act(ServerPlayer p, @Nullable WarehouseNet net, String action, JsonObject in) {
         UUID id = uuid(string(in, "id"));
         if (net == null || id == null) {
@@ -233,6 +241,7 @@ public final class OrderFeed {
             case "stop" -> s.cancelOrder(net, id);
             case "pause" -> s.pauseOrder(net, id, in.get("on") instanceof JsonPrimitive v && v.isBoolean() && v.getAsBoolean());
             case "first" -> s.orderFirst(net, id);
+            case "retry" -> s.retryOrder(net, id);
             default -> false;
         };
     }

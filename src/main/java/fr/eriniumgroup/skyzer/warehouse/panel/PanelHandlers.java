@@ -131,6 +131,13 @@ public final class PanelHandlers {
                 c.net.rested.clear();
             }
         });
+        reg("priority", (p, c) -> {
+            if (c.net != null) {
+                int aisle = number(c.in, "aisle"), n = number(c.in, "n");
+                c.net.racks.stream().filter(r -> c.net.aisles().getOrDefault(r.storeId(), -1) == aisle).forEach(r -> r.setPriority(n));
+                c.net.reordered();
+            }
+        });
         reg("journal", (p, c) -> c.seen.journal = flag(c.in, "on"));
         reg("choose", (p, c) -> c.seen.card = string(c.in, "id"));
         reg("search", (p, c) -> c.seen.found = search(c.net != null || c.at.link != null, c.in));
@@ -155,7 +162,7 @@ public final class PanelHandlers {
         reg("chip", (p, c) -> swapChip(p, string(c.in, "id")));
         reg("rule", (p, c) -> {
             ItemKey k = OrderFeed.wanted(WarehouseService.get(p.server), c.net, string(c.in, "item"));
-            if (k != null && c.panel != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), flag(c.in, "banned"))) {
+            if (k != null && c.panel != null && !WarehouseService.get(p.server).rule(p, c.panel, k, OrderFeed.count(c.in, "min"), OrderFeed.count(c.in, "batch"), flag(c.in, "banned"))) {
                 CraftHandlers.say(p, SCREEN, Texts.tr("warehouse.rule.many"), false);
             }
         });
@@ -178,7 +185,7 @@ public final class PanelHandlers {
             WarehouseService.Asked a = card == null || c.panel == null ? new WarehouseService.Asked(0, Texts.tr("warehouse.order.bad")) : OrderFeed.order(p, c.panel, card, c.in);
             CraftHandlers.say(p, SCREEN, a.message(), a.count() > 0);
         });
-        for (String action : List.of("stop", "pause", "first")) {
+        for (String action : OrderFeed.ACTIONS) {
             reg(action, (p, c) -> {
                 if (!action.equals("stop") || !forget(p, string(c.in, "id"))) {
                     OrderFeed.act(p, c.net, action, c.in);
@@ -234,14 +241,14 @@ public final class PanelHandlers {
     }
 
     /** Ce qu'on peut faire de loin (S9.1) : voir et faire fabriquer. Le reste se règle sur place. */
-    private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "chip", "star", "again");
+    private static final java.util.Set<String> AWAY = java.util.Set.of("find", "choose", "search", "wish", "make", "buy", "order", "stop", "pause", "first", "retry", "chip", "star", "again");
 
     /** Droit que demande chaque action ; les autres ne font que regarder. */
     private static final Map<String, WarehouseRight> NEEDS = new HashMap<>();
 
     static {
-        List.of("make", "buy", "order", "again", "stop", "pause", "first", "star").forEach(a -> NEEDS.put(a, WarehouseRight.CRAFT));
-        List.of("jobs", "sort", "family", "rule", "rename", "zone", "invite", "expel", "right").forEach(a -> NEEDS.put(a, WarehouseRight.MANAGE));
+        List.of("make", "buy", "order", "again", "stop", "pause", "first", "retry", "star").forEach(a -> NEEDS.put(a, WarehouseRight.CRAFT));
+        List.of("jobs", "sort", "family", "priority", "rule", "rename", "zone", "invite", "expel", "right").forEach(a -> NEEDS.put(a, WarehouseRight.MANAGE));
     }
 
     private static boolean may(ServerPlayer p, Place at, WarehouseRight right) {

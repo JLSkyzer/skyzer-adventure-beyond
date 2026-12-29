@@ -2,8 +2,9 @@ package fr.eriniumgroup.skyzer.vigie;
 
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import fr.eriniumgroup.skyzer.protection.OwnedBlockEntity;
-import fr.eriniumgroup.skyzer.protection.Ownership;
 import fr.eriniumgroup.skyzer.protection.ProtectedBlock;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseAccess;
+import fr.eriniumgroup.skyzer.warehouse.WarehouseRight;
 import fr.eriniumgroup.skyzer.warehouse.WarehouseService;
 import fr.eriniumgroup.skyzer.warehouse.net.DataNode;
 import net.minecraft.core.BlockPos;
@@ -96,6 +97,12 @@ public final class VigieBlock extends ProtectedBlock implements DataNode {
         return level.getBlockEntity(pos) instanceof VigieBlockEntity be ? be.signal() : 0;
     }
 
+    /** Comme le reste de l'Entrepôt : le rang décide dans un Équipage, sinon le poseur et sa liste. */
+    @Override
+    public boolean canDismantle(ServerPlayer p, OwnedBlockEntity be) {
+        return WarehouseAccess.may(p, be, WarehouseRight.MANAGE);
+    }
+
     /** L'objet démonté ne garde que les réglages : pas le signal. */
     @Override
     protected ItemStack dismantleDrop(ServerLevel level, BlockPos pos, BlockState state, OwnedBlockEntity be) {
@@ -118,7 +125,7 @@ public final class VigieBlock extends ProtectedBlock implements DataNode {
         }
         if (!VigieConfig.enabled()) {
             sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.disabled"));
-        } else if (!Ownership.canManage(sp, be)) {
+        } else if (!WarehouseAccess.may(sp, be, WarehouseRight.MANAGE)) {
             sp.sendSystemMessage(Component.translatable("skyzer_beyond.vigie.not_owner"));
         } else {
             VigieHandlers.open(sp, be);

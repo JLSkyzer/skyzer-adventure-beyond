@@ -7,7 +7,7 @@ public final class WarehouseConfig {
 
     private static ForgeConfigSpec.BooleanValue ENABLED;
     private static ForgeConfigSpec.IntValue ENERGY_CAPACITY, ENERGY_RECEIVE, ENERGY_PER_BLOCK, ENERGY_PER_LEVEL, ENERGY_PER_GESTURE,
-            TRACK_RADIUS, PICKUP_SECONDS;
+            TRACK_RADIUS, PICKUP_SECONDS, BLOCKED_SECONDS, TIDY_SECONDS;
     private static ForgeConfigSpec.DoubleValue SLOW_FACTOR;
 
     private WarehouseConfig() {}
@@ -23,8 +23,12 @@ public final class WarehouseConfig {
         SLOW_FACTOR = b.comment("Without energy, robots never stop: every move takes this many times longer.").defineInRange("slowFactor", 4.0, 1.0, 20.0);
         TRACK_RADIUS = b.comment("Radius (blocks) around a player within which robots are sent to them for display.")
                 .defineInRange("trackRadiusBlocks", 96, 16, 512);
-        PICKUP_SECONDS = b.comment("Time during which only the player who asked can take the items from the Hub, in seconds.")
+        PICKUP_SECONDS = b.comment("Time during which only the player who asked can take the items from the Hub or the Deposit Terminal, in seconds.")
                 .defineInRange("hubPickupSeconds", 300, 0, 86_400);
+        TIDY_SECONDS = b.comment("Items left untouched in a Hub for this many seconds go back to the racks. 0: never.")
+                .defineInRange("hubTidySeconds", 1200, 0, 86_400);
+        BLOCKED_SECONDS = b.comment("A robot whose delivery is blocked (cut rail, full Hub) brings the items back to the racks after this many seconds.")
+                .defineInRange("blockedDeliverySeconds", 120, 10, 86_400);
         b.pop();
     }
 
@@ -66,6 +70,15 @@ public final class WarehouseConfig {
 
     public static int trackRadius() {
         return read(TRACK_RADIUS, 96);
+    }
+
+    public static int blockedTicks() {
+        return read(BLOCKED_SECONDS, 120) * 20;
+    }
+
+    /** 0 : jamais. */
+    public static int hubTidyTicks() {
+        return read(TIDY_SECONDS, 1200) * 20;
     }
 
     public static int pickupTicks() {

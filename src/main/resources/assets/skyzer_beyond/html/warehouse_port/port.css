@@ -1,2 +1,7 @@
 /* Importeur, Exporteur : les neuf choix et leurs deux règles. */
-.choice { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; } .two { grid-column: 1 / 3; display: flex; gap: 6px; } .limits { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin-top: 16px; }
+.choice { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; } .two { grid-column: 1 / 3; display: flex; gap: 6px; } 
+.signs { grid-column: 1; display: grid; grid-template-columns: repeat(9, var(--slot, 27px)); margin-top: -6px; }
+.signs button { height: 16px; margin: 0 2px; padding: 0; border: 0; border-radius: 3px; background: rgba(120, 150, 210, .14); color: #8fa3c4; font: 600 11px/16px inherit; cursor: pointer; } .signs button:hover { background: rgba(120, 150, 210, .3); color: #fff; }
+.signs .loose { background: rgba(251, 191, 36, .22); color: #fbbf24; } .signs .on { outline: 1px solid #fff; }
+.how { grid-column: 1 / 3; display: grid; gap: 6px; } .how .opts { display: flex; flex-wrap: wrap; gap: 6px; } .how .who { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.limits { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin-top: 16px; }

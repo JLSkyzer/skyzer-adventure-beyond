@@ -95,8 +95,13 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     /** Durée constatée d'un tour, en ticks ; 0 tant que rien n'est sorti. */
     private double pace;
     private long lastRun = -1;
-    /** Commande dont la carte n'a rien donné ici : ne pas la reprendre. */
+    /** Attente avant de redonner à la machine une commande qui n'a rien donné : le courant est peut-être revenu. */
+    private static final int FAIL_WAIT = 2400, FAIL_WAIT_MAX = 24_000;
+    /** Commande dont la carte n'a rien donné ici : ne pas la reprendre avant {@link #failedUntil}. */
     @Nullable private UUID failed;
+    private long failedUntil;
+    /** Échecs de suite : l'attente double à chaque fois. */
+    private int failures;
     @Nullable private ItemKey fuel = ItemKey.of(new ItemStack(net.minecraft.world.item.Items.COAL));
     /** Corrections du joueur : case → rôle. */
     private final Map<String, SlotProbe.Role> fixes = new HashMap<>();
@@ -270,7 +275,23 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
     }
 
     public boolean failed(UUID order) {
-        return order.equals(failed);
+        return order.equals(failed) && level != null && level.getGameTime() < failedUntil;
+    }
+
+    private void fail(UUID order) {
+        failures = order.equals(failed) ? failures + 1 : 1;
+        failed = order;
+        failedUntil = level.getGameTime() + Math.min(FAIL_WAIT_MAX, (long) FAIL_WAIT << Math.min(8, failures - 1));
+        setChanged();
+    }
+
+    /** On lui redonne cette commande tout de suite ; {@code null} : la machine a bien répondu. */
+    public void retry(@Nullable UUID order) {
+        if (failed != null && (order == null || order.equals(failed))) {
+            failed = null;
+            failures = 0;
+            setChanged();
+        }
     }
 
     @Override
@@ -413,7 +434,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
             pending.clear();
             return;
         }
-        if (t.order().equals(failed)) {
+        if (failed(t.order())) {
             because(Cause.NO_OUTPUT);
             return;
         }
@@ -431,7 +452,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         }
         because(committed() && now - quietSince >= (line() ? LINE_SILENCE : SILENCE) ? Cause.NO_OUTPUT : cause() == Cause.REFUSED && loaded > 0 ? Cause.NONE : cause());
         if (cause() == Cause.NO_OUTPUT) {
-            failed = t.order();
+            fail(t.order());
             reclaim(m, all, t.card());
         }
     }
@@ -458,7 +479,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         misses += over;
         quietSince = level.getGameTime();
         if (misses * ticket().card().odds() >= UNLUCKY) {
-            failed = ticket().order();
+            fail(ticket().order());
         }
         finished(over);
     }
@@ -598,6 +619,7 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
                 pace = pace <= 0 ? took : pace * .8 + took * .2;
             }
             lastRun = now;
+            retry(null);
             finished(runs);
         }
         setChanged();
@@ -941,6 +963,8 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         tag.put("Aimed", aimed.save(new CompoundTag()));
         if (failed != null) {
             tag.putUUID("Failed", failed);
+            tag.putLong("FailedUntil", failedUntil);
+            tag.putInt("Failures", failures);
         }
     }
 
@@ -980,6 +1004,8 @@ public final class CouplerBlockEntity extends WorkBlockEntity {
         }
         aimed = ItemStack.of(tag.getCompound("Aimed"));
         failed = tag.hasUUID("Failed") ? tag.getUUID("Failed") : null;
+        failedUntil = tag.getLong("FailedUntil");
+        failures = tag.getInt("Failures");
     }
 
     @Override

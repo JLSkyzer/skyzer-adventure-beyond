@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.warehouse.craft.smart;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingOutput;
+import fr.eriniumgroup.skyzer.warehouse.craft.Cards;
 import fr.eriniumgroup.skyzer.warehouse.rack.DropItem;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipe;
@@ -119,12 +120,28 @@ public final class WayReader {
             return null;
         }
         List<Way.Need<ItemKey>> cells = new ArrayList<>(Collections.nCopies(Card.GRID, null));
+        List<ItemStack> first = new ArrayList<>(Collections.nCopies(Card.GRID, ItemStack.EMPTY));
         for (int i = 0; i < in.size(); i++) {
             if (!in.get(i).isEmpty()) {
-                cells.set(i / width * 3 + i % width, need(Arrays.asList(in.get(i).getItems()), 1));
+                int at = i / width * 3 + i % width;
+                cells.set(at, need(Arrays.asList(in.get(i).getItems()), 1));
+                first.set(at, in.get(i).getItems().length == 0 ? ItemStack.EMPTY : in.get(i).getItems()[0].copyWithCount(1));
+            }
+        }
+        List<ItemStack> left = Cards.left(r, first);
+        for (int i = 0; i < Card.GRID; i++) {
+            Way.Need<ItemKey> n = cells.get(i);
+            if (n != null && !first.get(i).isEmpty() && ItemStack.isSameItemSameTags(first.get(i), left.get(i)) && (n.any().size() == 1 || n.any().stream().allMatch(WayReader::returned))) {
+                cells.set(i, new Way.Need<>(n.any(), n.count(), true));
             }
         }
         return new Way<>("", cells, List.of(part(out)));
+    }
+
+    /** Un ustensile qui revient tel quel, comme la marmite. */
+    private static boolean returned(ItemKey k) {
+        ItemStack s = k.stack(1);
+        return s.hasCraftingRemainingItem() && ItemStack.isSameItemSameTags(s, s.getCraftingRemainingItem());
     }
 
     // --- machines ---

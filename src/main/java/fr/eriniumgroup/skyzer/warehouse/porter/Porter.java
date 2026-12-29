@@ -45,6 +45,8 @@ public final class Porter {
     public Problem problem = Problem.NONE;
     public boolean slow;
     public long retryAt;
+    /** Depuis quand il attend devant un trajet coupé ou un bac plein ; 0 s'il avance. Non sauvegardé. */
+    public long blockedSince;
     /** Version du réseau pour laquelle le mouvement a été calculé. */
     public long netVersion;
     /** Joueur assis dessus. Non sauvegardé. */

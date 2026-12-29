@@ -30,7 +30,7 @@
 
   function pick(s, ui, k) {
     const x = stock(s, ui).find(y => y.k === k);
-    ui.item = k; ui.n = null; ui.card = null; ui.held = x ? { token: k, item: x.item } : null; delete ui.f.min;
+    ui.item = k; ui.n = null; ui.card = null; ui.held = x ? { token: k, item: x.item } : null; delete ui.f.min; delete ui.f.batch;
     ui.wish = x && !x.n && !cardsOf(s, k).some(c => !c.smart) ? k : null; // rien en rayon et pas de carte : on cherche tout de suite comment le faire
     Frame.say(null); Frame.redraw();
   }
@@ -73,8 +73,8 @@
       } else if (fits) { v.card.push(Orders.quote(fits, n, set)); v.go = { label: w('order.make'), note: Orders.qty(x.item, n), off: !fits.places, do: () => order('order', { count: n }) }; } else { v.go = { label: w('order.make'), do: whole(true) }; }
     }
     if (!x.mb) {
-      const min = r && r.min || 0, ban = !!r && r.banned, keep = (a, b) => send('rule', { item: x.k, min: a, banned: b });
-      v.card.push(gap(), !far && may(s, 'manage') ? [h('div', { class: 'keep' }, h('span', { class: 'l', text: w('panel.keep') }), field('min', { start: min || '', hint: '0', max: 6, cls: 'short', change: t => keep(parseInt(t.replace(/\D/g, ''), 10) || 0, ban) })), flag(w('panel.ban'), ban, () => keep(min, !ban))] : null, star(s, x.k, n));
+      const min = r && r.min || 0, ban = !!r && r.banned, lot = r && r.batch || 0, keep = (a, b, c) => send('rule', { item: x.k, min: a, banned: b, batch: c }), count = t => parseInt(t.replace(/\D/g, ''), 10) || 0;
+      v.card.push(gap(), !far && may(s, 'manage') ? [h('div', { class: 'keep' }, h('span', { class: 'l', text: w('panel.keep') }), field('min', { start: min || '', hint: '0', max: 6, cls: 'short', change: t => keep(count(t), ban, lot) })), min ? h('div', { class: 'keep', tip: w('panel.lots.tip') }, h('span', { class: 'l', text: w('panel.lots') }), field('batch', { start: lot || '', hint: '0', max: 6, cls: 'short', change: t => keep(min, ban, count(t)) })) : null, flag(w('panel.ban'), ban, () => keep(min, !ban, lot))] : null, star(s, x.k, n));
     }
     if (!v.alts && x.n && !far) {
       v.alts = [{ label: w('panel.on_plan'), do: () => { send('find', { item: x.k }); ui.found = x.item; Plan.robot = Plan.aisle = null; Frame.go('plan'); } }, { label: w('panel.show'), tip: w('panel.show.tip'), do: () => send('show', { item: x.k }) }];
@@ -105,7 +105,7 @@
       h('div', { class: 'families' }, [''].concat(FAMILIES).map(f => {
         const i = FAMILIES.indexOf(f), on = f ? !!mine[8] && mine[7] === i : !mine[8];
         return chip([h('i', { class: 'tint', style: { background: Plan.families[f ? i : mine[7]] || '#8fa3c4' } }), w('family.' + (f || 'auto'))], () => send('family', { aisle: Plan.aisle, family: f }), { on: on, off: !edit });
-      }))];
+      })), gap(), lab(w('panel.fill')), h('div', { class: 'ways' }, chips([1, 0, -1].map(n => chip(w('panel.fill.' + (n > 0 ? 'first' : n ? 'last' : 'any')), () => send('priority', { aisle: Plan.aisle, n: n }), { on: (mine[9] || 0) === n, off: !edit, tip: w('panel.fill.tip') }))))];
   }
   function planPage(s, ui, v) {
     const floors = (s.map || {}).floors || NOTHING, r = (s.robots || NOTHING).find(x => x.id === Plan.robot), f = Plan.floor(), sorting = (s.robots || NOTHING).some(x => x.sort), to = n => () => { Plan.floor(n); Frame.redraw(); };

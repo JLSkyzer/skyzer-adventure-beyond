@@ -99,7 +99,7 @@ py tools/pages/voir.py sortie.png "crew/?menu&etat=equipage&clic=1@.ents button|
 ```
 
 - États d'exemple : `tools/pages/etats/<écran>/<nom>.json`, au format envoyé par le serveur (`$item`, `$text` compris).
-- `clic=` : sélecteurs cliqués l'un après l'autre ; `3@sel` = le quatrième ; `sel>>texte` écrit dans un champ. La console du jeu s'affiche, avec chaque demande envoyée.
+- `clic=` : sélecteurs cliqués l'un après l'autre ; `3@sel` = le quatrième ; `sel>>texte` écrit dans un champ ; `canvas!120,40` clique à cet endroit. La console du jeu s'affiche, avec chaque demande envoyée.
 - `&menu` : ouverte depuis le menu Échap ; `&lang=en_us` ; `&fond=` une image de `kit/art`.
 - Serveur à garder ouvert : `py tools/pages/servir.py`, puis http://localhost:8791/.
 

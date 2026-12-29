@@ -5,7 +5,7 @@
 Adresses : /<écran>/            premier état trouvé dans tools/pages/etats/<écran>/
            /<écran>/?etat=nom   état nommé ; &menu : venue du menu Échap ; &lang=en_us
 Rien d'ici n'est livré : les icônes de Minecraft sont lues dans le jar local, jamais copiées.
-           &clic=sélecteur|sélecteur… : clique dans l'ordre après l'ouverture (« 3@.ents button » = le 4e ; « .inp>>texte » écrit)
+           &clic=sélecteur|sélecteur… : clique dans l'ordre après l'ouverture (« 3@.ents button » = le 4e ; « .inp>>texte » écrit ; « canvas!120,40 » clique à cet endroit)
 Dans la console : envois() rend ce que la page a demandé au jeu ; etat({...}) lui donne un autre état.
 """
 import hashlib, io, json, os, re, sys, zipfile
@@ -104,7 +104,7 @@ for(var i=0;i<n*l;i++){var d=document.createElement('div');d.className='faux';d.
 window.onerror=function(m,f,l){document.title='ERREUR '+m;env.push({erreur:m+' '+f+':'+l})};
 window.skyzerQuery=function(q){var m=JSON.parse(q.request);if(m.a==='kit:ready'){setTimeout(function(){Kit._init(D.init);Kit._layout({slot:27,panel:null,zones:[]});Kit._state(D.state)},20)}else if(m.a==='kit:slots'){cases(m.p.at)}
 else if(['kit:item','kit:focus','kit:shown'].indexOf(m.a)<0){env.push(m);console.log('-> jeu',JSON.stringify(m))}};
-var suite=%(clics)s;setTimeout(function fais(){var c=suite.shift();if(!c)return;var eq=c.split('>>'),n=eq[0].split('@'),e=document.querySelectorAll(n[n.length-1])[n.length>1?+n[0]:0];if(!e)document.title='INTROUVABLE '+c;else if(eq.length>1){e.focus();e.value=eq[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.click();setTimeout(fais,250)},700)})()</script>'''
+var suite=%(clics)s;setTimeout(function fais(){var c=suite.shift();if(!c)return;var xy=c.split('!'),eq=xy[0].split('>>'),n=eq[0].split('@'),e=document.querySelectorAll(n[n.length-1])[n.length>1?+n[0]:0];if(!e)console.log('INTROUVABLE '+c);else if(eq.length>1){e.focus();e.value=eq[1];e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else if(xy.length>1){var b=e.getBoundingClientRect(),p=xy[1].split(',');['mousedown','mouseup'].forEach(function(t){e.dispatchEvent(new MouseEvent(t,{bubbles:true,clientX:b.left+ +p[0],clientY:b.top+ +p[1]}))})}else e.click();setTimeout(fais,250)},700)})()</script>'''
 
 
 class Pages(BaseHTTPRequestHandler):

@@ -17,7 +17,7 @@
   /* Ce qui arrive et ce qu'on attend, toujours sous le stock. */
   function bins(s, l, far, linked) {
     const coming = (l.queue || []).filter(x => x.item).slice(0, 3), power = (l.robot || {}).energy || 0;
-    return h('div', { class: 'bins' }, h('div', {}, lab(w(far ? 'remote.arrives' : 'ui.output')), slots('output', 9, far ? 2 : 3)),
+    return h('div', { class: 'bins' }, h('div', {}, h('div', { class: 'top' }, lab(w(far ? 'remote.arrives' : 'ui.output')), far ? null : chip(w('hub.tidy'), () => send('tidy', {}), { tip: w('hub.tidy.tip'), off: l.take === false })), slots('output', 9, far ? 2 : 3)),
       h('div', { class: 'next' }, far ? linked ? [h('div', { class: 'lab' }, h('i', { class: 'tint', style: { background: hex(l.rgb) } }), l.name || w('chip.unnamed')), h('div', { class: 'line' }, slots('chip', 1, 1), h('div', { class: 'power', tip: w('hub.energy', power + ' %') }, bar(power / 100, 'warm'))), h('div', { class: 'sub', text: w('remote.price', full(l.price)) })] : null
         : [lab(coming.length ? w('hub.coming') : ''), coming.map(x => h('div', { class: 'soon' + (x.active ? '' : ' wait'), key: x.id, item: x.item }, icon(x.item), h('span', { class: 'l', text: (x.more || []).length ? '+ ' + x.more.length : '× ' + full(x.n) }), h('b', { text: x.wait < 0 ? '…' : w('ui.seconds', x.wait) })))]));
   }
@@ -66,7 +66,7 @@
       v.body = h('div', { class: 'depot' }, q.length ? h('div', { class: 'scroll' }, rows(q.map((y, i) => row({ key: y.id || 'q' + i, icon: icon(y.item, 'm'), name: y.item.name, sub: who(y), on: y === x, right: [(y.more || []).length ? '+ ' + y.more.length : '× ' + full(y.n), h('span', { class: y.active ? 'good' : '', text: wait(y) })], do: () => { ui.trip = y.id; Frame.redraw(); } })))) : none(w('hub.quiet')), bins(s, l, far, !far || l.price > 0));
       if (!x) { return; }
       v.card = [head({ icon: icon(x.item, 'l'), title: x.item.name, sub: who(x) }), (x.more || []).length ? pile([x.item].concat(x.more), { n: 9 }) : kv(w('hub.count'), full(x.n)), kv(w('hub.eta'), wait(x))];
-      v.go = { label: w('hub.cancel'), off: !x.mine || x.active, do: () => send('cancel', { id: x.id }) };
+      v.go = { label: w('hub.cancel'), off: !x.mine, do: () => send('cancel', { id: x.id }) };
     }
   };
 
@@ -89,7 +89,7 @@
         nav: [{ id: 'stock', label: w('panel.stock'), note: all(s).length ? full(all(s).length) : null }].concat(far ? [] : [{ id: 'cart', label: w('basket'), note: n || null, due: n > 0 }, { id: 'kept', label: w('basket.saved'), note: (l.kept || []).length || null }],
           [{ id: 'queue', label: w('order.running'), note: q.length || null, due: q.some(x => x.mine) }], far && l.price > 0 ? ['-', { id: 'panel', label: w('order.make'), do: () => send('panel', {}) }] : []),
         go: { label: w('ui.ask'), off: true }, // toujours là : les vraies cases ne sautent pas d'une page à l'autre
-        bag: [lab(w(far ? 'remote.leaves' : 'ui.input')), slots('input', 9, far ? 2 : 3), gap(), bag()]
+        bag: [h('div', { class: 'top' }, lab(w(far ? 'remote.leaves' : 'ui.input')), far ? null : [chip(w('hub.all'), () => send('store', {}), { tip: w('hub.all.tip') }), chip(w('hub.known'), () => send('store', { known: true }), { tip: w('hub.known.tip') })]), slots('input', 9, far ? 2 : 3), gap(), bag()]
       });
       if (far) { v.name = w('title.remote'); v.art = 'mod://skyzer_beyond/kit/art/allee.webp'; }
       PAGES[ui.at](s, ui, v, l, far);

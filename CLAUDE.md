@@ -56,9 +56,10 @@ contenu de monde (ruines, Gardiens, système Skyzer via Ad Astra), spawn protég
 
 ## Vérifier et lancer
 - Compiler ne suffit pas : `runServer` (et `runClient` pour tout ce qui s'affiche) avant de dire « ça marche ».
-- **Tout lancement de Minecraft** (client, serveur, GameTests, capture) passe par le verrou partagé :
-  `C:\Users\killi\.claude\lancement-minecraft.txt` + file `lancement-minecraft-attente.txt`, heure de fin annoncée
-  et rappel programmé. Procédure complète dans `C:\Users\killi\.claude\CLAUDE.md` §11.
+- **Tout lancement de Minecraft** (client, serveur, GameTests, capture), **tout build et tout test** passe par le lanceur
+  commun `D:\verrou-minecraft\lancer-minecraft.ps1` (`-Build` pour un build ou des tests), heure de fin annoncée pour un
+  essai long. Jamais d'écriture à la main dans les fichiers du verrou. Règles complètes, qui font foi :
+  `D:\verrou-minecraft\REGLES.md` ; exemples dans `docs/LANCER.md`.
 - Base de connaissances `D:\BDC` : la consulter avant de deviner une API Forge 47 (liste des notes utiles au §0.4
   du cahier) ; y verser la forme générale des pièges rencontrés.
 

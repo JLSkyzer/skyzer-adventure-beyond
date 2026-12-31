@@ -96,8 +96,8 @@
 
 ### 0.4 Règles de travail (rappel de `C:\Users\killi\.claude\CLAUDE.md`)
 - Lire `tasks/lessons.md` et `tasks/todo.md` du projet à chaque session ; les créer (chantier multi-étapes).
-- **Lancer Minecraft (client, serveur, GameTests) uniquement via la procédure de verrou**
-  (`C:\Users\killi\.claude\lancement-minecraft.txt` + file d'attente). Plusieurs sessions lancent le jeu sur ce PC.
+- **Lancer Minecraft (client, serveur, GameTests) uniquement par le lanceur commun**
+  (`D:\verrou-minecraft\lancer-minecraft.ps1`, règles dans `D:\verrou-minecraft\REGLES.md`). Plusieurs sessions lancent le jeu sur ce PC.
 - Base de connaissances `D:\BDC` : la consulter avant de deviner une API Forge 47. Notes directement utiles :
   - `Minecraft\Mixin, ModLauncher et chargement\Sous Forge 47 un jar du dossier mods peut remplacer la fenêtre de chargement anticipée par earlyWindowProvider.md`
   - `Minecraft\Rendu et OpenGL\Sous Forge 47 on remplace le texte du F3 en vidant les listes de CustomizeGuiOverlayEvent.DebugText en priorité LOWEST.md`

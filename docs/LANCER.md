@@ -8,15 +8,18 @@
 | `./gradlew compileJava` | compilation seule (rapide) |
 
 ## Avec Minecraft : **verrou obligatoire**
-Plusieurs sessions lancent Minecraft sur ce PC ; deux lancements en même temps le figent. Procédure complète :
-`C:\Users\killi\.claude\CLAUDE.md` §11. Résumé :
-1. Lire `C:\Users\killi\.claude\lancement-minecraft.txt`. Rempli → s'inscrire en fin de
-   `C:\Users\killi\.claude\lancement-minecraft-attente.txt` (`SKYZER_BEYOND — <heure>`), prévenir la session qui
-   tient le verrou (SendMessage), surveiller **en arrière-plan** jusqu'à ce qu'il soit vide et qu'on soit en tête.
-2. Vide et en tête : écrire `SKYZER_BEYOND — <ce qu'on lance> — <heure> — fin estimée <heure>`, retirer sa ligne de
-   la file, programmer un rappel à l'heure de fin, lancer.
-3. À la fin (réussite ou échec) : **vider** le verrou (ne pas supprimer le fichier), prévenir la suivante de la file.
-4. Ne jamais arrêter une JVM d'un autre projet.
+Plusieurs sessions, et d'autres IA, partagent ce PC et le mini PC. Le verrou est commun, dans `D:\verrou-minecraft` ; ses règles
+complètes, qui font foi, sont dans `D:\verrou-minecraft\REGLES.md`. Résumé :
+1. Toujours passer par le lanceur, pour le jeu comme pour un build ou des tests (`-Build`). Il prend la place et la rend tout seul :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\verrou-minecraft\lancer-minecraft.ps1" -Projet skyzer_beyond -Dossier "D:\Mods Minecraft\skyzer_adventure_beyond" -Commande ".\gradlew.bat runGameTestServer"
+```
+
+2. `-Sensible` pour un film, une capture ou une mesure ; `-Machine minipc` et un dossier en `C:\...` pour le mini PC.
+3. Code 75 : pas de place. Attendre en arrière-plan et prévenir la session qui la tient.
+4. Ne jamais écrire dans les fichiers du verrou à la main, ni arrêter le lancement d'un autre projet.
+5. Essai long : annoncer une heure de fin et vérifier à cette heure qu'il avance.
 
 Un sous-agent qui lance Minecraft reçoit cette procédure dans son brief.
 
@@ -50,7 +53,7 @@ Une session SSH n'a pas de bureau : la fenêtre s'ouvre par une tâche planifié
 charge, attend la fin du jeu et rend son code. Il se lance **par le lanceur partagé**, depuis le PC fixe :
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.claude\outils\lancer-minecraft.ps1" -Sensible -Projet skyzer_beyond -Machine minipc -Dossier "C:\srv\projet\skyzer_adventure_beyond" -Commande "powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack\client-distant.ps1 C:\srv\projet\skyzer-pack-test\client --xmx 10G -Dskyzer.film=<film>"
+powershell -NoProfile -ExecutionPolicy Bypass -File "D:\verrou-minecraft\lancer-minecraft.ps1" -Sensible -Projet skyzer_beyond -Machine minipc -Dossier "C:\srv\projet\skyzer_adventure_beyond" -Commande "powershell -NoProfile -ExecutionPolicy Bypass -File tools\pack\client-distant.ps1 C:\srv\projet\skyzer-pack-test\client --xmx 10G -Dskyzer.film=<film>"
 ```
 
 - Il lui faut `C:\srv\projet\skyzer-pack-test\client` (la copie du pack) et `...\install` (`libraries`, `assets`, `versions` de l'installation CurseForge,

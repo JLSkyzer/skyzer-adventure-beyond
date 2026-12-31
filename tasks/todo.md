@@ -10,7 +10,7 @@ Contrat commun : `docs/ARCHITECTURE.md`. Lancer Minecraft : `docs/LANCER.md` (ve
 3. Une validation de Killian (visuel, structure, musique, police, décision) **ne bloque pas le reste** : poser le
    provisoire prévu par le plan, cocher la tâche « en attente de validation » ci-dessous, passer à la suite.
 4. Jamais toucher l'instance du pack de Killian ; les essais « pack complet » se font sur une copie.
-5. Tout lancement de Minecraft : verrou `C:\Users\killi\.claude\lancement-minecraft.txt` + file, heure de fin, rappel.
+5. Tout lancement de Minecraft : par le lanceur commun `D:\verrou-minecraft\lancer-minecraft.ps1` (voir `docs/LANCER.md`).
 6. Tenir cette page à jour : cocher, noter les preuves courtes, les attentes de Killian et les écarts.
 
 ## État

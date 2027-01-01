@@ -533,3 +533,12 @@ Lots :
 - [x] Pont entre WebDisplays et Erinium MCEF, essayé dans la copie du pack avec Canary.
 - [x] Installé dans le vrai pack ; sauvegarde dans `curseforge/minecraft/Sauvegardes/2026-12-29 avant Skyzer Beyond`.
 - [ ] Écrans WebDisplays tournés par Stellarity : à régler si Killian le veut.
+
+## Livre de quêtes à 10 000 quêtes (01/01/2027)
+
+- [x] Envoi du livre et de l'éditeur en morceaux, sans limite ni texte coupé ; sommaire envoyé à la suite. Preuve : `ChronicleScaleGameTests`.
+- [x] Suivi des objectifs par index : chaque évènement ne regarde que les quêtes concernées.
+- [x] Groupes repliables et recherche dans tout le livre (livre et éditeur).
+- [x] Quêtes de démonstration retirées ; les copies déjà installées et jamais retouchées s'effacent au démarrage. Restent les trois groupes des Actes.
+- Format des fichiers de quêtes : inchangé. Le changer seulement après l'avoir dit à Killian.
+- Version 0.2.0. Passe du 02/01/2027 : 768 essais en jeu, essais unitaires, film `livre-immense` dans la copie du pack.

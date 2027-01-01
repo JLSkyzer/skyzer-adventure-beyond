@@ -380,16 +380,20 @@ public final class WebPageHost {
 
     /** État complet reçu du serveur. */
     public void state(JsonObject s) {
+        if (ready) {
+            call("Kit._state", WebStateResolver.resolveForClient(s)); // la page garde de son côté ce qui n'est pas renvoyé
+        }
+        WebJsonMergePatch.keep(state instanceof JsonObject old ? old : new JsonObject(), s);
         state = s;
         stateReceived = true;
-        if (ready) {
-            call("Kit._state", WebStateResolver.resolveForClient(s));
-        }
     }
 
     /** Différence reçue du serveur : fusionnée dans l'état local ; avant {@code ready}, un seul état complet suivra. */
     public void patch(JsonObject patch) {
-        state = WebJsonMergePatch.apply(state == null ? new JsonObject() : state, patch);
+        if (!(state instanceof JsonObject)) {
+            state = new JsonObject();
+        }
+        WebJsonMergePatch.into((JsonObject) state, patch);
         stateReceived = true;
         if (ready) {
             call("Kit._patch", WebStateResolver.resolveForClient(patch));

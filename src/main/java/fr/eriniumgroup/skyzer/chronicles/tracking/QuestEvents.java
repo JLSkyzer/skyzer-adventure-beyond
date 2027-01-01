@@ -24,7 +24,7 @@ public final class QuestEvents {
 
     public static void fire(@Nullable ServerPlayer p, QuestEvent event) {
         if (p != null && ChroniclesConfig.enabled()) {
-            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.EVENT,
+            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.EVENT, event,
                     o -> ((EventObjective) o).event() == event, 1);
         }
     }

@@ -1,6 +1,5 @@
 package fr.eriniumgroup.skyzer.world;
 
-import fr.eriniumgroup.skyzer.core.config.DataDir;
 import fr.eriniumgroup.skyzer.core.registry.ModRegistries;
 import fr.eriniumgroup.skyzer.spawn.tavern.RumorSources;
 import fr.eriniumgroup.skyzer.world.block.SapGeodeFeature;
@@ -14,7 +13,6 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.config.ModConfig;
@@ -22,9 +20,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /** Branchement du contenu de monde (M13). */
 public final class WorldSetup {
-
-    /** Quête installée seulement quand la Sève existe dans le monde. */
-    public static final String SAP_QUEST = "chronicles/chapters/prologue/quests/prologue_seve.json";
 
     private WorldSetup() {}
 
@@ -50,11 +45,5 @@ public final class WorldSetup {
         });
         MinecraftForge.EVENT_BUS.register(RuinEvents.class);
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> RuinCommands.register(e.getDispatcher()));
-        // avant la lecture des Chroniques (au démarrage du serveur)
-        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent e) -> {
-            if (WorldFlags.enabled(WorldFlags.SAP_GEODES)) {
-                DataDir.installDefault(SAP_QUEST);
-            }
-        });
     }
 }

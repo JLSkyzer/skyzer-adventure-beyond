@@ -64,6 +64,33 @@ class DataDirTest {
         assertTrue(Files.exists(b));
     }
 
+    private static final String TABLE = "chronicles/reward_tables/t.json", QUEST = "chronicles/chapters/a/quests/q.json";
+
+    @Test void retireLaDemonstrationQuiNEstPlusLivree(@TempDir Path root) throws IOException {
+        pose(root, "v1");
+        DataDir.copyMissing(root, List.of(QUEST, TABLE, "chronicles/groups.json"), e -> open("v1"));
+        Path mine = root.resolve("chronicles/chapters/mien/chapter.json");
+        Files.createDirectories(mine.getParent());
+        Files.writeString(mine, "MAIN");
+        assertEquals(4, DataDir.withdraw(root, List.of("chronicles/groups.json")));
+        assertFalse(Files.exists(root.resolve("chronicles/chapters/a")));
+        assertFalse(Files.exists(root.resolve(TABLE)));
+        assertTrue(Files.exists(root.resolve("chronicles/groups.json")));
+        assertEquals("MAIN", Files.readString(mine));
+        assertEquals(0, DataDir.withdraw(root, List.of("chronicles/groups.json")));
+    }
+
+    @Test void gardeEnEntierUnChapitreRetouche(@TempDir Path root) throws IOException {
+        pose(root, "v1");
+        DataDir.copyMissing(root, List.of(QUEST, TABLE), e -> open("v1"));
+        Files.writeString(root.resolve(QUEST), "{\"table\":\"t\"}");
+        Files.writeString(root.resolve("chronicles/chapters/b/ajout.json"), "MAIN");
+        assertEquals(0, DataDir.withdraw(root, List.of()));
+        assertTrue(Files.exists(root.resolve("chronicles/chapters/a/chapter.json")));
+        assertTrue(Files.exists(root.resolve("chronicles/chapters/b/chapter.json")));
+        assertTrue(Files.exists(root.resolve(TABLE)));
+    }
+
     @Test void refuseLesCheminsQuiSortent(@TempDir Path root) throws IOException {
         Path parent = root.resolve("sous");
         Files.createDirectories(parent);

@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,37 +40,57 @@ public final class DependencyGraph {
         return g.cycles;
     }
 
-    private void visit(String v) {
+    /** Une quête en cours de visite et la prochaine de ses dépendances à suivre. */
+    private record Step(String node, Iterator<String> next) {}
+
+    private void open(Deque<Step> path, String v) {
         index.put(v, counter);
         low.put(v, counter);
         counter++;
         stack.push(v);
         onStack.add(v);
-        boolean self = false;
-        for (String w : edges.getOrDefault(v, List.of())) {
-            if (!edges.containsKey(w)) {
+        path.push(new Step(v, edges.getOrDefault(v, List.of()).iterator()));
+    }
+
+    /** Sans appel récursif : une suite de dix mille quêtes ne déborde pas la pile. */
+    private void visit(String start) {
+        Deque<Step> path = new ArrayDeque<>();
+        open(path, start);
+        while (!path.isEmpty()) {
+            String v = path.peek().node();
+            if (path.peek().next().hasNext()) {
+                String w = path.peek().next().next();
+                if (!edges.containsKey(w)) {
+                    continue;
+                }
+                if (!index.containsKey(w)) {
+                    open(path, w);
+                } else if (onStack.contains(w)) {
+                    low.put(v, Math.min(low.get(v), index.get(w)));
+                }
                 continue;
             }
-            self |= w.equals(v);
-            if (!index.containsKey(w)) {
-                visit(w);
-                low.put(v, Math.min(low.get(v), low.get(w)));
-            } else if (onStack.contains(w)) {
-                low.put(v, Math.min(low.get(v), index.get(w)));
+            path.pop();
+            if (!path.isEmpty()) {
+                low.merge(path.peek().node(), low.get(v), Math::min);
+            }
+            if (low.get(v).equals(index.get(v))) {
+                close(v);
             }
         }
-        if (low.get(v).equals(index.get(v))) {
-            List<String> component = new ArrayList<>();
-            String w;
-            do {
-                w = stack.pop();
-                onStack.remove(w);
-                component.add(w);
-            } while (!w.equals(v));
-            if (component.size() > 1 || self) {
-                Collections.sort(component);
-                cycles.add(component);
-            }
+    }
+
+    private void close(String v) {
+        List<String> component = new ArrayList<>();
+        String w;
+        do {
+            w = stack.pop();
+            onStack.remove(w);
+            component.add(w);
+        } while (!w.equals(v));
+        if (component.size() > 1 || edges.getOrDefault(v, List.of()).contains(v)) {
+            Collections.sort(component);
+            cycles.add(component);
         }
     }
 }

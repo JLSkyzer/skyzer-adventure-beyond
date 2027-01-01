@@ -53,7 +53,7 @@ public final class ObjectiveEvents {
         if (!ChroniclesConfig.enabled() || stack.isEmpty() || count <= 0) {
             return;
         }
-        ChroniclesService.get(p.server).addProgress(p, ObjectiveType.CRAFT, o -> {
+        ChroniclesService.get(p.server).addProgress(p, ObjectiveType.CRAFT, ForgeRegistries.ITEMS.getKey(stack.getItem()), o -> {
             CraftObjective c = (CraftObjective) o;
             return (!smelted || c.includeSmelting()) && ItemMatch.matches(c.item(), c.tag(), stack);
         }, count);
@@ -65,7 +65,7 @@ public final class ObjectiveEvents {
             return;
         }
         var type = e.getEntity().getType();
-        ChroniclesService.get(p.server).addProgress(p, ObjectiveType.KILL, o -> {
+        ChroniclesService.get(p.server).addProgress(p, ObjectiveType.KILL, ForgeRegistries.ENTITY_TYPES.getKey(type), o -> {
             KillObjective k = (KillObjective) o;
             return k.entity().map(id -> id.equals(ForgeRegistries.ENTITY_TYPES.getKey(type))).orElse(false)
                     || k.entityTag().map(tag -> type.is(TagKey.create(Registries.ENTITY_TYPE, tag))).orElse(false);
@@ -76,7 +76,7 @@ public final class ObjectiveEvents {
     public static void onPlace(BlockEvent.EntityPlaceEvent e) {
         if (ChroniclesConfig.enabled() && e.getEntity() instanceof ServerPlayer p) {
             BlockState state = e.getPlacedBlock();
-            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.PLACE, o -> {
+            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.PLACE, ForgeRegistries.BLOCKS.getKey(state.getBlock()), o -> {
                 PlaceObjective b = (PlaceObjective) o;
                 return block(state, b.block(), b.blockTag());
             }, 1);
@@ -87,7 +87,7 @@ public final class ObjectiveEvents {
     public static void onBreak(BlockEvent.BreakEvent e) {
         if (ChroniclesConfig.enabled() && e.getPlayer() instanceof ServerPlayer p) {
             BlockState state = e.getState();
-            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.BREAK, o -> {
+            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.BREAK, ForgeRegistries.BLOCKS.getKey(state.getBlock()), o -> {
                 BreakObjective b = (BreakObjective) o;
                 return block(state, b.block(), b.blockTag());
             }, 1);
@@ -103,7 +103,7 @@ public final class ObjectiveEvents {
     public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent e) {
         if (ChroniclesConfig.enabled() && e.getEntity() instanceof ServerPlayer p) {
             ResourceLocation id = e.getAdvancement().getId();
-            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.ADVANCEMENT,
+            ChroniclesService.get(p.server).addProgress(p, ObjectiveType.ADVANCEMENT, id,
                     o -> ((AdvancementObjective) o).advancement().equals(id), 1);
         }
     }

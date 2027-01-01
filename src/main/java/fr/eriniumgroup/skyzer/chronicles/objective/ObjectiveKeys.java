@@ -12,7 +12,35 @@ import java.util.Optional;
  */
 public final class ObjectiveKeys {
 
+    /** Un objectif qui ne nomme pas une cible unique (étiquette, zone, niveau…). */
+    public static final Object ANY_TARGET = new Object();
+
     private ObjectiveKeys() {}
+
+    /** Ce qu'un événement doit viser pour concerner cet objectif : un identifiant, ou {@link #ANY_TARGET}. */
+    public static Object exactTarget(Objective o) {
+        Optional<?> one = Optional.empty();
+        if (o instanceof ItemObjective i) {
+            one = i.item();
+        } else if (o instanceof CraftObjective c) {
+            one = c.item();
+        } else if (o instanceof KillObjective k) {
+            one = k.entity();
+        } else if (o instanceof PlaceObjective b) {
+            one = b.block();
+        } else if (o instanceof BreakObjective b) {
+            one = b.block();
+        } else if (o instanceof VisitBiomeObjective b) {
+            one = b.biome();
+        } else if (o instanceof VisitDimensionObjective d) {
+            one = Optional.of(d.dimension());
+        } else if (o instanceof AdvancementObjective a) {
+            one = Optional.of(a.advancement());
+        } else if (o instanceof EventObjective e) {
+            one = Optional.of(e.event());
+        }
+        return one.isPresent() ? one.get() : ANY_TARGET;
+    }
 
     public static List<String> of(List<Objective> objectives) {
         Map<String, Integer> seen = new HashMap<>();
@@ -22,7 +50,7 @@ public final class ObjectiveKeys {
             int n = seen.merge(key, 1, Integer::sum);
             out.add(n == 1 ? key : key + "~" + n);
         }
-        return out;
+        return List.copyOf(out);
     }
 
     /** Un objectif d'état se constate (posséder, niveau, progrès, lieu, statistique) ; les autres comptent des gestes. */

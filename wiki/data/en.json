@@ -6783,11 +6783,6 @@
        "Give the book on first join."
       ],
       [
-       "chronicles.book_page_size",
-       "200",
-       "Maximum quests shown per chapter (10 to 500)."
-      ],
-      [
        "market.enabled / windowHours / referenceVolume",
        "true / 12 / 1000",
        "Living market, sliding window, volume that halves the buyback."
@@ -7064,7 +7059,7 @@
       [
        "sapGeodes.generate",
        "true",
-       "Generates Sap geodes, puts Sap in the Terminal and order/shipping terminal recipes, and installs the quest."
+       "Generates Sap geodes, and puts Sap in the Terminal and order/shipping terminal recipes."
       ],
       [
        "guardians.enabled",
@@ -7107,7 +7102,7 @@
     },
     {
      "k": "text",
-     "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency keeps the quest locked (warning in the log). A file shipped with the mod and never edited follows updates; edited, it is kept; deleted, it does not come back. Rewards: item, eclats (cents, and crew: true for the Crew vault), xp, loot_table, command, reward_table (table, rolls), choice (table: the player picks). Everything is detailed in chronicles/LISEZMOI.md. A repeatable quest has a cooldown of at least 60 s (a shorter one in a file is raised, with a warning). Objective progress follows its id; without one, its type and target: reordering keeps it, changing the target resets it (the editor assigns an id on save). After a reload, a quest whose objectives are already met completes. A table in use cannot be deleted; a chapter too big to display is refused by the editor."
+     "t": "A file name is the identifier (a-z, 0-9, _, 48 at most); a quest identifier is unique across the folder. A text is written {\"fr_fr\": …, \"en_us\": …} or as a translation key. An unreadable file is logged, skipped and never rewritten: fix it by hand. An unknown or looping dependency keeps the quest locked (warning in the log). A file shipped with the mod and never edited follows updates; edited, it is kept; deleted, it does not come back. The mod ships the three Act groups and no quest: everything is yours to write. No limit on numbers (tried with 10,000 quests in 100 chapters). Rewards: item, eclats (cents, and crew: true for the Crew vault), xp, loot_table, command, reward_table (table, rolls), choice (table: the player picks). Everything is detailed in chronicles/LISEZMOI.md. A repeatable quest has a cooldown of at least 60 s (a shorter one in a file is raised, with a warning). Objective progress follows its id; without one, its type and target: reordering keeps it, changing the target resets it (the editor assigns an id on save). After a reload, a quest whose objectives are already met completes. A table in use cannot be deleted; a chapter too big to display is refused by the editor."
     },
     {
      "k": "problems",

@@ -1,8 +1,10 @@
 package fr.eriniumgroup.skyzer.web;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPart;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPurse;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
@@ -13,6 +15,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -57,7 +60,7 @@ public final class WebNet {
         }
         WebSessions.open(p, screen, pos);
         sendPurse(p, true);
-        WebSetup.PACKETS.send(p, new S2CWebOpen(screen, init.toString(), pos));
+        send(p, init, json -> new S2CWebOpen(screen, json, pos));
     }
 
     /** Ouvre un menu (écran hybride : vraies cases + page) puis donne son état initial à la page. */
@@ -67,14 +70,32 @@ public final class WebNet {
         NetworkHooks.openScreen(p, provider, extra);
         WebSessions.open(p, screen, pos);
         sendPurse(p, true);
-        WebSetup.PACKETS.send(p, new S2CWebOpen(screen, init.toString(), pos));
+        send(p, init, json -> new S2CWebOpen(screen, json, pos));
     }
 
-    /** État complet, ignoré si l'écran n'est pas la session courante du joueur. */
-    public static void push(ServerPlayer p, String screen, JsonObject state) {
+    /** Un texte trop long pour un paquet part en morceaux, dans l'ordre : rien n'est refusé ni raccourci. */
+    private static void send(ServerPlayer p, JsonObject json, Function<String, Object> packet) {
+        List<String> parts = WebParts.split(json.toString(), WebProtocol.MAX_STATE_CHARS);
+        int last = parts.size() - 1;
+        for (int i = 0; i < last; i++) {
+            WebSetup.PACKETS.send(p, new S2CWebPart(i == 0, parts.get(i)));
+        }
+        WebSetup.PACKETS.send(p, packet.apply(parts.get(last)));
+    }
+
+    /**
+     * État complet, ignoré si l'écran n'est pas la session courante du joueur. {@code keep} : ce que la page a déjà et
+     * garde tel quel (une longue liste envoyée une fois).
+     */
+    public static void push(ServerPlayer p, String screen, JsonObject state, String... keep) {
         if (isCurrent(p, screen)) {
             answered = true;
-            WebSetup.PACKETS.send(p, new S2CWebState(screen, state.toString()));
+            if (keep.length > 0) {
+                JsonArray keys = new JsonArray();
+                List.of(keep).forEach(keys::add);
+                state.add(WebProtocol.KEEP, keys);
+            }
+            send(p, state, json -> new S2CWebState(screen, json));
             sendPurse(p, false);
         }
     }
@@ -85,7 +106,7 @@ public final class WebNet {
             return;
         }
         answered = true;
-        WebSetup.PACKETS.send(p, new S2CWebPatch(screen, mergePatch.toString()));
+        send(p, mergePatch, json -> new S2CWebPatch(screen, json));
         sendPurse(p, false);
     }
 

@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Objects;
+import java.util.LinkedHashSet;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
@@ -43,30 +43,39 @@ public final class BookActions implements ChroniclesService.Listener {
 
     /** Chapitre affiché par joueur (pour n'envoyer que ses différences). */
     private static final Map<UUID, String> VIEWING = new ConcurrentHashMap<>();
+    private static final IndexFeed INDEX = new IndexFeed(SCREEN, "index", BookJson::index);
+    /** Quêtes changées depuis la dernière différence envoyée : cent changements d'un coup n'en font qu'une. */
+    private static final Map<UUID, Set<String>> CHANGED = new ConcurrentHashMap<>();
+    /** Au-delà, la page est redonnée en entier. */
+    private static final int MANY = 500;
 
     public static void register() {
         WebActionRouter.registerOpen(SCREEN, (p, payload) -> openBook(p));
-        WebActionRouter.register(SCREEN, "init", (p, in) -> show(p, VIEWING.get(p.getUUID())));
-        WebActionRouter.register(SCREEN, "chapter.open", (p, in) -> show(p, id(in, "chapter")));
+        WebActionRouter.register(SCREEN, "init", (p, in) -> show(p, VIEWING.get(p.getUUID()), true));
+        WebActionRouter.register(SCREEN, "chapter.open", (p, in) -> show(p, id(in, "chapter"), false));
         WebActionRouter.register(SCREEN, "quest.claim", (p, in) -> {
             String quest = id(in, "quest");
             if (enabled(p) && quest != null) {
                 ChroniclesService.get(p.server).claim(p, quest, picks(in));
+                flush(p);
             }
         });
         WebActionRouter.register(SCREEN, "quest.claim_all", (p, in) -> {
             if (enabled(p)) {
                 ChroniclesService.get(p.server).claimAll(p);
+                flush(p);
             }
         });
         WebActionRouter.register(SCREEN, "objective.check", (p, in) -> {
             if (enabled(p)) {
                 check(p, id(in, "quest"), index(in));
+                flush(p);
             }
         });
         WebActionRouter.register(SCREEN, "objective.deliver", (p, in) -> {
             if (enabled(p)) {
                 deliver(p, id(in, "quest"), index(in), in.has("special") && in.get("special").getAsBoolean());
+                flush(p);
             }
         });
         WebActionRouter.register(SCREEN, "quest.follow", (p, in) -> {
@@ -86,6 +95,7 @@ public final class BookActions implements ChroniclesService.Listener {
         JsonObject state = BookJson.forPlayer(p, ChroniclesService.get(p.server).lastChapter(p.getUUID()));
         remember(p, state);
         WebNet.open(p, SCREEN, BookTabs.decorate(p, SCREEN, state), null);
+        INDEX.start(p, VIEWING.get(p.getUUID()));
         return true;
     }
 
@@ -104,14 +114,25 @@ public final class BookActions implements ChroniclesService.Listener {
         PossessionTicker.evaluate(p.server, team, members.isEmpty() ? List.of(p) : members);
     }
 
-    private static void show(ServerPlayer p, @Nullable String chapter) {
+    /** {@code all} : le sommaire repart aussi ; sinon la page garde celui qu'elle a. */
+    private static void show(ServerPlayer p, @Nullable String chapter, boolean all) {
         if (!enabled(p)) {
             return;
         }
         refreshState(p);
+        push(p, chapter, all);
+    }
+
+    private static void push(ServerPlayer p, @Nullable String chapter, boolean all) {
         JsonObject state = BookJson.forPlayer(p, chapter);
         remember(p, state);
-        WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state));
+        if (all) {
+            CHANGED.remove(p.getUUID());
+            WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state));
+            INDEX.start(p, VIEWING.get(p.getUUID()));
+        } else {
+            WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state), "index");
+        }
     }
 
     private static void remember(ServerPlayer p, JsonObject state) {
@@ -239,35 +260,58 @@ public final class BookActions implements ChroniclesService.Listener {
             if (WebSessions.current(p).filter(SCREEN::equals).isEmpty()) {
                 continue;
             }
-            String chapter = VIEWING.get(p.getUUID());
-            if (chapter != null) {
-                WebNet.patch(p, SCREEN, BookJson.progressPatch(p, chapter, quests));
+            CHANGED.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>()).addAll(quests);
+        }
+    }
+
+    /** Chaque tick : ce qui a changé, puis la suite du sommaire. */
+    public static void tick(MinecraftServer server) {
+        for (UUID id : List.copyOf(CHANGED.keySet())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null) {
+                CHANGED.remove(id);
+            } else {
+                flush(p);
             }
+        }
+        INDEX.tick(server);
+    }
+
+    /** Envoie tout de suite ce qui attend pour ce joueur : il vient d'agir et regarde la page. */
+    private static void flush(ServerPlayer p) {
+        Set<String> quests = CHANGED.remove(p.getUUID());
+        String chapter = VIEWING.get(p.getUUID());
+        if (quests == null || chapter == null || WebSessions.current(p).filter(SCREEN::equals).isEmpty()) {
+            return;
+        }
+        if (quests.size() > MANY) {
+            push(p, chapter, true);
+        } else {
+            WebNet.patch(p, SCREEN, BookJson.progressPatch(p, chapter, quests));
         }
     }
 
     /**
-     * Après une modification des définitions : état complet aux livres ouverts. {@code quests} : seulement ceux qui
-     * montrent le chapitre d'une de ces quêtes ; {@code null} : tous.
+     * Après une modification des définitions. {@code quests} : les seules quêtes touchées, le reste du sommaire ne repart
+     * pas ; {@code null} : tout.
      */
     public static void refreshViewers(MinecraftServer server, @Nullable Set<String> quests) {
-        var chapterOf = ChronicleRepository.get().definitions().chapterOfQuest();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (quests == null) {
-                ChroniclesNetwork.follow(p);
+            ChroniclesNetwork.follow(p);
+            if (WebSessions.current(p).filter(SCREEN::equals).isEmpty()) {
+                continue;
             }
-            String viewing = VIEWING.get(p.getUUID());
-            if (WebSessions.current(p).filter(SCREEN::equals).isPresent()
-                    && (quests == null || quests.stream().anyMatch(q -> Objects.equals(chapterOf.get(q), viewing)))) {
-                JsonObject state = BookJson.forPlayer(p, VIEWING.get(p.getUUID()));
-                remember(p, state);
-                WebNet.push(p, SCREEN, BookTabs.decorate(p, SCREEN, state));
+            push(p, VIEWING.get(p.getUUID()), quests == null);
+            if (quests != null) {
+                CHANGED.computeIfAbsent(p.getUUID(), k -> new LinkedHashSet<>()).addAll(quests);
             }
         }
     }
 
     public static void forget(UUID player) {
         VIEWING.remove(player);
+        CHANGED.remove(player);
+        INDEX.forget(player);
     }
 
     @Nullable

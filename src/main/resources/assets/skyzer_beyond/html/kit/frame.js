@@ -205,9 +205,27 @@
 
   function navRow(v, e) {
     if (e === '-') { return h('hr'); }
+    if (e.fold) { return folder(v, e); }
     if (e.head) { return h('div', { class: 'grp', text: e.head, style: e.color ? { color: e.color } : undefined }); }
     return h('button', { key: 'n:' + e.id, class: e.id === v.at ? 'on' : '', disabled: e.off, tip: e.tip, on: { click: () => go(e.id, e.do) } }, e.icon || null,
       h('span', { class: 'l', text: e.label }), e.note !== undefined && e.note !== null && e.note !== '' ? h('b', { class: e.due ? 'due' : '' }, e.note) : e.due ? h('i', { class: 'due' }) : null);
+  }
+  /* Groupe qu'on replie : { fold, label, color, note, kids }. Une longue liste n'ouvre que le groupe où l'on est. */
+  const SHORT = 14;
+  let lastAt = null;
+  function folder(v, e) {
+    const here = e.kids.some(k => k.id === v.at), due = e.kids.some(k => k.due), folds = page.ui.folds;
+    const open = e.fold in folds ? folds[e.fold] : here || list(v.nav).reduce((n, x) => n + (x.fold ? x.kids.length : 0), 0) <= SHORT;
+    return [h('button', { class: 'grp' + (open ? ' open' : ''), key: 'g:' + e.fold, 'aria-expanded': open ? 'true' : 'false', on: { click: () => { folds[e.fold] = !open; redraw(); } } },
+      h('i', { class: 'arw' }), h('span', { class: 'l', text: e.label, style: e.color ? { color: e.color } : undefined }), open ? null : h('b', { class: due ? 'due' : '' }, e.note)), open ? e.kids.map(k => navRow(v, k)) : null];
+  }
+  /* L'entrée où l'on arrive se voit : son groupe s'ouvre et la liste défile jusqu'à elle. */
+  function arrive(v) {
+    if (!v.at || v.at === lastAt) { return false; }
+    const home = list(v.nav).find(e => e.fold && e.kids.some(k => k.id === v.at));
+    lastAt = v.at;
+    if (home) { delete page.ui.folds[home.fold]; }
+    return true;
   }
   function go(id, fn) {
     sure = null; page.ui.say = null;
@@ -258,9 +276,10 @@
   function draw() {
     if (!page || broken || !Kit.init || !page.ready(Kit.state)) { return; }
     if (!root) { arrived(); }
-    const next = build(page.view(Kit.state || {}, page.ui)), first = !root;
+    const v = page.view(Kit.state || {}, page.ui), moved = arrive(v), next = build(v), first = !root;
     if (first) { root = next; document.body.appendChild(root); } else { morph(root, next); }
     root.querySelectorAll('*').forEach(e => { if (e._draw) { e._draw(e); } });
+    if (moved) { const on = root.querySelector('.ents .on'); if (on) { on.scrollIntoView({ block: 'nearest' }); } }
     fit(root.querySelector('.place h2'));
     measure(); draft();
     if (page.after) { page.after(Kit.state || {}, page.ui); }
@@ -370,7 +389,7 @@
   Kit.onInit(() => { if (broken || !page) { broken = true; notice(tr(K + 'broken'), true); } });
   function start(def) {
     page = Object.assign({ ready: s => !!s, name: '', ui: {} }, def);
-    page.ui = Object.assign({ f: {}, at: null, say: null }, def.ui);
+    page.ui = Object.assign({ f: {}, at: null, say: null, folds: {} }, def.ui);
     document.body.classList.add('framed');
     Kit.onInit(a => {
       me = Object.assign({}, me, a.me); calm = calm || !!a.calm; document.body.classList.toggle('calm', calm); redraw();

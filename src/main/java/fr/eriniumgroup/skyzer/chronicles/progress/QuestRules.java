@@ -12,7 +12,13 @@ public final class QuestRules {
     private QuestRules() {}
 
     public static boolean dependenciesMet(Quest q, Predicate<String> isComplete) {
-        return q.dependencies().quests().stream().filter(isComplete).count() >= q.dependencies().need();
+        int met = 0;
+        for (String d : q.dependencies().quests()) {
+            if (isComplete.test(d)) {
+                met++;
+            }
+        }
+        return met >= q.dependencies().need();
     }
 
     /** Une quête déjà terminée le reste, même si le staff lui ajoute ensuite une dépendance. */

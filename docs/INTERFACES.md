@@ -57,7 +57,7 @@ Frame.page({
 | Champ | Sens |
 |---|---|
 | `name`, `status`, `ok`, `bad`, `art` | en-tête de gauche ; `art` : adresse ou nœud (blason) |
-| `at`, `nav` | sous-page affichée ; entrées `{ id, label, note, due, off, tip, icon, do }`, `'-'`, ou `{ head, color }`. Sans `do`, l'entrée change `ui.at` |
+| `at`, `nav` | sous-page affichée ; entrées `{ id, label, note, due, off, tip, icon, do }`, `'-'`, `{ head, color }`, ou un groupe qui se replie `{ fold, label, color, note, kids }` (longues listes : seul le groupe courant s'ouvre). Sans `do`, l'entrée change `ui.at` |
 | `title`, `tools`, `lead`, `body`, `bodyKey` | milieu ; `lead` ne défile pas ; changer `bodyKey` remonte le défilement |
 | `over: true` | le contenu remplit tout le milieu, titre et outils par-dessus (cartes, plans) |
 | `live: 'texte'` | pas de milieu : le jeu reste visible, ce texte en haut |

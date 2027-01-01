@@ -21,7 +21,8 @@ commande affiche le nombre de groupes, chapitres, quêtes et tables, puis les er
 Où en est un joueur, même absent : `/skz chronicles info <joueur> [quête]`.
 
 Mises à jour du mod : un fichier livré que vous n'avez pas touché est remplacé par sa nouvelle version ; retouché, il
-est gardé ; supprimé, il ne revient pas.
+est gardé ; supprimé, il ne revient pas. Les groupes des trois Actes sont livrés, mais aucune quête :
+tout est à écrire. Les quêtes de démonstration des anciennes versions s'effacent seules, sauf un chapitre retouché.
 
 ## Règles d'écriture
 
@@ -264,8 +265,8 @@ quête de taille 1.5 ou plus ; progression de gauche à droite.
 
 ## Écrire beaucoup de quêtes
 
-- Le livre n'affiche que les 200 premières quêtes d'un chapitre (réglage serveur `book_page_size`, 10 à 500).
-  Conseil : 20 à 50 quêtes par chapitre.
+- Aucune limite de nombre : le livre est essayé avec 10 000 quêtes dans 100 chapitres. Conseil : 20 à 50 quêtes par
+  chapitre (la carte reste lisible), et des groupes de 10 à 15 chapitres (ils se replient dans la liste).
 - Ids stables, préfixés et numérotés : `chapitre_NN_sujet`.
 - Générez par lot, puis `/skz chronicles reload` et visez **0 erreur, 0 avertissement**.
 

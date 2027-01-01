@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /** Dossier de données versionnées {@code config/skyzer_beyond/} et copie des fichiers d'exemple. */
 public final class DataDir {
@@ -61,6 +62,10 @@ public final class DataDir {
                 if (!t.isEmpty() && !t.startsWith("#")) {
                     entries.add(t);
                 }
+            }
+            int gone = withdraw(root(), entries);
+            if (gone > 0) {
+                SkyzerBeyond.LOGGER.info("[skyzer_beyond] {} example file(s) no longer shipped removed from {}", gone, root());
             }
             int n = copyMissing(root(), entries, e -> SkyzerBeyond.class.getResourceAsStream(base + e));
             if (n > 0) {
@@ -142,11 +147,87 @@ public final class DataDir {
             }
         }
         if (!record.equals(before)) {
-            JsonObject out = new JsonObject();
-            record.forEach(out::addProperty);
-            Files.writeString(recordFile, new GsonBuilder().setPrettyPrinting().create().toJson(out), StandardCharsets.UTF_8);
+            writeRecord(recordFile, record);
         }
         return copied;
+    }
+
+    /** Ce que le mod livrait comme démonstration et ne livre plus. */
+    private static final String CHAPTERS = "chronicles/chapters/", TABLES = "chronicles/reward_tables/";
+
+    /**
+     * Retire les chapitres de démonstration que le mod ne livre plus. Un chapitre part d'un bloc, et seulement si chacun de
+     * ses fichiers est exactement celui que le mod a posé : un fichier retouché ou ajouté le garde en entier. Une table part
+     * si plus aucune quête ne la cite. Rend le nombre de fichiers retirés.
+     */
+    static int withdraw(Path root, List<String> shipped) throws IOException {
+        Path recordFile = root.resolve(RECORD);
+        Map<String, String> record = readRecord(recordFile);
+        Map<String, List<String>> chapters = new TreeMap<>();
+        List<String> tables = new ArrayList<>();
+        for (String entry : record.keySet()) {
+            if (shipped.contains(entry) || entry.contains("..")) {
+                continue;
+            }
+            if (entry.startsWith(CHAPTERS) && entry.indexOf('/', CHAPTERS.length()) > 0) {
+                chapters.computeIfAbsent(entry.substring(0, entry.indexOf('/', CHAPTERS.length())), k -> new ArrayList<>()).add(entry);
+            } else if (entry.startsWith(TABLES)) {
+                tables.add(entry);
+            }
+        }
+        int removed = 0;
+        for (Map.Entry<String, List<String>> e : chapters.entrySet()) {
+            Path dir = root.resolve(e.getKey());
+            boolean ours = true;
+            for (Path file : files(dir)) {
+                String entry = root.relativize(file).toString().replace('\\', '/');
+                ours &= hash(Files.readAllBytes(file)).equals(record.get(entry));
+            }
+            if (ours) {
+                removed += delete(root, e.getValue(), record);
+                Files.deleteIfExists(dir.resolve("quests"));
+                Files.deleteIfExists(dir);
+            }
+        }
+        for (String entry : tables) {
+            Path file = root.resolve(entry);
+            String id = entry.substring(TABLES.length()).replace(".json", "");
+            boolean used = false;
+            for (Path quest : files(root.resolve(CHAPTERS))) {
+                used |= Files.readString(quest, StandardCharsets.UTF_8).contains('"' + id + '"');
+            }
+            if (!used && (!Files.exists(file) || hash(Files.readAllBytes(file)).equals(record.get(entry)))) {
+                removed += delete(root, List.of(entry), record);
+            }
+        }
+        if (!chapters.isEmpty() || !tables.isEmpty()) {
+            writeRecord(recordFile, record);
+        }
+        return removed;
+    }
+
+    private static List<Path> files(Path dir) throws IOException {
+        if (!Files.isDirectory(dir)) {
+            return List.of();
+        }
+        try (Stream<Path> all = Files.walk(dir)) {
+            return all.filter(Files::isRegularFile).toList();
+        }
+    }
+
+    private static int delete(Path root, List<String> entries, Map<String, String> record) throws IOException {
+        int n = 0;
+        for (String entry : entries) {
+            n += Files.deleteIfExists(root.resolve(entry)) ? 1 : 0;
+            record.remove(entry);
+        }
+        return n;
+    }
+
+    private static void writeRecord(Path file, Map<String, String> record) throws IOException {
+        JsonObject out = new JsonObject();
+        record.forEach(out::addProperty);
+        Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(out), StandardCharsets.UTF_8);
     }
 
     private static Map<String, String> readRecord(Path file) {

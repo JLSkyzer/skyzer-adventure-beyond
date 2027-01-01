@@ -443,34 +443,4 @@ public final class RuinGameTests {
         }
         h.succeed();
     }
-
-    @GameTest(template = "empty3x3x3")
-    public static void queteDeLaSeveSeCharge(GameTestHelper h) {
-        try {
-            Path dir = Files.createTempDirectory("skz-seve");
-            String index;
-            try (var in = SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/index.txt")) {
-                index = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            }
-            List<String> files = new java.util.ArrayList<>(index.lines().map(String::strip)
-                    .filter(l -> l.startsWith("chronicles/")).toList());
-            files.add(fr.eriniumgroup.skyzer.world.WorldSetup.SAP_QUEST);
-            for (String line : files) {
-                Path target = dir.resolve(line.substring("chronicles/".length()));
-                Files.createDirectories(target.getParent());
-                try (var in = SkyzerBeyond.class.getResourceAsStream("/defaults/skyzer_beyond/" + line)) {
-                    Files.write(target, in.readAllBytes());
-                }
-            }
-            ChronicleRepository repo = new ChronicleRepository(dir);
-            LoadReport report = repo.reload();
-            h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
-                    "quête de la Sève invalide : " + report.errors() + report.warnings());
-            long wanted = files.stream().filter(f -> f.contains("/quests/")).count();
-            h.assertTrue(report.quests() == wanted, "quêtes : " + report.quests() + " sur " + wanted);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        h.succeed();
-    }
 }

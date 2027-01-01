@@ -13,11 +13,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Ce qu'un joueur porte ou a déjà fait, lu sans rien modifier. */
@@ -25,9 +28,9 @@ final class Readings {
 
     private Readings() {}
 
-    /** Fluide demandé dans les seaux et réservoirs portés, en mB. */
-    static long fluid(ServerPlayer p, FluidObjective o) {
-        long total = 0;
+    /** Fluides dans les seaux et réservoirs portés, en mB. */
+    static Map<Fluid, Long> fluids(ServerPlayer p) {
+        Map<Fluid, Long> total = new HashMap<>();
         for (int slot = 0; slot < p.getInventory().getContainerSize(); slot++) {
             ItemStack stack = p.getInventory().getItem(slot);
             if (stack.isEmpty()) {
@@ -36,8 +39,8 @@ final class Readings {
             var tanks = stack.copyWithCount(1).getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).resolve().orElse(null);
             for (int i = 0; tanks != null && i < tanks.getTanks(); i++) {
                 FluidStack f = tanks.getFluidInTank(i);
-                if (!f.isEmpty() && matches(f, o)) {
-                    total += (long) f.getAmount() * stack.getCount();
+                if (!f.isEmpty()) {
+                    total.merge(f.getFluid(), (long) f.getAmount() * stack.getCount(), Long::sum);
                 }
             }
         }
@@ -45,9 +48,9 @@ final class Readings {
     }
 
     @SuppressWarnings("deprecation")
-    private static boolean matches(FluidStack f, FluidObjective o) {
-        return o.fluid().map(id -> id.equals(ForgeRegistries.FLUIDS.getKey(f.getFluid()))).orElse(false)
-                || o.fluidTag().map(tag -> f.getFluid().is(TagKey.create(Registries.FLUID, tag))).orElse(false);
+    static boolean matches(Fluid f, FluidObjective o) {
+        return o.fluid().map(id -> id.equals(ForgeRegistries.FLUIDS.getKey(f))).orElse(false)
+                || o.fluidTag().map(tag -> f.is(TagKey.create(Registries.FLUID, tag))).orElse(false);
     }
 
     /** Énergie portée, en FE. */

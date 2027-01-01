@@ -403,26 +403,6 @@ public final class ChronicleGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty3x3x3", batch = "chron_size")
-    public static void bookStateNeverExceedsOnePacket(GameTestHelper h) {
-        String description = "x".repeat(3_900);
-        Quest[] quests = new Quest[90];
-        for (int i = 0; i < quests.length; i++) {
-            quests[i] = ChronicleTestData.decode(Quest.CODEC, "{'id':'gt_big" + i + "','title':'t','description':{'fr_fr':'"
-                    + description + "'},'icon':{'item':'minecraft:book'},'x':" + i + ",'y':0,'objectives':[" + BOX + "]}");
-        }
-        ChronicleTestData.install(quests);
-        ServerPlayer p = join(h, "ChBig");
-        try {
-            int size = BookJson.forPlayer(p, null).toString().length();
-            h.assertTrue(size < fr.eriniumgroup.skyzer.web.WebProtocol.MAX_STATE_CHARS, "état trop gros : " + size);
-        } finally {
-            TestPlayers.leave(p);
-            ChronicleTestData.restore();
-        }
-        h.succeed();
-    }
-
     @GameTest(template = "empty3x3x3", batch = "chron_orphan")
     public static void orphanProgressSurvivesReload(GameTestHelper h) {
         ChronicleTestData.install(quest("gt_orphan", "{'type':'command'}", ""));
@@ -571,7 +551,7 @@ public final class ChronicleGameTests {
     }
 
     @GameTest(template = "empty3x3x3", batch = "chron_demo")
-    public static void demoDefinitionsLoadWithoutError(GameTestHelper h) {
+    public static void aNewServerHasGroupsButNoQuest(GameTestHelper h) {
         try {
             Path dir = Files.createTempDirectory("skz-demo");
             String index;
@@ -585,13 +565,10 @@ public final class ChronicleGameTests {
                     Files.write(target, in.readAllBytes());
                 }
             }
-            ChronicleRepository repo = new ChronicleRepository(dir);
-            LoadReport report = repo.reload();
-            h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(),
-                    "démonstration invalide : " + report.errors() + report.warnings());
-            h.assertTrue(report.groups() == 3 && report.chapters() == 4 && report.quests() == 35 && report.rewardTables() == 1,
+            LoadReport report = new ChronicleRepository(dir).reload();
+            h.assertTrue(report.errors().isEmpty() && report.warnings().isEmpty(), "fichiers livrés invalides : " + report.errors() + report.warnings());
+            h.assertTrue(report.groups() == 3 && report.chapters() == 0 && report.quests() == 0 && report.rewardTables() == 0,
                     "contenu inattendu : " + report);
-            h.assertTrue(repo.definitions().quests().get("prologue_signal").hiddenUntilUnlocked(), "signal non caché");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -632,7 +609,12 @@ public final class ChronicleGameTests {
             JsonObject before = BookJson.forPlayer(p, ChronicleTestData.CHAPTER);
             BookActions.check(p, "gt_a", 0);
             JsonObject patch = BookJson.progressPatch(p, ChronicleTestData.CHAPTER, Set.of("gt_a"));
-            var merged = WebJsonMergePatch.apply(before, patch);
+            JsonObject merged = WebJsonMergePatch.apply(before, patch).getAsJsonObject();
+            JsonObject whole = new JsonObject(), rows = merged.remove("index").getAsJsonObject();
+            var defs = ChronicleRepository.get().definitions();
+            BookJson.index(p, defs, defs.chapters().get(ChronicleTestData.CHAPTER), whole);
+            h.assertTrue(!rows.entrySet().isEmpty() && rows.entrySet().stream().allMatch(e -> e.getValue().equals(whole.get(e.getKey()))),
+                    "sommaire : " + rows + " / " + whole);
             JsonObject expected = BookJson.forPlayer(p, ChronicleTestData.CHAPTER);
             h.assertTrue(merged.equals(expected), "différence : " + merged + " / " + expected);
         } finally {

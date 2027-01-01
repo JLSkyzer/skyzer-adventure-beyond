@@ -26,6 +26,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
 import javax.annotation.Nullable;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -58,7 +60,35 @@ public final class ChroniclesService {
     private static ChroniclesService instance;
     private static volatile Clock clock = Clock.systemUTC();
 
+    /** Vues gardées : au-delà, celle de l'équipe restée le plus longtemps sans rien faire est refaite au besoin. */
+    private static final int VIEWS = 256;
+
     private final MinecraftServer server;
+    private final Map<UUID, TeamView> views = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, TeamView> eldest) {
+            return size() > VIEWS;
+        }
+    };
+    private final Map<UUID, Paid> paid = new HashMap<>();
+
+    /** Quêtes déjà réclamées par un joueur, toutes équipes confondues, tirées de {@code claims} quand il comptait {@code size} lignes. */
+    private static final class Paid {
+        final Map<String, Integer> claims;
+        final Set<String> quests = new HashSet<>();
+        int size;
+
+        Paid(Map<String, Integer> claims) {
+            this.claims = claims;
+            this.size = claims.size();
+            claims.forEach((key, n) -> {
+                if (n > 0) {
+                    int at = key.indexOf('@');
+                    quests.add(at < 0 ? key : key.substring(0, at));
+                }
+            });
+        }
+    }
 
     private ChroniclesService(MinecraftServer server) {
         this.server = server;
@@ -101,6 +131,41 @@ public final class ChroniclesService {
 
     // ---------------------------------------------------------------- lecture
 
+    private TeamView view(UUID team) {
+        ChronicleDefinitions defs = defs();
+        TeamView v = views.get(team);
+        if (v == null || v.defs != defs) {
+            v = new TeamView(defs);
+            for (Quest q : defs.quests().values()) {
+                v.refresh(q, teamProgress(team, q.id()), statusOfTeam(team, q));
+            }
+            views.put(team, v);
+        }
+        return v;
+    }
+
+    /** L'état de cette quête vient de changer ; une première fin ouvre aussi la suite. */
+    private void refreshView(UUID team, Quest q, boolean next) {
+        TeamView v = views.get(team);
+        if (v == null || q == null || v.defs != defs()) {
+            return;
+        }
+        v.refresh(q, teamProgress(team, q.id()), statusOfTeam(team, q));
+        if (next) {
+            defs().dependants(q.id()).forEach(x -> v.refresh(x, teamProgress(team, x.id()), statusOfTeam(team, x)));
+        }
+    }
+
+    /** Quêtes que l'équipe peut faire avancer par un objectif de ce type (certaines attendent peut-être encore leur délai). */
+    public Set<String> open(UUID team, ObjectiveType type) {
+        return view(team).open(type);
+    }
+
+    /** Quêtes à refaire dont un objectif d'état attend de redevenir faux. */
+    public Set<String> holding(UUID team) {
+        return view(team).holding;
+    }
+
     /** Les compteurs rendus suivent toujours l'ordre actuel des objectifs. */
     @Nullable
     private QuestProgress teamProgress(UUID team, String questId) {
@@ -114,7 +179,7 @@ public final class ChroniclesService {
     }
 
     private void align(QuestProgress p, Quest q) {
-        if (p.align(ObjectiveKeys.of(q.objectives()))) {
+        if (p.align(defs().objectiveKeys(q))) {
             data().setDirty();
         }
     }
@@ -136,6 +201,7 @@ public final class ChroniclesService {
         QuestProgress p = teamProgress(team, questId);
         if (p != null && p.release(objective)) {
             data().setDirty();
+            refreshView(team, defs().quests().get(questId), false);
         }
     }
 
@@ -161,6 +227,24 @@ public final class ChroniclesService {
         reevaluate(defs().quests().keySet());
     }
 
+    /** Ces seules quêtes ont changé depuis {@code before} : les vues suivent sans être refaites. */
+    public void edited(ChronicleDefinitions before, Collection<String> touched) {
+        ChronicleDefinitions defs = defs();
+        views.forEach((team, v) -> {
+            if (v.defs == before) {
+                v.defs = defs;
+                for (String id : touched) {
+                    v.forget(id);
+                    Quest q = defs.quests().get(id);
+                    if (q != null) {
+                        v.refresh(q, teamProgress(team, id), statusOfTeam(team, q));
+                    }
+                }
+            }
+        });
+        reevaluate(touched);
+    }
+
     /** Comme {@link #reevaluate()}, pour ces seules quêtes et ce qu'elles débloquent. */
     public void reevaluate(Collection<String> touched) {
         if (!ChroniclesConfig.enabled()) {
@@ -169,15 +253,16 @@ public final class ChroniclesService {
         for (UUID team : List.copyOf(data().teams.keySet())) {
             Set<String> changed = new LinkedHashSet<>();
             List<Quest> done = new ArrayList<>();
-            Deque<String> todo = new ArrayDeque<>(touched);
+            // seule une quête commencée peut se terminer : on parcourt la plus courte des deux listes
+            Map<String, QuestProgress> started = data().teams.get(team);
+            Deque<String> todo = new ArrayDeque<>(touched.size() > started.size() ? started.keySet() : touched);
             while (!todo.isEmpty()) {
                 Quest q = defs().quests().get(todo.poll());
                 QuestProgress p = q == null ? null : teamProgress(team, q.id());
                 if (p != null && !p.complete && statusOfTeam(team, q).active() && QuestRules.objectivesDone(q, p)) {
                     completeIfDone(team, q, done);
                     changed.add(q.id());
-                    defs().quests().values().stream().filter(x -> x.dependencies().quests().contains(q.id()))
-                            .forEach(x -> todo.add(x.id()));
+                    defs().dependants(q.id()).forEach(x -> todo.add(x.id()));
                 }
             }
             publish(team, changed, done);
@@ -187,6 +272,11 @@ public final class ChroniclesService {
     @Nullable
     public QuestProgress progress(UUID player, String questId) {
         return teamProgress(teamOf(player), questId);
+    }
+
+    @Nullable
+    public QuestProgress progressOfTeam(UUID team, String questId) {
+        return teamProgress(team, questId);
     }
 
     public int completions(UUID team, String questId) {
@@ -206,7 +296,8 @@ public final class ChroniclesService {
 
     /** Vrai si une quête active de l'équipe attend un objectif de ce type. */
     public boolean hasActive(UUID team, ObjectiveType type) {
-        return ChronicleRepository.get().questsWith(type).stream().anyMatch(q -> statusOfTeam(team, q).active());
+        Map<String, Quest> quests = defs().quests();
+        return open(team, type).stream().anyMatch(id -> statusOfTeam(team, quests.get(id)).active());
     }
 
     public int currentAct(UUID player) {
@@ -215,7 +306,7 @@ public final class ChroniclesService {
         if (forced != null) {
             return forced;
         }
-        int act = QuestRules.actOf(defs().quests().values().stream().filter(q -> completions(team, q.id()) > 0).toList());
+        int act = QuestRules.actOf(view(team).finished.stream().map(defs().quests()::get).toList());
         Map<UUID, Integer> reached = data().reachedAct;
         if (!reached.isEmpty()) {
             for (UUID member : TeamResolvers.active().members(team)) {
@@ -264,20 +355,33 @@ public final class ChroniclesService {
         if (p != null && QuestRules.shouldRestart(q, p, now())) {
             p.restart();
             data().setDirty();
+            refreshView(team, q, false);
             return true;
         }
         return false;
     }
 
-    /** Un événement du joueur (kill, craft…) fait avancer les quêtes actives de son équipe. */
-    public void addProgress(ServerPlayer actor, ObjectiveType type, Predicate<Objective> matches, long delta) {
+    /**
+     * Un événement du joueur (kill, craft…) fait avancer les quêtes actives de son équipe. {@code target} : ce qu'il vise
+     * ({@link ObjectiveKeys#exactTarget}), pour ne regarder que les quêtes concernées ; {@code null} : toutes celles de ce type.
+     */
+    public void addProgress(ServerPlayer actor, ObjectiveType type, @Nullable Object target, Predicate<Objective> matches, long delta) {
         if (!ChroniclesConfig.enabled() || delta == 0 || !Guard.realPlayer(actor)) {
             return;
         }
         UUID team = teamOf(actor.getUUID());
+        Collection<Quest> candidates = target != null ? defs().candidates(type, target)
+                : open(team, type).stream().map(defs().quests()::get).toList();
         // la liste des quêtes éligibles est figée avant toute écriture : un même événement n'avance pas la suite débloquée
-        List<Quest> eligible = ChronicleRepository.get().questsWith(type).stream()
-                .filter(q -> statusOfTeam(team, q).active()).toList();
+        List<Quest> eligible = new ArrayList<>();
+        for (Quest q : candidates) {
+            if (concerns(q, type, matches) && statusOfTeam(team, q).active()) {
+                eligible.add(q);
+            }
+        }
+        if (eligible.isEmpty()) {
+            return;
+        }
         Set<String> changed = new LinkedHashSet<>();
         List<Quest> done = new ArrayList<>();
         for (Quest q : eligible) {
@@ -308,6 +412,15 @@ public final class ChroniclesService {
             }
         }
         publish(team, changed, done);
+    }
+
+    private static boolean concerns(Quest q, ObjectiveType type, Predicate<Objective> matches) {
+        for (Objective o : q.objectives()) {
+            if (o.type() == type && matches.test(o)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Valeur absolue (possession, niveau, progrès), bornée à la cible ; sans effet si la quête n'est pas active. */
@@ -407,6 +520,7 @@ public final class ChroniclesService {
                 ids.forEach(id -> base.remove(claimKey(id, team)));
             }
             Map<String, Integer> claims = d.claimed.get(member);
+            paid.remove(member);
             if (claims == null) {
                 continue;
             }
@@ -423,6 +537,7 @@ public final class ChroniclesService {
         if (d.teams.containsKey(team)) {
             d.teams.get(team).keySet().removeAll(ids);
         }
+        views.remove(team);
         d.setDirty();
         notifyChanged(team, ids);
     }
@@ -439,6 +554,7 @@ public final class ChroniclesService {
                 }
             }
             done.add(q);
+            refreshView(team, q, true);
         }
         data().setDirty();
     }
@@ -477,9 +593,7 @@ public final class ChroniclesService {
             return false;
         }
         if (!q.repeatable()) {
-            String prefix = q.id() + "@";
-            return claims.entrySet().stream()
-                    .anyMatch(e -> e.getValue() > 0 && (e.getKey().equals(q.id()) || e.getKey().startsWith(prefix)));
+            return paid(player, claims).quests.contains(q.id());
         }
         Integer legacy = claims.remove(q.id());
         if (legacy != null) {
@@ -487,6 +601,15 @@ public final class ChroniclesService {
             data().setDirty();
         }
         return claims.getOrDefault(claimKey(q.id(), team), 0) >= completions;
+    }
+
+    private Paid paid(UUID player, Map<String, Integer> claims) {
+        Paid known = paid.get(player);
+        if (known == null || known.claims != claims || known.size != claims.size()) {
+            known = new Paid(claims);
+            paid.put(player, known);
+        }
+        return known;
     }
 
     /**
@@ -500,7 +623,8 @@ public final class ChroniclesService {
 
     /** Complétions de l'équipe acquises avant l'arrivée du joueur. */
     private int baseline(UUID player, String quest, UUID team) {
-        return data().baseline.getOrDefault(player, Map.of()).getOrDefault(claimKey(quest, team), 0);
+        Map<String, Integer> before = data().baseline.get(player);
+        return before == null || before.isEmpty() ? 0 : before.getOrDefault(claimKey(quest, team), 0);
     }
 
     public boolean claimable(UUID player, String questId) {
@@ -515,8 +639,14 @@ public final class ChroniclesService {
 
     private void markClaimed(UUID player, Quest q, UUID team) {
         QuestProgress p = teamProgress(team, q.id());
-        data().claimed.computeIfAbsent(player, k -> new LinkedHashMap<>())
-                .put(claimKey(q.id(), team), p == null ? 0 : p.completions);
+        Map<String, Integer> claims = data().claimed.computeIfAbsent(player, k -> new LinkedHashMap<>());
+        Paid known = paid(player, claims);
+        int n = p == null ? 0 : p.completions;
+        claims.put(claimKey(q.id(), team), n);
+        known.size = claims.size();
+        if (n > 0) {
+            known.quests.add(q.id());
+        }
         if (q.repeatable()) {
             data().claimedAt.computeIfAbsent(player, k -> new LinkedHashMap<>())
                     .put(q.id(), p == null ? now() : p.lastCompletedAt);
@@ -603,7 +733,7 @@ public final class ChroniclesService {
     /** Tout ce qui se réclame sans rien demander ; les quêtes à récompense au choix restent à réclamer une par une. */
     public int claimAll(ServerPlayer p) {
         int n = 0;
-        for (String id : List.copyOf(defs().quests().keySet())) {
+        for (String id : List.copyOf(view(teamOf(p.getUUID())).finished)) {
             if (claimable(p.getUUID(), id) && claim(p, id) == ClaimResult.OK) {
                 n++;
             }
@@ -612,11 +742,25 @@ public final class ChroniclesService {
     }
 
     public int unclaimedCount(UUID player) {
-        return (int) defs().quests().keySet().stream().filter(id -> claimable(player, id)).count();
+        UUID team = teamOf(player);
+        Map<String, Quest> quests = defs().quests();
+        Set<String> paid = paidOnce(player);
+        return (int) view(team).finished.stream().filter(id -> !paid.contains(id) || quests.get(id).repeatable())
+                .filter(id -> claimableIn(player, quests.get(id), team)).count();
     }
 
     public int unclaimedIn(UUID player, String chapterId) {
-        return (int) defs().questsOfChapter(chapterId).stream().filter(q -> claimable(player, q.id())).count();
+        UUID team = teamOf(player);
+        Set<String> paid = paidOnce(player), finished = view(team).finished;
+        return (int) defs().questsOfChapter(chapterId).stream()
+                .filter(q -> finished.contains(q.id()) && (!paid.contains(q.id()) || q.repeatable()))
+                .filter(q -> claimableIn(player, q, team)).count();
+    }
+
+    /** Quêtes dont ce joueur a déjà pris la récompense au moins une fois : pour une quête unique, c'est réglé. */
+    private Set<String> paidOnce(UUID player) {
+        Map<String, Integer> claims = data().claimed.get(player);
+        return claims == null ? Set.of() : paid(player, claims).quests;
     }
 
     // ---------------------------------------------------------------- lecture du livre
@@ -649,7 +793,8 @@ public final class ChroniclesService {
 
     /** Avant de quitter une équipe : ce qui y est fini mais pas réclamé est mis de côté pour le courrier. */
     private void keepUnclaimed(UUID player, UUID team) {
-        for (Quest q : defs().quests().values()) {
+        for (String id : List.copyOf(view(team).finished)) {
+            Quest q = defs().quests().get(id);
             if (claimableIn(player, q, team)) {
                 markClaimed(player, q, team);
                 if (!q.rewards().isEmpty()) {
@@ -703,6 +848,7 @@ public final class ChroniclesService {
         Map<String, QuestProgress> quests = new LinkedHashMap<>();
         d.teams.getOrDefault(founder, Map.of()).forEach((id, p) -> quests.put(id, copy(p)));
         d.teams.put(team, quests);
+        views.remove(team);
         Map<String, Integer> claims = d.claimed.get(founder);
         if (claims != null) {
             for (String id : quests.keySet()) {
@@ -750,6 +896,8 @@ public final class ChroniclesService {
             own.put(id, merged);
             claims.put(claimKey(id, player), merged.completions);
         }
+        views.remove(player);
+        paid.remove(player);
         Map<String, Integer> base = d.baseline.get(player);
         if (base != null) {
             base.keySet().removeIf(k -> k.endsWith("@" + team));
@@ -764,6 +912,7 @@ public final class ChroniclesService {
     public void dropTeam(UUID team) {
         ChroniclesData d = data();
         d.teams.remove(team);
+        views.remove(team);
         d.actOverride.remove(team);
         d.setDirty();
     }
@@ -773,20 +922,21 @@ public final class ChroniclesService {
         LISTENERS.forEach(l -> l.teamChanged(server, player));
     }
 
-    /** Remet à zéro les quêtes répétables dont le délai est passé. */
+    /**
+     * Remet à zéro les quêtes répétables dont le délai est passé, pour les équipes en jeu (pour les autres, l'état se lit déjà
+     * comme si c'était fait).
+     */
     public void tick() {
         if (!ChroniclesConfig.enabled()) {
             return;
         }
-        List<Quest> repeatable = defs().quests().values().stream().filter(Quest::repeatable).toList();
-        if (repeatable.isEmpty()) {
-            return;
-        }
-        for (UUID team : List.copyOf(data().teams.keySet())) {
+        Set<UUID> teams = new LinkedHashSet<>();
+        server.getPlayerList().getPlayers().forEach(p -> teams.add(teamOf(p.getUUID())));
+        for (UUID team : teams) {
             Set<String> changed = new LinkedHashSet<>();
-            for (Quest q : repeatable) {
-                if (restartIfDue(team, q)) {
-                    changed.add(q.id());
+            for (String id : List.copyOf(view(team).resting)) {
+                if (restartIfDue(team, defs().quests().get(id))) {
+                    changed.add(id);
                 }
             }
             if (!changed.isEmpty()) {

@@ -5,7 +5,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -35,16 +34,5 @@ public final class ItemMatch {
             return Objects.equals(stack.getTag(), o.nbt().orElse(null));
         }
         return o.nbt().map(n -> NbtUtils.compareNbt(n, stack.getTag(), true)).orElse(true);
-    }
-
-    public static long count(Inventory inventory, ItemObjective o) {
-        long n = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack s = inventory.getItem(i);
-            if (matches(o, s)) {
-                n += s.getCount();
-            }
-        }
-        return n;
     }
 }

@@ -225,7 +225,8 @@ Commun (pas de classe client) :
   `skyzer_beyond.web.<id>.` puis les préfixes déclarés. Chaque plan qui ajoute un écran déclare ses préfixes.
 - `WebActionRouter.registerOpen(String screen, BiConsumer<ServerPlayer, JsonObject>)` ; une action n'est acceptée que
   pour l'écran ouvert par ce joueur (`web.WebSessions.current(p)`, `pos(p)`) ; préfixe d'action `kit:` réservé ;
-  limites : action ≤ 32 768 caractères, état ≤ 262 144, 20 actions/s/joueur.
+  limites : action ≤ 32 768 caractères, état ≤ 262 144 par paquet (plus long : découpé, voir
+  « Gros états »), 20 actions/s/joueur.
 - `web.WebJson.item(ItemStack)` (`$item`) et `WebJson.text(Component)` (`$text`), résolus côté client.
 - `web.WebActionRouter.register(String screen, String action, WebActionHandler h)` ;
   `WebActionHandler.handle(ServerPlayer p, JsonObject payload)` — **le serveur décide** ; payload ≤ 32 Kio.
@@ -239,6 +240,13 @@ Commun (pas de classe client) :
   `push` (état complet) seulement quand l'essentiel de l'état change. Fusion Java `web.WebJsonMergePatch.apply`
   (test JUnit `WebJsonMergePatchTest` : fusion, suppression par `null`, tableaux remplacés) ; côté page
   `Kit.onPatch(fn)` et `Kit._applyPatch(state, patch)` (même algorithme).
+- **Gros états** : `WebNet` coupe seul un état trop long en morceaux (`web.WebParts`, `S2CWebPart`), recollés par le
+  client ; rien n'est retiré. `WebNet.push(p, screen, state, String... keep)` laisse à la page les clés nommées sans les
+  renvoyer. Le sommaire du livre suit l'ouverture, 1 000 quêtes par tick et par joueur (`chronicles.book.IndexFeed`).
+  Preuve à 10 000 quêtes : `ChronicleScaleGameTests`, qui relit les vrais paquets.
+- **Suivi des objectifs** : `ChronicleDefinitions` range les quêtes par type et par cible au chargement ;
+  `chronicles.TeamView` garde en mémoire les quêtes ouvertes de chaque équipe. Un évènement ne regarde que les quêtes
+  qui le concernent ; jamais de boucle sur toutes les quêtes dans un tick.
 - Écrans avec cases : le menu (`AbstractContainerMenu`) implémente `web.HybridMenu { String webScreen(); int panelWidth();
   int panelHeight(); List<WebSlotZone> zones(); }`, `record WebSlotZone(String id, int x, int y, int columns, int rows)` ;
   côté client `client.web.HybridWebScreen<M extends AbstractContainerMenu & HybridMenu>` ;

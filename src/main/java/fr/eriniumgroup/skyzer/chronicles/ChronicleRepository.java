@@ -14,7 +14,6 @@ import fr.eriniumgroup.skyzer.chronicles.model.DependencyGraph;
 import fr.eriniumgroup.skyzer.chronicles.model.LocalizedText;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.model.RewardTable;
-import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.reward.RewardTableReward;
 import fr.eriniumgroup.skyzer.core.config.DataDir;
@@ -30,7 +29,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -53,7 +51,6 @@ public final class ChronicleRepository {
     private final Path root;
     private final Set<String> broken = new LinkedHashSet<>();
     private ChronicleDefinitions definitions = ChronicleDefinitions.empty();
-    private Map<ObjectiveType, List<Quest>> byType = new EnumMap<>(ObjectiveType.class);
     private Set<String> examples;
 
     public ChronicleRepository(Path root) {
@@ -81,12 +78,12 @@ public final class ChronicleRepository {
     }
 
     public List<Quest> questsWith(ObjectiveType type) {
-        return byType.getOrDefault(type, List.of());
+        return definitions.questsWith(type);
     }
 
     /** Pour les tests : définitions injectées sans fichiers. */
     public void loadForTest(ChronicleDefinitions defs) {
-        apply(defs);
+        definitions = defs;
     }
 
     // ---------------------------------------------------------------- lecture
@@ -165,20 +162,9 @@ public final class ChronicleRepository {
         }
         DependencyGraph.cycles(edges).forEach(c -> warnings.add("dependency cycle: " + String.join(", ", c)));
 
-        apply(new ChronicleDefinitions(groups, chapters, quests, chapterOf, tables));
+        definitions = new ChronicleDefinitions(groups, chapters, quests, chapterOf, tables);
         warnings.forEach(w -> SkyzerBeyond.LOGGER.warn("[Chronicles] {}", w));
         return new LoadReport(groups.size(), chapters.size(), quests.size(), tables.size(), errors, warnings);
-    }
-
-    private void apply(ChronicleDefinitions defs) {
-        Map<ObjectiveType, List<Quest>> index = new EnumMap<>(ObjectiveType.class);
-        for (Quest q : defs.quests().values()) {
-            for (ObjectiveType t : q.objectives().stream().map(Objective::type).distinct().toList()) {
-                index.computeIfAbsent(t, k -> new ArrayList<>()).add(q);
-            }
-        }
-        definitions = defs;
-        byType = index;
     }
 
     private static boolean nested(RewardTable t) {
@@ -234,7 +220,7 @@ public final class ChronicleRepository {
         }
     }
 
-    // ---------------------------------------------------------------- écriture (une quête est aussitôt à jour en mémoire ; pour le reste, l'appelant recharge)
+    // ---------------------------------------------------------------- écriture (aussitôt à jour en mémoire : relire dix mille fichiers arrêterait le serveur)
 
     public void saveQuest(String chapterId, Quest q) {
         if (!definitions.chapters().containsKey(chapterId)) {
@@ -252,7 +238,7 @@ public final class ChronicleRepository {
                 throw new UncheckedIOException(e);
             }
         }
-        apply(new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables()));
+        definitions = new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables());
     }
 
     private static String questFile(String chapter, String quest) {
@@ -261,14 +247,30 @@ public final class ChronicleRepository {
 
     public void saveChapter(Chapter c) {
         write("chapters/" + checked(c.id()) + "/chapter.json", Chapter.CODEC, c);
+        Map<String, Chapter> chapters = new LinkedHashMap<>(definitions.chapters());
+        chapters.put(c.id(), c);
+        definitions = new ChronicleDefinitions(definitions.groups(), chapters, definitions.quests(), definitions.chapterOfQuest(),
+                definitions.rewardTables());
     }
 
     public void saveGroups(List<ChapterGroup> groups) {
         write("groups.json", ChapterGroup.LIST, groups);
+        Map<String, ChapterGroup> byId = new LinkedHashMap<>();
+        groups.forEach(g -> byId.put(g.id(), g));
+        definitions = new ChronicleDefinitions(byId, definitions.chapters(), definitions.quests(), definitions.chapterOfQuest(),
+                definitions.rewardTables());
     }
 
     public void saveRewardTable(RewardTable t) {
         write("reward_tables/" + checked(t.id()) + ".json", RewardTable.CODEC, t);
+        Map<String, RewardTable> tables = new LinkedHashMap<>(definitions.rewardTables());
+        tables.put(t.id(), t);
+        tables(tables);
+    }
+
+    private void tables(Map<String, RewardTable> tables) {
+        definitions = new ChronicleDefinitions(definitions.groups(), definitions.chapters(), definitions.quests(),
+                definitions.chapterOfQuest(), tables);
     }
 
     public void deleteQuest(String questId) {
@@ -281,7 +283,7 @@ public final class ChronicleRepository {
         Map<String, String> chapterOf = new LinkedHashMap<>(definitions.chapterOfQuest());
         quests.remove(questId);
         chapterOf.remove(questId);
-        apply(new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables()));
+        definitions = new ChronicleDefinitions(definitions.groups(), definitions.chapters(), quests, chapterOf, definitions.rewardTables());
     }
 
     public void deleteChapter(String chapterId) {
@@ -290,10 +292,20 @@ public final class ChronicleRepository {
             throw new IllegalStateException("chapter contains an unreadable file: " + chapterId);
         }
         trash(dir, chapterId, "");
+        Map<String, Chapter> chapters = new LinkedHashMap<>(definitions.chapters());
+        Map<String, Quest> quests = new LinkedHashMap<>(definitions.quests());
+        Map<String, String> chapterOf = new LinkedHashMap<>(definitions.chapterOfQuest());
+        chapters.remove(chapterId);
+        chapterOf.values().removeIf(chapterId::equals);
+        quests.keySet().retainAll(chapterOf.keySet());
+        definitions = new ChronicleDefinitions(definitions.groups(), chapters, quests, chapterOf, definitions.rewardTables());
     }
 
     public void deleteRewardTable(String id) {
         trash("reward_tables/" + checked(id) + ".json", id, ".json");
+        Map<String, RewardTable> tables = new LinkedHashMap<>(definitions.rewardTables());
+        tables.remove(id);
+        tables(tables);
     }
 
     private static String checked(String id) {

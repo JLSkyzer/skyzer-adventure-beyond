@@ -6783,11 +6783,6 @@
        "Donner le livre à la première entrée."
       ],
       [
-       "chronicles.book_page_size",
-       "200",
-       "Quêtes maximum affichées par chapitre (10 à 500)."
-      ],
-      [
        "market.enabled / windowHours / referenceVolume",
        "true / 12 / 1000",
        "Marché vivant, fenêtre glissante, volume qui divise le rachat par deux."
@@ -7064,7 +7059,7 @@
       [
        "sapGeodes.generate",
        "true",
-       "Génère les géodes de Sève, met la Sève dans les recettes de la Borne et des terminaux, et installe la quête."
+       "Génère les géodes de Sève, et met la Sève dans les recettes de la Borne et des terminaux."
       ],
       [
        "guardians.enabled",
@@ -7107,7 +7102,7 @@
     },
     {
      "k": "text",
-     "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle garde la quête verrouillée (avertissement au journal). Un fichier livré avec le mod et jamais retouché suit les mises à jour ; retouché, il est gardé ; supprimé, il ne revient pas. Récompenses : item, eclats (cents, et crew: true pour la Caisse de l'Équipage), xp, loot_table, command, reward_table (table, rolls), choice (table : le joueur choisit). Tout est détaillé dans chronicles/LISEZMOI.md. Une quête répétable a un délai d'au moins 60 s (plus court dans un fichier : relevé, avec un avertissement). L'avancement d'un objectif suit son id ; sans id, son type et sa cible : le réordonner ne le perd pas, changer sa cible le remet à zéro (l'éditeur donne un id à l'enregistrement). Après un rechargement, une quête dont les objectifs sont déjà atteints se termine. Une table utilisée ne se supprime pas ; un chapitre trop gros pour être affiché est refusé par l'éditeur."
+     "t": "Le nom d'un fichier est l'identifiant (a-z, 0-9, _, 48 au plus) ; un identifiant de quête est unique dans tout le dossier. Un texte s'écrit {\"fr_fr\": …, \"en_us\": …} ou comme une clé de traduction. Un fichier illisible est signalé au journal, ignoré et jamais réécrit : le réparer à la main. Une dépendance inconnue ou en boucle garde la quête verrouillée (avertissement au journal). Un fichier livré avec le mod et jamais retouché suit les mises à jour ; retouché, il est gardé ; supprimé, il ne revient pas. Le mod livre les trois groupes des Actes, sans aucune quête : tout est à écrire. Aucune limite de nombre (essayé avec 10 000 quêtes dans 100 chapitres). Récompenses : item, eclats (cents, et crew: true pour la Caisse de l'Équipage), xp, loot_table, command, reward_table (table, rolls), choice (table : le joueur choisit). Tout est détaillé dans chronicles/LISEZMOI.md. Une quête répétable a un délai d'au moins 60 s (plus court dans un fichier : relevé, avec un avertissement). L'avancement d'un objectif suit son id ; sans id, son type et sa cible : le réordonner ne le perd pas, changer sa cible le remet à zéro (l'éditeur donne un id à l'enregistrement). Après un rechargement, une quête dont les objectifs sont déjà atteints se termine. Une table utilisée ne se supprime pas ; un chapitre trop gros pour être affiché est refusé par l'éditeur."
     },
     {
      "k": "problems",

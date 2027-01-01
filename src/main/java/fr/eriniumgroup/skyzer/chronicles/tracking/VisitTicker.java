@@ -18,6 +18,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /** Objectifs de visite : biome, dimension, pièce de structure à la position (aucun chunk n'est chargé). */
 public final class VisitTicker {
 
@@ -38,10 +42,16 @@ public final class VisitTicker {
         if (!level.hasChunkAt(pos)) {
             return;
         }
-        service.addProgress(p, ObjectiveType.VISIT_DIMENSION, o -> matches(p, o), 1);
-        service.addProgress(p, ObjectiveType.VISIT_BIOME, o -> matches(p, o), 1);
-        service.addProgress(p, ObjectiveType.VISIT_STRUCTURE, o -> matches(p, o), 1);
-        service.addProgress(p, ObjectiveType.ZONE, o -> matches(p, o), 1);
+        service.addProgress(p, ObjectiveType.VISIT_DIMENSION, level.dimension().location(), o -> matches(p, o), 1);
+        service.addProgress(p, ObjectiveType.VISIT_BIOME, level.getBiome(pos).unwrapKey().map(ResourceKey::location).orElse(null),
+                o -> matches(p, o), 1);
+        // plusieurs quêtes peuvent viser la même structure : on ne la cherche qu'une fois
+        Map<Object, Boolean> looked = new HashMap<>();
+        service.addProgress(p, ObjectiveType.VISIT_STRUCTURE, null, o -> {
+            VisitStructureObjective s = (VisitStructureObjective) o;
+            return looked.computeIfAbsent(List.of(s.structure(), s.structureTag()), k -> matches(p, o));
+        }, 1);
+        service.addProgress(p, ObjectiveType.ZONE, null, o -> matches(p, o), 1);
     }
 
     /** Le joueur est-il à l'endroit demandé ? */

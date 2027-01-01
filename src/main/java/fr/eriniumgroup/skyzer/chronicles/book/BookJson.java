@@ -15,12 +15,9 @@ import net.minecraft.tags.ItemTags;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.chronicles.ChronicleRepository;
-import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesPermissions;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
-import fr.eriniumgroup.skyzer.chronicles.editor.StateSize;
 import fr.eriniumgroup.skyzer.chronicles.model.Chapter;
 import fr.eriniumgroup.skyzer.chronicles.model.ChapterGroup;
 import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
@@ -62,7 +59,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * L'état du livre pour un joueur. Une quête cachée encore verrouillée n'y figure nulle part : ni elle, ni ses liens, ni
+ * L'état du livre pour un joueur : tous les chapitres, et les quêtes du seul chapitre affiché. Une quête cachée encore verrouillée n'y figure nulle part : ni elle, ni ses liens, ni
  * le compte du chapitre. Aucune valeur {@code null} : elle supprimerait la clé à la fusion des différences.
  */
 public final class BookJson {
@@ -91,13 +88,6 @@ public final class BookJson {
         }
         out.add("groups", groups);
         out.add("chapters", chapters(p, service, team, defs));
-        JsonObject index = new JsonObject();
-        for (Chapter c : defs.orderedChapters()) {
-            if (listed(service, team, defs, c)) {
-                visible(service, team, defs, c.id()).forEach(q -> index.add(q.id(), entry(p, service, team, defs, q)));
-            }
-        }
-        out.add("index", index);
         Chapter chapter = chapter(service, team, defs, chapterId, act);
         if (chapter != null) {
             JsonObject c = new JsonObject();
@@ -112,36 +102,16 @@ public final class BookJson {
             c.add("links", links(service, team, visible));
             out.add("chapter", c);
         }
-        return fit(out);
+        return out;
     }
 
-    /**
-     * Des fichiers écrits à la main peuvent dépasser la taille d'un état : l'envoi échouerait. Les descriptions des
-     * quêtes sautent d'abord, puis des quêtes, et le journal le dit.
-     */
-    private static JsonObject fit(JsonObject out) {
-        if (!out.has("chapter") || out.toString().length() <= StateSize.LIMIT) {
-            return out;
+    /** Les lignes d'un chapitre dans le sommaire de tout le livre, envoyé après la page ({@link IndexFeed}). */
+    public static void index(ServerPlayer p, ChronicleDefinitions defs, Chapter chapter, JsonObject into) {
+        ChroniclesService service = ChroniclesService.get(p.server);
+        UUID team = service.teamOf(p.getUUID());
+        if (listed(service, team, defs, chapter)) {
+            visible(service, team, defs, chapter.id()).forEach(q -> into.add(q.id(), entry(p, service, team, defs, q)));
         }
-        JsonObject chapter = out.getAsJsonObject("chapter");
-        SkyzerBeyond.LOGGER.error("[Chronicles] book: chapter {} too large, content reduced", chapter.get("id"));
-        JsonObject quests = chapter.getAsJsonObject("quests");
-        quests.entrySet().forEach(e -> e.getValue().getAsJsonObject().add("description", new JsonObject()));
-        JsonArray order = chapter.getAsJsonArray("order");
-        while (order.size() > 0 && out.toString().length() > StateSize.LIMIT) {
-            for (int n = Math.max(1, order.size() / 8); n > 0; n--) {
-                quests.remove(order.remove(order.size() - 1).getAsString());
-            }
-            JsonArray links = new JsonArray();
-            chapter.getAsJsonArray("links").forEach(l -> {
-                JsonObject link = l.getAsJsonObject();
-                if (quests.has(link.get("from").getAsString()) && quests.has(link.get("to").getAsString())) {
-                    links.add(link);
-                }
-            });
-            chapter.add("links", links);
-        }
-        return out;
     }
 
     /**
@@ -164,14 +134,15 @@ public final class BookJson {
         boolean reset = changed.stream().anyMatch(id -> service.progress(p.getUUID(), id) == null);
         structure |= reset;
         if (structure) {
-            defs.quests().values().stream().filter(q -> q.dependencies().quests().stream().anyMatch(changed::contains))
-                    .forEach(q -> affected.add(q.id()));
+            changed.forEach(id -> defs.dependants(id).forEach(q -> affected.add(q.id())));
             out.add("chapters", chapters(p, service, team, defs));
         }
         JsonObject index = new JsonObject();
         for (String id : affected) {
             Quest q = defs.quests().get(id);
-            if (q != null) {
+            if (q == null) {
+                index.add(id, com.google.gson.JsonNull.INSTANCE);
+            } else {
                 Chapter c = defs.chapters().get(defs.chapterOfQuest().get(id));
                 boolean shown = c != null && listed(service, team, defs, c) && service.statusOfTeam(team, q) != QuestStatus.HIDDEN;
                 index.add(id, shown ? entry(p, service, team, defs, q) : com.google.gson.JsonNull.INSTANCE);
@@ -256,8 +227,7 @@ public final class BookJson {
     }
 
     public static List<Quest> visible(ChroniclesService service, UUID team, ChronicleDefinitions defs, String chapterId) {
-        return defs.questsOfChapter(chapterId).stream().filter(q -> service.statusOfTeam(team, q) != QuestStatus.HIDDEN)
-                .limit(ChroniclesConfig.BOOK_PAGE_SIZE.get()).toList();
+        return defs.questsOfChapter(chapterId).stream().filter(q -> service.statusOfTeam(team, q) != QuestStatus.HIDDEN).toList();
     }
 
     private static JsonArray order(List<Quest> visible) {

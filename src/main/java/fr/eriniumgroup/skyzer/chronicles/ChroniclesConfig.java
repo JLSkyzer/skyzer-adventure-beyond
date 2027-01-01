@@ -12,7 +12,6 @@ public final class ChroniclesConfig {
     public static ForgeConfigSpec.IntValue VISIT_CHECK_INTERVAL_TICKS;
     public static ForgeConfigSpec.IntValue POSSESSION_CHECK_INTERVAL_TICKS;
     public static ForgeConfigSpec.BooleanValue GIVE_STARTER_BOOK;
-    public static ForgeConfigSpec.IntValue BOOK_PAGE_SIZE;
     public static ForgeConfigSpec.ConfigValue<List<? extends String>> ACT_DIMENSIONS;
 
     private ChroniclesConfig() {}
@@ -25,7 +24,6 @@ public final class ChroniclesConfig {
         POSSESSION_CHECK_INTERVAL_TICKS = b.comment("Delay between two checks of possession, XP and advancement objectives (ticks)")
                 .defineInRange("possession_check_interval_ticks", 20, 5, 200);
         GIVE_STARTER_BOOK = b.comment("Give the Chronicles book on first join").define("give_starter_book", true);
-        BOOK_PAGE_SIZE = b.comment("Maximum quests of one chapter sent to the book").defineInRange("book_page_size", 200, 10, 500);
         ACT_DIMENSIONS = b.comment("Entering one of these dimensions unlocks the given Act for the whole team.",
                         "Format: dimension=act or modid:*=act")
                 .defineList("act_dimensions", List.of("minecraft:the_nether=2", "ad_astra:*=3", "skyzer_beyond:*=3"),

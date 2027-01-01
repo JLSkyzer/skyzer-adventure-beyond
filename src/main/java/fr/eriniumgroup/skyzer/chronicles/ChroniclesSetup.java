@@ -22,6 +22,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -64,8 +65,16 @@ public final class ChroniclesSetup {
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> ChroniclesCommands.register(e.getDispatcher()));
         MinecraftForge.EVENT_BUS.addListener((SceauAuthenticatedEvent e) -> entered(e.getPlayer()));
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> netherSeenBefore(e.getEntity()));
-        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) ->
-                BookActions.forget(e.getEntity().getUUID()));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            BookActions.forget(e.getEntity().getUUID());
+            EditorActions.forget(e.getEntity().getUUID());
+        });
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
+            if (e.phase == TickEvent.Phase.END) {
+                BookActions.tick(e.getServer());
+                EditorActions.tick(e.getServer());
+            }
+        });
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> fr.eriniumgroup.skyzer.client.chronicles.ChroniclesKeys.init(modBus));
     }

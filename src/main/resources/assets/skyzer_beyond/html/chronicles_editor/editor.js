@@ -110,10 +110,10 @@
     quest(s, ui, v) {
       const q = draft, real = s.quests[sel.id] || {}, deps = real.dependencies || { mode: 'all', quests: [] };
       q.objectives = q.objectives || []; q.rewards = q.rewards || [];
-      const everyone = s.allQuests || [], other = id => everyone.find(x => x.id === id), users = everyone.filter(x => (x.needs || []).includes(sel.id)).length;
+      const all = s.all || {}, everyone = Object.keys(all), other = id => all[id], users = everyone.filter(x => (all[x].needs || []).includes(sel.id)).length;
       const home = id => { const x = other(id); return x && x.chapter !== s.chapter ? tx((stored(s, 'chapter', x.chapter) || {}).title) : null; };
-      const plain = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), asked = plain(ui.f.need).trim();
-      const hits = asked ? everyone.filter(x => x.id !== sel.id && !deps.quests.includes(x.id) && (plain(tx(x.title)).includes(asked) || x.id.includes(asked))).slice(0, 6) : [];
+      const asked = plain(ui.f.need).trim();
+      const hits = asked ? everyone.filter(x => x !== sel.id && !deps.quests.includes(x) && (named(all[x]).includes(asked) || x.includes(asked))).slice(0, 6) : [];
       const count = Math.max(1, Math.min(deps.quests.length, deps.count || 1));
       v.card = [top(ui, tx(q.title), real), F.folds(
         section(ui, 'texts', null, () => [lab(t('title_of')), F.both('', q, 'title'), lab(t('desc_of')), F.both('', q, 'description', { area: true }), h('p', { class: 'sub lines', text: t('markup') })]),
@@ -122,7 +122,7 @@
           deps.quests.length > 1 ? h('div', { class: 'qs' }, ['all', 'any', 'count'].map(m => chip(t('needs_' + m), () => { if (deps.mode !== m) { Kit.send('link.mode', { id: q.id, mode: m, count: Math.min(2, deps.quests.length) }); } }, { on: deps.mode === m, tip: t('mode_' + m) }))) : null,
           deps.mode === 'count' && deps.quests.length ? h('div', { class: 'fl' }, h('span', { text: t('needs_step') }), Frame.step(count, n => Kit.send('link.mode', { id: q.id, mode: 'count', count: n }), { min: 1, max: deps.quests.length, show: count + ' / ' + deps.quests.length })) : null,
           rows(deps.quests.map(d => row({ key: d, icon: s.quests[d] ? icon(s.quests[d].iconStack) : null, name: other(d) ? tx(other(d).title) : h('span', { class: 'bad', text: d }), sub: home(d), right: chip('×', () => Kit.send('link.remove', { from: q.id, to: d }), { tip: t('remove') }) }))),
-          Frame.find('need', t('needs_find')), hits.length ? rows(hits.map(x => row({ key: '+' + x.id, name: tx(x.title), sub: home(x.id), right: '+', do: () => { ui.f.need = ''; Kit.send('link.add', { from: q.id, to: x.id }); Frame.redraw(); } }))) : null,
+          Frame.find('need', t('needs_find')), hits.length ? rows(hits.map(x => row({ key: '+' + x, name: tx(all[x].title), sub: home(x), right: '+', do: () => { ui.f.need = ''; Kit.send('link.add', { from: q.id, to: x }); Frame.redraw(); } }))) : null,
           chip(t('on_map'), () => { ui.mode = ui.mode === 'link' ? null : 'link'; ui.say = null; Frame.redraw(); }, { on: ui.mode === 'link', cls: 'all', tip: t('link_hint') })]),
         section(ui, 'look', null, () => [lab(t('shape')), h('div', { class: 'picks shapes' }, (s.shapes || []).map(k => shapeOf(k, q.shape || 'square'))), F.step(t('size'), q, 'size', { min: 0.5, max: 3, by: 0.25, or: 1, show: Frame.num(q.size || 1) }),
           F.color('', t('color'), q, 'color', F.PALETTE[0]), F.color('', t('border_color'), q, 'border_color', F.PALETTE[4])]),
@@ -201,10 +201,14 @@
     v.body = all.length ? rows(all.map((x, i) => row(Object.assign({ key: x === draft ? '@new' : x.id, on: x === draft || !(draft || {}).isNew && x.id === sel.id, name: tx(x.title), do: () => { if (x !== draft) { choose(ui, kind, x.id); Frame.redraw(); } } }, line(x))))) : none(Kit.t('web.kit.empty'));
   }
 
+  /* Titre prêt à comparer, préparé une seule fois par quête. */
+  const plain = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), names = new WeakMap();
+  const named = x => { let v = names.get(x); if (v === undefined) { v = plain(tx(x.title)); names.set(x, v); } return v; };
+
   function nav(s, ui) {
     const list = s.chapters || [], groups = s.groups || [], out = [], open = (id, kind, first) => () => { ui.at = id; choose(ui, kind, first); };
     const line = c => ({ id: c.id, icon: c.iconStack ? h('img', { class: 'ic', src: c.iconStack.icon, alt: '' }) : null, label: tx(c.title), note: c.count, do: () => { ui.at = c.id; choose(ui, 'chapter', c.id); if (c.id !== s.chapter) { Kit.send('chapter.open', { id: c.id }); } } });
-    groups.forEach(g => { const mine = list.filter(c => c.group === g.id); if (mine.length) { out.push({ head: tx(g.title), color: /^#[0-9a-fA-F]{6}$/.test(g.color || '') ? g.color : null }, ...mine.map(line)); } });
+    groups.forEach(g => { const mine = list.filter(c => c.group === g.id); if (mine.length) { out.push({ fold: g.id, label: tx(g.title), color: /^#[0-9a-fA-F]{6}$/.test(g.color || '') ? g.color : null, note: mine.reduce((n, c) => n + (c.count || 0), 0), kids: mine.map(line) }); } });
     out.push(...list.filter(c => !groups.some(g => g.id === c.group)).map(line));
     if (groups.length) { const c = stored(s, 'chapter', s.chapter); out.push({ id: '@add', label: '+ ' + t('new_chapter'), do: () => { ui.wait = 'chapter'; Kit.send('chapter.create', { id: fresh('chapitre_', list), group: c ? c.group : groups[0].id }); } }); }
     out.push('-', { id: '@groups', label: t('groups'), note: groups.length || null, do: open('@groups', 'group', (groups[0] || {}).id) }, { id: '@tables', label: t('tables'), note: (s.tables || []).length || null, do: open('@tables', 'table', ((s.tables || [])[0] || {}).id) });
@@ -234,8 +238,7 @@
       if (!draft && ui.at === '@tables') { choose(ui, 'table', (s.tables[0] || {}).id); }
     },
     view(s, ui) {
-      const v = { at: ui.at, status: !(s.chapters || []).length ? '' : t('status', (s.chapters || []).length, (s.allQuests || []).length), nav: nav(s, ui) };
-      if (s.tooBig) { v.say = { text: t('too_big'), bad: true }; }
+      const v = { at: ui.at, status: !(s.chapters || []).length ? '' : t('status', (s.chapters || []).length, s.total || 0), nav: nav(s, ui) };
       if (ui.at !== '@broken' && ui.at !== '@trash') { sheet(s, ui, v); }
       if (ui.pick) { picker(s, ui, v); }
       else if (ui.at === '@trash') { trash(s, ui, v); }

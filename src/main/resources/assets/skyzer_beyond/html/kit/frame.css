@@ -33,6 +33,7 @@ h2, h3, p { margin: 0; font-weight: 400; } img { display: block; } a { color: in
 .ents button.on { color: var(--aube2); } .ents button b { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--dim); white-space: nowrap; } .ents button b.due { color: var(--aube); }
 .ents button:disabled { color: #56627a; background: none; } .ents button:disabled::before { transform: scaleY(0); }
 .ents hr { border: 0; border-top: 1px solid var(--line); margin: 8px 20px; } .ents .grp { padding: 10px 20px 4px; font-size: 12px; color: var(--dim); }
+.ents button.grp { gap: 8px; padding: 9px 20px 6px; font-size: 12.5px; } .ents .grp .arw { flex: none; width: 6px; height: 6px; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); } .ents .grp.open .arw { transform: translateY(-2px) rotate(45deg); }
 .ents .ic { width: 20px; height: 20px; } .due:empty { flex: none; width: 7px; height: 7px; background: var(--aube); transform: rotate(45deg); margin-left: auto; }
 .foot { flex: none; border-top: 1px solid var(--line); }
 .me { display: flex; align-items: center; gap: 10px; padding: 9px 20px; } .me .pr { margin-left: auto; } .me:empty { display: none; }
@@ -44,7 +45,7 @@ h2, h3, p { margin: 0; font-weight: 400; } img { display: block; } a { color: in
 .bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; margin-bottom: 14px; } .bar .chip, .bar .pager { flex: none; } .bar h3 { flex: 1 1 auto; max-width: 100%; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lead { flex: none; margin-bottom: 14px; }
 .body { flex: 1; min-height: 0; overflow: hidden auto; padding-bottom: 20px; } .body > * + .lab { margin-top: 18px; }
-.over .bar { position: relative; z-index: 2; } .over .bar h3 { text-shadow: 0 1px 6px #000, 0 0 14px #000; } .over .chip, .over .inp { background: rgba(11,15,26,.93); }
+.over .bar { position: relative; z-index: 2; } .over .bar h3 { flex: 1 1 0; min-width: 90px; } .over .bar .find { flex: 0 1 98px; } .over .bar h3 { text-shadow: 0 1px 6px #000, 0 0 14px #000; } .over .chip, .over .inp { background: rgba(11,15,26,.93); }
 .over .body { position: absolute; inset: 0; padding: 0; overflow: hidden; }
 .over::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 90px; background: linear-gradient(180deg, rgba(6,9,17,.85), rgba(6,9,17,0)); pointer-events: none; z-index: 1; }
 .live { position: absolute; left: calc(50% + (var(--left) - var(--right)) / 2); transform: translateX(-50%); top: 16px; padding: 5px 14px; background: rgba(11,15,26,.88); border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }

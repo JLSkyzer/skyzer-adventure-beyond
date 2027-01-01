@@ -18,8 +18,12 @@ public final class WebProtocol {
 
     /** Action page → serveur, en caractères. */
     public static final int MAX_ACTION_CHARS = 32_768;
-    /** État serveur → page, en caractères. */
+    /** Un paquet d'état serveur → page, en caractères ; au-delà, l'état part en plusieurs morceaux ({@link WebParts}). */
     public static final int MAX_STATE_CHARS = 262_144;
+    /** Un état recollé. */
+    public static final int MAX_JOINED_CHARS = 64 * MAX_STATE_CHARS;
+    /** Dans un état complet : les clés absentes que la page garde de son état précédent. */
+    public static final String KEEP = "_keep";
     /** Imbrication maximale d'un JSON accepté (l'objet racine compte pour 1). */
     public static final int MAX_DEPTH = 64;
 

@@ -6,7 +6,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,7 +30,8 @@ public final class QuestProgress {
 
     /** Range les compteurs dans l'ordre actuel des objectifs ; vrai si quelque chose a changé. */
     public boolean align(List<String> current) {
-        if (current.equals(keys) && counters.length == current.size()) {
+        if (counters.length == current.size() && (keys == current || current.equals(keys))) {
+            keys = current; // la même liste la fois suivante : plus rien à comparer
             return false;
         }
         long[] next = new long[current.size()];
@@ -39,7 +39,7 @@ public final class QuestProgress {
             next[i] = counter(keys == null ? i : keys.indexOf(current.get(i)));
         }
         counters = next;
-        keys = new ArrayList<>(current);
+        keys = current;
         held.retainAll(keys);
         return true;
     }
@@ -47,11 +47,16 @@ public final class QuestProgress {
     /** Un objectif change de clé sans changer d'identité (identifiant attribué par l'éditeur). */
     public void rename(Map<String, String> oldToNew) {
         if (keys != null) {
-            keys.replaceAll(k -> oldToNew.getOrDefault(k, k));
+            keys = keys.stream().map(k -> oldToNew.getOrDefault(k, k)).toList();
         }
         List<String> kept = held.stream().map(k -> oldToNew.getOrDefault(k, k)).toList();
         held.clear();
         held.addAll(kept);
+    }
+
+    /** Vrai si au moins un objectif attend de redevenir faux. */
+    public boolean holding() {
+        return !held.isEmpty();
     }
 
     public boolean held(int index) {
@@ -79,7 +84,12 @@ public final class QuestProgress {
     }
 
     public boolean started() {
-        return Arrays.stream(counters).anyMatch(c -> c > 0);
+        for (long c : counters) {
+            if (c > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void restart() {
@@ -109,8 +119,7 @@ public final class QuestProgress {
         p.complete = t.getBoolean("complete");
         p.crewPaid = t.getInt("crewPaid");
         if (t.contains("keys", Tag.TAG_LIST)) {
-            p.keys = new ArrayList<>();
-            t.getList("keys", Tag.TAG_STRING).forEach(k -> p.keys.add(k.getAsString()));
+            p.keys = t.getList("keys", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
             t.getList("held", Tag.TAG_STRING).forEach(k -> p.held.add(k.getAsString()));
         }
         return p;

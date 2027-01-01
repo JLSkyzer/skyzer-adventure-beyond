@@ -5,6 +5,7 @@ import fr.eriniumgroup.skyzer.core.network.SkyzerNetwork;
 import fr.eriniumgroup.skyzer.web.packet.C2SWebAction;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebClose;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPart;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPurse;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebRefused;
@@ -20,7 +21,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Branchement du socle web : canal « web », paquets, écrans de démonstration. */
 public final class WebSetup {
 
-    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("web", "1");
+    public static final SimpleChannel CHANNEL = SkyzerNetwork.channel("web", "2");
     public static final PacketRegistrar PACKETS = new PacketRegistrar(CHANNEL);
 
     private static volatile WebClientSink clientSink;
@@ -35,6 +36,7 @@ public final class WebSetup {
         PACKETS.toClient(S2CWebPatch.class, S2CWebPatch::encode, S2CWebPatch::decode, m -> sink().patch(m));
         PACKETS.toClient(S2CWebClose.class, S2CWebClose::encode, S2CWebClose::decode, m -> sink().close(m.screen()));
         PACKETS.toClient(S2CWebPurse.class, S2CWebPurse::encode, S2CWebPurse::decode, m -> sink().purse(m.text()));
+        PACKETS.toClient(S2CWebPart.class, S2CWebPart::encode, S2CWebPart::decode, m -> sink().part(m));
         PACKETS.toClient(S2CWebRefused.class, S2CWebRefused::encode, S2CWebRefused::decode, m -> sink().refused(m.screen(), m.why()));
         WebScreens.declare("webtest");
         WebScreens.declare("webtest_hybrid");

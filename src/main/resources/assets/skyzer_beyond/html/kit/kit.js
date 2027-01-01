@@ -46,7 +46,12 @@
     initFns.forEach(function (fn) { fn(a); });
   };
 
+  /* « _keep » : les clés que le serveur ne renvoie pas et que la page garde telles quelles. */
   Kit._state = function (s) {
+    if (isObj(s) && s._keep) {
+      s._keep.forEach(function (k) { if (!(k in s) && Kit.state && k in Kit.state) { s[k] = Kit.state[k]; } });
+      delete s._keep;
+    }
     Kit.state = s;
     stateFns.forEach(function (fn) { fn(s); });
   };

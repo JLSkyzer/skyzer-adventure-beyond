@@ -2,9 +2,11 @@ package fr.eriniumgroup.skyzer.client.web;
 
 import com.google.gson.JsonObject;
 import fr.eriniumgroup.skyzer.web.WebClientSink;
+import fr.eriniumgroup.skyzer.web.WebParts;
 import fr.eriniumgroup.skyzer.web.WebProtocol;
 import fr.eriniumgroup.skyzer.web.WebScreens;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebOpen;
+import fr.eriniumgroup.skyzer.web.packet.S2CWebPart;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebPatch;
 import fr.eriniumgroup.skyzer.web.packet.S2CWebState;
 import net.minecraft.client.Minecraft;
@@ -19,8 +21,11 @@ public final class ClientWebPackets implements WebClientSink {
 
     private static final Logger LOG = LogManager.getLogger("skyzer-web");
 
-    private static Optional<JsonObject> parse(String screen, String json) {
-        Optional<JsonObject> o = WebProtocol.parseObject(json, WebProtocol.MAX_STATE_CHARS);
+    private final WebParts parts = new WebParts();
+
+    /** Lit un état, recollé s'il est venu en morceaux. */
+    private Optional<JsonObject> parse(String screen, String last) {
+        Optional<JsonObject> o = parts.join(last).flatMap(json -> WebProtocol.parseObject(json, WebProtocol.MAX_JOINED_CHARS));
         if (o.isEmpty()) {
             LOG.warn("[web] state of {} refused (invalid or too long JSON)", screen);
         }
@@ -28,8 +33,14 @@ public final class ClientWebPackets implements WebClientSink {
     }
 
     @Override
+    public void part(S2CWebPart m) {
+        parts.add(m.first(), m.text());
+    }
+
+    @Override
     public void open(S2CWebOpen m) {
         if (!WebProtocol.validScreen(m.screen()) || !WebScreens.isDeclared(m.screen())) {
+            parts.join("");
             LOG.warn("[web] refused to open an undeclared screen: {}", m.screen());
             return;
         }
@@ -55,12 +66,14 @@ public final class ClientWebPackets implements WebClientSink {
 
     @Override
     public void state(S2CWebState m) {
-        current(m.screen()).ifPresent(s -> parse(m.screen(), m.json()).ifPresent(s::onState));
+        Optional<JsonObject> state = parse(m.screen(), m.json()); // même sans écran : les morceaux sont consommés
+        current(m.screen()).ifPresent(s -> state.ifPresent(s::onState));
     }
 
     @Override
     public void patch(S2CWebPatch m) {
-        current(m.screen()).ifPresent(s -> parse(m.screen(), m.json()).ifPresent(s::onPatch));
+        Optional<JsonObject> patch = parse(m.screen(), m.json());
+        current(m.screen()).ifPresent(s -> patch.ifPresent(s::onPatch));
     }
 
     @Override

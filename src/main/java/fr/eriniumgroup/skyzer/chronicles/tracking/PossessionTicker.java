@@ -3,6 +3,7 @@ package fr.eriniumgroup.skyzer.chronicles.tracking;
 import fr.eriniumgroup.skyzer.chronicles.ChronicleRepository;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesConfig;
 import fr.eriniumgroup.skyzer.chronicles.ChroniclesService;
+import fr.eriniumgroup.skyzer.chronicles.model.ChronicleDefinitions;
 import fr.eriniumgroup.skyzer.chronicles.model.Quest;
 import fr.eriniumgroup.skyzer.chronicles.objective.AdvancementObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.EnergyObjective;
@@ -10,6 +11,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.EventObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.FluidObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.ItemObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.Objective;
+import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveKeys;
 import fr.eriniumgroup.skyzer.chronicles.objective.ObjectiveType;
 import fr.eriniumgroup.skyzer.chronicles.objective.PlaceObjective;
 import fr.eriniumgroup.skyzer.chronicles.objective.StatObjective;
@@ -17,6 +19,7 @@ import fr.eriniumgroup.skyzer.chronicles.objective.XpLevelObjective;
 import fr.eriniumgroup.skyzer.chronicles.progress.QuestProgress;
 import fr.eriniumgroup.skyzer.core.network.Guard;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -35,14 +38,9 @@ import java.util.function.ToLongFunction;
  */
 public final class PossessionTicker {
 
-    /** Relus à chaque passage. */
-    private static final List<ObjectiveType> READ = List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
+    /** Relus à chaque passage, avec les objets portés. */
+    private static final List<ObjectiveType> READ = List.of(ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
             ObjectiveType.PLACE, ObjectiveType.EVENT, ObjectiveType.FLUID, ObjectiveType.ENERGY, ObjectiveType.STAT);
-    /** Objectifs d'état d'une quête à refaire, qui doivent redevenir faux avant de recompter. */
-    private static final List<ObjectiveType> STATES = List.of(ObjectiveType.ITEM, ObjectiveType.XP_LEVEL, ObjectiveType.ADVANCEMENT,
-            ObjectiveType.VISIT_BIOME, ObjectiveType.VISIT_DIMENSION, ObjectiveType.VISIT_STRUCTURE, ObjectiveType.ZONE,
-            ObjectiveType.FLUID, ObjectiveType.ENERGY, ObjectiveType.STAT);
-
     private PossessionTicker() {}
 
     public static void tick(MinecraftServer server) {
@@ -62,31 +60,51 @@ public final class PossessionTicker {
             return;
         }
         ChroniclesService service = ChroniclesService.get(server);
-        ChronicleRepository repo = ChronicleRepository.get();
-        releaseHeld(server, service, repo, team, members);
-        Set<Quest> quests = new LinkedHashSet<>();
-        READ.forEach(type -> quests.addAll(repo.questsWith(type)));
-        for (Quest q : quests) {
-            for (int i = 0; i < q.objectives().size(); i++) {
-                if (!service.statusOfTeam(team, q).active()) {
-                    break;
-                }
-                QuestProgress p = service.progress(members.get(0).getUUID(), q.id());
-                // une quête répétable prête à recommencer repart de zéro : l'ancien compteur ne vaut plus
-                long current = p == null || p.complete ? 0 : p.counter(i);
-                long seen = seen(server, members, q, q.objectives().get(i));
-                // le meilleur nombre atteint est gardé : dépenser ensuite ce qu'on a réuni ne fait pas reculer
-                if (seen > current) {
-                    service.setProgress(team, q.id(), i, seen);
-                }
+        ChronicleDefinitions defs = ChronicleRepository.get().definitions();
+        List<Carried> carried = members.stream().map(Carried::new).toList();
+        releaseHeld(server, service, defs, team, carried);
+        // d'un objet porté vers les quêtes qui le demandent, et non de chaque quête vers l'inventaire
+        Set<ResourceLocation> items = new LinkedHashSet<>();
+        carried.forEach(c -> items.addAll(c.items()));
+        for (ResourceLocation id : items) {
+            defs.targeting(ObjectiveType.ITEM, id).forEach(q -> read(server, service, team, carried, q, ObjectiveType.ITEM));
+        }
+        if (!items.isEmpty()) {
+            defs.targeting(ObjectiveType.ITEM, ObjectiveKeys.ANY_TARGET).forEach(q -> read(server, service, team, carried, q, ObjectiveType.ITEM));
+        }
+        for (ObjectiveType type : READ) {
+            // copie : une quête finie en route change la liste
+            for (String id : service.open(team, type).toArray(new String[0])) {
+                read(server, service, team, carried, defs.quests().get(id), type);
+            }
+        }
+    }
+
+    /** Relit les objectifs de ce type d'une quête ; du moins au plus long, pour s'arrêter dès qu'il n'y a rien à écrire. */
+    private static void read(MinecraftServer server, ChroniclesService service, UUID team, List<Carried> carried, Quest q, ObjectiveType type) {
+        for (int i = 0; i < q.objectives().size(); i++) {
+            Objective o = q.objectives().get(i);
+            if (o.type() != type || o instanceof ItemObjective item && item.consume()) {
+                continue;
+            }
+            long seen = seen(server, carried, q, o);
+            if (seen <= 0) {
+                continue;
+            }
+            QuestProgress p = service.progressOfTeam(team, q.id());
+            // une quête répétable prête à recommencer repart de zéro : l'ancien compteur ne vaut plus
+            long current = p == null || p.complete ? 0 : p.counter(i);
+            // le meilleur nombre atteint est gardé : dépenser ensuite ce qu'on a réuni ne fait pas reculer
+            if (current < o.required() && seen > current && service.statusOfTeam(team, q).active()) {
+                service.setProgress(team, q.id(), i, seen);
             }
         }
     }
 
     /** Ce que l'équipe montre maintenant pour cet objectif. */
-    private static long seen(MinecraftServer server, List<ServerPlayer> members, Quest q, Objective o) {
+    private static long seen(MinecraftServer server, List<Carried> members, Quest q, Objective o) {
         if (o instanceof ItemObjective item) {
-            return item.consume() ? 0 : best(members, m -> ItemMatch.count(m.getInventory(), item));
+            return best(members, m -> m.count(item));
         }
         if (o instanceof AdvancementObjective a) {
             Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
@@ -94,46 +112,47 @@ public final class PossessionTicker {
         }
         // ce qui a été fait avant la quête compte, sauf pour une quête à refaire
         if (o instanceof PlaceObjective b) {
-            return q.repeatable() ? 0 : members.stream().mapToLong(m -> Readings.placed(m, b)).sum();
+            return q.repeatable() ? 0 : members.stream().mapToLong(m -> m.placed(b)).sum();
         }
         if (o instanceof EventObjective e) {
-            return q.repeatable() ? 0 : best(members, m -> QuestEvents.already(m, e.event()));
+            return q.repeatable() ? 0 : best(members, m -> QuestEvents.already(m.player, e.event()));
         }
         return best(members, m -> state(m, o));
     }
 
-    private static long state(ServerPlayer m, Objective o) {
+    private static long state(Carried m, Objective o) {
         if (o instanceof XpLevelObjective) {
-            return m.experienceLevel;
+            return m.player.experienceLevel;
         }
         if (o instanceof FluidObjective f) {
-            return Readings.fluid(m, f);
+            return m.fluid(f);
         }
         if (o instanceof EnergyObjective) {
-            return Readings.energy(m);
+            return m.energy();
         }
-        return o instanceof StatObjective s ? Readings.stat(m, s) : 0;
+        return o instanceof StatObjective s ? m.stat(s) : 0;
     }
 
-    private static long best(List<ServerPlayer> members, ToLongFunction<ServerPlayer> value) {
-        return members.stream().mapToLong(value).max().orElse(0);
+    private static long best(List<Carried> members, ToLongFunction<Carried> value) {
+        long best = 0;
+        for (Carried m : members) {
+            best = Math.max(best, value.applyAsLong(m));
+        }
+        return best;
     }
 
-    private static boolean done(Advancement advancement, List<ServerPlayer> members) {
-        return members.stream().anyMatch(m -> m.getAdvancements().getOrStartProgress(advancement).isDone());
+    private static boolean done(Advancement advancement, List<Carried> members) {
+        return members.stream().anyMatch(m -> m.player.getAdvancements().getOrStartProgress(advancement).isDone());
     }
 
     /**
      * Les objectifs d'état d'une répétable qui ont déjà servi se libèrent dès qu'on les voit faux, quel que soit l'état
      * de la quête (pendant le délai aussi).
      */
-    private static void releaseHeld(MinecraftServer server, ChroniclesService service, ChronicleRepository repo, UUID team,
-                                    List<ServerPlayer> members) {
-        Set<Quest> quests = new LinkedHashSet<>();
-        for (ObjectiveType type : STATES) {
-            repo.questsWith(type).stream().filter(Quest::repeatable).forEach(quests::add);
-        }
-        for (Quest q : quests) {
+    private static void releaseHeld(MinecraftServer server, ChroniclesService service, ChronicleDefinitions defs, UUID team,
+                                    List<Carried> members) {
+        for (String id : List.copyOf(service.holding(team))) {
+            Quest q = defs.quests().get(id);
             for (int i = 0; i < q.objectives().size(); i++) {
                 if (service.held(team, q.id(), i) && !satisfied(server, members, q.objectives().get(i))) {
                     service.release(team, q.id(), i);
@@ -142,12 +161,12 @@ public final class PossessionTicker {
         }
     }
 
-    private static boolean satisfied(MinecraftServer server, List<ServerPlayer> members, Objective o) {
+    private static boolean satisfied(MinecraftServer server, List<Carried> members, Objective o) {
         if (o instanceof ItemObjective item) {
-            return members.stream().anyMatch(m -> ItemMatch.count(m.getInventory(), item) >= item.required());
+            return members.stream().anyMatch(m -> m.count(item) >= item.required());
         }
         if (o instanceof XpLevelObjective xp) {
-            return members.stream().anyMatch(m -> m.experienceLevel >= xp.level());
+            return members.stream().anyMatch(m -> m.player.experienceLevel >= xp.level());
         }
         if (o instanceof AdvancementObjective a) {
             Advancement advancement = server.getAdvancements().getAdvancement(a.advancement());
@@ -156,6 +175,6 @@ public final class PossessionTicker {
         if (o instanceof FluidObjective || o instanceof EnergyObjective || o instanceof StatObjective) {
             return best(members, m -> state(m, o)) >= o.required();
         }
-        return members.stream().anyMatch(m -> VisitTicker.matches(m, o));
+        return members.stream().anyMatch(m -> VisitTicker.matches(m.player, o));
     }
 }

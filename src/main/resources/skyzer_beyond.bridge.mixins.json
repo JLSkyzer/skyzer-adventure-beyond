@@ -78,6 +78,7 @@
     "UltimineMixin",
     "VehicleScopeMixin",
     "VehicleWorldMixin",
+    "WizardryEnchantLoopMixin",
     "WizardryPlaceMixin"
   ],
   "injectors": {

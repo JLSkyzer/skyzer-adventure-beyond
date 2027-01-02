@@ -4,7 +4,7 @@
   'use strict';
   const { h, price, icon, kv, lab, gap, none, head, row, rows, tile, grid, chip, chips, flag, field, slots } = Frame, t = (k, ...a) => Kit.t('shop.editor.' + k, ...a);
   const MSG = 'shop.editor.msg.', REP = 'shop.editor.', REPS = ['', 'seve', 'engrenage', 'etoiles'];
-  const BLANK = { id: '', match: 'strict', buy: '', sell: '', stock: '', limit: '', repOrder: '', repTier: '0', category: '', order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false, marketRef: '', marketRecovery: '', marketFloor: '', marketDisabled: false, restock: '', sellLimit: '' };
+  const BLANK = { id: '', match: 'strict', buy: '', sell: '', stock: '', limit: '', repOrder: '', repTier: '0', category: '', order: '0', nameFr: '', nameEn: '', descFr: '', descEn: '', acceptDamaged: false, acceptEnchanted: false, marketRef: '', marketRecovery: '', marketFloor: '', marketBuyRef: '', marketCap: '', marketDisabled: false, restock: '', sellLimit: '' };
   const q = { text: '', category: '', page: 0 };
   let form = null, kept = '', origin = '', item = null, cats = null, keptCats = '', asked = null, version;
 
@@ -68,6 +68,7 @@
       cell(t('accepts'), h('div', { class: 'picks' }, chip(t('damaged'), () => put({ acceptDamaged: !form.acceptDamaged }), { on: form.acceptDamaged }), chip(t('enchanted'), () => put({ acceptEnchanted: !form.acceptEnchanted }), { on: form.acceptEnchanted })), true),
       cell(t('restock'), input('restock', 7, t('auto'))), cell(t('sell_limit'), input('sellLimit', 7, t('auto'))),
       cell(t('market_ref'), input('marketRef', 10, t('auto'))), cell(t('market_recovery'), input('marketRecovery', 3, t('auto'))), cell(t('market_floor'), input('marketFloor', 3, t('auto'))),
+      cell(t('market_buy_ref'), input('marketBuyRef', 10, t('auto'))), cell(t('market_cap'), input('marketCap', 5, t('auto'))),
       cell(t('market_off'), chip(t('market_disabled'), () => put({ marketDisabled: !form.marketDisabled }), { on: form.marketDisabled })));
     v.cardKey = 'f' + origin;
     v.card = top(s);

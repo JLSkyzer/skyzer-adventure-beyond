@@ -427,10 +427,14 @@ Linux peut ne pas avoir le réseau OC2R (voir `docs/ANALYSE_ET_PROPOSITIONS.md`)
 
 ## 8. Marché vivant [décidé]
 
-- Seuls les **prix de rachat** du Comptoir bougent ; les prix d'achat restent ceux fixés par le staff.
+- Les **deux prix** du Comptoir bougent [décidé le 2027-01-02, avec « zéro limite » d'achat et de vente] ; le staff fixe les prix de base.
+- Le prix d'**achat** **monte** avec le volume acheté par tout le serveur : `(ref + volume) / ref`, plafond réglable (défaut 500 %
+  [proposé]), puis redescend avec le temps. Chaque objet se paie à son propre cours, devis et paiement identiques ; une commande
+  annulée efface son effet. L'achat n'est jamais sous le prix de base, le rachat jamais au-dessus : acheter puis revendre perd toujours.
 - Chaque article a un multiplicateur de rachat qui **baisse** avec le volume vendu par tout le serveur sur une
   fenêtre glissante, et **remonte** lentement avec le temps. Plancher configurable (défaut 30 % [proposé]).
-- Paramètres par article ou globaux : volume de référence, vitesse de récupération, plancher, désactivation.
+- Paramètres par article ou globaux : volume de référence (au besoin un autre pour l'achat), vitesse de récupération, plancher,
+  plafond d'achat, désactivation.
 - La tendance (▲ ▼ =) est visible dans le catalogue ; `/skz market <objet>` donne l'historique au staff.
 - Objectif : empêcher qu'une ferme automatique (terminal d'expédition auto) crée de l'argent sans limite.
 

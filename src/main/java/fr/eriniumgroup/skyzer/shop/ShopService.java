@@ -51,6 +51,7 @@ public final class ShopService {
 
     private static ShopService instance;
     private static volatile BuybackPricer pricer = BuybackPricer.DEFAULT;
+    private static volatile PurchasePricer purchases = PurchasePricer.DEFAULT;
     private static volatile TrendProvider trends = TrendProvider.DEFAULT;
 
     private final MinecraftServer server;
@@ -69,6 +70,10 @@ public final class ShopService {
 
     public static void setBuybackPricer(BuybackPricer p) {
         pricer = p == null ? BuybackPricer.DEFAULT : p;
+    }
+
+    public static void setPurchasePricer(PurchasePricer p) {
+        purchases = p == null ? PurchasePricer.DEFAULT : p;
     }
 
     public static void setTrendProvider(TrendProvider t) {
@@ -177,13 +182,36 @@ public final class ShopService {
     public CatalogPage query(UUID viewer, ShopQuery q, String locale) {
         long now = now();
         return catalog.query(q, a -> visibleTo(viewer, a),
-                a -> q.sellTab() ? buybackUnitPrice(a, now) : a.buyPrice().orElse(0), a -> trend(a, now), locale);
+                a -> q.sellTab() ? buybackUnitPrice(a, now) : buyUnitPrice(a, now),
+                a -> q.sellTab() ? trend(a, now) : bargain(buyTrend(a, now)), locale);
     }
 
     public long buybackUnitPrice(Article a, long nowTick) {
         return a.sellable() ? pricer.quote(catalog.buyback(a), 1, nowTick) : 0;
     }
 
+    /** Ce que coûte un objet de plus, maintenant ; 0 si l'article ne s'achète pas. */
+    public long buyUnitPrice(Article a, long nowTick) {
+        return buyQuote(a, 1, nowTick);
+    }
+
+    /** Ce que coûteraient {@code count} objets achetés d'un coup, hausse du cours comprise : exactement ce qui sera débité. */
+    public long buyQuote(Article a, int count, long nowTick) {
+        return a.buyable() && count > 0 ? purchases.buyQuote(a, count, nowTick) : 0;
+    }
+
+    /** Tendance du prix d'achat : ▲ il monte, ▼ il redescend. */
+    public Trend buyTrend(Article a, long nowTick) {
+        Trend t = a.buyable() ? trends.buyTrend(a, nowTick) : null;
+        return t == null ? Trend.FLAT : t;
+    }
+
+    /** Trier par tendance met d'abord ce qui arrange le joueur : pour un achat, ce qui baisse. */
+    private static Trend bargain(Trend t) {
+        return t == Trend.UP ? Trend.DOWN : t == Trend.DOWN ? Trend.UP : t;
+    }
+
+    /** Tendance du prix de rachat. */
     public Trend trend(Article a, long nowTick) {
         Trend t = trends.trend(a, nowTick);
         return t == null ? Trend.FLAT : t;
@@ -256,6 +284,7 @@ public final class ShopService {
         }
         ShopLedger ledger = ledger();
         LocalDate day = today();
+        long now = now();
         List<Entry> entries = new ArrayList<>();
         long total = 0;
         for (Map.Entry<String, Long> m : merged.entrySet()) {
@@ -283,7 +312,7 @@ public final class ShopService {
             }
             long cents;
             try {
-                cents = Math.multiplyExact(a.buyPrice().getAsLong(), (long) count);
+                cents = purchases.buyQuote(a, count, now);
                 total = Math.addExact(total, cents);
             } catch (ArithmeticException e) {
                 return Plan.refused("shop.error.overflow");
@@ -335,6 +364,7 @@ public final class ShopService {
         return new Quote(p.itemsCents(), fee, total, orderLines(p.entries()), Optional.empty());
     }
 
+    /** L'identifiant porte le tick de la commande : {@link #orderTick} le relit. */
     private String newOrderId() {
         StringBuilder sb = new StringBuilder("C").append(Long.toString(now(), 36)).append('-');
         for (int i = 0; i < 4; i++) {
@@ -343,7 +373,17 @@ public final class ShopService {
         return sb.toString();
     }
 
-    /** Applique le stock et le compteur du jour. */
+    /** Tick où une commande de {@link #newOrderId} a été passée ; maintenant si l'identifiant ne le dit pas. */
+    private long orderTick(String orderId) {
+        int dash = orderId.indexOf('-');
+        try {
+            return dash < 2 ? now() : Long.parseLong(orderId.substring(1, dash), 36);
+        } catch (NumberFormatException e) {
+            return now();
+        }
+    }
+
+    /** Applique le stock, le compteur du jour et la hausse du cours. */
     private void commitCounters(UUID buyer, List<Entry> entries) {
         ShopLedger ledger = ledger();
         LocalDate day = today();
@@ -353,6 +393,7 @@ public final class ShopService {
                 ledger.setStockOverride(e.article().id(), stock.getAsLong() - e.count());
             }
             ledger.addBought(day, buyer, e.article().id(), e.count());
+            purchases.buyCommit(e.article(), e.count(), now());
         }
     }
 
@@ -426,7 +467,7 @@ public final class ShopService {
         return Either.left(new Reservation(id, buyer, ol, goods(p.entries()), p.itemsCents(), fee));
     }
 
-    /** Rend prix et port (même type que la dépense, référence {@code refund:<id>}), remet stock et compteur du jour. */
+    /** Rend prix et port (même type que la dépense, référence {@code refund:<id>}), remet stock, compteur du jour et cours. */
     public void refund(Reservation r) {
         EconomyService eco = eco();
         if (r.itemsCents() > 0) {
@@ -443,6 +484,7 @@ public final class ShopService {
                 if (stock.isPresent()) {
                     putStock(ledger, a, stock.getAsLong() + l.count());
                 }
+                purchases.buyCancel(a, l.count(), orderTick(r.orderId()), now());
             });
             ledger.addBought(day, r.buyer(), l.articleId(), -l.count());
         }

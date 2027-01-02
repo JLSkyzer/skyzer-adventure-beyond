@@ -67,7 +67,7 @@ public final class ComptoirHandlers {
             ShopCarts.clear(p.getUUID());
             push(p, cartState(p, null, false));
         }));
-        WebActionRouter.register(SCREEN, "checkout", (p, in) -> at(p, pos -> push(p, checkout(p))));
+        WebActionRouter.register(SCREEN, "checkout", (p, in) -> at(p, pos -> push(p, checkout(p, in))));
         WebActionRouter.register(SCREEN, "sell_list", (p, in) -> at(p, pos -> push(p, sellState(p, null, false))));
         WebActionRouter.register(SCREEN, "sell_quote", (p, in) -> at(p, pos -> {
             ShopService s = ShopService.get(p.server);
@@ -83,6 +83,7 @@ public final class ComptoirHandlers {
                 WebNet.patch(p, SCREEN, o);
             });
         }));
+        WebActionRouter.register(SCREEN, "buy_quote", (p, in) -> at(p, pos -> WebNet.patch(p, SCREEN, buyQuote(p, in))));
         WebActionRouter.register(SCREEN, "sell", (p, in) -> at(p, pos -> push(p, sell(p, in))));
         WebActionRouter.register(SCREEN, "orders", (p, in) -> at(p, pos -> push(p, ordersState(p, intIn(in, "page", 0, 999, 0)))));
     }
@@ -193,7 +194,7 @@ public final class ComptoirHandlers {
             }
             JsonObject lo = CatalogJson.card(a.get(), s, p.getUUID(), locale(p), now(p));
             lo.addProperty("count", l.count());
-            long cents = a.get().buyPrice().getAsLong() * l.count();
+            long cents = s.buyQuote(a.get(), l.count(), now(p));
             lo.addProperty("cents", cents);
             items += cents;
             lines.add(lo);
@@ -216,8 +217,36 @@ public final class ComptoirHandlers {
         return o;
     }
 
-    static JsonObject checkout(ServerPlayer p) {
+    /** {@code {buyQuote: {id, count, cents}}} : le prix de cette quantité, hausse comprise ; vide si l'article ne s'achète pas. */
+    public static JsonObject buyQuote(ServerPlayer p, JsonObject in) {
         ShopService s = ShopService.get(p.server);
+        String id = str(in, "id", 64);
+        int count = intIn(in, "count", 1, MAX_QUANTITY, 1);
+        JsonObject o = new JsonObject();
+        s.catalog().article(id).filter(Article::buyable).filter(a -> s.visibleTo(p.getUUID(), a)).ifPresent(a -> {
+            JsonObject q = new JsonObject();
+            q.addProperty("id", id);
+            q.addProperty("count", count);
+            q.addProperty("cents", s.buyQuote(a, count, now(p)));
+            o.add("buyQuote", q);
+        });
+        return o;
+    }
+
+    /** Le panier coûte-t-il plus que le total affiché quand le joueur a payé ({@code accepted}) ? D'autres achètent aussi. */
+    public static boolean pricier(ServerPlayer p, JsonObject in, long fee) {
+        if (!in.has("accepted") || !in.get("accepted").isJsonPrimitive() || !in.get("accepted").getAsJsonPrimitive().isNumber()) {
+            return false;
+        }
+        Quote q = ShopService.get(p.server).quote(p.getUUID(), ShopCarts.get(p.getUUID()), fee);
+        return q.error().isEmpty() && q.totalCents() > in.get("accepted").getAsDouble();
+    }
+
+    static JsonObject checkout(ServerPlayer p, JsonObject in) {
+        ShopService s = ShopService.get(p.server);
+        if (pricier(p, in, 0)) {
+            return cartState(p, fr.eriniumgroup.skyzer.core.text.Texts.tr("shop.error.price_up"), false);
+        }
         PurchaseResult r = s.purchase(p.getUUID(), ShopCarts.get(p.getUUID()), new PlayerInventorySink(p), OrderChannel.COMPTOIR);
         if (r.ok()) {
             EconomyService.get(p.server).handled(p, -r.totalCents());

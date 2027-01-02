@@ -90,7 +90,7 @@ public final class FindScreen {
         ShopService shop = ShopService.get(p.server);
         List<Article> all = shop.catalog().articles().stream().filter(a -> a.item().toString().equals(id) && a.nbt().isEmpty() && shop.visibleTo(p.getUUID(), a)).toList();
         JsonObject o = new JsonObject();
-        all.stream().filter(Article::buyable).mapToLong(a -> a.buyPrice().getAsLong()).min().ifPresent(c -> o.addProperty("buy", c));
+        all.stream().filter(Article::buyable).mapToLong(a -> shop.buyUnitPrice(a, p.server.overworld().getGameTime())).min().ifPresent(c -> o.addProperty("buy", c));
         all.stream().filter(a -> a.sellPrice().isPresent()).mapToLong(a -> shop.buybackUnitPrice(a, p.server.overworld().getGameTime())).max().ifPresent(c -> o.addProperty("sell", c));
         return o.size() == 0 ? Optional.empty() : Optional.of(o);
     }

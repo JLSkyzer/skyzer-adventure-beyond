@@ -2,6 +2,7 @@ package fr.eriniumgroup.skyzer.market;
 
 import fr.eriniumgroup.skyzer.core.persistence.SkyzerData;
 import fr.eriniumgroup.skyzer.shop.BuybackPricer;
+import fr.eriniumgroup.skyzer.shop.PurchasePricer;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.shop.Trend;
 import fr.eriniumgroup.skyzer.shop.TrendProvider;
@@ -22,11 +23,11 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Le marché vivant (§8) : prix de rachat du Comptoir en fonction du volume vendu par tout le serveur. Les prix d'achat ne
- * bougent jamais. Calcul paresseux ({@link MarketMath}) : l'état d'un article n'avance que quand on le vend, plus une
- * passe périodique qui relève l'historique. Données dans {@code skyzer_beyond/market.dat} ; fil serveur seulement.
+ * Le marché vivant (§8) : le rachat du Comptoir baisse avec le volume vendu par tout le serveur ({@link MarketMath}),
+ * l'achat monte avec le volume acheté ({@link PurchaseMath}). Calcul paresseux : l'état d'un article n'avance que quand on
+ * le vend ou l'achète, plus une passe périodique qui relève l'historique. Données dans {@code skyzer_beyond/market.dat} ; fil serveur seulement.
  */
-public final class LivingMarket extends SavedData implements BuybackPricer, TrendProvider {
+public final class LivingMarket extends SavedData implements BuybackPricer, PurchasePricer, TrendProvider {
 
     public static final int HISTORY = 48;
 
@@ -34,6 +35,7 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
     public record Snapshot(long hour, int multiplierBp, long volume) {}
 
     private final Map<String, MarketState> states = new LinkedHashMap<>();
+    private final Map<String, PurchaseState> bought = new LinkedHashMap<>();
     private final Map<String, Deque<Snapshot>> history = new LinkedHashMap<>();
     private long lastPassHour = Long.MIN_VALUE;
     private MinecraftServer server;
@@ -47,6 +49,7 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
     /** Pour les GameTests : aucun article n'a encore été vendu. */
     public void resetForTests() {
         states.clear();
+        bought.clear();
         history.clear();
         lastPassHour = Long.MIN_VALUE;
         setDirty();
@@ -60,7 +63,8 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
     public static MarketParams params(Optional<Article> a) {
         MarketParams p = MarketParams.fromConfig();
         Optional<ArticleMarket> m = a.flatMap(Article::market);
-        return m.map(x -> p.withOverrides(x.referenceVolume(), x.recoveryPercentPerHour(), x.floorPercent(), x.disabled()))
+        return m.map(x -> p.withOverrides(x.referenceVolume(), x.recoveryPercentPerHour(), x.floorPercent(), x.disabled(),
+                        x.buyReferenceVolume(), x.buyCapPercent()))
                 .orElse(p);
     }
 
@@ -117,6 +121,60 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
         return s == null ? Trend.FLAT : MarketMath.trend(s, hourOf(nowTick), params(Optional.of(a)));
     }
 
+    // --- achat ---
+
+    private PurchaseState boughtOf(String articleId, long hour, MarketParams p) {
+        PurchaseState s = bought.get(articleId);
+        return s != null ? s : PurchaseState.fresh(p.windowHours(), hour);
+    }
+
+    private PurchaseMath.Purchase buying(Article a, int count, long nowTick) {
+        MarketParams p = params(Optional.of(a));
+        long hour = hourOf(nowTick);
+        return PurchaseMath.buy(boughtOf(a.id(), hour, p), count, a.buyPrice().orElse(0), hour, p);
+    }
+
+    @Override
+    public long buyQuote(Article a, int count, long nowTick) {
+        return buying(a, count, nowTick).totalCents();
+    }
+
+    @Override
+    public void buyCommit(Article a, int count, long nowTick) {
+        if (!PurchaseMath.fixed(params(Optional.of(a)))) {
+            bought.put(a.id(), buying(a, count, nowTick).after());
+            setDirty();
+        }
+    }
+
+    @Override
+    public void buyCancel(Article a, int count, long boughtTick, long nowTick) {
+        if (bought.containsKey(a.id())) {
+            bought.computeIfPresent(a.id(), (k, s) ->
+                    PurchaseMath.cancel(s, count, hourOf(boughtTick), hourOf(nowTick), params(Optional.of(a))));
+            setDirty();
+        }
+    }
+
+    public int buyMultiplierBp(Article a, long nowTick) {
+        MarketParams p = params(Optional.of(a));
+        long hour = hourOf(nowTick);
+        return PurchaseMath.multiplier(PurchaseMath.advance(boughtOf(a.id(), hour, p), hour, p), p);
+    }
+
+    /** Volume acheté sur la fenêtre. */
+    public long boughtVolume(Article a, long nowTick) {
+        MarketParams p = params(Optional.of(a));
+        long hour = hourOf(nowTick);
+        return PurchaseMath.volume(PurchaseMath.advance(boughtOf(a.id(), hour, p), hour, p));
+    }
+
+    @Override
+    public Trend buyTrend(Article a, long nowTick) {
+        PurchaseState s = bought.get(a.id());
+        return s == null ? Trend.FLAT : PurchaseMath.trend(s, hourOf(nowTick), params(Optional.of(a)));
+    }
+
     /** Relevés des dernières heures, du plus ancien au plus récent. */
     public List<Snapshot> history(String articleId) {
         Deque<Snapshot> d = history.get(articleId);
@@ -152,6 +210,9 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
         CompoundTag st = new CompoundTag();
         states.forEach((id, s) -> st.put(id, s.save()));
         tag.put("States", st);
+        CompoundTag bo = new CompoundTag();
+        bought.forEach((id, s) -> bo.put(id, s.save()));
+        tag.put("Bought", bo);
         CompoundTag hi = new CompoundTag();
         history.forEach((id, d) -> {
             ListTag l = new ListTag();
@@ -174,6 +235,10 @@ public final class LivingMarket extends SavedData implements BuybackPricer, Tren
         CompoundTag st = tag.getCompound("States");
         for (String id : st.getAllKeys()) {
             m.states.put(id, MarketState.load(st.getCompound(id)));
+        }
+        CompoundTag bo = tag.getCompound("Bought");
+        for (String id : bo.getAllKeys()) {
+            m.bought.put(id, PurchaseState.load(bo.getCompound(id)));
         }
         CompoundTag hi = tag.getCompound("History");
         for (String id : hi.getAllKeys()) {

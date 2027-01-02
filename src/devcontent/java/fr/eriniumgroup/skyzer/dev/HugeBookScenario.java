@@ -58,18 +58,7 @@ final class HugeBookScenario implements FilmScenario {
     @Override
     public List<FilmStep> steps() {
         List<FilmStep> s = new ArrayList<>();
-        faire(s, "Écran titre", MenusScenario::lockWindow, 3000);
-        faire(s, "Un monde solo neuf", MenusScenario::create, 2000);
-        for (int i = 0; i < 6; i++) {
-            souple(s, "Création du monde", WarehouseScenario::accepted, mc -> WarehouseScenario.accepted(mc) && mc.level != null && mc.player != null
-                    && MenusScenario.anchor(mc) != null, 80_000, 500, FilmActions::screenName);
-        }
-        faire(s, "Entrée dans le monde", mc -> {}, 12_000);
-        souple(s, "Page d'accueil refermée", mc -> {
-            if (mc.screen != null) {
-                keyOnScreen(mc, 256);
-            }
-        }, mc -> mc.screen == null, 10_000, 1000);
+        MenusScenario.arrive(s);
         faire(s, "Début de partie", mc -> server(mc, p -> {
             var defs = ChronicleRepository.get().definitions();
             LOG.info("[film] {} quêtes, {} chapitres, {} groupes", defs.quests().size(), defs.chapters().size(), defs.groups().size());

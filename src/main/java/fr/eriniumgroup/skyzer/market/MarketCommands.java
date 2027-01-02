@@ -22,7 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.List;
 import java.util.Locale;
 
-/** {@code /skz market <objet>} : prix de rachat courant et historique (nœud {@code skyzer_beyond.command.skz.market}). */
+/** {@code /skz market <objet>} : prix d'achat et de rachat courants, historique du rachat (nœud {@code skyzer_beyond.command.skz.market}). */
 public final class MarketCommands {
 
     private static final int SHOWN_HOURS = 24;
@@ -48,7 +48,7 @@ public final class MarketCommands {
         CommandSourceStack src = c.getSource();
         ResourceLocation item = BuiltInRegistries.ITEM.getKey(ItemArgument.getItem(c, "item").getItem());
         List<Article> articles = ShopService.get(src.getServer()).catalog().articles().stream()
-                .filter(a -> a.sellable() && a.item().equals(item)).toList();
+                .filter(a -> (a.sellable() || a.buyable()) && a.item().equals(item)).toList();
         if (articles.isEmpty()) {
             src.sendFailure(Texts.tr("market.command.none", BuiltInRegistries.ITEM.get(item).getDescription()));
             return 0;
@@ -56,9 +56,17 @@ public final class MarketCommands {
         long now = src.getServer().overworld().getGameTime();
         LivingMarket m = LivingMarket.get(src.getServer());
         for (Article a : articles) {
+            Component name = displayName(src, a);
+            if (a.buyable()) {
+                src.sendSuccess(() -> Texts.tr("market.command.buy", name, Money.format(a.buyPrice().getAsLong(), Locale.ENGLISH),
+                        percent(m.buyMultiplierBp(a, now)), m.boughtVolume(a, now),
+                        Texts.tr("shop.ui.trend." + m.buyTrend(a, now).name().toLowerCase(Locale.ROOT))), false);
+            }
+            if (!a.sellable()) {
+                continue;
+            }
             String base = Money.format(ShopService.get(src.getServer()).catalog().buyback(a).sellPrice().getAsLong(),
                     Locale.ENGLISH);
-            Component name = displayName(src, a);
             src.sendSuccess(() -> Texts.tr("market.command.article", name, base, percent(m.multiplierBp(a, now)),
                     percent(m.targetBp(a, now)), m.windowVolume(a, now),
                     Texts.tr("shop.ui.trend." + m.trend(a, now).name().toLowerCase(Locale.ROOT))), false);

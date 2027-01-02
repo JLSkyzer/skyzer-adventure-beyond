@@ -63,7 +63,10 @@ public final class TerminalApi {
             m.put("id", a.id());
             m.put("item", a.item().toString());
             m.put("name", a.name().resolve("en_us"));
-            a.buyPrice().ifPresent(p -> m.put("buyPrice", p));
+            if (a.buyable()) {
+                m.put("buyPrice", shop.buyUnitPrice(a, now));
+                m.put("buyTrend", shop.buyTrend(a, now).name().toLowerCase(Locale.ROOT));
+            }
             if (a.sellable()) {
                 m.put("sellPrice", shop.buybackUnitPrice(a, now));
             }

@@ -35,7 +35,7 @@ Prix en **centimes** (100 = 1 Éclat).
 | `order` | non | tri | 0 |
 | `name`, `description` | non | `{"fr_fr","en_us"}` | vide |
 | `acceptDamaged`, `acceptEnchanted` | non | racheter les objets abîmés / enchantés | `false` |
-| `market` | non | `referenceVolume` (1 à 1000000000), `recoveryPercentPerHour` (1 à 100), `floorPercent` (0 à 100), `disabled` | réglage serveur |
+| `market` | non | `referenceVolume` (1 à 1000000000), `recoveryPercentPerHour` (1 à 100), `floorPercent` (0 à 100), `disabled`, `buyReferenceVolume` (1 à 1000000000), `buyCapPercent` (100 à 10000), `restockPerDay`, `dailySellLimit` (0 : sans limite) | réglage serveur |
 
 <!-- test: articles -->
 ```json
@@ -44,6 +44,11 @@ Prix en **centimes** (100 = 1 Éclat).
     "name": { "fr_fr": "Lingot de fer", "en_us": "Iron ingot" } }
 ]
 ```
+
+Marché : le rachat baisse avec ce que le serveur vend, l'achat monte avec ce qu'il achète. `referenceVolume` objets vendus sur la
+fenêtre divisent le rachat par deux ; `buyReferenceVolume` objets achetés doublent le prix d'achat (absent : `referenceVolume` de
+l'article, sinon réglage serveur). `buyCapPercent` : prix d'achat maximal, en pour cent du prix de base (100 : il ne bouge pas).
+`recoveryPercentPerHour` : part du chemin refaite par heure, dans les deux sens. `disabled` : les deux prix sont fixes.
 
 Pièges : après le premier achat (ou `/skz shop stock`), le `stock` du fichier n'est plus relu : utilisez
 `/skz shop stock <article> <n|unlimited>`. Un champ facultatif mal typé est en général remplacé sans erreur par son

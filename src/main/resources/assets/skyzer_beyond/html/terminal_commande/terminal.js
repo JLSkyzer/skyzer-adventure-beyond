@@ -6,7 +6,7 @@
 
   Frame.page({
     name: 'messenger.terminal.order_title', art: 'mod://skyzer_beyond/pause/img/orders.webp', obj: true, ui: { at: 'all' },
-    state(s, ui, patch) { if (!patch) { shop.state(s, ui); } else if (patch.catalogVersion !== undefined) { shop.renew(); } },
+    state(s, ui, patch) { if (!patch) { shop.state(s, ui); } else { shop.patch(patch); } },
     view(s, ui) {
       const st = s.status || {}, off = s.fee < 0;
       const v = { at: ui.at, status: off ? t('no_link') : Kit.t('messenger.status.free', st.free || 0), ok: !off && st.free > 0, bad: off,

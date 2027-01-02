@@ -1,7 +1,7 @@
 /* Carte des quêtes : bord gris à faire, vert fait (il avance avec la quête), orange choisi, pointillé facultatif. */
 .cv { position: absolute; inset: 0; overflow: hidden; cursor: grab; } .cv:active { cursor: grabbing; } .cv.aim { cursor: crosshair; }
 .cv.edit { background-image: radial-gradient(circle, #33405a 1px, transparent 1.5px); }
-.cv-w { position: absolute; inset: 0; pointer-events: none; } .cv-w > * { pointer-events: auto; } .cv-s { position: absolute; width: 1px; height: 1px; overflow: visible; }
+.cv-w { position: absolute; inset: 0; pointer-events: none; } .cv-w > * { pointer-events: auto; } .cv-s { position: absolute; width: 8192px; height: 8192px; overflow: visible; } .cv-w > .cv-s { pointer-events: none; } .cv-s .hit { pointer-events: stroke; }
 .cv-s line { stroke: #4a5a78; stroke-width: 2; stroke-dasharray: 5 5; } .cv-s line.any { stroke-dasharray: 1 6; stroke-width: 3; stroke-linecap: round; } .cv-s line.done { stroke: var(--aurore); stroke-dasharray: none; stroke-width: 2; }
 .edit .cv-s line:not(.any) { stroke-dasharray: none; } .cv-s .tick { fill: none; stroke: #8b97ad; stroke-width: 2; }
 .cv-s line.hit { stroke: transparent; stroke-width: 14; cursor: context-menu; } .cv-s line.hit:hover { stroke: rgba(239,68,68,.35); } .cv-s line.ghost { stroke: var(--aube); }

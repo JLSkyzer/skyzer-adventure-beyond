@@ -80,6 +80,7 @@ public final class TerminalHandlers {
             ShopCarts.clear(c.p().getUUID());
             push(c, cartState(c, null, false));
         });
+        reg(ORDER, "buy_quote", c -> WebNet.patch(c.p(), ORDER, ComptoirHandlers.buyQuote(c.p(), c.in())));
         reg(ORDER, "checkout", c -> push(c, checkout(c)));
         reg(ORDER, "status", c -> push(c, withStatus(c, base(c, "status"))));
         reg(ORDER, "computer", c -> push(c, withStatus(c, computer(c))));
@@ -251,7 +252,7 @@ public final class TerminalHandlers {
             }
             JsonObject lo = CatalogJson.card(a.get(), s, p.getUUID(), locale(p), now(p));
             lo.addProperty("count", l.count());
-            long cents = a.get().buyPrice().getAsLong() * l.count();
+            long cents = s.buyQuote(a.get(), l.count(), now(p));
             lo.addProperty("cents", cents);
             items += cents;
             lines.add(lo);
@@ -284,6 +285,9 @@ public final class TerminalHandlers {
         List<CartLine> cart = ShopCarts.get(c.p().getUUID());
         if (cart.isEmpty()) {
             return cartState(c, Texts.tr("shop.error.empty"), false);
+        }
+        if (ComptoirHandlers.pricier(c.p(), c.in(), Math.max(0, MessengerService.get(c.p().server).quoteFee(c.be().terminalId())))) {
+            return cartState(c, Texts.tr("shop.error.price_up"), false);
         }
         OrderResult r = MessengerService.get(c.p().server).placeOrder(c.be().terminalId(), c.p().getUUID(), cart);
         if (r.ok()) {

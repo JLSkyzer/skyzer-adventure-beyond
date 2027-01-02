@@ -3681,7 +3681,7 @@
     },
     {
      "k": "text",
-     "t": "Only the buyback price moves, never the purchase price. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The article’s card shows the trend (▼ falling, ▲ recovering). In a large sale each item is paid at the price of the moment: selling in several goes changes nothing."
+     "t": "Both prices move. The more the server buys an item, the more it costs, up to five times its usual price by default; it then comes back down little by little. The more the server sells an item over the last 12 hours, the lower its buyback goes, down to a floor (30% by default); it then recovers by at most 10 points per hour. A market hour is 72,000 ticks. The article’s card shows the trend (▼ falling, ▲ rising), and the usual price when buying costs more. In a large order each item is counted at the price of the moment: selling or buying in several goes changes nothing."
     },
     {
      "k": "h2",
@@ -6514,6 +6514,11 @@
        "Living market of this article; missing field = server setting."
       ],
       [
+       "market.buyReferenceVolume, buyCapPercent",
+       "integers",
+       "Volume bought that doubles the purchase price (missing: referenceVolume), and cap of that price."
+      ],
+      [
        "market.restockPerDay, dailySellLimit",
        "integers",
        "For this article: units coming back each day, and sales per player and per day."
@@ -6785,12 +6790,17 @@
       [
        "market.enabled / windowHours / referenceVolume",
        "true / 12 / 1000",
-       "Living market, sliding window, volume that halves the buyback."
+       "Living market, sliding window, volume that halves the buyback or doubles the purchase price."
       ],
       [
        "market.recoveryPercentPerHour / floorPercent",
        "10 / 30",
-       "Recovery per hour and floor, in percent of the base price."
+       "Share of the way back to the base price covered per hour, and buyback floor, in percent."
+      ],
+      [
+       "market.buyCapPercent",
+       "500",
+       "Cap of the purchase price, in percent of the base price (100: it never moves)."
       ],
       [
        "market.marketHourTicks / snapshotIntervalTicks",

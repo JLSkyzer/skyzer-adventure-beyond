@@ -61,14 +61,20 @@ public final class CatalogJson {
         return o;
     }
 
-    /** Carte de la liste : {@code id, name, item, buy?, sell?, stock?, trend, limitLeft?}. */
+    /** Carte de la liste : {@code id, name, item, buy?, base?, buyTrend?, sell?, stock?, trend, limitLeft?} ;
+     * {@code buy} = prix du prochain objet, {@code base} = prix habituel, seulement s'il est dépassé. */
     public static JsonObject card(Article a, ShopService s, UUID viewer, String locale, long nowTick) {
         JsonObject o = new JsonObject();
         o.addProperty("id", a.id());
         o.addProperty("name", a.name().resolve(locale));
         o.add("item", WebJson.item(stack(a)));
         if (a.buyPrice().isPresent()) {
-            o.addProperty("buy", a.buyPrice().getAsLong());
+            long buy = s.buyUnitPrice(a, nowTick);
+            o.addProperty("buy", buy);
+            o.addProperty("buyTrend", trendName(s.buyTrend(a, nowTick)));
+            if (buy > a.buyPrice().getAsLong()) {
+                o.addProperty("base", a.buyPrice().getAsLong());
+            }
         }
         if (a.sellable()) {
             o.addProperty("sell", s.buybackUnitPrice(a, nowTick));

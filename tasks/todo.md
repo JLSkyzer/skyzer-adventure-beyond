@@ -542,3 +542,19 @@ Lots :
 - [x] Quêtes de démonstration retirées ; les copies déjà installées et jamais retouchées s'effacent au démarrage. Restent les trois groupes des Actes.
 - Format des fichiers de quêtes : inchangé. Le changer seulement après l'avoir dit à Killian.
 - Version 0.2.0. Passe du 02/01/2027 : 768 essais en jeu, essais unitaires, film `livre-immense` dans la copie du pack.
+
+## Comptoir : le prix d'achat bouge aussi (02/01/2027)
+
+Demande de Killian, transmise par la session des configs du pack : « pour la vente / achat je veux zéro limite, si le prix change avec l'influence du commerce ».
+
+- [x] L'achat monte avec le volume acheté (`PurchaseMath`), plafond 500 % par défaut, puis redescend. Devis, panier, terminaux et Entrepôt au même calcul.
+- [x] Acheter puis revendre perd toujours ; une commande annulée efface son effet sur le cours.
+- [x] Si le prix a monté depuis l'affichage, le paiement est refusé et le nouveau prix montré.
+- Champs facultatifs ajoutés aux articles : `market.buyReferenceVolume`, `market.buyCapPercent` ; réglage serveur `market.buyCapPercent`.
+- Version 0.3.0. 770 essais en jeu, essais unitaires.
+
+## Livre de quêtes : les fils rejoignent les quêtes (02/01/2027)
+
+- [x] Le calque des fils faisait 1 px : le navigateur du jeu l'arrondit à un nombre entier de pixels (2,52 → 3, soit 1,19 fois trop loin). Il fait maintenant 8192 px.
+- [x] Essai `livre-fils` sur le mini PC : ancien tracé décalé, nouveau juste à quatre tailles de fenêtre, livre et éditeur.
+- Essais du 02/01/2027 : films sur le mini PC, rien sur le PC fixe (demande de Killian).

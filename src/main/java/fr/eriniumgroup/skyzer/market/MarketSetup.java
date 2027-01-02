@@ -11,7 +11,7 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
-/** Branchement du marché vivant sur le Comptoir : prix de rachat, tendance, relevés, {@code /skz market}. */
+/** Branchement du marché vivant sur le Comptoir : prix de rachat et d'achat, tendances, relevés, {@code /skz market}. */
 public final class MarketSetup {
 
     private MarketSetup() {}
@@ -39,16 +39,18 @@ public final class MarketSetup {
         });
     }
 
-    /** Le Comptoir demande désormais ses prix de rachat et ses tendances au marché de ce monde. */
+    /** Le Comptoir demande désormais ses prix et ses tendances au marché de ce monde. */
     public static void install(MinecraftServer server) {
         LivingMarket m = LivingMarket.get(server);
         ShopService.setBuybackPricer(m);
+        ShopService.setPurchasePricer(m);
         ShopService.setTrendProvider(m);
     }
 
     /** Retour au prix fixe. */
     public static void uninstall() {
         ShopService.setBuybackPricer(null);
+        ShopService.setPurchasePricer(null);
         ShopService.setTrendProvider(null);
     }
 }

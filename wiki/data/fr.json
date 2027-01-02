@@ -3681,7 +3681,7 @@
     },
     {
      "k": "text",
-     "t": "Seul le prix de rachat bouge, jamais le prix d'achat. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. La fiche de l'article affiche la tendance (▼ en baisse, ▲ en remontée). Dans une grosse vente, chaque objet est payé au prix du moment : vendre en plusieurs fois ne change rien."
+     "t": "Les deux prix bougent. Plus le serveur achète un article, plus il coûte cher, jusqu'à cinq fois son prix habituel par défaut ; il redescend ensuite peu à peu. Plus le serveur vend un article sur les 12 dernières heures, plus son rachat baisse, jusqu'au plancher (30 % par défaut) ; il remonte ensuite d'au plus 10 points par heure. Une heure du marché vaut 72 000 ticks. La fiche de l'article affiche la tendance (▼ en baisse, ▲ en hausse), et le prix habituel quand l'achat est plus cher. Dans une grosse commande, chaque objet est compté au prix du moment : vendre ou acheter en plusieurs fois ne change rien."
     },
     {
      "k": "h2",
@@ -4544,7 +4544,7 @@
       ],
       [
        "/skz market <objet>",
-       "Multiplicateur de rachat, volume et historique horaire des articles de cet objet.",
+       "Cours d'achat et de rachat, volume et historique horaire des articles de cet objet.",
        "Staff"
       ],
       [
@@ -6514,6 +6514,11 @@
        "Marché vivant de cet article ; champ absent = réglage du serveur."
       ],
       [
+       "market.buyReferenceVolume, buyCapPercent",
+       "entiers",
+       "Volume acheté qui double le prix d'achat (absent : referenceVolume), et plafond de ce prix."
+      ],
+      [
        "market.restockPerDay, dailySellLimit",
        "entiers",
        "Pour cet article : unités qui reviennent par jour, et ventes par joueur et par jour."
@@ -6785,12 +6790,17 @@
       [
        "market.enabled / windowHours / referenceVolume",
        "true / 12 / 1000",
-       "Marché vivant, fenêtre glissante, volume qui divise le rachat par deux."
+       "Marché vivant, fenêtre glissante, volume qui divise le rachat par deux ou double le prix d'achat."
       ],
       [
        "market.recoveryPercentPerHour / floorPercent",
        "10 / 30",
-       "Remontée par heure et plancher, en pour cent du prix de base."
+       "Part du chemin vers le prix de base refaite par heure, et plancher du rachat, en pour cent."
+      ],
+      [
+       "market.buyCapPercent",
+       "500",
+       "Plafond du prix d'achat, en pour cent du prix de base (100 : il ne bouge pas)."
       ],
       [
        "market.marketHourTicks / snapshotIntervalTicks",

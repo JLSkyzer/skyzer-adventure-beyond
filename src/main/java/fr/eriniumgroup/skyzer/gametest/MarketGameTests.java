@@ -2,11 +2,14 @@ package fr.eriniumgroup.skyzer.gametest;
 
 import fr.eriniumgroup.skyzer.SkyzerBeyond;
 import fr.eriniumgroup.skyzer.economy.EconomyService;
+import fr.eriniumgroup.skyzer.economy.TxType;
 import fr.eriniumgroup.skyzer.market.LivingMarket;
 import fr.eriniumgroup.skyzer.market.MarketConfig;
 import fr.eriniumgroup.skyzer.market.MarketSetup;
 import fr.eriniumgroup.skyzer.shop.CartLine;
+import fr.eriniumgroup.skyzer.shop.ItemSink;
 import fr.eriniumgroup.skyzer.shop.OrderChannel;
+import fr.eriniumgroup.skyzer.shop.PurchaseResult;
 import fr.eriniumgroup.skyzer.shop.ShopService;
 import fr.eriniumgroup.skyzer.shop.catalog.Article;
 import fr.eriniumgroup.skyzer.shop.catalog.ArticleMarket;
@@ -109,13 +112,93 @@ public final class MarketGameTests {
         }
     }
 
+    private static UUID rich(GameTestHelper h) {
+        UUID id = UUID.randomUUID();
+        EconomyService.get(server(h)).credit(id, 1_000_000_000L, TxType.ADMIN, "essai");
+        return id;
+    }
+
+    private static final class Bag implements ItemSink {
+        private final List<ItemStack> goods = new ArrayList<>();
+
+        @Override
+        public boolean canAccept(List<ItemStack> stacks) {
+            return true;
+        }
+
+        @Override
+        public void accept(List<ItemStack> stacks) {
+            goods.addAll(stacks);
+        }
+    }
+
     @GameTest(template = "empty3x3x3", batch = "marketAchat")
-    public static void prixDAchatInchange(GameTestHelper h) {
+    public static void prixDAchatMonteEtSePaieCommeLeDevis(GameTestHelper h) {
         ShopService shop = setup(h, fer(Optional.empty()));
         try {
-            sellIron(h, UUID.randomUUID(), 4000, T0);
-            long cents = shop.quote(UUID.randomUUID(), List.of(new CartLine("fer", 1)), 0).itemsCents();
-            need(h, cents == 250, "le prix d'achat ne bouge pas : " + cents);
+            Article a = shop.catalog().article("fer").orElseThrow();
+            long now = server(h).overworld().getGameTime();
+            sellIron(h, UUID.randomUUID(), 4000, now);
+            need(h, shop.buyUnitPrice(a, now) == 250, "vendre ne change pas le prix d'achat : " + shop.buyUnitPrice(a, now));
+            UUID buyer = rich(h);
+            List<CartLine> cart = List.of(new CartLine("fer", 1000));
+            long quoted = shop.quote(buyer, cart, 0).itemsCents();
+            long before = EconomyService.get(server(h)).balance(buyer);
+            PurchaseResult r = shop.purchase(buyer, cart, new Bag(), OrderChannel.COMPTOIR);
+            long paid = before - EconomyService.get(server(h)).balance(buyer);
+            // 250 × 1000 × 1,5 : le prix va de 100 % à 200 %
+            need(h, r.ok() && paid == quoted && Math.abs(paid - 374_875) <= 20, "devis " + quoted + ", payé " + paid);
+            need(h, shop.buyUnitPrice(a, now) == 500, "le suivant coûte le double : " + shop.buyUnitPrice(a, now));
+            var card = CatalogJson.card(a, shop, buyer, "fr_fr", now);
+            need(h, "up".equals(card.get("buyTrend").getAsString()) && card.get("base").getAsLong() == 250, "carte : " + card);
+            LivingMarket back = LivingMarket.load(LivingMarket.get(server(h)).save(new net.minecraft.nbt.CompoundTag()));
+            need(h, back.buyQuote(a, 1, now) == 500, "le cours d'achat survit à un redémarrage");
+            h.succeed();
+        } finally {
+            cleanup(h);
+        }
+    }
+
+    /** Vider le Comptoir puis tout revendre, encore et encore : chaque tour perd de l'argent. */
+    @GameTest(template = "empty3x3x3", batch = "marketBoucle")
+    public static void acheterPuisRevendrePerdToujours(GameTestHelper h) {
+        Article same = new Article("fer", BuiltInRegistries.ITEM.getKey(Items.IRON_INGOT), Optional.empty(), ItemMatch.ID,
+                OptionalLong.of(200), OptionalLong.of(200), OptionalLong.empty(), OptionalInt.empty(), Optional.empty(),
+                "test", 0, CatalogText.of("fer", "fer"), CatalogText.EMPTY, false, false, Optional.empty());
+        ShopService shop = setup(h, same);
+        try {
+            UUID player = rich(h);
+            EconomyService eco = EconomyService.get(server(h));
+            long now = server(h).overworld().getGameTime();
+            for (int n : new int[] {1, 1, 64, 1000, 4096, 4096}) {
+                long before = eco.balance(player);
+                Bag bag = new Bag();
+                need(h, shop.purchase(player, List.of(new CartLine("fer", n)), bag, OrderChannel.COMPTOIR).ok(), "achat de " + n);
+                shop.sell(player, bag.goods, now, OrderChannel.COMPTOIR);
+                need(h, eco.balance(player) < before, n + " achetés puis revendus : " + before + " -> " + eco.balance(player));
+            }
+            h.succeed();
+        } finally {
+            cleanup(h);
+        }
+    }
+
+    @GameTest(template = "empty3x3x3", batch = "marketAnnule")
+    public static void commandeAnnuleeEffaceSonEffet(GameTestHelper h) {
+        ShopService shop = setup(h, fer(Optional.empty()));
+        try {
+            Article a = shop.catalog().article("fer").orElseThrow();
+            long now = server(h).overworld().getGameTime();
+            UUID one = rich(h), two = rich(h);
+            long start = EconomyService.get(server(h)).balance(one);
+            var first = shop.reserve(one, List.of(new CartLine("fer", 2000)), 400).left().orElseThrow();
+            var second = shop.reserve(two, List.of(new CartLine("fer", 1000)), 400).left().orElseThrow();
+            need(h, shop.buyUnitPrice(a, now) == 1000, "3 000 achetés : " + shop.buyUnitPrice(a, now));
+            shop.refund(first);
+            need(h, EconomyService.get(server(h)).balance(one) == start, "tout est rendu");
+            need(h, shop.buyUnitPrice(a, now) == 500, "il ne reste que les 1 000 du second : " + shop.buyUnitPrice(a, now));
+            shop.refund(second);
+            need(h, shop.buyUnitPrice(a, now) == 250, "plus aucun effet : " + shop.buyUnitPrice(a, now));
             h.succeed();
         } finally {
             cleanup(h);

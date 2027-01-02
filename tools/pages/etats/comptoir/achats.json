@@ -55,11 +55,13 @@
       "count": 1
      }
     },
-    "buy": 250,
+    "buy": 412,
     "trend": "up",
     "sell": 120,
     "stock": 340,
-    "limitLeft": 64
+    "limitLeft": 64,
+    "buyTrend": "up",
+    "base": 250
    },
    {
     "id": "cuivre",
@@ -70,10 +72,12 @@
       "count": 1
      }
     },
-    "buy": 200,
+    "buy": 230,
     "trend": "flat",
     "sell": 90,
-    "stock": 512
+    "stock": 512,
+    "buyTrend": "down",
+    "base": 200
    },
    {
     "id": "or",
@@ -87,7 +91,8 @@
     "buy": 600,
     "trend": "down",
     "sell": 280,
-    "stock": 128
+    "stock": 128,
+    "buyTrend": "flat"
    },
    {
     "id": "diamant",
@@ -102,7 +107,8 @@
     "trend": "up",
     "sell": 1800,
     "stock": 24,
-    "limitLeft": 8
+    "limitLeft": 8,
+    "buyTrend": "flat"
    },
    {
     "id": "emeraude",
@@ -115,7 +121,8 @@
     },
     "buy": 3200,
     "trend": "flat",
-    "stock": 0
+    "stock": 0,
+    "buyTrend": "flat"
    },
    {
     "id": "redstone",
@@ -129,7 +136,8 @@
     "buy": 120,
     "trend": "down",
     "sell": 50,
-    "stock": 640
+    "stock": 640,
+    "buyTrend": "flat"
    },
    {
     "id": "lapis",
@@ -142,7 +150,8 @@
     },
     "buy": 150,
     "trend": "flat",
-    "sell": 60
+    "sell": 60,
+    "buyTrend": "flat"
    },
    {
     "id": "charbon",
@@ -155,7 +164,8 @@
     },
     "buy": 80,
     "trend": "flat",
-    "sell": 30
+    "sell": 30,
+    "buyTrend": "flat"
    },
    {
     "id": "sap",
@@ -169,7 +179,8 @@
     "buy": 800,
     "trend": "flat",
     "stock": 64,
-    "limitLeft": 16
+    "limitLeft": 16,
+    "buyTrend": "flat"
    },
    {
     "id": "quartz",
@@ -183,7 +194,8 @@
     "buy": 180,
     "trend": "up",
     "sell": 70,
-    "stock": 400
+    "stock": 400,
+    "buyTrend": "flat"
    },
    {
     "id": "verre",
@@ -195,7 +207,8 @@
      }
     },
     "buy": 60,
-    "trend": "flat"
+    "trend": "flat",
+    "buyTrend": "flat"
    },
    {
     "id": "perle",
@@ -209,7 +222,8 @@
     "buy": 1500,
     "trend": "down",
     "sell": 700,
-    "stock": 32
+    "stock": 32,
+    "buyTrend": "flat"
    }
   ],
   "page": 0,
@@ -231,7 +245,7 @@
     "count": 1
    }
   },
-  "buy": 250,
+  "buy": 412,
   "trend": "up",
   "sell": 120,
   "stock": 340,
@@ -240,6 +254,8 @@
   "limit": 64,
   "repOrder": "engrenage",
   "repTier": 1,
-  "repOk": true
+  "repOk": true,
+  "buyTrend": "up",
+  "base": 250
  }
 }

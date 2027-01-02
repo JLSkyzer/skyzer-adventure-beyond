@@ -45,7 +45,7 @@
   Frame.page({
     name: 'shop.ui.title', art: 'mod://skyzer_beyond/kit/art/comptoir.webp', obj: true, ui: { at: 'all' },
     state(s, ui, patch) {
-      if (patch) { if (patch.quote) { quotes[patch.quote.id + '/' + patch.quote.count] = patch.quote.cents; } if (patch.catalogVersion !== undefined) { shop.renew(); if (ui.at === 'sell') { Kit.send('sell_list', {}); } } return; }
+      if (patch) { if (patch.quote) { quotes[patch.quote.id + '/' + patch.quote.count] = patch.quote.cents; } shop.patch(patch); if (patch.catalogVersion !== undefined && ui.at === 'sell') { Kit.send('sell_list', {}); } return; }
       if (s.sell) { at.sell = s.sell; quotes = {}; }
       if (s.orders) { at.orders = s.orders; }
       shop.state(s, ui);

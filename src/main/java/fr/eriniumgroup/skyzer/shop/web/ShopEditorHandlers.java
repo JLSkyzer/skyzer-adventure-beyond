@@ -259,6 +259,8 @@ public final class ShopEditorHandlers {
             m.referenceVolume().ifPresent(v -> o.addProperty("marketRef", v));
             m.recoveryPercentPerHour().ifPresent(v -> o.addProperty("marketRecovery", v));
             m.floorPercent().ifPresent(v -> o.addProperty("marketFloor", v));
+            m.buyReferenceVolume().ifPresent(v -> o.addProperty("marketBuyRef", v));
+            m.buyCapPercent().ifPresent(v -> o.addProperty("marketCap", v));
             o.addProperty("marketDisabled", m.disabled());
             m.restockPerDay().ifPresent(v -> o.addProperty("restock", v));
             m.dailySellLimit().ifPresent(v -> o.addProperty("sellLimit", v));
@@ -328,12 +330,15 @@ public final class ShopEditorHandlers {
             OptionalLong floor = optLong(payload, "marketFloor", 0, 100);
             OptionalLong restock = optLong(payload, "restock", 0, ArticleMarket.MAX_PER_DAY);
             OptionalLong sellLimit = optLong(payload, "sellLimit", 0, ArticleMarket.MAX_PER_DAY);
+            OptionalLong buyRef = optLong(payload, "marketBuyRef", 1, ArticleMarket.MAX_REFERENCE);
+            OptionalLong cap = optLong(payload, "marketCap", 100, ArticleMarket.MAX_CAP);
             market = new ArticleMarket(ref,
                     recovery.isPresent() ? OptionalInt.of((int) recovery.getAsLong()) : OptionalInt.empty(),
                     floor.isPresent() ? OptionalInt.of((int) floor.getAsLong()) : OptionalInt.empty(),
                     bool(payload, "marketDisabled"),
                     restock.isPresent() ? OptionalInt.of((int) restock.getAsLong()) : OptionalInt.empty(),
-                    sellLimit.isPresent() ? OptionalInt.of((int) sellLimit.getAsLong()) : OptionalInt.empty());
+                    sellLimit.isPresent() ? OptionalInt.of((int) sellLimit.getAsLong()) : OptionalInt.empty(), buyRef,
+                    cap.isPresent() ? OptionalInt.of((int) cap.getAsLong()) : OptionalInt.empty());
         } catch (NumberFormatException e) {
             return Result.no(e.getMessage() != null && e.getMessage().equals("price") ? "invalid_price" : "invalid_number");
         }

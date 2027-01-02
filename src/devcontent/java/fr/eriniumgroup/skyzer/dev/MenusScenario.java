@@ -267,6 +267,22 @@ final class MenusScenario implements FilmScenario {
     }
 
     /** L'image du dernier rendu, sans bandeau. */
+    /** Du titre à un monde solo neuf, accueil refermé. */
+    static void arrive(List<FilmStep> s) {
+        faire(s, "Écran titre", MenusScenario::lockWindow, 3000);
+        faire(s, "Un monde solo neuf", MenusScenario::create, 2000);
+        for (int i = 0; i < 6; i++) {
+            souple(s, "Création du monde", WarehouseScenario::accepted, mc -> WarehouseScenario.accepted(mc) && mc.level != null && mc.player != null
+                    && MenusScenario.anchor(mc) != null, 80_000, 500, FilmActions::screenName);
+        }
+        faire(s, "Entrée dans le monde", mc -> {}, 12_000);
+        souple(s, "Page d'accueil refermée", mc -> {
+            if (mc.screen != null) {
+                keyOnScreen(mc, 256);
+            }
+        }, mc -> mc.screen == null, 10_000, 1000);
+    }
+
     static void photo(List<FilmStep> s, String film, int n, String name) {
         s.add(FilmStep.of(name, mc -> {
             File file = new File(String.format("%s/vues/%02d-%s.png", film, n, name));
